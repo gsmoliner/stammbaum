@@ -1,4 +1,4 @@
-import { LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, X } from "lucide-react";
+import { ArrowLeft, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, UsersRound, X } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
@@ -135,20 +135,56 @@ export function Kaestchen({ kasten, person, istMitte, klein, gewaehlt, onKlick, 
   );
 }
 
+interface RandknoepfeProps extends Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin"> {
+  mitPartnern: boolean;
+  onPartner: (an: boolean) => void;
+  onZurueck: () => void;
+}
+
+/** Bedienung des großen Baums am Handy: nur runde Knöpfe am Rand, damit das Bild den ganzen Schirm hat. */
+export function Randknoepfe({ vergroessere, passeEin, mitPartnern, onPartner, onZurueck }: RandknoepfeProps) {
+  const rund = "size-12 rounded-full border-input bg-card shadow-md";
+  return (
+    <>
+      <Button variant="outline" className="absolute top-[max(0.75rem,env(safe-area-inset-top))] left-3 h-12 rounded-full border-input bg-card shadow-md" onClick={onZurueck}>
+        <ArrowLeft aria-hidden="true" />
+        Familie
+      </Button>
+      <Button
+        variant="outline"
+        size="icon"
+        className={cn(rund, "absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3", mitPartnern && "bg-primary text-primary-foreground")}
+        aria-label="Partner zeigen"
+        aria-pressed={mitPartnern}
+        onClick={() => onPartner(!mitPartnern)}
+      >
+        <UsersRound />
+      </Button>
+      <div className="absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] grid gap-2">
+        <Button variant="outline" size="icon" className={rund} aria-label="Ansicht zurücksetzen" onClick={passeEin}><RotateCcw /></Button>
+        <Button variant="outline" size="icon" className={rund} aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Button>
+        <Button variant="outline" size="icon" className={rund} aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Button>
+      </div>
+    </>
+  );
+}
+
 interface DetailsProps {
   person: Person;
   istMitte: boolean;
+  /** Zusatz zur Adresse, wenn die Person in die Mitte rückt. */
+  frage?: string;
   /** Beschriftung der Schaltfläche, die den Stammbaum dieser Person öffnet. */
   oeffnen?: string;
   onZu: () => void;
 }
 
-export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", onZu }: DetailsProps) {
+export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", frage = "", onZu }: DetailsProps) {
   const navigiere = useNavigate();
   return (
     <aside
       aria-label={`Details zu ${vollerName(person)}`}
-      className="overflow-y-auto border-t bg-card p-5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-10 max-lg:max-h-[48dvh] max-lg:rounded-t-2xl max-lg:shadow-[0_-6px_24px_rgb(0_0_0/0.15)] lg:w-88 lg:shrink-0 lg:border-t-0 lg:border-l"
+      className="overflow-y-auto border-t bg-card p-5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[var(--details-unten,calc(4rem+env(safe-area-inset-bottom)))] max-lg:z-10 max-lg:max-h-[48dvh] max-lg:rounded-t-2xl max-lg:shadow-[0_-6px_24px_rgb(0_0_0/0.15)] lg:w-88 lg:shrink-0 lg:border-t-0 lg:border-l"
     >
       <div className="flex items-start gap-3">
         <Bildnis person={person} groesse="mittel" />
@@ -171,7 +207,7 @@ export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", on
           </Button>
         </div>
         {!istMitte && (
-          <Button variant="outline" className="border-input bg-card" onClick={() => void navigiere(`/baum/${person.id}`)}>
+          <Button variant="outline" className="border-input bg-card" onClick={() => void navigiere(`/baum/${person.id}${frage}`)}>
             <LocateFixed aria-hidden="true" />
             {oeffnen}
           </Button>

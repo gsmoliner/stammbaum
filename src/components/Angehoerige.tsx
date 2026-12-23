@@ -104,7 +104,8 @@ function Knoepfe({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap gap-2 empty:hidden">{children}</div>;
 }
 
-function Paarangaben({ familie }: { familie: Familie }) {
+/** Heirat, Scheidung und Notiz eines Paares in Worten. */
+export function Paarangaben({ familie }: { familie: Familie }) {
   const teile = (["heirat", "scheidung"] as const).flatMap((art) => {
     const e = ereignis(familie, art);
     if (!e) return [];

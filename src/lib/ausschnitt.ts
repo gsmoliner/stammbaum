@@ -2,14 +2,16 @@ import { select, zoom, zoomIdentity, type D3ZoomEvent, type ZoomBehavior, type Z
 import { useCallback, useLayoutEffect, useRef } from "react";
 import type { Baumbild } from "@/model/baumlayout";
 
-// Darunter wird die Schrift in den Kästchen zu klein; dann lieber nur einen Ausschnitt zeigen.
-const KLEINSTE_STARTGROESSE = 0.8;
-
 export type Ausschnitt = Baumbild["rahmen"];
 
 interface Optionen {
   /** Wie weit sich herauszoomen lässt. */
   kleinster?: number;
+  /** Kleiner beginnt die Ansicht nicht, weil die Schrift zu klein würde; dann ist nur ein Ausschnitt zu sehen. */
+  startgroesse?: number;
+  /** Freier Rand, unten auch für die Bedienleiste. */
+  rand?: number;
+  unten?: number;
   /** Wo der Ausschnitt zuletzt stand; ohne Angabe beginnt die Ansicht bei der mittleren Person. */
   gemerkt?: { lies: () => ZoomTransform | undefined; schreibe: (t: ZoomTransform) => void };
   /** Bei jeder Bewegung: welcher Teil des Bildes gerade zu sehen ist. */
@@ -17,7 +19,7 @@ interface Optionen {
 }
 
 /** Verschieben und Zoomen; `passeEin` zeigt alles oder, wenn das zu klein würde, die Umgebung der mittleren Person. */
-export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, gemerkt, onAusschnitt }: Optionen = {}) {
+export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, startgroesse = 0.8, rand = 32, unten = 72, gemerkt, onAusschnitt }: Optionen = {}) {
   const flaeche = useRef<HTMLDivElement>(null);
   const ebene = useRef<HTMLDivElement>(null);
   const verhalten = useRef<ZoomBehavior<HTMLDivElement, unknown>>(null);
@@ -47,12 +49,9 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, g
 
   const passeEin = useCallback(() => {
     const el = flaeche.current!;
-    const rand = 32;
-    // Unten Platz für die Bedienleiste lassen.
-    const unten = 72;
     const frei = { b: el.clientWidth - 2 * rand, h: el.clientHeight - rand - unten };
     const passend = Math.min(frei.b / breite, frei.h / hoehe, 1);
-    const k = Math.max(passend, KLEINSTE_STARTGROESSE);
+    const k = Math.max(passend, startgroesse);
     // Was nicht ganz Platz hat, wird auf die mittlere Person ausgerichtet.
     const mx = breite * k <= frei.b ? x + breite / 2 : begrenze(mitteX, x + frei.b / 2 / k, x + breite - frei.b / 2 / k);
     const my = hoehe * k <= frei.h ? y + hoehe / 2 : begrenze(mitteY, y + frei.h / 2 / k, y + hoehe - frei.h / 2 / k);
@@ -61,7 +60,7 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, g
       zoomIdentity.translate(rand + frei.b / 2 - mx * k, rand + frei.h / 2 - my * k).scale(k),
     );
     bewegt.current = false;
-  }, [x, y, breite, hoehe, mitteX, mitteY]);
+  }, [x, y, breite, hoehe, mitteX, mitteY, startgroesse, rand, unten]);
 
   const begonnen = useRef(false);
   useLayoutEffect(() => {

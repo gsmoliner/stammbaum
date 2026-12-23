@@ -10,6 +10,7 @@ const SEITEN = {
   Bearbeiten: "./#/person/p_maria/bearbeiten",
   Baum: "./#/baum/p_friedrich",
   "Baum mit leeren Feldern": "./#/baum/p_johann",
+  "Großer Baum": "./#/baum/p_friedrich?gross=1",
   "Ganzer Stammbaum": "./#/baum/alle",
   "Alle Personen": "./#/personen",
   Mehr: "./#/mehr",
@@ -99,7 +100,7 @@ test("Kind hinzufügen, danach löschen und wiederherstellen", async ({ page }) 
 });
 
 test("Baum: leeres Feld ergänzt den Vater, neue Mitte lässt sich wählen", async ({ page }) => {
-  await page.goto("./#/baum/p_johann");
+  await page.goto("./#/baum/p_johann?gross=1");
   await page.getByRole("button", { name: "Vater hinzufügen für Johann Muster" }).click();
   await page.getByLabel("Vorname").fill("Matthias");
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
@@ -203,7 +204,7 @@ test("zurückfinden: Knopf mit Namen, Filter, Rollposition und Spur", async ({ p
 });
 
 test("Baum: Ausschnitt und Auswahl sind beim Zurückgehen unverändert", async ({ page }) => {
-  await page.goto("./#/baum/p_friedrich");
+  await page.goto("./#/baum/p_friedrich?gross=1");
   const bild = page.getByRole("group", { name: /^Stammbaum, mit/ });
   const lage = () => bild.locator("> div").first().evaluate((e) => e.style.transform);
   await page.getByRole("button", { name: "Vergrößern" }).click();
@@ -226,4 +227,34 @@ test("nach dem Speichern führt Zurück nicht wieder ins Formular", async ({ pag
   await expect(page.getByText("Tischler")).toBeVisible();
   await page.getByRole("button", { name: "Zurück zum Stammbaum von Friedrich Muster" }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Friedrich Muster" })).toBeVisible();
+});
+
+test("Handy: Familienansicht, Antippen rückt in die Mitte, großer Baum im Vollbild", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Am PC gibt es nur den großen Baum.");
+  await page.goto("./#/baum/p_friedrich");
+  const titel = (name: string) => page.getByRole("heading", { level: 1, name: `Stammbaum von ${name}` });
+  await page.getByRole("button", { name: "Weitere Ehe mit Gertrude Muster" }).click();
+  await page.getByRole("main").getByRole("link", { name: /Peter Muster/ }).click();
+  await expect(titel("Peter Muster")).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: /Friedrich Muster/ }).click();
+  await expect(titel("Friedrich Muster")).toBeVisible();
+  await page.getByRole("button", { name: /Geschwister$/ }).click();
+  await pruefeLesbarkeit(page);
+  await page.goBack();
+  await expect(titel("Peter Muster")).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole("button", { name: /Geschwister$/ })).toHaveAttribute("aria-expanded", "true");
+
+  await page.getByRole("link", { name: "Großer Baum" }).click();
+  const flaeche = page.getByRole("group", { name: /^Stammbaum, mit/ });
+  expect(await flaeche.boundingBox()).toMatchObject({ x: 0, y: 0, ...page.viewportSize() });
+  await page.getByRole("button", { name: "Partner zeigen" }).click();
+  await expect(flaeche.getByRole("button", { name: /Gertrude Muster/ })).toBeHidden();
+  await flaeche.getByRole("button", { name: /^Peter Muster/ }).click();
+  await page.getByRole("button", { name: "In die Mitte stellen" }).click();
+  await expect(titel("Peter Muster")).toBeVisible();
+  await expect(flaeche).toBeVisible();
+  await page.getByRole("button", { name: "Familie", exact: true }).click();
+  await expect(flaeche).toBeHidden();
+  await expect(titel("Peter Muster")).toBeVisible();
 });

@@ -59,6 +59,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Baumansichten
 - **Kästchen** (Vorfahren und Nachkommen der gewählten Person, Partner ein-/ausblendbar), zoomen, ziehen,
   „Ansicht zurücksetzen“, Klick auf Person öffnet Details rechts.
+- **Am Handy** beginnt der Stammbaum als Familienansicht: Eltern nebeneinander, die Person groß in der Mitte, darunter
+  Partner und Kinder; Geschwister und weitere Ehen zum Aufklappen. Antippen stellt in die Mitte. Der große Baum öffnet
+  sich im Vollbild mit Knöpfen am Rand, auch im Querformat.
 - Geschiedene Paare: gepunktete Linie mit dem Zeichen für Scheidung (zwei getrennte Ringe), Datum auf der Karte.
 - **Ganzer Stammbaum:** alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
   Hinspringen. Nur am PC angeboten; am Handy gibt es dafür „Alle Personen“.
