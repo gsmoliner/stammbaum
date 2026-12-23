@@ -1,5 +1,5 @@
 import type { ZoomTransform } from "d3";
-import { Expand } from "lucide-react";
+import { Expand, Printer } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { Details, Kaestchen, Linien, Randknoepfe, Scheidungszeichen, Zoomleiste } from "@/components/Baumteile";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useGleiten } from "@/lib/gleiten";
-import { useAusschnitt } from "@/lib/ausschnitt";
+import { druckmass, useAusschnitt } from "@/lib/ausschnitt";
 import { useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import { kurzName } from "@/model/abfragen";
@@ -62,10 +62,13 @@ function Baum({ mitteId, vollbild }: { mitteId: string; vollbild: boolean }) {
           <h1 className="text-3xl font-semibold">Stammbaum von {kurzName(mitte)}</h1>
           {!vollbild && (
             <>
-              <Button asChild variant="outline" className="ml-auto border-input bg-card">
+              <Button variant="outline" className="ml-auto border-input bg-card print:hidden" onClick={() => window.print()}>
+                <Printer aria-hidden="true" />Drucken
+              </Button>
+              <Button asChild variant="outline" className="border-input print:hidden bg-card">
                 <Link to={`/baum/alle?person=${mitteId}`}><Expand aria-hidden="true" />Ganzer Stammbaum</Link>
               </Button>
-              <div className="flex min-h-11 items-center gap-2">
+              <div className="flex min-h-11 items-center gap-2 print:hidden">
                 <Switch id="partner" checked={mitPartnern} onCheckedChange={setzeMitPartnern} />
                 <Label htmlFor="partner" className="flex min-h-11 items-center text-base">Partner zeigen</Label>
               </div>
@@ -78,13 +81,13 @@ function Baum({ mitteId, vollbild }: { mitteId: string; vollbild: boolean }) {
           role="group"
           aria-label="Stammbaum, mit der Maus oder dem Finger verschiebbar"
           className={cn(
-            "relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden bg-baumflaeche active:cursor-grabbing",
+            "druckflaeche relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden bg-baumflaeche active:cursor-grabbing",
             !vollbild && "rounded-xl border border-baumlinie/50",
           )}
           // Der Browser würde beim Weiterspringen mit der Tabulatortaste sonst selbst verschieben.
           onScroll={(e) => e.currentTarget.scrollTo(0, 0)}
         >
-          <div ref={ebene} className="absolute top-0 left-0 origin-top-left">
+          <div ref={ebene} className="druckebene absolute top-0 left-0 origin-top-left" style={druckmass(bild)}>
             <Linien bild={bild} />
             {bild.kaesten.map((k) => (
               <Kaestchen

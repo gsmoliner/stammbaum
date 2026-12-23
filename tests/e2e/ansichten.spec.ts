@@ -18,6 +18,8 @@ const SEITEN = {
   "Alle Personen": "./#/personen",
   Verwandtschaft: "./#/verwandt/p_peter/p_rosa",
   "Verwandtschaft über eine Ehe": "./#/verwandt/p_ingrid/p_rosa",
+  Fächer: "./#/faecher/p_peter",
+  Zeitleiste: "./#/zeitleiste/p_friedrich",
   Mehr: "./#/mehr",
   Daten: "./#/daten",
 };
@@ -301,4 +303,47 @@ test("Vorlesen nur mit einer Stimme dieses Geräts", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { gesagt: string[] }).gesagt.length)).toBeGreaterThan(0);
   await page.getByRole("button", { name: "Vorlesen beenden" }).click();
   await expect(page.getByRole("button", { name: "Vorlesen", exact: true })).toBeVisible();
+});
+
+test("Fächer: Antippen stellt den Vorfahren in die Mitte, gedruckt eine Seite", async ({ page, isMobile }) => {
+  await page.goto("./#/faecher/p_peter");
+  await page.getByRole("button", { name: /^Friedrich Muster/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Vorfahren von Friedrich Muster" })).toBeVisible();
+  if (isMobile) return;
+  const seiten = async () => (await page.pdf({ preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page\b/g)!.length;
+  expect(await seiten()).toBe(1);
+  await page.goto("./#/baum/p_friedrich");
+  await expect(page.getByRole("button", { name: "Drucken" })).toBeVisible();
+  expect(await seiten()).toBe(1);
+});
+
+test("Karte: Orte suchen, prüfen, übernehmen und von Hand setzen", async ({ page }) => {
+  const gefragt: string[] = [];
+  await page.route("https://tile.openstreetmap.org/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg'/>" }));
+  await page.route("https://nominatim.openstreetmap.org/**", (r) => {
+    const q = new URL(r.request().url()).searchParams.get("q")!;
+    gefragt.push(q);
+    return r.fulfill({ json: gefragt.length === 2 ? [] : [{ lat: String(47 + gefragt.length / 20), lon: String(14 + gefragt.length / 20), display_name: `${q}, Musterland` }] });
+  });
+  await page.goto("./#/karte");
+  await expect(page.getByText(/Orte fehlen noch auf der Karte/)).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Orte finden" }).click();
+  await page.getByRole("button", { name: "Orte suchen" }).click();
+  await expect.poll(() => gefragt.length, { timeout: 15_000 }).toBeGreaterThanOrEqual(5);
+  await page.getByRole("button", { name: "Anhalten" }).click();
+  await expect(page.getByText(/gefunden\. Bitte schau durch/)).toBeVisible();
+  await page.getByRole("checkbox").first().uncheck();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: /Orte? übernehmen$/ }).click();
+  const punkte = page.locator("path.leaflet-interactive");
+  await expect.poll(() => punkte.count()).toBeGreaterThanOrEqual(2);
+  const vorher = await punkte.count();
+  expect(gefragt.every((q) => !/\d/.test(q))).toBe(true);
+
+  await page.getByRole("button", { name: /noch nicht auf der Karte/ }).first().click();
+  await page.getByRole("button", { name: "Auf die Karte setzen" }).click();
+  await page.locator(".leaflet-container").click({ position: { x: 40, y: 60 } });
+  await expect(page.getByRole("button", { name: "Liegt woanders" })).toBeVisible();
+  await expect(punkte).toHaveCount(vorher + 1);
 });

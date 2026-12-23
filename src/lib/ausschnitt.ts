@@ -1,5 +1,5 @@
 import { select, zoom, zoomIdentity, type D3ZoomEvent, type ZoomBehavior, type ZoomTransform } from "d3";
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { Baumbild } from "@/model/baumlayout";
 
 export type Ausschnitt = Baumbild["rahmen"];
@@ -93,4 +93,10 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, s
 
 function begrenze(wert: number, von: number, bis: number): number {
   return Math.min(Math.max(wert, von), bis);
+}
+
+/** Zum Drucken: das ganze Bild auf eine Seite A4 quer, unabhängig vom Ausschnitt am Bildschirm; siehe „druck“ in index.css. */
+export function druckmass({ rahmen: { x, y, breite, hoehe } }: Pick<Baumbild, "rahmen">): CSSProperties {
+  const k = Math.min(1020 / breite, 620 / hoehe, 1);
+  return { "--druck": `translate(${-x * k}px, ${-y * k}px) scale(${k})` } as CSSProperties;
 }

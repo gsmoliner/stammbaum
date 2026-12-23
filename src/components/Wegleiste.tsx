@@ -27,7 +27,7 @@ export function Wegleiste() {
           <ArrowLeft aria-hidden="true" />
           <span className="truncate max-lg:hidden">{zurueck.text}</span>
           {/* Am Handy ist nur Platz für den Namen, und der ist das Wichtige. */}
-          <span className="truncate lg:hidden">{zurueck.text.replace(/^Zurück zu[mr]? (Stammbaum von |ganzen )?/, "")}</span>
+          <span className="truncate lg:hidden">{zurueck.text.replace(/^Zurück zu[mr]? ((Stammbaum|Fächer|Zeitleiste) von |ganzen )?/, "")}</span>
         </Button>
       )}
       {spur.length > 1 && (

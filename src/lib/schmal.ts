@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-const SCHMAL = "(max-width: 1023px)";
+// „screen“: Beim Drucken ist die Seite schmal, dort soll trotzdem der große Baum bleiben.
+const SCHMAL = "screen and (max-width: 1023px)";
 
 /** Handy und kleines Tablet; dieselbe Grenze wie `lg` in den Stilen. */
 export function useSchmal(): boolean {

@@ -59,7 +59,7 @@ export function Scheidungszeichen({ bild: { linien } }: { bild: Baumbild }) {
 /** Größer, kleiner, zurück zum Anfang. */
 export function Zoomleiste({ vergroessere, passeEin }: Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin">) {
   return (
-    <div className="absolute bottom-3 left-3 flex cursor-default overflow-hidden rounded-xl border border-input bg-card shadow-sm">
+    <div className="absolute bottom-3 left-3 flex cursor-default print:hidden overflow-hidden rounded-xl border border-input bg-card shadow-sm">
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Button>
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Button>
       <Button variant="ghost" className="rounded-none border-l border-border px-4" onClick={passeEin}>
@@ -184,7 +184,7 @@ export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", fr
   return (
     <aside
       aria-label={`Details zu ${vollerName(person)}`}
-      className="overflow-y-auto border-t bg-card p-5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[var(--details-unten,calc(4rem+env(safe-area-inset-bottom)))] max-lg:z-10 max-lg:max-h-[48dvh] max-lg:rounded-t-2xl max-lg:shadow-[0_-6px_24px_rgb(0_0_0/0.15)] lg:w-88 lg:shrink-0 lg:border-t-0 lg:border-l"
+      className="overflow-y-auto border-t bg-card p-5 print:hidden max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[var(--details-unten,calc(4rem+env(safe-area-inset-bottom)))] max-lg:z-10 max-lg:max-h-[48dvh] max-lg:rounded-t-2xl max-lg:shadow-[0_-6px_24px_rgb(0_0_0/0.15)] lg:w-88 lg:shrink-0 lg:border-t-0 lg:border-l"
     >
       <div className="flex items-start gap-3">
         <Bildnis person={person} groesse="mittel" />

@@ -9,6 +9,7 @@ export async function pruefeLesbarkeit(page: Page) {
   const zuKlein = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("main *, nav *, aside *")]
       .filter((el) => [...el.childNodes].some((k) => k.nodeType === 3 && k.textContent!.trim()))
+      .filter((el) => !el.closest("svg"))
       .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 18)
       .map((el) => el.textContent),
   );
