@@ -1,12 +1,14 @@
-import { useMemo, useRef, useState, type PointerEvent } from "react";
+import type { ZoomTransform } from "d3";
+import { useMemo, useRef, type PointerEvent } from "react";
 import { Navigate, useSearchParams } from "react-router";
-import { Details, Kaestchen, Linien, Zoomleiste } from "@/components/Baumteile";
+import { Details, Kaestchen, Linien, Scheidungszeichen, Zoomleiste } from "@/components/Baumteile";
 import { useAusschnitt, type Ausschnitt } from "@/lib/ausschnitt";
 import type { Baumbild } from "@/model/baumlayout";
 import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
 import type { Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
+import { useGemerkt, useMerkzettel } from "@/stand/weg";
 
 /** Alle Personen auf einem Bild. Oben ein Überblick, darunter der lesbare Ausschnitt. */
 export function Gesamtansicht() {
@@ -18,17 +20,19 @@ export function Gesamtansicht() {
 }
 
 function Gesamt({ baum, mitteId }: { baum: Stammbaum; mitteId: string }) {
-  const [gewaehltId, setzeGewaehltId] = useState<string>();
+  const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", undefined);
+  const gemerkt = useMerkzettel<ZoomTransform>("ausschnitt");
   const bild = useMemo(() => berechneGesamtbild(baum, mitteId), [baum, mitteId]);
   const sichtbar = useRef<SVGRectElement>(null);
   const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, {
     kleinster: 0.05,
+    gemerkt,
     onAusschnitt: (a) => zeichneRahmen(sichtbar.current, a),
   });
   const gewaehlt = gewaehltId ? baum.personen[gewaehltId] : undefined;
 
   return (
-    <div className="flex flex-1 flex-col lg:h-dvh lg:flex-none lg:flex-row">
+    <div className="flex flex-1 flex-col lg:h-[calc(100dvh-3.5rem-1px)] lg:flex-none lg:flex-row">
       <div className="flex min-w-0 flex-1 flex-col gap-3 p-3 lg:p-5">
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <h1 className="text-xl font-semibold sm:text-3xl">Ganzer Stammbaum</h1>
@@ -39,7 +43,7 @@ function Gesamt({ baum, mitteId }: { baum: Stammbaum; mitteId: string }) {
           ref={flaeche}
           role="group"
           aria-label="Ganzer Stammbaum, mit der Maus oder dem Finger verschiebbar"
-          className="relative h-[calc(100dvh-20rem)] min-h-80 cursor-grab touch-none overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche active:cursor-grabbing lg:h-auto lg:min-h-0 lg:flex-1"
+          className="relative h-[calc(100dvh-23.5rem)] min-h-80 cursor-grab touch-none overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche active:cursor-grabbing lg:h-auto lg:min-h-0 lg:flex-1"
           // Der Browser würde beim Weiterspringen mit der Tabulatortaste sonst selbst verschieben.
           onScroll={(e) => e.currentTarget.scrollTo(0, 0)}
         >
@@ -57,6 +61,7 @@ function Gesamt({ baum, mitteId }: { baum: Stammbaum; mitteId: string }) {
                 onFokus={() => zeige(k)}
               />
             ))}
+            <Scheidungszeichen bild={bild} />
           </div>
           <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />
         </div>

@@ -26,6 +26,7 @@ import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import type { Ereignis, EreignisArt, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
+import { useWeg } from "@/stand/weg";
 
 const FESTE: EreignisArt[] = ["geburt", "taufe", "tod", "begraebnis"];
 const WEITERE: EreignisArt[] = ["firmung", "wohnort", "sonstiges"];
@@ -103,6 +104,7 @@ function PersonFormular({ person }: { person: Person }) {
   const [form, setzeForm] = useState(anfang);
   const [offen, setzeOffen] = useState(() => ["name", "leben", suche.get("abschnitt") ?? "geschichte"]);
   const [loeschen, setzeLoeschen] = useState(false);
+  const [abbruch, setzeAbbruch] = useState(false);
   const [fehler, setzeFehler] = useState("");
   const geaendert = JSON.stringify(form) !== JSON.stringify(anfang);
 
@@ -128,7 +130,9 @@ function PersonFormular({ person }: { person: Person }) {
       <Input id={`${id}-${feld}`} value={form.person[feld]} onChange={(e) => setze(feld, e.target.value)} autoComplete="off" />
     </Feld>
   );
-  const zurueck = () => void navigiere(`/person/${person.id}`);
+  const weg = useWeg();
+  // Zurück statt weiter, damit das Formular nicht im Verlauf zwischen den Seiten steht.
+  const zurueck = () => void (weg.stelle > 0 ? navigiere(-1) : navigiere(`/person/${person.id}`, { replace: true }));
 
   const speichere = (e: FormEvent) => {
     e.preventDefault();
@@ -246,17 +250,24 @@ function PersonFormular({ person }: { person: Person }) {
 
       <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-auto flex gap-2 border-t bg-background px-4 py-3 max-sm:*:flex-1 sm:-mx-8 sm:px-8 lg:bottom-0">
         <Button type="submit" size="lg">Speichern</Button>
-        <Button type="button" size="lg" variant="outline" className="border-input bg-card" onClick={zurueck}>Abbrechen</Button>
+        <Button type="button" size="lg" variant="outline" className="border-input bg-card" onClick={() => (geaendert ? setzeAbbruch(true) : zurueck())}>Abbrechen</Button>
       </div>
 
       <Rueckfrage
-        offen={sperre.state === "blocked"}
+        offen={abbruch || sperre.state === "blocked"}
         titel="Änderungen verwerfen?"
         text="Du hast etwas geändert, aber noch nicht gespeichert."
         ja="Verwerfen"
         nein="Weiter bearbeiten"
-        onJa={() => sperre.proceed?.()}
-        onNein={() => sperre.reset?.()}
+        onJa={() => {
+          if (sperre.state === "blocked") return sperre.proceed();
+          darfWeg.current = true;
+          zurueck();
+        }}
+        onNein={() => {
+          setzeAbbruch(false);
+          sperre.reset?.();
+        }}
       />
       <Rueckfrage
         offen={loeschen}
@@ -376,8 +387,14 @@ function EreignisFelder({ zeile, orteId, onAendern, onEntfernen }: EreignisProps
 }
 
 function Rueckfrage(p: { offen: boolean; titel: string; text: string; ja: string; nein: string; onJa: () => void; onNein: () => void }) {
+  // Auch „Ja“ schließt den Dialog. Das darf nicht als „Nein“ gelten, sonst hielte es das Zurückgehen wieder auf.
+  const ja = useRef(false);
+  const schliesse = (offen: boolean) => {
+    if (!offen && !ja.current) p.onNein();
+    ja.current = false;
+  };
   return (
-    <AlertDialog open={p.offen} onOpenChange={(o) => !o && p.onNein()}>
+    <AlertDialog open={p.offen} onOpenChange={schliesse}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{p.titel}</AlertDialogTitle>
@@ -385,7 +402,15 @@ function Rueckfrage(p: { offen: boolean; titel: string; text: string; ja: string
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{p.nein}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={p.onJa}>{p.ja}</AlertDialogAction>
+          <AlertDialogAction
+            variant="destructive"
+            onClick={() => {
+              ja.current = true;
+              p.onJa();
+            }}
+          >
+            {p.ja}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

@@ -33,6 +33,27 @@ export function Linien({ bild: { rahmen, linien } }: { bild: Baumbild }) {
   );
 }
 
+/** Das in der Ahnenforschung übliche Zeichen: zwei getrennte Ringe. Liegt über den Kästchen, weil die Lücke schmal ist. */
+export function Scheidungszeichen({ bild: { linien } }: { bild: Baumbild }) {
+  return linien.map(
+    ({ schluessel, zeichen: z }) =>
+      z && (
+        <svg
+          key={schluessel}
+          aria-hidden="true"
+          viewBox="0 0 36 28"
+          className="pointer-events-none absolute h-7 w-9 fill-none stroke-foreground stroke-2"
+          style={{ left: z.x - 18, top: z.y - 14 }}
+        >
+          <rect x="1" y="1" width="34" height="26" rx="13" className="fill-card stroke-baumlinie" />
+          <circle cx="10.5" cy="14" r="4.5" />
+          <circle cx="25.5" cy="14" r="4.5" />
+          <path d="M18 6V22" />
+        </svg>
+      ),
+  );
+}
+
 /** Größer, kleiner, zurück zum Anfang. */
 export function Zoomleiste({ vergroessere, passeEin }: Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin">) {
   return (
@@ -82,6 +103,7 @@ export function Kaestchen({ kasten, person, istMitte, klein, gewaehlt, onKlick, 
     <button
       type="button"
       style={lage}
+      data-person={kasten.schluessel}
       onClick={onKlick}
       onFocus={beiTastatur}
       aria-pressed={gewaehlt}

@@ -26,7 +26,7 @@ export function Startseite() {
 
       <section aria-labelledby="suche" className="mt-8">
         <h2 id="suche" className="mb-3 text-2xl font-semibold">Wen suchst du?</h2>
-        <PersonenSuche onWahl={(p) => void navigiere(`/person/${p.id}`)} />
+        <PersonenSuche merken onWahl={(p) => void navigiere(`/person/${p.id}`)} />
       </section>
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">

@@ -1,19 +1,21 @@
 import { Database, House, ListChecks, Menu, Network, Search, Undo2, UserRound, UsersRound } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { NavLink, useNavigate, useLocation } from "react-router";
+import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { SuchDialog } from "@/components/PersonenSuche";
+import { Wegleiste } from "@/components/Wegleiste";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { GEPLANT } from "@/lib/geplant";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
+import { geheWeiter, WegKontext, type Weg } from "@/stand/weg";
 
 /** Gemeinsamer Rahmen: am PC Seitenleiste links, am Handy Suche oben und Leiste unten. */
 export function Rahmen({ children }: { children: ReactNode }) {
   const [sucheOffen, setzeSucheOffen] = useState(false);
   const navigiere = useNavigate();
-  const { pathname } = useLocation();
   const { baum, zuletzt, hinweise } = useStand();
+  const weg = useMitgeschriebenerWeg();
 
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
@@ -26,75 +28,92 @@ export function Rahmen({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", taste);
   }, []);
 
-  // Eine neue Seite beginnt oben, sonst landet man mitten in der nächsten Lebensgeschichte.
-  useEffect(() => {
-    // Klammern nötig: Neuere Browser liefern hier ein Promise, das React für eine Aufräumfunktion hielte.
-    void window.scrollTo(0, 0);
-  }, [pathname]);
-
   const person = zuletzt[0] ?? startpersonId(baum);
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r bg-leiste p-4 lg:flex">
-        <p className="px-2 pt-2 font-serif text-2xl leading-tight font-semibold">{baum.meta.titel}</p>
-        <Button
-          variant="outline"
-          className="justify-start border-input bg-card px-3 font-normal"
-          onClick={() => setzeSucheOffen(true)}
-        >
-          <Search aria-hidden="true" />
-          Schnellsuche
-          <span className="ml-auto text-muted-foreground">Strg+K</span>
-        </Button>
-        <nav aria-label="Hauptmenü" className="flex flex-col gap-1">
-          <Menuepunkt ziel="/" symbol={<House />}>Startseite</Menuepunkt>
-          <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
-          {person && <Menuepunkt ziel={`/person/${person}`} aktivBei="/person" symbol={<UserRound />}>Person</Menuepunkt>}
-          <Menuepunkt ziel="/personen" symbol={<UsersRound />}>Alle Personen</Menuepunkt>
-          {hinweise.length > 0 && (
-            <Menuepunkt ziel="/pruefliste" symbol={<ListChecks />}>Prüfliste ({hinweise.length})</Menuepunkt>
-          )}
-          <Menuepunkt ziel="/daten" symbol={<Database />}>Daten</Menuepunkt>
-        </nav>
-        <Geplantes />
-        <Speicherstatus className="mt-auto px-2" />
-      </aside>
-
-      <div className="flex min-w-0 flex-col pb-20 lg:pb-0">
-        <header className="sticky top-0 z-20 border-b bg-leiste px-3 py-2 lg:hidden">
+    <WegKontext value={weg}>
+      <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r bg-leiste p-4 lg:flex">
+          <p className="px-2 pt-2 font-serif text-2xl leading-tight font-semibold">{baum.meta.titel}</p>
           <Button
             variant="outline"
-            className="w-full justify-start border-input bg-card font-normal text-muted-foreground"
+            className="justify-start border-input bg-card px-3 font-normal"
             onClick={() => setzeSucheOffen(true)}
           >
             <Search aria-hidden="true" />
-            Person suchen
+            Schnellsuche
+            <span className="ml-auto text-muted-foreground">Strg+K</span>
           </Button>
-        </header>
-        <Speicherstatus nurNachAenderung className="border-b bg-accent px-4 py-1 lg:hidden" />
-        <main className="flex flex-1 flex-col">{children}</main>
+          <nav aria-label="Hauptmenü" className="flex flex-col gap-1">
+            <Menuepunkt ziel="/" symbol={<House />}>Startseite</Menuepunkt>
+            <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
+            {person && <Menuepunkt ziel={`/person/${person}`} aktivBei="/person" symbol={<UserRound />}>Person</Menuepunkt>}
+            <Menuepunkt ziel="/personen" symbol={<UsersRound />}>Alle Personen</Menuepunkt>
+            {hinweise.length > 0 && (
+              <Menuepunkt ziel="/pruefliste" symbol={<ListChecks />}>Prüfliste ({hinweise.length})</Menuepunkt>
+            )}
+            <Menuepunkt ziel="/daten" symbol={<Database />}>Daten</Menuepunkt>
+          </nav>
+          <Geplantes />
+          <Speicherstatus className="mt-auto px-2" />
+        </aside>
+
+        <div className="flex min-w-0 flex-col pb-20 lg:pb-0">
+          <header className="sticky top-0 z-20 border-b bg-leiste px-3 py-2 lg:hidden">
+            <Button
+              variant="outline"
+              className="w-full justify-start border-input bg-card font-normal text-muted-foreground"
+              onClick={() => setzeSucheOffen(true)}
+            >
+              <Search aria-hidden="true" />
+              Person suchen
+            </Button>
+            <div className="-mb-2"><Wegleiste /></div>
+          </header>
+          <div className="sticky top-0 z-20 border-b bg-background max-lg:hidden"><Wegleiste /></div>
+          <Speicherstatus nurNachAenderung className="border-b bg-accent px-4 py-1 lg:hidden" />
+          <main className="flex flex-1 flex-col">{children}</main>
+        </div>
+
+        <nav
+          aria-label="Hauptmenü"
+          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t bg-leiste pb-[env(safe-area-inset-bottom)] lg:hidden"
+        >
+          <Reiter ziel="/" symbol={<Search />}>Suchen</Reiter>
+          <Reiter ziel={person ? `/person/${person}` : "/"} aktivBei="/person" symbol={<UserRound />}>Person</Reiter>
+          <Reiter ziel="/baum" symbol={<Network />}>Baum</Reiter>
+          <Reiter ziel="/mehr" symbol={<Menu />}>Mehr</Reiter>
+        </nav>
+
+        <SuchDialog
+          titel="Person suchen"
+          hinweis="Vorname, Nachname, Rufname oder Geburtsname. Kleine Tippfehler machen nichts."
+          offen={sucheOffen}
+          onOffen={setzeSucheOffen}
+          onWahl={(p) => void navigiere(`/person/${p.id}`)}
+        />
+        {/* Neue Seiten beginnen oben, beim Zurückgehen steht man wieder an derselben Stelle. */}
+        <ScrollRestoration />
       </div>
-
-      <nav
-        aria-label="Hauptmenü"
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t bg-leiste pb-[env(safe-area-inset-bottom)] lg:hidden"
-      >
-        <Reiter ziel="/" symbol={<Search />}>Suchen</Reiter>
-        <Reiter ziel={person ? `/person/${person}` : "/"} aktivBei="/person" symbol={<UserRound />}>Person</Reiter>
-        <Reiter ziel="/baum" symbol={<Network />}>Baum</Reiter>
-        <Reiter ziel="/mehr" symbol={<Menu />}>Mehr</Reiter>
-      </nav>
-
-      <SuchDialog
-        titel="Person suchen"
-        hinweis="Vorname, Nachname, Rufname oder Geburtsname. Kleine Tippfehler machen nichts."
-        offen={sucheOffen}
-        onOffen={setzeSucheOffen}
-        onWahl={(p) => void navigiere(`/person/${p.id}`)}
-      />
-    </div>
+    </WegKontext>
   );
+}
+
+const WEG = "weg";
+
+/** Schreibt jeden Seitenwechsel mit. Übersteht das Neuladen, gilt aber nur für dieses Fenster. */
+function useMitgeschriebenerWeg(): Weg {
+  const { key, pathname, search } = useLocation();
+  const art = useNavigationType();
+  const halt = { schluessel: key, pfad: pathname + search };
+  const [weg, setzeWeg] = useState<Weg>(() => {
+    const alt = JSON.parse(sessionStorage.getItem(WEG) ?? "null") as Weg | null;
+    return geheWeiter(alt ?? { halte: [], stelle: -1, spur: [] }, halt, "POP");
+  });
+  const jetzt = weg.halte[weg.stelle];
+  if (jetzt?.schluessel !== halt.schluessel || jetzt.pfad !== halt.pfad) setzeWeg(geheWeiter(weg, halt, art));
+  useEffect(() => sessionStorage.setItem(WEG, JSON.stringify(weg)), [weg]);
+  return weg;
 }
 
 interface PunktProps {

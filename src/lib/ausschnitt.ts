@@ -1,4 +1,4 @@
-import { select, zoom, zoomIdentity, type D3ZoomEvent, type ZoomBehavior } from "d3";
+import { select, zoom, zoomIdentity, type D3ZoomEvent, type ZoomBehavior, type ZoomTransform } from "d3";
 import { useCallback, useLayoutEffect, useRef } from "react";
 import type { Baumbild } from "@/model/baumlayout";
 
@@ -10,21 +10,23 @@ export type Ausschnitt = Baumbild["rahmen"];
 interface Optionen {
   /** Wie weit sich herauszoomen lässt. */
   kleinster?: number;
+  /** Wo der Ausschnitt zuletzt stand; ohne Angabe beginnt die Ansicht bei der mittleren Person. */
+  gemerkt?: { lies: () => ZoomTransform | undefined; schreibe: (t: ZoomTransform) => void };
   /** Bei jeder Bewegung: welcher Teil des Bildes gerade zu sehen ist. */
   onAusschnitt?: (sichtbar: Ausschnitt) => void;
 }
 
 /** Verschieben und Zoomen; `passeEin` zeigt alles oder, wenn das zu klein würde, die Umgebung der mittleren Person. */
-export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, onAusschnitt }: Optionen = {}) {
+export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, gemerkt, onAusschnitt }: Optionen = {}) {
   const flaeche = useRef<HTMLDivElement>(null);
   const ebene = useRef<HTMLDivElement>(null);
   const verhalten = useRef<ZoomBehavior<HTMLDivElement, unknown>>(null);
   const bewegt = useRef(false);
   const { x, y, breite, hoehe } = rahmen;
   const { x: mitteX, y: mitteY } = mitte;
-  const melde = useRef(onAusschnitt);
+  const aussen = useRef({ gemerkt, onAusschnitt });
   useLayoutEffect(() => {
-    melde.current = onAusschnitt;
+    aussen.current = { gemerkt, onAusschnitt };
   });
 
   useLayoutEffect(() => {
@@ -35,7 +37,9 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, o
         if (sourceEvent) bewegt.current = true;
         ebene.current!.style.transform = `translate(${t.x}px, ${t.y}px) scale(${t.k})`;
         const el = flaeche.current!;
-        melde.current?.({ x: -t.x / t.k, y: -t.y / t.k, breite: el.clientWidth / t.k, hoehe: el.clientHeight / t.k });
+        // Nur Selbstgewähltes merken; sonst passt die App den Ausschnitt an das Fenster an.
+        if (bewegt.current) aussen.current.gemerkt?.schreibe(t);
+        aussen.current.onAusschnitt?.({ x: -t.x / t.k, y: -t.y / t.k, breite: el.clientWidth / t.k, hoehe: el.clientHeight / t.k });
       });
     const auswahl = select(flaeche.current!).call(verhalten.current).on("dblclick.zoom", null);
     return () => void auswahl.on(".zoom", null);
@@ -59,7 +63,14 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, o
     bewegt.current = false;
   }, [x, y, breite, hoehe, mitteX, mitteY]);
 
-  useLayoutEffect(passeEin, [passeEin]);
+  const begonnen = useRef(false);
+  useLayoutEffect(() => {
+    const alt = begonnen.current ? undefined : aussen.current.gemerkt?.lies();
+    begonnen.current = true;
+    if (!alt) return passeEin();
+    bewegt.current = true;
+    select(flaeche.current!).call(verhalten.current!.transform, alt);
+  }, [passeEin]);
   // Layout-Effekt, damit der Beobachter beim Wechsel der Mitte endet, bevor die Fläche verschwindet.
   useLayoutEffect(() => {
     const beobachter = new ResizeObserver(() => {

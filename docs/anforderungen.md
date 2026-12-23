@@ -23,6 +23,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Sprache:** Deutsch (Österreich). Daten als „4. Mai 1922“, Monate mit „Jänner“.
 - **Schnellsuche** immer erreichbar (Strg+K am PC, Suchfeld oben am Handy), findet Personen auch mit
   Tippfehlern und alten Schreibweisen (ß/ss, ä/ae, Vulgonamen).
+- **Zurückfinden:** Über jeder Seite stehen „Zurück zu …“ mit Namen, die letzten fünf Personen (nur PC) und „Zur
+  Stammperson“. Beim Zurückgehen sind Ausschnitt, Zoom, Suchtext und Rollposition unverändert. Stellt man jemanden in
+  die Mitte, gleitet der Baum dorthin, die vorige Person bleibt kurz markiert.
 - **Rückgängig** für die letzte Änderung, sichtbar nach jedem Speichern („Gespeichert · Rückgängig“).
 - **Speicherstatus** immer sichtbar: „Gespeichert“, „Wird gespeichert …“, „Google Drive nicht erreichbar. Wird später gespeichert.“.
 
@@ -56,6 +59,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Baumansichten
 - **Kästchen** (Vorfahren und Nachkommen der gewählten Person, Partner ein-/ausblendbar), zoomen, ziehen,
   „Ansicht zurücksetzen“, Klick auf Person öffnet Details rechts.
+- Geschiedene Paare: gepunktete Linie mit dem Zeichen für Scheidung (zwei getrennte Ringe), Datum auf der Karte.
 - **Ganzer Stammbaum:** alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
   Hinspringen. Nur am PC angeboten; am Handy gibt es dafür „Alle Personen“.
 - **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen).
