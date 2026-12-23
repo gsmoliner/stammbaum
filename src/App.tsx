@@ -15,6 +15,7 @@ import { Fotos } from "@/speicher/fotos";
 import { Schreiber } from "@/speicher/schreiber";
 import { useStand } from "@/stand/kontext";
 import { StandAnbieter } from "@/stand/StandAnbieter";
+import { Aelteste } from "@/views/Aelteste";
 import { AllePersonen } from "@/views/AllePersonen";
 import { Daten } from "@/views/Daten";
 import { Einlesen } from "@/views/Einlesen";
@@ -208,6 +209,7 @@ function Ansichten() {
           <Route path="/personen" element={<AllePersonen />} />
           <Route path="/baum/:id?" element={<Baumansicht />} />
           <Route path="/verwandt/:a?/:b?" element={<Verwandt />} />
+          <Route path="/aelteste/:id?" element={<Aelteste />} />
           <Route path="/faecher/:id?" element={<Faecher />} />
           <Route path="/zeitleiste/:id?" element={<Zeitleiste />} />
           <Route path="/karte" element={<Karte />} />

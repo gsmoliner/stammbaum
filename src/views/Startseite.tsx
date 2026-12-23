@@ -2,6 +2,7 @@ import { Network, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
+import { AeltesteKarte } from "@/components/AeltesteKarte";
 import { Gedenktage } from "@/components/Gedenktage";
 import { PersonenSuche, SuchDialog } from "@/components/PersonenSuche";
 import { PersonenZeile } from "@/components/PersonenZeile";
@@ -75,6 +76,7 @@ export function Startseite() {
       </div>
 
       <Gedenktage />
+      {stammperson && <AeltesteKarte person={stammperson} />}
 
       <Button variant="outline" size="lg" className="mt-6 w-full border-input bg-card sm:w-auto" onClick={() => setzeNeu(true)}>
         <UserPlus aria-hidden="true" />

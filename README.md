@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.13.0 | 2026-12-23 | „Wie sind wir verwandt?“ zum Mitlesen: Beziehung je Generation, Satz in Alltagssprache, Antippen erklärt; älteste bekannte Vorfahren |
 | 0.12.0 | 2026-12-23 | „Lücken und Fehler“ mit „Passt so“; Familienbuch und einzelne Personen drucken oder als PDF speichern |
 | 0.11.0 | 2026-12-23 | Fächer der Vorfahren, Zeitleiste, Karte der Orte mit Ortssuche; Stammbaum und Fächer drucken |
 | 0.10.0 | 2026-12-23 | „Heute in der Familie“ mit Gedenktagen, „Wie sind wir verwandt?“, Lebensgeschichte vorlesen |

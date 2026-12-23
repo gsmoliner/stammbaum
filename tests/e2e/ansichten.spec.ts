@@ -18,6 +18,7 @@ const SEITEN = {
   "Alle Personen": "./#/personen",
   Verwandtschaft: "./#/verwandt/p_peter/p_rosa",
   "Verwandtschaft über eine Ehe": "./#/verwandt/p_ingrid/p_rosa",
+  "Älteste Vorfahren": "./#/aelteste/p_peter",
   Fächer: "./#/faecher/p_peter",
   Zeitleiste: "./#/zeitleiste/p_friedrich",
   Mehr: "./#/mehr",
@@ -275,6 +276,21 @@ test("Wie sind wir verwandt: von der Karte aus wählen, tauschen", async ({ page
   await expect(page.getByText("Peter Muster ist der Neffe von Rosa Muster.")).toBeVisible();
   await page.getByRole("button", { name: "Personen tauschen" }).click();
   await expect(page.getByText("Rosa Muster ist die Tante von Peter Muster.")).toBeVisible();
+  await expect(page.getByText(/^Friedrich, der Vater von Peter, und Rosa (sind|waren) Geschwister\.$/)).toBeVisible();
+  await page.getByRole("button", { name: /^Friedrich Muster/ }).click();
+  await expect(page.getByText("Friedrich Muster ist der Vater von Peter und der Bruder von Rosa.")).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("link", { name: "Zur Karte" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Friedrich Muster" })).toBeVisible();
+});
+
+test("Älteste Vorfahren: von der Startseite zum Weg, je Seite der Familie", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "Weg dorthin zeigen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Älteste Vorfahren von/ })).toBeVisible();
+  await expect(page.getByText(/Generationen zurück/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Seite der Mutter" }).click();
+  await expect(page.getByRole("button", { name: "Seite der Mutter" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("Heute in der Familie: Gedenktage zum heutigen Datum", async ({ page }) => {

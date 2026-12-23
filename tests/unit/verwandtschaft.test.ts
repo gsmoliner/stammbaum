@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 import { inStuecke } from "@/lib/vorlesen";
 import { gedenktage, gedenktext } from "@/model/gedenktage";
-import { blutsname, verwandtschaft } from "@/model/verwandtschaft";
+import type { Geschlecht, Person, Stammbaum } from "@/model/typen";
+import { aeltesteVorfahren, ahnenname, blutsname, erklaerung, fuerBeide, paarname, verwandtschaft } from "@/model/verwandtschaft";
 import { baum } from "./muster";
 
 const p = (id: string) => baum.personen[id]!;
@@ -41,6 +42,77 @@ test("Weg und gemeinsame Vorfahren", () => {
   expect(v.weg.map((s) => s.wie)).toEqual([undefined, "Vater", expect.stringMatching(/Vater|Mutter/), "Tochter"]);
   // Halbgeschwister haben nur einen gemeinsamen Elternteil.
   expect(verwandtschaft(baum, p("p_peter"), p("p_monika"))!.ueber!.vorfahren.map((x) => x.id)).toEqual(["p_friedrich"]);
+});
+
+/** Kleine Familie aus Zeilen „Kind: Vater + Mutter“; der letzte Buchstabe „a“ heißt Frau. */
+function familie(zeilen: Record<string, string>, geburten: Record<string, number> = {}): Stammbaum {
+  const personen: Record<string, Person> = {};
+  const familien: Stammbaum["familien"] = {};
+  const hole = (id: string) =>
+    (personen[id] ??= {
+      id, rev: 1, geaendert: "", geaendertVon: "", vorname: id, nachname: "Muster", geschlecht: (id.endsWith("a") ? "w" : "m") as Geschlecht,
+      medienIds: [], familienIds: [],
+      ereignisse: [{ id: `t${id}`, art: "tod" }, ...(geburten[id] ? [{ id: `g${id}`, art: "geburt" as const, datum: { text: "", art: "genau" as const, von: { j: geburten[id] } } }] : [])],
+    });
+  for (const [kind, eltern] of Object.entries(zeilen)) {
+    const [v, m] = eltern.split(" + ").map((id) => hole(id));
+    const f = (familien[eltern] ??= { id: eltern, rev: 1, geaendert: "", geaendertVon: "", partner1Id: v!.id, partner2Id: m!.id, kinderIds: [], ereignisse: [{ id: `h${eltern}`, art: "heirat" }] });
+    f.kinderIds.push(hole(kind).id);
+    hole(kind).elternFamilieId = eltern;
+    for (const p of [v!, m!]) if (!p.familienIds.includes(eltern)) p.familienIds.push(eltern);
+  }
+  return { ...baum, personen, familien };
+}
+const zwischen = (b: Stammbaum, x: string, y: string) => verwandtschaft(b, b.personen[x]!, b.personen[y]!)!;
+
+test("Erklärung in Alltagssprache", () => {
+  const b = familie({
+    Franz: "Ur + Ura", Josef: "Ur + Ura", Theresia: "Franz + Fa", Maria: "Josef + Ja", Paul: "Hans + Theresia", Nora: "Nik + Maria",
+    Halbert: "Ur + Zweita", Heinz: "Halbert + Ha",
+  });
+  expect(erklaerung(zwischen(b, "Theresia", "Maria"))).toBe("Ihre Väter Franz und Josef waren Brüder.");
+  expect(erklaerung(zwischen(b, "Paul", "Nora"))).toBe("Ihre Großväter Franz und Josef waren Brüder.");
+  expect(erklaerung(zwischen(b, "Theresia", "Heinz"))).toBe("Ihre Väter Franz und Halbert waren Halbbrüder.");
+  expect(erklaerung(zwischen(b, "Paul", "Josef"))).toBe("Franz, der Großvater von Paul, und Josef waren Brüder.");
+  expect(erklaerung(zwischen(b, "Franz", "Josef"))).toBe("Beide haben dieselben Eltern: Ur und Ura.");
+  expect(erklaerung(zwischen(b, "Franz", "Halbert"))).toBe("Beide haben denselben Vater: Ur.");
+  expect(erklaerung(zwischen(b, "Hans", "Josef"))).toBe("Josef ist der Onkel von Theresia, und Theresia war mit Hans verheiratet.");
+  expect(fuerBeide(b, b.personen.Josef!, b.personen.Paul!, b.personen.Nora!)).toBe("Josef Muster ist der Großonkel von Paul und der Großvater von Nora.");
+  const [f, j, t, m] = ["Franz", "Josef", "Theresia", "Maria"].map((id) => b.personen[id]!);
+  expect([paarname(f!, j!, 1), paarname(f!, t!, 2), paarname(t!, m!, 3), paarname(f!, b.personen.Halbert!, 1)]).toEqual([
+    "Brüder", "Cousin und Cousine", "Cousinen 2. Grades", "Halbbrüder",
+  ]);
+  expect([ahnenname([f!, t!], 1), ahnenname([f!, t!], 3), ahnenname([f!], 2)]).toEqual(["Eltern", "Urgroßeltern", "Großvater"]);
+});
+
+test("Mehrere Wege: der nächste zählt, der andere wird genannt", () => {
+  // Die Eltern von Kai sind Cousin und Cousine; Tom ist über beide mit ihm verwandt.
+  const b = familie({
+    Anton: "Ur + Ura", Berta: "Ur + Ura", Carl: "Anton + Xa", Dora: "Yves + Berta", Kai: "Carl + Dora", Emil: "Anton + Xa", Tom: "Emil + Za",
+  });
+  const v = zwischen(b, "Kai", "Tom");
+  expect(v.name).toBe("Cousin");
+  expect(v.ueber!.vorfahren.map((x) => x.id)).toEqual(["Anton", "Xa"]);
+  expect(v.weitere!.map((w) => [w.vorfahren.map((x) => x.id), w.name])).toEqual([[["Ur", "Ura"], "Cousin 2. Grades"]]);
+  // Gewöhnliche Cousins haben nur einen Weg, auch wenn die Urgroßeltern bekannt sind.
+  expect(zwischen(b, "Carl", "Dora").weitere).toBeUndefined();
+  expect(zwischen(b, "Tom", "Dora").weitere).toBeUndefined();
+});
+
+test("Älteste Vorfahren: frühestes Geburtsjahr und meiste Generationen, je Seite", () => {
+  const b = familie(
+    { Ich: "Vater + Mama", Vater: "Opa + Oma", Mama: "Gustl + Gerda", Gustl: "Alt + Alma" },
+    { Oma: 1801, Opa: 1810, Gustl: 1850, Mama: 1880 },
+  );
+  const suche = (seite?: "vater" | "mutter") => aeltesteVorfahren(b, b.personen.Ich!, seite);
+  // „Opa“ endet auf a, gilt hier also als Frau; für die Seite zählt nur, ob es über Vater oder Mutter geht.
+  expect(suche().fruehester!.person.id).toBe("Oma");
+  expect(suche().weitester).toMatchObject({ generationen: 3 });
+  expect(suche().weitester!.weg.map((p) => p.id)).toEqual(["Alt", "Gustl", "Mama", "Ich"]);
+  expect(suche().gleichWeit).toBe(1);
+  expect(suche("mutter").fruehester!.person.id).toBe("Gustl");
+  expect(suche("vater").weitester!.generationen).toBe(2);
+  expect(aeltesteVorfahren(b, b.personen.Alt!)).toEqual({ gleichWeit: 0 });
 });
 
 test("jede Beziehung gilt auch umgekehrt, der Weg beginnt und endet richtig", () => {
