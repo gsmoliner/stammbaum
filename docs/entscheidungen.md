@@ -42,4 +42,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | Hochladen als eine Anfrage (`multipart`) | Reicht laut Google bis 5 MB; der Bestand liegt weit darunter. |
 | 2026-12-23 | Fehlt die bekannte Datei in Drive, meldet die App das, statt eine neue anzulegen | Sonst entstünde nach versehentlichem Löschen oder entzogener Freigabe unbemerkt ein zweiter Stammbaum. |
 | 2026-12-23 | Vorübergehende Seite `#/freigabe-test` | Klärt mit zwei echten Konten, was die Dateiauswahl bei `drive.file` freischaltet. Nach dem Test entfernen. |
+| 2026-12-23 | Bearbeiter können nicht einfach den Ordner wählen | Test mit zwei echten Konten: Nach der Auswahl des Ordners sieht die App die Dateien des Eigentümers darin nicht, nur eigene. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

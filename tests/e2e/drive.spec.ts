@@ -138,6 +138,9 @@ test("Freigabe-Test läuft durch", async ({ page, google }) => {
   await status(page, "Dateien im Ordner sehen: 2 sichtbar");
   await page.getByRole("button", { name: "b) Dateien wählen" }).click();
   await status(page, "Ordner von „test-neu.json“ sichtbar: ja");
+  await page.getByRole("button", { name: "Nachsehen" }).click();
+  await status(page, "3 Dateien sichtbar, davon 1 vom zweiten Konto angelegt");
+  await status(page, "„test-daten.json“ lesen: Änderung vom zweiten Konto ist da");
   await expect(page.getByText("✗")).toHaveCount(0);
   expect(google.finde("test-neu.json")).toHaveLength(1);
   await pruefeLesbarkeit(page);
