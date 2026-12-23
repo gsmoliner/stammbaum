@@ -49,4 +49,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | Der Papierkorb wird bei der nächsten Änderung geleert, nicht beim Öffnen | Bloßes Ansehen soll nie etwas speichern, sonst entstünden Konflikte zwischen Geräten. |
 | 2026-12-23 | Leiste „Zurück zu …“, Spur der letzten fünf Personen und „Zur Stammperson“ über jeder Seite; am Handy ohne Spur | Vom Nutzer gewünscht: Beim Durchklicken soll man zurückfinden. „Zurück“ überspringt Formulare und gelöschte Personen. |
 | 2026-12-23 | Baumausschnitt, Auswahl, Suchtext und Filter gelten je Eintrag im Browser-Verlauf | Beim Zurückgehen steht alles wie vorher, beim neuen Öffnen beginnt die Ansicht frisch. |
+| 2026-12-23 | Acht Sammeldateien für Fotos, die Zuordnung ergibt sich aus der Kennung | Ein neues Foto lädt nur ein Achtel neu hoch, und kein Gerät muss sich merken, was wo liegt. |
+| 2026-12-23 | Originale zusätzlich als gewöhnliche Dateien im Ordner „Fotos“; die App löscht sie nie | Vom Nutzer gewählt. In Google Drive ohne die App ansehbar und nutzbar. |
+| 2026-12-23 | Die App zieht zu Cloudflare Pages um; `CF_PAGES` beim Bauen setzt den Basispfad auf „/“ | Vom Nutzer gewünscht: kürzere Adresse ohne Benutzernamen. Bis zum Umzug laufen beide Adressen, die alte leitet erst danach weiter. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

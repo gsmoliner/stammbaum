@@ -1,9 +1,10 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 import type { Fernzustand } from "@/drive/abgleich";
 import type { Sicherung } from "@/drive/sicherung";
 import type { Hinweis } from "@/gedcom/import";
 import type { Urheber } from "@/model/bearbeiten";
 import type { Stammbaum } from "@/model/typen";
+import type { Fotos } from "@/speicher/fotos";
 import type { Speicherstand } from "@/speicher/schreiber";
 
 export interface DriveZugang extends Fernzustand {
@@ -37,9 +38,18 @@ export interface Stand {
   wechsle: () => void;
   speicherstand: Speicherstand;
   speichereNochmal: () => void;
+  fotos: Fotos;
   /** Google Drive; fehlt beim Beispiel. */
   drive?: DriveZugang;
 }
+
+/** Adresse des Bildes zu einem Medium, sobald es in diesem Browser liegt. */
+export function useFoto(medienId: string | undefined): string | undefined {
+  const fotos = useContext(StandKontext)?.fotos;
+  return useSyncExternalStore(fotos?.beobachte ?? nichts, () => fotos?.adresse(medienId));
+}
+
+const nichts = () => () => {};
 
 export const StandKontext = createContext<Stand | null>(null);
 

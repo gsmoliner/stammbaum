@@ -11,6 +11,7 @@ interface Eintrag {
   geaendert: number;
   appProperties: Record<string, string>;
   inhalt: string;
+  ownedByMe: boolean;
 }
 
 /** Nachgebautes Google: Anmeldung ohne Fenster und ein Drive im Arbeitsspeicher, das alle Geräte teilen. */
@@ -20,6 +21,8 @@ export class FalschesGoogle {
   netz = true;
   konto = "opa@example.org";
   private nummer = 0;
+  /** Begonnene große Uploads: Kennung der Datei je Adresse. */
+  private begonnen = new Map<string, string>();
 
   async richteEin(context: BrowserContext) {
     await context.route("https://accounts.google.com/gsi/client", (r) =>
@@ -74,6 +77,13 @@ export class FalschesGoogle {
 
     if (url.pathname.endsWith("/permissions")) return json({ id: "p1" });
 
+    // Zweiter Schritt eines großen Uploads: nur der Inhalt.
+    const ziel = this.dateien.find((d) => d.id === this.begonnen.get(url.pathname));
+    if (ziel) {
+      Object.assign(ziel, { inhalt: anfrage.postDataBuffer()!.toString("utf8"), headRevisionId: `r${++this.nummer}`, geaendert: this.nummer });
+      return json(ziel);
+    }
+
     const id = /\/files\/([^/]+)$/.exec(url.pathname)?.[1];
     const vorhanden = this.dateien.find((d) => d.id === id);
     if (id && !vorhanden) return route.fulfill({ status: 404, body: "{}" });
@@ -105,10 +115,22 @@ export class FalschesGoogle {
       geaendert: 0,
       appProperties: {},
       inhalt: "",
+      ownedByMe: true,
     };
     Object.assign(datei, angaben, { geaendert: ++this.nummer });
     if (teile.length > 1) Object.assign(datei, { inhalt: teile[1], headRevisionId: `r${this.nummer}` });
     if (!vorhanden) this.dateien.push(datei);
+    if (url.searchParams.get("uploadType") === "resumable") {
+      const adresse = `/upload/begonnen/${this.nummer}`;
+      this.begonnen.set(adresse, datei.id);
+      return route.fulfill({
+        headers: {
+          Location: `https://www.googleapis.com${adresse}`,
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Expose-Headers": "Location",
+        },
+      });
+    }
     return json(datei);
   }
 }

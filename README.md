@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.8.0 | 2026-12-23 | Fotos: viele auf einmal mit Zuordnung zum Prüfen, einzeln auf der Personenkarte, Titel, Datum, Hauptfoto; Originale in Google Drive |
 | 0.7.0 | 2026-12-23 | Besser zurückfinden: „Zurück zu …“, letzte Personen, „Zur Stammperson“, Ausschnitt bleibt; Scheidungszeichen im Stammbaum |
 | 0.6.0 | 2026-12-23 | Heirat, Scheidung und Familiennotiz bearbeiten, Kinder umreihen, Verknüpfungen lösen, Papierkorb zum Zurückholen |
 | 0.5.0 | 2026-12-23 | Stammperson beim Einlesen wählen, „Alle Personen“ von A bis Z, „Ganzer Stammbaum“ auf einem Bild |

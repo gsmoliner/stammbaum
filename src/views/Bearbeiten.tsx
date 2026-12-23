@@ -3,6 +3,7 @@ import { Fragment, useEffect, useId, useRef, useState, type FormEvent, type Reac
 import { useBlocker, useNavigate, useParams, useSearchParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { DatumFeld } from "@/components/DatumFeld";
+import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { GeschlechtWahl } from "@/components/PersonHinzufuegen";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -239,7 +240,7 @@ function PersonFormular({ person }: { person: Person }) {
         </Teil>
 
         <Teil wert="fotos" titel="Fotos">
-          <p className="text-muted-foreground">Fotos lassen sich hinzufügen, sobald die App mit Google Drive verbunden ist.</p>
+          <Fotoleiste person={person} />
         </Teil>
       </Accordion>
 

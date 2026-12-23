@@ -10,13 +10,16 @@ export interface Datei {
   trashed?: boolean;
   parents?: string[];
   appProperties?: Record<string, string>;
+  ownedByMe?: boolean;
 }
 
 const API = "https://www.googleapis.com/drive/v3/files";
 const HOCHLADEN = "https://www.googleapis.com/upload/drive/v3/files";
-const FELDER = "id,name,headRevisionId,createdTime,trashed,parents,appProperties";
+const FELDER = "id,name,headRevisionId,createdTime,trashed,parents,appProperties,ownedByMe";
 export const ORDNER = "application/vnd.google-apps.folder";
 export const JSON_ART = "application/json";
+/** Etwas unter den 5 MB von Drive, weil Umlaute in der Übertragung zwei Bytes brauchen und Angaben dazukommen. */
+const GROSS = 2_000_000;
 
 const text = (wert: string) => `'${wert.replace(/['\\]/g, "\\$&")}'`;
 
@@ -65,10 +68,11 @@ export async function legeOrdnerAn(name: string, ordner?: string): Promise<Datei
 /** Legt eine Datei an oder ersetzt mit `id` den Inhalt einer vorhandenen. */
 export async function ladeHoch(
   metadaten: { name?: string; parents?: string[]; appProperties?: Record<string, string> },
-  daten: string,
+  daten: string | Blob,
   art: string,
   id?: string,
 ): Promise<Datei> {
+  if (daten instanceof Blob || daten.length > GROSS) return ladeGrosses(metadaten, new Blob([daten], { type: art }), id);
   const grenze = `grenze-${crypto.getRandomValues(new Uint32Array(4)).join("")}`;
   const koerper = [
     `--${grenze}`,
@@ -88,6 +92,19 @@ export async function ladeHoch(
     body: koerper,
   });
   return antwort.json() as Promise<Datei>;
+}
+
+/** Zuerst die Angaben, dann in einer zweiten Anfrage der Inhalt; so verlangt es Drive über 5 MB. */
+async function ladeGrosses(metadaten: object, daten: Blob, id?: string): Promise<Datei> {
+  const beginn = await rufe(`${HOCHLADEN}${id ? `/${id}` : ""}?uploadType=resumable&fields=${FELDER}`, {
+    method: id ? "PATCH" : "POST",
+    headers: { "Content-Type": `${JSON_ART}; charset=UTF-8`, "X-Upload-Content-Type": daten.type },
+    body: JSON.stringify(metadaten),
+  });
+  const ziel = beginn.headers.get("Location");
+  if (!ziel) throw new Error("Drive nennt keine Adresse zum Hochladen");
+  // Großzügige Frist: Am Handy dauern ein paar Megabyte leicht eine Minute.
+  return (await rufe(ziel, { method: "PUT", body: daten }, 300_000)).json() as Promise<Datei>;
 }
 
 /** Verschiebt in den Papierkorb von Drive; dort bleibt die Datei 30 Tage. */

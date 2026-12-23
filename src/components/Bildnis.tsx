@@ -1,6 +1,8 @@
+import { hauptfoto } from "@/model/fotos";
 import type { Person } from "@/model/typen";
 import { cn } from "@/lib/utils";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
+import { useFoto } from "@/stand/kontext";
 
 const GROESSEN = {
   klein: "size-11 text-lg",
@@ -8,19 +10,25 @@ const GROESSEN = {
   gross: "size-24 text-4xl sm:size-28 sm:text-5xl",
 };
 
-/** Platz für das Hauptfoto; solange keines da ist, steht die Initiale. Männer eckig, Frauen rund. */
+/** Hauptfoto; solange keines da ist, steht die Initiale. Männer eckig, Frauen rund. */
 export function Bildnis({ person, groesse = "klein" }: { person: Person; groesse?: keyof typeof GROESSEN }) {
+  const foto = useFoto(hauptfoto(person));
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "flex shrink-0 items-center justify-center border-2 font-serif font-semibold",
+        "flex shrink-0 overflow-hidden items-center justify-center border-2 font-serif font-semibold",
         GROESSEN[groesse],
         geschlechtsfarbe(person.geschlecht),
         person.geschlecht === "w" ? "rounded-full" : "rounded-[28%]",
       )}
     >
-      {(person.vorname || person.nachname || "?").charAt(0).toUpperCase()}
+      {foto ? (
+        // Köpfe sind auf Porträts meist im oberen Teil.
+        <img src={foto} alt="" className="size-full object-cover object-[50%_25%]" />
+      ) : (
+        (person.vorname || person.nachname || "?").charAt(0).toUpperCase()
+      )}
     </span>
   );
 }

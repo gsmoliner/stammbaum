@@ -94,6 +94,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **GEDCOM-Export** jederzeit (Ausstiegsweg, Weitergabe an andere Programme).
 - **Foto-Import:** Ordner auswählen oder ins Fenster ziehen → Zuordnung über Dateinamen aus den
   WinAhnen-Fotoverknüpfungen → Kontrollliste „Foto → Person“ (ändern, überspringen) → Upload nach Drive.
+  Ohne passenden Fotonamen schlägt die App anhand des Personennamens vor. Einzelne Fotos auch auf der Personenkarte.
   Original bleibt, zusätzlich verkleinerte Fassung (max. 1600 px) für die Anzeige. EXIF-Drehung beachten.
 
 ### Sicherung

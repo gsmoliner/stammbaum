@@ -88,8 +88,6 @@ export interface Datum {
 }
 
 export interface Medium extends Basis {
-  driveId?: string;
-  driveIdKlein?: string;
   dateiname: string;
   altPfad?: string;
   titel?: string;

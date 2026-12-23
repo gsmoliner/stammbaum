@@ -7,6 +7,7 @@ import type { Urheber } from "@/model/bearbeiten";
 import { raeumeAuf } from "@/model/papierkorb";
 import type { Stammbaum } from "@/model/typen";
 import { pruefliste } from "@/speicher/browser";
+import type { Fotos } from "@/speicher/fotos";
 import type { Schreiber, Speicherstand } from "@/speicher/schreiber";
 import { StandKontext, type Stand } from "@/stand/kontext";
 
@@ -16,6 +17,7 @@ interface Props {
   /** Fehlt beim Beispiel: Dann bleibt alles im Arbeitsspeicher. */
   schreiber?: Schreiber;
   abgleich?: Abgleich;
+  fotos: Fotos;
   onWechsel: () => void;
   onNeuLaden?: () => void;
   children: ReactNode;
@@ -31,7 +33,7 @@ interface Zustand {
 const KEINE: Hinweis[] = [];
 
 /** Hält den geöffneten Stammbaum und reicht jede Änderung an den Schreiber weiter. */
-export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, onWechsel, onNeuLaden, children }: Props) {
+export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, fotos, onWechsel, onNeuLaden, children }: Props) {
   const [stand, setzeStand] = useState<Zustand>({ baum: anfang, hinweise: offen });
   const [zuletzt, setzeZuletzt] = useState<string[]>([]);
   const [speicherstand, setzeSpeicherstand] = useState<Speicherstand>("gespeichert");
@@ -60,6 +62,8 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, onWe
     return () => window.removeEventListener("beforeunload", warne);
   }, [speicherstand]);
 
+  useEffect(() => void fotos.oeffne().catch(() => {}), [fotos]);
+
   // Eine Fassung aus der Ferne ist keine eigene Änderung und daher nicht rückgängig zu machen.
   const uebernimm = useCallback((baum: Stammbaum) => setzeStand(({ hinweise }) => ({ baum, hinweise })), []);
 
@@ -67,7 +71,7 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, onWe
     setzeStand((s) => ({ baum, hinweise: hinweise ?? s.hinweise, vorher: { baum: s.baum, hinweise: s.hinweise }, text }));
   }, []);
 
-  const { bereit, drive } = useDrive(abgleich, stand.baum, uebernimm, ersetze);
+  const { bereit, drive } = useDrive(abgleich, stand.baum, fotos, uebernimm, ersetze);
   const email = drive?.email;
 
   const urheber = useCallback(
@@ -112,9 +116,10 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, onWe
         schreiber?.nochmal();
         abgleich?.nochmal();
       },
+      fotos,
       drive,
     }),
-    [stand, zuletzt, aendere, ersetze, rueckgaengig, hakeAb, merkeAngesehen, schreiber, abgleich, onWechsel, speicherstand, urheber, drive],
+    [stand, zuletzt, aendere, ersetze, rueckgaengig, hakeAb, merkeAngesehen, schreiber, abgleich, onWechsel, speicherstand, urheber, fotos, drive],
   );
   return (
     <StandKontext value={wert}>

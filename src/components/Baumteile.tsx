@@ -9,7 +9,9 @@ import { cn } from "@/lib/utils";
 import { alterText, kurzName, lebensjahre, lebenszeile, vollerName } from "@/model/abfragen";
 import { KASTEN, type Baumbild, type Kasten } from "@/model/baumlayout";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
+import { hauptfoto } from "@/model/fotos";
 import type { Person } from "@/model/typen";
+import { useFoto } from "@/stand/kontext";
 
 export function Linien({ bild: { rahmen, linien } }: { bild: Baumbild }) {
   return (
@@ -82,6 +84,8 @@ interface KaestchenProps {
 export function Kaestchen({ kasten, person, istMitte, klein, gewaehlt, onKlick, onFokus }: KaestchenProps) {
   const { breite, hoehe } = klein ? KLEINER_KASTEN : KASTEN;
   const lage = { left: kasten.x - breite / 2, top: kasten.y - hoehe / 2, width: breite, height: hoehe };
+  // Im Gesamtbild wären die Fotos zu klein, um jemanden zu erkennen.
+  const foto = useFoto(klein || kasten.fehlt ? undefined : hauptfoto(person));
   const beiTastatur = (e: React.FocusEvent) => e.currentTarget.matches(":focus-visible") && onFokus();
   if (kasten.fehlt) {
     const wer = kasten.fehlt === "vater" ? "Vater" : "Mutter";
@@ -108,16 +112,19 @@ export function Kaestchen({ kasten, person, istMitte, klein, gewaehlt, onKlick, 
       onFocus={beiTastatur}
       aria-pressed={gewaehlt}
       className={cn(
-        "absolute flex cursor-pointer flex-col items-center justify-center border-2 text-center leading-tight shadow-sm outline-none hover:shadow-md focus-visible:ring-4 focus-visible:ring-ring",
-        klein ? "px-1.5" : "px-3",
+        "absolute flex cursor-pointer items-center justify-center gap-1 border-2 text-center leading-tight shadow-sm outline-none hover:shadow-md focus-visible:ring-4 focus-visible:ring-ring",
+        klein ? "px-1.5" : foto ? "px-1" : "px-3",
         geschlechtsfarbe(person.geschlecht),
         person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-md",
         istMitte && "border-4 border-primary",
         gewaehlt && "ring-4 ring-primary/45",
       )}
     >
-      <span className="line-clamp-2 font-serif text-lg leading-[1.15] font-semibold">{kurzName(person)}</span>
-      <span className="mt-0.5">{lebensjahre(person)}</span>
+      {foto && <img src={foto} alt="" draggable={false} className="h-16 w-10 shrink-0 rounded-md object-cover object-[50%_25%]" />}
+      <span className="flex min-w-0 flex-col items-center">
+        <span className={cn("line-clamp-2 font-serif text-lg leading-[1.15] font-semibold", foto && "max-w-full text-base leading-[1.15] wrap-break-word hyphens-auto")}>{kurzName(person)}</span>
+        <span className="mt-0.5">{lebensjahre(person)}</span>
+      </span>
       {kasten.mehr && (
         <span className="absolute -right-2 -bottom-2 flex size-6 items-center justify-center rounded-full border border-baumlinie bg-card">
           <Network aria-hidden="true" className="size-3.5" />

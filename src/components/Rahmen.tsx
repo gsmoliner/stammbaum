@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { GEPLANT } from "@/lib/geplant";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
-import { geheWeiter, WegKontext, type Weg } from "@/stand/weg";
+import { geheWeiter, stelleImVerlauf, WegKontext, type Weg } from "@/stand/weg";
 
 /** Gemeinsamer Rahmen: am PC Seitenleiste links, am Handy Suche oben und Leiste unten. */
 export function Rahmen({ children }: { children: ReactNode }) {
@@ -93,7 +93,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
           onWahl={(p) => void navigiere(`/person/${p.id}`)}
         />
         {/* Neue Seiten beginnen oben, beim Zurückgehen steht man wieder an derselben Stelle. */}
-        <ScrollRestoration />
+        <ScrollRestoration getKey={stelleImVerlauf} />
       </div>
     </WegKontext>
   );

@@ -1,0 +1,128 @@
+import { angaben, inhalt, JSON_ART, ladeHoch, legeOrdnerAn, ORDNER, suche, type Datei } from "@/drive/dateien";
+import type { Stammbaum } from "@/model/typen";
+import type { Fotoeintrag, Fotos } from "@/speicher/fotos";
+
+/**
+ * Anzeigefassungen liegen gesammelt in wenigen Dateien, die der Eigentümer anlegt: Die App sieht beim einen keine
+ * Dateien, die ein anderer anlegt, wohl aber Änderungen an gemeinsamen (docs/entscheidungen.md).
+ */
+const ANZAHL = 8;
+const NAME = /^fotos-([1-8])\.json$/;
+
+interface Sammlung {
+  schemaVersion: 1;
+  fotos: Record<string, { art: string; daten: string }>;
+}
+
+/** Zuletzt übernommene Fassung je Sammeldatei. */
+export interface Fotostand {
+  lade(): Promise<Record<string, string>>;
+  speichere(stand: Record<string, string>): Promise<void>;
+}
+
+/** In welcher Sammeldatei ein Foto liegt; aus der Kennung berechnet, daher überall gleich und nirgends gespeichert. */
+export function sammlungVon(id: string): number {
+  let summe = 0;
+  for (const zeichen of id) summe = (summe * 31 + zeichen.charCodeAt(0)) % 65521;
+  return (summe % ANZAHL) + 1;
+}
+
+export async function gleicheFotosAb(
+  stammbaumDatei: string,
+  fotos: Fotos,
+  baum: () => Stammbaum,
+  stand: Fotostand,
+): Promise<void> {
+  await fotos.oeffne();
+  const { parents, ownedByMe } = await angaben(stammbaumDatei);
+  const ordner = parents?.[0];
+  if (!ordner) return;
+  const sammlungen = new Map<number, Datei>();
+  for (const d of await suche({ ordner })) {
+    const nr = Number(NAME.exec(d.name)?.[1]);
+    if (nr && !sammlungen.has(nr)) sammlungen.set(nr, d);
+  }
+  // Nur beim Eigentümer anlegen: Eigene Sammeldateien eines Bearbeiters würde sonst niemand sehen.
+  for (let nr = 1; ownedByMe && nr <= ANZAHL; nr++) {
+    if (sammlungen.has(nr)) continue;
+    const leer: Sammlung = { schemaVersion: 1, fotos: {} };
+    sammlungen.set(nr, await ladeHoch({ name: `fotos-${nr}.json`, parents: [ordner] }, JSON.stringify(leer), JSON_ART));
+  }
+
+  const bekannt = { ...(await stand.lade()) };
+  for (const [nr, datei] of sammlungen) {
+    if (bekannt[datei.id] !== datei.headRevisionId) {
+      await uebernimm(await liesSammlung(datei.id), nr, fotos, baum());
+      bekannt[datei.id] = datei.headRevisionId!;
+      await stand.speichere(bekannt);
+    }
+    const offen = fotos.alle().filter((e) => e.offen && sammlungVon(e.id) === nr);
+    if (!offen.length) continue;
+    bekannt[datei.id] = await ergaenze(datei.id, offen, baum());
+    await fotos.lege(offen.map((e) => ({ ...fotos.eintrag(e.id)!, offen: false })));
+    await stand.speichere(bekannt);
+  }
+  await legeOriginaleAb(ordner, fotos);
+}
+
+async function liesSammlung(id: string): Promise<Sammlung> {
+  const daten = JSON.parse(await inhalt(id)) as Sammlung;
+  if (daten.schemaVersion !== 1) throw new Error("Fotodatei einer neueren Fassung der App");
+  return daten;
+}
+
+async function uebernimm({ fotos: ferne }: Sammlung, nr: number, fotos: Fotos, baum: Stammbaum) {
+  const neue: Fotoeintrag[] = Object.entries(ferne)
+    .filter(([id]) => !fotos.hat(id))
+    .map(([id, { art, daten }]) => ({ id, klein: ausBase64(daten, art), offen: false }));
+  // Haben zwei gleichzeitig hochgeladen, kann ein Foto in Drive fehlen. Wer es noch hat, lädt es wieder hoch.
+  const verloren = fotos
+    .alle()
+    .filter((e) => !e.offen && sammlungVon(e.id) === nr && !(e.id in ferne) && e.id in baum.medien)
+    .map((e) => ({ ...e, offen: true }));
+  await fotos.lege([...neue, ...verloren]);
+}
+
+/** Fügt Fotos zum neuesten Inhalt der Sammeldatei hinzu und nimmt endgültig Gelöschtes heraus. */
+async function ergaenze(id: string, offen: Fotoeintrag[], baum: Stammbaum): Promise<string> {
+  const neue = Object.fromEntries(
+    await Promise.all(offen.map(async (e) => [e.id, { art: e.klein.type, daten: await zuBase64(e.klein) }] as const)),
+  );
+  // Unmittelbar davor lesen, damit das Zeitfenster für gleichzeitiges Hochladen klein bleibt.
+  const sammlung = await liesSammlung(id);
+  const geloescht = new Set(baum.verlauf.filter((v) => v.art === "geloescht").map((v) => v.id));
+  for (const e of baum.papierkorb) {
+    if (e.art === "medium") geloescht.delete((e.daten as { medium: { id: string } }).medium.id);
+  }
+  const bleibt = Object.entries(sammlung.fotos).filter(([m]) => m in baum.medien || !geloescht.has(m));
+  const daten = JSON.stringify({ ...sammlung, fotos: { ...Object.fromEntries(bleibt), ...neue } });
+  return (await ladeHoch({}, daten, JSON_ART, id)).headRevisionId!;
+}
+
+/** Originale sind gewöhnliche Dateien im Ordner „Fotos“, zum Ansehen und Herunterladen in Google Drive. */
+async function legeOriginaleAb(ordner: string, fotos: Fotos) {
+  const offen = fotos.alle().filter((e) => e.original);
+  if (!offen.length) return;
+  const [vorhanden] = await suche({ name: "Fotos", ordner, art: ORDNER });
+  const ziel = (vorhanden ?? (await legeOrdnerAn("Fotos", ordner))).id;
+  for (const e of offen) {
+    const { daten, name } = e.original!;
+    await ladeHoch({ name, parents: [ziel], appProperties: { medium: e.id } }, daten, daten.type || "application/octet-stream");
+    const ohne = { ...fotos.eintrag(e.id)! };
+    delete ohne.original;
+    await fotos.lege([ohne]);
+  }
+}
+
+async function zuBase64(blob: Blob): Promise<string> {
+  const leser = new FileReader();
+  return new Promise((ja, nein) => {
+    leser.onload = () => ja((leser.result as string).split(",")[1]!);
+    leser.onerror = () => nein(leser.error);
+    leser.readAsDataURL(blob);
+  });
+}
+
+function ausBase64(text: string, art: string): Blob {
+  return new Blob([Uint8Array.from(atob(text), (z) => z.charCodeAt(0))], { type: art });
+}

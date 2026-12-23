@@ -1,5 +1,6 @@
 import { kurzName, partnerIds } from "@/model/abfragen";
 import type { Urheber } from "@/model/bearbeiten";
+import { holeFotoZurueck, type GeloeschtesFoto } from "@/model/fotos";
 import type { Familie, PapierkorbEintrag, Person, Stammbaum } from "@/model/typen";
 
 const TAGE = 30;
@@ -32,13 +33,15 @@ export function eintragName(baum: Stammbaum, { art, daten }: PapierkorbEintrag):
     const namen = [...partnerIds(familie), ...familie.kinderIds].flatMap((id) => baum.personen[id] ?? []).map(kurzName);
     return `Verbindung ${namen.join(" und ") || "ohne Personen"}`;
   }
-  return "Foto";
+  const { medium } = daten as GeloeschtesFoto;
+  return `Foto ${medium.titel ?? medium.dateiname}`;
 }
 
 /** Holt eine Person samt ihren Verknüpfungen oder eine gelöste Familie zurück. */
 export function stelleWiederHer(baum: Stammbaum, eintrag: PapierkorbEintrag, urheber: Urheber): Stammbaum {
   const personen = { ...baum.personen };
   const familien = { ...baum.familien };
+  let { medien } = baum;
   let id: string;
   if (eintrag.art === "person") {
     const { person, familien: fruehere } = eintrag.daten as GeloeschtePerson;
@@ -51,9 +54,16 @@ export function stelleWiederHer(baum: Stammbaum, eintrag: PapierkorbEintrag, urh
     const familie = eintrag.daten as Familie;
     id = familie.id;
     verbinde(personen, familien, familie, urheber);
-  } else return baum;
+  } else {
+    const foto = eintrag.daten as GeloeschtesFoto;
+    id = foto.medium.id;
+    const mit = holeFotoZurueck(baum, foto, urheber);
+    Object.assign(personen, mit.personen);
+    medien = mit.medien;
+  }
   return {
     ...baum,
+    medien,
     meta: { ...baum.meta, geaendert: urheber.zeit },
     personen,
     familien,
