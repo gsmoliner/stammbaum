@@ -1,4 +1,4 @@
-import { Network, UserPlus } from "lucide-react";
+import { Inbox, Network, UserPlus } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
@@ -12,7 +12,8 @@ import { lebenszeile, vollerName } from "@/model/abfragen";
 import { useStand } from "@/stand/kontext";
 
 export function Startseite() {
-  const { baum, zuletzt, aendere } = useStand();
+  const { baum, zuletzt, aendere, drive } = useStand();
+  const antworten = drive?.ergaenzungen.neue ?? 0;
   const navigiere = useNavigate();
   const [neu, setzeNeu] = useState(false);
   const [wahl, setzeWahl] = useState(false);
@@ -25,6 +26,14 @@ export function Startseite() {
       <p className="mt-2 text-lg text-muted-foreground">
         {Object.keys(baum.personen).length} Personen · {Object.keys(baum.familien).length} Familien
       </p>
+
+      {antworten > 0 && (
+        <p className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border-2 border-primary bg-card p-4 text-lg">
+          <Inbox aria-hidden="true" className="size-6 text-primary" />
+          {antworten === 1 ? "Eine Antwort von Verwandten ist da." : `${antworten} Antworten von Verwandten sind da.`}
+          <Button asChild><Link to="/ergaenzungen">Ansehen</Link></Button>
+        </p>
+      )}
 
       <section aria-labelledby="suche" className="mt-8">
         <h2 id="suche" className="mb-3 text-2xl font-semibold">Wen suchst du?</h2>

@@ -1,0 +1,172 @@
+import { expect, test } from "vitest";
+import { onRequest } from "../../functions/api/briefkasten/[[weg]]";
+import { CODE, FalscherSpeicher } from "../kasten";
+import { entpackeAntwort, packeAntwort } from "@/lib/ergaenzungspaket";
+import { entsiegle, istGeheimnis, kennungAus, neuesGeheimnis, neuesPaar, oeffneBitte, UmschlagDefekt, verschliesseBitte, versiegle } from "@/lib/umschlag";
+import { ereignis, kinderVon, partnerIn } from "@/model/abfragen";
+import { leseDatum } from "@/model/datum";
+import { fragenAn, jetzigerWert, liesAntwort, mitAusfuellbare, uebernimm, vorschlaege, type Antwort, type Auswahl, type Personenantwort } from "@/model/ergaenzung";
+import type { Ereignis, Familie, Person, Stammbaum } from "@/model/typen";
+import { baum as muster } from "./muster";
+
+const bytes = (t: string) => new TextEncoder().encode(t);
+const wer = { von: "test", zeit: "2026-12-23T12:00:00.000Z" };
+const basis = { rev: 1, geaendert: "", geaendertVon: "" };
+const wann = (art: Ereignis["art"], datum: string, ort?: string): Ereignis => ({ id: `${art}${datum}`, art, datum: leseDatum(datum), ...(ort && { ort }) });
+const person = (id: string, mehr: Partial<Person> = {}): Person => ({ ...basis, id, vorname: id, nachname: "Muster", geschlecht: "u", ereignisse: [], medienIds: [], familienIds: [], ...mehr });
+const familie = (id: string, mehr: Partial<Familie>): Familie => ({ ...basis, id, kinderIds: [], ereignisse: [], ...mehr });
+const leer: Personenantwort = { felder: {}, ehen: [], kinder: [], fotos: [] };
+const zeile = (mehr: object) => ({ vorname: "", nachname: "", geschlecht: "u" as const, datum: "", ort: "", ...mehr });
+
+const stand: Stammbaum = {
+  ...muster,
+  personen: {
+    Karl: person("Karl", { geschlecht: "m", familienIds: ["f1"], ereignisse: [wann("geburt", "1920"), wann("tod", "1990")] }),
+    Anna: person("Anna", { geschlecht: "w", familienIds: ["f1"], ereignisse: [wann("geburt", "1955", "Musterdorf")] }),
+    Eva: person("Eva", { geschlecht: "w", elternFamilieId: "f1", familienIds: ["f2"], beruf: "Lehrerin", ereignisse: [wann("geburt", "1980")] }),
+    Tom: person("Tom", { geschlecht: "m", familienIds: ["f2"] }),
+    Lea: person("Lea", { elternFamilieId: "f2" }),
+  },
+  familien: {
+    f1: familie("f1", { partner1Id: "Karl", partner2Id: "Anna", kinderIds: ["Eva"] }),
+    f2: familie("f2", { partner1Id: "Tom", partner2Id: "Eva", kinderIds: ["Lea"], notiz: "bleibt" }),
+  },
+};
+const eva = stand.personen.Eva!;
+
+test("Umschlag: Bitte nur mit dem Link lesbar, Antwort nur mit dem privaten Schlüssel", async () => {
+  const [geheim, anderes] = [neuesGeheimnis(), neuesGeheimnis()];
+  expect(istGeheimnis(geheim)).toBe(true);
+  expect(await kennungAus(geheim)).toMatch(/^[\w-]{22}$/);
+  expect(await kennungAus(geheim)).not.toBe(geheim);
+  const bitte = await verschliesseBitte(bytes("Fragen"), geheim);
+  expect(new TextDecoder().decode(await oeffneBitte(bitte, geheim))).toBe("Fragen");
+  await expect(oeffneBitte(bitte, anderes)).rejects.toThrow(UmschlagDefekt);
+
+  const [paar, fremd] = [await neuesPaar(), await neuesPaar()];
+  const antwort = await versiegle(bytes("Antwort"), paar.oeffentlich, "a");
+  expect(new TextDecoder().decode(await entsiegle(antwort, paar.privat, "a"))).toBe("Antwort");
+  await expect(entsiegle(antwort, fremd.privat, "a")).rejects.toThrow(UmschlagDefekt);
+  // Eine Antwort lässt sich nicht einer anderen Bitte unterschieben.
+  await expect(entsiegle(antwort, paar.privat, "b")).rejects.toThrow(UmschlagDefekt);
+});
+
+const ID = "abcdefghijklmnopqrstuv";
+function kasten(env: object = {}) {
+  const speicher = new FalscherSpeicher();
+  const rufe = async (methode: string, weg: string, { code, inhalt }: { code?: string; inhalt?: string } = {}) => {
+    const headers = { ...(code && { "X-Code": code }), ...(inhalt && { "Content-Length": String(bytes(inhalt).length) }) };
+    return onRequest({ request: new Request(`https://x.example/api/briefkasten${weg}`, { method: methode, headers, body: inhalt }), env: { BRIEFKASTEN: speicher, BRIEFKASTEN_CODE: CODE, ...env } });
+  };
+  return { speicher, rufe };
+}
+
+test("Briefkasten: nur der Eigentümer legt Bitten an, holt ab und löscht", async () => {
+  const { speicher, rufe } = kasten();
+  const status = async (...a: Parameters<typeof rufe>) => (await rufe(...a)).status;
+  expect([await status("GET", "", { code: CODE }), await status("GET", "", { code: "falsch" }), await status("GET", "")]).toEqual([204, 401, 401]);
+  expect(await status("PUT", `/bitte/${ID}`, { inhalt: "x" })).toBe(401);
+  // Ohne offene Bitte lässt sich nichts einwerfen.
+  expect(await status("PUT", `/antwort/${ID}`, { inhalt: "x" })).toBe(404);
+  expect(await status("PUT", `/bitte/${ID}`, { inhalt: "Fragen", code: CODE })).toBe(204);
+  expect(await (await rufe("GET", `/bitte/${ID}`)).text()).toBe("Fragen");
+  expect(await status("PUT", `/antwort/${ID}`, { inhalt: "erste" })).toBe(204);
+  expect(await status("PUT", `/antwort/${ID}`, { inhalt: "zweite" })).toBe(204);
+  expect(await status("GET", `/antwort/${ID}`)).toBe(401);
+  expect(await (await rufe("GET", `/antwort/${ID}`, { code: CODE })).text()).toBe("zweite");
+  expect([...speicher.daten.values()].map((d) => d.ttl)).toEqual([2592000, 2592000]);
+  expect(await status("DELETE", `/bitte/${ID}`)).toBe(401);
+  expect(await status("DELETE", `/bitte/${ID}`, { code: CODE })).toBe(204);
+  expect(speicher.daten.size).toBe(0);
+  expect(await status("GET", "/bitte/..%2f")).toBe(404);
+});
+
+test("Briefkasten: Grenzen für Größe und Anzahl, nicht eingerichtet", async () => {
+  const { rufe } = kasten();
+  await rufe("PUT", `/bitte/${ID}`, { inhalt: "x", code: CODE });
+  expect((await rufe("PUT", `/bitte/${ID}`, { inhalt: "x".repeat(50_001), code: CODE })).status).toBe(413);
+  expect((await rufe("PUT", `/antwort/${ID}`)).status).toBe(413);
+  expect((await rufe("PUT", `/antwort/${ID}`, { inhalt: "x".repeat(8_000_001) })).status).toBe(413);
+  const mal = [];
+  for (let i = 0; i < 21; i++) mal.push((await rufe("PUT", `/antwort/${ID}`, { inhalt: "x" })).status);
+  expect(mal.filter((s) => s === 204)).toHaveLength(20);
+  expect(mal.at(-1)).toBe(429);
+  for (const env of [{ BRIEFKASTEN: undefined }, { BRIEFKASTEN_CODE: undefined }, { BRIEFKASTEN_CODE: "kurz" }]) {
+    const antwort = await kasten(env).rufe("GET", "", { code: "kurz" });
+    expect([antwort.status, antwort.headers.get("X-Briefkasten")]).toEqual([503, "1"]);
+  }
+});
+
+test("Formular: nur Lücken, nichts Vorhandenes, keine Krankheiten", () => {
+  const f = fragenAn(stand, eva);
+  expect(f).toEqual({ name: "Eva Muster", verstorben: false, felder: ["geburtsname", "geburtsort", "wohnort", "ausbildung", "geschichte"], ehen: true, kinder: true });
+  expect(JSON.stringify(f)).not.toMatch(/Tom|Lea|1980|Lehrerin/);
+  expect(fragenAn(stand, stand.personen.Karl!, "Vater").felder).not.toContain("geburtsname");
+  expect(fragenAn(stand, stand.personen.Karl!, "Vater").felder).toContain("sterbeort");
+  // Anna lebt vielleicht noch, sie fragt man selbst.
+  expect(mitAusfuellbare(stand, eva).map((m) => [m.person.id, m.wer])).toEqual([["Karl", "Vater"]]);
+});
+
+test("Übernehmen: nur Ausgewähltes, Vorhandenes bleibt", () => {
+  const antwort: Personenantwort = {
+    ...leer,
+    felder: { geburtsname: "Beispiel", geburtsdatum: "4.5.1980", geburtsort: "Neustadt", beruf: "Direktorin", geschichte: "Neu" },
+    ehen: [zeile({ vorname: "Tom", datum: "2005", ort: "Musterstadt" })],
+    kinder: [zeile({ vorname: "Lea", datum: "2010" }), zeile({ vorname: "Max", geschlecht: "m" })],
+  };
+  const liste = vorschlaege(stand, eva, antwort);
+  const alle = liste.map((v): Auswahl => ({ vorschlag: v, ziel: v.art === "feld" ? undefined : v.ziele[0]!.wert }));
+  expect(alle.map((a) => a.ziel).filter(Boolean)).toEqual(["f2", "Lea", "neu:f2"]);
+  expect(jetzigerWert(stand, eva, alle.find((a) => a.vorschlag.id === "beruf")!)).toBe("Lehrerin");
+
+  const neu = uebernimm(stand, "Eva", alle.filter((a) => a.vorschlag.id !== "beruf"), wer);
+  const p = neu.personen.Eva!;
+  expect([p.weitereNamen, p.beruf, p.notiz]).toEqual([["geb. Beispiel"], "Lehrerin", "Neu"]);
+  expect(p.ereignisse).toHaveLength(1);
+  expect(ereignis(p, "geburt")).toMatchObject({ ort: "Neustadt", datum: { text: "4.5.1980" } });
+  expect(neu.familien.f2).toMatchObject({ notiz: "bleibt" });
+  expect(ereignis(neu.familien.f2!, "heirat")).toMatchObject({ ort: "Musterstadt", datum: { text: "2005" } });
+  expect(kinderVon(neu, neu.familien.f2!).map((k) => k.vorname)).toEqual(["Lea", "Max"]);
+  expect(ereignis(neu.personen.Lea!, "geburt")?.datum?.text).toBe("2010");
+  expect(Object.keys(neu.personen)).toHaveLength(6);
+  expect(stand.personen.Eva).toBe(eva);
+  expect(uebernimm(stand, "Eva", [], wer)).toBe(stand);
+});
+
+test("Neue Ehe mit Kind bei jemandem ohne Familie landet in derselben Familie", () => {
+  const allein = { ...stand, personen: { ...stand.personen, Uli: person("Uli") } };
+  const liste = vorschlaege(allein, allein.personen.Uli!, { ...leer, ehen: [zeile({ vorname: "Rosa", geschlecht: "w" })], kinder: [zeile({ vorname: "Ida" })] });
+  const neu = uebernimm(allein, "Uli", liste.map((v) => ({ vorschlag: v, ziel: "neu" })), wer);
+  const uli = neu.personen.Uli!;
+  expect(uli.familienIds).toHaveLength(1);
+  const f = neu.familien[uli.familienIds[0]!]!;
+  expect([partnerIn(neu, f, uli)?.vorname, kinderVon(neu, f).map((k) => k.vorname)]).toEqual(["Rosa", ["Ida"]]);
+});
+
+test("Gleiche Angaben sind kein Vorschlag, eine Geschichte wird angehängt", () => {
+  const mit = { ...eva, notiz: "Alt" };
+  const da = { ...stand, personen: { ...stand.personen, Eva: mit } };
+  const liste = vorschlaege(da, mit, { ...leer, felder: { beruf: "Lehrerin", geburtsdatum: "1980", geschichte: "Neu" } });
+  expect(liste.map((v) => v.id)).toEqual(["geschichte"]);
+  expect(uebernimm(da, "Eva", [{ vorschlag: liste[0]! }], wer).personen.Eva!.notiz).toBe("Alt\n\nNeu");
+});
+
+test("Antwort von außen: Unbekanntes fällt weg, Längen sind begrenzt", async () => {
+  const roh = {
+    schemaVersion: 1,
+    zeit: "2026-12-23",
+    hinweis: 5,
+    personen: [{ felder: { beruf: "x".repeat(999), ursache: "geheim", geburtsort: { a: 1 } }, ehen: "nein", kinder: [{}, { vorname: " Max ", geschlecht: "z" }], fotos: Array(9).fill("f") }, null],
+  };
+  const a = liesAntwort(roh);
+  expect(Object.keys(a.personen[0]!.felder)).toEqual(["beruf"]);
+  expect(a.personen[0]!.felder.beruf).toHaveLength(200);
+  expect(a.personen[0]!.kinder).toEqual([zeile({ vorname: "Max" })]);
+  expect([a.hinweis, a.personen[0]!.fotos.length, a.personen[1]]).toEqual(["", 5, leer]);
+  expect(() => liesAntwort({ schemaVersion: 2 })).toThrow();
+
+  const antwort: Antwort = { schemaVersion: 1, zeit: "z", hinweis: "Grüße", personen: [{ ...leer, fotos: ["b1", "b2"] }] };
+  const paket = entpackeAntwort(await packeAntwort(antwort, new Map([["b1", new Blob(["eins"])], ["b2", new Blob(["zwei!"])]])));
+  expect(paket.antwort).toEqual(antwort);
+  expect([...paket.fotos].map(([id, b]) => [id, b.size])).toEqual([["b1", 4], ["b2", 5]]);
+});

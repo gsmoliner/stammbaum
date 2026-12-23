@@ -110,6 +110,15 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Zweifel lebend, außer das Geburtsjahr schließt es aus.
 - Aktualisiert sich bei Änderungen höchstens einmal am Tag, sobald der Eigentümer mit Google verbunden ist, oder auf Klick.
 
+### Ergänzungen von Verwandten
+- „Um Ergänzung bitten“ auf der Personenkarte erzeugt einen Link für eine Person, 30 Tage gültig, jederzeit
+  zurückziehbar. Verschickt wird er per WhatsApp, E-Mail oder Kopieren. Nur der Eigentümer kann bitten.
+- Das Formular braucht kein Google-Konto. Es nennt nur Namen und fragt nur nach dem, was fehlt, auf Wunsch auch zu
+  verstorbenen Eltern und Großeltern. Nach Krankheiten und Todesursachen wird nicht gefragt. Bis zu 5 Fotos je Person.
+- Die Antwort steht als Vorschlag da, neu neben bisher. **Übernommen wird nur Angehaktes**, in einem Schritt und
+  rückgängig machbar. Vorgewählt ist nur, was eine Lücke füllt. Danach noch 30 Tage nachzulesen.
+- Gibt es nur an der Adresse bei Cloudflare, weil dort der Briefkasten läuft.
+
 ### Import und Export
 - **GEDCOM-Import** (einmalig für den WinAhnen-Bestand, später auch für Ergänzungen): Vorschau mit Zahlen,
   Prüfliste der Auffälligkeiten, erst nach Bestätigung übernehmen. Details `docs/import.md`.

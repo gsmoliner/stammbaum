@@ -1,0 +1,61 @@
+/** Zugang zum Briefkasten (functions/api/briefkasten). Es gibt ihn nur an der Adresse bei Cloudflare. */
+const ADRESSE = "/api/briefkasten";
+
+export type Grund =
+  /** An dieser Adresse gibt es keinen, oder er ist noch nicht eingerichtet. */
+  | "fehlt"
+  | "code"
+  /** Zurückgezogen, abgelaufen oder schon abgeholt. */
+  | "ungueltig"
+  | "gross"
+  | "zuoft"
+  | "netz";
+
+export class BriefkastenFehler extends Error {
+  override name = "BriefkastenFehler";
+  constructor(readonly grund: Grund) {
+    super(`Briefkasten: ${grund}`);
+  }
+}
+
+const GRUENDE: Record<number, Grund> = { 401: "code", 404: "ungueltig", 413: "gross", 429: "zuoft", 503: "fehlt" };
+
+async function rufe(weg: string, init: RequestInit & { code?: string } = {}): Promise<Response> {
+  const { code, ...rest } = init;
+  let antwort: Response;
+  try {
+    antwort = await fetch(`${ADRESSE}${weg}`, {
+      ...rest,
+      headers: code ? { "X-Code": code } : {},
+      // Fotos brauchen am Handy leicht eine Minute.
+      signal: AbortSignal.timeout(180_000),
+    });
+  } catch {
+    throw new BriefkastenFehler("netz");
+  }
+  if (antwort.headers.get("X-Briefkasten") !== "1") throw new BriefkastenFehler("fehlt");
+  if (!antwort.ok) throw new BriefkastenFehler(GRUENDE[antwort.status] ?? "netz");
+  return antwort;
+}
+
+const bytes = async (antwort: Response) => new Uint8Array(await antwort.arrayBuffer());
+
+export const briefkasten = {
+  pruefeCode: async (code: string) => void (await rufe("", { code })),
+  legeBitte: async (id: string, inhalt: Uint8Array<ArrayBuffer>, code: string) =>
+    void (await rufe(`/bitte/${id}`, { method: "PUT", body: inhalt, code })),
+  liesBitte: async (id: string) => bytes(await rufe(`/bitte/${id}`)),
+  /** Entfernt auch eine wartende Antwort. */
+  entferne: async (id: string, code: string) => void (await rufe(`/bitte/${id}`, { method: "DELETE", code })),
+  wirfEin: async (id: string, inhalt: Uint8Array<ArrayBuffer>) =>
+    void (await rufe(`/antwort/${id}`, { method: "PUT", body: inhalt })),
+  /** `undefined`, solange niemand geantwortet hat. */
+  async hole(id: string, code: string): Promise<Uint8Array<ArrayBuffer> | undefined> {
+    try {
+      return await bytes(await rufe(`/antwort/${id}`, { code }));
+    } catch (e) {
+      if (e instanceof BriefkastenFehler && e.grund === "ungueltig") return undefined;
+      throw e;
+    }
+  },
+};

@@ -1,4 +1,4 @@
-import { GalleryHorizontalEnd, History, Network, Pencil, Printer, Waypoints } from "lucide-react";
+import { GalleryHorizontalEnd, History, Network, Pencil, Printer, Send, Waypoints } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -14,7 +14,7 @@ import { useStand } from "@/stand/kontext";
 
 export function Personenkarte() {
   const { id = "" } = useParams();
-  const { baum, merkeAngesehen, gast } = useStand();
+  const { baum, merkeAngesehen, gast, drive } = useStand();
   const person = baum.personen[id];
   const gibtEs = !!person;
   useEffect(() => {
@@ -79,6 +79,11 @@ export function Personenkarte() {
           <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
             <Link to={`/buch/${id}?umfang=person`}><Printer aria-hidden="true" />Drucken</Link>
           </Button>
+          {drive && (
+            <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+              <Link to={`/bitten/${id}`}><Send aria-hidden="true" />Um Ergänzung bitten</Link>
+            </Button>
+          )}
         </Abschnitt>
         {(!gast || person.notiz) && <Abschnitt titel="Lebensgeschichte" className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:p-8">
           {person.notiz ? (

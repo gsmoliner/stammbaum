@@ -28,6 +28,17 @@ vorgehen und diese Datei nachziehen.
 6. Projektnummer (*Projekteinstellungen*) notieren – der Picker braucht sie als `appId`.
 7. Client-ID, API-Schlüssel und Projektnummer in `src/config.ts` eintragen (öffentlich, siehe CLAUDE.md).
 
+## 2a. Briefkasten für Ergänzungen (Cloudflare)
+Nur an der Adresse bei Cloudflare Pages, im kostenlosen Tarif. Grenzen laut
+[Cloudflare-Doku](https://developers.cloudflare.com/kv/platform/limits/): 1.000 Schreibzugriffe und 100.000
+Lesezugriffe am Tag, 1 GB Speicher.
+1. *Workers KV → Create instance*, Name `ahnenbuch-briefkasten`.
+2. *Workers & Pages → Projekt → Settings → Bindings → Add → KV namespace:* Variable `BRIEFKASTEN`, eben angelegter Speicher.
+3. *Settings → Variables and Secrets → Add:* `BRIEFKASTEN_CODE`, verschlüsselt (*Encrypt*), selbst gewählt, mindestens
+   20 Zeichen. Nie ins Repo oder in einen Chat.
+4. Projekt neu veröffentlichen, erst dann gelten die Einstellungen.
+5. In der App unter „Ergänzungen“ einmal denselben Code eingeben.
+
 ## 3. Erster Start beim Hauptnutzer
 1. App-Link am PC öffnen, mit **seinem** Google-Konto anmelden, Zugriff erlauben.
 2. Mit dem ersten Speichern legt die App in seinem Drive den Ordner `Stammbaum` an.

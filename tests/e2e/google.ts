@@ -59,7 +59,7 @@ export class FalschesGoogle {
 
   aendere(id: string, inhalt: string) {
     const datei = this.dateien.find((d) => d.id === id)!;
-    Object.assign(datei, { inhalt, headRevisionId: `r${++this.nummer}`, geaendert: this.nummer, appProperties: {} });
+    Object.assign(datei, { inhalt, roh: undefined, headRevisionId: `r${++this.nummer}`, geaendert: this.nummer, appProperties: {} });
   }
 
   private async antworte(route: Route) {
@@ -107,7 +107,7 @@ export class FalschesGoogle {
       return route.fulfill({ status: 204 });
     }
     if (anfrage.method() === "GET") {
-      if (vorhanden) return url.searchParams.get("alt") === "media" ? route.fulfill({ body: vorhanden.inhalt }) : json(vorhanden);
+      if (vorhanden) return url.searchParams.get("alt") === "media" ? route.fulfill({ body: vorhanden.roh ?? vorhanden.inhalt }) : json(vorhanden);
       const q = url.searchParams.get("q")!;
       const name = /name = '([^']*)'/.exec(q)?.[1];
       const ordner = /'([^']*)' in parents/.exec(q)?.[1];
@@ -136,7 +136,7 @@ export class FalschesGoogle {
       ownedByMe: true,
     };
     Object.assign(datei, angaben, { geaendert: ++this.nummer });
-    if (teile.length > 1) Object.assign(datei, { inhalt: teile[1], headRevisionId: `r${this.nummer}` });
+    if (teile.length > 1) Object.assign(datei, { inhalt: teile[1], roh: undefined, headRevisionId: `r${this.nummer}` });
     if (!vorhanden) this.dateien.push(datei);
     if (url.searchParams.get("uploadType") === "resumable") {
       const adresse = `/upload/begonnen/${this.nummer}`;

@@ -1,5 +1,6 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
 import type { Fernzustand } from "@/drive/abgleich";
+import type { Ergaenzungen, Anfrage, NeueAnfrage, OffeneAntwort } from "@/drive/ergaenzungen";
 import type { Familienlink } from "@/drive/familienlink";
 import type { Sicherung } from "@/drive/sicherung";
 import type { Hinweis } from "@/gedcom/import";
@@ -23,6 +24,20 @@ export interface DriveZugang extends Fernzustand {
     schalteAb: () => Promise<void>;
     /** Nur der Eigentümer der Daten darf teilen. */
     darf: () => Promise<boolean>;
+  };
+  ergaenzungen: {
+    /** Antworten, die noch niemand angesehen hat, soweit schon abgeholt. */
+    neue: number;
+    /** `undefined`, wenn der Stammbaum jemand anderem gehört: Nur der Eigentümer verschickt Bitten. */
+    lade: () => Promise<Ergaenzungen | undefined>;
+    /** Prüft den Code beim Briefkasten und merkt ihn sich. */
+    verbinde: (code: string) => Promise<Ergaenzungen>;
+    bitte: (neu: NeueAnfrage) => Promise<Anfrage>;
+    /** Holt neue Antworten aus dem Briefkasten nach Google Drive. */
+    hole: () => Promise<Ergaenzungen>;
+    oeffne: (geheim: string) => Promise<OffeneAntwort>;
+    erledige: (geheim: string) => Promise<void>;
+    zieheZurueck: (geheim: string) => Promise<Ergaenzungen>;
   };
 }
 
