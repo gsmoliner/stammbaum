@@ -1,4 +1,4 @@
-import { Network, Pencil, Waypoints } from "lucide-react";
+import { Network, Pencil, Printer, Waypoints } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -7,8 +7,8 @@ import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { Vorlesen } from "@/components/Vorlesen";
 import { Button } from "@/components/ui/button";
-import { alterText, EREIGNIS_NAMEN, lebenszeile, vollerName } from "@/model/abfragen";
-import { sortierwert, zeigeDatum } from "@/model/datum";
+import { alterText, EREIGNIS_NAMEN, lebenszeile, nachZeit, vollerName } from "@/model/abfragen";
+import { zeigeDatum } from "@/model/datum";
 import type { Ereignis, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 
@@ -66,6 +66,9 @@ export function Personenkarte() {
           <Button asChild variant="ghost" className="mt-4 -ml-2 px-2 text-primary">
             <Link to={`/verwandt/-/${id}`}><Waypoints aria-hidden="true" />Wie sind wir verwandt?</Link>
           </Button>
+          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+            <Link to={`/buch/${id}?umfang=person`}><Printer aria-hidden="true" />Drucken</Link>
+          </Button>
         </Abschnitt>
         <Abschnitt titel="Lebensgeschichte" className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:p-8">
           {person.notiz ? (
@@ -120,7 +123,7 @@ function Ereignisliste({ ereignisse }: { ereignisse: Ereignis[] }) {
   if (!ereignisse.length) return <p className="text-muted-foreground">Noch keine Ereignisse eingetragen.</p>;
   return (
     <ol className="grid gap-4 border-l-2 border-border pl-4">
-      {sortiert(ereignisse).map((e) => {
+      {nachZeit(ereignisse).map((e) => {
         const wann = e.datum && zeigeDatum(e.datum);
         const weiteres = [
           e.zeit && `${e.zeit} Uhr`,
@@ -141,11 +144,4 @@ function Ereignisliste({ ereignisse }: { ereignisse: Ereignis[] }) {
       })}
     </ol>
   );
-}
-
-// Geburt zuerst, Tod und Begräbnis zuletzt; dazwischen nach Datum. Ohne Datum bleibt die eingegebene Reihenfolge.
-function sortiert(ereignisse: Ereignis[]): Ereignis[] {
-  const rang = (e: Ereignis) => ({ geburt: 0, tod: 2, begraebnis: 3 })[e.art as "geburt" | "tod" | "begraebnis"] ?? 1;
-  const wert = (e: Ereignis) => (e.datum?.von ? sortierwert(e.datum.von) : Infinity);
-  return [...ereignisse].sort((a, b) => rang(a) - rang(b) || (wert(a) === wert(b) ? 0 : wert(a) - wert(b)));
 }

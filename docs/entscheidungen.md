@@ -56,4 +56,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | Vorlesen nur mit Stimmen, die auf dem Gerät liegen; sonst fehlt der Knopf | Netzstimmen der Browser schicken den Text an fremde Server. Lebensgeschichten sollen die Familie nicht verlassen. |
 | 2026-12-23 | Neue Abhängigkeit `leaflet` (dazu `@types/leaflet`) für die Karte der Orte | Bereits in Phase 0 gewählt; klein, ohne eigene Server. |
 | 2026-12-23 | Ortssuche bei Nominatim nur auf Klick, höchstens eine Anfrage je Sekunde, gesendet wird nur der Ortsname ohne Hausnummer; Funde kommen vor der Übernahme auf eine Prüfliste | [Nutzungsregeln](https://operations.osmfoundation.org/policies/nominatim/) und Datenschutz. Mit Häkchen je Ort, weil es viele Ortsnamen mehrfach gibt. |
+| 2026-12-23 | „Lücken und Fehler“ meldet Widersprüche nur, wenn sie auch bei unscharfen Daten sicher sind („um“ mit fünf Jahren Spielraum) | Sonst übersieht man echte Fehler zwischen lauter Fehlalarmen. |
+| 2026-12-23 | „Passt so“ merkt sich die beanstandeten Angaben mit (`ignorierteHinweise`) | Ändert jemand die Daten, wird neu geprüft. |
+| 2026-12-23 | Familienbuch ohne Adressen und Telefonnummern | Ein Buch wird weitergegeben. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

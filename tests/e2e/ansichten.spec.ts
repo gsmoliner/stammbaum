@@ -347,3 +347,35 @@ test("Karte: Orte suchen, prüfen, übernehmen und von Hand setzen", async ({ pa
   await expect(page.getByRole("button", { name: "Liegt woanders" })).toBeVisible();
   await expect(punkte).toHaveCount(vorher + 1);
 });
+
+test("Lücken und Fehler: „Passt so“ blendet aus, lässt sich zurückholen", async ({ page }) => {
+  await page.goto("./#/luecken");
+  await expect(page.getByRole("heading", { level: 1, name: "Lücken und Fehler" })).toBeVisible();
+  await page.getByRole("button", { name: /^Unklare Daten/ }).click();
+  const knoepfe = page.getByRole("button", { name: "Passt so" });
+  const vorher = await knoepfe.count();
+  expect(vorher).toBeGreaterThan(0);
+  await pruefeLesbarkeit(page);
+  await knoepfe.first().click();
+  await expect(knoepfe).toHaveCount(vorher - 1);
+  await page.getByRole("switch", { name: "Ausgeblendete zeigen (1)" }).click();
+  await page.getByRole("button", { name: /^Unklare Daten \(1\)/ }).last().click();
+  await page.getByRole("button", { name: "Wieder zeigen" }).click();
+  await expect(page.getByRole("switch")).toBeHidden();
+});
+
+test("Familienbuch: Umfang wählen, Deckblatt für sich, Einzelperson ohne Deckblatt", async ({ page, isMobile }) => {
+  await page.goto("./#/person/p_peter");
+  await page.getByRole("link", { name: "Drucken" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Familienbuch" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Deckblatt" })).toBeHidden();
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await page.getByLabel("Umfang").selectOption("Mit Vorfahren");
+  await expect(page.getByRole("heading", { name: "Die Vorfahren von Peter Muster" })).toBeVisible();
+  await page.getByLabel("Generationen").selectOption("1");
+  await expect(page.getByRole("article")).toHaveCount(3);
+  await pruefeLesbarkeit(page);
+  if (isMobile) return;
+  const seiten = (await page.pdf({ preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page\b/g)!.length;
+  expect(seiten).toBeGreaterThan(1);
+});

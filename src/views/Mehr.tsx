@@ -1,8 +1,8 @@
-import { ChartGantt, Database, Fan, ListChecks, MapPinned, UserPlus, UsersRound, Waypoints } from "lucide-react";
+import { BookOpen, ChartGantt, Database, Fan, ListChecks, MapPinned, SearchCheck, UserPlus, UsersRound, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
-import { Geplantes, Speicherstatus } from "@/components/Rahmen";
+import { Speicherstatus } from "@/components/Rahmen";
 import { Button } from "@/components/ui/button";
 import { useStand } from "@/stand/kontext";
 
@@ -48,6 +48,18 @@ export function Mehr() {
           Karte der Orte
         </Link>
       </Button>
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/luecken">
+          <SearchCheck aria-hidden="true" />
+          Lücken und Fehler
+        </Link>
+      </Button>
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/buch">
+          <BookOpen aria-hidden="true" />
+          Familienbuch
+        </Link>
+      </Button>
       {hinweise.length > 0 && (
         <Button asChild size="lg" variant="outline" className="border-input bg-card">
           <Link to="/pruefliste">
@@ -62,7 +74,6 @@ export function Mehr() {
           Daten
         </Link>
       </Button>
-      <Geplantes />
       <Speicherstatus />
       {neu && <PersonHinzufuegen onZu={() => setzeNeu(false)} onFertig={(p) => void navigiere(`/person/${p.id}`)} />}
     </div>

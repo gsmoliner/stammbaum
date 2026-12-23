@@ -1,0 +1,181 @@
+import { Printer } from "lucide-react";
+import { useMemo, type ReactNode } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router";
+import { NichtGefunden } from "@/components/NichtGefunden";
+import { Personenwahl } from "@/components/Personenwahl";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  alterText, elternVon, EREIGNIS_NAMEN, familienVon, geschwisterVon, kinderVon, kurzName, lebensjahre, nachZeit, partnerIn, vollerName,
+} from "@/model/abfragen";
+import { buchkapitel, type Buchumfang } from "@/model/buch";
+import { heute, zeigeDatum } from "@/model/datum";
+import { hauptfoto } from "@/model/fotos";
+import type { Ereignis, Medium, Person, Stammbaum } from "@/model/typen";
+import { startpersonId } from "@/model/uebersicht";
+import { useFoto, useStand } from "@/stand/kontext";
+
+const UMFANG: Record<Buchumfang, string> = { person: "Nur diese Person", vorfahren: "Mit Vorfahren", nachkommen: "Mit Nachkommen" };
+
+/** Buch zum Drucken; was am Bildschirm steht, kommt aufs Papier. Auswahl in der Adresse, damit „Zurück“ stimmt. */
+export function Familienbuch() {
+  const { baum, zuletzt } = useStand();
+  const { id = zuletzt[0] ?? startpersonId(baum) ?? "" } = useParams();
+  const [suche] = useSearchParams();
+  const navigiere = useNavigate();
+  const person = baum.personen[id];
+  const gewaehlt = suche.get("umfang") ?? "";
+  const umfang = gewaehlt in UMFANG ? (gewaehlt as Buchumfang) : "vorfahren";
+  const alle = useMemo(() => (person ? buchkapitel(baum, person, umfang) : []), [baum, person, umfang]);
+  if (!person) return <NichtGefunden />;
+
+  const hoechstens = alle.length - 1;
+  const generationen = Math.min(Number(suche.get("generationen")) || 3, hoechstens);
+  const kapitel = alle.slice(0, generationen + 1);
+  const nummern = new Map(kapitel.flatMap((k) => k.personen).map((p, i) => [p.id, i + 1]));
+  const gehe = (wer: string, was: Buchumfang, wieViele: number) =>
+    void navigiere(`/buch/${wer}?umfang=${was}&generationen=${wieViele || 3}`, { replace: true });
+  const titel = umfang === "person" ? vollerName(person) : `Die ${umfang === "vorfahren" ? "Vorfahren" : "Nachkommen"} von ${kurzName(person)}`;
+
+  return (
+    <div className="buch mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 print:max-w-none print:p-0">
+      <div className="print:hidden">
+        <h1 className="text-3xl font-semibold sm:text-4xl">Familienbuch</h1>
+        <p className="mt-2 text-lg">Zum Ausdrucken oder als PDF. Unten siehst du, was im Buch steht.</p>
+        <div className="mt-6 flex flex-wrap items-end gap-4">
+          <div>
+            <p className="mb-2 font-semibold">{kurzName(person)}</p>
+            <Personenwahl onWahl={(p) => gehe(p.id, umfang, generationen)} />
+          </div>
+          <Feld id="umfang" name="Umfang">
+            <NativeSelect id="umfang" value={umfang} onChange={(e) => gehe(id, e.target.value as Buchumfang, generationen)}>
+              {Object.entries(UMFANG).map(([wert, text]) => <NativeSelectOption key={wert} value={wert}>{text}</NativeSelectOption>)}
+            </NativeSelect>
+          </Feld>
+          {umfang !== "person" && hoechstens > 0 && (
+            <Feld id="generationen" name="Generationen">
+              <NativeSelect id="generationen" value={generationen} onChange={(e) => gehe(id, umfang, Number(e.target.value))}>
+                {Array.from({ length: hoechstens }, (_, i) => <NativeSelectOption key={i} value={i + 1}>{i + 1}</NativeSelectOption>)}
+              </NativeSelect>
+            </Feld>
+          )}
+          <Button onClick={() => window.print()}><Printer aria-hidden="true" />Drucken</Button>
+        </div>
+        <p className="mt-4 text-muted-foreground">
+          {nummern.size === 1 ? "1 Person" : `${nummern.size} Personen`} · Für ein PDF im Druckfenster „Als PDF speichern“ wählen.
+        </p>
+      </div>
+
+      {umfang !== "person" && <Deckblatt baum={baum} person={person} titel={titel} />}
+      {kapitel.map((k, i) => (
+        <section key={i} aria-label={k.titel || kurzName(person)} className="mt-10 print:mt-0">
+          {k.titel && <h2 className="mb-6 border-b-2 border-primary pb-2 text-3xl font-semibold break-after-avoid print:pt-6">{k.titel}</h2>}
+          {k.personen.map((p) => <Eintrag key={p.id} baum={baum} person={p} nummern={nummern} />)}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function Feld({ id, name, children }: { id: string; name: string; children: ReactNode }) {
+  return <div className="grid gap-2"><Label htmlFor={id} className="text-base">{name}</Label>{children}</div>;
+}
+
+function Deckblatt({ baum, person, titel }: { baum: Stammbaum; person: Person; titel: string }) {
+  const foto = useFoto(hauptfoto(person));
+  return (
+    <section aria-label="Deckblatt" className="buch-deckblatt mt-10 flex min-h-96 flex-col items-center justify-center gap-6 rounded-xl border bg-card p-8 text-center shadow-sm print:rounded-none print:border-4 print:border-double print:border-primary print:shadow-none">
+      <p className="font-serif text-xl text-muted-foreground">{baum.meta.titel}</p>
+      {foto && <img src={foto} alt="" className="max-h-80 max-w-full rounded-lg" />}
+      <h2 className="text-4xl leading-tight font-semibold sm:text-5xl">{titel}</h2>
+      <p className="font-serif text-xl">{lebensjahre(person)}</p>
+      <p className="text-muted-foreground">Stand {zeigeDatum(heute())}</p>
+    </section>
+  );
+}
+
+function Eintrag({ baum, person, nummern }: { baum: Stammbaum; person: Person; nummern: Map<string, number> }) {
+  const nummer = nummern.size > 1 ? nummern.get(person.id) : undefined;
+  const beinamen = [person.rufname && `genannt ${person.rufname}`, ...(person.weitereNamen ?? [])].filter(Boolean).join(" · ");
+  const medien = person.medienIds.flatMap((m) => baum.medien[m] ?? []);
+  // Das heutige Alter Lebender wäre im gedruckten Buch bald falsch.
+  const alter = person.ereignisse.some((e) => e.art === "tod") ? alterText(person) : undefined;
+  return (
+    <article className="mb-10 leading-relaxed">
+      <header className="mb-3 break-after-avoid break-inside-avoid">
+        <h3 className="text-2xl font-semibold wrap-break-word">
+          {nummer && <span className="mr-2 text-primary">{nummer}</span>}
+          {vollerName(person)}
+        </h3>
+        {beinamen && <p className="font-serif text-lg text-muted-foreground italic">{beinamen}</p>}
+        <p className="text-muted-foreground">{[lebensjahre(person), alter].filter(Boolean).join(" · ")}</p>
+      </header>
+      <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[9rem_minmax(0,1fr)] print:grid-cols-[9rem_minmax(0,1fr)]">
+        {nachZeit(person.ereignisse).filter((e) => e.art === "tod" || angaben(e)).map((e) => <Zeile key={e.id} name={EREIGNIS_NAMEN[e.art]}>{angaben(e)}</Zeile>)}
+        {person.beruf && <Zeile name="Beruf">{person.beruf}</Zeile>}
+        {person.ausbildung && <Zeile name="Ausbildung">{person.ausbildung}</Zeile>}
+        {person.religion && <Zeile name="Religion">{person.religion}</Zeile>}
+        <Familie baum={baum} person={person} nummern={nummern} />
+      </dl>
+      {medien.length > 0 && (
+        <div className="mt-4 flex flex-wrap gap-4">{medien.map((m) => <Bild key={m.id} medium={m} />)}</div>
+      )}
+      {person.notiz && (
+        <div className="mt-4 font-serif text-lg leading-relaxed print:text-base">
+          {person.notiz.split(/\n\s*\n/).map((absatz, i) => <p key={i} className="mb-3 whitespace-pre-line wrap-break-word">{absatz}</p>)}
+        </div>
+      )}
+    </article>
+  );
+}
+
+function Familie({ baum, person, nummern }: { baum: Stammbaum; person: Person; nummern: Map<string, number> }) {
+  const namen = (liste: Person[]) =>
+    liste.map((p, i) => {
+      const nr = nummern.get(p.id);
+      return <span key={p.id}>{i > 0 && ", "}{kurzName(p)}{nr && nummern.size > 1 ? ` (${nr})` : ` (${lebensjahre(p)})`}</span>;
+    });
+  const eltern = elternVon(baum, person);
+  const geschwister = geschwisterVon(baum, person).map((g) => g.person);
+  return (
+    <>
+      {eltern.length > 0 && <Zeile name="Eltern">{namen(eltern)}</Zeile>}
+      {geschwister.length > 0 && <Zeile name="Geschwister">{namen(geschwister)}</Zeile>}
+      {familienVon(baum, person).map((f) => {
+        const partner = partnerIn(baum, f, person);
+        const kinder = kinderVon(baum, f);
+        return [
+          partner && <Zeile key={`${f.id}-partner`} name={f.ereignisse.some((e) => e.art === "scheidung") ? "Geschieden von" : "Partner"}>{namen([partner])}</Zeile>,
+          ...f.ereignisse.map((e) => angaben(e) && <Zeile key={e.id} name={EREIGNIS_NAMEN[e.art]}>{angaben(e)}</Zeile>),
+          kinder.length > 0 && <Zeile key={`${f.id}-kinder`} name={kinder.length === 1 ? "Kind" : "Kinder"}>{namen(kinder)}</Zeile>,
+        ];
+      })}
+    </>
+  );
+}
+
+function Zeile({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <>
+      <dt className="font-semibold break-inside-avoid max-sm:not-first:mt-2 print:mt-0">{name}</dt>
+      <dd className="min-w-0 break-inside-avoid wrap-break-word whitespace-pre-line">{children || "ohne nähere Angaben"}</dd>
+    </>
+  );
+}
+
+// Adresse und Telefon gehören nicht in ein Buch, das man weitergibt.
+const angaben = (e: Ereignis) =>
+  [e.datum && zeigeDatum(e.datum), e.ort, e.paten && `Paten: ${e.paten}`, e.ursache, e.notiz].filter(Boolean).join(" · ");
+
+function Bild({ medium }: { medium: Medium }) {
+  const adresse = useFoto(medium.id);
+  if (!adresse) return null;
+  const text = [medium.titel, medium.datum && zeigeDatum(medium.datum)].filter(Boolean).join(" · ");
+  return (
+    <figure className="max-w-full break-inside-avoid">
+      <img src={adresse} alt={text} className="max-h-72 max-w-full rounded-lg" />
+      {text && <figcaption className="mt-1 max-w-72 text-muted-foreground">{text}</figcaption>}
+    </figure>
+  );
+}

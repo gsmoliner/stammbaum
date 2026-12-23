@@ -51,6 +51,8 @@ const SEITEN: Record<string, string> = {
   "/mehr": "Zurück zu „Mehr“",
   "/daten": "Zurück zu „Daten“",
   "/pruefliste": "Zurück zur Prüfliste",
+  "/luecken": "Zurück zu „Lücken und Fehler“",
+  "/buch": "Zurück zum Familienbuch",
   "/karte": "Zurück zur Karte",
   "/faecher": "Zurück zum Fächer",
   "/zeitleiste": "Zurück zur Zeitleiste",
@@ -61,9 +63,9 @@ function beschreibe(baum: Stammbaum, adresse: string): string | undefined {
   const id = pfad === "/baum" ? startpersonId(baum) : personAus(pfad);
   const person = id ? baum.personen[id] : undefined;
   if (person && imBaum(pfad)) return `Zurück zum Stammbaum von ${kurzName(person)}`;
-  const [, ansicht, zu] = /^\/(faecher|zeitleiste)\/(.+)$/.exec(pfad) ?? [];
+  const [, ansicht, zu] = /^\/(faecher|zeitleiste|buch)\/(.+)$/.exec(pfad) ?? [];
   const wer = zu && baum.personen[zu];
-  if (wer) return `Zurück ${ansicht === "faecher" ? "zum Fächer" : "zur Zeitleiste"} von ${kurzName(wer)}`;
+  if (wer) return `Zurück ${{ faecher: "zum Fächer", zeitleiste: "zur Zeitleiste", buch: "zum Familienbuch" }[ansicht as "buch"]} von ${kurzName(wer)}`;
   // Formulare überspringen: Dorthin will niemand zurück.
   if (person && matchPath("/person/:id", pfad)) return `Zurück zu ${kurzName(person)}`;
   return SEITEN[pfad] ?? (pfad.startsWith("/verwandt") ? "Zurück zu „Wie sind wir verwandt?“" : undefined);

@@ -1,0 +1,150 @@
+import { elternVon, ereignis, familienVon, kinderVon, kurzName, lebensjahre } from "@/model/abfragen";
+import { heute, jahreZwischen, sortierwert, zeigeDatum } from "@/model/datum";
+import { vereinfache } from "@/model/suche";
+import type { Datum, Person, Stammbaum } from "@/model/typen";
+
+export interface Fund {
+  /** Enthält die beanstandeten Angaben: Ändern sie sich, gilt ein „Passt so“ nicht mehr. */
+  schluessel: string;
+  gruppe: string;
+  personId: string;
+  /** Zweite beteiligte Person, etwa die mögliche Doppelgängerin. */
+  andereId?: string;
+  text: string;
+}
+
+const JUENGSTE_ELTERN = 12;
+const AELTESTE_ELTERN = 60;
+
+/** Frühester und spätester denkbarer Tag; „um“ mit fünf Jahren Spielraum. */
+function grenzen(datum: Datum | undefined): [number, number] | undefined {
+  if (!datum?.von) return undefined;
+  const { von, bis = von } = datum;
+  const [frueh, spaet] = [sortierwert(von), sortierwert({ j: bis.j, m: bis.m ?? 12, t: bis.t ?? 31 })];
+  switch (datum.art) {
+    case "um":
+      return [frueh - 50000, spaet + 50000];
+    case "vor":
+      return [-Infinity, spaet];
+    case "nach":
+      return [frueh, Infinity];
+    default:
+      return [frueh, spaet];
+  }
+}
+
+/** Nur wenn es auch bei unscharfen Daten sicher ist. */
+function sicherVor(a: Datum | undefined, b: Datum | undefined): boolean {
+  const [x, y] = [grenzen(a), grenzen(b)];
+  return !!x && !!y && x[1] < y[0];
+}
+
+/** Unstimmige und fehlende Angaben, die schwerwiegenden Gruppen zuerst. */
+export function findeLuecken(baum: Stammbaum, stichtag = heute()): Fund[] {
+  const personen = Object.values(baum.personen).sort((a, b) => a.nachname.localeCompare(b.nachname, "de") || a.vorname.localeCompare(b.vorname, "de"));
+  const reihenfolge = new Map<string, Fund[]>(
+    [
+      "Reihenfolge der Daten", "Alter der Eltern", "Widersprüchliches Alter", "Unklare Daten", "Vielleicht doppelt",
+      "Ohne Verbindung zur Familie", "Ohne Geburtsdatum",
+    ].map((g) => [g, []]),
+  );
+  const melde = (gruppe: string, art: string, person: Person, text: string, werte: (string | undefined)[], andere?: Person) =>
+    reihenfolge.get(gruppe)!.push({
+      schluessel: [art, person.id, andere?.id, ...werte].filter(Boolean).join("|"),
+      gruppe,
+      personId: person.id,
+      andereId: andere?.id,
+      text,
+    });
+
+  for (const p of personen) {
+    const geburt = ereignis(p, "geburt")?.datum;
+    const todesfall = ereignis(p, "tod");
+    const tod = todesfall?.datum;
+    const begraben = ereignis(p, "begraebnis")?.datum;
+
+    if (sicherVor(begraben, tod)) {
+      melde("Reihenfolge der Daten", "begraebnis", p, `Begräbnis (${zeigeDatum(begraben!)}) vor dem Tod (${zeigeDatum(tod!)})`, [begraben!.text, tod!.text]);
+    }
+    if (sicherVor(tod, geburt)) {
+      melde("Reihenfolge der Daten", "tod", p, `Tod (${zeigeDatum(tod!)}) vor der Geburt (${zeigeDatum(geburt!)})`, [tod!.text, geburt!.text]);
+    }
+
+    for (const e of elternVon(baum, p)) {
+      const dann = ereignis(e, "geburt")?.datum;
+      const alter = dann && geburt && jahreZwischen(dann, geburt);
+      const zuFrueh = sicherVor(geburt, dann);
+      if (!zuFrueh && (!alter || (alter.jahre >= JUENGSTE_ELTERN && alter.jahre <= AELTESTE_ELTERN))) continue;
+      const text = zuFrueh
+        ? `Geboren ${zeigeDatum(dann!)}, also nach dem Kind ${kurzName(p)} (${zeigeDatum(geburt!)})`
+        : `Bei der Geburt von ${kurzName(p)} ${alter!.ungefaehr ? "etwa " : ""}${alter!.jahre} Jahre alt`;
+      melde("Alter der Eltern", "eltern", e, text, [dann!.text, geburt!.text], p);
+    }
+
+    const angabe = /^(\d+)\s*y?$/.exec(todesfall?.alter ?? "")?.[1];
+    const gerechnet = geburt && tod && jahreZwischen(geburt, tod);
+    // Ein Jahr Unterschied entsteht schon, wenn jemand „im 80. Lebensjahr“ gemeint hat.
+    if (angabe && gerechnet && Math.abs(Number(angabe) - gerechnet.jahre) > (gerechnet.ungefaehr ? 5 : 1)) {
+      melde("Widersprüchliches Alter", "alter", p, `Eingetragen sind ${angabe} Jahre, aus Geburt und Tod ergeben sich ${gerechnet.jahre}`, [angabe, geburt.text, tod.text]);
+    }
+
+    const alle = [...p.ereignisse, ...familienVon(baum, p).filter((f) => (f.partner1Id ?? f.partner2Id) === p.id).flatMap((f) => f.ereignisse)];
+    for (const { datum, id } of alle) {
+      // Freitext ohne Ziffern („unbekannt“) ist Absicht.
+      if (datum?.art === "freitext" && /\d/.test(datum.text)) {
+        melde("Unklare Daten", "datum", p, `„${datum.text}“ lässt sich nicht als Datum lesen`, [id, datum.text]);
+      } else if (sicherVor(stichtag, datum)) {
+        melde("Unklare Daten", "zukunft", p, `${zeigeDatum(datum!)} liegt in der Zukunft`, [id, datum!.text]);
+      }
+    }
+
+    if (!elternVon(baum, p).length && !familienVon(baum, p).some((f) => (f.partner1Id && f.partner2Id) || kinderVon(baum, f).length)) {
+      melde("Ohne Verbindung zur Familie", "allein", p, "Keine Eltern, Partner oder Kinder eingetragen", []);
+    }
+    if (!geburt) melde("Ohne Geburtsdatum", "geburt", p, "Kein Geburtsdatum eingetragen", []);
+  }
+  for (const [a, b] of doppelte(baum, personen)) {
+    melde("Vielleicht doppelt", "doppelt", a, `Gleicher Name: ${kurzName(a)} (${lebensjahre(a)}) und ${kurzName(b)} (${lebensjahre(b)})`, [], b);
+  }
+  return [...reihenfolge.values()].flat();
+}
+
+function doppelte(baum: Stammbaum, personen: Person[]): [Person, Person][] {
+  const nachName = new Map<string, Person[]>();
+  for (const p of personen) {
+    if (!p.vorname || !p.nachname) continue;
+    const name = vereinfache(`${p.vorname} ${p.nachname}`);
+    nachName.set(name, [...(nachName.get(name) ?? []), p]);
+  }
+  const paare: [Person, Person][] = [];
+  for (const gruppe of nachName.values()) {
+    gruppe.forEach((a, i) => {
+      for (const b of gruppe.slice(i + 1)) if (vielleichtGleich(baum, a, b)) paare.push([a, b]);
+    });
+  }
+  return paare;
+}
+
+/** Gleiche Namen vererben sich oft: Eltern und Kind sowie Personen mit klar anderen Daten sind nicht dieselben. */
+function vielleichtGleich(baum: Stammbaum, a: Person, b: Person): boolean {
+  if (elternVon(baum, a).includes(b) || elternVon(baum, b).includes(a)) return false;
+  let gleich = 0;
+  for (const art of ["geburt", "tod"] as const) {
+    const [x, y] = [ereignis(a, art)?.datum, ereignis(b, art)?.datum];
+    if (!x?.von || !y?.von) continue;
+    if (sicherVor(x, y) || sicherVor(y, x)) return false;
+    gleich++;
+  }
+  // Ganz ohne Vergleichsdaten nur melden, wenn einer von beiden gar keine Daten hat.
+  return gleich > 0 || !datiert(a) || !datiert(b);
+}
+
+const datiert = (p: Person) => p.ereignisse.some((e) => (e.art === "geburt" || e.art === "tod") && e.datum?.von);
+
+export function passtSo(baum: Stammbaum, schluessel: string, zeit: string): Stammbaum {
+  return { ...baum, meta: { ...baum.meta, geaendert: zeit }, ignorierteHinweise: [...baum.ignorierteHinweise, schluessel] };
+}
+
+export function dochZeigen(baum: Stammbaum, schluessel: string, zeit: string): Stammbaum {
+  return { ...baum, meta: { ...baum.meta, geaendert: zeit }, ignorierteHinweise: baum.ignorierteHinweise.filter((s) => s !== schluessel) };
+}
