@@ -1,5 +1,6 @@
 import { useId, useState, type ChangeEvent } from "react";
 import { HinweisListe } from "@/components/HinweisListe";
+import { StammpersonWahl } from "@/components/StammpersonWahl";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { importiereGedcom, KeinGedcom, type Hinweis, type Importergebnis } from "@/gedcom/import";
 import { dekodiere } from "@/gedcom/zeilen";
 import type { Stammbaum } from "@/model/typen";
+import { startpersonId } from "@/model/uebersicht";
 
 interface Props {
   /** Bestehender Stammbaum, der dabei ersetzt würde. */
@@ -29,6 +31,7 @@ export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
   const id = useId();
   const [ergebnis, setzeErgebnis] = useState<Importergebnis>();
   const [titel, setzeTitel] = useState(bisher?.meta.titel ?? "Unser Stammbaum");
+  const [stammpersonId, setzeStammpersonId] = useState<string>();
   const [fehler, setzeFehler] = useState("");
   const [nachfrage, setzeNachfrage] = useState(false);
 
@@ -41,8 +44,10 @@ export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
     try {
       const text = dekodiere(new Uint8Array(await datei.arrayBuffer()));
       const gelesen = importiereGedcom(text, { von: "import", zeit: new Date().toISOString() });
-      if (Object.keys(gelesen.baum.personen).length) setzeErgebnis(gelesen);
-      else setzeFehler("In dieser Datei stehen keine Personen.");
+      if (Object.keys(gelesen.baum.personen).length) {
+        setzeErgebnis(gelesen);
+        setzeStammpersonId(startpersonId(gelesen.baum));
+      } else setzeFehler("In dieser Datei stehen keine Personen.");
     } catch (grund) {
       setzeFehler(
         grund instanceof KeinGedcom
@@ -57,7 +62,7 @@ export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
   const uebernimm = () => {
     if (!ergebnis) return;
     const { baum, hinweise } = ergebnis;
-    onFertig({ ...baum, meta: { ...baum.meta, titel: titel.trim() || "Unser Stammbaum" } }, hinweise);
+    onFertig({ ...baum, meta: { ...baum.meta, titel: titel.trim() || "Unser Stammbaum", stammpersonId } }, hinweise);
   };
 
   return (
@@ -82,6 +87,10 @@ export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
       </div>
 
       {ergebnis && <Vorschau ergebnis={ergebnis} />}
+
+      {ergebnis && (
+        <StammpersonWahl baum={ergebnis.baum} wert={stammpersonId} onWert={setzeStammpersonId} />
+      )}
 
       {ergebnis && (
         <div className="mt-8 grid gap-1.5">

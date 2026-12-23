@@ -1,10 +1,11 @@
-import { Database, House, ListChecks, Menu, Network, Search, Undo2, UserRound } from "lucide-react";
+import { Database, House, ListChecks, Menu, Network, Search, Undo2, UserRound, UsersRound } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router";
 import { SuchDialog } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { GEPLANT } from "@/lib/geplant";
+import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
 
 /** Gemeinsamer Rahmen: am PC Seitenleiste links, am Handy Suche oben und Leiste unten. */
@@ -31,7 +32,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
     void window.scrollTo(0, 0);
   }, [pathname]);
 
-  const person = zuletzt[0] ?? baum.meta.stammpersonId ?? Object.keys(baum.personen)[0];
+  const person = zuletzt[0] ?? startpersonId(baum);
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
@@ -50,6 +51,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
           <Menuepunkt ziel="/" symbol={<House />}>Startseite</Menuepunkt>
           <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
           {person && <Menuepunkt ziel={`/person/${person}`} aktivBei="/person" symbol={<UserRound />}>Person</Menuepunkt>}
+          <Menuepunkt ziel="/personen" symbol={<UsersRound />}>Alle Personen</Menuepunkt>
           {hinweise.length > 0 && (
             <Menuepunkt ziel="/pruefliste" symbol={<ListChecks />}>Prüfliste ({hinweise.length})</Menuepunkt>
           )}
@@ -105,7 +107,7 @@ interface PunktProps {
 
 function useAktiv(ziel: string, aktivBei = ziel): boolean {
   const { pathname } = useLocation();
-  return aktivBei === "/" ? pathname === "/" : pathname.startsWith(aktivBei);
+  return aktivBei === "/" ? pathname === "/" : pathname === aktivBei || pathname.startsWith(`${aktivBei}/`);
 }
 
 function Menuepunkt({ ziel, aktivBei, symbol, children }: PunktProps) {

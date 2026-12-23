@@ -1,0 +1,86 @@
+import { select, zoom, zoomIdentity, type D3ZoomEvent, type ZoomBehavior } from "d3";
+import { useCallback, useLayoutEffect, useRef } from "react";
+import type { Baumbild } from "@/model/baumlayout";
+
+// Darunter wird die Schrift in den Kästchen zu klein; dann lieber nur einen Ausschnitt zeigen.
+const KLEINSTE_STARTGROESSE = 0.8;
+
+export type Ausschnitt = Baumbild["rahmen"];
+
+interface Optionen {
+  /** Wie weit sich herauszoomen lässt. */
+  kleinster?: number;
+  /** Bei jeder Bewegung: welcher Teil des Bildes gerade zu sehen ist. */
+  onAusschnitt?: (sichtbar: Ausschnitt) => void;
+}
+
+/** Verschieben und Zoomen; `passeEin` zeigt alles oder, wenn das zu klein würde, die Umgebung der mittleren Person. */
+export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, onAusschnitt }: Optionen = {}) {
+  const flaeche = useRef<HTMLDivElement>(null);
+  const ebene = useRef<HTMLDivElement>(null);
+  const verhalten = useRef<ZoomBehavior<HTMLDivElement, unknown>>(null);
+  const bewegt = useRef(false);
+  const { x, y, breite, hoehe } = rahmen;
+  const { x: mitteX, y: mitteY } = mitte;
+  const melde = useRef(onAusschnitt);
+  useLayoutEffect(() => {
+    melde.current = onAusschnitt;
+  });
+
+  useLayoutEffect(() => {
+    // Direkt am Element statt über React-Zustand: Beim Ziehen müssen sonst alle Kästchen neu gezeichnet werden.
+    verhalten.current = zoom<HTMLDivElement, unknown>()
+      .scaleExtent([kleinster, 2])
+      .on("zoom", ({ transform: t, sourceEvent }: D3ZoomEvent<HTMLDivElement, unknown>) => {
+        if (sourceEvent) bewegt.current = true;
+        ebene.current!.style.transform = `translate(${t.x}px, ${t.y}px) scale(${t.k})`;
+        const el = flaeche.current!;
+        melde.current?.({ x: -t.x / t.k, y: -t.y / t.k, breite: el.clientWidth / t.k, hoehe: el.clientHeight / t.k });
+      });
+    const auswahl = select(flaeche.current!).call(verhalten.current).on("dblclick.zoom", null);
+    return () => void auswahl.on(".zoom", null);
+  }, [kleinster]);
+
+  const passeEin = useCallback(() => {
+    const el = flaeche.current!;
+    const rand = 32;
+    // Unten Platz für die Bedienleiste lassen.
+    const unten = 72;
+    const frei = { b: el.clientWidth - 2 * rand, h: el.clientHeight - rand - unten };
+    const passend = Math.min(frei.b / breite, frei.h / hoehe, 1);
+    const k = Math.max(passend, KLEINSTE_STARTGROESSE);
+    // Was nicht ganz Platz hat, wird auf die mittlere Person ausgerichtet.
+    const mx = breite * k <= frei.b ? x + breite / 2 : begrenze(mitteX, x + frei.b / 2 / k, x + breite - frei.b / 2 / k);
+    const my = hoehe * k <= frei.h ? y + hoehe / 2 : begrenze(mitteY, y + frei.h / 2 / k, y + hoehe - frei.h / 2 / k);
+    select(el).call(
+      verhalten.current!.transform,
+      zoomIdentity.translate(rand + frei.b / 2 - mx * k, rand + frei.h / 2 - my * k).scale(k),
+    );
+    bewegt.current = false;
+  }, [x, y, breite, hoehe, mitteX, mitteY]);
+
+  useLayoutEffect(passeEin, [passeEin]);
+  // Layout-Effekt, damit der Beobachter beim Wechsel der Mitte endet, bevor die Fläche verschwindet.
+  useLayoutEffect(() => {
+    const beobachter = new ResizeObserver(() => {
+      // Öffnen der Details ändert die Breite; einen selbst gewählten Ausschnitt dabei nicht verwerfen.
+      if (!bewegt.current) passeEin();
+    });
+    beobachter.observe(flaeche.current!);
+    return () => beobachter.disconnect();
+  }, [passeEin]);
+
+  const vergroessere = (faktor: number) => {
+    bewegt.current = true;
+    select(flaeche.current!).call(verhalten.current!.scaleBy, faktor);
+  };
+  const zeige = (k: { x: number; y: number }) => {
+    bewegt.current = true;
+    select(flaeche.current!).call(verhalten.current!.translateTo, k.x, k.y);
+  };
+  return { flaeche, ebene, passeEin, vergroessere, zeige };
+}
+
+function begrenze(wert: number, von: number, bis: number): number {
+  return Math.min(Math.max(wert, von), bis);
+}

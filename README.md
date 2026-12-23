@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.5.0 | 2026-12-23 | Stammperson beim Einlesen wählen, „Alle Personen“ von A bis Z, „Ganzer Stammbaum“ auf einem Bild |
 | 0.4.2 | 2026-12-23 | Freigabe-Test abgeschlossen und entfernt, Ergebnisse festgehalten |
 | 0.4.1 | 2026-12-23 | Freigabe-Test um einen dritten Schritt ergänzt |
 | 0.4.0 | 2026-12-23 | Anmeldung mit Google, Laden und Speichern in Google Drive, wöchentliche Sicherung und Wiederherstellen |

@@ -10,6 +10,8 @@ const SEITEN = {
   Bearbeiten: "./#/person/p_maria/bearbeiten",
   Baum: "./#/baum/p_friedrich",
   "Baum mit leeren Feldern": "./#/baum/p_johann",
+  "Ganzer Stammbaum": "./#/baum/alle",
+  "Alle Personen": "./#/personen",
   Mehr: "./#/mehr",
   Daten: "./#/daten",
 };
@@ -96,4 +98,24 @@ test("Baum: leeres Feld ergänzt den Vater, neue Mitte lässt sich wählen", asy
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Matthias Muster" })).toBeVisible();
   await page.getByRole("button", { name: "Vergrößern" }).click();
   await page.getByRole("button", { name: "Ansicht zurücksetzen" }).click();
+});
+
+test("Alle Personen: nach Nachname filtern, der Filter bleibt beim Zurückgehen", async ({ page }) => {
+  await page.goto("./#/personen");
+  await expect(page.getByText("31 Personen")).toBeVisible();
+  await page.getByLabel("Nachname").selectOption("Muster");
+  await expect(page.getByText("31 Personen")).toBeHidden();
+  await page.getByRole("link", { name: /Friedrich Muster/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Friedrich Muster" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByLabel("Nachname")).toHaveValue("Muster");
+});
+
+test("Ganzer Stammbaum: alle sind da, von dort zum Zweig einer Person", async ({ page }) => {
+  await page.goto("./#/baum/alle?person=p_johann");
+  const bild = page.getByRole("group", { name: /^Ganzer Stammbaum/ });
+  await expect(bild.locator("button[aria-pressed]")).toHaveCount(31);
+  await bild.getByRole("button", { name: /^Johann Muster/ }).click();
+  await page.getByRole("button", { name: "Nur diesen Zweig zeigen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Johann Muster" })).toBeVisible();
 });
