@@ -24,7 +24,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Schnellsuche** immer erreichbar (Strg+K am PC, Suchfeld oben am Handy), findet Personen auch mit
   Tippfehlern und alten Schreibweisen (ß/ss, ä/ae, Vulgonamen).
 - **Rückgängig** für die letzte Änderung, sichtbar nach jedem Speichern („Gespeichert · Rückgängig“).
-- **Speicherstatus** immer sichtbar: „Gespeichert“, „Wird gespeichert …“, „Offline – wird später gespeichert“.
+- **Speicherstatus** immer sichtbar: „Gespeichert“, „Wird gespeichert …“, „Google Drive nicht erreichbar. Wird später gespeichert.“.
 
 ## Funktionen erste Version (Phasen siehe Roadmap in CLAUDE.md)
 

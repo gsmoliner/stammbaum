@@ -35,4 +35,11 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | Prüfliste liegt im Browser, nicht in `stammbaum.json` | Sie ist eine Arbeitsnotiz zum Einlesen; das Datenformat bleibt unverändert. Unbekannte Angaben stehen zusätzlich in der Notiz der Person. |
 | 2026-12-23 | Einlesen ersetzt den Stammbaum; Ergänzen eines bestehenden ist noch nicht gebaut | Der Bestand wird einmal eingespielt; Ergänzen braucht einen Dubletten-Abgleich. |
 | 2026-12-23 | Export schreibt die Originaleingabe eines Datums als `_TEXT` unter `DATE` | Nur so übersteht z. B. „14.3.1868“ den Rundlauf wörtlich; andere Programme übergehen das Feld. |
+| 2026-12-23 | Drive-Fassung wird an `headRevisionId` erkannt, nicht an `version` | `version` steigt laut Google auch bei unsichtbaren Änderungen und Freigaben; es würde grundlos nachgefragt. |
+| 2026-12-23 | Anmeldung gilt je Fenster (`sessionStorage`), höchstens eine Stunde | Übersteht das Neuladen, liegt aber nicht dauerhaft auf dem Gerät. |
+| 2026-12-23 | Google wird erst im eigenen Stammbaum geladen, nicht im Beispiel | Vorab nötig, weil Browser das Anmeldefenster sonst blockieren können; das Beispiel bleibt ohne fremde Server. |
+| 2026-12-23 | Sicherungen tragen die Uhrzeit im Namen; überzählige kommen in den Drive-Papierkorb | „Jetzt sichern“ ersetzt so keine Sicherung vom selben Tag, und ein Irrtum bleibt 30 Tage umkehrbar. |
+| 2026-12-23 | Hochladen als eine Anfrage (`multipart`) | Reicht laut Google bis 5 MB; der Bestand liegt weit darunter. |
+| 2026-12-23 | Fehlt die bekannte Datei in Drive, meldet die App das, statt eine neue anzulegen | Sonst entstünde nach versehentlichem Löschen oder entzogener Freigabe unbemerkt ein zweiter Stammbaum. |
+| 2026-12-23 | Vorübergehende Seite `#/freigabe-test` | Klärt mit zwei echten Konten, was die Dateiauswahl bei `drive.file` freischaltet. Nach dem Test entfernen. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

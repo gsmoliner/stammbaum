@@ -1,16 +1,28 @@
 import { createContext, useContext } from "react";
+import type { Fernzustand } from "@/drive/abgleich";
+import type { Sicherung } from "@/drive/sicherung";
 import type { Hinweis } from "@/gedcom/import";
 import type { Urheber } from "@/model/bearbeiten";
 import type { Stammbaum } from "@/model/typen";
 import type { Speicherstand } from "@/speicher/schreiber";
+
+export interface DriveZugang extends Fernzustand {
+  verbinde: () => void;
+  trenne: () => void;
+  /** Vorhandene Sicherungen, neueste zuerst. */
+  sicherungen: () => Promise<Sicherung[]>;
+  sichereJetzt: () => Promise<void>;
+  /** Sichert zuerst den jetzigen Stand und setzt dann den gesicherten ein. */
+  stelleWiederHer: (sicherung: Sicherung) => Promise<void>;
+}
 
 export interface Stand {
   baum: Stammbaum;
   /** Text der letzten Änderung, solange sie sich rückgängig machen lässt. */
   letzteAenderung?: string;
   aendere: (text: string, wandle: (baum: Stammbaum, urheber: Urheber) => Stammbaum) => void;
-  /** Tauscht den ganzen Stammbaum samt Prüfliste, etwa nach dem Einlesen. */
-  ersetze: (text: string, baum: Stammbaum, hinweise: Hinweis[]) => void;
+  /** Tauscht den ganzen Stammbaum samt Prüfliste, etwa nach dem Einlesen. Ohne `hinweise` bleibt die Prüfliste. */
+  ersetze: (text: string, baum: Stammbaum, hinweise?: Hinweis[]) => void;
   rueckgaengig: () => void;
   urheber: () => Urheber;
   /** Offene Punkte aus dem Einlesen. */
@@ -25,6 +37,8 @@ export interface Stand {
   wechsle: () => void;
   speicherstand: Speicherstand;
   speichereNochmal: () => void;
+  /** Google Drive; fehlt beim Beispiel. */
+  drive?: DriveZugang;
 }
 
 export const StandKontext = createContext<Stand | null>(null);

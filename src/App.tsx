@@ -1,11 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
-import { Navigate, Route, Routes, useNavigate } from "react-router";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { Rahmen } from "@/components/Rahmen";
 import { Button } from "@/components/ui/button";
+import { Abgleich } from "@/drive/abgleich";
+import { DriveAblage } from "@/drive/ablage";
+import { AnmeldungFehlt, ladeGoogle } from "@/drive/anmeldung";
+import { driveUmgebung } from "@/drive/umgebung";
 import type { Hinweis } from "@/gedcom/import";
 import type { Stammbaum } from "@/model/typen";
 import { Unlesbar } from "@/speicher/ablage";
-import { browserAblage, pruefliste } from "@/speicher/browser";
+import { browserAblage, pruefliste, verbindung, type Verbindung } from "@/speicher/browser";
 import { Schreiber } from "@/speicher/schreiber";
 import { useStand } from "@/stand/kontext";
 import { StandAnbieter } from "@/stand/StandAnbieter";
@@ -22,18 +26,23 @@ import muster from "../tests/fixtures/familie-muster.json";
 const Bearbeiten = lazy(async () => ({ default: (await import("@/views/Bearbeiten")).Bearbeiten }));
 const Baumansicht = lazy(async () => ({ default: (await import("@/views/Baumansicht")).Baumansicht }));
 
+const Freigabetest = lazy(async () => ({ default: (await import("@/views/Freigabetest")).Freigabetest }));
+
 const BEISPIEL = "beispiel";
 
 export function App() {
   // Gilt nur für dieses Fenster und übersteht dort das Neuladen.
   const [beispiel, setzeBeispiel] = useState(() => sessionStorage.getItem(BEISPIEL) === "1");
   const navigiere = useNavigate();
+  const { pathname } = useLocation();
   const wechsle = useCallback(() => {
     if (beispiel) sessionStorage.removeItem(BEISPIEL);
     else sessionStorage.setItem(BEISPIEL, "1");
     setzeBeispiel(!beispiel);
     void navigiere("/");
   }, [beispiel, navigiere]);
+
+  if (pathname === "/freigabe-test") return <Suspense fallback={<Laedt />}><Freigabetest /></Suspense>;
 
   return beispiel ? (
     <StandAnbieter key="beispiel" anfang={muster as unknown as Stammbaum} onWechsel={wechsle}>
@@ -46,25 +55,26 @@ export function App() {
 
 type Sitzung =
   | { art: "laedt" }
-  | { art: "leer"; fehler?: string }
+  | { art: "leer"; fehler?: string; email?: string; wartet?: boolean }
   | { art: "fehler"; unlesbar: boolean }
-  | { art: "offen"; nummer: number; baum: Stammbaum; hinweise: Hinweis[]; schreiber: Schreiber };
+  | { art: "offen"; nummer: number; baum: Stammbaum; hinweise: Hinweis[]; schreiber: Schreiber; abgleich: Abgleich };
 
 let nummer = 0;
 
-const oeffne = (baum: Stammbaum, version: string, hinweise: Hinweis[]): Sitzung => ({
+const oeffne = (baum: Stammbaum, version: string, hinweise: Hinweis[], verbunden?: Verbindung): Sitzung => ({
   art: "offen",
   nummer: ++nummer,
   baum,
   hinweise,
   schreiber: new Schreiber(browserAblage, version),
+  abgleich: new Abgleich(driveUmgebung, { baum, version }, verbunden),
 });
 
 async function ladeSitzung(): Promise<Sitzung> {
   try {
     const geladen = await browserAblage.lade();
     if (!geladen) return { art: "leer" };
-    return oeffne(geladen.baum, geladen.version, await pruefliste.lade());
+    return oeffne(geladen.baum, geladen.version, await pruefliste.lade(), await verbindung.lade());
   } catch (e) {
     // Nie wie „leer“ behandeln: Sonst würde ein Neubeginn vorhandene Daten überschreiben.
     return { art: "fehler", unlesbar: e instanceof Unlesbar };
@@ -77,6 +87,33 @@ function Eigener({ onBeispiel }: { onBeispiel: () => void }) {
   const navigiere = useNavigate();
   const lade = useCallback(() => void ladeSitzung().then(setzeSitzung), []);
   useEffect(lade, [lade]);
+
+  // Vorab laden, siehe `ladeGoogle`. Ein Fehler zeigt sich beim Klick.
+  const leer = sitzung.art === "leer";
+  useEffect(() => {
+    if (leer) ladeGoogle().catch(() => {});
+  }, [leer]);
+
+  const melde = async () => {
+    setzeSitzung({ art: "leer", wartet: true });
+    try {
+      if (!driveUmgebung.angemeldet()) await driveUmgebung.meldeAn();
+      const email = await driveUmgebung.email();
+      const ablage = new DriveAblage();
+      const fern = await ablage.lade();
+      if (!fern) return setzeSitzung({ art: "leer", email });
+      const lokal = await browserAblage.speichere(fern.baum, undefined);
+      const verbunden = { email, dateiId: ablage.dateiId!, fern: fern.version, lokal };
+      await verbindung.speichere(verbunden);
+      setzeSitzung(oeffne(fern.baum, lokal, [], verbunden));
+    } catch (e) {
+      const text =
+        e instanceof AnmeldungFehlt ? e.message
+        : e instanceof Unlesbar ? "Die Datei in Google Drive kann diese Fassung der App nicht lesen."
+        : "Google Drive ist gerade nicht erreichbar. Bitte versuche es noch einmal.";
+      setzeSitzung({ art: "leer", fehler: text });
+    }
+  };
 
   const beginne = async (baum: Stammbaum, hinweise: Hinweis[]) => {
     try {
@@ -95,7 +132,16 @@ function Eigener({ onBeispiel }: { onBeispiel: () => void }) {
     case "laedt":
       return <Laedt />;
     case "leer":
-      return <Willkommen onBeginn={(b, h) => void beginne(b, h)} onBeispiel={onBeispiel} fehler={sitzung.fehler} />;
+      return (
+        <Willkommen
+          onBeginn={(b, h) => void beginne(b, h)}
+          onBeispiel={onBeispiel}
+          onAnmelden={() => void melde()}
+          wartet={!!sitzung.wartet}
+          email={sitzung.email}
+          fehler={sitzung.fehler}
+        />
+      );
     case "fehler":
       return (
         <Meldung titel="Der Stammbaum lässt sich nicht öffnen">
@@ -117,6 +163,7 @@ function Eigener({ onBeispiel }: { onBeispiel: () => void }) {
           anfang={sitzung.baum}
           offen={sitzung.hinweise}
           schreiber={sitzung.schreiber}
+          abgleich={sitzung.abgleich}
           onWechsel={onBeispiel}
           onNeuLaden={lade}
         >

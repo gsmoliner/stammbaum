@@ -22,6 +22,12 @@ export interface Geladen {
 /** Jemand anderes, ein anderes Gerät oder ein anderes Fenster hat inzwischen gespeichert. */
 export class Konflikt extends Error {}
 
+/** Die Anmeldung fehlt oder ist abgelaufen. Erneuern lässt sie sich nur durch einen Klick. */
+export class Abgemeldet extends Error {}
+
+/** Die bekannte Datei ist gelöscht oder nicht mehr freigegeben. Nie stillschweigend eine neue anlegen. */
+export class Unerreichbar extends Error {}
+
 /** Die Daten stammen aus einer neueren Fassung der App oder sind beschädigt. */
 export class Unlesbar extends Error {}
 

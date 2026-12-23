@@ -8,11 +8,11 @@ Stammbaum/                      ← von der App angelegt; dieser Ordner wird fü
 │   ├── <mediaId>.<ext>         ← Original
 │   └── <mediaId>_klein.jpg     ← Anzeigefassung, max. 1600 px
 └── Sicherungen/
-    ├── stammbaum-JJJJ-MM-TT.json
-    └── stammbaum-JJJJ-MM-TT.ged
+    ├── stammbaum-JJJJ-MM-TT-HHMM.json
+    └── stammbaum-JJJJ-MM-TT-HHMM.ged
 ```
-Die App merkt sich die Drive-IDs von Ordner und Datei lokal (IndexedDB). Fehlen sie, sucht sie per
-`files.list` nach dem Ordner `Stammbaum` (bei `drive.file` nur sichtbar, wenn von der App angelegt oder per
+Die App merkt sich Konto, Datei-ID und zuletzt abgeglichene Fassung lokal (IndexedDB). Fehlen sie, sucht sie per
+`files.list` nach der Datei `stammbaum.json` (bei `drive.file` nur sichtbar, wenn von der App angelegt oder per
 Picker gewählt).
 
 ## stammbaum.json
@@ -89,6 +89,11 @@ Sortierung und Anzeige leiten sich ab (Alter, Generationen, Geschwister); nichts
 
 ## Speichern und Zusammenführen
 Ziel: Änderungen mehrerer Bearbeiter dürfen sich nicht gegenseitig überschreiben.
+
+**Stand seit 0.4.0:** Schritte 1, 2, 4 und 5 sind umgesetzt (`src/drive/abgleich.ts`). Bei Schritt 3 fragt die App noch
+nach, welche Fassung gelten soll; das Zusammenführen je Datensatz folgt in Phase 6. Als Version dient
+`headRevisionId` statt `version`, weil sie sich nur mit dem Inhalt ändert.
+
 1. Beim Laden merkt sich die App den Stand als **Basis** (Inhalt + Drive-`version`).
 2. Lokale Änderungen landen sofort in IndexedDB (Warteschlange), Speichern in Drive ca. 2 s nach der letzten
    Änderung bzw. beim Verlassen.
