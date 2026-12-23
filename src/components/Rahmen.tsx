@@ -1,4 +1,4 @@
-import { Database, House, ListChecks, Menu, Network, Search, Undo2, UserRound, UsersRound } from "lucide-react";
+import { Database, House, ListChecks, Menu, Network, Search, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { SuchDialog } from "@/components/PersonenSuche";
@@ -49,6 +49,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
             <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
             {person && <Menuepunkt ziel={`/person/${person}`} aktivBei="/person" symbol={<UserRound />}>Person</Menuepunkt>}
             <Menuepunkt ziel="/personen" symbol={<UsersRound />}>Alle Personen</Menuepunkt>
+            <Menuepunkt ziel="/verwandt" symbol={<Waypoints />}>Wie verwandt?</Menuepunkt>
             {hinweise.length > 0 && (
               <Menuepunkt ziel="/pruefliste" symbol={<ListChecks />}>Prüfliste ({hinweise.length})</Menuepunkt>
             )}

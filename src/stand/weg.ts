@@ -60,7 +60,7 @@ function beschreibe(baum: Stammbaum, adresse: string): string | undefined {
   if (person && imBaum(pfad)) return `Zurück zum Stammbaum von ${kurzName(person)}`;
   // Formulare überspringen: Dorthin will niemand zurück.
   if (person && matchPath("/person/:id", pfad)) return `Zurück zu ${kurzName(person)}`;
-  return SEITEN[pfad];
+  return SEITEN[pfad] ?? (pfad.startsWith("/verwandt") ? "Zurück zu „Wie sind wir verwandt?“" : undefined);
 }
 
 /** Wohin „Zurück“ führt: `schritte` im Browser-Verlauf. Gelöschte Personen und Formulare werden übersprungen. */

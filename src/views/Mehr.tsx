@@ -1,4 +1,4 @@
-import { Database, ListChecks, UserPlus, UsersRound } from "lucide-react";
+import { Database, ListChecks, UserPlus, UsersRound, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
@@ -22,6 +22,12 @@ export function Mehr() {
         <Link to="/personen">
           <UsersRound aria-hidden="true" />
           Alle Personen
+        </Link>
+      </Button>
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/verwandt">
+          <Waypoints aria-hidden="true" />
+          Wie sind wir verwandt?
         </Link>
       </Button>
       {hinweise.length > 0 && (

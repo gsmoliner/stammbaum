@@ -3,6 +3,9 @@ import { pruefeLesbarkeit } from "./lesbarkeit";
 
 test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("beispiel", "1")));
 
+// Geburtstag von Johann Muster in den Musterdaten.
+const GEBURT = { j: 1868, m: 3, t: 14 };
+
 const SEITEN = {
   Startseite: "./",
   Personenkarte: "./#/person/p_maria",
@@ -13,6 +16,8 @@ const SEITEN = {
   "Großer Baum": "./#/baum/p_friedrich?gross=1",
   "Ganzer Stammbaum": "./#/baum/alle",
   "Alle Personen": "./#/personen",
+  Verwandtschaft: "./#/verwandt/p_peter/p_rosa",
+  "Verwandtschaft über eine Ehe": "./#/verwandt/p_ingrid/p_rosa",
   Mehr: "./#/mehr",
   Daten: "./#/daten",
 };
@@ -257,4 +262,43 @@ test("Handy: Familienansicht, Antippen rückt in die Mitte, großer Baum im Voll
   await page.getByRole("button", { name: "Familie", exact: true }).click();
   await expect(flaeche).toBeHidden();
   await expect(titel("Peter Muster")).toBeVisible();
+});
+
+test("Wie sind wir verwandt: von der Karte aus wählen, tauschen", async ({ page }) => {
+  await page.goto("./#/person/p_peter");
+  await page.getByRole("link", { name: "Wie sind wir verwandt?" }).click();
+  await page.getByRole("button", { name: /^Erste Person/ }).click();
+  await page.getByRole("dialog").getByRole("combobox").fill("Rosa Mus");
+  await page.getByRole("option", { name: /Rosa Muster/ }).click();
+  await expect(page.getByText("Peter Muster ist der Neffe von Rosa Muster.")).toBeVisible();
+  await page.getByRole("button", { name: "Personen tauschen" }).click();
+  await expect(page.getByText("Rosa Muster ist die Tante von Peter Muster.")).toBeVisible();
+});
+
+test("Heute in der Familie: Gedenktage zum heutigen Datum", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(GEBURT.j + 100, GEBURT.m - 1, GEBURT.t, 12));
+  await page.goto("./");
+  const tage = page.getByRole("region", { name: "Heute in der Familie" });
+  await expect(tage.getByText("vor 100 Jahren geboren").first()).toBeVisible();
+});
+
+test("Vorlesen nur mit einer Stimme dieses Geräts", async ({ page }) => {
+  await page.addInitScript(() => {
+    const stimmen = [{ lang: "de-DE", localService: false, name: "Netz" }];
+    const gesagt: string[] = [];
+    const rufe: (() => void)[] = [];
+    Object.defineProperty(window, "speechSynthesis", {
+      value: { getVoices: () => stimmen, speak: (a: { text: string }) => gesagt.push(a.text), cancel: () => {}, addEventListener: (_: string, f: () => void) => rufe.push(f), removeEventListener: () => {} },
+    });
+    Object.assign(window, { SpeechSynthesisUtterance: function (this: { text: string }, text: string) { this.text = text; }, gesagt, eigene: () => { stimmen.push({ lang: "de-AT", localService: true, name: "Gerät" }); rufe.forEach((f) => f()); } });
+  });
+  await page.goto("./#/person/p_maria");
+  await expect(page.getByRole("heading", { name: "Lebensgeschichte" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Vorlesen" })).toBeHidden();
+  await page.evaluate(() => (window as unknown as { eigene: () => void }).eigene());
+  await page.getByRole("button", { name: "Vorlesen" }).click();
+  await expect(page.getByRole("button", { name: "Vorlesen beenden" })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { gesagt: string[] }).gesagt.length)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Vorlesen beenden" }).click();
+  await expect(page.getByRole("button", { name: "Vorlesen", exact: true })).toBeVisible();
 });
