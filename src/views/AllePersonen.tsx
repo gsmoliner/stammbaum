@@ -1,0 +1,82 @@
+import { useId, useMemo } from "react";
+import { useSearchParams } from "react-router";
+import { PersonenZeile } from "@/components/PersonenZeile";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { nachAnfangsbuchstaben, nachnamen } from "@/model/uebersicht";
+import { useStand } from "@/stand/kontext";
+
+/** Alle Personen von A bis Z, auf Wunsch nur ein Nachname. */
+export function AllePersonen() {
+  const id = useId();
+  const { baum } = useStand();
+  // In der Adresse, damit der Filter beim Zurückgehen von einer Person noch gesetzt ist.
+  const [suche, setzeSuche] = useSearchParams();
+  const personen = useMemo(() => Object.values(baum.personen), [baum.personen]);
+  const namen = useMemo(() => nachnamen(personen), [personen]);
+  const gesucht = suche.get("name") ?? "";
+  const name = namen.some((n) => n.name === gesucht) ? gesucht : "";
+  const abschnitte = useMemo(
+    () => nachAnfangsbuchstaben(name ? personen.filter((p) => p.nachname === name) : personen),
+    [personen, name],
+  );
+  const anzahl = abschnitte.reduce((n, a) => n + a.personen.length, 0);
+
+  return (
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14">
+      <h1 className="text-4xl font-semibold">Alle Personen</h1>
+      <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3">
+        <div className="grid w-full gap-1.5 sm:w-80">
+          <Label htmlFor={`${id}-name`}>Nachname</Label>
+          <NativeSelect
+            id={`${id}-name`}
+            value={name}
+            onChange={(e) => setzeSuche(e.target.value ? { name: e.target.value } : {}, { replace: true })}
+          >
+            <NativeSelectOption value="">Alle Nachnamen</NativeSelectOption>
+            {namen.map((n) => (
+              <NativeSelectOption key={n.name} value={n.name}>{n.name} ({n.anzahl})</NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
+        <p role="status" className="pb-2 text-muted-foreground">{anzahl === 1 ? "1 Person" : `${anzahl} Personen`}</p>
+      </div>
+
+      {abschnitte.length > 1 && (
+        <div role="group" aria-label="Zum Buchstaben springen" className="mt-4 flex flex-wrap gap-1">
+          {abschnitte.map(({ buchstabe }) => (
+            <Button
+              key={buchstabe}
+              variant="outline"
+              size="icon"
+              className="border-input bg-card"
+              aria-label={buchstabe === "?" ? "Ohne Nachnamen" : buchstabe}
+              // Kein Link auf „#…“: Den Teil der Adresse braucht die App für ihre Seiten.
+              onClick={() => {
+                const ziel = document.getElementById(`${id}-${buchstabe}`);
+                ziel?.scrollIntoView();
+                ziel?.focus({ preventScroll: true });
+              }}
+            >
+              {buchstabe}
+            </Button>
+          ))}
+        </div>
+      )}
+
+      {abschnitte.map(({ buchstabe, personen: liste }) => (
+        <section key={buchstabe} aria-labelledby={`${id}-${buchstabe}`} className="mt-6">
+          <h2 id={`${id}-${buchstabe}`} tabIndex={-1} className="scroll-mt-20 border-b pb-1 text-2xl font-semibold outline-none lg:scroll-mt-4">
+            {buchstabe === "?" ? "Ohne Nachnamen" : buchstabe}
+          </h2>
+          <ul className="-mx-2 mt-2 grid sm:grid-cols-2">
+            {liste.map((p) => (
+              <li key={p.id} className="min-w-0"><PersonenZeile person={p} /></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}

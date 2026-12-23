@@ -13,6 +13,7 @@ import { browserAblage, pruefliste, verbindung, type Verbindung } from "@/speich
 import { Schreiber } from "@/speicher/schreiber";
 import { useStand } from "@/stand/kontext";
 import { StandAnbieter } from "@/stand/StandAnbieter";
+import { AllePersonen } from "@/views/AllePersonen";
 import { Daten } from "@/views/Daten";
 import { Einlesen } from "@/views/Einlesen";
 import { Mehr } from "@/views/Mehr";
@@ -24,8 +25,8 @@ import muster from "../tests/fixtures/familie-muster.json";
 
 // Formular und Zeichenbibliotheken erst laden, wenn sie gebraucht werden.
 const Bearbeiten = lazy(async () => ({ default: (await import("@/views/Bearbeiten")).Bearbeiten }));
+const Gesamtansicht = lazy(async () => ({ default: (await import("@/views/Gesamtansicht")).Gesamtansicht }));
 const Baumansicht = lazy(async () => ({ default: (await import("@/views/Baumansicht")).Baumansicht }));
-
 
 const BEISPIEL = "beispiel";
 
@@ -191,6 +192,8 @@ function Ansichten() {
           <Route path="/" element={<Startseite />} />
           <Route path="/person/:id" element={<Personenkarte />} />
           <Route path="/person/:id/bearbeiten" element={<Bearbeiten />} />
+          <Route path="/baum/alle" element={<Gesamtansicht />} />
+          <Route path="/personen" element={<AllePersonen />} />
           <Route path="/baum/:id?" element={<Baumansicht />} />
           <Route path="/mehr" element={<Mehr />} />
           <Route path="/daten" element={<Daten />} />

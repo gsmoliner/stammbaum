@@ -1,4 +1,4 @@
-import { Database, ListChecks, UserPlus } from "lucide-react";
+import { Database, ListChecks, UserPlus, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
@@ -17,6 +17,12 @@ export function Mehr() {
       <Button size="lg" onClick={() => setzeNeu(true)}>
         <UserPlus aria-hidden="true" />
         Person hinzufügen
+      </Button>
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/personen">
+          <UsersRound aria-hidden="true" />
+          Alle Personen
+        </Link>
       </Button>
       {hinweise.length > 0 && (
         <Button asChild size="lg" variant="outline" className="border-input bg-card">

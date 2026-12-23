@@ -60,6 +60,20 @@ test("einlesen mit Vorschau, Prüfliste abhaken, nach dem Neuladen ist alles noc
   await expect(page.getByRole("button", { name: /nicht als Datum erkannt/ })).toHaveCount(0);
 });
 
+test("beim Einlesen die Stammperson wählen", async ({ page }) => {
+  await lies(page);
+  const wahl = page.getByRole("group", { name: "Bei wem soll der Stammbaum beginnen?" });
+  await expect(wahl.getByRole("radio", { checked: true })).toHaveCount(1);
+  await wahl.getByRole("button", { name: "Andere Person suchen" }).click();
+  await page.getByRole("dialog").getByRole("combobox").fill("Ignaz");
+  await page.keyboard.press("Enter");
+  await expect(wahl.getByRole("radio", { name: /Ignaz/ })).toBeChecked();
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await page.goto("./#/baum");
+  await expect(page.getByRole("heading", { level: 1, name: /^Stammbaum von Ignaz/ })).toBeVisible();
+});
+
 test("falsche Datei wird freundlich abgelehnt", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();

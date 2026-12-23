@@ -1,24 +1,28 @@
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { Bildnis } from "@/components/Bildnis";
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { suchePersonen } from "@/model/suche";
-import type { Person } from "@/model/typen";
-import { useStand } from "@/stand/kontext";
+import type { Person, Stammbaum } from "@/model/typen";
+import { StandKontext } from "@/stand/kontext";
 
 interface Props {
   onWahl: (person: Person) => void;
   /** Nur diese Personen anbieten, z. B. beim Verknüpfen. */
   auswahl?: Person[];
+  /** Beim Einlesen gibt es noch keinen geöffneten Stammbaum; dann hier mitgeben. */
+  baum?: Stammbaum;
   platzhalter?: string;
   autoFocus?: boolean;
 }
 
-export function PersonenSuche({ onWahl, auswahl, platzhalter = "Name eingeben …", autoFocus }: Props) {
-  const { baum } = useStand();
+export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "Name eingeben …", autoFocus }: Props) {
+  const stand = useContext(StandKontext);
+  const baum = vorgabe ?? stand?.baum;
   const [text, setzeText] = useState("");
   const treffer = useMemo(() => {
+    if (!baum) return [];
     const quelle = auswahl ? { ...baum, personen: Object.fromEntries(auswahl.map((p) => [p.id, p])) } : baum;
     return suchePersonen(quelle, text);
   }, [baum, auswahl, text]);

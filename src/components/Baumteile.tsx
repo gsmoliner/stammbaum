@@ -1,0 +1,155 @@
+import { LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, X } from "lucide-react";
+import { Link, useNavigate } from "react-router";
+import { Angehoerige } from "@/components/Angehoerige";
+import { Bildnis } from "@/components/Bildnis";
+import { Button } from "@/components/ui/button";
+import type { useAusschnitt } from "@/lib/ausschnitt";
+import { geschlechtsfarbe } from "@/lib/geschlecht";
+import { cn } from "@/lib/utils";
+import { alterText, kurzName, lebensjahre, lebenszeile, vollerName } from "@/model/abfragen";
+import { KASTEN, type Baumbild, type Kasten } from "@/model/baumlayout";
+import { KLEINER_KASTEN } from "@/model/gesamtlayout";
+import type { Person } from "@/model/typen";
+
+export function Linien({ bild: { rahmen, linien } }: { bild: Baumbild }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="absolute fill-none stroke-baumlinie"
+      style={{ left: rahmen.x, top: rahmen.y }}
+      width={rahmen.breite}
+      height={rahmen.hoehe}
+      viewBox={`${rahmen.x} ${rahmen.y} ${rahmen.breite} ${rahmen.hoehe}`}
+    >
+      {linien.map((l) => (
+        <path
+          key={l.schluessel}
+          d={l.pfad}
+          strokeWidth={l.art === "paar" ? 4 : 2}
+          strokeDasharray={l.art === "getrennt" ? "3 5" : l.art === "offen" ? "6 6" : undefined}
+        />
+      ))}
+    </svg>
+  );
+}
+
+/** Größer, kleiner, zurück zum Anfang. */
+export function Zoomleiste({ vergroessere, passeEin }: Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin">) {
+  return (
+    <div className="absolute bottom-3 left-3 flex cursor-default overflow-hidden rounded-xl border border-input bg-card shadow-sm">
+      <Button variant="ghost" size="icon" className="rounded-none" aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Button>
+      <Button variant="ghost" size="icon" className="rounded-none" aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Button>
+      <Button variant="ghost" className="rounded-none border-l border-border px-4" onClick={passeEin}>
+        <RotateCcw aria-hidden="true" />
+        Ansicht zurücksetzen
+      </Button>
+    </div>
+  );
+}
+
+interface KaestchenProps {
+  kasten: Kasten;
+  person: Person;
+  istMitte: boolean;
+  /** Für das Gesamtbild, in dem Hunderte Kästchen stehen. */
+  klein?: boolean;
+  gewaehlt: boolean;
+  onKlick: () => void;
+  onFokus: () => void;
+}
+
+export function Kaestchen({ kasten, person, istMitte, klein, gewaehlt, onKlick, onFokus }: KaestchenProps) {
+  const { breite, hoehe } = klein ? KLEINER_KASTEN : KASTEN;
+  const lage = { left: kasten.x - breite / 2, top: kasten.y - hoehe / 2, width: breite, height: hoehe };
+  const beiTastatur = (e: React.FocusEvent) => e.currentTarget.matches(":focus-visible") && onFokus();
+  if (kasten.fehlt) {
+    const wer = kasten.fehlt === "vater" ? "Vater" : "Mutter";
+    return (
+      <button
+        type="button"
+        style={lage}
+        onClick={onKlick}
+        onFocus={beiTastatur}
+        aria-label={`${wer} hinzufügen für ${vollerName(person)}`}
+        className="absolute flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-baumlinie bg-baumflaeche leading-tight outline-none hover:bg-card focus-visible:ring-4 focus-visible:ring-ring"
+      >
+        <Plus aria-hidden="true" className="size-5" />
+        {wer} hinzufügen
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      style={lage}
+      onClick={onKlick}
+      onFocus={beiTastatur}
+      aria-pressed={gewaehlt}
+      className={cn(
+        "absolute flex cursor-pointer flex-col items-center justify-center border-2 text-center leading-tight shadow-sm outline-none hover:shadow-md focus-visible:ring-4 focus-visible:ring-ring",
+        klein ? "px-1.5" : "px-3",
+        geschlechtsfarbe(person.geschlecht),
+        person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-md",
+        istMitte && "border-4 border-primary",
+        gewaehlt && "ring-4 ring-primary/45",
+      )}
+    >
+      <span className="line-clamp-2 font-serif text-lg leading-[1.15] font-semibold">{kurzName(person)}</span>
+      <span className="mt-0.5">{lebensjahre(person)}</span>
+      {kasten.mehr && (
+        <span className="absolute -right-2 -bottom-2 flex size-6 items-center justify-center rounded-full border border-baumlinie bg-card">
+          <Network aria-hidden="true" className="size-3.5" />
+          <span className="sr-only">Weitere Angehörige nicht im Bild</span>
+        </span>
+      )}
+    </button>
+  );
+}
+
+interface DetailsProps {
+  person: Person;
+  istMitte: boolean;
+  /** Beschriftung der Schaltfläche, die den Stammbaum dieser Person öffnet. */
+  oeffnen?: string;
+  onZu: () => void;
+}
+
+export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", onZu }: DetailsProps) {
+  const navigiere = useNavigate();
+  return (
+    <aside
+      aria-label={`Details zu ${vollerName(person)}`}
+      className="overflow-y-auto border-t bg-card p-5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-10 max-lg:max-h-[48dvh] max-lg:rounded-t-2xl max-lg:shadow-[0_-6px_24px_rgb(0_0_0/0.15)] lg:w-88 lg:shrink-0 lg:border-t-0 lg:border-l"
+    >
+      <div className="flex items-start gap-3">
+        <Bildnis person={person} groesse="mittel" />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-2xl leading-tight font-semibold wrap-break-word">{vollerName(person)}</h2>
+          {person.weitereNamen && <p className="font-serif text-muted-foreground italic">{person.weitereNamen.join(" · ")}</p>}
+        </div>
+        <Button variant="ghost" size="icon" className="-mt-2 -mr-2" aria-label="Details schließen" onClick={onZu}><X /></Button>
+      </div>
+      <div className="mt-3 leading-relaxed">
+        <p>{lebenszeile(person, "geburt")}</p>
+        <p>{lebenszeile(person, "tod")}</p>
+        <p className="text-muted-foreground">{alterText(person)}</p>
+      </div>
+      <div className="my-4 grid gap-2">
+        <div className="flex flex-wrap gap-2 *:flex-1">
+          <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Ganze Karte</Link></Button>
+          <Button asChild variant="outline" className="border-input bg-card max-lg:hidden">
+            <Link to={`/person/${person.id}/bearbeiten`}><Pencil aria-hidden="true" />Bearbeiten</Link>
+          </Button>
+        </div>
+        {!istMitte && (
+          <Button variant="outline" className="border-input bg-card" onClick={() => void navigiere(`/baum/${person.id}`)}>
+            <LocateFixed aria-hidden="true" />
+            {oeffnen}
+          </Button>
+        )}
+      </div>
+      {person.notiz && <p className="mb-5 line-clamp-5 font-serif max-lg:hidden leading-relaxed">{person.notiz}</p>}
+      <Angehoerige person={person} kompakt />
+    </aside>
+  );
+}

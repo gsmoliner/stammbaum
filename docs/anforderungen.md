@@ -30,7 +30,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 
 ### Startseite
 - Große Suche, zuletzt angesehene Personen, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
-- Wählbare Stammperson (Standard: Hauptnutzer), von der aus Bäume starten.
+- Wählbare Stammperson, von der aus Bäume starten. Beim Einlesen fragt die App danach und schlägt Personen mit
+  vielen Angehörigen vor. Ohne Wahl beginnt der Baum bei der Person mit den meisten.
+
+### Alle Personen
+- Liste von A bis Z nach Nachnamen, Filter nach einem Nachnamen, Sprung zum Buchstaben.
 
 ### Personenkarte
 - Kopf: Foto (oder Initiale), Name, Rufname, Lebensdaten („* 1892 Ort · † 1976 Ort“), Alter.
@@ -50,6 +54,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Baumansichten
 - **Kästchen** (Vorfahren und Nachkommen der gewählten Person, Partner ein-/ausblendbar), zoomen, ziehen,
   „Ansicht zurücksetzen“, Klick auf Person öffnet Details rechts.
+- **Ganzer Stammbaum:** alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
+  Hinspringen. Nur am PC angeboten; am Handy gibt es dafür „Alle Personen“.
 - **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen).
 - Druckbar (eine Seite A4/A3 quer).
 
