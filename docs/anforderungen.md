@@ -92,7 +92,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Bearbeiter freigeben (Phase 6)
 - „Bearbeiter einladen“: Eigentümer gibt den Drive-Ordner `Stammbaum` frei (Anleitung in der App, wenn möglich
   direkt per Drive-API mit E-Mail-Adresse und Rolle „Bearbeiter“).
-- Eingeladene öffnen die App, melden sich an und wählen den freigegebenen Ordner einmal per Google-Dateiauswahl.
+- Eingeladene öffnen die App, melden sich an und wählen die freigegebene Stammbaum-Datei einmal per Google-Dateiauswahl.
 - Änderungsverlauf: wer hat wann was geändert (je Person einsehbar).
 
 ## Bewusst nicht enthalten
