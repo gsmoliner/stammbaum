@@ -120,6 +120,8 @@ test("Sicherung wiederherstellen, der jetzige Stand wird vorher gesichert", asyn
 
 test("gelöschte Datei: es entsteht kein zweiter Stammbaum", async ({ page, google }) => {
   await beginneMitMuster(page, google);
+  // Die Sicherung beginnt erst, wenn sich die App die Datei gemerkt hat. Ein Neuladen davor würde neu anlegen.
+  await expect.poll(() => google.finde(/^stammbaum-.*\.(json|ged)$/).length).toBe(2);
   google.finde("stammbaum.json")[0]!.trashed = true;
   await page.reload();
   await status(page, "Der Stammbaum liegt nicht mehr in Google Drive.");
