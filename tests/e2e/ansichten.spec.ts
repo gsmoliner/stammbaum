@@ -119,3 +119,48 @@ test("Ganzer Stammbaum: alle sind da, von dort zum Zweig einer Person", async ({
   await page.getByRole("button", { name: "Nur diesen Zweig zeigen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Johann Muster" })).toBeVisible();
 });
+
+test("Heirat eintragen, dann die Verbindung lösen und aus dem Papierkorb zurückholen", async ({ page }) => {
+  await page.goto("./#/person/p_monika");
+  await page.getByRole("button", { name: "Partner/in", exact: true }).click();
+  await page.getByLabel("Vorname").fill("Emil");
+  await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await page.getByRole("button", { name: "Heirat, Kinder, Notiz" }).last().click();
+  const dialog = page.getByRole("dialog");
+  await pruefeLesbarkeit(page);
+  await dialog.getByRole("group", { name: "Heirat" }).getByLabel("Datum").fill("Mai 1990");
+  await dialog.getByLabel("Notiz zur Familie").fill("Beim Tanzen kennengelernt.");
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByText("geheiratet Mai 1990")).toBeVisible();
+  await expect(page.getByText("Beim Tanzen kennengelernt.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Heirat, Kinder, Notiz" }).last().click();
+  await dialog.getByRole("button", { name: /^Verknüpfung mit Emil/ }).click();
+  await expect(dialog.getByText("Damit bleibt keine Verbindung übrig.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByText("geheiratet Mai 1990")).toBeHidden();
+
+  await page.goto("./#/daten");
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: /^Verbindung .* wiederherstellen/ }).click();
+  await expect(page.getByText("Der Papierkorb ist leer.")).toBeVisible();
+  await page.goto("./#/person/p_monika");
+  await expect(page.getByText("geheiratet Mai 1990")).toBeVisible();
+});
+
+test("Bearbeiten: Uhrzeit, Alter und Telefon", async ({ page }) => {
+  await page.goto("./#/person/p_ignaz/bearbeiten");
+  const tod = page.getByRole("group", { name: "Tod", exact: true });
+  await tod.getByRole("button", { name: /^Mehr Angaben/ }).click();
+  await tod.getByLabel("Uhrzeit").fill("07:30");
+  await tod.getByLabel("Alter, falls ein Datum fehlt").fill("83");
+  await page.getByRole("button", { name: "Weiteres Ereignis" }).click();
+  const wohnort = page.getByRole("group", { name: "Wohnort" });
+  await wohnort.getByRole("button", { name: /^Mehr Angaben/ }).click();
+  await wohnort.getByLabel("Telefon").fill("01 000 00");
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByText("wurde 83 Jahre alt")).toBeVisible();
+  await expect(page.getByText("07:30 Uhr")).toBeVisible();
+  await expect(page.getByText("Telefon 01 000 00")).toBeVisible();
+});

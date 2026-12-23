@@ -49,7 +49,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Unscharfe Daten** frei eingeben: „1922“, „4.5.1922“, „um 1900“, „vor 1750“, „zwischen 1800 und 1810“,
   Freitext. Die App erkennt das Format und zeigt, wie sie es verstanden hat.
 - Orte mit Vorschlägen aus bereits verwendeten Orten.
-- Löschen nur mit Bestätigung, landet im Papierkorb.
+- Familie: Heirat, Scheidung und Notiz, Kinder umreihen, falsche Verknüpfungen lösen (die Person bleibt).
+- Selten gebrauchte Angaben (Uhrzeit, Alter, Telefon, Anmerkung) erst nach „Mehr Angaben“.
+- Löschen nur mit Bestätigung, landet im Papierkorb („Daten“), 30 Tage zurückholbar samt Verknüpfungen.
 
 ### Baumansichten
 - **Kästchen** (Vorfahren und Nachkommen der gewählten Person, Partner ein-/ausblendbar), zoomen, ziehen,

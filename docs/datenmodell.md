@@ -86,6 +86,7 @@ interface Medium extends Basis {
 }
 
 interface Ort { name: string; lat?: number; lon?: number; quelle: "nominatim" | "hand"; }
+// daten: bei „person“ { person, familien } mit den Familien vor dem Löschen, bei „familie“ die gelöste Familie.
 interface PapierkorbEintrag { geloescht: string; von: string; art: "person" | "familie" | "medium"; daten: unknown; }
 interface VerlaufEintrag { zeit: string; von: string; art: "neu" | "geaendert" | "geloescht"; id: string; felder?: string[]; }
 ```

@@ -1,5 +1,6 @@
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { FamilieBearbeiten } from "@/components/FamilieBearbeiten";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ const nach = (g: Geschlecht, m: string, w: string, u: string) => (g === "m" ? m 
 export function Angehoerige({ person, kompakt }: { person: Person; kompakt?: boolean }) {
   const { baum } = useStand();
   const [neu, setzeNeu] = useState<Verwandtschaft>();
+  const [familieOffen, setzeFamilieOffen] = useState<string>();
   const eltern = elternVon(baum, person);
   const familien = familienVon(baum, person);
   const geschwister = geschwisterVon(baum, person);
@@ -24,6 +26,14 @@ export function Angehoerige({ person, kompakt }: { person: Person; kompakt?: boo
       {text}
     </Button>
   );
+
+  const aendern = (familieId: string, text: string) =>
+    !kompakt && (
+      <Button type="button" variant="ghost" className="mt-1 px-2 text-primary" onClick={() => setzeFamilieOffen(familieId)}>
+        <Pencil aria-hidden="true" />
+        {text}
+      </Button>
+    );
 
   return (
     <div className="grid gap-5">
@@ -35,6 +45,7 @@ export function Angehoerige({ person, kompakt }: { person: Person; kompakt?: boo
           {!kompakt && (
             <div className="px-2 pt-1"><Knoepfe>{fehlendeEltern(baum, person).map((art) => hinzu(art, art === "vater" ? "Vater" : "Mutter"))}</Knoepfe></div>
           )}
+          {eltern.length > 0 && aendern(person.elternFamilieId!, "Ehe der Eltern, Geschwister")}
         </Gruppe>
       )}
 
@@ -56,6 +67,7 @@ export function Angehoerige({ person, kompakt }: { person: Person; kompakt?: boo
                 ))}
               </ul>
             )}
+            {aendern(f.id, partner ? "Heirat, Kinder, Notiz" : "Kinder, Notiz")}
           </Gruppe>
         );
       })}
@@ -73,6 +85,7 @@ export function Angehoerige({ person, kompakt }: { person: Person; kompakt?: boo
       )}
 
       {!kompakt && <Knoepfe>{hinzu("partner", "Partner/in")}{hinzu("kind", "Kind")}</Knoepfe>}
+      {familieOffen && <FamilieBearbeiten familieId={familieOffen} onZu={() => setzeFamilieOffen(undefined)} />}
       {neu && <PersonHinzufuegen bezug={{ person, art: neu }} onZu={() => setzeNeu(undefined)} />}
     </div>
   );
@@ -98,5 +111,6 @@ function Paarangaben({ familie }: { familie: Familie }) {
     const wann = [e.datum && zeigeDatum(e.datum), e.ort].filter(Boolean).join(" · ");
     return `${art === "heirat" ? "geheiratet" : "geschieden"}${wann ? ` ${wann}` : ""}`;
   });
-  return teile.map((t) => <p key={t} className="px-2 pl-16 leading-snug text-muted-foreground">{t}</p>);
+  if (familie.notiz) teile.push(familie.notiz);
+  return teile.map((t) => <p key={t} className="px-2 pl-16 leading-snug whitespace-pre-line text-muted-foreground">{t}</p>);
 }

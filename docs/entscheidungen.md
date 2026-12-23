@@ -46,4 +46,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | Fotos liegen verkleinert in wenigen gemeinsamen Dateien des Eigentümers (Umsetzung in Phase 3) | Vom Nutzer gewählt. Jeder wählt sie einmal aus und sieht danach alle Fotos. Verworfen: Einzeldateien (jedes neue Foto müsste jeder freischalten) und Zugriff auf ganz Drive (unnötig weit, Warnung bei der Anmeldung). Preis: Ein neues Foto lädt eine ganze Fotodatei neu hoch. |
 | 2026-12-23 | „Ganzer Stammbaum“ mit eigener Berechnung (`src/model/gesamtlayout.ts`), ohne neue Bibliothek | family-chart zeichnet nur Vorfahren und Nachkommen einer Person. Gewünscht war der ganze Bestand auf einem Bild. |
 | 2026-12-23 | Fächer, Zeitleiste, Karte, „Lücken und Fehler“ und Familienbuch folgen direkt auf Phase 3 | Vom Nutzer gewünscht („gleich alles rein“). |
+| 2026-12-23 | Der Papierkorb wird bei der nächsten Änderung geleert, nicht beim Öffnen | Bloßes Ansehen soll nie etwas speichern, sonst entstünden Konflikte zwischen Geräten. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |
