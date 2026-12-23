@@ -1,15 +1,42 @@
 import { Download, Eye, FileInput } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { Sicherungen } from "@/components/Sicherungen";
 import { Button } from "@/components/ui/button";
 import { ladeAlsDatei } from "@/lib/ausgabe";
 import { useStand } from "@/stand/kontext";
 
 export function Daten() {
-  const { baum, beispiel, wechsle, speicherstand } = useStand();
+  const { baum, beispiel, wechsle, speicherstand, drive } = useStand();
+  const verbunden = !!drive && ["gespeichert", "speichert", "fehler"].includes(drive.stand);
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 sm:px-8 lg:py-14">
       <h1 className="text-4xl font-semibold">Daten</h1>
+      {drive && (
+        <Abschnitt
+          titel="Google Drive"
+          text={
+            drive.email
+              ? `Verbunden mit ${drive.email}. Der Stammbaum liegt dort im Ordner „Stammbaum“.`
+              : "Speichert den Stammbaum in deinem Google Drive. So ist er auch auf anderen Geräten da."
+          }
+        >
+          <div className="flex flex-wrap gap-3">
+            {!verbunden && (
+              <Button onClick={drive.verbinde} disabled={drive.stand === "verbindet"}>
+                {drive.email ? "Wieder verbinden" : "Mit Google verbinden"}
+              </Button>
+            )}
+            {drive.email && <Button variant="outline" onClick={drive.trenne}>Verbindung trennen</Button>}
+          </div>
+          {drive.fehler && <p role="alert" className="mt-3 font-medium text-destructive">{drive.fehler}</p>}
+        </Abschnitt>
+      )}
+      {drive && verbunden && (
+        <Abschnitt titel="Sicherungen" text="Einmal pro Woche sichert die App von selbst, sobald du mit Google verbunden bist. Die letzten 12 Sicherungen bleiben erhalten.">
+          <Sicherungen drive={drive} />
+        </Abschnitt>
+      )}
       <Abschnitt titel="Als Datei sichern" text="Speichert alle Personen und Notizen in einer Datei, die auch andere Ahnenprogramme lesen. Fotos sind nicht enthalten.">
         <Button onClick={() => ladeAlsDatei(baum)}>
           <Download aria-hidden="true" />
@@ -28,7 +55,7 @@ export function Daten() {
           </Abschnitt>
           <Abschnitt titel="Beispiel" text="Eine erfundene Familie zum Ausprobieren. Dein Stammbaum bleibt dabei unverändert.">
             {/* Beim Wechsel wird dieser Stand geschlossen; Ungespeichertes ginge verloren. */}
-            <Button variant="outline" onClick={wechsle} disabled={speicherstand !== "gespeichert"}>
+            <Button variant="outline" onClick={wechsle} disabled={speicherstand !== "gespeichert" || drive?.stand === "speichert"}>
               <Eye aria-hidden="true" />
               Beispiel ansehen
             </Button>

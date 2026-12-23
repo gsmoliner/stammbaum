@@ -28,8 +28,8 @@ vorgehen und diese Datei nachziehen.
 
 ## 3. Erster Start beim Hauptnutzer
 1. App-Link am PC öffnen, mit **seinem** Google-Konto anmelden, Zugriff erlauben.
-2. App legt in seinem Drive den Ordner `Stammbaum` an.
-3. *Importieren:* bereinigte GEDCOM-Datei wählen → Vorschau und Prüfliste ansehen → übernehmen.
+2. Mit dem ersten Speichern legt die App in seinem Drive den Ordner `Stammbaum` an.
+3. *Aus WinAhnen einlesen:* bereinigte GEDCOM-Datei wählen → Vorschau und Prüfliste ansehen → übernehmen.
 4. *Fotos importieren:* Ordner `Ahnenfotos` wählen → Zuordnung prüfen → hochladen.
 5. Lesezeichen bzw. „App installieren“ im Browser, Verknüpfung auf den Desktop.
 

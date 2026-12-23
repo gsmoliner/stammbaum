@@ -155,22 +155,49 @@ export function Geplantes() {
   );
 }
 
+interface Meldung {
+  text: string;
+  dringend?: boolean;
+  knopf?: { text: string; tu: () => void };
+}
+
+/** Was der Nutzer über das Speichern wissen muss: zuerst dieser Browser, dann Google Drive. */
+function useSpeichermeldung(): Meldung | undefined {
+  const { beispiel, speicherstand, speichereNochmal, drive } = useStand();
+  const { pathname } = useLocation();
+  if (beispiel) return undefined;
+  const nochmal = { text: "Erneut versuchen", tu: speichereNochmal };
+  if (speicherstand === "fehler") return { text: "Nicht gespeichert.", dringend: true, knopf: nochmal };
+  if (speicherstand !== "gespeichert" || drive?.stand === "speichert") return { text: "Wird gespeichert …" };
+  switch (drive?.stand) {
+    case "gespeichert":
+      return { text: "Gespeichert in Google Drive." };
+    case "verbindet":
+      return { text: "Verbinde mit Google …" };
+    case "fehler":
+      return { text: "Google Drive nicht erreichbar. Wird später gespeichert.", dringend: true, knopf: nochmal };
+    default:
+      return {
+        text: "Nur in diesem Browser gespeichert.",
+        dringend: !!drive?.email,
+        // Beim Verbinden kann eine neuere Fassung kommen; ein offenes Formular ginge dabei verloren.
+        ...(drive &&
+          !pathname.endsWith("/bearbeiten") && {
+            knopf: { text: drive.email ? "Wieder verbinden" : "In Google Drive speichern", tu: drive.verbinde },
+          }),
+      };
+  }
+}
+
 export function Speicherstatus({ className, nurNachAenderung }: { className?: string; nurNachAenderung?: boolean }) {
-  const { letzteAenderung, rueckgaengig, beispiel, wechsle, speicherstand, speichereNochmal } = useStand();
-  const fehler = speicherstand === "fehler";
-  const leer = nurNachAenderung && !letzteAenderung && !fehler;
+  const { letzteAenderung, rueckgaengig, beispiel, wechsle, drive } = useStand();
+  const meldung = useSpeichermeldung();
+  const zeigeMeldung = meldung && (!nurNachAenderung || meldung.dringend);
+  const leer = nurNachAenderung && !letzteAenderung && !zeigeMeldung && !drive?.fehler;
   return (
     <div className={leer ? undefined : className}>
       {/* Nur die Meldungen vorlesen, nicht die Schaltfläche darunter. */}
       <div role="status">
-        {fehler && (
-          <div className="flex flex-wrap items-center gap-x-1 font-medium text-destructive">
-            <span>Nicht gespeichert ·</span>
-            <Button variant="link" className="h-11 px-1 text-destructive underline" onClick={speichereNochmal}>
-              Erneut versuchen
-            </Button>
-          </div>
-        )}
         {letzteAenderung && (
           <div className="flex flex-wrap items-center gap-x-1">
             <span>{letzteAenderung} ·</span>
@@ -180,10 +207,14 @@ export function Speicherstatus({ className, nurNachAenderung }: { className?: st
             </Button>
           </div>
         )}
-        {!nurNachAenderung && !beispiel && !fehler && (
-          <p className="leading-snug text-muted-foreground">
-            {speicherstand === "gespeichert" ? "Gespeichert, vorerst nur in diesem Browser." : "Wird gespeichert …"}
-          </p>
+        {drive?.fehler && <p className="py-1 leading-snug font-medium text-destructive">{drive.fehler}</p>}
+        {zeigeMeldung && (
+          <div className="flex flex-wrap items-center gap-x-2 leading-snug">
+            <span className={meldung.dringend ? "font-medium" : "text-muted-foreground"}>{meldung.text}</span>
+            {meldung.knopf && (
+              <Button variant="link" className="h-11 px-0 underline" onClick={meldung.knopf.tu}>{meldung.knopf.text}</Button>
+            )}
+          </div>
         )}
       </div>
       {!nurNachAenderung && beispiel && (

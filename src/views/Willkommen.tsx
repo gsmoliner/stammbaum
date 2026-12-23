@@ -1,4 +1,4 @@
-import { Eye, FileInput, Plus } from "lucide-react";
+import { Cloud, Eye, FileInput, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Hinweis } from "@/gedcom/import";
@@ -9,11 +9,16 @@ import { Einlesen } from "@/views/Einlesen";
 interface Props {
   onBeginn: (baum: Stammbaum, hinweise: Hinweis[]) => void;
   onBeispiel: () => void;
+  onAnmelden: () => void;
+  /** Gerade wird angemeldet oder geladen. */
+  wartet: boolean;
+  /** Angemeldetes Konto, in dessen Google Drive noch kein Stammbaum liegt. */
+  email?: string;
   fehler?: string;
 }
 
 /** Erste Seite, solange es noch keinen eigenen Stammbaum gibt. */
-export function Willkommen({ onBeginn, onBeispiel, fehler }: Props) {
+export function Willkommen({ onBeginn, onBeispiel, onAnmelden, wartet, email, fehler }: Props) {
   const [einlesen, setzeEinlesen] = useState(false);
   const meldung = fehler && <p role="alert" className="mx-auto max-w-3xl p-4 font-medium text-destructive">{fehler}</p>;
   if (einlesen) {
@@ -22,10 +27,21 @@ export function Willkommen({ onBeginn, onBeispiel, fehler }: Props) {
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-8 lg:py-20">
       <h1 className="text-4xl font-semibold sm:text-5xl">Willkommen</h1>
-      <p className="mt-3 text-lg">Hier entsteht euer Stammbaum. Wie möchtest du beginnen?</p>
+      <p className="mt-3 text-lg">{email ? "Womit soll euer Stammbaum beginnen?" : "Hier entsteht euer Stammbaum. Wie möchtest du beginnen?"}</p>
+      {email && (
+        <p role="status" className="mt-3">
+          Du bist als {email} angemeldet. In diesem Google Drive liegt noch kein Stammbaum.
+        </p>
+      )}
       {meldung}
       <div className="mt-8 grid gap-3">
-        <Button size="lg" onClick={() => setzeEinlesen(true)}>
+        {!email && (
+          <Button size="lg" onClick={onAnmelden} disabled={wartet}>
+            <Cloud aria-hidden="true" />
+            {wartet ? "Bitte warten …" : "Mit Google anmelden"}
+          </Button>
+        )}
+        <Button size="lg" variant={email ? "default" : "outline"} className={email ? undefined : "border-input bg-card"} onClick={() => setzeEinlesen(true)}>
           <FileInput aria-hidden="true" />
           Aus WinAhnen einlesen
         </Button>
@@ -44,7 +60,9 @@ export function Willkommen({ onBeginn, onBeispiel, fehler }: Props) {
         </Button>
       </div>
       <p className="mt-8 text-muted-foreground">
-        Der Stammbaum wird vorerst nur in diesem Browser gespeichert, noch nicht in Google Drive.
+        {email
+          ? "Gespeichert wird in deinem Google Drive, im Ordner „Stammbaum“."
+          : "Gibt es den Stammbaum schon, melde dich an. Ohne Anmeldung wird nur in diesem Browser gespeichert."}
       </p>
     </main>
   );

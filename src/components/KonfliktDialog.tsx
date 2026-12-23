@@ -13,19 +13,26 @@ import type { Stammbaum } from "@/model/typen";
 
 interface Props {
   offen: boolean;
+  /** Die andere Fassung liegt in Google Drive, nicht in einem zweiten Fenster. */
+  drive?: boolean;
   baum: Stammbaum;
   onAndere: () => void;
   onEigene: () => void;
 }
 
-export function KonfliktDialog({ offen, baum, onAndere, onEigene }: Props) {
+export function KonfliktDialog({ offen, drive, baum, onAndere, onEigene }: Props) {
   return (
     <AlertDialog open={offen}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Der Stammbaum wurde inzwischen geändert</AlertDialogTitle>
+          <AlertDialogTitle>
+            {drive ? "In Google Drive liegt eine andere Fassung" : "Der Stammbaum wurde inzwischen geändert"}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            In einem anderen Fenster wurde gespeichert, während du hier gearbeitet hast. Überschrieben wurde nichts.
+            {drive
+              ? "Dort wurde gespeichert, ohne dass deine Änderungen von hier schon dabei waren."
+              : "In einem anderen Fenster wurde gespeichert, während du hier gearbeitet hast."}{" "}
+            Überschrieben wurde nichts.
             Welche Fassung soll gelten? Die jeweils andere geht verloren. Deine kannst du vorher als Datei sichern.
           </AlertDialogDescription>
         </AlertDialogHeader>

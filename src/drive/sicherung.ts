@@ -1,0 +1,56 @@
+import { inDenPapierkorb, inhalt, JSON_ART, ladeHoch, legeOrdnerAn, ORDNER, suche, type Datei } from "@/drive/dateien";
+import { exportiereGedcom } from "@/gedcom/export";
+import type { Stammbaum } from "@/model/typen";
+import { pruefeStammbaum } from "@/speicher/ablage";
+import { version } from "../../package.json";
+
+const BEHALTEN = 12;
+const WOCHE = 7 * 24 * 60 * 60 * 1000;
+const NAME = /^stammbaum-\d{4}-\d\d-\d\d-\d{4}\.(json|ged)$/;
+
+export interface Sicherung {
+  id: string;
+  zeit: string;
+}
+
+async function dateien(ordner: string): Promise<{ unterordner?: string; dateien: Datei[] }> {
+  const [unterordner] = await suche({ name: "Sicherungen", ordner, art: ORDNER });
+  if (!unterordner) return { dateien: [] };
+  const alle = await suche({ ordner: unterordner.id });
+  // Der Name beginnt mit dem Zeitpunkt und sortiert damit richtig, auch wenn jemand eine Datei anfasst.
+  const eigene = alle.filter((d) => NAME.test(d.name)).sort((a, b) => b.name.localeCompare(a.name));
+  return { unterordner: unterordner.id, dateien: eigene };
+}
+
+/** Vorhandene Sicherungen, neueste zuerst. */
+export async function sicherungen(ordner: string): Promise<Sicherung[]> {
+  return (await dateien(ordner)).dateien
+    .filter((d) => d.name.endsWith(".json"))
+    .map((d) => ({ id: d.id, zeit: d.createdTime! }));
+}
+
+export async function sichere(ordner: string, baum: Stammbaum): Promise<void> {
+  const { unterordner, dateien: alte } = await dateien(ordner);
+  const ziel = unterordner ?? (await legeOrdnerAn("Sicherungen", ordner)).id;
+  const jetzt = new Date();
+  const z = (n: number) => String(n).padStart(2, "0");
+  const name = `stammbaum-${jetzt.getFullYear()}-${z(jetzt.getMonth() + 1)}-${z(jetzt.getDate())}-${z(jetzt.getHours())}${z(jetzt.getMinutes())}`;
+  // JSON zuletzt: Nur vollständige Paare erscheinen in der Liste.
+  await ladeHoch({ name: `${name}.ged`, parents: [ziel] }, exportiereGedcom(baum, version), "text/plain");
+  await ladeHoch({ name: `${name}.json`, parents: [ziel] }, JSON.stringify(baum), JSON_ART);
+
+  // Erst nach dem Gelingen aufräumen, damit nie weniger Sicherungen übrig bleiben als vorher.
+  for (const endung of [".ged", ".json"]) {
+    const ueberzaehlig = alte.filter((d) => d.name.endsWith(endung)).slice(BEHALTEN - 1);
+    for (const d of ueberzaehlig) await inDenPapierkorb(d.id);
+  }
+}
+
+export async function sichereWennFaellig(ordner: string, baum: Stammbaum): Promise<void> {
+  const [letzte] = await sicherungen(ordner);
+  if (!letzte || Date.now() - Date.parse(letzte.zeit) > WOCHE) await sichere(ordner, baum);
+}
+
+export async function ladeSicherung(id: string): Promise<Stammbaum> {
+  return pruefeStammbaum(JSON.parse(await inhalt(id)));
+}

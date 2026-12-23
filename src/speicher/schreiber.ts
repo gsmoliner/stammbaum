@@ -1,7 +1,7 @@
 import type { Stammbaum } from "@/model/typen";
-import { Konflikt, type Ablage } from "@/speicher/ablage";
+import { Abgemeldet, Konflikt, type Ablage } from "@/speicher/ablage";
 
-export type Speicherstand = "gespeichert" | "speichert" | "fehler" | "konflikt";
+export type Speicherstand = "gespeichert" | "speichert" | "fehler" | "abgemeldet" | "konflikt";
 
 /** Bringt Änderungen der Reihe nach in die Ablage. Kommen mehrere rasch hintereinander, zählt die letzte. */
 export class Schreiber {
@@ -9,25 +9,41 @@ export class Schreiber {
   private laeuft = false;
   private konflikt = false;
   private melde: (stand: Speicherstand) => void = () => {};
+  private gesichert: (baum: Stammbaum, version: string) => void = () => {};
+  private uhr: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly ablage: Ablage,
     private version: string | undefined,
+    /** Wartezeit nach der letzten Änderung in Millisekunden, damit nicht jeder Handgriff einzeln hochgeladen wird. */
+    private readonly verzug = 0,
   ) {}
 
-  /** `melde` wird bei jeder Änderung des Speicherstands gerufen. */
-  beobachte(melde: (stand: Speicherstand) => void) {
+  /** `melde` wird bei jeder Änderung des Speicherstands gerufen, `gesichert` nach jedem geglückten Speichern. */
+  beobachte(melde: (stand: Speicherstand) => void, gesichert: (baum: Stammbaum, version: string) => void = () => {}) {
     this.melde = melde;
+    this.gesichert = gesichert;
   }
 
   speichere(baum: Stammbaum) {
     this.wartend = baum;
+    if (!this.verzug) return void this.arbeite();
+    if (!this.konflikt) this.melde("speichert");
+    clearTimeout(this.uhr);
+    this.uhr = setTimeout(() => void this.arbeite(), this.verzug);
+  }
+
+  /** Ohne weitere Wartezeit speichern: nach einem Fehler oder wenn das Fenster in den Hintergrund geht. */
+  nochmal() {
+    clearTimeout(this.uhr);
     void this.arbeite();
   }
 
-  /** Nach einem Fehler erneut versuchen. */
-  nochmal() {
-    void this.arbeite();
+  /** Wird nicht mehr gebraucht; ein laufendes Speichern geht noch zu Ende. */
+  beende() {
+    clearTimeout(this.uhr);
+    this.wartend = undefined;
+    this.beobachte(() => {});
   }
 
   /** Nur auf ausdrücklichen Wunsch: die inzwischen gespeicherte Fassung durch die eigene ersetzen. */
@@ -54,10 +70,11 @@ export class Schreiber {
       this.wartend = undefined;
       try {
         this.version = await this.ablage.speichere(baum, this.version);
+        this.gesichert(baum, this.version);
       } catch (e) {
         this.wartend ??= baum;
         this.konflikt = e instanceof Konflikt;
-        stand = this.konflikt ? "konflikt" : "fehler";
+        stand = this.konflikt ? "konflikt" : e instanceof Abgemeldet ? "abgemeldet" : "fehler";
         break;
       }
     }

@@ -3,11 +3,11 @@ import { Konflikt, pruefeStammbaum, type Ablage, type Geladen } from "@/speicher
 
 const LAGER = "stand";
 
-let verbindung: Promise<IDBDatabase> | undefined;
+let datenbank: Promise<IDBDatabase> | undefined;
 
 /** Eine Verbindung für alle Zugriffe: Beim Schließen des Fensters zählt jede Millisekunde. */
 function oeffne(): Promise<IDBDatabase> {
-  verbindung ??= new Promise<IDBDatabase>((ja, nein) => {
+  datenbank ??= new Promise<IDBDatabase>((ja, nein) => {
     const anfrage = indexedDB.open("stammbaum", 1);
     anfrage.onupgradeneeded = () => anfrage.result.createObjectStore(LAGER);
     anfrage.onsuccess = () => {
@@ -15,16 +15,16 @@ function oeffne(): Promise<IDBDatabase> {
       // Sonst blockiert dieses Fenster eine neuere Fassung der App in einem anderen.
       db.onversionchange = () => {
         db.close();
-        verbindung = undefined;
+        datenbank = undefined;
       };
-      db.onclose = () => (verbindung = undefined);
+      db.onclose = () => (datenbank = undefined);
       ja(db);
     };
     anfrage.onerror = () => nein(anfrage.error);
     anfrage.onblocked = () => nein(new Error("Speicher ist durch ein anderes Fenster gesperrt"));
   });
-  verbindung.catch(() => (verbindung = undefined));
-  return verbindung;
+  datenbank.catch(() => (datenbank = undefined));
+  return datenbank;
 }
 
 /** Führt `arbeit` in einer Transaktion aus und wartet, bis der Browser sie wirklich abgeschlossen hat. */
@@ -69,6 +69,21 @@ export const browserAblage: Ablage = {
     if (!geschrieben) throw new Konflikt("Inzwischen anderswo gespeichert");
     return neu;
   },
+};
+
+/** Womit der Stammbaum in diesem Browser verbunden ist und was davon zuletzt übereinstimmte. */
+export interface Verbindung {
+  email: string;
+  dateiId: string;
+  /** Fassung in der Ferne beim letzten Abgleich. */
+  fern: string;
+  /** Fassung in diesem Browser, die ihr entspricht. Weicht die aktuelle ab, gibt es noch Ungesichertes. */
+  lokal: string;
+}
+
+export const verbindung = {
+  lade: () => lies<Verbindung>("verbindung"),
+  speichere: (wert: Verbindung | undefined) => schreibe("verbindung", wert),
 };
 
 /** Offene Punkte aus dem Einlesen. Sie sind Arbeitsnotizen dieses Browsers und kein Teil der Familiendaten. */

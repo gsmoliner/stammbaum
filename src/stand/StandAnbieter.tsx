@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { KonfliktDialog } from "@/components/KonfliktDialog";
+import type { Abgleich } from "@/drive/abgleich";
+import { useDrive } from "@/drive/useDrive";
 import type { Hinweis } from "@/gedcom/import";
 import type { Urheber } from "@/model/bearbeiten";
 import type { Stammbaum } from "@/model/typen";
@@ -12,6 +14,7 @@ interface Props {
   offen?: Hinweis[];
   /** Fehlt beim Beispiel: Dann bleibt alles im Arbeitsspeicher. */
   schreiber?: Schreiber;
+  abgleich?: Abgleich;
   onWechsel: () => void;
   onNeuLaden?: () => void;
   children: ReactNode;
@@ -26,28 +29,28 @@ interface Zustand {
 
 const KEINE: Hinweis[] = [];
 
-// Bis zur Anmeldung bei Google ist nicht bekannt, wer gerade bearbeitet.
-const urheber = (): Urheber => ({ von: "lokal", zeit: new Date().toISOString() });
-
 /** Hält den geöffneten Stammbaum und reicht jede Änderung an den Schreiber weiter. */
-export function StandAnbieter({ anfang, offen = KEINE, schreiber, onWechsel, onNeuLaden, children }: Props) {
+export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, onWechsel, onNeuLaden, children }: Props) {
   const [stand, setzeStand] = useState<Zustand>({ baum: anfang, hinweise: offen });
   const [zuletzt, setzeZuletzt] = useState<string[]>([]);
   const [speicherstand, setzeSpeicherstand] = useState<Speicherstand>("gespeichert");
   const gesichert = useRef({ baum: anfang, hinweise: offen });
 
   useEffect(() => {
-    schreiber?.beobachte(setzeSpeicherstand);
+    schreiber?.beobachte(setzeSpeicherstand, (baum, version) => abgleich?.lokalGesichert(baum, version));
     return () => schreiber?.beobachte(() => {});
-  }, [schreiber]);
+  }, [schreiber, abgleich]);
 
   useEffect(() => {
     if (!schreiber) return;
-    if (gesichert.current.baum !== stand.baum) schreiber.speichere(stand.baum);
+    if (gesichert.current.baum !== stand.baum) {
+      schreiber.speichere(stand.baum);
+      abgleich?.geaendert(stand.baum);
+    }
     // Die Prüfliste ist nur eine Arbeitshilfe; ein Fehler dabei soll nicht wie Datenverlust aussehen.
     if (gesichert.current.hinweise !== stand.hinweise) pruefliste.speichere(stand.hinweise).catch(() => {});
     gesichert.current = { baum: stand.baum, hinweise: stand.hinweise };
-  }, [schreiber, stand.baum, stand.hinweise]);
+  }, [schreiber, abgleich, stand.baum, stand.hinweise]);
 
   useEffect(() => {
     if (speicherstand === "gespeichert") return;
@@ -56,14 +59,26 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, onWechsel, onN
     return () => window.removeEventListener("beforeunload", warne);
   }, [speicherstand]);
 
+  // Eine Fassung aus der Ferne ist keine eigene Änderung und daher nicht rückgängig zu machen.
+  const uebernimm = useCallback((baum: Stammbaum) => setzeStand(({ hinweise }) => ({ baum, hinweise })), []);
+
+  const ersetze = useCallback<Stand["ersetze"]>((text, baum, hinweise) => {
+    setzeStand((s) => ({ baum, hinweise: hinweise ?? s.hinweise, vorher: { baum: s.baum, hinweise: s.hinweise }, text }));
+  }, []);
+
+  const { bereit, drive } = useDrive(abgleich, stand.baum, uebernimm, ersetze);
+  const email = drive?.email;
+
+  const urheber = useCallback(
+    // Bis zur Anmeldung bei Google ist nicht bekannt, wer gerade bearbeitet.
+    (): Urheber => ({ von: email ?? "lokal", zeit: new Date().toISOString() }),
+    [email],
+  );
+
   const aendere = useCallback<Stand["aendere"]>((text, wandle) => {
     const wer = urheber();
     setzeStand(({ baum, hinweise }) => ({ baum: wandle(baum, wer), hinweise, vorher: { baum }, text }));
-  }, []);
-
-  const ersetze = useCallback<Stand["ersetze"]>((text, baum, hinweise) => {
-    setzeStand((s) => ({ baum, hinweise, vorher: { baum: s.baum, hinweise: s.hinweise }, text }));
-  }, []);
+  }, [urheber]);
 
   const rueckgaengig = useCallback(() => {
     setzeStand((s) => (s.vorher ? { baum: s.vorher.baum, hinweise: s.vorher.hinweise ?? s.hinweise } : s));
@@ -92,18 +107,32 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, onWechsel, onN
       beispiel: !schreiber,
       wechsle: onWechsel,
       speicherstand,
-      speichereNochmal: () => schreiber?.nochmal(),
+      speichereNochmal: () => {
+        schreiber?.nochmal();
+        abgleich?.nochmal();
+      },
+      drive,
     }),
-    [stand, zuletzt, aendere, ersetze, rueckgaengig, hakeAb, merkeAngesehen, schreiber, onWechsel, speicherstand],
+    [stand, zuletzt, aendere, ersetze, rueckgaengig, hakeAb, merkeAngesehen, schreiber, abgleich, onWechsel, speicherstand, urheber, drive],
   );
   return (
     <StandKontext value={wert}>
-      {children}
+      {bereit ? children : <p role="status" className="p-8 text-muted-foreground">Der Stammbaum wird aus Google Drive geladen …</p>}
       <KonfliktDialog
         offen={speicherstand === "konflikt"}
         baum={stand.baum}
-        onAndere={() => onNeuLaden?.()}
+        onAndere={() => {
+          abgleich?.beende();
+          onNeuLaden?.();
+        }}
         onEigene={() => void schreiber?.ersetzeAndereFassung()}
+      />
+      <KonfliktDialog
+        offen={drive?.stand === "konflikt" && speicherstand !== "konflikt"}
+        drive
+        baum={stand.baum}
+        onAndere={() => void abgleich?.nimmAndere()}
+        onEigene={() => void abgleich?.behalteEigene()}
       />
     </StandKontext>
   );

@@ -1,0 +1,225 @@
+import type { Stammbaum } from "@/model/typen";
+import { Abgemeldet, Unerreichbar, Unlesbar, type Ablage, type Geladen } from "@/speicher/ablage";
+import type { Verbindung } from "@/speicher/browser";
+import { Schreiber, type Speicherstand } from "@/speicher/schreiber";
+
+/** „getrennt“: Es wird nur in diesem Browser gespeichert. */
+export type Fernstand = "getrennt" | "verbindet" | Speicherstand;
+
+export interface Fernzustand {
+  stand: Fernstand;
+  /** Konto, mit dem der Stammbaum verbunden ist, auch wenn die Anmeldung gerade abgelaufen ist. */
+  email?: string;
+  fehler?: string;
+}
+
+export interface Fernablage extends Ablage {
+  dateiId?: string;
+}
+
+/** Alles, was mit der Außenwelt zu tun hat; so lässt sich der Ablauf ohne Google prüfen. */
+export interface Umgebung {
+  meldeAn(email?: string): Promise<void>;
+  angemeldet(): boolean;
+  meldeAb(): void;
+  email(): Promise<string>;
+  ablage(dateiId?: string): Fernablage;
+  merke(verbindung: Verbindung | undefined): Promise<void>;
+  /** Läuft einmal je Verbindung mit dem Stammbaum, der sicher in der Ferne liegt. */
+  verbunden(ablage: Fernablage, baum: Stammbaum): void;
+}
+
+const VERZUG = 2000;
+
+/** Fehler, dessen Text der Nutzer sieht. */
+class Hinderung extends Error {}
+
+/**
+ * Hält den Stammbaum in diesem Browser und den in der Ferne im Gleichklang. Der Browser ist immer zuerst dran:
+ * Was hier geändert wird, bleibt erhalten, auch ohne Internet oder Anmeldung.
+ */
+export class Abgleich {
+  private zustand: Fernzustand;
+  private aktuell: Stammbaum;
+  private fern: Geladen | undefined;
+  private ablage: Fernablage | undefined;
+  private schreiber: Schreiber | undefined;
+  private begruesst = false;
+  private melde: (zustand: Fernzustand) => void = () => {};
+  private uebernimm: (baum: Stammbaum) => void = () => {};
+
+  constructor(
+    private readonly umgebung: Umgebung,
+    private lokal: Geladen,
+    private verbindung: Verbindung | undefined,
+  ) {
+    this.aktuell = lokal.baum;
+    this.zustand = { stand: "getrennt", email: verbindung?.email };
+  }
+
+  get jetzt(): Fernzustand {
+    return this.zustand;
+  }
+
+  /** `uebernimm` tauscht den angezeigten Stammbaum gegen eine neuere Fassung aus der Ferne. */
+  beobachte(melde: (zustand: Fernzustand) => void, uebernimm: (baum: Stammbaum) => void) {
+    this.melde = melde;
+    this.uebernimm = uebernimm;
+  }
+
+  geaendert(baum: Stammbaum) {
+    if (baum === this.aktuell) return;
+    this.aktuell = baum;
+    this.schreiber?.speichere(baum);
+  }
+
+  lokalGesichert(baum: Stammbaum, version: string) {
+    this.lokal = { baum, version };
+    this.merke();
+  }
+
+  /**
+   * Meldet bei Bedarf an und gleicht ab. `darfTauschen` wird nach der Anmeldung gefragt: Währenddessen kann ein
+   * Formular geöffnet worden sein, dem man den Stammbaum nicht unter den Händen austauschen darf.
+   */
+  async verbinde(darfTauschen: () => boolean = () => true): Promise<void> {
+    if (this.zustand.stand === "verbindet") return;
+    this.setze({ stand: "verbindet" });
+    try {
+      if (!this.umgebung.angemeldet()) await this.umgebung.meldeAn(this.verbindung?.email);
+      const email = await this.umgebung.email();
+      if (this.verbindung && this.verbindung.email !== email) {
+        this.umgebung.meldeAb();
+        throw new Hinderung(
+          `Dieser Stammbaum gehört zum Konto ${this.verbindung.email}. Angemeldet hast du dich mit ${email}. Zum Wechseln trenne zuerst unter „Daten“ die Verbindung.`,
+        );
+      }
+      if (!darfTauschen()) return this.setze({ stand: "getrennt" });
+      await this.gleicheAb(email, darfTauschen);
+    } catch (e) {
+      this.setze({ stand: "getrennt", fehler: fehlertext(e) });
+    }
+  }
+
+  private async gleicheAb(email: string, darfTauschen: () => boolean) {
+    const ablage = this.umgebung.ablage(this.verbindung?.dateiId);
+    const fern = await ablage.lade();
+    if (fern && !darfTauschen()) return this.setze({ stand: "getrennt" });
+    this.ablage = ablage;
+    this.begruesst = false;
+    this.schreiber?.beende();
+
+    const offen = this.lokal.baum !== this.aktuell || this.verbindung?.lokal !== this.lokal.version;
+    const fernNeu = this.verbindung?.fern !== fern?.version;
+    const gleich = !!fern && JSON.stringify(fern.baum) === JSON.stringify(this.aktuell);
+    const konflikt = !!fern && !gleich && fernNeu && offen;
+    // Eine ungeklärte fremde Fassung nicht als bekannt merken, sonst würde nach dem Neuladen nicht mehr gefragt.
+    this.fern = konflikt ? undefined : fern;
+    // Im Konflikt bleibt der Schreiber auf der alten Fassung: Er kann dann nichts überschreiben, bis entschieden ist.
+    const schreiber = new Schreiber(ablage, konflikt ? this.verbindung?.fern : fern?.version, VERZUG);
+    this.schreiber = schreiber;
+    schreiber.beobachte(
+      (stand) => this.setze({ stand }),
+      (baum, version) => {
+        this.fern = { baum, version };
+        this.merke();
+      },
+    );
+    this.zustand = { ...this.zustand, email };
+
+    if (konflikt) {
+      this.setze({ stand: "konflikt" });
+    } else if (fern && gleich) {
+      this.fern = { ...fern, baum: this.aktuell };
+      this.setze({ stand: "gespeichert" });
+      this.merke();
+    } else if (fern && fernNeu) {
+      this.tausche(fern);
+    } else {
+      schreiber.speichere(this.aktuell);
+      schreiber.nochmal();
+    }
+  }
+
+  /** Nach einem Konflikt: die Fassung aus der Ferne gilt. */
+  async nimmAndere() {
+    if (!this.ablage) return;
+    try {
+      const fern = await this.ablage.lade();
+      this.setze({ stand: "getrennt" });
+      if (!fern) return void this.verbinde();
+      this.schreiber?.beende();
+      this.schreiber = undefined;
+      this.verbindung = { email: this.zustand.email!, dateiId: this.ablage.dateiId!, fern: fern.version, lokal: "" };
+      this.tausche(fern);
+      await this.verbinde();
+    } catch (e) {
+      this.schreiber = undefined;
+      this.setze({ stand: "getrennt", fehler: fehlertext(e) });
+    }
+  }
+
+  /** Nach einem Konflikt: die eigene Fassung ersetzt die andere. */
+  async behalteEigene() {
+    this.schreiber?.speichere(this.aktuell);
+    await this.schreiber?.ersetzeAndereFassung();
+  }
+
+  nochmal() {
+    this.schreiber?.nochmal();
+  }
+
+  /** Verwirft Wartendes, weil dieser Stand nicht mehr gilt. */
+  beende() {
+    this.schreiber?.beende();
+    this.schreiber = undefined;
+  }
+
+  /** Vergisst Konto und Datei. Der Stammbaum bleibt in diesem Browser und in der Ferne unverändert. */
+  async trenne() {
+    this.schreiber?.beende();
+    this.schreiber = this.ablage = this.fern = this.verbindung = undefined;
+    this.umgebung.meldeAb();
+    this.zustand = { stand: "getrennt" };
+    this.melde(this.zustand);
+    await this.umgebung.merke(undefined);
+  }
+
+  private tausche(fern: Geladen) {
+    this.fern = fern;
+    this.aktuell = fern.baum;
+    this.setze({ stand: "gespeichert" });
+    this.uebernimm(fern.baum);
+  }
+
+  private merke() {
+    if (!this.fern || !this.ablage?.dateiId || !this.zustand.email) return;
+    this.verbindung = {
+      email: this.zustand.email,
+      dateiId: this.ablage.dateiId,
+      fern: this.fern.version,
+      lokal: this.fern.baum === this.lokal.baum ? this.lokal.version : "",
+    };
+    // Geht das schief, wird schlimmstenfalls beim nächsten Verbinden einmal zu viel nachgefragt.
+    this.umgebung.merke(this.verbindung).catch(() => {});
+    if (!this.begruesst) {
+      this.begruesst = true;
+      this.umgebung.verbunden(this.ablage, this.fern.baum);
+    }
+  }
+
+  private setze(neu: { stand: Fernstand; fehler?: string }) {
+    this.zustand = { email: this.zustand.email, ...neu };
+    this.melde(this.zustand);
+  }
+}
+
+function fehlertext(e: unknown): string {
+  if (e instanceof Hinderung || (e instanceof Error && e.name === "AnmeldungFehlt")) return e.message;
+  if (e instanceof Unlesbar) return "Die Datei in Google Drive kann diese Fassung der App nicht lesen. Es wurde nichts verändert.";
+  if (e instanceof Unerreichbar) {
+    return "Der Stammbaum liegt nicht mehr in Google Drive. Schau dort im Papierkorb nach und hole ihn zurück, oder trenne unter „Daten“ die Verbindung.";
+  }
+  if (e instanceof Abgemeldet) return "Die Anmeldung ist abgelaufen. Bitte verbinde dich noch einmal.";
+  return "Google Drive ist gerade nicht erreichbar. Deine Änderungen sind in diesem Browser gespeichert.";
+}

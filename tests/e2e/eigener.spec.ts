@@ -2,9 +2,12 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { pruefeLesbarkeit } from "./lesbarkeit";
 
+// Diese Prüfungen laufen ohne Google; die Anmeldung prüft drive.spec.ts.
+test.beforeEach(({ context }) => context.route(/google/, (anfrage) => anfrage.abort()));
+
 const DATEI = "tests/fixtures/familie-muster.ged";
 const titel = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
-const gespeichert = (page: Page) => expect(page.getByText("Gespeichert, vorerst nur in diesem Browser.").filter({ visible: true }).first()).toBeVisible();
+const gespeichert = (page: Page) => expect(page.getByText("Nur in diesem Browser gespeichert.").filter({ visible: true }).first()).toBeVisible();
 
 /** Gespeicherte Punkte der Prüfliste; dafür gibt es bewusst keine Anzeige „Gespeichert“. */
 const offenePunkte = (page: Page) =>
