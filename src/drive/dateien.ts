@@ -56,6 +56,11 @@ export async function inhalt(id: string): Promise<string> {
   return (await rufe(`${API}/${id}?alt=media`)).text();
 }
 
+/** Unveränderte Bytes, für alles, was kein Text ist. */
+export async function inhaltRoh(id: string): Promise<Uint8Array<ArrayBuffer>> {
+  return new Uint8Array(await (await rufe(`${API}/${id}?alt=media`, {}, 180_000)).arrayBuffer());
+}
+
 export async function legeOrdnerAn(name: string, ordner?: string): Promise<Datei> {
   const antwort = await rufe(`${API}?fields=${FELDER}`, {
     method: "POST",

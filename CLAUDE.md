@@ -8,7 +8,8 @@ Einfache, schöne Stammbaum-Web-App als Ersatz für das Windows-Programm **WinAh
 Hauptnutzer zu umständlich und überladen.
 - **Hauptnutzer:** älterer Herr, langjähriger WinAhnen-Nutzer, arbeitet am **PC**. Er ist der Eigentümer der Daten.
 - **Weitere Bearbeiter:** Familienmitglieder, die er freigibt. Sie ergänzen gelegentlich, oft **am Handy**.
-- **Daten:** liegen im **Google Drive des Hauptnutzers** (JSON plus Fotos). Kein eigener Server.
+- **Daten:** liegen im **Google Drive des Hauptnutzers** (JSON plus Fotos). Kein eigener Server; einzige Ausnahme ist
+  der Briefkasten für Ergänzungen bei Cloudflare, in dem nur Verschlüsseltes liegt.
 - **Bestand:** knapp 500 Personen und gut 150 Familien aus WinAhnen, viele lange Lebensbeschreibungen, einige Fotos.
 - **Design:** angelehnt an familyremnants.com (ruhig, warm, Serifen-Überschriften, Seitenleiste, Baum in der
   Mitte, Details rechts). Nur Anmutung, kein Nachbau: keine Texte, Namen, Logos oder Grafiken von dort übernehmen.
@@ -48,7 +49,8 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
   `src/config.ts`. Der API-Schlüssel ist in Google Cloud auf die Pages-Adresse, die Picker-API und die
   Drive-API (Lesen über den Familien-Link) beschränkt.
 - Kein Tracking, keine Analyse-Dienste, keine Schriften oder Skripte von fremden Servern zur Laufzeit
-  (Schriften selbst ausliefern). Einzige Ausnahmen: Google-Anmeldung/Drive/Picker und die Kartenkacheln.
+  (Schriften selbst ausliefern). Einzige Ausnahmen: Google-Anmeldung/Drive/Picker, die Kartenkacheln und der Briefkasten
+  (eigene Adresse, `functions/`).
 
 ## Daten-Sicherheit (verbindlich)
 - **Nichts still übernehmen:** Unsicheres (Import, Zusammenführen, Foto-Zuordnung) kommt auf eine Prüfliste, die
@@ -99,6 +101,7 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 | `src/stand/` | Geöffneter Stammbaum für die Oberfläche, Rückgängig |
 | `src/drive/` | Anmeldung, Laden, Speichern, Zusammenführen, Fotos, Sicherung |
 | `src/views/` | Startseite, Personenkarte, Bearbeiten, Baum, Fächer, Zeitleiste, Karte, Prüfen, Buch, Präsentation |
+| `functions/` | Briefkasten für Ergänzungen, läuft bei Cloudflare Pages |
 | `src/components/ui/` | shadcn/ui-Komponenten |
 | `tests/fixtures/` | Familie Muster (GEDCOM + JSON) |
 | `docs/` | Anforderungen, Datenmodell, Import, Entscheidungen, Einrichtung |

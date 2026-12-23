@@ -1,4 +1,4 @@
-import { BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, House, ListChecks, MapPinned, Menu, Network, Search, SearchCheck, Share2, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
+import { BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, House, Inbox, ListChecks, MapPinned, Menu, Network, Search, SearchCheck, Share2, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { SuchDialog } from "@/components/PersonenSuche";
@@ -13,7 +13,7 @@ import { geheWeiter, stelleImVerlauf, WegKontext, type Weg } from "@/stand/weg";
 export function Rahmen({ children }: { children: ReactNode }) {
   const [sucheOffen, setzeSucheOffen] = useState(false);
   const navigiere = useNavigate();
-  const { baum, zuletzt, hinweise, gast } = useStand();
+  const { baum, zuletzt, hinweise, gast, drive } = useStand();
   const weg = useMitgeschriebenerWeg();
 
   useEffect(() => {
@@ -56,6 +56,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
             <Menuepunkt ziel="/buch" symbol={<BookOpen />}>Familienbuch</Menuepunkt>
             <Menuepunkt ziel="/diashow" symbol={<GalleryHorizontalEnd />}>Diashow</Menuepunkt>
             {!gast && <Menuepunkt ziel="/teilen" symbol={<Share2 />}>Familien-Link</Menuepunkt>}
+            {drive && <Menuepunkt ziel="/ergaenzungen" symbol={<Inbox />}>Ergänzungen{drive.ergaenzungen.neue > 0 && ` (${drive.ergaenzungen.neue} neu)`}</Menuepunkt>}
             {hinweise.length > 0 && (
               <Menuepunkt ziel="/pruefliste" symbol={<ListChecks />}>Prüfliste ({hinweise.length})</Menuepunkt>
             )}

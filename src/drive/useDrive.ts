@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import type { Abgleich, Fernzustand } from "@/drive/abgleich";
 import { DriveAblage } from "@/drive/ablage";
 import { ladeGoogle, zugang } from "@/drive/anmeldung";
+import * as ergaenzungen from "@/drive/ergaenzungen";
 import { aktualisiereWennNoetig, darfTeilen, ladeLink, schalteLinkAb, speichereLink } from "@/drive/familienlink";
 import { gleicheFotosAb } from "@/drive/fotos";
 import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
@@ -11,6 +12,8 @@ import type { Fotos } from "@/speicher/fotos";
 import type { DriveZugang, Stand } from "@/stand/kontext";
 
 const NEUER_VERSUCH = 30_000;
+/** So oft höchstens von selbst in den Briefkasten schauen. */
+const NACHSEHEN = 10 * 60_000;
 
 /** Ein geöffnetes Formular hält eine Kopie der Person; ein Austausch darunter ginge beim Speichern verloren. */
 const keinFormularOffen = () => !window.location.hash.endsWith("/bearbeiten");
@@ -69,6 +72,12 @@ export function useDrive(
     aktuell.current = baum;
   }, [baum]);
   const [runde, setzeRunde] = useState(0);
+  const [neueAntworten, setzeNeueAntworten] = useState(0);
+  const zuletztGeholt = useRef(0);
+  const zaehle = useCallback((e: ergaenzungen.Ergaenzungen) => {
+    setzeNeueAntworten(e.anfragen.filter(ergaenzungen.wartet).length);
+    return e;
+  }, []);
   const laeuft = useRef<Promise<void>>(Promise.resolve());
   const gespeichert = zustand?.stand === "gespeichert";
   useEffect(() => {
@@ -82,7 +91,11 @@ export function useDrive(
         if (!dateiId) return;
         await gleicheFotosAb(dateiId, fotos, () => aktuell.current, fotostand);
         // Nach den Fotos, damit auch neue dabei sind.
-        await aktualisiereWennNoetig(await ordner(), aktuell.current, fotos);
+        const ablage = await ordner();
+        await aktualisiereWennNoetig(ablage, aktuell.current, fotos);
+        if (Date.now() - zuletztGeholt.current < NACHSEHEN) return;
+        zuletztGeholt.current = Date.now();
+        zaehle(await ergaenzungen.hole(ablage));
       })
       .catch(() => {
         if (!vorbei) uhr = setTimeout(() => setzeRunde((r) => r + 1), NEUER_VERSUCH);
@@ -91,7 +104,7 @@ export function useDrive(
       vorbei = true;
       clearTimeout(uhr);
     };
-  }, [gespeichert, offeneFotos, fotos, runde]);
+  }, [gespeichert, offeneFotos, fotos, runde, zaehle]);
 
   const stelleWiederHer = useCallback<DriveZugang["stelleWiederHer"]>(
     async (sicherung) => {
@@ -121,8 +134,21 @@ export function useDrive(
             return !!dateiId && darfTeilen(dateiId);
           },
         },
+        ergaenzungen: {
+          neue: neueAntworten,
+          lade: async () => {
+            const dateiId = (await verbindung.lade())?.dateiId;
+            return dateiId && (await darfTeilen(dateiId)) ? zaehle(await ergaenzungen.lade(await ordner())) : undefined;
+          },
+          verbinde: async (code) => ergaenzungen.verbinde(await ordner(), code),
+          bitte: async (neu) => ergaenzungen.bitte(await ordner(), neu),
+          hole: async () => zaehle(await ergaenzungen.hole(await ordner())),
+          oeffne: async (geheim) => ergaenzungen.oeffne(await ordner(), geheim),
+          erledige: async (geheim) => void zaehle(await ergaenzungen.erledige(await ordner(), geheim)),
+          zieheZurueck: async (geheim) => zaehle(await ergaenzungen.zieheZurueck(await ordner(), geheim)),
+        },
       },
-    [abgleich, zustand, baum, fotos, stelleWiederHer],
+    [abgleich, zustand, baum, fotos, stelleWiederHer, neueAntworten, zaehle],
   );
   return { bereit, drive };
 }

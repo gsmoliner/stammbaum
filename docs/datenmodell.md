@@ -7,6 +7,8 @@ Stammbaum/                      ← von der App angelegt; dieser Ordner wird fü
 ├── fotos-1.json … fotos-8.json ← alle Anzeigefassungen, gesammelt
 ├── familien-link.bin           ← verschlüsselter Auszug für Gäste, für alle mit Adresse lesbar
 ├── familien-link.json          ← Passwort, freigegebene Geschichten, Zeitpunkt; nur für den Eigentümer
+├── ergaenzungen.json           ← Bitten an Verwandte, private Schlüssel, Code des Briefkastens; nur für den Eigentümer
+├── ergaenzung-….bin            ← abgeholte Antworten, verschlüsselt; bis 30 Tage nach dem Bearbeiten
 ├── Fotos/                      ← Originale in voller Größe unter ihrem Dateinamen
 └── Sicherungen/
     ├── stammbaum-JJJJ-MM-TT-HHMM.json
@@ -31,6 +33,16 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
   Stammbaum-Auszug, Liste der Fotos) und die Bilder hintereinander (`src/lib/paket.ts`).
 - Der Auszug hat die Form von `Stammbaum`, Lebende tragen `lebt: true`. Was hinausdarf, steht in `src/model/auszug.ts`.
 - Adresse: `#/f/<Datei-ID>`. Sie bleibt beim Aktualisieren gleich; nach dem Abschalten ist die Datei gelöscht.
+
+### Ergänzungen
+- Adresse: `#/e/<Geheimnis>` (16 Zufallsbytes). Per HKDF folgen daraus die Kennung im Briefkasten und der Schlüssel für
+  das Formular (`src/lib/umschlag.ts`). Der Teil nach `#` geht nie an einen Server.
+- Das Formular enthält einen öffentlichen Schlüssel (ECDH, P-256). Damit verschlüsselt der Browser die Antwort; öffnen
+  kann sie nur der private Schlüssel in `ergaenzungen.json`.
+- Briefkasten (`functions/api/briefkasten/[[weg]].ts`, Cloudflare KV): `bitte:<Kennung>` und `antwort:<Kennung>`, beide
+  verfallen nach 30 Tagen. Schreiben ohne Code geht nur zu einer offenen Bitte, höchstens 20 Mal und 8 MB.
+- Abholen: erst in Drive ablegen, dann im Briefkasten löschen. Damit gilt auch der Link nicht mehr.
+- Antworten kommen von außen: `liesAntwort` übernimmt nur bekannte Felder, Bilder werden neu gezeichnet.
 
 Die App merkt sich Konto, Datei-ID und zuletzt abgeglichene Fassung lokal (IndexedDB). Fehlen sie, sucht sie per
 `files.list` nach der Datei `stammbaum.json` (bei `drive.file` nur sichtbar, wenn von der App angelegt oder per

@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.15.0 | 2026-12-23 | Ergänzungen: Verwandte tragen fehlende Angaben über einen Link selbst ein, übernommen wird nach Prüfung |
 | 0.14.0 | 2026-12-23 | Familien-Link: Stammbaum zum Lesen teilen, mit Passwort und QR-Code, ohne Google-Konto; Diashow |
 | 0.13.0 | 2026-12-23 | „Wie sind wir verwandt?“ zum Mitlesen: Beziehung je Generation, Satz in Alltagssprache, Antippen erklärt; älteste bekannte Vorfahren |
 | 0.12.0 | 2026-12-23 | „Lücken und Fehler“ mit „Passt so“; Familienbuch und einzelne Personen drucken oder als PDF speichern |

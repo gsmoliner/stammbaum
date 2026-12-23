@@ -16,10 +16,14 @@ import { Fotos } from "@/speicher/fotos";
 import { Schreiber } from "@/speicher/schreiber";
 import { useStand } from "@/stand/kontext";
 import { StandAnbieter } from "@/stand/StandAnbieter";
+import { AntwortPruefen } from "@/views/AntwortPruefen";
 import { Aelteste } from "@/views/Aelteste";
 import { AllePersonen } from "@/views/AllePersonen";
+import { Bitten } from "@/views/Bitten";
 import { Daten } from "@/views/Daten";
 import { Einlesen } from "@/views/Einlesen";
+import { Ergaenzen } from "@/views/Ergaenzen";
+import { Ergaenzungen } from "@/views/Ergaenzungen";
 import { FamilienLink } from "@/views/FamilienLink";
 import { FotosEinlesen } from "@/views/FotosEinlesen";
 import { Gast } from "@/views/Gast";
@@ -67,6 +71,9 @@ export function App() {
     void navigiere("/");
   }, [beispiel, navigiere]);
 
+  // Formular für Verwandte. Es braucht weder Stammbaum noch Anmeldung und lässt beides unberührt.
+  const bitte = matchPath("/e/:geheim", pathname)?.params.geheim;
+  if (bitte) return <Ergaenzen key={bitte} geheim={bitte} />;
   if (gast) return <Gast key={gast} dateiId={gast} onVerlassen={verlasse}><Ansichten /></Gast>;
   return beispiel ? (
     <StandAnbieter key="beispiel" anfang={muster as unknown as Stammbaum} fotos={beispielFotos} onWechsel={wechsle}>
@@ -240,6 +247,9 @@ function Ansichten() {
               <Route path="/person/:id/bearbeiten" element={<Bearbeiten />} />
               <Route path="/luecken" element={<Luecken />} />
               <Route path="/teilen" element={<FamilienLink />} />
+              <Route path="/bitten/:id" element={<Bitten />} />
+              <Route path="/ergaenzungen" element={<Ergaenzungen />} />
+              <Route path="/ergaenzungen/:geheim" element={<AntwortPruefen />} />
               <Route path="/daten" element={<Daten />} />
               <Route path="/fotos" element={<FotosEinlesen />} />
               <Route path="/pruefliste" element={<Pruefliste />} />

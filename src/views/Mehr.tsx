@@ -1,4 +1,4 @@
-import { BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
+import { BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, Inbox, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
@@ -10,7 +10,7 @@ import { useStand } from "@/stand/kontext";
 export function Mehr() {
   const [neu, setzeNeu] = useState(false);
   const navigiere = useNavigate();
-  const { hinweise, gast } = useStand();
+  const { hinweise, gast, drive } = useStand();
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-8">
       <h1 className="text-3xl font-semibold">Mehr</h1>
@@ -75,6 +75,14 @@ export function Mehr() {
           <Link to="/teilen">
             <Share2 aria-hidden="true" />
             Familien-Link
+          </Link>
+        </Button>
+      )}
+      {drive && (
+        <Button asChild size="lg" variant="outline" className="border-input bg-card">
+          <Link to="/ergaenzungen">
+            <Inbox aria-hidden="true" />
+            Ergänzungen{drive.ergaenzungen.neue > 0 && ` (${drive.ergaenzungen.neue} neu)`}
           </Link>
         </Button>
       )}

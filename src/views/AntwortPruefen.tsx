@@ -1,0 +1,253 @@
+import { Check } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import type { OffeneAntwort } from "@/drive/ergaenzungen";
+import { verkleinere } from "@/lib/bild";
+import { kurzName, vollerName } from "@/model/abfragen";
+import { neueId } from "@/model/bearbeiten";
+import { leseDatum, zeigeDatum } from "@/model/datum";
+import { FELDER, jetzigerWert, uebernimm, vorschlaege, type Ehe, type Personenantwort, type Vorschlag } from "@/model/ergaenzung";
+import { fuegeFotosHinzu } from "@/model/fotos";
+import type { Person } from "@/model/typen";
+import { useStand } from "@/stand/kontext";
+
+const datum = (d: string) => { const gelesen = leseDatum(d); return gelesen && zeigeDatum(gelesen); };
+const zeile = (z: Ehe) => [[z.vorname, z.nachname].filter(Boolean).join(" "), datum(z.datum), z.ort].filter(Boolean).join(" · ");
+
+function beschreibe(v: Vorschlag): { titel: string; neu: string } {
+  if (v.art === "ehe") return { titel: "Hochzeit", neu: zeile(v.ehe) };
+  if (v.art === "kind") return { titel: "Kind", neu: zeile(v.kind) };
+  return { titel: FELDER[v.feld], neu: v.feld.endsWith("datum") ? datum(v.neu)! : v.neu };
+}
+
+/** Antwort eines Verwandten: jede Angabe einzeln übernehmen oder weglassen. */
+export function AntwortPruefen() {
+  const { geheim = "" } = useParams();
+  const { drive } = useStand();
+  const [offen, setzeOffen] = useState<{ antwort: OffeneAntwort; bilder: Bild[] }>();
+  const [fehler, setzeFehler] = useState(false);
+  const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
+  const zugang = drive?.ergaenzungen;
+
+  useEffect(() => {
+    if (!verbunden || !zugang || offen || fehler) return;
+    let vorbei = false;
+    void (async () => {
+      try {
+        const antwort = await zugang.oeffne(geheim);
+        const bilder = await zeichne(antwort.fotos);
+        if (!vorbei) setzeOffen({ antwort, bilder });
+      } catch {
+        if (!vorbei) setzeFehler(true);
+      }
+    })();
+    return () => void (vorbei = true);
+  }, [verbunden, zugang, geheim, offen, fehler]);
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+      <h1 className="text-3xl font-semibold sm:text-4xl">Antwort prüfen</h1>
+      {offen ? (
+        <Pruefung {...offen} />
+      ) : (
+        <p role="status" className="mt-4 text-lg">
+          {fehler ? "Diese Antwort lässt sich nicht öffnen. " : verbunden ? "Wird geladen …" : "Bitte verbinde dich zuerst mit Google. "}
+          {(fehler || !verbunden) && <Link to="/ergaenzungen" className="font-medium text-primary underline underline-offset-4">Zu den Ergänzungen</Link>}
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface Bild {
+  id: string;
+  blob: Blob;
+  adresse: string;
+}
+
+/** Neu gezeichnet bleibt nur ein Bild übrig, gleich was in der Datei steckt. */
+async function zeichne(fotos: Map<string, Blob>): Promise<Bild[]> {
+  const bilder: Bild[] = [];
+  for (const [id, roh] of fotos) {
+    try {
+      const blob = await verkleinere(roh);
+      bilder.push({ id, blob, adresse: URL.createObjectURL(blob) });
+    } catch {
+      // Kein lesbares Bild: weglassen.
+    }
+  }
+  return bilder;
+}
+
+function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAntwort; bilder: Bild[] }) {
+  const { baum, fotos, aendere, drive } = useStand();
+  const navigiere = useNavigate();
+  // Vorschläge gegen den Stand beim Öffnen; sonst verschwänden sie während des Übernehmens.
+  const [anfang] = useState(baum);
+  const teile = useMemo(
+    () =>
+      anfrage.personIds.flatMap((id, i) => {
+        const [person, inhalt] = [anfang.personen[id], antwort.personen[i]];
+        return person && inhalt ? [{ person, inhalt, liste: vorschlaege(anfang, person, inhalt) }] : [];
+      }),
+    [anfang, anfrage, antwort],
+  );
+  const [ziele, setzeZiele] = useState<Record<string, string>>({});
+  const zielVon = (personId: string, v: Vorschlag) => (v.art === "feld" ? undefined : (ziele[`${personId} ${v.id}`] ?? v.ziele[0]!.wert));
+  // Vorgewählt ist nur, was eine Lücke füllt. Ein neues Kind neben vorhandenen könnte doppelt sein.
+  const [an, setzeAn] = useState<ReadonlySet<string>>(
+    () =>
+      new Set(
+        teile.flatMap(({ person, inhalt, liste }) => [
+          ...liste
+            .filter((v) => !jetzigerWert(anfang, person, { vorschlag: v, ziel: v.art === "feld" ? undefined : v.ziele[0]!.wert }) && !(v.art !== "feld" && v.ziele.length > 1 && v.ziele[0]!.wert.startsWith("neu")))
+            .map((v) => `${person.id} ${v.id}`),
+          ...inhalt.fotos.map((f) => `${person.id} ${f}`),
+        ]),
+      ),
+  );
+  const [fehler, setzeFehler] = useState("");
+  const [wartet, setzeWartet] = useState(false);
+  const schalte = (schluessel: string) => {
+    const neu = new Set(an);
+    if (!neu.delete(schluessel)) neu.add(schluessel);
+    setzeAn(neu);
+  };
+  const bilderVon = (inhalt: Personenantwort) => bilder.filter((b) => inhalt.fotos.includes(b.id));
+  const anzahl = teile.reduce(
+    (n, { person, inhalt, liste }) => n + [...liste, ...bilderVon(inhalt)].filter((x) => an.has(`${person.id} ${x.id}`)).length,
+    0,
+  );
+  const erste = anfang.personen[anfrage.personIds[0]!];
+
+  const fertig = async (uebernehmen: boolean) => {
+    setzeWartet(true);
+    setzeFehler("");
+    try {
+      if (uebernehmen) {
+        const neue = teile.flatMap(({ person, inhalt }) =>
+          bilderVon(inhalt)
+            .filter((b) => an.has(`${person.id} ${b.id}`))
+            .map((b, i) => ({ id: neueId("m"), blob: b.blob, personId: person.id, dateiname: `${kurzName(person)} ${i + 1}.jpg` })),
+        );
+        await fotos.lege(neue.map((n) => ({ id: n.id, klein: n.blob, offen: true, original: { daten: n.blob, name: n.dateiname } })));
+        aendere(`Angaben von ${erste ? kurzName(erste) : "Verwandten"} übernommen`, (stand, wer) =>
+          fuegeFotosHinzu(
+            teile.reduce(
+              (s, { person, liste }) =>
+                uebernimm(s, person.id, liste.filter((v) => an.has(`${person.id} ${v.id}`)).map((v) => ({ vorschlag: v, ziel: zielVon(person.id, v) })), wer),
+              stand,
+            ),
+            neue,
+            wer,
+          ),
+        );
+      }
+      await drive!.ergaenzungen.erledige(anfrage.geheim);
+      void navigiere(uebernehmen && erste ? `/person/${erste.id}` : "/ergaenzungen");
+    } catch {
+      setzeFehler(
+        uebernehmen
+          ? "Google Drive ist gerade nicht erreichbar. Schon Übernommenes bleibt im Stammbaum, die Antwort steht weiter unter „Ergänzungen“."
+          : "Google Drive ist gerade nicht erreichbar. Bitte versuche es noch einmal.",
+      );
+      setzeWartet(false);
+    }
+  };
+
+  return (
+    <>
+      <p className="mt-2 text-lg">
+        {erste ? <>Zu <Link to={`/person/${erste.id}`} className="font-medium text-primary underline underline-offset-4">{vollerName(erste)}</Link>. </> : "Diese Person ist inzwischen gelöscht. "}
+        Übernommen wird nur, was angehakt ist.
+      </p>
+      {anfrage.erledigt && <p className="mt-2 font-medium">Diese Antwort hast du schon bearbeitet.</p>}
+      {teile.map(({ person, inhalt, liste }) => (
+        <section key={person.id} aria-label={kurzName(person)} className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
+          <h2 className="mb-2 text-2xl font-semibold">{kurzName(person)}</h2>
+          {!liste.length && !bilderVon(inhalt).length && <p className="text-muted-foreground">Nichts Neues.</p>}
+          <ul className="divide-y">
+            {liste.map((v) => {
+              const schluessel = `${person.id} ${v.id}`;
+              return (
+                <Zeile
+                  key={v.id}
+                  vorschlag={v}
+                  person={person}
+                  an={an.has(schluessel)}
+                  ziel={zielVon(person.id, v)}
+                  onAn={() => schalte(schluessel)}
+                  onZiel={(z) => setzeZiele({ ...ziele, [schluessel]: z })}
+                />
+              );
+            })}
+          </ul>
+          {bilderVon(inhalt).length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-4">
+              {bilderVon(inhalt).map((b, i) => (
+                <li key={b.id}>
+                  <label className="grid cursor-pointer gap-2">
+                    <img src={b.adresse} alt="" className="h-40 max-w-64 rounded-lg border object-cover" />
+                    <span className="flex min-h-11 items-center gap-2">
+                      <input type="checkbox" className="size-5 accent-primary" checked={an.has(`${person.id} ${b.id}`)} onChange={() => schalte(`${person.id} ${b.id}`)} />
+                      Foto {i + 1} übernehmen
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+      {antwort.hinweis && (
+        <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
+          <h2 className="mb-2 text-2xl font-semibold">Nachricht dazu</h2>
+          <p className="whitespace-pre-line wrap-break-word">{antwort.hinweis}</p>
+        </section>
+      )}
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button size="lg" disabled={wartet || !anzahl} onClick={() => void fertig(true)}><Check aria-hidden="true" />{anzahl === 1 ? "1 Angabe übernehmen" : `${anzahl} Angaben übernehmen`}</Button>
+        <Button size="lg" variant="outline" disabled={wartet} onClick={() => void fertig(false)}>Nichts übernehmen</Button>
+      </div>
+      <p className="mt-2 text-muted-foreground">Die Antwort kannst du danach noch 30 Tage unter „Ergänzungen“ nachlesen.</p>
+      <p role="alert" className="mt-3 font-medium text-destructive">{fehler}</p>
+    </>
+  );
+}
+
+interface ZeileProps {
+  vorschlag: Vorschlag;
+  person: Person;
+  an: boolean;
+  ziel?: string;
+  onAn: () => void;
+  onZiel: (ziel: string) => void;
+}
+
+function Zeile({ vorschlag, person, an, ziel, onAn, onZiel }: ZeileProps) {
+  const { baum } = useStand();
+  const { titel, neu } = beschreibe(vorschlag);
+  const alt = jetzigerWert(baum, baum.personen[person.id] ?? person, { vorschlag, ziel });
+  const haengtAn = vorschlag.art === "feld" && vorschlag.feld === "geschichte";
+  return (
+    <li className="py-3">
+      <label className="flex cursor-pointer items-start gap-3">
+        <input type="checkbox" className="mt-1 size-5 shrink-0 accent-primary" checked={an} onChange={onAn} />
+        <span className="min-w-0 leading-snug">
+          <span className="block text-muted-foreground">{titel}</span>
+          <span className="block font-semibold whitespace-pre-line wrap-break-word">{neu}</span>
+          {alt && <span className="block wrap-break-word">{haengtAn ? "Wird an die vorhandene Geschichte angehängt." : `Bisher: ${alt}`}</span>}
+        </span>
+      </label>
+      {vorschlag.art !== "feld" && vorschlag.ziele.length > 1 && (
+        <div className="mt-2 ml-8">
+          <NativeSelect aria-label={`${titel} ${neu} eintragen bei`} value={ziel} onChange={(e) => onZiel(e.target.value)}>
+            {vorschlag.ziele.map((z) => <NativeSelectOption key={z.wert} value={z.wert}>{z.name}</NativeSelectOption>)}
+          </NativeSelect>
+        </div>
+      )}
+    </li>
+  );
+}
