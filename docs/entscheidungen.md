@@ -19,3 +19,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | Keine Sprachaufnahmen, keine Rezepte | Vom Nutzer gestrichen; hält die App schlank. |
 | 2026-12-23 | Alter aus WinAhnen-Vornamen nur als `AGE`, wo nicht berechenbar | Bei vollständigen Daten rechnet die App selbst; WinAhnen-Angaben weichen oft um 1 Jahr ab. |
 | 2026-12-23 | Sicherung beim App-Start statt zeitgesteuert | Ohne Server gibt es keinen Zeitplan; wöchentlich beim ersten Öffnen reicht bei regelmäßiger Nutzung. |
+| 2026-12-23 | TypeScript 6.0 statt 7.1 | `typescript-eslint` 8.77 unterstützt nur Versionen unter 6.1; anheben, sobald es nachzieht. |
+| 2026-12-23 | Schriften Source Serif 4 und Source Sans 3 (`@fontsource-variable`) | Gut lesbar, freie Lizenz (OFL), werden mit der App ausgeliefert statt von fremden Servern geladen. |
+| 2026-12-23 | `cn` statt `clsx` + `tailwind-merge` | Offizielles Paket von shadcn, von dessen Komponenten vorausgesetzt; ersetzt beide. |
+| 2026-12-23 | Playwright 1.63 mit `@axe-core/playwright`, auch in der CI | Prüft den gebauten Stand samt Kontrast und Beschriftungen, bevor er live geht. `playwright-core` ist per `overrides` auf dieselbe Version festgelegt, sonst passen die Typen nicht zusammen. |
+| 2026-12-23 | Grundschrift 112,5 % statt fester 18 px | Ergibt 18 px und respektiert trotzdem eine im Browser vergrößerte Schrift. |

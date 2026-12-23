@@ -72,7 +72,7 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 - Neue Abhängigkeit nur mit Begründung in `docs/entscheidungen.md`.
 
 ## Befehle
-- `npm ci` · `npm run dev` · `npm run build` · `npm test` (Vitest) · `npm run e2e` (Playwright) · `npm run lint`
+- `npm ci` · `npm run dev` · `npm run build` · `npm test` (Vitest) · `npm run e2e` (Playwright, baut vorher selbst) · `npm run lint`
 - `npm test`, `npm run lint` und `npm run build` müssen vor jedem Commit grün sein.
 
 ## Git und Release
