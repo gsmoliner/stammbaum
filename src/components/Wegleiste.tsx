@@ -1,0 +1,58 @@
+import { ArrowLeft, ChevronRight, House } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router";
+import { Button } from "@/components/ui/button";
+import { kurzName } from "@/model/abfragen";
+import { startpersonId } from "@/model/uebersicht";
+import { useStand } from "@/stand/kontext";
+import { imBaum, personAus, useWeg, zurueckZiel } from "@/stand/weg";
+
+/** Immer an derselben Stelle: zurück, die letzten Personen, heim zur Stammperson. */
+export function Wegleiste() {
+  const { baum } = useStand();
+  const weg = useWeg();
+  const navigiere = useNavigate();
+  const { pathname } = useLocation();
+  const zurueck = zurueckZiel(baum, weg);
+  const start = startpersonId(baum);
+  if (!start) return null;
+  // Wer im Stammbaum unterwegs ist, bleibt im Stammbaum.
+  const ziel = (id: string) => (imBaum(pathname) ? `/baum/${id}` : `/person/${id}`);
+  const hier = pathname === "/baum" ? start : personAus(pathname);
+  const spur = weg.spur.flatMap((id) => baum.personen[id] ?? []);
+
+  return (
+    <nav aria-label="Weg" className="flex h-14 items-center gap-2 px-1 lg:px-5">
+      {zurueck && (
+        <Button variant="ghost" className="min-w-0 shrink justify-start px-2 text-primary lg:max-w-[45%]" aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
+          <ArrowLeft aria-hidden="true" />
+          <span className="truncate max-lg:hidden">{zurueck.text}</span>
+          {/* Am Handy ist nur Platz für den Namen, und der ist das Wichtige. */}
+          <span className="truncate lg:hidden">{zurueck.text.replace(/^Zurück zu[mr]? (Stammbaum von |ganzen )?/, "")}</span>
+        </Button>
+      )}
+      {spur.length > 1 && (
+        <ol aria-label="Zuletzt besucht" className="flex min-w-0 flex-1 items-center justify-end overflow-hidden max-lg:hidden">
+          {spur.map((p, i) => (
+            <li key={p.id} className="flex min-w-0 items-center">
+              {i > 0 && <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
+              <Link
+                to={ziel(p.id)}
+                aria-current={p.id === hier ? "true" : undefined}
+                className="flex min-h-11 min-w-0 items-center rounded-md px-1.5 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset aria-[current]:font-semibold"
+              >
+                <span className="truncate">{kurzName(p)}</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
+      <Button asChild variant="outline" className="ml-auto border-input bg-card max-lg:px-3">
+        <Link to={ziel(start)} aria-label={`Zur Stammperson ${kurzName(baum.personen[start]!)}`}>
+          <House aria-hidden="true" />
+          <span className="max-lg:hidden">Zur Stammperson</span>
+          <span className="lg:hidden">Stammperson</span>
+        </Link>
+      </Button>
+    </nav>
+  );
+}

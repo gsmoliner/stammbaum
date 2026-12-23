@@ -3,6 +3,8 @@ import { expect, type Page } from "@playwright/test";
 
 /** Schriftgröße, Klickflächen, seitliches Rollen und Barrierefreiheit der geöffneten Seite. */
 export async function pruefeLesbarkeit(page: Page) {
+  // Während des Einblendens wären Farben halb durchsichtig und der Kontrast zu gering.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
   // Mindestschrift im Fließtext; der Baum ist zoombar und daher ausgenommen.
   const zuKlein = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("main *, nav *, aside *")]

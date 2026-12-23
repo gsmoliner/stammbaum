@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { berechneBaum } from "@/model/baumlayout";
 import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { neuePerson, speicherePerson, verknuepfe } from "@/model/bearbeiten";
 import type { Stammbaum } from "@/model/typen";
@@ -72,4 +73,12 @@ test("Liste: nach Nachname geordnet, Umlaute beim Grundbuchstaben, ohne Nachname
     { name: "Öller", anzahl: 2 },
     { name: "Ziegler", anzahl: 1 },
   ]);
+});
+
+test("geschiedene Paare tragen in beiden Ansichten ein Zeichen, andere nicht", () => {
+  const geschieden = Object.values(baum.familien).filter((f) => f.ereignisse.some((e) => e.art === "scheidung"));
+  const mitZeichen = (linien: { zeichen?: unknown }[]) => linien.filter((l) => l.zeichen).length;
+  expect(geschieden).toHaveLength(1);
+  expect(mitZeichen(berechneGesamtbild(baum).linien)).toBe(1);
+  expect(mitZeichen(berechneBaum(baum, "p_rudolf", { mitPartnern: true }).linien)).toBe(1);
 });

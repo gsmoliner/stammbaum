@@ -47,4 +47,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | „Ganzer Stammbaum“ mit eigener Berechnung (`src/model/gesamtlayout.ts`), ohne neue Bibliothek | family-chart zeichnet nur Vorfahren und Nachkommen einer Person. Gewünscht war der ganze Bestand auf einem Bild. |
 | 2026-12-23 | Fächer, Zeitleiste, Karte, „Lücken und Fehler“ und Familienbuch folgen direkt auf Phase 3 | Vom Nutzer gewünscht („gleich alles rein“). |
 | 2026-12-23 | Der Papierkorb wird bei der nächsten Änderung geleert, nicht beim Öffnen | Bloßes Ansehen soll nie etwas speichern, sonst entstünden Konflikte zwischen Geräten. |
+| 2026-12-23 | Leiste „Zurück zu …“, Spur der letzten fünf Personen und „Zur Stammperson“ über jeder Seite; am Handy ohne Spur | Vom Nutzer gewünscht: Beim Durchklicken soll man zurückfinden. „Zurück“ überspringt Formulare und gelöschte Personen. |
+| 2026-12-23 | Baumausschnitt, Auswahl, Suchtext und Filter gelten je Eintrag im Browser-Verlauf | Beim Zurückgehen steht alles wie vorher, beim neuen Öffnen beginnt die Ansicht frisch. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

@@ -331,10 +331,16 @@ function zeichne(baum: Stammbaum, ebenen: Gruppe[][], kaesten: Kasten[], linien:
       for (const f of familien) {
         const [a, b] = partnerIds(f).filter((id) => g.personen.includes(id));
         if (!a || !b) continue;
+        const geschieden = f.ereignisse.some((e) => e.art === "scheidung");
+        // Neben dem, der nur diese eine Ehe hat; beim anderen wäre unklar, welche gemeint ist.
+        const [innen, aussen] =
+          baum.personen[a]!.familienIds.length < baum.personen[b]!.familienIds.length ? [b, a] : [a, b];
+        const x = personX(g, aussen) + (Math.sign(personX(g, innen) - personX(g, aussen)) * SCHRITT) / 2;
         linien.push({
           schluessel: `paar_${f.id}`,
           pfad: `M${personX(g, a)},${yVon[nr]}H${personX(g, b)}`,
-          art: f.ereignisse.some((e) => e.art === "scheidung") ? "getrennt" : "paar",
+          art: geschieden ? "getrennt" : "paar",
+          ...(geschieden && { zeichen: { x, y: yVon[nr]! } }),
         });
       }
       for (const v of g.kinder) {

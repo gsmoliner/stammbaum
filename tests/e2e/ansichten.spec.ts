@@ -70,6 +70,16 @@ test("ungespeicherte Änderungen gehen nicht unbemerkt verloren", async ({ page 
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await page.getByRole("button", { name: "Verwerfen" }).click();
   await expect(page.getByRole("link", { name: "Bearbeiten" })).toBeVisible();
+
+  // Dasselbe mit dem Zurück-Knopf des Browsers.
+  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByLabel("Beruf").fill("Tischler");
+  await page.goBack();
+  await page.getByRole("button", { name: "Weiter bearbeiten" }).click();
+  await expect(page.getByLabel("Beruf")).toHaveValue("Tischler");
+  await page.goBack();
+  await page.getByRole("button", { name: "Verwerfen" }).click();
+  await expect(page.getByRole("link", { name: "Bearbeiten" })).toBeVisible();
 });
 
 test("Kind hinzufügen, danach löschen und wiederherstellen", async ({ page }) => {
@@ -105,7 +115,7 @@ test("Alle Personen: nach Nachname filtern, der Filter bleibt beim Zurückgehen"
   await expect(page.getByText("31 Personen")).toBeVisible();
   await page.getByLabel("Nachname").selectOption("Muster");
   await expect(page.getByText("31 Personen")).toBeHidden();
-  await page.getByRole("link", { name: /Friedrich Muster/ }).click();
+  await page.getByRole("main").getByRole("link", { name: /Friedrich Muster/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Friedrich Muster" })).toBeVisible();
   await page.goBack();
   await expect(page.getByLabel("Nachname")).toHaveValue("Muster");
@@ -163,4 +173,57 @@ test("Bearbeiten: Uhrzeit, Alter und Telefon", async ({ page }) => {
   await expect(page.getByText("wurde 83 Jahre alt")).toBeVisible();
   await expect(page.getByText("07:30 Uhr")).toBeVisible();
   await expect(page.getByText("Telefon 01 000 00")).toBeVisible();
+});
+
+test("zurückfinden: Knopf mit Namen, Filter, Rollposition und Spur", async ({ page, isMobile }) => {
+  await page.goto("./#/personen");
+  await page.getByLabel("Nachname").selectOption("Muster");
+  const letzte = page.getByRole("main").getByRole("listitem").last().getByRole("link");
+  await letzte.scrollIntoViewIfNeeded();
+  const vorher = await page.evaluate(() => window.scrollY);
+  await letzte.click();
+  await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Alle Personen");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  const weg = page.getByRole("navigation", { name: "Weg" }).filter({ visible: true });
+  await weg.getByRole("button", { name: "Zurück zu „Alle Personen“" }).click();
+  await expect(page.getByLabel("Nachname")).toHaveValue("Muster");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(vorher);
+
+  await page.getByRole("main").getByRole("link", { name: /Friedrich Muster/ }).click();
+  await page.getByRole("link", { name: /Peter Muster/ }).filter({ visible: true }).last().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Peter Muster" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await expect(weg.getByRole("button", { name: "Zurück zu Friedrich Muster" })).toBeVisible();
+  if (!isMobile) {
+    await weg.getByRole("list").getByRole("link", { name: "Friedrich Muster" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Friedrich Muster" })).toBeVisible();
+  }
+  await weg.getByRole("link", { name: /^Zur Stammperson/ }).click();
+  await expect(weg.getByRole("button", { name: /^Zurück zu / })).toBeVisible();
+});
+
+test("Baum: Ausschnitt und Auswahl sind beim Zurückgehen unverändert", async ({ page }) => {
+  await page.goto("./#/baum/p_friedrich");
+  const bild = page.getByRole("group", { name: /^Stammbaum, mit/ });
+  const lage = () => bild.locator("> div").first().evaluate((e) => e.style.transform);
+  await page.getByRole("button", { name: "Vergrößern" }).click();
+  await page.getByRole("button", { name: "Vergrößern" }).click();
+  await bild.getByRole("button", { name: /^Friedrich Muster/ }).click();
+  const vorher = await lage();
+  await page.getByRole("link", { name: "Ganze Karte" }).click();
+  await expect(page.getByRole("link", { name: "Bearbeiten" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("link", { name: "Ganze Karte" })).toBeVisible();
+  expect(await lage()).toBe(vorher);
+});
+
+test("nach dem Speichern führt Zurück nicht wieder ins Formular", async ({ page }) => {
+  await page.goto("./#/baum/p_friedrich");
+  await page.goto("./#/person/p_andreas");
+  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByLabel("Beruf").fill("Tischler");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByText("Tischler")).toBeVisible();
+  await page.getByRole("button", { name: "Zurück zum Stammbaum von Friedrich Muster" }).filter({ visible: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Friedrich Muster" })).toBeVisible();
 });

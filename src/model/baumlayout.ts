@@ -20,6 +20,8 @@ export interface Linie {
   schluessel: string;
   pfad: string;
   art: "paar" | "getrennt" | "kind" | "offen";
+  /** Stelle für das Scheidungszeichen, in der Lücke neben einem der beiden. */
+  zeichen?: { x: number; y: number };
 }
 
 export interface Baumbild {
@@ -143,10 +145,13 @@ function zeichneLinien(
 ): Linie[] {
   const linien: Linie[] = [];
   const paarlinie = (a: Knoten, b: Knoten) => {
+    const art =
+      istOffen(a.data.id) || istOffen(b.data.id) ? "offen" : getrennt(baum, a.data.id, b.data.id) ? "getrennt" : "paar";
     linien.push({
       schluessel: `paar_${schluessel(a)}_${schluessel(b)}`,
       pfad: `M${a.x},${a.y}H${b.x}`,
-      art: istOffen(a.data.id) || istOffen(b.data.id) ? "offen" : getrennt(baum, a.data.id, b.data.id) ? "getrennt" : "paar",
+      art,
+      ...(art === "getrennt" && { zeichen: { x: b.x + (Math.sign(a.x - b.x) * KASTEN.abstandX) / 2, y: b.y } }),
     });
   };
   const kindlinie = (kind: Knoten, x: number, y: number, versatz: number, offen: boolean) => {

@@ -5,6 +5,7 @@ import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { suchePersonen } from "@/model/suche";
 import type { Person, Stammbaum } from "@/model/typen";
+import { useGemerkt } from "@/stand/weg";
 import { StandKontext } from "@/stand/kontext";
 
 interface Props {
@@ -15,12 +16,15 @@ interface Props {
   baum?: Stammbaum;
   platzhalter?: string;
   autoFocus?: boolean;
+  /** Beim Zurückgehen steht der Suchtext wieder da. */
+  merken?: boolean;
 }
 
-export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "Name eingeben …", autoFocus }: Props) {
+export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "Name eingeben …", autoFocus, merken }: Props) {
   const stand = useContext(StandKontext);
   const baum = vorgabe ?? stand?.baum;
-  const [text, setzeText] = useState("");
+  const [gemerkt, merke] = useGemerkt("suche", "");
+  const [text, setzeText] = useState(merken ? gemerkt : "");
   const treffer = useMemo(() => {
     if (!baum) return [];
     const quelle = auswahl ? { ...baum, personen: Object.fromEntries(auswahl.map((p) => [p.id, p])) } : baum;
@@ -32,7 +36,10 @@ export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "N
     <Command shouldFilter={false} label="Person suchen" className="h-auto rounded-xl border border-input bg-card">
       <CommandInput
         value={text}
-        onValueChange={setzeText}
+        onValueChange={(neu) => {
+          setzeText(neu);
+          if (merken) merke(neu);
+        }}
         placeholder={platzhalter}
         autoFocus={autoFocus}
         className="text-lg"
