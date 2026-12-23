@@ -104,13 +104,13 @@ export async function meldeAn(email?: string): Promise<void> {
 }
 
 /** Anfrage an Google mit der aktuellen Anmeldung. Wirft bei jeder Antwort außer 2xx. */
-export async function rufe(adresse: string, init: RequestInit = {}): Promise<Response> {
+export async function rufe(adresse: string, init: RequestInit = {}, frist = 30_000): Promise<Response> {
   const token = zugang();
   if (!token) throw new Abgemeldet("Nicht angemeldet");
   const antwort = await fetch(adresse, {
     ...init,
     headers: { ...init.headers, Authorization: `Bearer ${token}` },
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(frist),
   });
   if (antwort.status === 401) {
     vergissZugang();

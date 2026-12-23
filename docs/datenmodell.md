@@ -4,16 +4,24 @@
 ```
 Stammbaum/                      ← von der App angelegt; dieser Ordner wird für Bearbeiter freigegeben
 ├── stammbaum.json              ← alle Daten (eine Datei)
-├── Fotos/
-│   ├── <mediaId>.<ext>         ← Original
-│   └── <mediaId>_klein.jpg     ← Anzeigefassung, max. 1600 px
+├── fotos-1.json … fotos-8.json ← alle Anzeigefassungen, gesammelt
+├── Fotos/                      ← Originale in voller Größe unter ihrem Dateinamen
 └── Sicherungen/
     ├── stammbaum-JJJJ-MM-TT-HHMM.json
     └── stammbaum-JJJJ-MM-TT-HHMM.ged
 ```
-**Fotos, Stand 2026-12-23:** Die Anzeigefassungen kommen nicht als Einzeldateien, sondern gesammelt in wenige
-gemeinsame Dateien, die der Eigentümer anlegt (Grund in `entscheidungen.md`). Aufbau und Größe werden in Phase 3
-festgelegt; danach diesen Abschnitt, `Fotos/` oben und `Medium.driveId…` nachziehen.
+### Fotos
+```ts
+interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { art: string; daten: string /* Base64 */ }>; }
+```
+- Anzeigefassung: JPEG, längste Seite höchstens 1600 px, ohne Kameradaten. Die App zeigt nur diese.
+- Die acht Sammeldateien legt **nur der Eigentümer** an (Grund in `entscheidungen.md`). In welcher ein Foto liegt,
+  errechnet `sammlungVon` aus der Kennung; die Zahl 8 und die Rechnung dürfen sich daher nicht ändern.
+- Hochladen: Sammeldatei unmittelbar vorher lesen, ergänzen, schreiben. Fehlt ein Foto dort trotzdem, das ein Gerät
+  noch hat, lädt dieses Gerät es wieder hoch.
+- Originale tragen in `appProperties.medium` die Kennung des Mediums. Beim Löschen eines Fotos bleiben sie liegen.
+- Im Browser liegen die Bilder in IndexedDB (`fotos`), das Original nur bis es in Drive ist.
+- Zu jedem Foto steht in `stammbaum.json` ein `Medium`; gibt es dazu kein Bild, ist nur der Name aus WinAhnen bekannt.
 
 Die App merkt sich Konto, Datei-ID und zuletzt abgeglichene Fassung lokal (IndexedDB). Fehlen sie, sucht sie per
 `files.list` nach der Datei `stammbaum.json` (bei `drive.file` nur sichtbar, wenn von der App angelegt oder per
@@ -79,14 +87,14 @@ interface Datum {                               // unscharfe Daten verlustfrei
 }
 
 interface Medium extends Basis {
-  driveId?: string; driveIdKlein?: string;      // fehlt, solange nur die WinAhnen-Verknüpfung bekannt ist
   dateiname: string;                            // Originalname, Grundlage der Foto-Zuordnung
   altPfad?: string;                             // Pfad aus WinAhnen (C:\…\Ahnenfotos\…)
   titel?: string; datum?: Datum;
 }
 
 interface Ort { name: string; lat?: number; lon?: number; quelle: "nominatim" | "hand"; }
-// daten: bei „person“ { person, familien } mit den Familien vor dem Löschen, bei „familie“ die gelöste Familie.
+// daten: bei „person“ { person, familien } mit den Familien vor dem Löschen, bei „familie“ die gelöste Familie,
+// bei „medium“ { medium, personen } mit Stelle und Hauptfoto je Person.
 interface PapierkorbEintrag { geloescht: string; von: string; art: "person" | "familie" | "medium"; daten: unknown; }
 interface VerlaufEintrag { zeit: string; von: string; art: "neu" | "geaendert" | "geloescht"; id: string; felder?: string[]; }
 ```

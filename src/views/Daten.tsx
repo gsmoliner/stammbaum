@@ -1,5 +1,5 @@
-import { Download, Eye, FileInput } from "lucide-react";
-import type { ReactNode } from "react";
+import { Download, Eye, FileInput, ImagePlus } from "lucide-react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Papierkorb } from "@/components/Papierkorb";
 import { Sicherungen } from "@/components/Sicherungen";
@@ -8,7 +8,8 @@ import { ladeAlsDatei } from "@/lib/ausgabe";
 import { useStand } from "@/stand/kontext";
 
 export function Daten() {
-  const { baum, beispiel, wechsle, speicherstand, drive } = useStand();
+  const { baum, beispiel, wechsle, speicherstand, drive, fotos } = useStand();
+  const offeneFotos = useSyncExternalStore(fotos.beobachte, fotos.anzahlOffen);
   const verbunden = !!drive && ["gespeichert", "speichert", "fehler"].includes(drive.stand);
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 sm:px-8 lg:py-14">
@@ -38,6 +39,20 @@ export function Daten() {
           <Sicherungen drive={drive} />
         </Abschnitt>
       )}
+      <Abschnitt titel="Fotos" text="Mehrere Fotos auf einmal hinzufügen. Die App schlägt vor, zu wem sie gehören, und du bestätigst.">
+        <Button asChild>
+          <Link to="/fotos">
+            <ImagePlus aria-hidden="true" />
+            Fotos hinzufügen
+          </Link>
+        </Button>
+        {drive && offeneFotos > 0 && (
+          <p role="status" className="mt-3">
+            {offeneFotos === 1 ? "1 Foto liegt" : `${offeneFotos} Fotos liegen`} noch nicht in Google Drive.
+            {verbunden ? " Das Hochladen läuft im Hintergrund." : " Verbinde dich mit Google, dann werden sie hochgeladen."}
+          </p>
+        )}
+      </Abschnitt>
       <Abschnitt titel="Papierkorb" text="Gelöschtes bleibt 30 Tage hier und lässt sich zurückholen.">
         <Papierkorb />
       </Abschnitt>

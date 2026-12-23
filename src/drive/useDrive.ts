@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Abgleich, Fernzustand } from "@/drive/abgleich";
 import { DriveAblage } from "@/drive/ablage";
 import { ladeGoogle, zugang } from "@/drive/anmeldung";
+import { gleicheFotosAb } from "@/drive/fotos";
 import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
 import type { Stammbaum } from "@/model/typen";
-import { verbindung } from "@/speicher/browser";
+import { fotostand, verbindung } from "@/speicher/browser";
+import type { Fotos } from "@/speicher/fotos";
 import type { DriveZugang, Stand } from "@/stand/kontext";
 
 const NEUER_VERSUCH = 30_000;
@@ -22,6 +24,7 @@ async function ordner(): Promise<string> {
 export function useDrive(
   abgleich: Abgleich | undefined,
   baum: Stammbaum,
+  fotos: Fotos,
   uebernimm: (baum: Stammbaum) => void,
   ersetze: Stand["ersetze"],
 ): { bereit: boolean; drive?: DriveZugang } {
@@ -57,6 +60,34 @@ export function useDrive(
     const uhr = setTimeout(() => abgleich?.nochmal(), NEUER_VERSUCH);
     return () => clearTimeout(uhr);
   }, [abgleich, zustand]);
+
+  // Fotos nach dem Stammbaum: Er sagt, welche es gibt. Danach auch, wenn hier neue dazukommen.
+  const offeneFotos = useSyncExternalStore(fotos.beobachte, fotos.anzahlOffen);
+  const aktuell = useRef(baum);
+  useEffect(() => {
+    aktuell.current = baum;
+  }, [baum]);
+  const [runde, setzeRunde] = useState(0);
+  const laeuft = useRef<Promise<void>>(Promise.resolve());
+  const gespeichert = zustand?.stand === "gespeichert";
+  useEffect(() => {
+    if (!gespeichert) return;
+    let uhr: ReturnType<typeof setTimeout> | undefined;
+    let vorbei = false;
+    // Hintereinander, sonst würden zwei Durchgänge dieselbe Datei anlegen. Fehler zeigt „Daten“ als offene Fotos.
+    laeuft.current = laeuft.current
+      .then(async () => {
+        const dateiId = (await verbindung.lade())?.dateiId;
+        if (dateiId) await gleicheFotosAb(dateiId, fotos, () => aktuell.current, fotostand);
+      })
+      .catch(() => {
+        if (!vorbei) uhr = setTimeout(() => setzeRunde((r) => r + 1), NEUER_VERSUCH);
+      });
+    return () => {
+      vorbei = true;
+      clearTimeout(uhr);
+    };
+  }, [gespeichert, offeneFotos, fotos, runde]);
 
   const stelleWiederHer = useCallback<DriveZugang["stelleWiederHer"]>(
     async (sicherung) => {

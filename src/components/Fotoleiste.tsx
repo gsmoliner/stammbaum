@@ -1,0 +1,89 @@
+import { ImageOff, ImagePlus } from "lucide-react";
+import { useId, useState, type ChangeEvent } from "react";
+import { FotoDialog } from "@/components/FotoDialog";
+import { Button } from "@/components/ui/button";
+import { verkleinere } from "@/lib/bild";
+import { vollerName } from "@/model/abfragen";
+import { neueId } from "@/model/bearbeiten";
+import { fuegeFotosHinzu } from "@/model/fotos";
+import type { Medium, Person } from "@/model/typen";
+import type { Fotoeintrag } from "@/speicher/fotos";
+import { useFoto, useStand } from "@/stand/kontext";
+
+/** Fotos einer Person, antippbar, und das Hinzufügen neuer. */
+export function Fotoleiste({ person }: { person: Person }) {
+  const { baum, fotos, aendere } = useStand();
+  const id = useId();
+  const [offenId, setzeOffenId] = useState<string>();
+  const [meldung, setzeMeldung] = useState("");
+  const medien = person.medienIds.flatMap((m) => baum.medien[m] ?? []);
+
+  const waehle = async (e: ChangeEvent<HTMLInputElement>) => {
+    const feld = e.target;
+    const dateien = [...(feld.files ?? [])];
+    if (!dateien.length) return;
+    setzeMeldung(dateien.length === 1 ? "Foto wird vorbereitet …" : `${dateien.length} Fotos werden vorbereitet …`);
+    const neue: Fotoeintrag[] = [];
+    const nicht: string[] = [];
+    for (const datei of dateien) {
+      try {
+        neue.push({ id: neueId("m"), klein: await verkleinere(datei), offen: true, original: { daten: datei, name: datei.name } });
+      } catch {
+        nicht.push(datei.name);
+      }
+    }
+    feld.value = "";
+    try {
+      await fotos.lege(neue);
+    } catch {
+      return setzeMeldung("Die Fotos ließen sich nicht speichern. Vielleicht ist der Speicher dieses Browsers voll.");
+    }
+    if (neue.length) {
+      aendere(neue.length === 1 ? "Foto hinzugefügt" : `${neue.length} Fotos hinzugefügt`, (stand, wer) =>
+        fuegeFotosHinzu(stand, neue.map((n) => ({ id: n.id, dateiname: n.original!.name, personId: person.id })), wer),
+      );
+    }
+    setzeMeldung(nicht.length ? `Dieses Bildformat kennt der Browser nicht: ${nicht.join(", ")}` : "");
+  };
+
+  return (
+    <div>
+      {medien.length > 0 && (
+        <ul className="mb-4 flex flex-wrap gap-3">
+          {medien.map((m) => <li key={m.id}><Vorschaubild medium={m} person={person} onKlick={() => setzeOffenId(m.id)} /></li>)}
+        </ul>
+      )}
+      <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
+        <label htmlFor={`${id}-datei`} className="cursor-pointer">
+          <ImagePlus aria-hidden="true" />
+          Foto hinzufügen
+          <input id={`${id}-datei`} type="file" accept="image/*" multiple className="sr-only" onChange={(e) => void waehle(e)} />
+        </label>
+      </Button>
+      {meldung && <p role="status" className="mt-3">{meldung}</p>}
+      {offenId && <FotoDialog medienId={offenId} onZu={() => setzeOffenId(undefined)} />}
+    </div>
+  );
+}
+
+function Vorschaubild({ medium, person, onKlick }: { medium: Medium; person: Person; onKlick: () => void }) {
+  const adresse = useFoto(medium.id);
+  const name = medium.titel ?? `Foto von ${vollerName(person)}`;
+  return (
+    <button
+      type="button"
+      onClick={onKlick}
+      aria-label={adresse ? `${name} ansehen` : `Fehlendes Bild ${medium.dateiname}`}
+      className="flex h-36 min-w-24 cursor-pointer items-center justify-center overflow-hidden rounded-lg border bg-muted outline-none hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring"
+    >
+      {adresse ? (
+        <img src={adresse} alt="" className="h-full max-w-64 object-cover" />
+      ) : (
+        <span className="flex max-w-40 flex-col items-center gap-1 px-3 leading-snug">
+          <ImageOff aria-hidden="true" className="size-6" />
+          <span>Bild fehlt noch</span>
+        </span>
+      )}
+    </button>
+  );
+}

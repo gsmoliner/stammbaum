@@ -1,15 +1,20 @@
 import type { Hinweis } from "@/gedcom/import";
+import type { Fotoeintrag, Fotolager } from "@/speicher/fotos";
 import { Konflikt, pruefeStammbaum, type Ablage, type Geladen } from "@/speicher/ablage";
 
 const LAGER = "stand";
+const FOTOLAGER = "fotos";
 
 let datenbank: Promise<IDBDatabase> | undefined;
 
 /** Eine Verbindung für alle Zugriffe: Beim Schließen des Fensters zählt jede Millisekunde. */
 function oeffne(): Promise<IDBDatabase> {
   datenbank ??= new Promise<IDBDatabase>((ja, nein) => {
-    const anfrage = indexedDB.open("stammbaum", 1);
-    anfrage.onupgradeneeded = () => anfrage.result.createObjectStore(LAGER);
+    const anfrage = indexedDB.open("stammbaum", 2);
+    anfrage.onupgradeneeded = ({ oldVersion }) => {
+      if (oldVersion < 1) anfrage.result.createObjectStore(LAGER);
+      if (oldVersion < 2) anfrage.result.createObjectStore(FOTOLAGER, { keyPath: "id" });
+    };
     anfrage.onsuccess = () => {
       const db = anfrage.result;
       // Sonst blockiert dieses Fenster eine neuere Fassung der App in einem anderen.
@@ -28,14 +33,14 @@ function oeffne(): Promise<IDBDatabase> {
 }
 
 /** Führt `arbeit` in einer Transaktion aus und wartet, bis der Browser sie wirklich abgeschlossen hat. */
-async function transaktion<T>(modus: IDBTransactionMode, arbeit: (lager: IDBObjectStore, ergebnis: (wert: T) => void) => void) {
+async function transaktion<T>(modus: IDBTransactionMode, arbeit: (lager: IDBObjectStore, ergebnis: (wert: T) => void) => void, name = LAGER) {
   const db = await oeffne();
   return new Promise<T | undefined>((ja, nein) => {
     let wert: T | undefined;
-    const t = db.transaction(LAGER, modus);
+    const t = db.transaction(name, modus);
     t.oncomplete = () => ja(wert);
     t.onabort = t.onerror = () => nein(t.error);
-    arbeit(t.objectStore(LAGER), (w) => (wert = w));
+    arbeit(t.objectStore(name), (w) => (wert = w));
   });
 }
 
@@ -90,4 +95,27 @@ export const verbindung = {
 export const pruefliste = {
   lade: async () => (await lies<Hinweis[]>("pruefliste")) ?? [],
   speichere: (offen: Hinweis[]) => schreibe("pruefliste", offen),
+};
+
+/** Bilder im Speicher dieses Browsers. */
+export const browserFotolager: Fotolager = {
+  alle: async () =>
+    (await transaktion<Fotoeintrag[]>(
+      "readonly",
+      (lager, ergebnis) => {
+        const anfrage = lager.getAll() as IDBRequest<Fotoeintrag[]>;
+        anfrage.onsuccess = () => ergebnis(anfrage.result);
+      },
+      FOTOLAGER,
+    )) ?? [],
+  lege: async (eintraege) => {
+    await transaktion<void>("readwrite", (lager) => eintraege.forEach((e) => lager.put(e)), FOTOLAGER);
+  },
+};
+
+export const fotostand = {
+  lade: async () => (await lies<Record<string, string>>("fotostand")) ?? {},
+  speichere: async (stand: Record<string, string>) => {
+    await schreibe("fotostand", stand);
+  },
 };

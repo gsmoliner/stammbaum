@@ -76,6 +76,9 @@ export function zurueckZiel(baum: Stammbaum, { halte, stelle }: Weg): { text: st
 export const WegKontext = createContext<Weg>({ halte: [], stelle: -1, spur: [] });
 export const useWeg = () => useContext(WegKontext);
 
+/** Von Hand eingegebene Adressen haben alle dieselbe Kennung „default“; erst mit der Adresse ist sie eindeutig. */
+export const stelleImVerlauf = ({ key, pathname }: { key: string; pathname: string }) => `${key} ${pathname}`;
+
 const gemerkt = new Map<string, unknown>();
 
 /**
@@ -83,7 +86,7 @@ const gemerkt = new Map<string, unknown>();
  * öffnet, beginnt frisch.
  */
 export function useGemerkt<T>(name: string, anfang: T | (() => T)): [T, (wert: T) => void] {
-  const schluessel = `${useLocation().key} ${name}`;
+  const schluessel = `${stelleImVerlauf(useLocation())} ${name}`;
   const [wert, setze] = useState<T>(() =>
     gemerkt.has(schluessel) ? (gemerkt.get(schluessel) as T) : anfang instanceof Function ? anfang() : anfang,
   );
@@ -98,7 +101,7 @@ export function useGemerkt<T>(name: string, anfang: T | (() => T)): [T, (wert: T
 
 /** Für Werte, die sich beim Ziehen ständig ändern und nichts neu zeichnen sollen. */
 export function useMerkzettel<T>(name: string): { lies: () => T | undefined; schreibe: (wert: T) => void } {
-  const schluessel = `${useLocation().key} ${name}`;
+  const schluessel = `${stelleImVerlauf(useLocation())} ${name}`;
   return {
     lies: () => gemerkt.get(schluessel) as T | undefined,
     schreibe: (wert) => void gemerkt.set(schluessel, wert),

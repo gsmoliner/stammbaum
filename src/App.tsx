@@ -7,15 +7,18 @@ import { DriveAblage } from "@/drive/ablage";
 import { AnmeldungFehlt, ladeGoogle } from "@/drive/anmeldung";
 import { driveUmgebung } from "@/drive/umgebung";
 import type { Hinweis } from "@/gedcom/import";
+import { behalteFotos } from "@/model/fotos";
 import type { Stammbaum } from "@/model/typen";
 import { Unlesbar } from "@/speicher/ablage";
-import { browserAblage, pruefliste, verbindung, type Verbindung } from "@/speicher/browser";
+import { browserAblage, browserFotolager, pruefliste, verbindung, type Verbindung } from "@/speicher/browser";
+import { Fotos } from "@/speicher/fotos";
 import { Schreiber } from "@/speicher/schreiber";
 import { useStand } from "@/stand/kontext";
 import { StandAnbieter } from "@/stand/StandAnbieter";
 import { AllePersonen } from "@/views/AllePersonen";
 import { Daten } from "@/views/Daten";
 import { Einlesen } from "@/views/Einlesen";
+import { FotosEinlesen } from "@/views/FotosEinlesen";
 import { Mehr } from "@/views/Mehr";
 import { Personenkarte } from "@/views/Personenkarte";
 import { Pruefliste } from "@/views/Pruefliste";
@@ -29,6 +32,8 @@ const Gesamtansicht = lazy(async () => ({ default: (await import("@/views/Gesamt
 const Baumansicht = lazy(async () => ({ default: (await import("@/views/Baumansicht")).Baumansicht }));
 
 const BEISPIEL = "beispiel";
+const eigeneFotos = new Fotos(browserFotolager);
+const beispielFotos = new Fotos();
 
 export function App() {
   // Gilt nur für dieses Fenster und übersteht dort das Neuladen.
@@ -42,7 +47,7 @@ export function App() {
   }, [beispiel, navigiere]);
 
   return beispiel ? (
-    <StandAnbieter key="beispiel" anfang={muster as unknown as Stammbaum} onWechsel={wechsle}>
+    <StandAnbieter key="beispiel" anfang={muster as unknown as Stammbaum} fotos={beispielFotos} onWechsel={wechsle}>
       <Ansichten />
     </StandAnbieter>
   ) : (
@@ -161,6 +166,7 @@ function Eigener({ onBeispiel }: { onBeispiel: () => void }) {
           offen={sitzung.hinweise}
           schreiber={sitzung.schreiber}
           abgleich={sitzung.abgleich}
+          fotos={eigeneFotos}
           onWechsel={onBeispiel}
           onNeuLaden={lade}
         >
@@ -197,6 +203,7 @@ function Ansichten() {
           <Route path="/baum/:id?" element={<Baumansicht />} />
           <Route path="/mehr" element={<Mehr />} />
           <Route path="/daten" element={<Daten />} />
+          <Route path="/fotos" element={<FotosEinlesen />} />
           <Route path="/pruefliste" element={<Pruefliste />} />
           {!beispiel && <Route path="/einlesen" element={<NeuEinlesen />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
@@ -214,7 +221,7 @@ function NeuEinlesen() {
       bisher={baum}
       onAbbrechen={() => void navigiere("/daten")}
       onFertig={(neu, hinweise) => {
-        ersetze("Stammbaum eingelesen", neu, hinweise);
+        ersetze("Stammbaum eingelesen", behalteFotos(neu, baum), hinweise);
         void navigiere("/");
       }}
     />
