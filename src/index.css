@@ -27,6 +27,15 @@
   --border: #ddd5c3;
   --input: #8b8671;
   --ring: #285943;
+  --leiste: #f5efe2;
+  --baumflaeche: #f3ead6;
+  --baumlinie: #8a7b5c;
+  --mann: #e8f0f1;
+  --mann-rand: #4e7480;
+  --frau: #fbebe6;
+  --frau-rand: #a4604f;
+  --neutral: #f5f1e8;
+  --neutral-rand: #7a735f;
 }
 
 @theme inline {
@@ -54,6 +63,15 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-leiste: var(--leiste);
+  --color-baumflaeche: var(--baumflaeche);
+  --color-baumlinie: var(--baumlinie);
+  --color-mann: var(--mann);
+  --color-mann-rand: var(--mann-rand);
+  --color-frau: var(--frau);
+  --color-frau-rand: var(--frau-rand);
+  --color-neutral: var(--neutral);
+  --color-neutral-rand: var(--neutral-rand);
 }
 
 @layer base {
@@ -71,5 +89,14 @@
   h2,
   h3 {
     @apply font-serif;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

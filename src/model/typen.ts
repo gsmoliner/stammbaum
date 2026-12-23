@@ -1,0 +1,119 @@
+/** Aufbau von stammbaum.json, siehe docs/datenmodell.md. */
+export interface Stammbaum {
+  schemaVersion: 1;
+  meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
+  personen: Record<string, Person>;
+  familien: Record<string, Familie>;
+  medien: Record<string, Medium>;
+  orte: Record<string, Ort>;
+  papierkorb: PapierkorbEintrag[];
+  verlauf: VerlaufEintrag[];
+  ignorierteHinweise: string[];
+}
+
+export interface Basis {
+  id: string;
+  rev: number;
+  geaendert: string;
+  geaendertVon: string;
+  gedcomId?: string;
+}
+
+export type Geschlecht = "m" | "w" | "u";
+
+export interface Person extends Basis {
+  vorname: string;
+  nachname: string;
+  rufname?: string;
+  /** Geburtsname, Vulgoname, andere Schreibweisen – so wie eingegeben, z. B. „geb. Probst“. */
+  weitereNamen?: string[];
+  geschlecht: Geschlecht;
+  titel?: string;
+  beruf?: string;
+  ausbildung?: string;
+  religion?: string;
+  ereignisse: Ereignis[];
+  notiz?: string;
+  medienIds: string[];
+  hauptfotoId?: string;
+  elternFamilieId?: string;
+  familienIds: string[];
+}
+
+export interface Familie extends Basis {
+  partner1Id?: string;
+  partner2Id?: string;
+  kinderIds: string[];
+  ereignisse: Ereignis[];
+  notiz?: string;
+}
+
+export type EreignisArt =
+  | "geburt"
+  | "taufe"
+  | "firmung"
+  | "tod"
+  | "begraebnis"
+  | "wohnort"
+  | "heirat"
+  | "scheidung"
+  | "sonstiges";
+
+export interface Ereignis {
+  id: string;
+  art: EreignisArt;
+  datum?: Datum;
+  zeit?: string;
+  ort?: string;
+  adresse?: string;
+  telefon?: string;
+  ursache?: string;
+  alter?: string;
+  paten?: string;
+  notiz?: string;
+}
+
+export interface Tag {
+  j: number;
+  m?: number;
+  t?: number;
+}
+
+export interface Datum {
+  /** Originaleingabe, wird immer behalten. */
+  text: string;
+  art: "genau" | "um" | "vor" | "nach" | "zwischen" | "freitext";
+  von?: Tag;
+  bis?: Tag;
+}
+
+export interface Medium extends Basis {
+  driveId?: string;
+  driveIdKlein?: string;
+  dateiname: string;
+  altPfad?: string;
+  titel?: string;
+  datum?: Datum;
+}
+
+export interface Ort {
+  name: string;
+  lat?: number;
+  lon?: number;
+  quelle: "nominatim" | "hand";
+}
+
+export interface PapierkorbEintrag {
+  geloescht: string;
+  von: string;
+  art: "person" | "familie" | "medium";
+  daten: unknown;
+}
+
+export interface VerlaufEintrag {
+  zeit: string;
+  von: string;
+  art: "neu" | "geaendert" | "geloescht";
+  id: string;
+  felder?: string[];
+}

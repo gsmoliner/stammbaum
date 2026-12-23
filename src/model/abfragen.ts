@@ -1,0 +1,145 @@
+import { heute, jahreZwischen, zeigeDatum, zeigeJahr } from "@/model/datum";
+import type { Ereignis, EreignisArt, Familie, Person, Stammbaum } from "@/model/typen";
+
+export const EREIGNIS_NAMEN: Record<EreignisArt, string> = {
+  geburt: "Geburt",
+  taufe: "Taufe",
+  firmung: "Firmung",
+  tod: "Tod",
+  begraebnis: "Begräbnis",
+  wohnort: "Wohnort",
+  heirat: "Heirat",
+  scheidung: "Scheidung",
+  sonstiges: "Ereignis",
+};
+
+export function vollerName(person: Person): string {
+  return [person.titel, person.vorname, person.nachname].filter(Boolean).join(" ") || "Ohne Namen";
+}
+
+/** Ohne Titel, für Listen und Baumkästchen. */
+export function kurzName(person: Person): string {
+  return [person.vorname, person.nachname].filter(Boolean).join(" ") || "Ohne Namen";
+}
+
+export function ereignis(datensatz: { ereignisse: Ereignis[] }, art: EreignisArt): Ereignis | undefined {
+  return datensatz.ereignisse.find((e) => e.art === art);
+}
+
+function vorhanden<T>(werte: (T | undefined)[]): T[] {
+  return werte.filter((w): w is T => w !== undefined);
+}
+
+export function partnerIds(familie: Familie): string[] {
+  return vorhanden([familie.partner1Id, familie.partner2Id]);
+}
+
+export function familienVon(baum: Stammbaum, person: Person): Familie[] {
+  return vorhanden(person.familienIds.map((id) => baum.familien[id]));
+}
+
+export function elternVon(baum: Stammbaum, person: Person): Person[] {
+  const familie = person.elternFamilieId ? baum.familien[person.elternFamilieId] : undefined;
+  return familie ? vorhanden(partnerIds(familie).map((id) => baum.personen[id])) : [];
+}
+
+export function kinderVon(baum: Stammbaum, familie: Familie): Person[] {
+  return vorhanden(familie.kinderIds.map((id) => baum.personen[id]));
+}
+
+export function partnerIn(baum: Stammbaum, familie: Familie, person: Person): Person | undefined {
+  const id = partnerIds(familie).find((p) => p !== person.id);
+  return id ? baum.personen[id] : undefined;
+}
+
+/** Geschwister und Halbgeschwister; halb = nur ein gemeinsamer Elternteil. */
+export function geschwisterVon(baum: Stammbaum, person: Person): { person: Person; halb: boolean }[] {
+  const eigene = person.elternFamilieId;
+  if (!eigene) return [];
+  const gefunden = new Map<string, { person: Person; halb: boolean }>();
+  for (const elternteil of elternVon(baum, person)) {
+    for (const familie of familienVon(baum, elternteil)) {
+      for (const kind of kinderVon(baum, familie)) {
+        if (kind.id !== person.id && !gefunden.has(kind.id)) {
+          gefunden.set(kind.id, { person: kind, halb: familie.id !== eigene });
+        }
+      }
+    }
+  }
+  return [...gefunden.values()];
+}
+
+/** „* 4. Mai 1901 Beispielbach“ – leer, wenn weder Datum noch Ort bekannt sind. */
+export function lebenszeile(person: Person, art: "geburt" | "tod"): string | undefined {
+  const e = ereignis(person, art);
+  if (!e || (!e.datum && !e.ort)) return undefined;
+  const angaben = [e.datum && zeigeDatum(e.datum), e.ort].filter(Boolean).join(" · ");
+  return `${art === "geburt" ? "*" : "†"} ${angaben}`;
+}
+
+/** Kurzform „1901 – 1989“ für Listen und Baumkästchen. */
+export function lebensjahre(person: Person): string {
+  const geburt = ereignis(person, "geburt")?.datum;
+  const tod = ereignis(person, "tod");
+  const von = geburt ? zeigeJahr(geburt) : "?";
+  if (!tod) return geburt && von !== "?" ? `* ${von}` : "Daten unbekannt";
+  const bis = tod.datum ? zeigeJahr(tod.datum) : "?";
+  return von === "?" && bis === "?" ? "Daten unbekannt" : `${von} – ${bis}`;
+}
+
+// Ohne Todeseintrag gilt jemand nur bis zu diesem Alter als lebend.
+const HOECHSTALTER = 110;
+
+export function alterText(person: Person, stichtag = heute()): string | undefined {
+  const geburt = ereignis(person, "geburt")?.datum;
+  const tod = ereignis(person, "tod");
+  if (tod) {
+    const alter = geburt && tod.datum ? jahreZwischen(geburt, tod.datum) : undefined;
+    if (alter && !alter.ungefaehr) return `wurde ${jahreWort(alter.jahre)} alt`;
+    // Ein gespeichertes Alter ist genauer als eine Schätzung aus unvollständigen Daten.
+    const gespeichert = /^(\d+)\s*y?$/.exec(tod.alter ?? "")?.[1];
+    if (gespeichert) return `wurde ${jahreWort(Number(gespeichert))} alt`;
+    if (tod.alter) return `Alter: ${tod.alter}`;
+    return alter ? `wurde etwa ${jahreWort(alter.jahre)} alt` : undefined;
+  }
+  const alter = geburt ? jahreZwischen(geburt, stichtag) : undefined;
+  if (!alter || alter.jahre > HOECHSTALTER) return undefined;
+  return `${alter.ungefaehr ? "etwa " : ""}${jahreWort(alter.jahre)} alt`;
+}
+
+function jahreWort(jahre: number): string {
+  return jahre === 1 ? "1 Jahr" : `${jahre} Jahre`;
+}
+
+export function nachkommenIds(baum: Stammbaum, startId: string): Set<string> {
+  return sammle(startId, (id) => {
+    const person = baum.personen[id];
+    return person ? familienVon(baum, person).flatMap((f) => f.kinderIds) : [];
+  });
+}
+
+export function vorfahrenIds(baum: Stammbaum, startId: string): Set<string> {
+  return sammle(startId, (id) => {
+    const person = baum.personen[id];
+    return person ? elternVon(baum, person).map((p) => p.id) : [];
+  });
+}
+
+function sammle(startId: string, naechste: (id: string) => string[]): Set<string> {
+  const gefunden = new Set<string>();
+  const offen = naechste(startId);
+  while (offen.length) {
+    const id = offen.pop()!;
+    if (gefunden.has(id)) continue;
+    gefunden.add(id);
+    offen.push(...naechste(id));
+  }
+  return gefunden;
+}
+
+export function alleOrte(baum: Stammbaum): string[] {
+  const orte = [...Object.values(baum.personen), ...Object.values(baum.familien)].flatMap((d) =>
+    vorhanden(d.ereignisse.map((e) => e.ort)),
+  );
+  return [...new Set(orte)].sort((a, b) => a.localeCompare(b, "de"));
+}

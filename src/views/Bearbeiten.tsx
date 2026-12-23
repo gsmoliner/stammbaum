@@ -1,0 +1,352 @@
+import { Plus, Trash2, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useBlocker, useNavigate, useParams, useSearchParams } from "react-router";
+import { Angehoerige } from "@/components/Angehoerige";
+import { DatumFeld } from "@/components/DatumFeld";
+import { NichtGefunden } from "@/components/NichtGefunden";
+import { GeschlechtWahl } from "@/components/PersonHinzufuegen";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Textarea } from "@/components/ui/textarea";
+import { alleOrte, EREIGNIS_NAMEN, vollerName } from "@/model/abfragen";
+import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
+import { leseDatum } from "@/model/datum";
+import type { Ereignis, EreignisArt, Person } from "@/model/typen";
+import { useStand } from "@/stand/kontext";
+
+const FESTE: EreignisArt[] = ["geburt", "taufe", "tod", "begraebnis"];
+const WEITERE: EreignisArt[] = ["firmung", "wohnort", "sonstiges"];
+
+type Zeile = Omit<Ereignis, "datum"> & { datumText: string };
+type Formular = {
+  person: Pick<Person, "geschlecht"> & Record<"titel" | "vorname" | "nachname" | "rufname" | "beruf" | "ausbildung" | "religion" | "notiz", string>;
+  weitereNamen: string;
+  ereignisse: Zeile[];
+};
+
+function ausPerson(p: Person): Formular {
+  const zeile = ({ datum, ...rest }: Ereignis): Zeile => ({ ...rest, datumText: datum?.text ?? "" });
+  // Die üblichen Ereignisse immer anbieten; leer gebliebene fallen beim Speichern wieder weg.
+  const fehlende = FESTE.filter((art) => !p.ereignisse.some((e) => e.art === art));
+  return {
+    person: {
+      titel: p.titel ?? "",
+      vorname: p.vorname,
+      nachname: p.nachname,
+      rufname: p.rufname ?? "",
+      geschlecht: p.geschlecht,
+      beruf: p.beruf ?? "",
+      ausbildung: p.ausbildung ?? "",
+      religion: p.religion ?? "",
+      notiz: p.notiz ?? "",
+    },
+    weitereNamen: (p.weitereNamen ?? []).join(", "),
+    ereignisse: [...p.ereignisse.map(zeile), ...fehlende.map((art) => ({ id: neueId("e"), art, datumText: "" }))],
+  };
+}
+
+function wendeAn(p: Person, f: Formular): Person {
+  const { geschlecht, vorname, nachname, ...freiwillig } = f.person;
+  const texte = Object.fromEntries(Object.entries(freiwillig).map(([k, v]) => [k, v.trim() || undefined]));
+  const namen = f.weitereNamen.split(",").map((n) => n.trim()).filter(Boolean);
+  const ereignisse = f.ereignisse.flatMap(({ datumText, ...e }): Ereignis[] => {
+    const datum = leseDatum(datumText);
+    const { id, art, ...inhalt } = e;
+    const gefuellt = Object.fromEntries(Object.entries(inhalt).filter(([, v]) => v?.trim()));
+    // Ein bestehendes „Tod“ ohne Angaben heißt „verstorben, Näheres unbekannt“ und bleibt daher erhalten.
+    const bestand = p.ereignisse.some((x) => x.id === id && !x.datum && Object.keys(x).length === 2);
+    return datum || Object.keys(gefuellt).length || bestand ? [{ id, art, ...gefuellt, ...(datum && { datum }) }] : [];
+  });
+  return {
+    ...p,
+    ...texte,
+    vorname: vorname.trim(),
+    nachname: nachname.trim(),
+    geschlecht,
+    weitereNamen: namen.length ? namen : undefined,
+    ereignisse,
+  };
+}
+
+export function Bearbeiten() {
+  const { id = "" } = useParams();
+  const { baum } = useStand();
+  const person = baum.personen[id];
+  return person ? <PersonFormular key={id} person={person} /> : <NichtGefunden />;
+}
+
+function PersonFormular({ person }: { person: Person }) {
+  const { baum, aendere } = useStand();
+  const navigiere = useNavigate();
+  const [suche] = useSearchParams();
+  const id = useId();
+  const [anfang] = useState(() => ausPerson(person));
+  const [form, setzeForm] = useState(anfang);
+  const [offen, setzeOffen] = useState(() => ["name", "leben", suche.get("abschnitt") ?? "geschichte"]);
+  const [loeschen, setzeLoeschen] = useState(false);
+  const [fehler, setzeFehler] = useState("");
+  const geaendert = JSON.stringify(form) !== JSON.stringify(anfang);
+
+  // Als Ref, weil direkt nach dem Speichern weggeführt wird, bevor der neue Zustand gezeichnet ist.
+  const darfWeg = useRef(false);
+  const sperre = useBlocker(({ currentLocation, nextLocation }) =>
+    geaendert && !darfWeg.current && currentLocation.pathname !== nextLocation.pathname,
+  );
+
+  useEffect(() => {
+    if (!geaendert) return;
+    const warne = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warne);
+    return () => window.removeEventListener("beforeunload", warne);
+  }, [geaendert]);
+
+  const setze = (feld: keyof Formular["person"], wert: string) =>
+    setzeForm((f) => ({ ...f, person: { ...f.person, [feld]: wert } }));
+  const setzeEreignis = (eid: string, felder: Partial<Zeile>) =>
+    setzeForm((f) => ({ ...f, ereignisse: f.ereignisse.map((e) => (e.id === eid ? { ...e, ...felder } : e)) }));
+  const text = (feld: Exclude<keyof Formular["person"], "geschlecht">, beschriftung: string) => (
+    <Feld id={`${id}-${feld}`} beschriftung={beschriftung}>
+      <Input id={`${id}-${feld}`} value={form.person[feld]} onChange={(e) => setze(feld, e.target.value)} autoComplete="off" />
+    </Feld>
+  );
+  const zurueck = () => void navigiere(`/person/${person.id}`);
+
+  const speichere = (e: FormEvent) => {
+    e.preventDefault();
+    if (!form.person.vorname.trim() && !form.person.nachname.trim()) {
+      setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
+      setzeOffen((o) => [...new Set([...o, "name"])]);
+      return;
+    }
+    if (geaendert) {
+      aendere("Gespeichert", (stand, urheber) =>
+        // Verwandte können inzwischen ergänzt worden sein, daher vom aktuellen Stand ausgehen.
+        speicherePerson(stand, wendeAn(stand.personen[person.id]!, form), urheber),
+      );
+    }
+    darfWeg.current = true;
+    zurueck();
+  };
+
+  const reihenfolge = [...FESTE.slice(0, 2), ...WEITERE, ...FESTE.slice(2)];
+  const zeilen = [...form.ereignisse].sort((a, b) => reihenfolge.indexOf(a.art) - reihenfolge.indexOf(b.art));
+
+  return (
+    <form onSubmit={speichere} noValidate className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-6 sm:px-8 lg:pt-10">
+      <h1 className="text-3xl leading-tight font-semibold sm:text-4xl">{vollerName(person)} bearbeiten</h1>
+
+      <Accordion type="multiple" value={offen} onValueChange={setzeOffen} className="mt-6 mb-8 grid gap-4">
+        <Teil wert="name" titel="Name">
+          {fehler && <p role="alert" className="mb-4 text-destructive">{fehler}</p>}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {text("vorname", "Vorname")}
+            {text("nachname", "Nachname")}
+            {text("rufname", "Rufname")}
+            {text("titel", "Titel")}
+            <Feld id={`${id}-weitere`} beschriftung="Weitere Namen" hinweis="Zum Beispiel: geb. Beispiel, vulgo Lindenhofer">
+              <Input
+                id={`${id}-weitere`}
+                aria-describedby={`${id}-weitere-hinweis`}
+                value={form.weitereNamen}
+                onChange={(e) => setzeForm((f) => ({ ...f, weitereNamen: e.target.value }))}
+                autoComplete="off"
+              />
+            </Feld>
+            <Feld id={`${id}-geschlecht`} beschriftung="Geschlecht">
+              <GeschlechtWahl id={`${id}-geschlecht`} wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
+            </Feld>
+          </div>
+        </Teil>
+
+        <Teil wert="leben" titel="Leben">
+          <datalist id={`${id}-orte`}>{alleOrte(baum).map((o) => <option key={o} value={o} />)}</datalist>
+          <div className="grid gap-6">
+            {zeilen.map((e) => (
+              <EreignisFelder
+                key={e.id}
+                zeile={e}
+                orteId={`${id}-orte`}
+                onAendern={(felder) => setzeEreignis(e.id, felder)}
+                onEntfernen={
+                  FESTE.includes(e.art)
+                    ? undefined
+                    : () => setzeForm((f) => ({ ...f, ereignisse: f.ereignisse.filter((x) => x.id !== e.id) }))
+                }
+              />
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              className="justify-self-start border-dashed border-input bg-card"
+              onClick={() =>
+                setzeForm((f) => ({ ...f, ereignisse: [...f.ereignisse, { id: neueId("e"), art: "wohnort", datumText: "" }] }))
+              }
+            >
+              <Plus aria-hidden="true" />
+              Weiteres Ereignis
+            </Button>
+            <div className="grid gap-4 border-t pt-6 sm:grid-cols-2">
+              {text("beruf", "Beruf")}
+              {text("religion", "Religion")}
+              <Feld id={`${id}-ausbildung`} beschriftung="Ausbildung" className="sm:col-span-2">
+                <Textarea
+                  id={`${id}-ausbildung`}
+                  value={form.person.ausbildung}
+                  onChange={(e) => setze("ausbildung", e.target.value)}
+                />
+              </Feld>
+            </div>
+          </div>
+        </Teil>
+
+        <Teil wert="geschichte" titel="Geschichte">
+          <Feld id={`${id}-notiz`} beschriftung="Lebensgeschichte" hinweis="Eine Leerzeile beginnt einen neuen Absatz.">
+            <Textarea
+              id={`${id}-notiz`}
+              aria-describedby={`${id}-notiz-hinweis`}
+              value={form.person.notiz}
+              onChange={(e) => setze("notiz", e.target.value)}
+              className="max-h-[60dvh] min-h-48 font-serif text-[1.1rem] leading-[1.7] md:text-[1.1rem]"
+            />
+          </Feld>
+        </Teil>
+
+        <Teil wert="familie" titel="Familie">
+          <Angehoerige person={person} />
+        </Teil>
+
+        <Teil wert="fotos" titel="Fotos">
+          <p className="text-muted-foreground">Fotos lassen sich hinzufügen, sobald die App mit Google Drive verbunden ist.</p>
+        </Teil>
+      </Accordion>
+
+      <Button type="button" variant="ghost" className="mb-8 self-start text-destructive hover:text-destructive" onClick={() => setzeLoeschen(true)}>
+        <Trash2 aria-hidden="true" />
+        Person löschen
+      </Button>
+
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-auto flex gap-2 border-t bg-background px-4 py-3 max-sm:*:flex-1 sm:-mx-8 sm:px-8 lg:bottom-0">
+        <Button type="submit" size="lg">Speichern</Button>
+        <Button type="button" size="lg" variant="outline" className="border-input bg-card" onClick={zurueck}>Abbrechen</Button>
+      </div>
+
+      <Rueckfrage
+        offen={sperre.state === "blocked"}
+        titel="Änderungen verwerfen?"
+        text="Du hast etwas geändert, aber noch nicht gespeichert."
+        ja="Verwerfen"
+        nein="Weiter bearbeiten"
+        onJa={() => sperre.proceed?.()}
+        onNein={() => sperre.reset?.()}
+      />
+      <Rueckfrage
+        offen={loeschen}
+        titel={`${vollerName(person)} löschen?`}
+        text="Die Person kommt in den Papierkorb und bleibt dort 30 Tage. Eltern, Partner und Kinder bleiben im Stammbaum."
+        ja="Löschen"
+        nein="Abbrechen"
+        onJa={() => {
+          darfWeg.current = true;
+          void navigiere("/");
+          aendere(`${vollerName(person)} gelöscht`, (stand, urheber) => loeschePerson(stand, person.id, urheber));
+        }}
+        onNein={() => setzeLoeschen(false)}
+      />
+    </form>
+  );
+}
+
+function Teil({ wert, titel, children }: { wert: string; titel: string; children: ReactNode }) {
+  return (
+    <AccordionItem value={wert} className="rounded-xl border bg-card px-5 shadow-sm last:border-b">
+      <AccordionTrigger>{titel}</AccordionTrigger>
+      {/* Seitlicher Rand, damit der Fokusrahmen der Felder nicht abgeschnitten wird. */}
+      <AccordionContent className="px-1 pt-1 pb-5">{children}</AccordionContent>
+    </AccordionItem>
+  );
+}
+
+function Feld({ id, beschriftung, hinweis, className = "", children }: { id: string; beschriftung: string; hinweis?: string; className?: string; children: ReactNode }) {
+  return (
+    <div className={`grid content-start gap-1.5 ${className}`}>
+      <Label htmlFor={id}>{beschriftung}</Label>
+      {children}
+      {hinweis && <p id={`${id}-hinweis`} className="leading-snug text-muted-foreground">{hinweis}</p>}
+    </div>
+  );
+}
+
+interface EreignisProps {
+  zeile: Zeile;
+  orteId: string;
+  onAendern: (felder: Partial<Zeile>) => void;
+  onEntfernen?: () => void;
+}
+
+function EreignisFelder({ zeile, orteId, onAendern, onEntfernen }: EreignisProps) {
+  const id = useId();
+  const name = EREIGNIS_NAMEN[zeile.art];
+  const feld = (schluessel: "ort" | "paten" | "ursache" | "adresse" | "notiz", beschriftung: string, liste?: string) => (
+    <Feld id={`${id}-${schluessel}`} beschriftung={beschriftung}>
+      <Input
+        id={`${id}-${schluessel}`}
+        list={liste}
+        value={zeile[schluessel] ?? ""}
+        onChange={(e) => onAendern({ [schluessel]: e.target.value })}
+        autoComplete="off"
+      />
+    </Feld>
+  );
+  return (
+    <fieldset className="grid min-w-0 gap-4 border-t pt-4 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-2">
+      <legend className="float-left mb-1 font-serif text-lg font-semibold sm:col-span-2">{name}</legend>
+      {onEntfernen && (
+        <div className="flex items-end gap-2 sm:col-span-2">
+          <div className="grid flex-1 gap-1.5">
+            <Label htmlFor={`${id}-art`}>Art</Label>
+            <NativeSelect id={`${id}-art`} value={zeile.art} onChange={(e) => onAendern({ art: e.target.value as EreignisArt })}>
+              {WEITERE.map((art) => <NativeSelectOption key={art} value={art}>{EREIGNIS_NAMEN[art]}</NativeSelectOption>)}
+            </NativeSelect>
+          </div>
+          <Button type="button" variant="ghost" onClick={onEntfernen}><X aria-hidden="true" />Entfernen</Button>
+        </div>
+      )}
+      <DatumFeld beschriftung="Datum" wert={zeile.datumText} onWert={(datumText) => onAendern({ datumText })} />
+      {feld("ort", "Ort", orteId)}
+      {zeile.art === "taufe" && feld("paten", "Paten")}
+      {zeile.art === "tod" && feld("ursache", "Todesursache")}
+      {zeile.art === "wohnort" && feld("adresse", "Adresse")}
+      {zeile.art === "sonstiges" && feld("notiz", "Was ist geschehen?")}
+    </fieldset>
+  );
+}
+
+function Rueckfrage(p: { offen: boolean; titel: string; text: string; ja: string; nein: string; onJa: () => void; onNein: () => void }) {
+  return (
+    <AlertDialog open={p.offen} onOpenChange={(o) => !o && p.onNein()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{p.titel}</AlertDialogTitle>
+          <AlertDialogDescription>{p.text}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{p.nein}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onClick={p.onJa}>{p.ja}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

@@ -1,0 +1,143 @@
+import { Network, Pencil } from "lucide-react";
+import { useEffect, type ReactNode } from "react";
+import { Link, useParams } from "react-router";
+import { Angehoerige } from "@/components/Angehoerige";
+import { Bildnis } from "@/components/Bildnis";
+import { NichtGefunden } from "@/components/NichtGefunden";
+import { Button } from "@/components/ui/button";
+import { alterText, EREIGNIS_NAMEN, lebenszeile, vollerName } from "@/model/abfragen";
+import { sortierwert, zeigeDatum } from "@/model/datum";
+import type { Ereignis, Person } from "@/model/typen";
+import { useStand } from "@/stand/kontext";
+
+export function Personenkarte() {
+  const { id = "" } = useParams();
+  const { baum, merkeAngesehen } = useStand();
+  const person = baum.personen[id];
+  const gibtEs = !!person;
+  useEffect(() => {
+    if (gibtEs) merkeAngesehen(id);
+  }, [id, gibtEs, merkeAngesehen]);
+
+  if (!person) return <NichtGefunden />;
+  const angaben = (
+    [
+      ["Beruf", person.beruf],
+      ["Ausbildung", person.ausbildung],
+      ["Religion", person.religion],
+    ] as const
+  ).filter(([, wert]) => wert);
+
+  return (
+    <article className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-10">
+      <header className="flex flex-col gap-5 sm:flex-row sm:items-start">
+        <div className="flex min-w-0 flex-1 items-start gap-4 sm:gap-6">
+          <Bildnis person={person} groesse="gross" />
+          <div className="min-w-0">
+            <h1 className="text-3xl leading-tight font-semibold wrap-break-word sm:text-4xl">{vollerName(person)}</h1>
+            <Beinamen person={person} />
+            <div className="mt-2 leading-relaxed">
+              {(["geburt", "tod"] as const).map((art) => {
+                const zeile = lebenszeile(person, art);
+                return zeile && <p key={art}>{zeile}</p>;
+              })}
+              <p className="text-muted-foreground">{alterText(person)}</p>
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-2 max-sm:*:flex-1">
+          <Button asChild>
+            <Link to={`/person/${id}/bearbeiten`}><Pencil aria-hidden="true" />Bearbeiten</Link>
+          </Button>
+          <Button asChild variant="outline" className="border-input bg-card">
+            <Link to={`/baum/${id}`}><Network aria-hidden="true" />Stammbaum</Link>
+          </Button>
+        </div>
+      </header>
+
+      {/* Im Handy untereinander; am PC steht die Lebensgeschichte links über die volle Höhe. */}
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:grid-rows-[auto_1fr]">
+        <Abschnitt titel="Familie" className="lg:col-start-2">
+          <Angehoerige person={person} />
+        </Abschnitt>
+        <Abschnitt titel="Lebensgeschichte" className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:p-8">
+          {person.notiz ? (
+            <div className="max-w-[62ch] font-serif text-[1.1rem] leading-[1.75]">
+              {person.notiz.split(/\n\s*\n/).map((absatz, i) => (
+                <p key={i} className="mb-5 whitespace-pre-line last:mb-0">{absatz}</p>
+              ))}
+            </div>
+          ) : (
+            <p className="text-muted-foreground">
+              Noch nichts aufgeschrieben.{" "}
+              <Link to={`/person/${id}/bearbeiten?abschnitt=geschichte`} className="font-medium text-primary underline underline-offset-4">
+                Geschichte erzählen
+              </Link>
+            </p>
+          )}
+        </Abschnitt>
+        <Abschnitt titel="Lebenslauf" className="lg:col-start-2">
+          {angaben.length > 0 && (
+            <dl className="mb-5 grid gap-3">
+              {angaben.map(([name, wert]) => (
+                <div key={name}>
+                  <dt className="text-muted-foreground">{name}</dt>
+                  <dd className="leading-snug whitespace-pre-line">{wert}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <Ereignisliste ereignisse={person.ereignisse} />
+        </Abschnitt>
+      </div>
+    </article>
+  );
+}
+
+function Beinamen({ person }: { person: Person }) {
+  const teile = [person.rufname && `genannt ${person.rufname}`, ...(person.weitereNamen ?? [])].filter(Boolean);
+  return teile.length ? <p className="mt-1 font-serif text-lg text-muted-foreground italic">{teile.join(" · ")}</p> : null;
+}
+
+function Abschnitt({ titel, className = "", children }: { titel: string; className?: string; children: ReactNode }) {
+  return (
+    <section className={`rounded-xl border bg-card p-5 shadow-sm ${className}`}>
+      <h2 className="mb-4 text-2xl font-semibold">{titel}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Ereignisliste({ ereignisse }: { ereignisse: Ereignis[] }) {
+  if (!ereignisse.length) return <p className="text-muted-foreground">Noch keine Ereignisse eingetragen.</p>;
+  return (
+    <ol className="grid gap-4 border-l-2 border-border pl-4">
+      {sortiert(ereignisse).map((e) => {
+        const wann = e.datum && zeigeDatum(e.datum);
+        const weiteres = [
+          e.zeit && `${e.zeit} Uhr`,
+          e.adresse,
+          e.telefon && `Telefon ${e.telefon}`,
+          e.paten && `Paten: ${e.paten}`,
+          e.ursache,
+          e.notiz,
+        ].filter(Boolean);
+        return (
+          <li key={e.id} className="relative leading-snug">
+            <span aria-hidden="true" className="absolute top-2 -left-[1.36rem] size-2 rounded-full bg-primary" />
+            <p className="font-semibold">{EREIGNIS_NAMEN[e.art]}</p>
+            {(wann || e.ort) && <p>{[wann, e.ort].filter(Boolean).join(" · ")}</p>}
+            {weiteres.map((w) => <p key={w} className="whitespace-pre-line text-muted-foreground">{w}</p>)}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+// Geburt zuerst, Tod und Begräbnis zuletzt; dazwischen nach Datum. Ohne Datum bleibt die eingegebene Reihenfolge.
+function sortiert(ereignisse: Ereignis[]): Ereignis[] {
+  const rang = (e: Ereignis) => ({ geburt: 0, tod: 2, begraebnis: 3 })[e.art as "geburt" | "tod" | "begraebnis"] ?? 1;
+  const wert = (e: Ereignis) => (e.datum?.von ? sortierwert(e.datum.von) : Infinity);
+  return [...ereignisse].sort((a, b) => rang(a) - rang(b) || (wert(a) === wert(b) ? 0 : wert(a) - wert(b)));
+}
