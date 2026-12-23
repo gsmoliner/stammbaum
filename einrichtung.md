@@ -1,0 +1,40 @@
+# Einrichtung (einmalig)
+
+Schritte für den Betreuer. Bildschirmtexte bei Google ändern sich gelegentlich – bei Abweichungen sinngemäß
+vorgehen und diese Datei nachziehen.
+
+## 1. GitHub
+1. Repository `stammbaum` (öffentlich) anlegen, diese Dateien als ersten Commit.
+2. *Settings → Pages → Source:* „GitHub Actions“.
+3. Nach dem ersten erfolgreichen Workflow ist die App unter `https://<github-name>.github.io/stammbaum/` erreichbar.
+
+## 2. Google Cloud (mit dem Konto des Betreuers)
+1. [console.cloud.google.com](https://console.cloud.google.com) → neues Projekt „Stammbaum“.
+2. *APIs & Dienste → Bibliothek:* **Google Drive API** und **Google Picker API** aktivieren.
+3. *OAuth-Zustimmungsbildschirm:*
+   - Nutzertyp „Extern“, App-Name „Stammbaum“, Support- und Entwickler-E-Mail eintragen, **kein Logo**
+     (ein Logo löst eine Markenprüfung aus).
+   - Scope: `https://www.googleapis.com/auth/drive.file` (nicht sensibel).
+   - Veröffentlichungsstatus auf **„In Produktion“** setzen. Im Status „Testen“ dürfen nur eingetragene
+     Testnutzer und Anmeldungen laufen ab. Ob für `drive.file` ohne Logo wirklich keine Prüfung nötig ist,
+     beim Umschalten bestätigen (Annahme laut Google-Doku).
+4. *Anmeldedaten → OAuth-Client-ID:* Typ „Webanwendung“,
+   autorisierte JavaScript-Quellen: `https://<github-name>.github.io` und `http://localhost:5173`.
+   Keine Weiterleitungs-URI nötig (Token-Modell).
+5. *Anmeldedaten → API-Schlüssel* (für den Picker): einschränken auf HTTP-Referrer
+   `https://<github-name>.github.io/stammbaum/*` und `http://localhost:5173/*`, API-Einschränkung „Google Picker API“.
+6. Projektnummer (*Projekteinstellungen*) notieren – der Picker braucht sie als `appId`.
+7. Client-ID, API-Schlüssel und Projektnummer in `src/config.ts` eintragen (öffentlich, siehe CLAUDE.md).
+
+## 3. Erster Start beim Hauptnutzer
+1. App-Link am PC öffnen, mit **seinem** Google-Konto anmelden, Zugriff erlauben.
+2. App legt in seinem Drive den Ordner `Stammbaum` an.
+3. *Importieren:* bereinigte GEDCOM-Datei wählen → Vorschau und Prüfliste ansehen → übernehmen.
+4. *Fotos importieren:* Ordner `Ahnenfotos` wählen → Zuordnung prüfen → hochladen.
+5. Lesezeichen bzw. „App installieren“ im Browser, Verknüpfung auf den Desktop.
+
+## 4. Bearbeiter hinzufügen (ab Phase 6)
+1. Hauptnutzer: in der App „Bearbeiter einladen“ → E-Mail eintragen (gibt den Ordner `Stammbaum` frei).
+2. Bearbeiter: App-Link öffnen → mit eigenem Google-Konto anmelden → „Freigegebenen Stammbaum öffnen“ →
+   Ordner `Stammbaum` in der Google-Dateiauswahl wählen (einmalig).
+3. Handy: Link im Browser öffnen, „Zum Startbildschirm hinzufügen“.
