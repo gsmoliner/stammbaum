@@ -38,7 +38,7 @@ interface Stammbaum {
   orte: Record<string, Ort>;               // `ortsschluessel` (klein, ohne Hausnummer) → Koordinaten
   papierkorb: PapierkorbEintrag[];          // 30 Tage
   verlauf: VerlaufEintrag[];                // Änderungsverlauf, gekürzt auf die letzten 2000
-  ignorierteHinweise: string[];             // „passt so“ bei Lücken und Fehlern
+  ignorierteHinweise: string[];             // „Passt so“ bei Lücken und Fehlern: Art, Personen und beanstandete Werte
 }
 
 interface Basis {                           // jeder Datensatz

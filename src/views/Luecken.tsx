@@ -1,0 +1,45 @@
+import { useMemo } from "react";
+import { HinweisListe } from "@/components/HinweisListe";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { dochZeigen, findeLuecken, passtSo } from "@/model/luecken";
+import { useStand } from "@/stand/kontext";
+import { useGemerkt } from "@/stand/weg";
+
+/** Unstimmige und fehlende Angaben zum Durchgehen. */
+export function Luecken() {
+  const { baum, aendere } = useStand();
+  const [ausgeblendete, setzeAusgeblendete] = useGemerkt("ausgeblendete", false);
+  const [offen, passend] = useMemo(() => {
+    const ignoriert = new Set(baum.ignorierteHinweise);
+    const funde = findeLuecken(baum);
+    return [funde.filter((f) => !ignoriert.has(f.schluessel)), funde.filter((f) => ignoriert.has(f.schluessel))];
+  }, [baum]);
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+      <h1 className="text-3xl font-semibold sm:text-4xl">Lücken und Fehler</h1>
+      {offen.length ? (
+        <>
+          <p className="mt-3 mb-6 text-lg">
+            Hier fehlt etwas oder passt nicht zusammen. Stimmt eine Angabe trotzdem, tippe auf „Passt so“.
+          </p>
+          <HinweisListe baum={baum} hinweise={offen} knopf="Passt so" onErledigt={(f) => aendere("Hinweis ausgeblendet", (b, u) => passtSo(b, f.schluessel, u.zeit))} />
+        </>
+      ) : (
+        <p className="mt-3 text-lg">Alles in Ordnung, es ist nichts offen.</p>
+      )}
+      {passend.length > 0 && (
+        <>
+          <div className="mt-6 flex min-h-11 items-center gap-2">
+            <Switch id="ausgeblendete" checked={ausgeblendete} onCheckedChange={setzeAusgeblendete} />
+            <Label htmlFor="ausgeblendete" className="flex min-h-11 items-center text-base">Ausgeblendete zeigen ({passend.length})</Label>
+          </div>
+          {ausgeblendete && (
+            <HinweisListe baum={baum} hinweise={passend} knopf="Wieder zeigen" onErledigt={(f) => aendere("Hinweis wieder eingeblendet", (b, u) => dochZeigen(b, f.schluessel, u.zeit))} />
+          )}
+        </>
+      )}
+    </div>
+  );
+}

@@ -1,11 +1,10 @@
-import { ChartGantt, Database, Fan, House, ListChecks, MapPinned, Menu, Network, Search, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
+import { BookOpen, ChartGantt, Database, Fan, House, ListChecks, MapPinned, Menu, Network, Search, SearchCheck, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { SuchDialog } from "@/components/PersonenSuche";
 import { Wegleiste } from "@/components/Wegleiste";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { GEPLANT } from "@/lib/geplant";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
 import { geheWeiter, stelleImVerlauf, WegKontext, type Weg } from "@/stand/weg";
@@ -53,12 +52,13 @@ export function Rahmen({ children }: { children: ReactNode }) {
             <Menuepunkt ziel="/faecher" symbol={<Fan />}>Fächer</Menuepunkt>
             <Menuepunkt ziel="/zeitleiste" symbol={<ChartGantt />}>Zeitleiste</Menuepunkt>
             <Menuepunkt ziel="/karte" symbol={<MapPinned />}>Karte der Orte</Menuepunkt>
+            <Menuepunkt ziel="/luecken" symbol={<SearchCheck />}>Lücken und Fehler</Menuepunkt>
+            <Menuepunkt ziel="/buch" symbol={<BookOpen />}>Familienbuch</Menuepunkt>
             {hinweise.length > 0 && (
               <Menuepunkt ziel="/pruefliste" symbol={<ListChecks />}>Prüfliste ({hinweise.length})</Menuepunkt>
             )}
             <Menuepunkt ziel="/daten" symbol={<Database />}>Daten</Menuepunkt>
           </nav>
-          <Geplantes />
           <Speicherstatus className="mt-auto px-2" />
         </aside>
 
@@ -164,19 +164,6 @@ function Reiter({ ziel, aktivBei, symbol, children }: PunktProps) {
       {symbol}
       {children}
     </NavLink>
-  );
-}
-
-export function Geplantes() {
-  return (
-    <div className="px-3">
-      <h2 className="font-sans font-semibold text-muted-foreground">Folgt später</h2>
-      <ul className="mt-1 text-muted-foreground">
-        {GEPLANT.map((name) => (
-          <li key={name} className="py-1">{name}</li>
-        ))}
-      </ul>
-    </div>
   );
 }
 

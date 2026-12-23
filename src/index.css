@@ -114,6 +114,37 @@
   }
 }
 
+/* Familienbuch: Hochformat mit Seitenzahlen, Deckblatt für sich. */
+@page buch {
+  size: A4 portrait;
+  margin: 18mm 18mm 20mm;
+  @bottom-center {
+    content: counter(page);
+    font: 10pt serif;
+  }
+}
+@page buch:first {
+  @bottom-center {
+    content: "";
+  }
+}
+@media print {
+  body {
+    background: white !important;
+  }
+  body:has(.buch) {
+    page: buch;
+  }
+  html:has(.buch) {
+    font-size: 15px;
+  }
+  .buch-deckblatt {
+    height: 250mm;
+    margin: 0;
+    break-after: page;
+  }
+}
+
 /* Baum und Fächer: beim Drucken das ganze Bild auf eine Seite im Querformat. */
 @page quer {
   size: landscape;

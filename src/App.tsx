@@ -19,6 +19,7 @@ import { AllePersonen } from "@/views/AllePersonen";
 import { Daten } from "@/views/Daten";
 import { Einlesen } from "@/views/Einlesen";
 import { FotosEinlesen } from "@/views/FotosEinlesen";
+import { Luecken } from "@/views/Luecken";
 import { Mehr } from "@/views/Mehr";
 import { Personenkarte } from "@/views/Personenkarte";
 import { Pruefliste } from "@/views/Pruefliste";
@@ -30,6 +31,7 @@ import muster from "../tests/fixtures/familie-muster.json";
 
 // Formular und Zeichenbibliotheken erst laden, wenn sie gebraucht werden.
 const Bearbeiten = lazy(async () => ({ default: (await import("@/views/Bearbeiten")).Bearbeiten }));
+const Familienbuch = lazy(async () => ({ default: (await import("@/views/Familienbuch")).Familienbuch }));
 const Karte = lazy(async () => ({ default: (await import("@/views/Karte")).Karte }));
 const Faecher = lazy(async () => ({ default: (await import("@/views/Faecher")).Faecher }));
 const Gesamtansicht = lazy(async () => ({ default: (await import("@/views/Gesamtansicht")).Gesamtansicht }));
@@ -209,6 +211,8 @@ function Ansichten() {
           <Route path="/faecher/:id?" element={<Faecher />} />
           <Route path="/zeitleiste/:id?" element={<Zeitleiste />} />
           <Route path="/karte" element={<Karte />} />
+          <Route path="/luecken" element={<Luecken />} />
+          <Route path="/buch/:id?" element={<Familienbuch />} />
           <Route path="/mehr" element={<Mehr />} />
           <Route path="/daten" element={<Daten />} />
           <Route path="/fotos" element={<FotosEinlesen />} />

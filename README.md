@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.12.0 | 2026-12-23 | „Lücken und Fehler“ mit „Passt so“; Familienbuch und einzelne Personen drucken oder als PDF speichern |
 | 0.11.0 | 2026-12-23 | Fächer der Vorfahren, Zeitleiste, Karte der Orte mit Ortssuche; Stammbaum und Fächer drucken |
 | 0.10.0 | 2026-12-23 | „Heute in der Familie“ mit Gedenktagen, „Wie sind wir verwandt?“, Lebensgeschichte vorlesen |
 | 0.9.0 | 2026-12-23 | Eigene Ansicht am Handy: Eltern, Person, Partner und Kinder untereinander; großer Stammbaum im Vollbild |

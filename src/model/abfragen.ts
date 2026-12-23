@@ -1,4 +1,4 @@
-import { heute, jahreZwischen, zeigeDatum, zeigeJahr } from "@/model/datum";
+import { heute, jahreZwischen, sortierwert, zeigeDatum, zeigeJahr } from "@/model/datum";
 import type { Ereignis, EreignisArt, Familie, Person, Stammbaum } from "@/model/typen";
 
 export const EREIGNIS_NAMEN: Record<EreignisArt, string> = {
@@ -142,4 +142,11 @@ export function alleOrte(baum: Stammbaum): string[] {
     vorhanden(d.ereignisse.map((e) => e.ort)),
   );
   return [...new Set(orte)].sort((a, b) => a.localeCompare(b, "de"));
+}
+
+/** Geburt zuerst, Tod und Begräbnis zuletzt; dazwischen nach Datum. Ohne Datum bleibt die eingegebene Reihenfolge. */
+export function nachZeit(ereignisse: Ereignis[]): Ereignis[] {
+  const rang = (e: Ereignis) => ({ geburt: 0, tod: 2, begraebnis: 3 })[e.art as "geburt" | "tod" | "begraebnis"] ?? 1;
+  const wert = (e: Ereignis) => (e.datum?.von ? sortierwert(e.datum.von) : Infinity);
+  return [...ereignisse].sort((a, b) => rang(a) - rang(b) || (wert(a) === wert(b) ? 0 : wert(a) - wert(b)));
 }
