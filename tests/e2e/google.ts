@@ -11,6 +11,10 @@ interface Eintrag {
   geaendert: number;
   appProperties: Record<string, string>;
   inhalt: string;
+  /** Unveränderte Bytes großer Uploads. */
+  roh?: Buffer;
+  /** Für alle lesbar, die die Adresse kennen. */
+  offen?: boolean;
   ownedByMe: boolean;
 }
 
@@ -67,6 +71,12 @@ export class FalschesGoogle {
         json: this.dateien.filter((d) => /test/i.test(d.name) && d.mimeType.endsWith("folder") === nurOrdner),
       });
     }
+    // Lesen ohne Anmeldung, nur mit dem Schlüssel der App.
+    const oeffentlich = new URL(anfrage.url());
+    if (oeffentlich.searchParams.has("key")) {
+      const datei = this.dateien.find((d) => oeffentlich.pathname.endsWith(`/${d.id}`));
+      return datei?.offen && !datei.trashed ? route.fulfill({ body: datei.roh }) : route.fulfill({ status: 404, body: "{}" });
+    }
     if (!this.gueltig) {
       this.gueltig = true;
       return route.fulfill({ status: 401, body: "{}" });
@@ -75,12 +85,16 @@ export class FalschesGoogle {
     const json = (wert: unknown) => route.fulfill({ json: wert });
     if (url.pathname.endsWith("/about")) return json({ user: { emailAddress: this.konto } });
 
-    if (url.pathname.endsWith("/permissions")) return json({ id: "p1" });
+    const freigabe = /\/files\/([^/]+)\/permissions$/.exec(url.pathname)?.[1];
+    if (freigabe) {
+      if ((anfrage.postDataJSON() as { type: string }).type === "anyone") this.dateien.find((d) => d.id === freigabe)!.offen = true;
+      return json({ id: "p1" });
+    }
 
     // Zweiter Schritt eines großen Uploads: nur der Inhalt.
     const ziel = this.dateien.find((d) => d.id === this.begonnen.get(url.pathname));
     if (ziel) {
-      Object.assign(ziel, { inhalt: anfrage.postDataBuffer()!.toString("utf8"), headRevisionId: `r${++this.nummer}`, geaendert: this.nummer });
+      Object.assign(ziel, { inhalt: anfrage.postDataBuffer()!.toString("utf8"), roh: anfrage.postDataBuffer()!, headRevisionId: `r${++this.nummer}`, geaendert: this.nummer });
       return json(ziel);
     }
 
@@ -88,6 +102,10 @@ export class FalschesGoogle {
     const vorhanden = this.dateien.find((d) => d.id === id);
     if (id && !vorhanden) return route.fulfill({ status: 404, body: "{}" });
 
+    if (anfrage.method() === "DELETE") {
+      this.dateien = this.dateien.filter((d) => d.id !== id);
+      return route.fulfill({ status: 204 });
+    }
     if (anfrage.method() === "GET") {
       if (vorhanden) return url.searchParams.get("alt") === "media" ? route.fulfill({ body: vorhanden.inhalt }) : json(vorhanden);
       const q = url.searchParams.get("q")!;

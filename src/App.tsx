@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
-import { Navigate, Route, Routes, useNavigate } from "react-router";
+import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { Rahmen } from "@/components/Rahmen";
 import { Button } from "@/components/ui/button";
 import { Abgleich } from "@/drive/abgleich";
@@ -7,6 +7,7 @@ import { DriveAblage } from "@/drive/ablage";
 import { AnmeldungFehlt, ladeGoogle } from "@/drive/anmeldung";
 import { driveUmgebung } from "@/drive/umgebung";
 import type { Hinweis } from "@/gedcom/import";
+import { gastAmGeraet, gastImFenster } from "@/lib/gast";
 import { behalteFotos } from "@/model/fotos";
 import type { Stammbaum } from "@/model/typen";
 import { Unlesbar } from "@/speicher/ablage";
@@ -19,7 +20,10 @@ import { Aelteste } from "@/views/Aelteste";
 import { AllePersonen } from "@/views/AllePersonen";
 import { Daten } from "@/views/Daten";
 import { Einlesen } from "@/views/Einlesen";
+import { FamilienLink } from "@/views/FamilienLink";
 import { FotosEinlesen } from "@/views/FotosEinlesen";
+import { Gast } from "@/views/Gast";
+import { Gastseite } from "@/views/Gastseite";
 import { Luecken } from "@/views/Luecken";
 import { Mehr } from "@/views/Mehr";
 import { Personenkarte } from "@/views/Personenkarte";
@@ -32,6 +36,7 @@ import muster from "../tests/fixtures/familie-muster.json";
 
 // Formular und Zeichenbibliotheken erst laden, wenn sie gebraucht werden.
 const Bearbeiten = lazy(async () => ({ default: (await import("@/views/Bearbeiten")).Bearbeiten }));
+const Diashow = lazy(async () => ({ default: (await import("@/views/Diashow")).Diashow }));
 const Familienbuch = lazy(async () => ({ default: (await import("@/views/Familienbuch")).Familienbuch }));
 const Karte = lazy(async () => ({ default: (await import("@/views/Karte")).Karte }));
 const Faecher = lazy(async () => ({ default: (await import("@/views/Faecher")).Faecher }));
@@ -46,6 +51,15 @@ export function App() {
   // Gilt nur für dieses Fenster und übersteht dort das Neuladen.
   const [beispiel, setzeBeispiel] = useState(() => sessionStorage.getItem(BEISPIEL) === "1");
   const navigiere = useNavigate();
+  const { pathname } = useLocation();
+  // Adresse eines Familien-Links. Er gilt danach für dieses Fenster, auch auf den anderen Seiten.
+  const link = matchPath("/f/:datei", pathname)?.params.datei;
+  const [gast, setzeGast] = useState(() => link ?? gastImFenster()?.dateiId);
+  if (link && link !== gast) setzeGast(link);
+  const verlasse = useCallback(() => {
+    setzeGast(undefined);
+    void navigiere("/");
+  }, [navigiere]);
   const wechsle = useCallback(() => {
     if (beispiel) sessionStorage.removeItem(BEISPIEL);
     else sessionStorage.setItem(BEISPIEL, "1");
@@ -53,12 +67,13 @@ export function App() {
     void navigiere("/");
   }, [beispiel, navigiere]);
 
+  if (gast) return <Gast key={gast} dateiId={gast} onVerlassen={verlasse}><Ansichten /></Gast>;
   return beispiel ? (
     <StandAnbieter key="beispiel" anfang={muster as unknown as Stammbaum} fotos={beispielFotos} onWechsel={wechsle}>
       <Ansichten />
     </StandAnbieter>
   ) : (
-    <Eigener onBeispiel={wechsle} />
+    <Eigener onBeispiel={wechsle} onGast={setzeGast} />
   );
 }
 
@@ -91,7 +106,7 @@ async function ladeSitzung(): Promise<Sitzung> {
 }
 
 /** Der eigene Stammbaum: laden, beim ersten Mal anlegen, dann anzeigen. */
-function Eigener({ onBeispiel }: { onBeispiel: () => void }) {
+function Eigener({ onBeispiel, onGast }: { onBeispiel: () => void; onGast: (dateiId: string) => void }) {
   const [sitzung, setzeSitzung] = useState<Sitzung>({ art: "laedt" });
   const navigiere = useNavigate();
   const lade = useCallback(() => void ladeSitzung().then(setzeSitzung), []);
@@ -99,6 +114,11 @@ function Eigener({ onBeispiel }: { onBeispiel: () => void }) {
 
   // Vorab laden, siehe `ladeGoogle`. Ein Fehler zeigt sich beim Klick.
   const leer = sitzung.art === "leer";
+  // Wer hier nur über einen Link liest und die Seite ohne ihn öffnet, etwa per Lesezeichen, kommt wieder dorthin.
+  useEffect(() => {
+    const letzter = leer && gastAmGeraet();
+    if (letzter) onGast(letzter.dateiId);
+  }, [leer, onGast]);
   useEffect(() => {
     if (leer) ladeGoogle().catch(() => {});
   }, [leer]);
@@ -197,14 +217,14 @@ function Meldung({ titel, children }: { titel: string; children: ReactNode }) {
 }
 
 function Ansichten() {
-  const { beispiel } = useStand();
+  const { beispiel, gast } = useStand();
   return (
     <Rahmen>
       <Suspense fallback={<Laedt />}>
         <Routes>
-          <Route path="/" element={<Startseite />} />
+          <Route path="/" element={gast ? <Gastseite /> : <Startseite />} />
           <Route path="/person/:id" element={<Personenkarte />} />
-          <Route path="/person/:id/bearbeiten" element={<Bearbeiten />} />
+          <Route path="/diashow/:id?" element={<Diashow />} />
           <Route path="/baum/alle" element={<Gesamtansicht />} />
           <Route path="/personen" element={<AllePersonen />} />
           <Route path="/baum/:id?" element={<Baumansicht />} />
@@ -213,13 +233,19 @@ function Ansichten() {
           <Route path="/faecher/:id?" element={<Faecher />} />
           <Route path="/zeitleiste/:id?" element={<Zeitleiste />} />
           <Route path="/karte" element={<Karte />} />
-          <Route path="/luecken" element={<Luecken />} />
           <Route path="/buch/:id?" element={<Familienbuch />} />
           <Route path="/mehr" element={<Mehr />} />
-          <Route path="/daten" element={<Daten />} />
-          <Route path="/fotos" element={<FotosEinlesen />} />
-          <Route path="/pruefliste" element={<Pruefliste />} />
-          {!beispiel && <Route path="/einlesen" element={<NeuEinlesen />} />}
+          {!gast && (
+            <>
+              <Route path="/person/:id/bearbeiten" element={<Bearbeiten />} />
+              <Route path="/luecken" element={<Luecken />} />
+              <Route path="/teilen" element={<FamilienLink />} />
+              <Route path="/daten" element={<Daten />} />
+              <Route path="/fotos" element={<FotosEinlesen />} />
+              <Route path="/pruefliste" element={<Pruefliste />} />
+            </>
+          )}
+          {!beispiel && !gast && <Route path="/einlesen" element={<NeuEinlesen />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

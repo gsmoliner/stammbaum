@@ -21,9 +21,9 @@ vorgehen und diese Datei nachziehen.
 4. *Anmeldedaten → OAuth-Client-ID:* Typ „Webanwendung“,
    autorisierte JavaScript-Quellen: `https://<github-name>.github.io` und `http://localhost:5173`.
    Keine Weiterleitungs-URI nötig (Token-Modell).
-5. *Anmeldedaten → API-Schlüssel* (für den Picker): einschränken auf HTTP-Referrer
+5. *Anmeldedaten → API-Schlüssel* (für den Picker und den Familien-Link): einschränken auf HTTP-Referrer
    `https://<github-name>.github.io/*`, `http://localhost:5173/*` und `https://docs.google.com/*`, API-Einschränkung
-   „Google Picker API“. Ohne den dritten Eintrag meldet die Dateiauswahl „Der API-Entwicklerschlüssel ist ungültig“
+   „Google Picker API“ und „Google Drive API“ (Letztere, damit Gäste den Familien-Link ohne Anmeldung lesen). Ohne den dritten Eintrag meldet die Dateiauswahl „Der API-Entwicklerschlüssel ist ungültig“
    ([Google-Doku](https://developers.google.com/workspace/drive/picker/guides/web-picker)).
 6. Projektnummer (*Projekteinstellungen*) notieren – der Picker braucht sie als `appId`.
 7. Client-ID, API-Schlüssel und Projektnummer in `src/config.ts` eintragen (öffentlich, siehe CLAUDE.md).

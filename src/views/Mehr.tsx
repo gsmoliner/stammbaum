@@ -1,4 +1,4 @@
-import { BookOpen, ChartGantt, Database, Fan, ListChecks, MapPinned, SearchCheck, UserPlus, UsersRound, Waypoints } from "lucide-react";
+import { BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
@@ -10,14 +10,16 @@ import { useStand } from "@/stand/kontext";
 export function Mehr() {
   const [neu, setzeNeu] = useState(false);
   const navigiere = useNavigate();
-  const { hinweise } = useStand();
+  const { hinweise, gast } = useStand();
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-8">
       <h1 className="text-3xl font-semibold">Mehr</h1>
-      <Button size="lg" onClick={() => setzeNeu(true)}>
-        <UserPlus aria-hidden="true" />
-        Person hinzufügen
-      </Button>
+      {!gast && (
+        <Button size="lg" onClick={() => setzeNeu(true)}>
+          <UserPlus aria-hidden="true" />
+          Person hinzufügen
+        </Button>
+      )}
       <Button asChild size="lg" variant="outline" className="border-input bg-card">
         <Link to="/personen">
           <UsersRound aria-hidden="true" />
@@ -48,18 +50,34 @@ export function Mehr() {
           Karte der Orte
         </Link>
       </Button>
-      <Button asChild size="lg" variant="outline" className="border-input bg-card">
-        <Link to="/luecken">
-          <SearchCheck aria-hidden="true" />
-          Lücken und Fehler
-        </Link>
-      </Button>
+      {!gast && (
+        <Button asChild size="lg" variant="outline" className="border-input bg-card">
+          <Link to="/luecken">
+            <SearchCheck aria-hidden="true" />
+            Lücken und Fehler
+          </Link>
+        </Button>
+      )}
       <Button asChild size="lg" variant="outline" className="border-input bg-card">
         <Link to="/buch">
           <BookOpen aria-hidden="true" />
           Familienbuch
         </Link>
       </Button>
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/diashow">
+          <GalleryHorizontalEnd aria-hidden="true" />
+          Diashow
+        </Link>
+      </Button>
+      {!gast && (
+        <Button asChild size="lg" variant="outline" className="border-input bg-card">
+          <Link to="/teilen">
+            <Share2 aria-hidden="true" />
+            Familien-Link
+          </Link>
+        </Button>
+      )}
       {hinweise.length > 0 && (
         <Button asChild size="lg" variant="outline" className="border-input bg-card">
           <Link to="/pruefliste">
@@ -68,12 +86,14 @@ export function Mehr() {
           </Link>
         </Button>
       )}
-      <Button asChild size="lg" variant="outline" className="border-input bg-card">
-        <Link to="/daten">
-          <Database aria-hidden="true" />
-          Daten
-        </Link>
-      </Button>
+      {!gast && (
+        <Button asChild size="lg" variant="outline" className="border-input bg-card">
+          <Link to="/daten">
+            <Database aria-hidden="true" />
+            Daten
+          </Link>
+        </Button>
+      )}
       <Speicherstatus />
       {neu && <PersonHinzufuegen onZu={() => setzeNeu(false)} onFertig={(p) => void navigiere(`/person/${p.id}`)} />}
     </div>

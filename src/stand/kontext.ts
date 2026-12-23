@@ -1,5 +1,6 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
 import type { Fernzustand } from "@/drive/abgleich";
+import type { Familienlink } from "@/drive/familienlink";
 import type { Sicherung } from "@/drive/sicherung";
 import type { Hinweis } from "@/gedcom/import";
 import type { Urheber } from "@/model/bearbeiten";
@@ -15,6 +16,14 @@ export interface DriveZugang extends Fernzustand {
   sichereJetzt: () => Promise<void>;
   /** Sichert zuerst den jetzigen Stand und setzt dann den gesicherten ein. */
   stelleWiederHer: (sicherung: Sicherung) => Promise<void>;
+  familienlink: {
+    /** `undefined`, solange es keinen gibt. */
+    lade: () => Promise<Familienlink | undefined>;
+    speichere: (angaben: Pick<Familienlink, "passwort" | "geschichten">) => Promise<Familienlink>;
+    schalteAb: () => Promise<void>;
+    /** Nur der Eigentümer der Daten darf teilen. */
+    darf: () => Promise<boolean>;
+  };
 }
 
 export interface Stand {
@@ -34,6 +43,8 @@ export interface Stand {
   merkeAngesehen: (personId: string) => void;
   /** Erfundene Familie zum Ausprobieren; nichts davon wird gespeichert. */
   beispiel: boolean;
+  /** Gesetzt, wenn jemand über den Familien-Link nur liest; `zeit` ist der Stand der Daten. */
+  gast?: { zeit: string };
   /** Zwischen Beispiel und eigenem Stammbaum wechseln. */
   wechsle: () => void;
   speicherstand: Speicherstand;

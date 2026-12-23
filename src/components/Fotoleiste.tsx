@@ -12,7 +12,7 @@ import { useFoto, useStand } from "@/stand/kontext";
 
 /** Fotos einer Person, antippbar, und das Hinzufügen neuer. */
 export function Fotoleiste({ person }: { person: Person }) {
-  const { baum, fotos, aendere } = useStand();
+  const { baum, fotos, aendere, gast } = useStand();
   const id = useId();
   const [offenId, setzeOffenId] = useState<string>();
   const [meldung, setzeMeldung] = useState("");
@@ -53,13 +53,13 @@ export function Fotoleiste({ person }: { person: Person }) {
           {medien.map((m) => <li key={m.id}><Vorschaubild medium={m} person={person} onKlick={() => setzeOffenId(m.id)} /></li>)}
         </ul>
       )}
-      <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
+      {!gast && <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
         <label htmlFor={`${id}-datei`} className="cursor-pointer">
           <ImagePlus aria-hidden="true" />
           Foto hinzufügen
           <input id={`${id}-datei`} type="file" accept="image/*" multiple className="sr-only" onChange={(e) => void waehle(e)} />
         </label>
-      </Button>
+      </Button>}
       {meldung && <p role="status" className="mt-3">{meldung}</p>}
       {offenId && <FotoDialog medienId={offenId} onZu={() => setzeOffenId(undefined)} />}
     </div>

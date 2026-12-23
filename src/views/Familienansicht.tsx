@@ -34,7 +34,7 @@ interface Props {
 
 /** Stammbaum am Handy: Eltern oben, die Person in der Mitte, darunter Partner und Kinder. Antippen rückt in die Mitte. */
 export function Familienansicht({ person, vorigeId }: Props) {
-  const { baum } = useStand();
+  const { baum, gast } = useStand();
   const [neu, setzeNeu] = useState<"vater" | "mutter">();
   const eltern = elternVon(baum, person);
   const geschwister = geschwisterVon(baum, person);
@@ -45,7 +45,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
 
   const plaetze: ReactNode[] = [
     ...eltern.map((p) => <Elternkarte key={p.id} person={p} markiert={p.id === vorigeId} />),
-    ...fehlendeEltern(baum, person).map((art) => (
+    ...(gast ? [] : fehlendeEltern(baum, person)).map((art) => (
       <button
         key={art}
         type="button"
@@ -66,8 +66,12 @@ export function Familienansicht({ person, vorigeId }: Props) {
       <div className="animate-in duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
         <h2 className="sr-only">Eltern</h2>
         <ul className="grid grid-cols-2 gap-3">{plaetze.map((p, i) => <li key={i}>{p}</li>)}</ul>
-        <div aria-hidden="true" className="mx-[25%] h-3 rounded-b-md border-x-2 border-b-2 border-baumlinie" />
-        <Strich />
+        {plaetze.length > 0 && (
+          <>
+            <div aria-hidden="true" className="mx-[25%] h-3 rounded-b-md border-x-2 border-b-2 border-baumlinie" />
+            <Strich />
+          </>
+        )}
 
         <section
           aria-label={vollerName(person)}

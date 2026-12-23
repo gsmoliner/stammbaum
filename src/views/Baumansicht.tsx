@@ -38,7 +38,7 @@ export function Baumansicht() {
 
 /** `vollbild`: am Handy, dort liegt der Baum über der ganzen Oberfläche. */
 function Baum({ mitteId, vollbild }: { mitteId: string; vollbild: boolean }) {
-  const { baum } = useStand();
+  const { baum, gast } = useStand();
   const navigiere = useNavigate();
   const { halte, stelle } = useWeg();
   const mitte = baum.personen[mitteId]!;
@@ -46,7 +46,7 @@ function Baum({ mitteId, vollbild }: { mitteId: string; vollbild: boolean }) {
   const gemerkt = useMerkzettel<ZoomTransform>("ausschnitt");
   const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", vollbild ? undefined : mitteId);
   const [neu, setzeNeu] = useState<{ person: Person; art: "vater" | "mutter" }>();
-  const bild = useMemo(() => berechneBaum(baum, mitteId, { mitPartnern }), [baum, mitteId, mitPartnern]);
+  const bild = useMemo(() => berechneBaum(baum, mitteId, { mitPartnern, nurLesen: !!gast }), [baum, mitteId, mitPartnern, gast]);
   const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, unten: 16 } : { gemerkt });
   useGleiten(bild, mitteId, flaeche, ebene);
   const gewaehlt = gewaehltId ? baum.personen[gewaehltId] : undefined;

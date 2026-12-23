@@ -21,6 +21,8 @@ const SEITEN = {
   "Älteste Vorfahren": "./#/aelteste/p_peter",
   Fächer: "./#/faecher/p_peter",
   Zeitleiste: "./#/zeitleiste/p_friedrich",
+  Diashow: "./#/diashow/p_friedrich",
+  "Familien-Link": "./#/teilen",
   Mehr: "./#/mehr",
   Daten: "./#/daten",
 };
@@ -362,6 +364,20 @@ test("Karte: Orte suchen, prüfen, übernehmen und von Hand setzen", async ({ pa
   await page.locator(".leaflet-container").click({ position: { x: 40, y: 60 } });
   await expect(page.getByRole("button", { name: "Liegt woanders" })).toBeVisible();
   await expect(punkte).toHaveCount(vorher + 1);
+});
+
+test("Diashow: weiter mit Taste und Knopf, anhalten, beenden führt zurück", async ({ page }) => {
+  await page.goto("./#/person/p_friedrich");
+  await page.getByRole("link", { name: "Diashow" }).last().click();
+  await expect(page.getByRole("heading", { level: 2, name: "Friedrich Muster" })).toBeVisible();
+  await page.getByRole("button", { name: "Anhalten" }).click();
+  await expect(page.getByText(/^1 von \d+$/)).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText(/^2 von \d+$/)).toBeVisible();
+  await page.getByRole("button", { name: "Vorige Person" }).click();
+  await expect(page.getByText(/^1 von \d+$/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { level: 1, name: "Friedrich Muster" })).toBeVisible();
 });
 
 test("Lücken und Fehler: „Passt so“ blendet aus, lässt sich zurückholen", async ({ page }) => {

@@ -1,4 +1,4 @@
-import { History, Network, Pencil, Printer, Waypoints } from "lucide-react";
+import { GalleryHorizontalEnd, History, Network, Pencil, Printer, Waypoints } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -14,7 +14,7 @@ import { useStand } from "@/stand/kontext";
 
 export function Personenkarte() {
   const { id = "" } = useParams();
-  const { baum, merkeAngesehen } = useStand();
+  const { baum, merkeAngesehen, gast } = useStand();
   const person = baum.personen[id];
   const gibtEs = !!person;
   useEffect(() => {
@@ -43,21 +43,23 @@ export function Personenkarte() {
                 const zeile = lebenszeile(person, art);
                 return zeile && <p key={art}>{zeile}</p>;
               })}
-              <p className="text-muted-foreground">{alterText(person)}</p>
+              <p className="text-muted-foreground">{person.lebt ? "Von Lebenden zeigt dieser Link nur Name, Foto und Verwandtschaft." : alterText(person)}</p>
             </div>
           </div>
         </div>
         <div className="flex gap-2 max-sm:*:flex-1">
-          <Button asChild>
-            <Link to={`/person/${id}/bearbeiten`}><Pencil aria-hidden="true" />Bearbeiten</Link>
-          </Button>
+          {!gast && (
+            <Button asChild>
+              <Link to={`/person/${id}/bearbeiten`}><Pencil aria-hidden="true" />Bearbeiten</Link>
+            </Button>
+          )}
           <Button asChild variant="outline" className="border-input bg-card">
             <Link to={`/baum/${id}`}><Network aria-hidden="true" />Stammbaum</Link>
           </Button>
         </div>
       </header>
 
-      <Abschnitt titel="Fotos" className="mt-8"><Fotoleiste person={person} /></Abschnitt>
+      {(!gast || person.medienIds.length > 0) && <Abschnitt titel="Fotos" className="mt-8"><Fotoleiste person={person} /></Abschnitt>}
 
       {/* Im Handy untereinander; am PC steht die Lebensgeschichte links über die volle Höhe. */}
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:grid-rows-[auto_1fr]">
@@ -72,10 +74,13 @@ export function Personenkarte() {
             </Button>
           )}
           <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+            <Link to={`/diashow/${id}`}><GalleryHorizontalEnd aria-hidden="true" />Diashow</Link>
+          </Button>
+          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
             <Link to={`/buch/${id}?umfang=person`}><Printer aria-hidden="true" />Drucken</Link>
           </Button>
         </Abschnitt>
-        <Abschnitt titel="Lebensgeschichte" className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:p-8">
+        {(!gast || person.notiz) && <Abschnitt titel="Lebensgeschichte" className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:p-8">
           {person.notiz ? (
             <div className="max-w-[62ch] font-serif text-[1.1rem] leading-[1.75]">
               <Vorlesen text={person.notiz} />
@@ -91,8 +96,8 @@ export function Personenkarte() {
               </Link>
             </p>
           )}
-        </Abschnitt>
-        <Abschnitt titel="Lebenslauf" className="lg:col-start-2">
+        </Abschnitt>}
+        {!person.lebt && <Abschnitt titel="Lebenslauf" className="lg:col-start-2">
           {angaben.length > 0 && (
             <dl className="mb-5 grid gap-3">
               {angaben.map(([name, wert]) => (
@@ -104,7 +109,7 @@ export function Personenkarte() {
             </dl>
           )}
           <Ereignisliste ereignisse={person.ereignisse} />
-        </Abschnitt>
+        </Abschnitt>}
       </div>
     </article>
   );

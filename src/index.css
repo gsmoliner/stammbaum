@@ -138,6 +138,9 @@
   html:has(.buch) {
     font-size: 15px;
   }
+  body:has(.linkblatt) {
+    page: buch;
+  }
   .buch-deckblatt {
     height: 250mm;
     margin: 0;

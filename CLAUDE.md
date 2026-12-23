@@ -45,7 +45,8 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 - Echte Dateien (`*.ged`, `*.ahn`, Fotos, Exporte) gibt der Nutzer in die Sitzung; sie kommen nie ins Repo
   (siehe `.gitignore`). Fehlerberichte mit echten Daten nur als Länge oder Muster wiedergeben.
 - Die Google-Client-ID und der Picker-API-Schlüssel sind öffentlich (stehen im ausgelieferten JS) und dürfen in
-  `src/config.ts`. Der API-Schlüssel ist in Google Cloud auf die Pages-Adresse und die Picker-API beschränkt.
+  `src/config.ts`. Der API-Schlüssel ist in Google Cloud auf die Pages-Adresse, die Picker-API und die
+  Drive-API (Lesen über den Familien-Link) beschränkt.
 - Kein Tracking, keine Analyse-Dienste, keine Schriften oder Skripte von fremden Servern zur Laufzeit
   (Schriften selbst ausliefern). Einzige Ausnahmen: Google-Anmeldung/Drive/Picker und die Kartenkacheln.
 

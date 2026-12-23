@@ -38,6 +38,8 @@ export interface Person extends Basis {
   hauptfotoId?: string;
   elternFamilieId?: string;
   familienIds: string[];
+  /** Nur im Auszug für den Familien-Link: Von Lebenden fehlen die Daten mit Absicht. */
+  lebt?: true;
 }
 
 export interface Familie extends Basis {

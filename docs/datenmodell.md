@@ -5,6 +5,8 @@
 Stammbaum/                      ← von der App angelegt; dieser Ordner wird für Bearbeiter freigegeben
 ├── stammbaum.json              ← alle Daten (eine Datei)
 ├── fotos-1.json … fotos-8.json ← alle Anzeigefassungen, gesammelt
+├── familien-link.bin           ← verschlüsselter Auszug für Gäste, für alle mit Adresse lesbar
+├── familien-link.json          ← Passwort, freigegebene Geschichten, Zeitpunkt; nur für den Eigentümer
 ├── Fotos/                      ← Originale in voller Größe unter ihrem Dateinamen
 └── Sicherungen/
     ├── stammbaum-JJJJ-MM-TT-HHMM.json
@@ -22,6 +24,13 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
 - Originale tragen in `appProperties.medium` die Kennung des Mediums. Beim Löschen eines Fotos bleiben sie liegen.
 - Im Browser liegen die Bilder in IndexedDB (`fotos`), das Original nur bis es in Drive ist.
 - Zu jedem Foto steht in `stammbaum.json` ein `Medium`; gibt es dazu kein Bild, ist nur der Name aus WinAhnen bekannt.
+
+### Familien-Link
+- `familien-link.bin`: Kennung `FAM1`, Salz (16 Bytes), Startwert (12), dann AES-GCM; Schlüssel aus dem Passwort per
+  PBKDF2-SHA-256 mit 600.000 Runden (`src/lib/tresor.ts`). Darin ein Kopf als JSON (`schemaVersion`, Zeitpunkt,
+  Stammbaum-Auszug, Liste der Fotos) und die Bilder hintereinander (`src/lib/paket.ts`).
+- Der Auszug hat die Form von `Stammbaum`, Lebende tragen `lebt: true`. Was hinausdarf, steht in `src/model/auszug.ts`.
+- Adresse: `#/f/<Datei-ID>`. Sie bleibt beim Aktualisieren gleich; nach dem Abschalten ist die Datei gelöscht.
 
 Die App merkt sich Konto, Datei-ID und zuletzt abgeglichene Fassung lokal (IndexedDB). Fehlen sie, sucht sie per
 `files.list` nach der Datei `stammbaum.json` (bei `drive.file` nur sichtbar, wenn von der App angelegt oder per

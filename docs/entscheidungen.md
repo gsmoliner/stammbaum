@@ -61,4 +61,9 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | Familienbuch ohne Adressen und Telefonnummern | Ein Buch wird weitergegeben. |
 | 2026-12-23 | Kinder von Halbgeschwistern heißen „Cousins“, nicht „Halbcousins“; der Satz darunter nennt die Halbgeschwister | Üblicher Sprachgebrauch, und nichts geht verloren. |
 | 2026-12-23 | Ab sieben Generationen „Vorfahr“ mit Zahl statt vieler „Ur“ | „Urururururururgroßvater“ kann niemand lesen. |
+| 2026-12-23 | Familien-Link: verschlüsselte Datei in Drive, für alle mit Adresse lesbar, geöffnet mit Passwort (PBKDF2 mit 600.000 Runden, AES-GCM, im Browser eingebaut) | Kein Server, kein Google-Konto für Gäste. Google und wer nur die Adresse kennt, sehen nichts Lesbares. |
+| 2026-12-23 | Der Auszug zählt auf, was hinausdarf (`src/model/auszug.ts`), statt Privates zu streichen | Neue Felder bleiben von selbst privat. |
+| 2026-12-23 | Von Lebenden nur Name, ein Foto, Verwandtschaft; von Verstorbenen keine Todesursache, Telefonnummer und Notiz zu Ereignissen; Heirat nur, wenn beide verstorben sind | Schutz der Lebenden und Vorgabe „keine Krankheiten“; Notizen lassen sich nicht automatisch prüfen. |
+| 2026-12-23 | Abschalten löscht die Datei endgültig, nicht in den Papierkorb | Im Papierkorb bliebe sie laut Drive für Freigegebene weiter erreichbar. |
+| 2026-12-23 | Neue Abhängigkeit `qrcode-generator` | QR-Code ohne fremden Dienst; klein, ohne weitere Abhängigkeiten. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

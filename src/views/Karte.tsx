@@ -28,7 +28,7 @@ const JE_SEITE = 40;
 
 /** Wo die Familie geboren wurde, lebte und starb. */
 export function Karte() {
-  const { baum, aendere } = useStand();
+  const { baum, aendere, gast } = useStand();
   const feld = useId();
   const [zeit, setzeZeit] = useGemerkt("zeit", 0);
   const [personId, setzePersonId] = useGemerkt<string | undefined>("person", undefined);
@@ -72,7 +72,7 @@ export function Karte() {
           <Personenwahl text="Nur eine Familie" onWahl={(p) => setzePersonId(p.id)} />
         )}
       </div>
-      {offene.length > 0 && !setzt && (
+      {offene.length > 0 && !setzt && !gast && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border bg-accent px-4 py-2">
           <p className="flex-1">{offene.length === 1 ? "1 Ort fehlt" : `${offene.length} Orte fehlen`} noch auf der Karte.</p>
           <Button onClick={() => setzeSucheOffen(true)}><MapPinned aria-hidden="true" />Orte finden</Button>
@@ -88,7 +88,7 @@ export function Karte() {
         <Kartenbild orte={orte} gewaehlt={gewaehlt} onWahl={setzeGewaehlt} onStelle={setzt && setzePlatz} />
         <div className="rounded-xl border bg-card p-3 lg:w-96 lg:shrink-0 lg:overflow-y-auto">
           {ort ? (
-            <Ortsdetails ort={ort} onZu={() => setzeGewaehlt(undefined)} onSetzen={() => setzeSetzt(ort)} />
+            <Ortsdetails ort={ort} onZu={() => setzeGewaehlt(undefined)} onSetzen={gast ? undefined : () => setzeSetzt(ort)} />
           ) : (
             <>
               <h2 className="px-2 text-xl font-semibold">{orte.length === 1 ? "1 Ort" : `${orte.length} Orte`}</h2>
@@ -128,17 +128,17 @@ export function Karte() {
   );
 }
 
-function Ortsdetails({ ort, onZu, onSetzen }: { ort: Kartenort; onZu: () => void; onSetzen: () => void }) {
+function Ortsdetails({ ort, onZu, onSetzen }: { ort: Kartenort; onZu: () => void; onSetzen?: () => void }) {
   return (
     <section aria-label={ort.name}>
       <div className="flex items-start gap-2 pl-2">
         <h2 className="flex-1 pt-1.5 text-xl leading-snug font-semibold wrap-break-word">{ort.name}</h2>
         <Button variant="ghost" size="icon" aria-label="Zurück zu allen Orten" onClick={onZu}><X /></Button>
       </div>
-      <Button variant="ghost" className="px-2 text-primary" onClick={onSetzen}>
+      {onSetzen && <Button variant="ghost" className="px-2 text-primary" onClick={onSetzen}>
         <MapPin aria-hidden="true" />
         {verortet(ort) ? "Liegt woanders" : "Auf die Karte setzen"}
-      </Button>
+      </Button>}
       <ul>
         {ort.eintraege.flatMap(({ art, personen, jahr }, i) =>
           personen.map((p) => (

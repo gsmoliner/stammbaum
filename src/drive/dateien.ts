@@ -125,6 +125,20 @@ export async function gibFrei(id: string, email: string): Promise<void> {
   });
 }
 
+/** Lesbar für alle, die die Adresse kennen. */
+export async function gibOeffentlichFrei(id: string): Promise<void> {
+  await rufe(`${API}/${id}/permissions?fields=id`, {
+    method: "POST",
+    headers: { "Content-Type": JSON_ART },
+    body: JSON.stringify({ type: "anyone", role: "reader" }),
+  });
+}
+
+/** Endgültig, ohne Papierkorb. Nur für Dateien, die die App jederzeit neu erzeugen kann. */
+export async function loesche(id: string): Promise<void> {
+  await rufe(`${API}/${id}`, { method: "DELETE" });
+}
+
 export async function eigeneEmail(): Promise<string> {
   const antwort = await rufe("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)");
   return ((await antwort.json()) as { user: { emailAddress: string } }).user.emailAddress;

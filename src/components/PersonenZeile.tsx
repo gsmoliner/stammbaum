@@ -22,7 +22,8 @@ export function PersonenAngaben({ person, zusatz }: { person: Person; zusatz?: R
     <span className="min-w-0">
       <span className="block font-serif text-lg leading-snug font-semibold">{kurzName(person)}</span>
       <span className="block leading-snug text-muted-foreground">
-        {zusatz && <>{zusatz} · </>}
+        {zusatz}
+        {zusatz && lebensjahre(person) && " · "}
         {lebensjahre(person)}
       </span>
     </span>
