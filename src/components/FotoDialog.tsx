@@ -23,7 +23,7 @@ import { useFoto, useStand } from "@/stand/kontext";
 
 /** Großes Bild mit Titel, Datum und den Personen darauf. Nur einbinden, solange es offen sein soll. */
 export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => void }) {
-  const { baum, aendere } = useStand();
+  const { baum, aendere, gast } = useStand();
   const id = useId();
   const adresse = useFoto(medienId);
   const medium = baum.medien[medienId];
@@ -36,7 +36,7 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
   const [loeschen, setzeLoeschen] = useState(false);
   if (!medium) return null;
   const personen = personIds.flatMap((p) => baum.personen[p] ?? []);
-  const name = medium.titel ?? medium.dateiname;
+  const name = medium.titel ?? (medium.dateiname || "Foto");
   const schalte = (liste: string[], wert: string) => (liste.includes(wert) ? liste.filter((x) => x !== wert) : [...liste, wert]);
 
   const speichere = (e: FormEvent) => {
@@ -63,7 +63,7 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
             hinzufügen“ dazu.
           </p>
         )}
-        {!bearbeiten ? (
+        {gast ? null : !bearbeiten ? (
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setzeBearbeiten(true)}>Titel, Datum, Personen</Button>
             <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setzeLoeschen(true)}>

@@ -1,4 +1,4 @@
-import { BookOpen, ChartGantt, Database, Fan, House, ListChecks, MapPinned, Menu, Network, Search, SearchCheck, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
+import { BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, House, ListChecks, MapPinned, Menu, Network, Search, SearchCheck, Share2, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { SuchDialog } from "@/components/PersonenSuche";
@@ -13,7 +13,7 @@ import { geheWeiter, stelleImVerlauf, WegKontext, type Weg } from "@/stand/weg";
 export function Rahmen({ children }: { children: ReactNode }) {
   const [sucheOffen, setzeSucheOffen] = useState(false);
   const navigiere = useNavigate();
-  const { baum, zuletzt, hinweise } = useStand();
+  const { baum, zuletzt, hinweise, gast } = useStand();
   const weg = useMitgeschriebenerWeg();
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
   return (
     <WegKontext value={weg}>
       <div className="min-h-dvh lg:grid print:block lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r bg-leiste p-4 lg:flex print:hidden">
+        <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r bg-leiste p-4 lg:flex print:hidden">
           <p className="px-2 pt-2 font-serif text-2xl leading-tight font-semibold">{baum.meta.titel}</p>
           <Button
             variant="outline"
@@ -43,7 +43,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
             Schnellsuche
             <span className="ml-auto text-muted-foreground">Strg+K</span>
           </Button>
-          <nav aria-label="Hauptmenü" className="flex flex-col gap-1">
+          <nav aria-label="Hauptmenü" className="-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1">
             <Menuepunkt ziel="/" symbol={<House />}>Startseite</Menuepunkt>
             <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
             {person && <Menuepunkt ziel={`/person/${person}`} aktivBei="/person" symbol={<UserRound />}>Person</Menuepunkt>}
@@ -52,14 +52,16 @@ export function Rahmen({ children }: { children: ReactNode }) {
             <Menuepunkt ziel="/faecher" symbol={<Fan />}>Fächer</Menuepunkt>
             <Menuepunkt ziel="/zeitleiste" symbol={<ChartGantt />}>Zeitleiste</Menuepunkt>
             <Menuepunkt ziel="/karte" symbol={<MapPinned />}>Karte der Orte</Menuepunkt>
-            <Menuepunkt ziel="/luecken" symbol={<SearchCheck />}>Lücken und Fehler</Menuepunkt>
+            {!gast && <Menuepunkt ziel="/luecken" symbol={<SearchCheck />}>Lücken und Fehler</Menuepunkt>}
             <Menuepunkt ziel="/buch" symbol={<BookOpen />}>Familienbuch</Menuepunkt>
+            <Menuepunkt ziel="/diashow" symbol={<GalleryHorizontalEnd />}>Diashow</Menuepunkt>
+            {!gast && <Menuepunkt ziel="/teilen" symbol={<Share2 />}>Familien-Link</Menuepunkt>}
             {hinweise.length > 0 && (
               <Menuepunkt ziel="/pruefliste" symbol={<ListChecks />}>Prüfliste ({hinweise.length})</Menuepunkt>
             )}
-            <Menuepunkt ziel="/daten" symbol={<Database />}>Daten</Menuepunkt>
+            {!gast && <Menuepunkt ziel="/daten" symbol={<Database />}>Daten</Menuepunkt>}
           </nav>
-          <Speicherstatus className="mt-auto px-2" />
+          <Speicherstatus className="shrink-0 px-2" />
         </aside>
 
         <div className="flex min-w-0 flex-col pb-20 lg:pb-0 print:pb-0">
@@ -175,9 +177,9 @@ interface Meldung {
 
 /** Was der Nutzer über das Speichern wissen muss: zuerst dieser Browser, dann Google Drive. */
 function useSpeichermeldung(): Meldung | undefined {
-  const { beispiel, speicherstand, speichereNochmal, drive } = useStand();
+  const { beispiel, gast, speicherstand, speichereNochmal, drive } = useStand();
   const { pathname } = useLocation();
-  if (beispiel) return undefined;
+  if (beispiel || gast) return undefined;
   const nochmal = { text: "Erneut versuchen", tu: speichereNochmal };
   if (speicherstand === "fehler") return { text: "Nicht gespeichert.", dringend: true, knopf: nochmal };
   if (speicherstand !== "gespeichert" || drive?.stand === "speichert") return { text: "Wird gespeichert …" };
@@ -202,7 +204,7 @@ function useSpeichermeldung(): Meldung | undefined {
 }
 
 export function Speicherstatus({ className, nurNachAenderung }: { className?: string; nurNachAenderung?: boolean }) {
-  const { letzteAenderung, rueckgaengig, beispiel, wechsle, drive } = useStand();
+  const { letzteAenderung, rueckgaengig, beispiel, gast, wechsle, drive } = useStand();
   const meldung = useSpeichermeldung();
   const zeigeMeldung = meldung && (!nurNachAenderung || meldung.dringend);
   const leer = nurNachAenderung && !letzteAenderung && !zeigeMeldung && !drive?.fehler;
@@ -229,6 +231,12 @@ export function Speicherstatus({ className, nurNachAenderung }: { className?: st
           </div>
         )}
       </div>
+      {!nurNachAenderung && gast && (
+        <>
+          <p className="leading-snug text-muted-foreground">Du liest über einen Familien-Link. Ändern kann nur, wer den Stammbaum führt.</p>
+          <Button variant="outline" className="mt-2 w-full border-input bg-card" onClick={wechsle}>Verlassen</Button>
+        </>
+      )}
       {!nurNachAenderung && beispiel && (
         <>
           <p className="leading-snug text-muted-foreground">

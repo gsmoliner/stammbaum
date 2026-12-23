@@ -53,6 +53,7 @@ const SEITEN: Record<string, string> = {
   "/pruefliste": "Zurück zur Prüfliste",
   "/luecken": "Zurück zu „Lücken und Fehler“",
   "/aelteste": "Zurück zu den ältesten Vorfahren",
+  "/teilen": "Zurück zum Familien-Link",
   "/buch": "Zurück zum Familienbuch",
   "/karte": "Zurück zur Karte",
   "/faecher": "Zurück zum Fächer",

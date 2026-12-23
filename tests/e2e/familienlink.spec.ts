@@ -1,0 +1,81 @@
+import { expect, test } from "@playwright/test";
+import { FalschesGoogle } from "./google";
+import { pruefeLesbarkeit } from "./lesbarkeit";
+
+test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page, context, browser }) => {
+  const google = new FalschesGoogle();
+  await google.richteEin(context);
+  await page.goto("./");
+  await page.getByRole("button", { name: "Mit Google anmelden" }).click();
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles("tests/fixtures/familie-muster.ged");
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
+
+  await page.goto("./#/teilen");
+  await expect(page.getByLabel(/^Mindestens/)).toHaveValue(/^\w+-\w+-\w+-\w+-\d\d$/);
+  await page.getByLabel(/^Mindestens/).fill("Haus-Baum-Wiese-12");
+  const schalter = page.getByRole("switch", { name: /^Geschichte von/ }).first();
+  const wer = (await schalter.getAttribute("aria-label"))!.replace(/^Geschichte von | freigeben$/g, "");
+  await schalter.click();
+  await page.getByRole("button", { name: "Link erstellen" }).click();
+  await expect(page.getByText("Der Link ist fertig.")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("img", { name: "QR-Code mit dem Link" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  const adresse = await page.getByText(/#\/f\/d\d+$/).innerText();
+
+  // Im Drive liegt nichts Lesbares.
+  const datei = google.finde("familien-link.bin")[0]!;
+  expect(datei.offen).toBe(true);
+  expect(datei.roh!.includes("Muster")).toBe(false);
+  expect(google.finde("stammbaum.json")[0]!.offen).toBeUndefined();
+
+  const fremdes = await browser.newContext(test.info().project.use);
+  await google.richteEin(fremdes);
+  const gast = await fremdes.newPage();
+  const angemeldet: string[] = [];
+  gast.on("request", (r) => {
+    if (r.url().includes("accounts.google.com") || r.headers().authorization) angemeldet.push(r.url());
+  });
+  await gast.goto(adresse);
+  await expect(gast.getByRole("heading", { level: 1, name: "Willkommen in der Familie" })).toBeVisible();
+  await pruefeLesbarkeit(gast);
+  await gast.getByLabel("Passwort").fill("falsch-falsch");
+  await gast.getByRole("button", { name: "Stammbaum öffnen" }).click();
+  await expect(gast.getByRole("alert")).toContainText("passt nicht", { timeout: 15_000 });
+  await gast.getByLabel("Passwort").fill("haus baum wiese 12");
+  await gast.getByRole("button", { name: "Stammbaum öffnen" }).click();
+  await expect(gast.getByRole("heading", { name: "Wer bist du?" })).toBeVisible({ timeout: 15_000 });
+  await pruefeLesbarkeit(gast);
+  await gast.getByRole("main").getByRole("combobox").fill("Peter Mus");
+  await gast.getByRole("option", { name: /Peter Muster/ }).click();
+  await expect(gast).toHaveURL(/#\/baum\//);
+  await expect(gast.getByRole("button", { name: /hinzufügen/ })).toHaveCount(0);
+  await gast.goto(adresse.replace(/#.*/, "#/"));
+  await expect(gast.getByRole("heading", { level: 1, name: "Hallo Peter!" })).toBeVisible({ timeout: 15_000 });
+
+  // Freigegebene Geschichte ist da, ändern geht nirgends.
+  await gast.getByRole("main").getByRole("combobox").fill(wer);
+  await gast.getByRole("option").first().click();
+  await expect(gast.getByRole("heading", { name: "Lebensgeschichte" })).toBeVisible();
+  await expect(gast.getByRole("link", { name: "Bearbeiten" })).toHaveCount(0);
+  await expect(gast.getByRole("button", { name: /hinzufügen|Heirat|Notiz/ })).toHaveCount(0);
+  await pruefeLesbarkeit(gast);
+  const person = gast.url();
+  await gast.goto(`${person}/bearbeiten`);
+  await expect(gast.getByRole("heading", { level: 1, name: "Hallo Peter!" })).toBeVisible();
+  expect(angemeldet).toEqual([]);
+
+  // Ein Lesezeichen auf die Seite führt auch in einem neuen Fenster wieder hierher.
+  const zweites = await fremdes.newPage();
+  await zweites.goto(adresse.replace(/#.*/, ""));
+  await expect(zweites.getByRole("heading", { level: 1, name: "Hallo Peter!" })).toBeVisible({ timeout: 15_000 });
+
+  await page.getByRole("button", { name: "Link abschalten" }).click();
+  await page.getByRole("button", { name: "Abschalten", exact: true }).click();
+  await expect(page.getByText("Der Link ist abgeschaltet.")).toBeVisible();
+  expect(google.finde(/^familien-link/)).toHaveLength(0);
+  await gast.reload();
+  await expect(gast.getByRole("alert")).toContainText("gilt nicht mehr");
+  await fremdes.close();
+});

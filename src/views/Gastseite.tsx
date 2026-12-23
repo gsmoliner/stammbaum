@@ -1,0 +1,69 @@
+import { GalleryHorizontalEnd, Network, UserRound, Waypoints } from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { Bildnis } from "@/components/Bildnis";
+import { Gedenktage } from "@/components/Gedenktage";
+import { PersonenSuche } from "@/components/PersonenSuche";
+import { Button } from "@/components/ui/button";
+import { gastImFenster, merkeIch } from "@/lib/gast";
+import { kurzName } from "@/model/abfragen";
+import { zeigeDatum, heute } from "@/model/datum";
+import { useStand } from "@/stand/kontext";
+
+/** Startseite für Gäste: zuerst fragen, wer sie sind, dann führen alle Wege von ihrem Platz aus. */
+export function Gastseite() {
+  const { baum, gast } = useStand();
+  const navigiere = useNavigate();
+  const [ich, setzeIch] = useState(() => gastImFenster()?.ich);
+  const [ueberspringe, setzeUeberspringe] = useState(false);
+  const person = ich ? baum.personen[ich] : undefined;
+
+  return (
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14">
+      <h1 className="text-4xl font-semibold sm:text-5xl">{person ? `Hallo ${person.rufname ?? person.vorname}!` : baum.meta.titel}</h1>
+      <p className="mt-2 text-lg text-muted-foreground">
+        {person && `${baum.meta.titel} · `}{Object.keys(baum.personen).length} Personen
+        {gast && ` · Stand ${zeigeDatum(heute(new Date(gast.zeit)))}`}
+      </p>
+
+      {person ? (
+        <section aria-labelledby="ich" className="mt-8 rounded-xl border bg-card p-5 shadow-sm">
+          <h2 id="ich" className="text-2xl font-semibold">Dein Platz in der Familie</h2>
+          <div className="my-4 flex items-center gap-4">
+            <Bildnis person={person} groesse="mittel" />
+            <p className="font-serif text-xl font-semibold">{kurzName(person)}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild><Link to={`/baum/${person.id}`}><Network aria-hidden="true" />Mein Stammbaum</Link></Button>
+            <Button asChild variant="outline"><Link to={`/verwandt/${person.id}/-`}><Waypoints aria-hidden="true" />Wie bin ich verwandt mit …?</Link></Button>
+            <Button asChild variant="outline"><Link to={`/diashow/${person.id}`}><GalleryHorizontalEnd aria-hidden="true" />Diashow</Link></Button>
+            <Button variant="ghost" onClick={() => setzeIch(undefined)}><UserRound aria-hidden="true" />Das bin ich nicht</Button>
+          </div>
+        </section>
+      ) : (
+        !ueberspringe && (
+          <section aria-labelledby="wer" className="mt-8 rounded-xl border-2 border-primary bg-card p-5 shadow-sm">
+            <h2 id="wer" className="text-2xl font-semibold">Wer bist du?</h2>
+            <p className="mt-1 mb-4">Such deinen Namen, dann beginnt der Stammbaum bei dir.</p>
+            <PersonenSuche
+              onWahl={(p) => {
+                merkeIch(p.id);
+                setzeIch(p.id);
+                void navigiere(`/baum/${p.id}`);
+              }}
+            />
+            <Button variant="ghost" className="mt-3 px-2" onClick={() => setzeUeberspringe(true)}>Ich stehe nicht drin oder schaue nur</Button>
+          </section>
+        )
+      )}
+
+      {(person || ueberspringe) && (
+        <section aria-labelledby="suche" className="mt-8">
+          <h2 id="suche" className="mb-3 text-2xl font-semibold">Wen suchst du?</h2>
+          <PersonenSuche merken onWahl={(p) => void navigiere(`/person/${p.id}`)} />
+        </section>
+      )}
+      <Gedenktage />
+    </div>
+  );
+}

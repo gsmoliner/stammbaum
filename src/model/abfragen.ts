@@ -79,6 +79,7 @@ export function lebenszeile(person: Person, art: "geburt" | "tod"): string | und
 
 /** Kurzform „1901 – 1989“ für Listen und Baumkästchen. */
 export function lebensjahre(person: Person): string {
+  if (person.lebt) return "";
   const geburt = ereignis(person, "geburt")?.datum;
   const tod = ereignis(person, "tod");
   const von = geburt ? zeigeJahr(geburt) : "?";

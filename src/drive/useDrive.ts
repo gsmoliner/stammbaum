@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import type { Abgleich, Fernzustand } from "@/drive/abgleich";
 import { DriveAblage } from "@/drive/ablage";
 import { ladeGoogle, zugang } from "@/drive/anmeldung";
+import { aktualisiereWennNoetig, darfTeilen, ladeLink, schalteLinkAb, speichereLink } from "@/drive/familienlink";
 import { gleicheFotosAb } from "@/drive/fotos";
 import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
 import type { Stammbaum } from "@/model/typen";
@@ -78,7 +79,10 @@ export function useDrive(
     laeuft.current = laeuft.current
       .then(async () => {
         const dateiId = (await verbindung.lade())?.dateiId;
-        if (dateiId) await gleicheFotosAb(dateiId, fotos, () => aktuell.current, fotostand);
+        if (!dateiId) return;
+        await gleicheFotosAb(dateiId, fotos, () => aktuell.current, fotostand);
+        // Nach den Fotos, damit auch neue dabei sind.
+        await aktualisiereWennNoetig(await ordner(), aktuell.current, fotos);
       })
       .catch(() => {
         if (!vorbei) uhr = setTimeout(() => setzeRunde((r) => r + 1), NEUER_VERSUCH);
@@ -108,8 +112,17 @@ export function useDrive(
         sicherungen: async () => sicherungen(await ordner()),
         sichereJetzt: async () => sichere(await ordner(), baum),
         stelleWiederHer,
+        familienlink: {
+          lade: async () => ladeLink(await ordner()),
+          speichere: async (angaben) => speichereLink(await ordner(), aktuell.current, fotos, angaben),
+          schalteAb: async () => schalteLinkAb(await ordner()),
+          darf: async () => {
+            const dateiId = (await verbindung.lade())?.dateiId;
+            return !!dateiId && darfTeilen(dateiId);
+          },
+        },
       },
-    [abgleich, zustand, baum, stelleWiederHer],
+    [abgleich, zustand, baum, fotos, stelleWiederHer],
   );
   return { bereit, drive };
 }

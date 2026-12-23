@@ -34,6 +34,8 @@ export interface Baumbild {
 
 interface Optionen {
   mitPartnern: boolean;
+  /** Ohne die leeren Felder zum Hinzufügen von Eltern. */
+  nurLesen?: boolean;
   vorfahren?: number;
   nachkommen?: number;
 }
@@ -47,7 +49,7 @@ type Knoten = ReturnType<typeof calculateTree>["data"][number];
 export function berechneBaum(
   baum: Stammbaum,
   mitteId: string,
-  { mitPartnern, vorfahren = 3, nachkommen = 3 }: Optionen,
+  { mitPartnern, nurLesen, vorfahren = 3, nachkommen = 3 }: Optionen,
 ): Baumbild {
   const daten = Object.values(baum.personen).map((p) => {
     const familien = familienVon(baum, p);
@@ -67,7 +69,7 @@ export function berechneBaum(
   const mitte = baum.personen[mitteId];
   if (!mitte) throw new Error("Person fehlt");
   // Leere Felder nur nahe der Mitte, sonst wird das Bild unruhig.
-  for (const person of [mitte, ...elternVon(baum, mitte)]) {
+  for (const person of nurLesen ? [] : [mitte, ...elternVon(baum, mitte)]) {
     for (const fehlt of fehlendeEltern(baum, person)) {
       const id = `offen_${person.id}_${fehlt}`;
       platzhalter.set(id, { personId: person.id, fehlt });

@@ -97,9 +97,18 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Ausgabe als gestaltete Druckansicht (Deckblatt, je Person Lebensdaten, Geschichte, Fotos, Familie),
   über Browser „Als PDF speichern“. Auch Einzelperson drucken.
 
-### Präsentationsmodus
+### Diashow
 - Vollbild für den Fernseher: Personen mit Foto, Lebensdaten und Auszug der Geschichte als Diashow,
-  Weiterschalten per Pfeiltaste/Fernbedienung, Start bei einer Person oder Familie.
+  Weiterschalten per Pfeiltaste/Fernbedienung, Start bei einer Person, dann die nächsten Verwandten.
+
+### Familien-Link
+- Der Eigentümer teilt den Stammbaum zum Lesen: Link und QR-Code (druckbar), Passwort, jederzeit abschaltbar.
+  Gäste brauchen kein Google-Konto und können nichts ändern.
+- Begrüßung mit Namenssuche, danach beginnt alles beim eigenen Platz: Stammbaum, „Wie sind wir verwandt?“, Diashow.
+- **Lebende:** nur Name, ein Foto, Verwandtschaft. **Verstorbene:** alles außer Krankheiten (Todesursachen, dazu
+  Telefonnummern und Notizen zu Ereignissen). **Lebensgeschichten** nur nach Freigabe je Person. Ohne Sterbedatum im
+  Zweifel lebend, außer das Geburtsjahr schließt es aus.
+- Aktualisiert sich bei Änderungen höchstens einmal am Tag, sobald der Eigentümer mit Google verbunden ist, oder auf Klick.
 
 ### Import und Export
 - **GEDCOM-Import** (einmalig für den WinAhnen-Bestand, später auch für Ergänzungen): Vorschau mit Zahlen,

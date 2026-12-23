@@ -3,7 +3,7 @@ const LAENGSTE_SEITE = 1600;
 export class KeinBild extends Error {}
 
 /** Anzeigefassung als JPEG. Dabei gehen auch Aufnahmeort und andere Kameradaten verloren, das ist erwünscht. */
-export async function verkleinere(datei: Blob): Promise<Blob> {
+export async function verkleinere(datei: Blob, laengsteSeite = LAENGSTE_SEITE): Promise<Blob> {
   let bild: ImageBitmap;
   try {
     // Handyfotos liegen oft gedreht in der Datei; der Browser richtet sie hier auf.
@@ -11,7 +11,7 @@ export async function verkleinere(datei: Blob): Promise<Blob> {
   } catch {
     throw new KeinBild("Bildformat nicht lesbar");
   }
-  const mass = Math.min(1, LAENGSTE_SEITE / Math.max(bild.width, bild.height));
+  const mass = Math.min(1, laengsteSeite / Math.max(bild.width, bild.height));
   const flaeche = document.createElement("canvas");
   flaeche.width = Math.max(1, Math.round(bild.width * mass));
   flaeche.height = Math.max(1, Math.round(bild.height * mass));

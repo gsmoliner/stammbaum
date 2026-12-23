@@ -18,6 +18,8 @@ interface Props {
   schreiber?: Schreiber;
   abgleich?: Abgleich;
   fotos: Fotos;
+  /** Nur lesen, über den Familien-Link. */
+  gast?: Stand["gast"];
   onWechsel: () => void;
   onNeuLaden?: () => void;
   children: ReactNode;
@@ -33,7 +35,7 @@ interface Zustand {
 const KEINE: Hinweis[] = [];
 
 /** Hält den geöffneten Stammbaum und reicht jede Änderung an den Schreiber weiter. */
-export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, fotos, onWechsel, onNeuLaden, children }: Props) {
+export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, fotos, gast, onWechsel, onNeuLaden, children }: Props) {
   const [stand, setzeStand] = useState<Zustand>({ baum: anfang, hinweise: offen });
   const [zuletzt, setzeZuletzt] = useState<string[]>([]);
   const [speicherstand, setzeSpeicherstand] = useState<Speicherstand>("gespeichert");
@@ -109,7 +111,8 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
       hakeAb,
       zuletzt: zuletzt.filter((id) => id in stand.baum.personen),
       merkeAngesehen,
-      beispiel: !schreiber,
+      beispiel: !schreiber && !gast,
+      gast,
       wechsle: onWechsel,
       speicherstand,
       speichereNochmal: () => {
@@ -119,7 +122,7 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
       fotos,
       drive,
     }),
-    [stand, zuletzt, aendere, ersetze, rueckgaengig, hakeAb, merkeAngesehen, schreiber, abgleich, onWechsel, speicherstand, urheber, fotos, drive],
+    [stand, zuletzt, aendere, ersetze, rueckgaengig, hakeAb, merkeAngesehen, schreiber, abgleich, gast, onWechsel, speicherstand, urheber, fotos, drive],
   );
   return (
     <StandKontext value={wert}>

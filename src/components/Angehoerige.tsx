@@ -14,7 +14,8 @@ const nach = (g: Geschlecht, m: string, w: string, u: string) => (g === "m" ? m 
 
 /** Eltern, Partnerschaften mit Kindern und Geschwister, alles antippbar. */
 export function Angehoerige({ person, kompakt }: { person: Person; kompakt?: boolean }) {
-  const { baum } = useStand();
+  const { baum, gast } = useStand();
+  const nurLesen = kompakt || !!gast;
   const [neu, setzeNeu] = useState<Verwandtschaft>();
   const [familieOffen, setzeFamilieOffen] = useState<string>();
   const eltern = elternVon(baum, person);
@@ -28,7 +29,7 @@ export function Angehoerige({ person, kompakt }: { person: Person; kompakt?: boo
   );
 
   const aendern = (familieId: string, text: string) =>
-    !kompakt && (
+    !nurLesen && (
       <Button type="button" variant="ghost" className="mt-1 px-2 text-primary" onClick={() => setzeFamilieOffen(familieId)}>
         <Pencil aria-hidden="true" />
         {text}
@@ -37,12 +38,12 @@ export function Angehoerige({ person, kompakt }: { person: Person; kompakt?: boo
 
   return (
     <div className="grid gap-5">
-      {(eltern.length > 0 || !kompakt) && (
+      {(eltern.length > 0 || !nurLesen) && (
         <Gruppe titel="Eltern">
           {eltern.map((p) => (
             <PersonenZeile key={p.id} person={p} zusatz={nach(p.geschlecht, "Vater", "Mutter", "Elternteil")} />
           ))}
-          {!kompakt && (
+          {!nurLesen && (
             <div className="px-2 pt-1"><Knoepfe>{fehlendeEltern(baum, person).map((art) => hinzu(art, art === "vater" ? "Vater" : "Mutter"))}</Knoepfe></div>
           )}
           {eltern.length > 0 && aendern(person.elternFamilieId!, "Ehe der Eltern, Geschwister")}
@@ -84,7 +85,7 @@ export function Angehoerige({ person, kompakt }: { person: Person; kompakt?: boo
         </Gruppe>
       )}
 
-      {!kompakt && <Knoepfe>{hinzu("partner", "Partner/in")}{hinzu("kind", "Kind")}</Knoepfe>}
+      {!nurLesen && <Knoepfe>{hinzu("partner", "Partner/in")}{hinzu("kind", "Kind")}</Knoepfe>}
       {familieOffen && <FamilieBearbeiten familieId={familieOffen} onZu={() => setzeFamilieOffen(undefined)} />}
       {neu && <PersonHinzufuegen bezug={{ person, art: neu }} onZu={() => setzeNeu(undefined)} />}
     </div>

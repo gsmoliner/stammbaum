@@ -11,7 +11,7 @@ import { KASTEN, type Baumbild, type Kasten } from "@/model/baumlayout";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { hauptfoto } from "@/model/fotos";
 import type { Person } from "@/model/typen";
-import { useFoto } from "@/stand/kontext";
+import { useFoto, useStand } from "@/stand/kontext";
 
 export function Linien({ bild: { rahmen, linien } }: { bild: Baumbild }) {
   return (
@@ -180,6 +180,7 @@ interface DetailsProps {
 }
 
 export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", frage = "", onZu }: DetailsProps) {
+  const { gast } = useStand();
   const navigiere = useNavigate();
   return (
     <aside
@@ -202,9 +203,11 @@ export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", fr
       <div className="my-4 grid gap-2">
         <div className="flex flex-wrap gap-2 *:flex-1">
           <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Ganze Karte</Link></Button>
-          <Button asChild variant="outline" className="border-input bg-card max-lg:hidden">
-            <Link to={`/person/${person.id}/bearbeiten`}><Pencil aria-hidden="true" />Bearbeiten</Link>
-          </Button>
+          {!gast && (
+            <Button asChild variant="outline" className="border-input bg-card max-lg:hidden">
+              <Link to={`/person/${person.id}/bearbeiten`}><Pencil aria-hidden="true" />Bearbeiten</Link>
+            </Button>
+          )}
         </div>
         {!istMitte && (
           <Button variant="outline" className="border-input bg-card" onClick={() => void navigiere(`/baum/${person.id}${frage}`)}>
