@@ -1,20 +1,36 @@
-import { UserPlus } from "lucide-react";
+import { Database, ListChecks, UserPlus } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { Geplantes, Speicherstatus } from "@/components/Rahmen";
 import { Button } from "@/components/ui/button";
+import { useStand } from "@/stand/kontext";
 
 /** Am Handy der Platz für alles, was nicht in die untere Leiste passt. */
 export function Mehr() {
   const [neu, setzeNeu] = useState(false);
   const navigiere = useNavigate();
+  const { hinweise } = useStand();
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-8">
       <h1 className="text-3xl font-semibold">Mehr</h1>
       <Button size="lg" onClick={() => setzeNeu(true)}>
         <UserPlus aria-hidden="true" />
         Person hinzufügen
+      </Button>
+      {hinweise.length > 0 && (
+        <Button asChild size="lg" variant="outline" className="border-input bg-card">
+          <Link to="/pruefliste">
+            <ListChecks aria-hidden="true" />
+            Prüfliste ({hinweise.length})
+          </Link>
+        </Button>
+      )}
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/daten">
+          <Database aria-hidden="true" />
+          Daten
+        </Link>
       </Button>
       <Geplantes />
       <Speicherstatus />

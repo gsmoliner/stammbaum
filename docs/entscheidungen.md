@@ -29,3 +29,10 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | Helles Creme für die App, kräftigeres Creme für die Baumfläche; Farben als CSS-Variablen | Der Baum hebt sich ab; „Dunkel“ kommt später als zweiter Farbsatz ohne Umbau dazu. |
 | 2026-12-23 | Suche selbst geschrieben, Trefferliste mit `cmdk` (shadcn „Command“) | Alte Schreibweisen und Tippfehler brauchen eigene Regeln; `cmdk` liefert Tastatur- und Vorlese-Bedienung. |
 | 2026-12-23 | Hash-Router als Daten-Router (`createHashRouter`) | Nur so lässt sich das Verlassen eines ungespeicherten Formulars aufhalten. |
+| 2026-12-23 | Speicherort hinter einer Schnittstelle (`src/speicher/ablage.ts`) | Google Drive bleibt die Wahl, ein späterer Wechsel soll die Oberfläche aber nicht berühren. |
+| 2026-12-23 | Jedes Speichern nennt die erwartete Version; bei Abweichung wird nachgefragt statt überschrieben | Gilt schon für zwei Fenster im selben Browser und später genauso für Drive. |
+| 2026-12-23 | Läuft die Google-Anmeldung ab, wird weitergearbeitet und per Klick „Wieder verbinden“ gespeichert | Google erneuert die Anmeldung im Browser nur nach einem Klick. |
+| 2026-12-23 | Prüfliste liegt im Browser, nicht in `stammbaum.json` | Sie ist eine Arbeitsnotiz zum Einlesen; das Datenformat bleibt unverändert. Unbekannte Angaben stehen zusätzlich in der Notiz der Person. |
+| 2026-12-23 | Einlesen ersetzt den Stammbaum; Ergänzen eines bestehenden ist noch nicht gebaut | Der Bestand wird einmal eingespielt; Ergänzen braucht einen Dubletten-Abgleich. |
+| 2026-12-23 | Export schreibt die Originaleingabe eines Datums als `_TEXT` unter `DATE` | Nur so übersteht z. B. „14.3.1868“ den Rundlauf wörtlich; andere Programme übergehen das Feld. |
+| 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

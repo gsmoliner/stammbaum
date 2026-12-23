@@ -1,5 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { pruefeLesbarkeit } from "./lesbarkeit";
+
+test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("beispiel", "1")));
 
 const SEITEN = {
   Startseite: "./",
@@ -9,6 +11,7 @@ const SEITEN = {
   Baum: "./#/baum/p_friedrich",
   "Baum mit leeren Feldern": "./#/baum/p_johann",
   Mehr: "./#/mehr",
+  Daten: "./#/daten",
 };
 
 for (const [name, adresse] of Object.entries(SEITEN)) {
@@ -24,28 +27,7 @@ for (const [name, adresse] of Object.entries(SEITEN)) {
     await page.goto(adresse);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-    // Mindestschrift im Fließtext; der Baum ist zoombar und daher ausgenommen.
-    const zuKlein = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>("main *, nav *, aside *")]
-        .filter((el) => [...el.childNodes].some((k) => k.nodeType === 3 && k.textContent!.trim()))
-        .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 18)
-        .map((el) => el.textContent),
-    );
-    expect(zuKlein).toEqual([]);
-
-    // Klickflächen; Links im Fließtext sind laut WCAG ausgenommen.
-    const zuSchmal = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>("button:not([role=switch]), nav a, li a, input, select")]
-        .filter((el) => el.offsetParent && el.offsetHeight < 44)
-        .map((el) => el.outerHTML.slice(0, 120)),
-    );
-    expect(zuSchmal).toEqual([]);
-
-    const ueberstand = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(ueberstand).toBeLessThanOrEqual(0);
-
-    const pruefung = await new AxeBuilder({ page }).analyze();
-    expect(pruefung.violations).toEqual([]);
+    await pruefeLesbarkeit(page);
     expect(fremd).toEqual([]);
     expect(fehler).toEqual([]);
   });

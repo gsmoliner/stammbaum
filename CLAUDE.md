@@ -94,6 +94,8 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 |---|---|
 | `src/model/` | Typen, Datumslogik (unscharfe Daten), Validierung, Migration |
 | `src/gedcom/` | GEDCOM-Import und -Export (rein, ohne UI, voll getestet) |
+| `src/speicher/` | Austauschbare Ablage (`Ablage`), Speicher im Browser, Schreiber mit Konfliktprüfung |
+| `src/stand/` | Geöffneter Stammbaum für die Oberfläche, Rückgängig |
 | `src/drive/` | Anmeldung, Laden, Speichern, Zusammenführen, Fotos, Sicherung |
 | `src/views/` | Startseite, Personenkarte, Bearbeiten, Baum, Fächer, Zeitleiste, Karte, Prüfen, Buch, Präsentation |
 | `src/components/ui/` | shadcn/ui-Komponenten |
@@ -101,8 +103,8 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 | `docs/` | Anforderungen, Datenmodell, Import, Entscheidungen, Einrichtung |
 
 ## Stolpersteine
-- **Google-Token** gilt ca. 1 Stunde: still erneuern, bei Fehlschlag freundlich neu anmelden lassen, nie Daten
-  verlieren (ungespeicherte Änderungen lokal in IndexedDB halten, bis Drive sie bestätigt).
+- **Google-Token** gilt ca. 1 Stunde und lässt sich laut Google-Doku nur durch einen Klick erneuern, nicht still.
+  Deshalb weiterarbeiten lassen, Änderungen lokal halten, Schaltfläche „Wieder verbinden“; nie Daten verlieren (ungespeicherte Änderungen lokal in IndexedDB halten, bis Drive sie bestätigt).
 - **`drive.file`** sieht nur Dateien, die die App angelegt hat oder die per Picker gewählt wurden. Fotos, die
   jemand von Hand in Drive legt, sieht die App nicht.
 - **Drive API v3 kennt keine bedingten Schreibvorgänge** (kein If-Match): Versionsprüfung unmittelbar vor dem
