@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DriveFehler, meldeAn, vergissZugang, zugang } from "@/drive/anmeldung";
 import { waehleFreigegebenes } from "@/drive/auswahl";
-import { angaben, eigeneEmail, gibFrei, inhalt, JSON_ART, ladeHoch, legeOrdnerAn, suche } from "@/drive/dateien";
+import { angaben, eigeneEmail, gibFrei, inhalt, JSON_ART, ladeHoch, legeOrdnerAn, ORDNER, suche } from "@/drive/dateien";
 
 const ORDNERNAME = "Stammbaum-Freigabetest";
 
@@ -87,9 +87,25 @@ export function Freigabetest() {
     for (const d of dateien) await pruefeDatei(d.id, d.name);
   });
 
+  const nachsehen = starte(async () => {
+    const ordner = await suche({ name: ORDNERNAME, art: ORDNER });
+    if (!ordner.length) return melde("Dieses Konto hat keinen Testordner angelegt", false);
+    for (const { id } of ordner) {
+      const dateien = await suche({ ordner: id });
+      const fremde = dateien.filter((d) => d.name === "test-neu.json").length;
+      melde(`${dateien.length} Dateien sichtbar, davon ${fremde} vom zweiten Konto angelegt`, fremde > 0);
+      for (const d of dateien) {
+        await versuche(`„${d.name}“ lesen`, async () =>
+          d.name === "test-daten.json" && (await inhalt(d.id)).includes("geändert") ? "Änderung vom zweiten Konto ist da" : void (await inhalt(d.id)),
+        );
+      }
+    }
+  });
+
   const abmelden = () => {
     vergissZugang();
     setzeEmail(undefined);
+    setzeZeilen([]);
   };
 
   return (
@@ -120,11 +136,16 @@ export function Freigabetest() {
           </section>
           <section className="grid gap-3 rounded-xl border bg-card p-5">
             <h2 className="text-2xl font-semibold">Schritt 2: mit dem zweiten Konto</h2>
-            <p>Zuerst den Ordner wählen, dann beide Dateien. Die Reihenfolge ist wichtig.</p>
+            <p>Zuerst den Ordner wählen, dann darin „test-daten.json“ und „test-foto.svg“.</p>
             <div className="flex flex-wrap gap-3">
               <Button disabled={arbeitet} onClick={() => void mitOrdner()}>a) Ordner wählen</Button>
               <Button disabled={arbeitet} onClick={() => void mitDateien()}>b) Dateien wählen</Button>
             </div>
+          </section>
+          <section className="grid gap-3 rounded-xl border bg-card p-5">
+            <h2 className="text-2xl font-semibold">Schritt 3: wieder mit dem ersten Konto</h2>
+            <p>Zeigt, ob ankommt, was das zweite Konto geändert und angelegt hat.</p>
+            <Button className="justify-self-start" disabled={arbeitet} onClick={() => void nachsehen()}>Nachsehen</Button>
           </section>
         </>
       )}
