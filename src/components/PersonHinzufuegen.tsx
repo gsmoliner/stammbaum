@@ -35,7 +35,7 @@ interface Props {
 
 /** Nur einbinden, solange der Dialog offen sein soll; so beginnt er jedes Mal leer. */
 export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
-  const { baum, aendere } = useStand();
+  const { baum, aendere, urheber } = useStand();
   const id = useId();
   const [vorhandene, setzeVorhandene] = useState(false);
   const [vorname, setzeVorname] = useState("");
@@ -80,7 +80,7 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
           geschlecht,
           ereignisse: datum ? [{ id: neueId("e"), art: "geburt", datum }] : [],
         },
-        { von: "entwurf@example.org", zeit: new Date().toISOString() },
+        urheber(),
       ),
     );
   };

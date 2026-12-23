@@ -1,0 +1,139 @@
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+import { pruefeLesbarkeit } from "./lesbarkeit";
+
+const DATEI = "tests/fixtures/familie-muster.ged";
+const titel = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
+const gespeichert = (page: Page) => expect(page.getByText("Gespeichert, vorerst nur in diesem Browser.").filter({ visible: true }).first()).toBeVisible();
+
+/** Gespeicherte Punkte der Prüfliste; dafür gibt es bewusst keine Anzeige „Gespeichert“. */
+const offenePunkte = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((fertig) => {
+        const anfrage = indexedDB.open("stammbaum");
+        anfrage.onsuccess = () => {
+          const liste = anfrage.result.transaction("stand").objectStore("stand").get("pruefliste");
+          liste.onsuccess = () => {
+            anfrage.result.close();
+            fertig(liste.result.length);
+          };
+        };
+      }),
+  );
+
+async function lies(page: Page, zusatz = "") {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  const text = (await readFile(DATEI, "utf8")).replace("0 TRLR", `${zusatz}0 TRLR`);
+  await page.getByLabel("Datei").setInputFiles({ name: "muster.ged", mimeType: "", buffer: Buffer.from(text) });
+}
+
+test("einlesen mit Vorschau, Prüfliste abhaken, nach dem Neuladen ist alles noch da", async ({ page }) => {
+  await page.goto("./");
+  await expect(titel(page, "Willkommen")).toBeVisible();
+  await pruefeLesbarkeit(page);
+
+  await lies(page, "0 @I99@ INDI\r\n1 NAME Vinzenz /Allein/\r\n1 BIRT\r\n2 DATE 31 FEB 1900\r\n");
+  await expect(page.getByRole("heading", { name: "Vorschau" })).toBeVisible();
+  await page.getByRole("button", { name: /nicht als Datum erkannt/ }).click();
+  await expect(page.getByText("Geburt: „31 FEB 1900“")).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByLabel("Name des Stammbaums").fill("Unsere Familie");
+  await page.getByRole("button", { name: "32 Personen übernehmen" }).click();
+  await expect(titel(page, "Unsere Familie")).toBeVisible();
+
+  await page.reload();
+  await expect(titel(page, "Unsere Familie")).toBeVisible();
+  await page.goto("./#/pruefliste");
+  await page.getByRole("button", { name: /nicht als Datum erkannt/ }).click();
+  await pruefeLesbarkeit(page);
+  const offen = await offenePunkte(page);
+  await page.getByRole("button", { name: "Erledigt" }).click();
+  await expect(page.getByRole("button", { name: /nicht als Datum erkannt/ })).toHaveCount(0);
+  await expect.poll(() => offenePunkte(page)).toBe(offen - 1);
+  await page.reload();
+  await expect(titel(page, "Prüfliste")).toBeVisible();
+  await expect(page.getByRole("button", { name: /nicht als Datum erkannt/ })).toHaveCount(0);
+});
+
+test("falsche Datei wird freundlich abgelehnt", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles({ name: "x.ahn", mimeType: "", buffer: Buffer.from("AHNX") });
+  await expect(page.getByRole("alert")).toContainText("Endung „.ged“");
+});
+
+test("leer beginnen, Person anlegen, neu laden", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Leer beginnen" }).click();
+  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await page.goto("./#/baum");
+  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await page.getByRole("main").getByRole("button", { name: "Person hinzufügen" }).click();
+  await page.getByLabel("Vorname").fill("Lena");
+  await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(titel(page, "Lena")).toBeVisible();
+  // Absichtlich ohne Warten: Beim Schließen darf nichts verloren gehen.
+  await page.reload();
+  await expect(titel(page, "Lena")).toBeVisible();
+  await page.goto("./#/mehr");
+  await gespeichert(page);
+});
+
+test("ersetzen fragt nach und lässt sich rückgängig machen", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Leer beginnen" }).click();
+  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await page.goto("./#/daten");
+  await page.getByRole("link", { name: "Datei einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles(DATEI);
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await page.getByRole("button", { name: "Ersetzen" }).click();
+  await expect(page.getByText("31 Personen · 10 Familien")).toBeVisible();
+  await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).click();
+  await expect(page.getByText("0 Personen · 0 Familien")).toBeVisible();
+});
+
+test("heruntergeladene Datei entspricht der eingelesenen", async ({ page }) => {
+  await lies(page);
+  await page.getByLabel("Name des Stammbaums").fill("Familie Muster");
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect(titel(page, "Familie Muster")).toBeVisible();
+  await page.goto("./#/daten");
+  const laden = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Datei herunterladen" }).click();
+  const datei = await laden;
+  expect(datei.suggestedFilename()).toMatch(/^stammbaum-\d{4}-\d\d-\d\d\.ged$/);
+  const ohneVersion = (text: string) => text.replace(/^2 VERS .*$/m, "");
+  expect(ohneVersion(await readFile(await datei.path(), "utf8"))).toBe(ohneVersion(await readFile(DATEI, "utf8")));
+});
+
+test("zwei Fenster überschreiben einander nicht", async ({ page, context }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Leer beginnen" }).click();
+  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  const zweites = await context.newPage();
+  await zweites.goto("./");
+  for (const [fenster, name] of [[zweites, "Anna"], [page, "Berta"]] as const) {
+    await fenster.getByRole("main").getByRole("button", { name: "Person hinzufügen" }).click();
+    await fenster.getByLabel("Vorname").fill(name);
+    await fenster.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+    await expect(fenster.getByRole("heading", { level: 1, name, includeHidden: true })).toBeVisible();
+  }
+  const frage = page.getByRole("alertdialog", { name: "Der Stammbaum wurde inzwischen geändert" });
+  await expect(frage).toBeVisible();
+  await frage.getByRole("button", { name: "Meine Fassung behalten" }).click();
+  await expect(frage).toBeHidden();
+  await page.reload();
+  await expect(titel(page, "Berta")).toBeVisible();
+});
+
+test("Beispiel ansehen und beenden lässt den eigenen Stammbaum unberührt", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Beispiel ansehen" }).click();
+  await expect(titel(page, "Familie Muster")).toBeVisible();
+  await page.goto("./#/mehr");
+  await page.getByRole("button", { name: "Beispiel beenden" }).filter({ visible: true }).first().click();
+  await expect(titel(page, "Willkommen")).toBeVisible();
+});

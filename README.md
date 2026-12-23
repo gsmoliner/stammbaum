@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.3.0 | 2026-12-23 | Einlesen aus WinAhnen mit Vorschau und Prüfliste, Sichern als Datei, Speichern im Browser, Beispiel ansehen |
 | 0.2.0 | 2026-12-23 | Design-Entwurf mit erfundener Familie Muster: Startseite, Personenkarte, Bearbeiten, Stammbaum |
 | 0.1.0 | 2026-12-23 | Grundgerüst mit leerer Startseite, automatische Prüfung und Veröffentlichung |
 | 0.0.0 | 2026-12-23 | Projektbeschreibung und Dokumentation, noch kein Code |

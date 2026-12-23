@@ -1,0 +1,134 @@
+import { datumAusGedcom, datumNachGedcom } from "@/gedcom/datum";
+import { maskiere, schreibeZeile } from "@/gedcom/zeilen";
+import type { Datum, Ereignis, EreignisArt, Familie, Person, Stammbaum } from "@/model/typen";
+
+const TAGS: Record<EreignisArt, string> = {
+  geburt: "BIRT",
+  taufe: "BAPM",
+  firmung: "CONF",
+  tod: "DEAT",
+  begraebnis: "BURI",
+  wohnort: "RESI",
+  heirat: "MARR",
+  scheidung: "DIV",
+  sonstiges: "EVEN",
+};
+
+/** Schreibt GEDCOM 5.5.1 (UTF-8, CRLF). Fotos sind nur als Verweis enthalten. */
+export function exportiereGedcom(baum: Stammbaum, version: string): string {
+  const zeilen: string[] = [];
+  const z = (ebene: number, tag: string, wert?: string, kennung?: string) =>
+    zeilen.push(...schreibeZeile(ebene, tag, wert === undefined ? "" : maskiere(wert), kennung));
+  const verweis = (ebene: number, tag: string, kennung: string) => zeilen.push(`${ebene} ${tag} ${kennung}`);
+  const feld = (ebene: number, tag: string, wert: string | undefined) => wert && z(ebene, tag, wert);
+
+  const personen = Object.values(baum.personen);
+  const familien = Object.values(baum.familien);
+  const kennungen = vergibKennungen([...personen.map((p) => [p, "I"] as const), ...familien.map((f) => [f, "F"] as const)]);
+
+  z(0, "HEAD");
+  z(1, "SOUR", "STAMMBAUM");
+  z(2, "VERS", version);
+  z(2, "NAME", "Stammbaum");
+  verweis(1, "SUBM", "@SUBM@");
+  z(1, "GEDC");
+  z(2, "VERS", "5.5.1");
+  z(2, "FORM", "LINEAGE-LINKED");
+  z(1, "CHAR", "UTF-8");
+  z(1, "LANG", "German");
+  z(0, "SUBM", undefined, "@SUBM@");
+  z(1, "NAME", baum.meta.titel);
+
+  const datum = (ebene: number, d: Datum) => {
+    const text = datumNachGedcom(d);
+    z(ebene, "DATE", text);
+    // Die Originaleingabe mitgeben, wo das genormte Datum sie nicht wiederherstellt. Fremde Programme übergehen _TEXT.
+    if (datumAusGedcom(text)?.datum.text !== d.text) z(ebene + 1, "_TEXT", d.text);
+  };
+
+  const ereignis = (e: Ereignis) => {
+    const leer = Object.keys(e).length === 2;
+    z(1, TAGS[e.art], leer ? "Y" : undefined);
+    if (e.datum) datum(2, e.datum);
+    if (e.zeit) {
+      if (!e.datum) z(2, "DATE");
+      z(3, "TIME", e.zeit);
+    }
+    feld(2, "PLAC", e.ort);
+    feld(2, "ADDR", e.adresse);
+    feld(2, "PHON", e.telefon);
+    feld(2, "CAUS", e.ursache);
+    feld(2, "AGE", e.alter);
+    if (e.paten) z(2, "NOTE", `Taufpaten: ${e.paten}`);
+    feld(2, "NOTE", e.notiz);
+  };
+
+  const person = (p: Person) => {
+    z(0, "INDI", undefined, kennungen.get(p.id));
+    z(1, "NAME", `${p.vorname} /${p.nachname}/`.trim());
+    feld(2, "GIVN", p.vorname);
+    feld(2, "SURN", p.nachname);
+    feld(2, "_RUFNAME", p.rufname);
+    for (const name of p.weitereNamen ?? []) {
+      z(1, "NAME", name);
+      z(2, "TYPE", "aka");
+    }
+    z(1, "SEX", { m: "M", w: "F", u: "U" }[p.geschlecht]);
+    feld(1, "TITL", p.titel);
+    p.ereignisse.forEach(ereignis);
+    feld(1, "OCCU", p.beruf);
+    feld(1, "EDUC", p.ausbildung);
+    feld(1, "RELI", p.religion);
+    feld(1, "NOTE", p.notiz);
+    for (const id of p.medienIds) {
+      const m = baum.medien[id];
+      if (!m) continue;
+      z(1, "OBJE");
+      z(2, "FILE", m.altPfad ?? m.dateiname);
+      z(3, "FORM", m.dateiname.split(".").at(-1)!.toLowerCase());
+      feld(3, "TITL", m.titel);
+      if (m.datum) datum(2, m.datum);
+      if (p.hauptfotoId === id) z(2, "_PRIM", "Y");
+    }
+    if (p.elternFamilieId) verweis(1, "FAMC", kennungen.get(p.elternFamilieId)!);
+    p.familienIds.forEach((f) => verweis(1, "FAMS", kennungen.get(f)!));
+  };
+
+  const familie = (f: Familie) => {
+    z(0, "FAM", undefined, kennungen.get(f.id));
+    if (f.partner1Id) verweis(1, "HUSB", kennungen.get(f.partner1Id)!);
+    if (f.partner2Id) verweis(1, "WIFE", kennungen.get(f.partner2Id)!);
+    f.kinderIds.forEach((k) => verweis(1, "CHIL", kennungen.get(k)!));
+    f.ereignisse.forEach(ereignis);
+    feld(1, "NOTE", f.notiz);
+  };
+
+  personen.forEach(person);
+  familien.forEach(familie);
+  z(0, "TRLR");
+  return zeilen.join("\r\n") + "\r\n";
+}
+
+/** Kennungen aus der Herkunftsdatei behalten, damit sich alte und neue Datei vergleichen lassen. */
+function vergibKennungen(saetze: (readonly [Person | Familie, string])[]): Map<string, string> {
+  const vergeben = new Map<string, string>();
+  const belegt = new Set<string>(["@SUBM@"]);
+  for (const [{ id, gedcomId }] of saetze) {
+    if (gedcomId && /^@[A-Za-z0-9][^@\s]{0,19}@$/.test(gedcomId) && !belegt.has(gedcomId)) {
+      vergeben.set(id, gedcomId);
+      belegt.add(gedcomId);
+    }
+  }
+  const zaehler: Record<string, number> = {};
+  for (const [{ id }, vorsilbe] of saetze) {
+    if (vergeben.has(id)) continue;
+    let kennung: string;
+    do {
+      zaehler[vorsilbe] = (zaehler[vorsilbe] ?? 0) + 1;
+      kennung = `@${vorsilbe}${zaehler[vorsilbe]}@`;
+    } while (belegt.has(kennung));
+    vergeben.set(id, kennung);
+    belegt.add(kennung);
+  }
+  return vergeben;
+}

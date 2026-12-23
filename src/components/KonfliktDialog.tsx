@@ -1,0 +1,40 @@
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { ladeAlsDatei } from "@/lib/ausgabe";
+import type { Stammbaum } from "@/model/typen";
+
+interface Props {
+  offen: boolean;
+  baum: Stammbaum;
+  onAndere: () => void;
+  onEigene: () => void;
+}
+
+export function KonfliktDialog({ offen, baum, onAndere, onEigene }: Props) {
+  return (
+    <AlertDialog open={offen}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Der Stammbaum wurde inzwischen geändert</AlertDialogTitle>
+          <AlertDialogDescription>
+            In einem anderen Fenster wurde gespeichert, während du hier gearbeitet hast. Überschrieben wurde nichts.
+            Welche Fassung soll gelten? Die jeweils andere geht verloren. Deine kannst du vorher als Datei sichern.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <Button variant="outline" onClick={() => ladeAlsDatei(baum)}>Meine Fassung als Datei sichern</Button>
+        <AlertDialogFooter>
+          <Button variant="outline" onClick={onEigene}>Meine Fassung behalten</Button>
+          <AlertDialogAction onClick={onAndere}>Andere Fassung laden</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

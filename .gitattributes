@@ -1,0 +1,2 @@
+# Zeilenenden gehören hier zum Format.
+tests/fixtures/*.ged -text

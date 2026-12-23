@@ -33,7 +33,7 @@ interface Basis {                           // jeder Datensatz
   id: string;                               // stabil, z. B. "p_8f3k2…" (nie wiederverwenden)
   rev: number;                              // +1 je Änderung
   geaendert: string;                        // ISO-Zeit
-  geaendertVon: string;                     // E-Mail des Bearbeiters
+  geaendertVon: string;                     // E-Mail des Bearbeiters; ohne Anmeldung "lokal", beim Einlesen "import"
   gedcomId?: string;                        // Herkunft beim Import, z. B. "@I123@"
 }
 
@@ -123,4 +123,7 @@ Ziel: Änderungen mehrerer Bearbeiter dürfen sich nicht gegenseitig überschrei
 | `OBJE 2 FILE <Pfad>`, `3 TITL`, `2 _PRIM Y` | `Medium` mit `altPfad`, `dateiname`; `_PRIM` → `hauptfotoId` |
 | `FAM HUSB/WIFE/CHIL`, `MARR`, `DIV`, `NOTE` | `Familie` |
 | `DATE (…)` | `Datum.art = "freitext"` |
+| `DATE … 3 _TEXT` | `Datum.text` (Originaleingabe, nur wenn sie vom genormten Datum abweicht) |
+| `ADOP`, `EMIG`, `GRAD` u. ä. | `art: "sonstiges"`, Bezeichnung in `notiz` |
+| alles Übrige | an die Notiz angehängt und auf der Prüfliste |
 Export erzeugt GEDCOM 5.5.1, UTF-8, CRLF; Zeilen > 200 Zeichen per `CONC` umbrechen.

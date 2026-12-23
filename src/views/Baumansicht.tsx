@@ -1,7 +1,7 @@
 import { select, zoom, zoomIdentity, type D3ZoomEvent, type ZoomBehavior } from "d3";
 import { LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, X } from "lucide-react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
 import { NichtGefunden } from "@/components/NichtGefunden";
@@ -22,6 +22,7 @@ const KLEINSTE_STARTGROESSE = 0.8;
 export function Baumansicht() {
   const { id } = useParams();
   const { baum } = useStand();
+  if (!Object.keys(baum.personen).length) return <Navigate to="/" replace />;
   const mitteId = id ?? baum.meta.stammpersonId ?? Object.keys(baum.personen)[0] ?? "";
   // key: Mit einer neuen Mitte beginnt die Ansicht frisch, samt Ausschnitt und Auswahl.
   return baum.personen[mitteId] ? <Baum key={mitteId} mitteId={mitteId} /> : <NichtGefunden />;

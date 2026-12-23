@@ -1,4 +1,4 @@
-import { House, Menu, Network, Search, Undo2, UserRound } from "lucide-react";
+import { Database, House, ListChecks, Menu, Network, Search, Undo2, UserRound } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router";
 import { SuchDialog } from "@/components/PersonenSuche";
@@ -12,7 +12,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
   const [sucheOffen, setzeSucheOffen] = useState(false);
   const navigiere = useNavigate();
   const { pathname } = useLocation();
-  const { baum, zuletzt } = useStand();
+  const { baum, zuletzt, hinweise } = useStand();
 
   useEffect(() => {
     const taste = (e: KeyboardEvent) => {
@@ -50,9 +50,13 @@ export function Rahmen({ children }: { children: ReactNode }) {
           <Menuepunkt ziel="/" symbol={<House />}>Startseite</Menuepunkt>
           <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
           {person && <Menuepunkt ziel={`/person/${person}`} aktivBei="/person" symbol={<UserRound />}>Person</Menuepunkt>}
+          {hinweise.length > 0 && (
+            <Menuepunkt ziel="/pruefliste" symbol={<ListChecks />}>Prüfliste ({hinweise.length})</Menuepunkt>
+          )}
+          <Menuepunkt ziel="/daten" symbol={<Database />}>Daten</Menuepunkt>
         </nav>
         <Geplantes />
-        <Speicherstatus className="mt-auto" />
+        <Speicherstatus className="mt-auto px-2" />
       </aside>
 
       <div className="flex min-w-0 flex-col pb-20 lg:pb-0">
@@ -152,24 +156,43 @@ export function Geplantes() {
 }
 
 export function Speicherstatus({ className, nurNachAenderung }: { className?: string; nurNachAenderung?: boolean }) {
-  const { letzteAenderung, rueckgaengig } = useStand();
-  const leer = nurNachAenderung && !letzteAenderung;
+  const { letzteAenderung, rueckgaengig, beispiel, wechsle, speicherstand, speichereNochmal } = useStand();
+  const fehler = speicherstand === "fehler";
+  const leer = nurNachAenderung && !letzteAenderung && !fehler;
   return (
-    <div role="status" className={leer ? undefined : className}>
-      {letzteAenderung ? (
-        <div className="flex flex-wrap items-center gap-x-1">
-          <span>{letzteAenderung} ·</span>
-          <Button variant="link" className="h-11 px-1 underline" onClick={rueckgaengig}>
-            <Undo2 aria-hidden="true" />
-            Rückgängig
-          </Button>
-        </div>
-      ) : (
-        !nurNachAenderung && (
-          <p className="px-2 leading-snug text-muted-foreground">
-            Entwurf mit erfundenen Daten. Änderungen gelten nur bis zum Neuladen.
+    <div className={leer ? undefined : className}>
+      {/* Nur die Meldungen vorlesen, nicht die Schaltfläche darunter. */}
+      <div role="status">
+        {fehler && (
+          <div className="flex flex-wrap items-center gap-x-1 font-medium text-destructive">
+            <span>Nicht gespeichert ·</span>
+            <Button variant="link" className="h-11 px-1 text-destructive underline" onClick={speichereNochmal}>
+              Erneut versuchen
+            </Button>
+          </div>
+        )}
+        {letzteAenderung && (
+          <div className="flex flex-wrap items-center gap-x-1">
+            <span>{letzteAenderung} ·</span>
+            <Button variant="link" className="h-11 px-1 underline" onClick={rueckgaengig}>
+              <Undo2 aria-hidden="true" />
+              Rückgängig
+            </Button>
+          </div>
+        )}
+        {!nurNachAenderung && !beispiel && !fehler && (
+          <p className="leading-snug text-muted-foreground">
+            {speicherstand === "gespeichert" ? "Gespeichert, vorerst nur in diesem Browser." : "Wird gespeichert …"}
           </p>
-        )
+        )}
+      </div>
+      {!nurNachAenderung && beispiel && (
+        <>
+          <p className="leading-snug text-muted-foreground">
+            Beispiel mit erfundenen Daten. Änderungen werden nicht gespeichert.
+          </p>
+          <Button variant="outline" className="mt-2 w-full border-input bg-card" onClick={wechsle}>Beispiel beenden</Button>
+        </>
       )}
     </div>
   );

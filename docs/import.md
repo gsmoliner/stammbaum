@@ -39,7 +39,7 @@ Die App muss daher **keine** WinAhnen-Rohdaten lesen, aber den bereinigten GEDCO
 2. Unbekannte Tags **nicht verwerfen**: in einer Prüfliste anzeigen und als Notiz am Datensatz aufbewahren.
 3. Vorschau vor dem Übernehmen: Anzahl Personen, Familien, Notizen, Fotoverknüpfungen, Auffälligkeiten.
 4. Import in einen leeren Stammbaum (Standard) oder als Ergänzung (dann Dubletten-Vorschlag je Person,
-   nichts automatisch zusammenführen).
+   nichts automatisch zusammenführen). Das Ergänzen ist noch nicht gebaut.
 5. Rundlauf-Test: Musterdaten importieren → exportieren → erneut importieren → inhaltlich gleich.
 
 ## Foto-Zuordnung
