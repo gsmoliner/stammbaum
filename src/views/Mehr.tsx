@@ -1,4 +1,4 @@
-import { Database, ListChecks, UserPlus, UsersRound, Waypoints } from "lucide-react";
+import { ChartGantt, Database, Fan, ListChecks, MapPinned, UserPlus, UsersRound, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
@@ -28,6 +28,24 @@ export function Mehr() {
         <Link to="/verwandt">
           <Waypoints aria-hidden="true" />
           Wie sind wir verwandt?
+        </Link>
+      </Button>
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/faecher">
+          <Fan aria-hidden="true" />
+          Fächer
+        </Link>
+      </Button>
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/zeitleiste">
+          <ChartGantt aria-hidden="true" />
+          Zeitleiste
+        </Link>
+      </Button>
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/karte">
+          <MapPinned aria-hidden="true" />
+          Karte der Orte
         </Link>
       </Button>
       {hinweise.length > 0 && (

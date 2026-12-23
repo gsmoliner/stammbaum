@@ -35,7 +35,7 @@ interface Stammbaum {
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
   medien: Record<string, Medium>;
-  orte: Record<string, Ort>;               // Ortsname normalisiert → Koordinaten
+  orte: Record<string, Ort>;               // `ortsschluessel` (klein, ohne Hausnummer) → Koordinaten
   papierkorb: PapierkorbEintrag[];          // 30 Tage
   verlauf: VerlaufEintrag[];                // Änderungsverlauf, gekürzt auf die letzten 2000
   ignorierteHinweise: string[];             // „passt so“ bei Lücken und Fehlern

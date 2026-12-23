@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.11.0 | 2026-12-23 | Fächer der Vorfahren, Zeitleiste, Karte der Orte mit Ortssuche; Stammbaum und Fächer drucken |
 | 0.10.0 | 2026-12-23 | „Heute in der Familie“ mit Gedenktagen, „Wie sind wir verwandt?“, Lebensgeschichte vorlesen |
 | 0.9.0 | 2026-12-23 | Eigene Ansicht am Handy: Eltern, Person, Partner und Kinder untereinander; großer Stammbaum im Vollbild |
 | 0.8.0 | 2026-12-23 | Fotos: viele auf einmal mit Zuordnung zum Prüfen, einzeln auf der Personenkarte, Titel, Datum, Hauptfoto; Originale in Google Drive |

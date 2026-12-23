@@ -71,7 +71,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Ganzer Stammbaum:** alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
   Hinspringen. Nur am PC angeboten; am Handy gibt es dafür „Alle Personen“.
 - **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen).
-- Druckbar (eine Seite A4/A3 quer).
+- Druckbar: „Drucken“ setzt Stammbaum und Fächer auf eine Seite A4 quer (A3 über die Skalierung im Druckdialog).
 
 ### Zeitleiste
 - Ereignisse einer Person bzw. Familie chronologisch, optional mit Geschwistern/Kindern.

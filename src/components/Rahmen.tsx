@@ -1,4 +1,4 @@
-import { Database, House, ListChecks, Menu, Network, Search, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
+import { ChartGantt, Database, Fan, House, ListChecks, MapPinned, Menu, Network, Search, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { SuchDialog } from "@/components/PersonenSuche";
@@ -32,8 +32,8 @@ export function Rahmen({ children }: { children: ReactNode }) {
 
   return (
     <WegKontext value={weg}>
-      <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r bg-leiste p-4 lg:flex">
+      <div className="min-h-dvh lg:grid print:block lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r bg-leiste p-4 lg:flex print:hidden">
           <p className="px-2 pt-2 font-serif text-2xl leading-tight font-semibold">{baum.meta.titel}</p>
           <Button
             variant="outline"
@@ -50,6 +50,9 @@ export function Rahmen({ children }: { children: ReactNode }) {
             {person && <Menuepunkt ziel={`/person/${person}`} aktivBei="/person" symbol={<UserRound />}>Person</Menuepunkt>}
             <Menuepunkt ziel="/personen" symbol={<UsersRound />}>Alle Personen</Menuepunkt>
             <Menuepunkt ziel="/verwandt" symbol={<Waypoints />}>Wie verwandt?</Menuepunkt>
+            <Menuepunkt ziel="/faecher" symbol={<Fan />}>Fächer</Menuepunkt>
+            <Menuepunkt ziel="/zeitleiste" symbol={<ChartGantt />}>Zeitleiste</Menuepunkt>
+            <Menuepunkt ziel="/karte" symbol={<MapPinned />}>Karte der Orte</Menuepunkt>
             {hinweise.length > 0 && (
               <Menuepunkt ziel="/pruefliste" symbol={<ListChecks />}>Prüfliste ({hinweise.length})</Menuepunkt>
             )}
@@ -59,8 +62,8 @@ export function Rahmen({ children }: { children: ReactNode }) {
           <Speicherstatus className="mt-auto px-2" />
         </aside>
 
-        <div className="flex min-w-0 flex-col pb-20 lg:pb-0">
-          <header className="sticky top-0 z-20 border-b bg-leiste px-3 py-2 lg:hidden">
+        <div className="flex min-w-0 flex-col pb-20 lg:pb-0 print:pb-0">
+          <header className="sticky top-0 z-20 border-b bg-leiste px-3 py-2 lg:hidden print:hidden">
             <Button
               variant="outline"
               className="w-full justify-start border-input bg-card font-normal text-muted-foreground"
@@ -71,14 +74,14 @@ export function Rahmen({ children }: { children: ReactNode }) {
             </Button>
             <div className="-mb-2"><Wegleiste /></div>
           </header>
-          <div className="sticky top-0 z-20 border-b bg-background max-lg:hidden"><Wegleiste /></div>
-          <Speicherstatus nurNachAenderung className="border-b bg-accent px-4 py-1 lg:hidden" />
+          <div className="sticky top-0 z-20 border-b bg-background max-lg:hidden print:hidden"><Wegleiste /></div>
+          <Speicherstatus nurNachAenderung className="border-b bg-accent px-4 py-1 lg:hidden print:hidden" />
           <main className="flex flex-1 flex-col">{children}</main>
         </div>
 
         <nav
           aria-label="Hauptmenü"
-          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t bg-leiste pb-[env(safe-area-inset-bottom)] lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t bg-leiste pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
         >
           <Reiter ziel="/" symbol={<Search />}>Suchen</Reiter>
           <Reiter ziel={person ? `/person/${person}` : "/"} aktivBei="/person" symbol={<UserRound />}>Person</Reiter>

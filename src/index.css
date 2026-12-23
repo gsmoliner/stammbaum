@@ -113,3 +113,29 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Baum und Fächer: beim Drucken das ganze Bild auf eine Seite im Querformat. */
+@page quer {
+  size: landscape;
+  margin: 10mm;
+}
+@media print {
+  * {
+    print-color-adjust: exact;
+  }
+  /* Am ganzen Dokument, sonst käme vor dem Bild ein Seitenwechsel. */
+  body:has(.druckflaeche) {
+    page: quer;
+  }
+  .druckflaeche {
+    flex: none !important;
+    width: 1040px;
+    height: 640px;
+    overflow: visible !important;
+    border: 0 !important;
+    background: none !important;
+  }
+  .druckebene {
+    transform: var(--druck) !important;
+  }
+}
