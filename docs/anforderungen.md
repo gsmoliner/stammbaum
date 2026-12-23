@@ -26,7 +26,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Heute in der Familie** (Startseite): Geburts-, Hochzeits- und Todestage von heute und den nächsten sieben Tagen,
   nur aus vollständigen, genauen Daten; Hochzeitstage geschiedener Paare nicht.
 - **Wie sind wir verwandt?** Zwei Personen wählen: Bezeichnung in einem Satz („Cousine 2. Grades“), darunter der Weg
-  über die gemeinsamen Vorfahren, sonst über Ehen.
+  über die gemeinsamen Vorfahren, sonst über Ehen („verheiratet mit“). Je Generation steht dabei, was die beiden
+  füreinander sind („Brüder“, „Cousinen“), dazu ein Satz in Alltagssprache („Ihre Großväter … waren Brüder“).
+  Antippen zeigt, was jemand für beide ist. Ein zweiter Verwandtschaftsweg wird genannt.
+- **Älteste bekannte Vorfahren:** Karte auf der Startseite (von der Stammperson aus) und Knopf auf jeder
+  Personenkarte: am frühesten geboren und am weitesten zurück, mit dem Weg dorthin, auch je Seite (Vater/Mutter).
+  Ohne Geburtsjahr wird nichts geraten.
 - **Vorlesen** der Lebensgeschichte auf der Personenkarte, sofern das Gerät eine eigene deutsche Stimme hat.
 - **Zurückfinden:** Über jeder Seite stehen „Zurück zu …“ mit Namen, die letzten fünf Personen (nur PC) und „Zur
   Stammperson“. Beim Zurückgehen sind Ausschnitt, Zoom, Suchtext und Rollposition unverändert. Stellt man jemanden in

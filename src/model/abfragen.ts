@@ -107,6 +107,16 @@ export function alterText(person: Person, stichtag = heute()): string | undefine
   return `${alter.ungefaehr ? "etwa " : ""}${jahreWort(alter.jahre)} alt`;
 }
 
+/** Ohne Todeseintrag im Zweifel lebend, außer das Geburtsjahr schließt es aus. */
+export function lebtVielleicht(person: Person, jahr = new Date().getFullYear()): boolean {
+  if (ereignis(person, "tod") || ereignis(person, "begraebnis")) return false;
+  const geburt = ereignis(person, "geburt")?.datum;
+  // Bei „nach 1850“ ist offen, wie lange danach; bei „um“ gelten fünf Jahre Spielraum.
+  if (!geburt?.von || geburt.art === "nach" || geburt.art === "freitext") return true;
+  const spaetestens = (geburt.bis ?? geburt.von).j + (geburt.art === "um" ? 5 : 0);
+  return jahr - spaetestens <= HOECHSTALTER;
+}
+
 function jahreWort(jahre: number): string {
   return jahre === 1 ? "1 Jahr" : `${jahre} Jahre`;
 }

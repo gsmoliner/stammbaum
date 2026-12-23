@@ -1,4 +1,4 @@
-import { Network, Pencil, Printer, Waypoints } from "lucide-react";
+import { History, Network, Pencil, Printer, Waypoints } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -66,6 +66,11 @@ export function Personenkarte() {
           <Button asChild variant="ghost" className="mt-4 -ml-2 px-2 text-primary">
             <Link to={`/verwandt/-/${id}`}><Waypoints aria-hidden="true" />Wie sind wir verwandt?</Link>
           </Button>
+          {person.elternFamilieId && (
+            <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+              <Link to={`/aelteste/${id}`}><History aria-hidden="true" />Älteste Vorfahren</Link>
+            </Button>
+          )}
           <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
             <Link to={`/buch/${id}?umfang=person`}><Printer aria-hidden="true" />Drucken</Link>
           </Button>

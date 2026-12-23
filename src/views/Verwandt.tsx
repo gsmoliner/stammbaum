@@ -1,16 +1,16 @@
-import { ArrowDown, ArrowLeftRight, UserRound } from "lucide-react";
+import { ArrowLeftRight, UserRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
 import { SuchDialog } from "@/components/PersonenSuche";
-import { PersonenAngaben, PersonenZeile } from "@/components/PersonenZeile";
+import { PersonenAngaben } from "@/components/PersonenZeile";
 import { Button } from "@/components/ui/button";
+import { Verwandtschaftsbild } from "@/components/Verwandtschaftsbild";
 import { kurzName } from "@/model/abfragen";
 import type { Person } from "@/model/typen";
-import { verwandtschaft, type Schritt, type Verwandtschaft } from "@/model/verwandtschaft";
+import { erklaerung, mitArtikel, verwandtschaft, type Verwandtschaft } from "@/model/verwandtschaft";
 import { useStand } from "@/stand/kontext";
 
-const ARTIKEL = { m: "der ", w: "die ", u: "" };
 const NIEMAND = "-";
 
 /** Zwei Personen wählen und sehen, wie sie verwandt sind. Beide stehen in der Adresse, damit „Zurück“ stimmt. */
@@ -75,7 +75,17 @@ function Ergebnis({ a, b }: { a: Person; b: Person }) {
   return (
     <section aria-label="Ergebnis" className="mt-8">
       <p role="status" className="font-serif text-2xl leading-snug font-semibold">{satz(a, b, v)}</p>
-      {v?.ueber ? <Ahnenweg {...v.ueber} /> : v && <Kette weg={v.weg} />}
+      {v && (
+        <>
+          {erklaerung(v) && <p className="mt-2 text-lg">{erklaerung(v)}</p>}
+          {v.weitere?.map(({ vorfahren, name }) => (
+            <p key={vorfahren[0]!.id} className="mt-2 text-muted-foreground">
+              Außerdem auf einem zweiten Weg verwandt, über {vorfahren.map(kurzName).join(" und ")}: {name}.
+            </p>
+          ))}
+          <Verwandtschaftsbild key={`${a.id} ${b.id}`} a={a} b={b} v={v} />
+        </>
+      )}
     </section>
   );
 }
@@ -83,51 +93,6 @@ function Ergebnis({ a, b }: { a: Person; b: Person }) {
 function satz(a: Person, b: Person, v: Verwandtschaft | undefined): string {
   if (a === b) return "Das ist zweimal dieselbe Person.";
   if (!v) return "Zwischen den beiden ist keine Verbindung eingetragen.";
-  if (v.name) return `${kurzName(b)} ist ${ARTIKEL[b.geschlecht]}${gebeugt(v.name)} von ${kurzName(a)}.`;
+  if (v.name) return `${kurzName(b)} ist ${mitArtikel(v.name, b.geschlecht)} von ${kurzName(a)}.`;
   return `${kurzName(a)} und ${kurzName(b)} sind nicht blutsverwandt, aber über diesen Weg verbunden.`;
-}
-
-// „der früherer Partner“ wäre falsch.
-const gebeugt = (name: string) => name.replace(/^früherer /, "frühere ");
-
-/** Oben die gemeinsamen Vorfahren, darunter links und rechts der Weg zu beiden. */
-function Ahnenweg({ vorfahren, zuA, zuB }: NonNullable<Verwandtschaft["ueber"]>) {
-  return (
-    <div className="mt-5 rounded-xl bg-baumflaeche p-3 sm:p-6">
-      <h2 className="text-center font-sans font-semibold">{vorfahren.length > 1 ? "Gemeinsame Vorfahren" : "Gemeinsamer Elternteil oder Vorfahr"}</h2>
-      <ul className="mx-auto mt-2 max-w-md rounded-xl border-4 border-primary bg-card p-1">
-        {vorfahren.map((p) => <li key={p.id}><PersonenZeile person={p} /></li>)}
-      </ul>
-      <div className="mt-1 grid grid-cols-2 gap-3 sm:gap-8">
-        {[zuA, zuB].map((zweig, i) => (
-          <ol key={i}>
-            {zweig.map((p) => (
-              <li key={p.id}>
-                <ArrowDown aria-hidden="true" className="mx-auto my-1 text-baumlinie" />
-                <div className="rounded-xl border bg-card shadow-sm max-sm:[&_a]:flex-col max-sm:[&_a]:gap-1 max-sm:[&_a]:text-center"><PersonenZeile person={p} /></div>
-              </li>
-            ))}
-          </ol>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function Kette({ weg }: { weg: Schritt[] }) {
-  return (
-    <ol className="mt-5 rounded-xl bg-baumflaeche p-3 sm:p-6">
-      {weg.map(({ person, wie }, i) => (
-        <li key={person.id} className="mx-auto max-w-md">
-          {wie && (
-            <p className="flex items-center justify-center gap-2 py-1.5">
-              <ArrowDown aria-hidden="true" className="text-baumlinie" />
-              {wie} von {kurzName(weg[i - 1]!.person)}
-            </p>
-          )}
-          <div className="rounded-xl border bg-card shadow-sm"><PersonenZeile person={person} /></div>
-        </li>
-      ))}
-    </ol>
-  );
 }

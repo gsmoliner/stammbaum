@@ -59,4 +59,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | „Lücken und Fehler“ meldet Widersprüche nur, wenn sie auch bei unscharfen Daten sicher sind („um“ mit fünf Jahren Spielraum) | Sonst übersieht man echte Fehler zwischen lauter Fehlalarmen. |
 | 2026-12-23 | „Passt so“ merkt sich die beanstandeten Angaben mit (`ignorierteHinweise`) | Ändert jemand die Daten, wird neu geprüft. |
 | 2026-12-23 | Familienbuch ohne Adressen und Telefonnummern | Ein Buch wird weitergegeben. |
+| 2026-12-23 | Kinder von Halbgeschwistern heißen „Cousins“, nicht „Halbcousins“; der Satz darunter nennt die Halbgeschwister | Üblicher Sprachgebrauch, und nichts geht verloren. |
+| 2026-12-23 | Ab sieben Generationen „Vorfahr“ mit Zahl statt vieler „Ur“ | „Urururururururgroßvater“ kann niemand lesen. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |
