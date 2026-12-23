@@ -1,0 +1,26 @@
+# Abhängigkeiten und Build
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vite/
+
+# Echte Familiendaten – nie ins Repo (siehe CLAUDE.md, Datenschutz)
+*.ged
+!tests/fixtures/*.ged
+*.ahn
+*.cfg
+*.zip
+privat/
+echt/
+exporte/
+fotos/
+Ahnenfotos/
+
+# Umgebung
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.log
