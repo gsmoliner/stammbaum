@@ -38,5 +38,5 @@ vorgehen und diese Datei nachziehen.
 ## 4. Bearbeiter hinzufügen (ab Phase 6)
 1. Hauptnutzer: in der App „Bearbeiter einladen“ → E-Mail eintragen (gibt den Ordner `Stammbaum` frei).
 2. Bearbeiter: App-Link öffnen → mit eigenem Google-Konto anmelden → „Freigegebenen Stammbaum öffnen“ →
-   Ordner `Stammbaum` in der Google-Dateiauswahl wählen (einmalig).
+   Datei `stammbaum.json` in der Google-Dateiauswahl wählen (einmalig; der Ordner allein genügt nicht).
 3. Handy: Link im Browser öffnen, „Zum Startbildschirm hinzufügen“.

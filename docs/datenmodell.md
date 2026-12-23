@@ -11,6 +11,10 @@ Stammbaum/                      ← von der App angelegt; dieser Ordner wird fü
     ├── stammbaum-JJJJ-MM-TT-HHMM.json
     └── stammbaum-JJJJ-MM-TT-HHMM.ged
 ```
+**Fotos, Stand 2026-12-23:** Die Anzeigefassungen kommen nicht als Einzeldateien, sondern gesammelt in wenige
+gemeinsame Dateien, die der Eigentümer anlegt (Grund in `entscheidungen.md`). Aufbau und Größe werden in Phase 3
+festgelegt; danach diesen Abschnitt, `Fotos/` oben und `Medium.driveId…` nachziehen.
+
 Die App merkt sich Konto, Datei-ID und zuletzt abgeglichene Fassung lokal (IndexedDB). Fehlen sie, sucht sie per
 `files.list` nach der Datei `stammbaum.json` (bei `drive.file` nur sichtbar, wenn von der App angelegt oder per
 Picker gewählt).

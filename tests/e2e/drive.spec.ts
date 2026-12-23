@@ -126,22 +126,3 @@ test("gelöschte Datei: es entsteht kein zweiter Stammbaum", async ({ page, goog
   expect(google.finde("stammbaum.json")).toHaveLength(0);
   await expect(titel(page, "Unser Stammbaum")).toBeVisible();
 });
-
-test("Freigabe-Test läuft durch", async ({ page, google }) => {
-  await page.goto("./#/freigabe-test");
-  await page.getByRole("button", { name: "Mit Google anmelden" }).click();
-  await page.getByLabel("E-Mail-Adresse des zweiten Kontos").fill("zwei@example.org");
-  await page.getByRole("button", { name: "Testordner anlegen und freigeben" }).click();
-  await status(page, "Für zwei@example.org freigegeben");
-  await page.getByRole("button", { name: "a) Ordner wählen" }).click();
-  await status(page, "Neue Datei im Ordner anlegen");
-  await status(page, "Dateien im Ordner sehen: 2 sichtbar");
-  await page.getByRole("button", { name: "b) Dateien wählen" }).click();
-  await status(page, "Ordner von „test-neu.json“ sichtbar: ja");
-  await page.getByRole("button", { name: "Nachsehen" }).click();
-  await status(page, "3 Dateien sichtbar, davon 1 vom zweiten Konto angelegt");
-  await status(page, "„test-daten.json“ lesen: Änderung vom zweiten Konto ist da");
-  await expect(page.getByText("✗")).toHaveCount(0);
-  expect(google.finde("test-neu.json")).toHaveLength(1);
-  await pruefeLesbarkeit(page);
-});

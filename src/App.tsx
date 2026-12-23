@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
-import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
+import { Navigate, Route, Routes, useNavigate } from "react-router";
 import { Rahmen } from "@/components/Rahmen";
 import { Button } from "@/components/ui/button";
 import { Abgleich } from "@/drive/abgleich";
@@ -26,7 +26,6 @@ import muster from "../tests/fixtures/familie-muster.json";
 const Bearbeiten = lazy(async () => ({ default: (await import("@/views/Bearbeiten")).Bearbeiten }));
 const Baumansicht = lazy(async () => ({ default: (await import("@/views/Baumansicht")).Baumansicht }));
 
-const Freigabetest = lazy(async () => ({ default: (await import("@/views/Freigabetest")).Freigabetest }));
 
 const BEISPIEL = "beispiel";
 
@@ -34,15 +33,12 @@ export function App() {
   // Gilt nur für dieses Fenster und übersteht dort das Neuladen.
   const [beispiel, setzeBeispiel] = useState(() => sessionStorage.getItem(BEISPIEL) === "1");
   const navigiere = useNavigate();
-  const { pathname } = useLocation();
   const wechsle = useCallback(() => {
     if (beispiel) sessionStorage.removeItem(BEISPIEL);
     else sessionStorage.setItem(BEISPIEL, "1");
     setzeBeispiel(!beispiel);
     void navigiere("/");
   }, [beispiel, navigiere]);
-
-  if (pathname === "/freigabe-test") return <Suspense fallback={<Laedt />}><Freigabetest /></Suspense>;
 
   return beispiel ? (
     <StandAnbieter key="beispiel" anfang={muster as unknown as Stammbaum} onWechsel={wechsle}>
