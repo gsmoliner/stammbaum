@@ -72,6 +72,19 @@
   --color-frau-rand: var(--frau-rand);
   --color-neutral: var(--neutral);
   --color-neutral-rand: var(--neutral-rand);
+  /* Markiert kurz, von wem man im Stammbaum gerade kommt. */
+  --animate-woher: woher 3s;
+  @keyframes woher {
+    from,
+    80% {
+      outline: 4px dashed var(--primary);
+      outline-offset: 2px;
+    }
+    to {
+      outline: 4px dashed transparent;
+      outline-offset: 2px;
+    }
+  }
 }
 
 @layer base {

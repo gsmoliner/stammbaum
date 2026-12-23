@@ -52,4 +52,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | Acht Sammeldateien für Fotos, die Zuordnung ergibt sich aus der Kennung | Ein neues Foto lädt nur ein Achtel neu hoch, und kein Gerät muss sich merken, was wo liegt. |
 | 2026-12-23 | Originale zusätzlich als gewöhnliche Dateien im Ordner „Fotos“; die App löscht sie nie | Vom Nutzer gewählt. In Google Drive ohne die App ansehbar und nutzbar. |
 | 2026-12-23 | Die App zieht zu Cloudflare Pages um; `CF_PAGES` beim Bauen setzt den Basispfad auf „/“ | Vom Nutzer gewünscht: kürzere Adresse ohne Benutzernamen. Bis zum Umzug laufen beide Adressen, die alte leitet erst danach weiter. |
+| 2026-12-23 | Unter 1024 px Breite eigene Familienansicht statt verkleinertem Baum; der große Baum liegt unter `?gross=1` | Vom Nutzer gewünscht: Am Handy waren Kästchen abgeschnitten. Als eigene Adresse führt „Zurück“ richtig hinaus. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |
