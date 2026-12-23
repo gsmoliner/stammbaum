@@ -24,3 +24,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | `cn` statt `clsx` + `tailwind-merge` | Offizielles Paket von shadcn, von dessen Komponenten vorausgesetzt; ersetzt beide. |
 | 2026-12-23 | Playwright 1.63 mit `@axe-core/playwright`, auch in der CI | Prüft den gebauten Stand samt Kontrast und Beschriftungen, bevor er live geht. `playwright-core` ist per `overrides` auf dieselbe Version festgelegt, sonst passen die Typen nicht zusammen. |
 | 2026-12-23 | Grundschrift 112,5 % statt fester 18 px | Ergibt 18 px und respektiert trotzdem eine im Browser vergrößerte Schrift. |
+| 2026-12-23 | `family-chart` rechnet nur das Layout, gezeichnet wird selbst (React, `d3` zum Verschieben und Zoomen) | Schriftgröße, Tastaturbedienung und Farben bleiben steuerbar; bei zwei Partnern stellt die App die Person in die Mitte, sonst verliefe eine Paarlinie hinter dem ersten Partner. |
+| 2026-12-23 | Details im Baum nur zum Lesen, Bearbeiten als eigenes Formular | Verhindert versehentliche Änderungen; Verlassen mit ungespeicherten Änderungen fragt nach. |
+| 2026-12-23 | Helles Creme für die App, kräftigeres Creme für die Baumfläche; Farben als CSS-Variablen | Der Baum hebt sich ab; „Dunkel“ kommt später als zweiter Farbsatz ohne Umbau dazu. |
+| 2026-12-23 | Suche selbst geschrieben, Trefferliste mit `cmdk` (shadcn „Command“) | Alte Schreibweisen und Tippfehler brauchen eigene Regeln; `cmdk` liefert Tastatur- und Vorlese-Bedienung. |
+| 2026-12-23 | Hash-Router als Daten-Router (`createHashRouter`) | Nur so lässt sich das Verlassen eines ungespeicherten Formulars aufhalten. |

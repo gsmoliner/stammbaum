@@ -1,0 +1,81 @@
+import { useMemo, useState } from "react";
+import { Bildnis } from "@/components/Bildnis";
+import { PersonenAngaben } from "@/components/PersonenZeile";
+import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { suchePersonen } from "@/model/suche";
+import type { Person } from "@/model/typen";
+import { useStand } from "@/stand/kontext";
+
+interface Props {
+  onWahl: (person: Person) => void;
+  /** Nur diese Personen anbieten, z. B. beim Verknüpfen. */
+  auswahl?: Person[];
+  platzhalter?: string;
+  autoFocus?: boolean;
+}
+
+export function PersonenSuche({ onWahl, auswahl, platzhalter = "Name eingeben …", autoFocus }: Props) {
+  const { baum } = useStand();
+  const [text, setzeText] = useState("");
+  const treffer = useMemo(() => {
+    const quelle = auswahl ? { ...baum, personen: Object.fromEntries(auswahl.map((p) => [p.id, p])) } : baum;
+    return suchePersonen(quelle, text);
+  }, [baum, auswahl, text]);
+
+  return (
+    // Gefiltert wird in suchePersonen, das auch Tippfehler und alte Schreibweisen versteht.
+    <Command shouldFilter={false} label="Person suchen" className="h-auto rounded-xl border border-input bg-card">
+      <CommandInput
+        value={text}
+        onValueChange={setzeText}
+        placeholder={platzhalter}
+        autoFocus={autoFocus}
+        className="text-lg"
+      />
+      {/* Die Liste bleibt auch leer im Dokument, weil das Suchfeld für Vorleseprogramme auf sie verweist. */}
+      <CommandList label="Gefundene Personen" className={treffer.length ? "p-1" : undefined}>
+        {treffer.map((person) => (
+          <CommandItem key={person.id} value={person.id} onSelect={() => onWahl(person)}>
+            <Bildnis person={person} />
+            <PersonenAngaben person={person} zusatz={person.weitereNamen?.[0]} />
+          </CommandItem>
+        ))}
+      </CommandList>
+      {text.trim() && (
+        <p role="status" className={treffer.length ? "sr-only" : "px-4 py-5 text-muted-foreground"}>
+          {treffer.length
+            ? `${treffer.length} gefunden`
+            : "Niemand gefunden. Vielleicht hilft nur der Vorname oder ein Teil des Namens."}
+        </p>
+      )}
+    </Command>
+  );
+}
+
+interface DialogProps extends Props {
+  titel: string;
+  hinweis: string;
+  offen: boolean;
+  onOffen: (offen: boolean) => void;
+}
+
+export function SuchDialog({ titel, hinweis, offen, onOffen, onWahl, ...rest }: DialogProps) {
+  return (
+    <Dialog open={offen} onOpenChange={onOffen}>
+      {/* Oben verankert, damit die Liste unter dem Feld wächst und am Handy nicht hinter der Tastatur liegt. */}
+      <DialogContent className="top-4 translate-y-0 sm:top-[12dvh] sm:max-w-2xl">
+        <DialogTitle>{titel}</DialogTitle>
+        <DialogDescription>{hinweis}</DialogDescription>
+        <PersonenSuche
+          {...rest}
+          autoFocus
+          onWahl={(person) => {
+            onOffen(false);
+            onWahl(person);
+          }}
+        />
+      </DialogContent>
+    </Dialog>
+  );
+}

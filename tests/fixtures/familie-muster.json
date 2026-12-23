@@ -1,0 +1,1677 @@
+{
+  "schemaVersion": 1,
+  "meta": {
+    "titel": "Familie Muster",
+    "stammpersonId": "p_friedrich",
+    "erstellt": "2026-12-23T12:00:00.000Z",
+    "geaendert": "2026-12-23T12:00:00.000Z"
+  },
+  "personen": {
+    "p_johann": {
+      "id": "p_johann",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Johann",
+      "nachname": "Muster",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_johann_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "14.3.1868",
+            "art": "genau",
+            "von": {
+              "t": 14,
+              "m": 3,
+              "j": 1868
+            }
+          },
+          "ort": "Musterdorf"
+        },
+        {
+          "id": "p_johann_e2",
+          "art": "taufe",
+          "datum": {
+            "text": "15.3.1868",
+            "art": "genau",
+            "von": {
+              "t": 15,
+              "m": 3,
+              "j": 1868
+            }
+          },
+          "ort": "Musterdorf",
+          "paten": "Matthias Muster, Bauer in Musterdorf"
+        },
+        {
+          "id": "p_johann_e3",
+          "art": "wohnort",
+          "datum": {
+            "text": "1896",
+            "art": "genau",
+            "von": {
+              "j": 1896
+            }
+          },
+          "ort": "Musterdorf",
+          "adresse": "Lindenhof, Musterdorf 7"
+        },
+        {
+          "id": "p_johann_e4",
+          "art": "tod",
+          "datum": {
+            "text": "2.11.1941",
+            "art": "genau",
+            "von": {
+              "t": 2,
+              "m": 11,
+              "j": 1941
+            }
+          },
+          "ort": "Musterdorf",
+          "ursache": "Lungenentzündung"
+        },
+        {
+          "id": "p_johann_e5",
+          "art": "begraebnis",
+          "datum": {
+            "text": "5.11.1941",
+            "art": "genau",
+            "von": {
+              "t": 5,
+              "m": 11,
+              "j": 1941
+            }
+          },
+          "ort": "Musterdorf"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_johann"
+      ],
+      "rufname": "Hans",
+      "weitereNamen": [
+        "vulgo Lindenhofer"
+      ],
+      "beruf": "Bauer am Lindenhof",
+      "religion": "römisch-katholisch",
+      "notiz": "Johann kam als drittes von sieben Kindern am Lindenhof zur Welt. Weil der älteste Bruder früh starb und der zweite nach Übersee ging, übernahm er mit achtundzwanzig Jahren den Hof. Was er vorfand, war ein feuchtes Haus, vier Kühe und eine Wiese, die jedes Frühjahr unter Wasser stand.\n\nEr war kein Mann vieler Worte. In der Familie erzählte man sich, er habe seinen Heiratsantrag am Gartenzaun gemacht, mit dem Rechen in der Hand, und danach gleich weitergearbeitet. Theresia soll gelacht und gesagt haben, er möge wenigstens den Hut abnehmen. Der Hut hing noch Jahrzehnte später im Vorhaus, und wer danach fragte, bekam die Geschichte zu hören.\n\nZwischen 1901 und 1905 legte er mit zwei Nachbarn die untere Wiese trocken. Drei Winter lang gruben sie Gräben, meist bei Frost, weil der Boden dann trug. Als im Jahr darauf zum ersten Mal Weizen auf der Fläche stand, lud er alle, die geholfen hatten, zu Most und Speck. Diese Runde wurde zum Brauch und fand bis in die Fünfzigerjahre jeden Herbst statt.\n\nDer Tod seines Sohnes Josef im Krieg veränderte ihn. Er ging sonntags weiterhin zur Kirche, setzte sich aber nicht mehr auf seinen angestammten Platz, sondern blieb hinten beim Tor stehen. Seine Tochter Elisabeth schrieb später, der Vater habe von diesem Tag an keine Musik mehr hören wollen. Erst als sein Enkel Friedrich geboren wurde, holte er die alte Ziehharmonika wieder vom Dachboden.\n\nDen Hof übergab er 1928 an seinen Sohn Karl. In den Jahren danach schnitzte er Löffel, Rechenzähne und kleine Tiere für die Kinder im Dorf. Eine geschnitzte Kuh mit nur drei Beinen steht noch heute bei der Familie am Fensterbrett."
+    },
+    "p_theresia": {
+      "id": "p_theresia",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Theresia",
+      "nachname": "Muster",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_theresia_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "um 1872",
+            "art": "um",
+            "von": {
+              "j": 1872
+            }
+          },
+          "ort": "Hinterskizz"
+        },
+        {
+          "id": "p_theresia_e2",
+          "art": "tod",
+          "datum": {
+            "text": "Februar 1950",
+            "art": "genau",
+            "von": {
+              "m": 2,
+              "j": 1950
+            }
+          },
+          "ort": "Musterdorf",
+          "alter": "78y"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_johann"
+      ],
+      "rufname": "Resi",
+      "weitereNamen": [
+        "geb. Probst"
+      ],
+      "beruf": "Bäuerin",
+      "notiz": "Theresia wuchs in Hinterskizz auf, einem Weiler mit fünf Häusern. Ihr genaues Geburtsdatum ist nicht bekannt: Sie selbst feierte immer zu Lichtmess, „weil da ohnehin Zeit ist“.\n\nSie führte ein Haushaltsbuch, in dem neben Eiern und Butter auch das Wetter und gelegentlich ein Satz über die Nachbarn stand. Drei dieser Hefte sind erhalten geblieben."
+    },
+    "p_franz": {
+      "id": "p_franz",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Franz",
+      "nachname": "Beispiel",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_franz_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "vor 1870",
+            "art": "vor",
+            "von": {
+              "j": 1870
+            }
+          },
+          "ort": "Beispielbach"
+        },
+        {
+          "id": "p_franz_e2",
+          "art": "tod",
+          "datum": {
+            "text": "nach 1935",
+            "art": "nach",
+            "von": {
+              "j": 1935
+            }
+          }
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_franz1",
+        "f_franz2"
+      ],
+      "beruf": "Schmiedemeister",
+      "weitereNamen": [
+        "auch Beyspiel"
+      ],
+      "notiz": "Franz betrieb die Schmiede am Bach. Nach dem frühen Tod seiner ersten Frau stand er mit zwei halbwüchsigen Kindern allein da und heiratete zwei Jahre später Rosalia, die im Haus gegenüber genäht hatte.\n\nZuletzt ist er auf einer Rechnung von 1935 erwähnt. Wann und wo er starb, konnte bisher niemand herausfinden."
+    },
+    "p_anna": {
+      "id": "p_anna",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Anna",
+      "nachname": "Beispiel",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_anna_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "8.9.1874",
+            "art": "genau",
+            "von": {
+              "t": 8,
+              "m": 9,
+              "j": 1874
+            }
+          },
+          "ort": "Beispielbach"
+        },
+        {
+          "id": "p_anna_e2",
+          "art": "tod",
+          "datum": {
+            "text": "9.1.1919",
+            "art": "genau",
+            "von": {
+              "t": 9,
+              "m": 1,
+              "j": 1919
+            }
+          },
+          "ort": "Beispielbach",
+          "ursache": "Spanische Grippe"
+        },
+        {
+          "id": "p_anna_e3",
+          "art": "begraebnis",
+          "datum": {
+            "text": "12.1.1919",
+            "art": "genau",
+            "von": {
+              "t": 12,
+              "m": 1,
+              "j": 1919
+            }
+          },
+          "ort": "Beispielbach"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_franz1"
+      ],
+      "weitereNamen": [
+        "geb. Vorlage"
+      ]
+    },
+    "p_rosalia": {
+      "id": "p_rosalia",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Rosalia",
+      "nachname": "Beispiel",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_rosalia_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "zwischen 1880 und 1885",
+            "art": "zwischen",
+            "von": {
+              "j": 1880
+            },
+            "bis": {
+              "j": 1885
+            }
+          }
+        },
+        {
+          "id": "p_rosalia_e2",
+          "art": "tod",
+          "datum": {
+            "text": "1958",
+            "art": "genau",
+            "von": {
+              "j": 1958
+            }
+          },
+          "ort": "Beispielbach"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_franz2"
+      ],
+      "weitereNamen": [
+        "geb. Entwurf"
+      ],
+      "beruf": "Näherin"
+    },
+    "p_josef": {
+      "id": "p_josef",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Josef",
+      "nachname": "Muster",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_josef_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "2.2.1895",
+            "art": "genau",
+            "von": {
+              "t": 2,
+              "m": 2,
+              "j": 1895
+            }
+          },
+          "ort": "Musterdorf"
+        },
+        {
+          "id": "p_josef_e2",
+          "art": "tod",
+          "datum": {
+            "text": "Sommer 1916",
+            "art": "freitext"
+          },
+          "ort": "Galizien",
+          "ursache": "Gefallen im 1. Weltkrieg"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "notiz": "Josef spielte Flügelhorn in der Dorfmusik. Seine letzte Karte ist mit Bleistift geschrieben und kaum noch lesbar. Der Schluss lautet: „Heb mir das Horn auf.“",
+      "elternFamilieId": "f_johann"
+    },
+    "p_karl": {
+      "id": "p_karl",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Karl",
+      "nachname": "Muster",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_karl_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "21.6.1897",
+            "art": "genau",
+            "von": {
+              "t": 21,
+              "m": 6,
+              "j": 1897
+            }
+          },
+          "ort": "Musterdorf"
+        },
+        {
+          "id": "p_karl_e2",
+          "art": "taufe",
+          "datum": {
+            "text": "22.6.1897",
+            "art": "genau",
+            "von": {
+              "t": 22,
+              "m": 6,
+              "j": 1897
+            }
+          },
+          "ort": "Musterdorf",
+          "paten": "Karl Probst, Onkel"
+        },
+        {
+          "id": "p_karl_e3",
+          "art": "firmung",
+          "datum": {
+            "text": "1909",
+            "art": "genau",
+            "von": {
+              "j": 1909
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        },
+        {
+          "id": "p_karl_e4",
+          "art": "tod",
+          "datum": {
+            "text": "30.10.1978",
+            "art": "genau",
+            "von": {
+              "t": 30,
+              "m": 10,
+              "j": 1978
+            }
+          },
+          "ort": "Musterdorf"
+        },
+        {
+          "id": "p_karl_e5",
+          "art": "begraebnis",
+          "datum": {
+            "text": "3.11.1978",
+            "art": "genau",
+            "von": {
+              "t": 3,
+              "m": 11,
+              "j": 1978
+            }
+          },
+          "ort": "Musterdorf"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_karl"
+      ],
+      "beruf": "Bauer, später auch Bürgermeister",
+      "religion": "römisch-katholisch",
+      "ausbildung": "Ackerbauschule in Neustadt an der Probe",
+      "notiz": "Karl hatte eigentlich Lehrer werden wollen. Als sein Bruder Josef nicht aus dem Krieg zurückkam, blieb er am Hof und sprach nie darüber, ob ihm das leidtat. Seine Bücher aber standen in der Stube neben dem Radio, und wer von den Kindern lesen wollte, musste nicht fragen.\n\nVon 1946 bis 1961 war er Bürgermeister. In diese Zeit fielen der Bau der neuen Volksschule und die Wasserleitung ins Oberdorf. Um beides wurde heftig gestritten. Karl soll nach einer besonders lauten Sitzung gesagt haben, man könne sich mit ihm über alles einigen, nur nicht nach zehn Uhr abends.",
+      "elternFamilieId": "f_johann"
+    },
+    "p_maria": {
+      "id": "p_maria",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Maria",
+      "nachname": "Muster",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_maria_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "4.5.1901",
+            "art": "genau",
+            "von": {
+              "t": 4,
+              "m": 5,
+              "j": 1901
+            }
+          },
+          "ort": "Beispielbach"
+        },
+        {
+          "id": "p_maria_e2",
+          "art": "taufe",
+          "datum": {
+            "text": "5.5.1901",
+            "art": "genau",
+            "von": {
+              "t": 5,
+              "m": 5,
+              "j": 1901
+            }
+          },
+          "ort": "Beispielbach",
+          "paten": "Maria Vorlage, Großmutter"
+        },
+        {
+          "id": "p_maria_e3",
+          "art": "firmung",
+          "datum": {
+            "text": "1913",
+            "art": "genau",
+            "von": {
+              "j": 1913
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        },
+        {
+          "id": "p_maria_e4",
+          "art": "wohnort",
+          "datum": {
+            "text": "1923",
+            "art": "genau",
+            "von": {
+              "j": 1923
+            }
+          },
+          "ort": "Musterdorf",
+          "adresse": "Lindenhof, Musterdorf 7"
+        },
+        {
+          "id": "p_maria_e5",
+          "art": "tod",
+          "datum": {
+            "text": "17.12.1989",
+            "art": "genau",
+            "von": {
+              "t": 17,
+              "m": 12,
+              "j": 1989
+            }
+          },
+          "ort": "Neustadt an der Probe",
+          "ursache": "Altersschwäche"
+        },
+        {
+          "id": "p_maria_e6",
+          "art": "begraebnis",
+          "datum": {
+            "text": "21.12.1989",
+            "art": "genau",
+            "von": {
+              "t": 21,
+              "m": 12,
+              "j": 1989
+            }
+          },
+          "ort": "Musterdorf"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_karl"
+      ],
+      "rufname": "Mizzi",
+      "weitereNamen": [
+        "geb. Beispiel"
+      ],
+      "beruf": "Bäuerin und Köchin",
+      "religion": "römisch-katholisch",
+      "notiz": "Maria kam im Haus neben der Schmiede zur Welt und behauptete ihr Leben lang, sie könne am Klang eines Hammers erkennen, wer ihn führt. Als sie siebzehn war, starb ihre Mutter an der Spanischen Grippe. Von da an führte sie den Haushalt für den Vater und den jüngeren Bruder Georg, bis Franz ein zweites Mal heiratete.\n\nMit neunzehn ging sie als Küchenhilfe nach Neustadt an der Probe. Im Gasthof „Zum Muster“ lernte sie kochen, rechnen und, wie sie sagte, „die Leute lesen, bevor sie bestellen“. Dort kehrte an Markttagen auch Karl ein. Er bestellte immer dasselbe, und als es die Suppe eines Tages nicht gab, setzte er sich trotzdem hin. Die beiden heirateten im Mai 1923.\n\nAm Lindenhof hatte sie es anfangs nicht leicht. Ihre Schwiegermutter Theresia war es gewohnt, dass in ihrer Küche nichts verrückt wurde. Der Friede begann mit einem Strudelteig: Maria zog ihn so dünn aus, dass man darunter die Zeitung lesen konnte. Theresia las tatsächlich eine halbe Spalte vor, nickte und überließ ihr von da an den Herd.\n\nMaria brachte vier Kinder zur Welt. Der älteste Sohn Karl kam aus dem Zweiten Weltkrieg nicht zurück. Er gilt seit Februar 1945 als vermisst. Bis ins hohe Alter deckte sie am Heiligen Abend einen Platz mehr. Sie erklärte das nie, und niemand am Tisch fragte.\n\nNach dem Krieg kochte sie für Hochzeiten in der ganzen Gegend. Ihr Kochbuch besteht aus losen Zetteln, Kalenderblättern und der Rückseite einer Stromrechnung. Mengenangaben gibt es kaum. Neben dem Rezept für Marillenknödel steht nur: „Teig wie immer, aber freundlicher.“\n\nMit achtundsechzig lernte sie noch schwimmen, weil die Enkelin Brigitte es ihr nicht zutraute. Sie trug dabei eine Badehaube mit gelben Blumen und schwamm genau eine Länge, langsam und mit erhobenem Kopf. Danach sagte sie, das reiche jetzt.\n\nIhre letzten Jahre verbrachte sie bei ihrer Tochter Johanna in Neustadt. Dort saß sie am liebsten am Küchenfenster und kommentierte, was auf der Straße geschah. Sie starb eine Woche vor Weihnachten. Zum Begräbnis kamen so viele Menschen, dass die Musik zweimal spielen musste, bis alle in der Kirche waren.",
+      "elternFamilieId": "f_franz1"
+    },
+    "p_elisabeth": {
+      "id": "p_elisabeth",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Elisabeth",
+      "nachname": "Muster",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_elisabeth_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "19.11.1904",
+            "art": "genau",
+            "von": {
+              "t": 19,
+              "m": 11,
+              "j": 1904
+            }
+          },
+          "ort": "Musterdorf"
+        },
+        {
+          "id": "p_elisabeth_e2",
+          "art": "tod",
+          "datum": {
+            "text": "1991",
+            "art": "genau",
+            "von": {
+              "j": 1991
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "rufname": "Schwester Klara",
+      "beruf": "Ordensschwester und Lehrerin",
+      "notiz": "Elisabeth trat mit einundzwanzig Jahren ins Kloster ein und unterrichtete vierzig Jahre lang Handarbeit und Rechnen. Ihre Briefe sind die wichtigste Quelle für die Geschichte der Familie.",
+      "elternFamilieId": "f_johann"
+    },
+    "p_georg": {
+      "id": "p_georg",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Georg",
+      "nachname": "Beispiel",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_georg_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "1905",
+            "art": "genau",
+            "von": {
+              "j": 1905
+            }
+          },
+          "ort": "Beispielbach"
+        },
+        {
+          "id": "p_georg_e2",
+          "art": "tod",
+          "datum": {
+            "text": "11.4.1977",
+            "art": "genau",
+            "von": {
+              "t": 11,
+              "m": 4,
+              "j": 1977
+            }
+          },
+          "ort": "Beispielbach"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_georg"
+      ],
+      "beruf": "Schmied, dann Landmaschinenhändler",
+      "elternFamilieId": "f_franz1"
+    },
+    "p_paula": {
+      "id": "p_paula",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Paula",
+      "nachname": "Beispiel",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_paula_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "27.7.1908",
+            "art": "genau",
+            "von": {
+              "t": 27,
+              "m": 7,
+              "j": 1908
+            }
+          },
+          "ort": "Oberprob"
+        },
+        {
+          "id": "p_paula_e2",
+          "art": "tod",
+          "datum": {
+            "text": "um 1980",
+            "art": "um",
+            "von": {
+              "j": 1980
+            }
+          }
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_georg"
+      ],
+      "weitereNamen": [
+        "geb. Skizze"
+      ]
+    },
+    "p_hermine": {
+      "id": "p_hermine",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Hermine",
+      "nachname": "Beispiel",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_hermine_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "30.8.1922",
+            "art": "genau",
+            "von": {
+              "t": 30,
+              "m": 8,
+              "j": 1922
+            }
+          },
+          "ort": "Beispielbach"
+        },
+        {
+          "id": "p_hermine_e2",
+          "art": "tod",
+          "datum": {
+            "text": "5.3.2010",
+            "art": "genau",
+            "von": {
+              "t": 5,
+              "m": 3,
+              "j": 2010
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "beruf": "Postbeamtin",
+      "notiz": "Hermine blieb unverheiratet und reiste, sooft es ging. Ihre Reisekasse war eine Keksdose mit der Aufschrift „Kohlen“.",
+      "elternFamilieId": "f_franz2"
+    },
+    "p_karljun": {
+      "id": "p_karljun",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Karl",
+      "nachname": "Muster",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_karljun_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "9.1.1925",
+            "art": "genau",
+            "von": {
+              "t": 9,
+              "m": 1,
+              "j": 1925
+            }
+          },
+          "ort": "Musterdorf"
+        },
+        {
+          "id": "p_karljun_e2",
+          "art": "tod",
+          "datum": {
+            "text": "vermisst seit Februar 1945",
+            "art": "freitext"
+          }
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "rufname": "Karli",
+      "notiz": "Karl war Tischlerlehrling, als er einberufen wurde. Seine letzte Nachricht ist vom Jänner 1945.",
+      "elternFamilieId": "f_karl"
+    },
+    "p_johanna": {
+      "id": "p_johanna",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Johanna",
+      "nachname": "Modell",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_johanna_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "24.6.1929",
+            "art": "genau",
+            "von": {
+              "t": 24,
+              "m": 6,
+              "j": 1929
+            }
+          },
+          "ort": "Musterdorf"
+        },
+        {
+          "id": "p_johanna_e2",
+          "art": "tod",
+          "datum": {
+            "text": "8.8.2015",
+            "art": "genau",
+            "von": {
+              "t": 8,
+              "m": 8,
+              "j": 2015
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_leopold"
+      ],
+      "rufname": "Hanni",
+      "weitereNamen": [
+        "geb. Muster"
+      ],
+      "beruf": "Schneiderin",
+      "elternFamilieId": "f_karl"
+    },
+    "p_leopold": {
+      "id": "p_leopold",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Leopold",
+      "nachname": "Modell",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_leopold_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "3.12.1926",
+            "art": "genau",
+            "von": {
+              "t": 3,
+              "m": 12,
+              "j": 1926
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        },
+        {
+          "id": "p_leopold_e2",
+          "art": "tod",
+          "datum": {
+            "text": "1999",
+            "art": "genau",
+            "von": {
+              "j": 1999
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_leopold"
+      ],
+      "rufname": "Poldi",
+      "beruf": "Eisenbahner"
+    },
+    "p_rosa": {
+      "id": "p_rosa",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Rosa",
+      "nachname": "Muster",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_rosa_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "6.10.1934",
+            "art": "genau",
+            "von": {
+              "t": 6,
+              "m": 10,
+              "j": 1934
+            }
+          },
+          "ort": "Musterdorf"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "beruf": "Volksschullehrerin in Ruhe",
+      "titel": "Oberschulrätin",
+      "elternFamilieId": "f_karl"
+    },
+    "p_friedrich": {
+      "id": "p_friedrich",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Friedrich",
+      "nachname": "Muster",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_friedrich_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "12.5.1938",
+            "art": "genau",
+            "von": {
+              "t": 12,
+              "m": 5,
+              "j": 1938
+            }
+          },
+          "ort": "Musterdorf"
+        },
+        {
+          "id": "p_friedrich_e2",
+          "art": "taufe",
+          "datum": {
+            "text": "15.5.1938",
+            "art": "genau",
+            "von": {
+              "t": 15,
+              "m": 5,
+              "j": 1938
+            }
+          },
+          "ort": "Musterdorf",
+          "paten": "Georg Beispiel, Onkel"
+        },
+        {
+          "id": "p_friedrich_e3",
+          "art": "firmung",
+          "datum": {
+            "text": "1950",
+            "art": "genau",
+            "von": {
+              "j": 1950
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        },
+        {
+          "id": "p_friedrich_e4",
+          "art": "wohnort",
+          "datum": {
+            "text": "1965",
+            "art": "genau",
+            "von": {
+              "j": 1965
+            }
+          },
+          "ort": "Neustadt an der Probe",
+          "adresse": "Musterweg 12"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_friedrich1",
+        "f_friedrich2"
+      ],
+      "rufname": "Fritz",
+      "beruf": "Uhrmachermeister",
+      "ausbildung": "Lehre bei Uhrmacher Raster in Neustadt an der Probe, Meisterprüfung 1961",
+      "religion": "römisch-katholisch",
+      "notiz": "Friedrich zerlegte mit neun Jahren die Küchenuhr, weil sie nachging. Zusammengebaut ging sie vor. Sein Vater Karl stellte sie nie wieder richtig, sondern sagte, so sei man wenigstens pünktlich.\n\nNach der Volksschule begann er eine Uhrmacherlehre in Neustadt an der Probe. Der Weg dorthin dauerte mit dem Rad fast eine Stunde, im Winter ging er zu Fuß zur Bahn. 1959 heiratete er Gertrude, ein Jahr darauf wurde Peter geboren. Gertrude starb im Herbst 1963 nach kurzer Krankheit. Die folgenden Monate wohnten Friedrich und der kleine Peter wieder am Lindenhof.\n\n1965 heiratete er Ingrid. Mit ihr eröffnete er ein eigenes Geschäft am Hauptplatz. Sie führte die Bücher und den Verkauf, er saß hinten in der Werkstatt, meist mit der Lupe im Auge und dem Radio daneben. Monika und Thomas machten ihre Aufgaben oft zwischen den Wanduhren und gewöhnten sich daran, dass es zur vollen Stunde laut wurde.\n\nDas Geschäft übergab er im Jahr 2000. Die Turmuhr von Musterdorf betreut er bis heute.",
+      "elternFamilieId": "f_karl"
+    },
+    "p_gertrude": {
+      "id": "p_gertrude",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Gertrude",
+      "nachname": "Muster",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_gertrude_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "1.4.1940",
+            "art": "genau",
+            "von": {
+              "t": 1,
+              "m": 4,
+              "j": 1940
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        },
+        {
+          "id": "p_gertrude_e2",
+          "art": "tod",
+          "datum": {
+            "text": "22.10.1963",
+            "art": "genau",
+            "von": {
+              "t": 22,
+              "m": 10,
+              "j": 1963
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_friedrich1"
+      ],
+      "rufname": "Trude",
+      "weitereNamen": [
+        "geb. Schema"
+      ]
+    },
+    "p_ingrid": {
+      "id": "p_ingrid",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Ingrid",
+      "nachname": "Muster",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_ingrid_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "17.7.1943",
+            "art": "genau",
+            "von": {
+              "t": 17,
+              "m": 7,
+              "j": 1943
+            }
+          },
+          "ort": "Oberprob"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_friedrich2"
+      ],
+      "weitereNamen": [
+        "geb. Format"
+      ],
+      "beruf": "Kauffrau"
+    },
+    "p_walter": {
+      "id": "p_walter",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Walter",
+      "nachname": "Beispiel",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_walter_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "1931",
+            "art": "genau",
+            "von": {
+              "j": 1931
+            }
+          },
+          "ort": "Beispielbach"
+        },
+        {
+          "id": "p_walter_e2",
+          "art": "tod",
+          "datum": {
+            "text": "13.6.2008",
+            "art": "genau",
+            "von": {
+              "t": 13,
+              "m": 6,
+              "j": 2008
+            }
+          },
+          "ort": "Beispielbach"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_walter"
+      ],
+      "beruf": "Landmaschinenhändler",
+      "elternFamilieId": "f_georg"
+    },
+    "p_helga": {
+      "id": "p_helga",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Helga",
+      "nachname": "Beispiel",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_helga_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "März 1935",
+            "art": "genau",
+            "von": {
+              "m": 3,
+              "j": 1935
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_walter"
+      ],
+      "weitereNamen": [
+        "geb. Raster"
+      ]
+    },
+    "p_edith": {
+      "id": "p_edith",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Edith",
+      "nachname": "Beispiel",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_edith_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "29.2.1936",
+            "art": "genau",
+            "von": {
+              "t": 29,
+              "m": 2,
+              "j": 1936
+            }
+          },
+          "ort": "Beispielbach"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_rudolf"
+      ],
+      "beruf": "Fotografin",
+      "weitereNamen": [
+        "geschiedene Motiv"
+      ],
+      "elternFamilieId": "f_georg"
+    },
+    "p_rudolf": {
+      "id": "p_rudolf",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Rudolf",
+      "nachname": "Motiv",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_rudolf_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "ca. 1932",
+            "art": "um",
+            "von": {
+              "j": 1932
+            }
+          }
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [
+        "f_rudolf"
+      ]
+    },
+    "p_brigitte": {
+      "id": "p_brigitte",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Brigitte",
+      "nachname": "Modell",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_brigitte_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "2.3.1955",
+            "art": "genau",
+            "von": {
+              "t": 2,
+              "m": 3,
+              "j": 1955
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "beruf": "Schwimmlehrerin",
+      "elternFamilieId": "f_leopold"
+    },
+    "p_gerhard": {
+      "id": "p_gerhard",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Gerhard",
+      "nachname": "Modell",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_gerhard_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "15.9.1958",
+            "art": "genau",
+            "von": {
+              "t": 15,
+              "m": 9,
+              "j": 1958
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "beruf": "Lokführer",
+      "elternFamilieId": "f_leopold"
+    },
+    "p_peter": {
+      "id": "p_peter",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Peter",
+      "nachname": "Muster",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_peter_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "28.6.1960",
+            "art": "genau",
+            "von": {
+              "t": 28,
+              "m": 6,
+              "j": 1960
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "beruf": "Tischlermeister",
+      "elternFamilieId": "f_friedrich1"
+    },
+    "p_monika": {
+      "id": "p_monika",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Monika",
+      "nachname": "Muster",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_monika_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "11.11.1966",
+            "art": "genau",
+            "von": {
+              "t": 11,
+              "m": 11,
+              "j": 1966
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "titel": "Dr.",
+      "beruf": "Ärztin",
+      "elternFamilieId": "f_friedrich2"
+    },
+    "p_thomas": {
+      "id": "p_thomas",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Thomas",
+      "nachname": "Muster",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_thomas_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "7.1.1969",
+            "art": "genau",
+            "von": {
+              "t": 7,
+              "m": 1,
+              "j": 1969
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "beruf": "Uhrmacher",
+      "notiz": "Thomas führt seit 2000 das Geschäft am Hauptplatz weiter.",
+      "elternFamilieId": "f_friedrich2"
+    },
+    "p_andreas": {
+      "id": "p_andreas",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Andreas",
+      "nachname": "Beispiel",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_andreas_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "1962",
+            "art": "genau",
+            "von": {
+              "j": 1962
+            }
+          },
+          "ort": "Beispielbach"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "elternFamilieId": "f_walter"
+    },
+    "p_sabine": {
+      "id": "p_sabine",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Sabine",
+      "nachname": "Motiv",
+      "geschlecht": "w",
+      "ereignisse": [
+        {
+          "id": "p_sabine_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "23.4.1965",
+            "art": "genau",
+            "von": {
+              "t": 23,
+              "m": 4,
+              "j": 1965
+            }
+          },
+          "ort": "Beispielbach"
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "beruf": "Grafikerin",
+      "elternFamilieId": "f_rudolf"
+    },
+    "p_ignaz": {
+      "id": "p_ignaz",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "vorname": "Ignaz",
+      "nachname": "Muster",
+      "geschlecht": "m",
+      "ereignisse": [
+        {
+          "id": "p_ignaz_e1",
+          "art": "geburt",
+          "datum": {
+            "text": "angeblich um die Franzosenzeit",
+            "art": "freitext"
+          }
+        },
+        {
+          "id": "p_ignaz_e2",
+          "art": "tod",
+          "datum": {
+            "text": "56",
+            "art": "freitext"
+          }
+        }
+      ],
+      "medienIds": [],
+      "familienIds": [],
+      "notiz": "Name aus einer alten Bibel am Dachboden. Die Verbindung zur Familie ist ungeklärt."
+    }
+  },
+  "familien": {
+    "f_johann": {
+      "id": "f_johann",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "partner1Id": "p_johann",
+      "partner2Id": "p_theresia",
+      "kinderIds": [
+        "p_josef",
+        "p_karl",
+        "p_elisabeth"
+      ],
+      "ereignisse": [
+        {
+          "id": "f_johann_e1",
+          "art": "heirat",
+          "datum": {
+            "text": "18.2.1894",
+            "art": "genau",
+            "von": {
+              "t": 18,
+              "m": 2,
+              "j": 1894
+            }
+          },
+          "ort": "Musterdorf"
+        }
+      ]
+    },
+    "f_franz1": {
+      "id": "f_franz1",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "partner1Id": "p_franz",
+      "partner2Id": "p_anna",
+      "kinderIds": [
+        "p_maria",
+        "p_georg"
+      ],
+      "ereignisse": [
+        {
+          "id": "f_franz1_e1",
+          "art": "heirat",
+          "datum": {
+            "text": "1899",
+            "art": "genau",
+            "von": {
+              "j": 1899
+            }
+          },
+          "ort": "Beispielbach"
+        }
+      ]
+    },
+    "f_franz2": {
+      "id": "f_franz2",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "partner1Id": "p_franz",
+      "partner2Id": "p_rosalia",
+      "kinderIds": [
+        "p_hermine"
+      ],
+      "ereignisse": [
+        {
+          "id": "f_franz2_e1",
+          "art": "heirat",
+          "datum": {
+            "text": "1921",
+            "art": "genau",
+            "von": {
+              "j": 1921
+            }
+          },
+          "ort": "Beispielbach"
+        }
+      ]
+    },
+    "f_karl": {
+      "id": "f_karl",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "partner1Id": "p_karl",
+      "partner2Id": "p_maria",
+      "kinderIds": [
+        "p_karljun",
+        "p_johanna",
+        "p_rosa",
+        "p_friedrich"
+      ],
+      "ereignisse": [
+        {
+          "id": "f_karl_e1",
+          "art": "heirat",
+          "datum": {
+            "text": "12.5.1923",
+            "art": "genau",
+            "von": {
+              "t": 12,
+              "m": 5,
+              "j": 1923
+            }
+          },
+          "ort": "Musterdorf"
+        }
+      ]
+    },
+    "f_georg": {
+      "id": "f_georg",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "partner1Id": "p_georg",
+      "partner2Id": "p_paula",
+      "kinderIds": [
+        "p_walter",
+        "p_edith"
+      ],
+      "ereignisse": [
+        {
+          "id": "f_georg_e1",
+          "art": "heirat",
+          "datum": {
+            "text": "um 1930",
+            "art": "um",
+            "von": {
+              "j": 1930
+            }
+          },
+          "ort": "Beispielbach"
+        }
+      ]
+    },
+    "f_leopold": {
+      "id": "f_leopold",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "partner1Id": "p_leopold",
+      "partner2Id": "p_johanna",
+      "kinderIds": [
+        "p_brigitte",
+        "p_gerhard"
+      ],
+      "ereignisse": [
+        {
+          "id": "f_leopold_e1",
+          "art": "heirat",
+          "datum": {
+            "text": "Juni 1953",
+            "art": "genau",
+            "von": {
+              "m": 6,
+              "j": 1953
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ]
+    },
+    "f_friedrich1": {
+      "id": "f_friedrich1",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "partner1Id": "p_friedrich",
+      "partner2Id": "p_gertrude",
+      "kinderIds": [
+        "p_peter"
+      ],
+      "ereignisse": [
+        {
+          "id": "f_friedrich1_e1",
+          "art": "heirat",
+          "datum": {
+            "text": "26.9.1959",
+            "art": "genau",
+            "von": {
+              "t": 26,
+              "m": 9,
+              "j": 1959
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ]
+    },
+    "f_friedrich2": {
+      "id": "f_friedrich2",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "partner1Id": "p_friedrich",
+      "partner2Id": "p_ingrid",
+      "kinderIds": [
+        "p_monika",
+        "p_thomas"
+      ],
+      "ereignisse": [
+        {
+          "id": "f_friedrich2_e1",
+          "art": "heirat",
+          "datum": {
+            "text": "5.6.1965",
+            "art": "genau",
+            "von": {
+              "t": 5,
+              "m": 6,
+              "j": 1965
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ]
+    },
+    "f_walter": {
+      "id": "f_walter",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "partner1Id": "p_walter",
+      "partner2Id": "p_helga",
+      "kinderIds": [
+        "p_andreas"
+      ],
+      "ereignisse": [
+        {
+          "id": "f_walter_e1",
+          "art": "heirat",
+          "datum": {
+            "text": "1960",
+            "art": "genau",
+            "von": {
+              "j": 1960
+            }
+          },
+          "ort": "Beispielbach"
+        }
+      ]
+    },
+    "f_rudolf": {
+      "id": "f_rudolf",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "entwurf@example.org",
+      "partner1Id": "p_rudolf",
+      "partner2Id": "p_edith",
+      "kinderIds": [
+        "p_sabine"
+      ],
+      "ereignisse": [
+        {
+          "id": "f_rudolf_e1",
+          "art": "heirat",
+          "datum": {
+            "text": "1963",
+            "art": "genau",
+            "von": {
+              "j": 1963
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        },
+        {
+          "id": "f_rudolf_e2",
+          "art": "scheidung",
+          "datum": {
+            "text": "1971",
+            "art": "genau",
+            "von": {
+              "j": 1971
+            }
+          },
+          "ort": "Neustadt an der Probe"
+        }
+      ]
+    }
+  },
+  "medien": {},
+  "orte": {},
+  "papierkorb": [],
+  "verlauf": [],
+  "ignorierteHinweise": []
+}

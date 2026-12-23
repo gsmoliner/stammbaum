@@ -1,0 +1,180 @@
+import { useId, useMemo, useState, type FormEvent } from "react";
+import { DatumFeld } from "@/components/DatumFeld";
+import { PersonenSuche } from "@/components/PersonenSuche";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { familienVon, partnerIn, vollerName } from "@/model/abfragen";
+import {
+  moeglicheVerwandte,
+  neueId,
+  neuePerson,
+  speicherePerson,
+  verknuepfe,
+  type Verwandtschaft,
+} from "@/model/bearbeiten";
+import { leseDatum } from "@/model/datum";
+import type { Geschlecht, Person } from "@/model/typen";
+import { useStand } from "@/stand/kontext";
+
+const ROLLEN: Record<Verwandtschaft, string> = {
+  vater: "Vater",
+  mutter: "Mutter",
+  partner: "Partner/in",
+  kind: "Kind",
+};
+
+interface Props {
+  /** Ohne Bezug entsteht eine Person ohne Verknüpfung. */
+  bezug?: { person: Person; art: Verwandtschaft };
+  onZu: () => void;
+  onFertig?: (person: Person) => void;
+}
+
+/** Nur einbinden, solange der Dialog offen sein soll; so beginnt er jedes Mal leer. */
+export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
+  const { baum, aendere } = useStand();
+  const id = useId();
+  const [vorhandene, setzeVorhandene] = useState(false);
+  const [vorname, setzeVorname] = useState("");
+  const [nachname, setzeNachname] = useState(
+    bezug && bezug.art !== "partner" && bezug.art !== "mutter" ? bezug.person.nachname : "",
+  );
+  const [geschlecht, setzeGeschlecht] = useState<Geschlecht>(vorgabe(bezug));
+  const [geburt, setzeGeburt] = useState("");
+  const [fehler, setzeFehler] = useState("");
+
+  const familien = bezug?.art === "kind" ? familienVon(baum, bezug.person) : [];
+  const [familieId, setzeFamilieId] = useState(familien.at(-1)?.id ?? "");
+  const auswahl = useMemo(
+    () => (bezug ? moeglicheVerwandte(baum, bezug.person, bezug.art) : []),
+    [baum, bezug],
+  );
+
+  const uebernimm = (person: Person) => {
+    aendere(`${vollerName(person)} hinzugefügt`, (stand, urheber) =>
+      bezug
+        ? verknuepfe(stand, bezug.person.id, person, bezug.art, urheber, familieId || undefined)
+        : speicherePerson(stand, person, urheber),
+    );
+    onZu();
+    onFertig?.(person);
+  };
+
+  const sende = (e: FormEvent) => {
+    e.preventDefault();
+    // Der Dialog liegt im React-Baum des Formulars „Bearbeiten“; dessen Speichern darf nicht mit auslösen.
+    e.stopPropagation();
+    if (!vorname.trim() && !nachname.trim()) {
+      setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
+      return;
+    }
+    const datum = leseDatum(geburt);
+    uebernimm(
+      neuePerson(
+        {
+          vorname: vorname.trim(),
+          nachname: nachname.trim(),
+          geschlecht,
+          ereignisse: datum ? [{ id: neueId("e"), art: "geburt", datum }] : [],
+        },
+        { von: "entwurf@example.org", zeit: new Date().toISOString() },
+      ),
+    );
+  };
+
+  return (
+    <Dialog open onOpenChange={(offen) => !offen && onZu()}>
+      <DialogContent className="sm:max-w-xl">
+        <DialogTitle>{bezug ? `${ROLLEN[bezug.art]} hinzufügen` : "Person hinzufügen"}</DialogTitle>
+        <DialogDescription>
+          {bezug ? `Für ${vollerName(bezug.person)}. ` : ""}Weitere Angaben kannst du später ergänzen.
+        </DialogDescription>
+
+        {familien.length > 0 && bezug && (
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-familie`}>Anderer Elternteil</Label>
+            <NativeSelect id={`${id}-familie`} value={familieId} onChange={(e) => setzeFamilieId(e.target.value)}>
+              {familien.map((f) => {
+                const partner = partnerIn(baum, f, bezug.person);
+                return (
+                  <NativeSelectOption key={f.id} value={f.id}>
+                    {partner ? vollerName(partner) : "Unbekannt"}
+                  </NativeSelectOption>
+                );
+              })}
+              {familien.every((f) => partnerIn(baum, f, bezug.person)) && (
+                <NativeSelectOption value="">Unbekannt</NativeSelectOption>
+              )}
+            </NativeSelect>
+          </div>
+        )}
+
+        {vorhandene ? (
+          <>
+            <PersonenSuche auswahl={auswahl} onWahl={uebernimm} autoFocus platzhalter="Schon eingetragene Person suchen …" />
+            <Button variant="outline" onClick={() => setzeVorhandene(false)}>Stattdessen neue Person eingeben</Button>
+          </>
+        ) : (
+          <form onSubmit={sende} noValidate className="grid gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${id}-vorname`}>Vorname</Label>
+                <Input
+                  id={`${id}-vorname`}
+                  value={vorname}
+                  onChange={(e) => setzeVorname(e.target.value)}
+                  aria-invalid={!!fehler}
+                  aria-describedby={fehler ? `${id}-fehler` : undefined}
+                  autoComplete="off"
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor={`${id}-nachname`}>Nachname</Label>
+                <Input
+                  id={`${id}-nachname`}
+                  value={nachname}
+                  onChange={(e) => setzeNachname(e.target.value)}
+                  autoComplete="off"
+                />
+              </div>
+            </div>
+            {fehler && <p id={`${id}-fehler`} role="alert" className="text-destructive">{fehler}</p>}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid content-start gap-1.5">
+                <Label htmlFor={`${id}-geschlecht`}>Geschlecht</Label>
+                <GeschlechtWahl id={`${id}-geschlecht`} wert={geschlecht} onWert={setzeGeschlecht} />
+              </div>
+              <DatumFeld beschriftung="Geburtsdatum" wert={geburt} onWert={setzeGeburt} />
+            </div>
+            <Button type="submit" size="lg">Hinzufügen</Button>
+            {bezug && auswahl.length > 0 && (
+              <Button type="button" variant="outline" onClick={() => setzeVorhandene(true)}>
+                Schon eingetragene Person wählen
+              </Button>
+            )}
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function vorgabe(bezug: Props["bezug"]): Geschlecht {
+  if (bezug?.art === "vater") return "m";
+  if (bezug?.art === "mutter") return "w";
+  if (bezug?.art === "partner" && bezug.person.geschlecht !== "u") return bezug.person.geschlecht === "m" ? "w" : "m";
+  return "u";
+}
+
+export function GeschlechtWahl({ id, wert, onWert }: { id: string; wert: Geschlecht; onWert: (g: Geschlecht) => void }) {
+  return (
+    <NativeSelect id={id} value={wert} onChange={(e) => onWert(e.target.value as Geschlecht)}>
+      <NativeSelectOption value="u">Nicht angegeben</NativeSelectOption>
+      <NativeSelectOption value="w">Weiblich</NativeSelectOption>
+      <NativeSelectOption value="m">Männlich</NativeSelectOption>
+    </NativeSelect>
+  );
+}

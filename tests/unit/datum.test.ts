@@ -1,0 +1,62 @@
+import { describe, expect, test } from "vitest";
+import { jahreZwischen, leseDatum, zeigeDatum, zeigeJahr } from "@/model/datum";
+
+describe("Datum lesen", () => {
+  test.each([
+    ["1922", "genau", "1922"],
+    ["4.5.1922", "genau", "4. Mai 1922"],
+    ["04. 05. 1922", "genau", "4. Mai 1922"],
+    ["4. Mai 1922", "genau", "4. Mai 1922"],
+    ["4.Mai 1922", "genau", "4. Mai 1922"],
+    ["9. Januar 1919", "genau", "9. Jänner 1919"],
+    ["Jan. 1919", "genau", "Jänner 1919"],
+    ["Feber 1920", "genau", "Februar 1920"],
+    ["5.1922", "genau", "Mai 1922"],
+    ["um 1900", "um", "um 1900"],
+    ["ca. 1900", "um", "um 1900"],
+    ["vor 1750", "vor", "vor 1750"],
+    ["Nach 4.5.1935", "nach", "nach 4. Mai 1935"],
+    ["zwischen 1800 und 1810", "zwischen", "zwischen 1800 und 1810"],
+    ["1800-1810", "zwischen", "zwischen 1800 und 1810"],
+    ["29.2.1936", "genau", "29. Februar 1936"],
+  ])("%s", (eingabe, art, anzeige) => {
+    const datum = leseDatum(eingabe)!;
+    expect(datum.art).toBe(art);
+    expect(datum.text).toBe(eingabe);
+    expect(zeigeDatum(datum)).toBe(anzeige);
+  });
+
+  test.each(["29.2.1935", "31.4.1900", "56", "1 1852", "Sommer 1916", "4. Maier 1900", "zwischen 1810 und 1800", "um Ostern"])(
+    "„%s“ bleibt wortgleich als Freitext erhalten",
+    (eingabe) => {
+      expect(leseDatum(eingabe)).toEqual({ text: eingabe, art: "freitext" });
+      expect(zeigeDatum(leseDatum(eingabe)!)).toBe(eingabe);
+    },
+  );
+
+  test("leere Eingabe ergibt kein Datum", () => {
+    expect(leseDatum("  ")).toBeUndefined();
+  });
+
+  test("Kurzform", () => {
+    expect(zeigeJahr(leseDatum("zwischen 1880 und 1885")!)).toBe("1880–1885");
+    expect(zeigeJahr(leseDatum("um 1872")!)).toBe("um 1872");
+    expect(zeigeJahr(leseDatum("56")!)).toBe("?");
+  });
+});
+
+describe("Jahre zwischen zwei Daten", () => {
+  const jahre = (a: string, b: string) => jahreZwischen(leseDatum(a)!, leseDatum(b)!);
+  test("Geburtstag im Todesjahr zählt nur, wenn er erreicht wurde", () => {
+    expect(jahre("4.5.1901", "3.5.1989")).toEqual({ jahre: 87, ungefaehr: false });
+    expect(jahre("4.5.1901", "4.5.1989")).toEqual({ jahre: 88, ungefaehr: false });
+  });
+  test("fehlender Tag stört nicht, wenn der Monat entscheidet", () => {
+    expect(jahre("März 1901", "17.12.1989")).toEqual({ jahre: 88, ungefaehr: false });
+  });
+  test("unvollständig ist ungefähr, unbestimmt ergibt nichts", () => {
+    expect(jahre("1901", "1989")).toEqual({ jahre: 88, ungefaehr: true });
+    expect(jahre("vor 1901", "1989")).toBeUndefined();
+    expect(jahre("1989", "1901")).toBeUndefined();
+  });
+});

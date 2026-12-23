@@ -1,0 +1,26 @@
+import type { Person } from "@/model/typen";
+import { cn } from "@/lib/utils";
+import { geschlechtsfarbe } from "@/lib/geschlecht";
+
+const GROESSEN = {
+  klein: "size-11 text-lg",
+  mittel: "size-16 text-2xl",
+  gross: "size-24 text-4xl sm:size-28 sm:text-5xl",
+};
+
+/** Platz für das Hauptfoto; solange keines da ist, steht die Initiale. Männer eckig, Frauen rund. */
+export function Bildnis({ person, groesse = "klein" }: { person: Person; groesse?: keyof typeof GROESSEN }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex shrink-0 items-center justify-center border-2 font-serif font-semibold",
+        GROESSEN[groesse],
+        geschlechtsfarbe(person.geschlecht),
+        person.geschlecht === "w" ? "rounded-full" : "rounded-[28%]",
+      )}
+    >
+      {(person.vorname || person.nachname || "?").charAt(0).toUpperCase()}
+    </span>
+  );
+}
