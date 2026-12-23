@@ -1,6 +1,7 @@
 import { Download, Eye, FileInput } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { Papierkorb } from "@/components/Papierkorb";
 import { Sicherungen } from "@/components/Sicherungen";
 import { Button } from "@/components/ui/button";
 import { ladeAlsDatei } from "@/lib/ausgabe";
@@ -37,6 +38,9 @@ export function Daten() {
           <Sicherungen drive={drive} />
         </Abschnitt>
       )}
+      <Abschnitt titel="Papierkorb" text="Gelöschtes bleibt 30 Tage hier und lässt sich zurückholen.">
+        <Papierkorb />
+      </Abschnitt>
       <Abschnitt titel="Als Datei sichern" text="Speichert alle Personen und Notizen in einer Datei, die auch andere Ahnenprogramme lesen. Fotos sind nicht enthalten.">
         <Button onClick={() => ladeAlsDatei(baum)}>
           <Download aria-hidden="true" />

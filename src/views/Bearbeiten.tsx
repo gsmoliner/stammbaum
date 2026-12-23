@@ -1,5 +1,5 @@
 import { Plus, Trash2, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useBlocker, useNavigate, useParams, useSearchParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { DatumFeld } from "@/components/DatumFeld";
@@ -38,7 +38,12 @@ type Formular = {
 };
 
 function ausPerson(p: Person): Formular {
-  const zeile = ({ datum, ...rest }: Ereignis): Zeile => ({ ...rest, datumText: datum?.text ?? "" });
+  const zeile = ({ datum, ...rest }: Ereignis): Zeile => ({
+    ...rest,
+    // „83y“ ist die Schreibweise der Austauschdatei.
+    ...(rest.alter && { alter: rest.alter.replace(/^(\d+)\s*y$/, "$1") }),
+    datumText: datum?.text ?? "",
+  });
   // Die üblichen Ereignisse immer anbieten; leer gebliebene fallen beim Speichern wieder weg.
   const fehlende = FESTE.filter((art) => !p.ereignisse.some((e) => e.art === art));
   return {
@@ -65,6 +70,7 @@ function wendeAn(p: Person, f: Formular): Person {
   const ereignisse = f.ereignisse.flatMap(({ datumText, ...e }): Ereignis[] => {
     const datum = leseDatum(datumText);
     const { id, art, ...inhalt } = e;
+    if (inhalt.alter) inhalt.alter = inhalt.alter.trim().replace(/^(\d+)$/, "$1y");
     const gefuellt = Object.fromEntries(Object.entries(inhalt).filter(([, v]) => v?.trim()));
     // Ein bestehendes „Tod“ ohne Angaben heißt „verstorben, Näheres unbekannt“ und bleibt daher erhalten.
     const bestand = p.ereignisse.some((x) => x.id === id && !x.datum && Object.keys(x).length === 2);
@@ -289,6 +295,25 @@ function Feld({ id, beschriftung, hinweis, className = "", children }: { id: str
   );
 }
 
+type Freitext = "ort" | "paten" | "ursache" | "adresse" | "notiz" | "zeit" | "telefon" | "alter";
+type Selten = "zeit" | "alter" | "telefon" | "notiz";
+
+/** Selten gebraucht, daher erst nach einem Klick oder wenn schon etwas eingetragen ist. */
+const SELTENE: Partial<Record<EreignisArt, Selten[]>> = {
+  geburt: ["zeit", "notiz"],
+  taufe: ["notiz"],
+  firmung: ["notiz"],
+  wohnort: ["telefon", "notiz"],
+  tod: ["zeit", "alter", "notiz"],
+  begraebnis: ["notiz"],
+};
+const SELTENE_NAMEN: Record<Selten, string> = {
+  zeit: "Uhrzeit",
+  alter: "Alter, falls ein Datum fehlt",
+  telefon: "Telefon",
+  notiz: "Anmerkung",
+};
+
 interface EreignisProps {
   zeile: Zeile;
   orteId: string;
@@ -298,12 +323,15 @@ interface EreignisProps {
 
 function EreignisFelder({ zeile, orteId, onAendern, onEntfernen }: EreignisProps) {
   const id = useId();
+  const selten = SELTENE[zeile.art] ?? [];
+  const [mehr, setzeMehr] = useState(() => selten.some((s) => zeile[s]));
   const name = EREIGNIS_NAMEN[zeile.art];
-  const feld = (schluessel: "ort" | "paten" | "ursache" | "adresse" | "notiz", beschriftung: string, liste?: string) => (
+  const feld = (schluessel: Freitext, beschriftung: string, liste?: string, art = "text") => (
     <Feld id={`${id}-${schluessel}`} beschriftung={beschriftung}>
       <Input
         id={`${id}-${schluessel}`}
         list={liste}
+        type={art}
         value={zeile[schluessel] ?? ""}
         onChange={(e) => onAendern({ [schluessel]: e.target.value })}
         autoComplete="off"
@@ -330,6 +358,19 @@ function EreignisFelder({ zeile, orteId, onAendern, onEntfernen }: EreignisProps
       {zeile.art === "tod" && feld("ursache", "Todesursache")}
       {zeile.art === "wohnort" && feld("adresse", "Adresse")}
       {zeile.art === "sonstiges" && feld("notiz", "Was ist geschehen?")}
+      {mehr
+        ? selten.map((s) => (
+            <Fragment key={s}>
+              {/* Eine eingelesene Uhrzeit in anderer Schreibweise könnte das Zeitfeld nicht anzeigen. */}
+              {feld(s, SELTENE_NAMEN[s], undefined, s === "zeit" && /^(\d\d:\d\d)?$/.test(zeile.zeit ?? "") ? "time" : "text")}
+            </Fragment>
+          ))
+        : selten.length > 0 && (
+            <Button type="button" variant="ghost" className="justify-self-start px-2 text-primary" onClick={() => setzeMehr(true)}>
+              <Plus aria-hidden="true" />
+              Mehr Angaben<span className="sr-only"> zu {name}</span>
+            </Button>
+          )}
     </fieldset>
   );
 }

@@ -1,5 +1,5 @@
 import { elternVon, familienVon, nachkommenIds, partnerIds, partnerIn, vorfahrenIds } from "@/model/abfragen";
-import type { Basis, Familie, Geschlecht, Person, Stammbaum } from "@/model/typen";
+import type { Basis, Ereignis, Familie, Geschlecht, Person, Stammbaum } from "@/model/typen";
 
 /** Alle Funktionen lassen den übergebenen Stand unverändert, damit „Rückgängig“ ihn wiederherstellen kann. */
 
@@ -156,6 +156,74 @@ function nachGeburt(personen: Record<string, Person>, ids: string[]): string[] {
   return stelle < 0 ? ids : [...bisher.slice(0, stelle), neu, ...bisher.slice(stelle)];
 }
 
+/** Nimmt jemanden aus einer Familie. Bliebe dort nur eine Person übrig, entfällt die Familie, denn sie sagt nichts mehr aus. */
+function loeseAus(
+  personen: Record<string, Person>,
+  familien: Record<string, Familie>,
+  familieId: string,
+  entfernt: string[],
+  urheber: Urheber,
+) {
+  const alt = familien[familieId];
+  if (!alt) return;
+  const neu = angefasst({ ...alt, kinderIds: alt.kinderIds.filter((k) => !entfernt.includes(k)) }, urheber);
+  if (neu.partner1Id && entfernt.includes(neu.partner1Id)) delete neu.partner1Id;
+  if (neu.partner2Id && entfernt.includes(neu.partner2Id)) delete neu.partner2Id;
+  const mitglieder = [...partnerIds(neu), ...neu.kinderIds];
+  const bleibt = mitglieder.length >= 2;
+  if (bleibt) familien[familieId] = neu;
+  else delete familien[familieId];
+  for (const id of bleibt ? entfernt : [...mitglieder, ...entfernt]) {
+    const p = personen[id];
+    if (!p) continue;
+    const rest = { ...angefasst(p, urheber), familienIds: p.familienIds.filter((f) => f !== familieId) };
+    if (rest.elternFamilieId === familieId) delete rest.elternFamilieId;
+    personen[id] = rest;
+  }
+}
+
+export interface Familienaenderung {
+  ereignisse: Ereignis[];
+  notiz?: string;
+  /** Kinder in der gewünschten Reihenfolge. */
+  kinderIds: string[];
+  /** Partner oder Kinder, die nicht zu dieser Familie gehören. */
+  entfernt: string[];
+}
+
+/** Heirat, Scheidung, Notiz und Reihenfolge der Kinder; löst außerdem falsche Verknüpfungen. */
+export function aendereFamilie(baum: Stammbaum, familieId: string, neu: Familienaenderung, urheber: Urheber): Stammbaum {
+  const alt = baum.familien[familieId];
+  if (!alt) return baum;
+  const personen = { ...baum.personen };
+  // Kinder, die inzwischen dazugekommen sind, stehen nicht in der Auswahl und bleiben hinten angereiht.
+  const gereiht = neu.kinderIds.filter((k) => alt.kinderIds.includes(k));
+  const familien = {
+    ...baum.familien,
+    [familieId]: {
+      ...angefasst(alt, urheber),
+      ereignisse: neu.ereignisse,
+      notiz: neu.notiz,
+      kinderIds: [...gereiht, ...alt.kinderIds.filter((k) => !gereiht.includes(k))],
+    },
+  };
+  if (neu.entfernt.length) loeseAus(personen, familien, familieId, neu.entfernt, urheber);
+  const entfaellt = !familien[familieId];
+  return {
+    ...baum,
+    meta: { ...baum.meta, geaendert: urheber.zeit },
+    personen,
+    familien,
+    papierkorb: entfaellt
+      ? [...baum.papierkorb, { geloescht: urheber.zeit, von: urheber.von, art: "familie", daten: alt }]
+      : baum.papierkorb,
+    verlauf: [
+      ...baum.verlauf,
+      { zeit: urheber.zeit, von: urheber.von, art: entfaellt ? "geloescht" : "geaendert", id: familieId },
+    ],
+  };
+}
+
 /** Legt die Person in den Papierkorb und löst ihre Verknüpfungen. */
 export function loeschePerson(baum: Stammbaum, personId: string, urheber: Urheber): Stammbaum {
   const person = baum.personen[personId];
@@ -165,26 +233,7 @@ export function loeschePerson(baum: Stammbaum, personId: string, urheber: Urhebe
   delete personen[personId];
 
   const betroffen = [person.elternFamilieId, ...person.familienIds].filter((id): id is string => !!id);
-  for (const id of betroffen) {
-    const alt = familien[id];
-    if (!alt) continue;
-    const neu = angefasst({ ...alt, kinderIds: alt.kinderIds.filter((k) => k !== personId) }, urheber);
-    if (neu.partner1Id === personId) delete neu.partner1Id;
-    if (neu.partner2Id === personId) delete neu.partner2Id;
-    const mitglieder = [...partnerIds(neu), ...neu.kinderIds];
-    if (mitglieder.length >= 2) {
-      familien[id] = neu;
-      continue;
-    }
-    // Eine Familie mit nur einer Person sagt nichts mehr aus.
-    delete familien[id];
-    for (const m of mitglieder) {
-      const p = personen[m]!;
-      const rest = { ...angefasst(p, urheber), familienIds: p.familienIds.filter((f) => f !== id) };
-      if (rest.elternFamilieId === id) delete rest.elternFamilieId;
-      personen[m] = rest;
-    }
-  }
+  for (const id of betroffen) loeseAus(personen, familien, id, [personId], urheber);
 
   const meta = { ...baum.meta, geaendert: urheber.zeit };
   if (meta.stammpersonId === personId) delete meta.stammpersonId;

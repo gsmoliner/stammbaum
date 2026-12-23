@@ -4,6 +4,7 @@ import type { Abgleich } from "@/drive/abgleich";
 import { useDrive } from "@/drive/useDrive";
 import type { Hinweis } from "@/gedcom/import";
 import type { Urheber } from "@/model/bearbeiten";
+import { raeumeAuf } from "@/model/papierkorb";
 import type { Stammbaum } from "@/model/typen";
 import { pruefliste } from "@/speicher/browser";
 import type { Schreiber, Speicherstand } from "@/speicher/schreiber";
@@ -77,7 +78,7 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, onWe
 
   const aendere = useCallback<Stand["aendere"]>((text, wandle) => {
     const wer = urheber();
-    setzeStand(({ baum, hinweise }) => ({ baum: wandle(baum, wer), hinweise, vorher: { baum }, text }));
+    setzeStand(({ baum, hinweise }) => ({ baum: raeumeAuf(wandle(baum, wer), wer.zeit), hinweise, vorher: { baum }, text }));
   }, [urheber]);
 
   const rueckgaengig = useCallback(() => {
