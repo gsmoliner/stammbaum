@@ -1,10 +1,11 @@
-import { Network, Pencil } from "lucide-react";
+import { Network, Pencil, Waypoints } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
 import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
+import { Vorlesen } from "@/components/Vorlesen";
 import { Button } from "@/components/ui/button";
 import { alterText, EREIGNIS_NAMEN, lebenszeile, vollerName } from "@/model/abfragen";
 import { sortierwert, zeigeDatum } from "@/model/datum";
@@ -62,10 +63,14 @@ export function Personenkarte() {
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:grid-rows-[auto_1fr]">
         <Abschnitt titel="Familie" className="lg:col-start-2">
           <Angehoerige person={person} />
+          <Button asChild variant="ghost" className="mt-4 -ml-2 px-2 text-primary">
+            <Link to={`/verwandt/-/${id}`}><Waypoints aria-hidden="true" />Wie sind wir verwandt?</Link>
+          </Button>
         </Abschnitt>
         <Abschnitt titel="Lebensgeschichte" className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:p-8">
           {person.notiz ? (
             <div className="max-w-[62ch] font-serif text-[1.1rem] leading-[1.75]">
+              <Vorlesen text={person.notiz} />
               {person.notiz.split(/\n\s*\n/).map((absatz, i) => (
                 <p key={i} className="mb-5 whitespace-pre-line last:mb-0">{absatz}</p>
               ))}

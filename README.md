@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.10.0 | 2026-12-23 | „Heute in der Familie“ mit Gedenktagen, „Wie sind wir verwandt?“, Lebensgeschichte vorlesen |
 | 0.9.0 | 2026-12-23 | Eigene Ansicht am Handy: Eltern, Person, Partner und Kinder untereinander; großer Stammbaum im Vollbild |
 | 0.8.0 | 2026-12-23 | Fotos: viele auf einmal mit Zuordnung zum Prüfen, einzeln auf der Personenkarte, Titel, Datum, Hauptfoto; Originale in Google Drive |
 | 0.7.0 | 2026-12-23 | Besser zurückfinden: „Zurück zu …“, letzte Personen, „Zur Stammperson“, Ausschnitt bleibt; Scheidungszeichen im Stammbaum |

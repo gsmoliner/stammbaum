@@ -23,6 +23,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Sprache:** Deutsch (Österreich). Daten als „4. Mai 1922“, Monate mit „Jänner“.
 - **Schnellsuche** immer erreichbar (Strg+K am PC, Suchfeld oben am Handy), findet Personen auch mit
   Tippfehlern und alten Schreibweisen (ß/ss, ä/ae, Vulgonamen).
+- **Heute in der Familie** (Startseite): Geburts-, Hochzeits- und Todestage von heute und den nächsten sieben Tagen,
+  nur aus vollständigen, genauen Daten; Hochzeitstage geschiedener Paare nicht.
+- **Wie sind wir verwandt?** Zwei Personen wählen: Bezeichnung in einem Satz („Cousine 2. Grades“), darunter der Weg
+  über die gemeinsamen Vorfahren, sonst über Ehen.
+- **Vorlesen** der Lebensgeschichte auf der Personenkarte, sofern das Gerät eine eigene deutsche Stimme hat.
 - **Zurückfinden:** Über jeder Seite stehen „Zurück zu …“ mit Namen, die letzten fünf Personen (nur PC) und „Zur
   Stammperson“. Beim Zurückgehen sind Ausschnitt, Zoom, Suchtext und Rollposition unverändert. Stellt man jemanden in
   die Mitte, gleitet der Baum dorthin, die vorige Person bleibt kurz markiert.

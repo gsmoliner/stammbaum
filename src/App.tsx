@@ -22,6 +22,7 @@ import { FotosEinlesen } from "@/views/FotosEinlesen";
 import { Mehr } from "@/views/Mehr";
 import { Personenkarte } from "@/views/Personenkarte";
 import { Pruefliste } from "@/views/Pruefliste";
+import { Verwandt } from "@/views/Verwandt";
 import { Startseite } from "@/views/Startseite";
 import { Willkommen } from "@/views/Willkommen";
 import muster from "../tests/fixtures/familie-muster.json";
@@ -201,6 +202,7 @@ function Ansichten() {
           <Route path="/baum/alle" element={<Gesamtansicht />} />
           <Route path="/personen" element={<AllePersonen />} />
           <Route path="/baum/:id?" element={<Baumansicht />} />
+          <Route path="/verwandt/:a?/:b?" element={<Verwandt />} />
           <Route path="/mehr" element={<Mehr />} />
           <Route path="/daten" element={<Daten />} />
           <Route path="/fotos" element={<FotosEinlesen />} />
