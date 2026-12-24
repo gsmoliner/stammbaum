@@ -10,6 +10,8 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.38.0 | 2026-12-24 | „Als Poster drucken“: der ganze Stammbaum oder ein Zweig auf A4- oder A3-Blättern zum Zusammenkleben, mit Plan, Schnittlinien und Kleberand, oder als ein großes Blatt für den Copyshop |
+| 0.37.0 | 2026-12-24 | Richtung des Stammbaums wählbar: oben nach unten, unten nach oben, links nach rechts, rechts nach links; auch im ganzen Stammbaum und für Gäste, jedes Gerät merkt sich seine Wahl |
 | 0.36.0 | 2026-12-24 | Stammbaum zeigt Alter, † mit Todesjahr und letzten Wohnort, Verstorbene gedämpft; verheiratete Paare mit doppelter Linie und ⚭, Partner ohne eingetragene Heirat gestrichelt, mit einem Klick auf „Verheiratet“ umstellbar; Zeichenerklärung |
 | 0.35.0 | 2026-12-24 | Knopf „Aktualisieren“ und Hinweis „Neue Version da“; dauerhaft angemeldet bleiben, ohne stündliches „Wieder verbinden“ (sobald bei Google und Cloudflare eingerichtet) |
 | 0.34.0 | 2026-12-24 | Titel „Alois’ Ahnenbuch“, änderbar unter „Daten“; Startseite am Laptop enger mit nur einem Suchfeld; die App heißt am Gerät „Ahnenbuch“ |

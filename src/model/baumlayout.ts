@@ -1,9 +1,12 @@
 import { calculateTree } from "family-chart";
 import { elternVon, familienVon, kinderVon, paarart, partnerIn, partnerIds, type Paarart } from "@/model/abfragen";
 import { fehlendeEltern } from "@/model/bearbeiten";
+import { aufsBild, istLiegend, linienzug, rahmenUm, type Richtung } from "@/model/richtung";
 import type { Familie, Geschlecht, Stammbaum } from "@/model/typen";
 
-export const KASTEN = { breite: 196, hoehe: 124, abstandX: 252, abstandY: 200 };
+export const KASTEN = { breite: 196, hoehe: 124 };
+/** Von Mitte zu Mitte: zwischen Partnern und Geschwistern, und von einer Generation zur nächsten. */
+export const abstaende = (richtung: Richtung) => (istLiegend(richtung) ? { quer: 172, tief: 276 } : { quer: 252, tief: 200 });
 
 export interface Kasten {
   schluessel: string;
@@ -36,6 +39,7 @@ interface Optionen {
   mitPartnern: boolean;
   /** Ohne die leeren Felder zum Hinzufügen von Eltern. */
   nurLesen?: boolean;
+  richtung?: Richtung;
   vorfahren?: number;
   nachkommen?: number;
 }
@@ -49,8 +53,9 @@ type Knoten = ReturnType<typeof calculateTree>["data"][number];
 export function berechneBaum(
   baum: Stammbaum,
   mitteId: string,
-  { mitPartnern, nurLesen, vorfahren = 3, nachkommen = 3 }: Optionen,
+  { mitPartnern, nurLesen, richtung = "runter", vorfahren = 3, nachkommen = 3 }: Optionen,
 ): Baumbild {
+  const { quer, tief } = abstaende(richtung);
   const daten = Object.values(baum.personen).map((p) => {
     const familien = familienVon(baum, p);
     return {
@@ -86,8 +91,8 @@ export function berechneBaum(
 
   const knoten = calculateTree(daten, {
     main_id: mitteId,
-    node_separation: KASTEN.abstandX,
-    level_separation: KASTEN.abstandY,
+    node_separation: quer,
+    level_separation: tief,
     single_parent_empty_card: false,
     ancestry_depth: vorfahren,
     progeny_depth: nachkommen,
@@ -105,24 +110,19 @@ export function berechneBaum(
     const verwandte = d ? [...d.rels.parents, ...d.rels.children, ...(mitPartnern ? partner : [])] : [];
     return {
       schluessel: schluessel.get(k)!,
-      x: k.x,
-      y: k.y,
+      ...aufsBild(richtung, [k.x, k.y]),
       personId: offen?.personId ?? k.data.id,
       ...(offen && { fehlt: offen.fehlt }),
       mehr: verwandte.some((id) => id !== undefined && !sichtbar.has(id)),
     };
   });
 
-  const links = Math.min(...kaesten.map((k) => k.x)) - KASTEN.breite / 2;
-  const rechts = Math.max(...kaesten.map((k) => k.x)) + KASTEN.breite / 2;
-  const oben = Math.min(...kaesten.map((k) => k.y)) - KASTEN.hoehe / 2;
-  const unten = Math.max(...kaesten.map((k) => k.y)) + KASTEN.hoehe / 2;
   const { x, y } = kaesten.find((k) => k.personId === mitteId && !k.fehlt)!;
   return {
     kaesten,
     mitte: { x, y },
-    linien: zeichneLinien(baum, !!nurLesen, knoten, (k) => schluessel.get(k)!, (id) => platzhalter.has(id)),
-    rahmen: { x: links, y: oben, breite: rechts - links, hoehe: unten - oben },
+    linien: zeichneLinien(baum, !!nurLesen, richtung, knoten, (k) => schluessel.get(k)!, (id) => platzhalter.has(id)),
+    rahmen: rahmenUm(kaesten, KASTEN),
   };
 }
 
@@ -142,28 +142,30 @@ function stelleInDieMitte(k: Knoten) {
 function zeichneLinien(
   baum: Stammbaum,
   gast: boolean,
+  richtung: Richtung,
   knoten: Knoten[],
   schluessel: (k: Knoten) => string,
   istOffen: (id: string) => boolean,
 ): Linie[] {
+  const { quer, tief } = abstaende(richtung);
   const linien: Linie[] = [];
   const paarlinie = (a: Knoten, b: Knoten) => {
     const familie = familieVon(baum, a.data.id, b.data.id);
     const art = istOffen(a.data.id) || istOffen(b.data.id) ? "offen" : familie ? paarart(baum, familie, gast) : "paar";
     linien.push({
       schluessel: `paar_${schluessel(a)}_${schluessel(b)}`,
-      pfad: `M${a.x},${a.y}H${b.x}`,
+      pfad: linienzug(richtung, [[a.x, a.y], [b.x, a.y]]),
       art,
       ...(familie && art !== "offen" && art !== "paar" && {
-        zeichen: { x: b.x + (Math.sign(a.x - b.x) * KASTEN.abstandX) / 2, y: b.y, familieId: familie.id },
+        zeichen: { ...aufsBild(richtung, [b.x + (Math.sign(a.x - b.x) * quer) / 2, b.y]), familieId: familie.id },
       }),
     });
   };
   const kindlinie = (kind: Knoten, x: number, y: number, versatz: number, offen: boolean) => {
-    const knick = kind.y - KASTEN.abstandY / 2 + versatz;
+    const knick = kind.y - tief / 2 + versatz;
     linien.push({
       schluessel: `kind_${schluessel(kind)}_${x}`,
-      pfad: `M${x},${y}V${knick}H${kind.x}V${kind.y}`,
+      pfad: linienzug(richtung, [[x, y], [x, knick], [kind.x, knick], [kind.x, kind.y]]),
       art: offen ? "offen" : "kind",
     });
   };

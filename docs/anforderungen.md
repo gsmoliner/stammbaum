@@ -97,6 +97,13 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   ein Klick auf das Zeichen fragt nach und trägt „Verheiratet“ ein, mit oder ohne Datum. Zeichenerklärung über dem Bild.
 - Gäste im Familien-Link: Von Lebenden erscheinen weder Wohnort noch Alter (Alter nur, wenn der Link Lebensdaten zeigt),
   und ein Paar ohne sichtbare Heirat hat eine neutrale Linie.
+- **Richtung** wählbar: oben nach unten (voreingestellt), unten nach oben, links nach rechts, rechts nach links. Gilt für den
+  Stammbaum und „Ganzer Stammbaum“, auch für Gäste, und je Gerät. Fächer, Zeitleiste und die Familienansicht am Handy
+  bleiben gleich.
+- **Als Poster drucken** (Knopf bei „Ganzer Stammbaum“): alles, nur Vorfahren, nur Nachkommen oder beides; A4 oder A3, vier
+  Schriftgrößen, Richtung wie am Bildschirm. Vorher stehen Blattzahl und Größe da. Vorne liegt ein Plan mit Anleitung und
+  einer Linie zum Nachmessen; jedes Blatt trägt „Reihe 2, Blatt 5“, 1 cm Kleberand und Schnittlinien, leere Blätter
+  entfallen. Auch als ein großes Blatt bis 5 m. Im Kästchen Name, Lebensjahre und Foto, kein Wohnort.
 - Geschiedene Paare: gepunktete Linie mit dem Zeichen für Scheidung (zwei getrennte Ringe), Datum auf der Karte.
 - **Ganzer Stammbaum:** alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
   Hinspringen. Nur am PC angeboten; am Handy gibt es dafür „Alle Personen“.

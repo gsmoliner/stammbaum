@@ -532,6 +532,13 @@
   }
 }
 
+/* Poster: Das Papiermaß setzt src/views/Posterdruck.tsx, die Ränder stecken in den Blättern. */
+@media print {
+  body:has(.poster) {
+    page: poster;
+  }
+}
+
 /* Baum und Fächer: beim Drucken das ganze Bild auf eine Seite im Querformat. */
 @page quer {
   size: landscape;

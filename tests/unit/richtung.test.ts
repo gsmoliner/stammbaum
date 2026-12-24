@@ -1,0 +1,52 @@
+import { describe, expect, test } from "vitest";
+import { elternVon } from "@/model/abfragen";
+import { berechneBaum, KASTEN, type Baumbild } from "@/model/baumlayout";
+import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
+import { istLiegend, RICHTUNGEN, type Richtung } from "@/model/richtung";
+import { baum } from "./muster";
+
+const imBaum = (richtung: Richtung) => berechneBaum(baum, "p_friedrich", { mitPartnern: true, richtung });
+const imGesamtbild = (richtung: Richtung) => berechneGesamtbild(baum, "p_friedrich", false, richtung);
+
+/** Wie weit unten im Sinn der Richtung etwas steht: bei Nachkommen immer mehr als bei ihren Eltern. */
+const tiefe = (r: Richtung, { x, y }: { x: number; y: number }) => ({ runter: y, hoch: -y, rechts: x, links: -x })[r];
+
+describe.each(RICHTUNGEN.map((r) => r.wert))("Richtung %s", (richtung) => {
+  test.each([["Baum", imBaum, KASTEN], ["Gesamtbild", imGesamtbild, KLEINER_KASTEN]] as const)("%s", (_, rechne, mass) => {
+    const bild: Baumbild = rechne(richtung);
+    for (const [i, a] of bild.kaesten.entries()) {
+      for (const b of bild.kaesten.slice(i + 1)) {
+        const frei = Math.abs(a.x - b.x) > mass.breite - 0.01 || Math.abs(a.y - b.y) > mass.hoehe - 0.01;
+        expect(frei, `${a.schluessel} / ${b.schluessel}`).toBe(true);
+      }
+    }
+    // Alle Kästchen liegen im Rahmen.
+    const { x, y, breite, hoehe } = bild.rahmen;
+    for (const k of bild.kaesten) {
+      expect(k.x - mass.breite / 2).toBeGreaterThanOrEqual(x - 0.01);
+      expect(k.x + mass.breite / 2).toBeLessThanOrEqual(x + breite + 0.01);
+      expect(k.y - mass.hoehe / 2).toBeGreaterThanOrEqual(y - 0.01);
+      expect(k.y + mass.hoehe / 2).toBeLessThanOrEqual(y + hoehe + 0.01);
+    }
+    const lage = new Map(bild.kaesten.filter((k) => !k.fehlt).map((k) => [k.personId, k]));
+    for (const [id, k] of lage) {
+      for (const e of elternVon(baum, baum.personen[id]!)) {
+        const oben = lage.get(e.id);
+        if (oben) expect(tiefe(richtung, k)).toBeGreaterThan(tiefe(richtung, oben));
+      }
+    }
+    // Jede Linie zu einem Kind endet genau bei einem Kästchen und verläuft nur waagrecht und senkrecht.
+    for (const l of bild.linien) {
+      const punkte = [...l.pfad.matchAll(/(-?[\d.e-]+),(-?[\d.e-]+)/g)].map((t) => ({ x: Number(t[1]), y: Number(t[2]) }));
+      punkte.slice(1).forEach((p, i) => expect(Math.abs(p.x - punkte[i]!.x) < 0.01 || Math.abs(p.y - punkte[i]!.y) < 0.01, l.schluessel).toBe(true));
+      const ende = punkte.at(-1)!;
+      expect(bild.kaesten.some((k) => Math.hypot(k.x - ende.x, k.y - ende.y) < 0.01), l.schluessel).toBe(true);
+    }
+    // Das Paarzeichen steht in der Lücke, nicht auf einem Kästchen.
+    for (const { zeichen: z } of bild.linien) {
+      if (!z) continue;
+      const halb = istLiegend(richtung) ? { x: 0, y: 14 } : { x: 18, y: 0 };
+      expect(bild.kaesten.some((k) => Math.abs(k.x - z.x) < mass.breite / 2 + halb.x && Math.abs(k.y - z.y) < mass.hoehe / 2 + halb.y)).toBe(false);
+    }
+  });
+});

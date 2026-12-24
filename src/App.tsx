@@ -55,6 +55,7 @@ const Familienbuch = lazy(async () => ({ default: (await import("@/views/Familie
 const OrtZuordnen = lazy(async () => ({ default: (await import("@/views/OrtZuordnen")).OrtZuordnen }));
 const Karte = lazy(async () => ({ default: (await import("@/views/Karte")).Karte }));
 const Faecher = lazy(async () => ({ default: (await import("@/views/Faecher")).Faecher }));
+const Posterdruck = lazy(async () => ({ default: (await import("@/views/Posterdruck")).Posterdruck }));
 const Gesamtansicht = lazy(async () => ({ default: (await import("@/views/Gesamtansicht")).Gesamtansicht }));
 const Baumansicht = lazy(async () => ({ default: (await import("@/views/Baumansicht")).Baumansicht }));
 
@@ -277,6 +278,7 @@ function Ansichten() {
           <Route path="/diashow/:id?" element={<Diashow />} />
           <Route path="/bearbeiter" element={<Bearbeiter />} />
           <Route path="/baum/alle" element={<Gesamtansicht />} />
+          <Route path="/poster" element={<Posterdruck />} />
           <Route path="/personen" element={<AllePersonen />} />
           <Route path="/baum/:id?" element={<Baumansicht />} />
           <Route path="/verwandt/:a?/:b?" element={<Verwandt />} />

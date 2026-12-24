@@ -40,9 +40,29 @@ export function imZweig(baum: Stammbaum, { personId, vorfahren }: Zweig): { pers
   return { personen, familien };
 }
 
+/** Die Person mit Eltern, Großeltern und weiter zurück, ohne Geschwister und Partner. */
+export function nurVorfahren(baum: Stammbaum, personId: string): Stammbaum {
+  const personen = new Set([personId]);
+  const familien = new Set<string>();
+  const hinauf = (id: string) => {
+    const f = baum.familien[baum.personen[id]?.elternFamilieId ?? ""];
+    if (!f || familien.has(f.id)) return;
+    familien.add(f.id);
+    for (const p of partnerIds(f)) {
+      personen.add(p);
+      hinauf(p);
+    }
+  };
+  hinauf(personId);
+  return schneide(baum, { personId }, { personen, familien });
+}
+
 /** Alles außerhalb des Zweigs weglassen. Verweise nach draußen fallen weg, damit auch keine Kennungen übrig bleiben. */
 export function schneideZu(baum: Stammbaum, zweig: Zweig): Stammbaum {
-  const drin = imZweig(baum, zweig);
+  return schneide(baum, zweig, imZweig(baum, zweig));
+}
+
+function schneide(baum: Stammbaum, zweig: Zweig, drin: ReturnType<typeof imZweig>): Stammbaum {
   const personen = Object.fromEntries(
     [...drin.personen].flatMap((id) => {
       const p = baum.personen[id];
