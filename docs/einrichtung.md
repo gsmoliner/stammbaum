@@ -7,6 +7,8 @@ vorgehen und diese Datei nachziehen.
 1. Repository `stammbaum` (öffentlich) anlegen, diese Dateien als ersten Commit.
 2. *Settings → Pages → Source:* „GitHub Actions“.
 3. Nach dem ersten erfolgreichen Workflow ist die App unter `https://<github-name>.github.io/stammbaum/` erreichbar.
+4. Hauptadresse: `https://alois-ahnenbuch.pages.dev`. Das gleichnamige Projekt bei Cloudflare Pages baut jeden Stand
+   von `main` mit. Die Adresse bei GitHub leitet dorthin weiter (`src/lib/umzug.ts`), mit `?hier` bleibt sie benutzbar.
 
 ## 2. Google Cloud (mit dem Konto des Betreuers)
 1. [console.cloud.google.com](https://console.cloud.google.com) → neues Projekt „Stammbaum“.
@@ -19,10 +21,10 @@ vorgehen und diese Datei nachziehen.
      Testnutzer und Anmeldungen laufen ab. Ob für `drive.file` ohne Logo wirklich keine Prüfung nötig ist,
      beim Umschalten bestätigen (Annahme laut Google-Doku).
 4. *Anmeldedaten → OAuth-Client-ID:* Typ „Webanwendung“,
-   autorisierte JavaScript-Quellen: `https://<github-name>.github.io` und `http://localhost:5173`.
+   autorisierte JavaScript-Quellen: `https://alois-ahnenbuch.pages.dev`, `https://<github-name>.github.io` und `http://localhost:5173`.
    Keine Weiterleitungs-URI nötig (Token-Modell).
 5. *Anmeldedaten → API-Schlüssel* (für den Picker und den Familien-Link): einschränken auf HTTP-Referrer
-   `https://<github-name>.github.io/*`, `http://localhost:5173/*` und `https://docs.google.com/*`, API-Einschränkung
+   `https://alois-ahnenbuch.pages.dev/*`, `https://<github-name>.github.io/*`, `http://localhost:5173/*` und `https://docs.google.com/*`, API-Einschränkung
    „Google Picker API“ und „Google Drive API“ (Letztere, damit Gäste den Familien-Link ohne Anmeldung lesen). Ohne den dritten Eintrag meldet die Dateiauswahl „Der API-Entwicklerschlüssel ist ungültig“
    ([Google-Doku](https://developers.google.com/workspace/drive/picker/guides/web-picker)).
 6. Projektnummer (*Projekteinstellungen*) notieren – der Picker braucht sie als `appId`.

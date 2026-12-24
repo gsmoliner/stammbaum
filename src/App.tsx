@@ -8,6 +8,7 @@ import { AnmeldungFehlt, ladeGoogle } from "@/drive/anmeldung";
 import { driveUmgebung } from "@/drive/umgebung";
 import type { Hinweis } from "@/gedcom/import";
 import { gastAmGeraet, gastImFenster } from "@/lib/gast";
+import { hashMitPruefliste, zieheUm } from "@/lib/umzug";
 import { behalteFotos } from "@/model/fotos";
 import type { Stammbaum } from "@/model/typen";
 import { Unlesbar } from "@/speicher/ablage";
@@ -37,6 +38,7 @@ import { Pruefliste } from "@/views/Pruefliste";
 import { Verlauf } from "@/views/Verlauf";
 import { Verwandt } from "@/views/Verwandt";
 import { Startseite } from "@/views/Startseite";
+import { Einzug, Umzugsleiste, Weiterleitung } from "@/views/Umzug";
 import { Zeitleiste } from "@/views/Zeitleiste";
 import { Willkommen } from "@/views/Willkommen";
 import muster from "../tests/fixtures/familie-muster.json";
@@ -77,9 +79,14 @@ export function App() {
 
   // Formular für Verwandte. Es braucht weder Stammbaum noch Anmeldung und lässt beides unberührt.
   const bitte = matchPath("/e/:geheim", pathname)?.params.geheim;
+  const umzug = zieheUm();
+  // Wer nur über einen Link liest, hat hier nichts gespeichert, was verloren gehen könnte.
+  if (umzug && (bitte || gast)) return <Weiterleitung hash={bitte ? `#/e/${bitte}` : `#/f/${gast}`} />;
+  const mitgebracht = matchPath("/umzug/:liste", pathname)?.params.liste;
+  if (mitgebracht) return <Einzug liste={mitgebracht} />;
   if (bitte) return <Ergaenzen key={bitte} geheim={bitte} />;
   if (gast) return <Gast key={gast} dateiId={gast} onVerlassen={verlasse}><Ansichten /></Gast>;
-  return beispiel ? (
+  return beispiel && !umzug ? (
     <StandAnbieter key="beispiel" anfang={muster as unknown as Stammbaum} fotos={beispielFotos} onWechsel={wechsle}>
       <Ansichten />
     </StandAnbieter>
@@ -90,6 +97,7 @@ export function App() {
 
 type Sitzung =
   | { art: "laedt" }
+  | { art: "weiter"; hash: string }
   | { art: "leer"; fehler?: string; email?: string; wartet?: boolean }
   | { art: "fehler"; unlesbar: boolean }
   | { art: "offen"; nummer: number; baum: Stammbaum; hinweise: Hinweis[]; schreiber: Schreiber; abgleich: Abgleich };
@@ -108,8 +116,13 @@ const oeffne = (baum: Stammbaum, version: string, hinweise: Hinweis[], verbunden
 async function ladeSitzung(): Promise<Sitzung> {
   try {
     const geladen = await browserAblage.lade();
-    if (!geladen) return { art: "leer" };
-    return oeffne(geladen.baum, geladen.version, await pruefliste.lade(), await verbindung.lade());
+    if (!geladen) return zieheUm() && !gastAmGeraet() ? { art: "weiter", hash: window.location.hash } : { art: "leer" };
+    const [hinweise, verbunden] = [await pruefliste.lade(), await verbindung.lade()];
+    if (zieheUm() && verbunden?.lokal === geladen.version) {
+      await eigeneFotos.oeffne();
+      if (!eigeneFotos.anzahlOffen()) return { art: "weiter", hash: hashMitPruefliste(hinweise, window.location.hash) };
+    }
+    return oeffne(geladen.baum, geladen.version, hinweise, verbunden);
   } catch (e) {
     // Nie wie „leer“ behandeln: Sonst würde ein Neubeginn vorhandene Daten überschreiben.
     return { art: "fehler", unlesbar: e instanceof Unlesbar };
@@ -145,7 +158,7 @@ function Eigener({ onBeispiel, onGast }: { onBeispiel: () => void; onGast: (date
       const lokal = await browserAblage.speichere(fern.baum, undefined);
       const verbunden = { email, dateiId: ablage.dateiId!, fern: fern.version, lokal };
       await verbindung.speichere(verbunden);
-      setzeSitzung(oeffne(fern.baum, lokal, [], verbunden));
+      setzeSitzung(oeffne(fern.baum, lokal, await pruefliste.lade(), verbunden));
     } catch (e) {
       const text =
         e instanceof AnmeldungFehlt ? e.message
@@ -171,6 +184,8 @@ function Eigener({ onBeispiel, onGast }: { onBeispiel: () => void; onGast: (date
   switch (sitzung.art) {
     case "laedt":
       return <Laedt />;
+    case "weiter":
+      return <Weiterleitung hash={sitzung.hash} />;
     case "leer":
       return (
         <Willkommen
@@ -208,6 +223,7 @@ function Eigener({ onBeispiel, onGast }: { onBeispiel: () => void; onGast: (date
           onWechsel={onBeispiel}
           onNeuLaden={lade}
         >
+          {zieheUm() && <Umzugsleiste />}
           <Ansichten />
         </StandAnbieter>
       );

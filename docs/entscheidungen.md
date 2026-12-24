@@ -90,4 +90,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-24 | „Alles herunterladen“ als unverdichtete ZIP-Datei, selbst geschrieben | Jeder Computer öffnet sie. Fotos, PDF und Ton sind schon verdichtet, ein Paket brächte nichts. |
 | 2026-12-24 | Farbprofile und Größe je Gerät im Browser, nicht im Stammbaum | Jeder sieht anders gut; niemand soll dem anderen die Anzeige verstellen. |
 | 2026-12-24 | Schrift in den Kästchen des Baums in festen Maßen, „Groß“ vergrößert dort das ganze Bild | Die Kästchen haben feste Größen; größere Schrift allein würde abgeschnitten. |
+| 2026-12-24 | Hauptadresse ist `alois-ahnenbuch.pages.dev`; `gsmoliner.github.io/stammbaum` leitet weiter | Kürzere Adresse, und nur dort läuft der Briefkasten. |
+| 2026-12-24 | Weitergeleitet wird erst, wenn Stammbaum und Fotos dieses Browsers in Google Drive liegen; die Prüfliste zieht einmal im Teil nach `#` mit | Der Browser speichert je Adresse getrennt, sonst bliebe Ungesichertes unbemerkt zurück. |
+| 2026-12-24 | `?hier` hält die alte Adresse benutzbar | Ausweg, falls die neue einmal ausfällt. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |
