@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useAblauf } from "@/lib/nutzung";
 import { familienVon, partnerIn, vollerName } from "@/model/abfragen";
 import {
   moeglicheVerwandte,
@@ -44,6 +45,7 @@ interface Props {
 export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
   const { baum, aendere, urheber } = useStand();
   const id = useId();
+  const fertig = useAblauf(bezug ? `${ROLLEN[bezug.art]} hinzufügen` : "Person hinzufügen");
   const [vorhandene, setzeVorhandene] = useState(false);
   const [vorname, setzeVorname] = useState("");
   const [nachname, setzeNachname] = useState(
@@ -66,6 +68,7 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
         ? verknuepfe(stand, bezug.person.id, person, bezug.art, urheber, familieId || undefined)
         : speicherePerson(stand, person, urheber),
     );
+    fertig();
     onZu();
     onFertig?.(person);
   };

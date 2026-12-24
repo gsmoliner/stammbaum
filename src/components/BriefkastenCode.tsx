@@ -15,7 +15,7 @@ const OFFEN: Record<string, string> = {
 const MINDESTENS = 20;
 
 /** Einmaliges Verbinden mit dem Briefkasten. */
-export function BriefkastenCode({ onCode }: { onCode: (code: string) => Promise<void> }) {
+export function BriefkastenCode({ onCode, text }: { onCode: (code: string) => Promise<void>; text?: string }) {
   const id = useId();
   const [code, setzeCode] = useState("");
   const [zeigen, setzeZeigen] = useState(false);
@@ -45,7 +45,7 @@ export function BriefkastenCode({ onCode }: { onCode: (code: string) => Promise<
   return (
     <form onSubmit={(e) => void sende(e)} className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
       <h2 className="text-2xl font-semibold">Briefkasten verbinden</h2>
-      <p className="mt-2">Antworten kommen verschlüsselt in einem Briefkasten an. Dafür fragt die App einmal nach dem Code und danach nicht mehr.</p>
+      <p className="mt-2">{text ?? "Antworten kommen verschlüsselt in einem Briefkasten an. Dafür fragt die App einmal nach dem Code und danach nicht mehr."}</p>
       <Label htmlFor={id} className="mt-4 text-base">Code des Briefkastens</Label>
       <p id={`${id}-hinweis`} className="text-muted-foreground">
         Der mindestens {MINDESTENS}-stellige Code, den du bei Cloudflare als BRIEFKASTEN_CODE eingetragen hast. Nicht das Passwort vom Familien-Link.

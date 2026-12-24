@@ -6,6 +6,7 @@ import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { Speicherampel } from "@/components/Speicherampel";
 import { Speicherstatus } from "@/components/Rahmen";
+import { VerbesserungVorschlagen } from "@/components/Verbesserung";
 import { Button } from "@/components/ui/button";
 import { useStand } from "@/stand/kontext";
 
@@ -18,6 +19,7 @@ export function Mehr() {
     <div className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-8 kompakt:gap-2.5 kompakt:py-5">
       <h1 className="text-3xl font-semibold">Mehr</h1>
       {drive?.geteiltVon && <p className="-mt-4 text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
+      <VerbesserungVorschlagen size="lg" className="border-input bg-card" />
       <Speicherampel />
       {!gast && (
         <Button size="lg" onClick={() => setzeNeu(true)}>

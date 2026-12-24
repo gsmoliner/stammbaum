@@ -23,6 +23,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { useAblauf } from "@/lib/nutzung";
 import { alleOrte, EREIGNIS_NAMEN, vollerName } from "@/model/abfragen";
 import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
@@ -128,6 +129,7 @@ function PersonFormular({ person }: { person: Person }) {
   const navigiere = useNavigate();
   const [suche] = useSearchParams();
   const id = useId();
+  const fertig = useAblauf("Person bearbeiten");
   const [anfang, setzeAnfang] = useState(() => ausPerson(person));
   const [form, setzeForm] = useState(anfang);
   const [namen, setzeNamen] = useState(person.namen);
@@ -189,6 +191,7 @@ function PersonFormular({ person }: { person: Person }) {
         speicherePerson(stand, wendeAn(stand.personen[person.id]!, form), urheber),
       );
     }
+    fertig();
     darfWeg.current = true;
     zurueck();
   };

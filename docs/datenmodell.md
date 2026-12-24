@@ -51,6 +51,14 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
   und `nameDanach` im Formular sind freiwillig, daher bleibt es bei `schemaVersion` 1 und alte Links gelten weiter.
 - Antworten kommen von außen: `liesAntwort` übernimmt nur bekannte Felder, Bilder werden neu gezeichnet.
 
+### Bedienprotokoll und Vorschläge
+- `functions/api/nutzung/[[weg]].ts` benutzt Speicher und Code des Briefkastens: `nutzung:<Gerät>:<Datum>` (ein Eintrag je
+  Gerät und Tag, wird immer ganz ersetzt) und `vorschlag:<Kennung>`. AES-GCM, Schlüssel per HKDF aus `BRIEFKASTEN_CODE`;
+  Verfall nach 30 Tagen. Nach einem Wechsel des Codes ist Älteres nicht mehr lesbar.
+- Schreiben und Löschen eines Geräts nur mit einem gültigen Google-Zugang dieser App (`tokeninfo`, `aud`), Lesen nur mit Code.
+- Aufbau: `Tagesprotokoll` und `Vorschlag` in `src/model/nutzung.ts`. Im Browser: `localStorage` `nutzung` (ein/aus, zufällige
+  Gerätekennung), `nutzung-tage` (noch nicht Abgeschicktes, heutiger Tag), `nutzung-vorschlaege` (wartende Vorschläge).
+
 Die App merkt sich Konto, Datei-ID und zuletzt abgeglichene Fassung lokal (IndexedDB). Fehlen sie, sucht sie per
 `files.list` nach der Datei `stammbaum.json` (bei `drive.file` nur sichtbar, wenn von der App angelegt oder per
 Picker gewählt).

@@ -1,8 +1,9 @@
-import { useContext, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { Bildnis } from "@/components/Bildnis";
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { merke as protokolliere, useAblauf } from "@/lib/nutzung";
 import { andereNamen } from "@/model/namen";
 import { suchePersonen } from "@/model/suche";
 import type { Person, Stammbaum } from "@/model/typen";
@@ -31,6 +32,14 @@ export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "N
     const quelle = auswahl ? { ...baum, personen: Object.fromEntries(auswahl.map((p) => [p.id, p])) } : baum;
     return suchePersonen(quelle, text);
   }, [baum, auswahl, text]);
+  const sucht = !!text.trim();
+  const gefunden = useAblauf("Person suchen", sucht);
+  const nichts = sucht && !treffer.length;
+  useEffect(() => {
+    // Erst nach einer Pause beim Tippen; festgehalten wird nur, dass niemand gefunden wurde.
+    const uhr = nichts && setTimeout(() => protokolliere("fehler", "Suche ohne Treffer"), 1200);
+    return () => void (uhr && clearTimeout(uhr));
+  }, [nichts, text]);
 
   return (
     // Gefiltert wird in suchePersonen, das auch Tippfehler und alte Schreibweisen versteht.
@@ -48,7 +57,7 @@ export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "N
       {/* Die Liste bleibt auch leer im Dokument, weil das Suchfeld für Vorleseprogramme auf sie verweist. */}
       <CommandList label="Gefundene Personen" className={treffer.length ? "p-1" : undefined}>
         {treffer.map((person) => (
-          <CommandItem key={person.id} value={person.id} onSelect={() => onWahl(person)}>
+          <CommandItem key={person.id} value={person.id} onSelect={() => { gefunden(); onWahl(person); }}>
             <Bildnis person={person} />
             <PersonenAngaben person={person} zusatz={andereNamen(person)[0]} />
           </CommandItem>

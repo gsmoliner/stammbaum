@@ -215,6 +215,16 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Der Familien-Link zeigt von Lebenden nur den heutigen Namen, ohne Anlass und Datum; ebenso ohne beides, wenn jemand
   Verstorbener mit jemandem Lebenden verbunden war.
 
+### Bedienung aufzeichnen und Verbesserungen vorschlagen
+- Von Anfang an ein, aber nur im eigenen Stammbaum mit Google Drive; nie bei eingeladenen Bearbeitern, Gästen oder im
+  Beispiel. Ein Hinweis steht auf jeder Seite, bis man „Verstanden“ oder „Ausschalten“ tippt; Schalter unter „Daten“.
+- Aufgezeichnet: Seiten, Knöpfe, Dauer, begonnene und abgebrochene Abläufe, vergebliches Tippen, Suchen ohne Treffer, Fehler,
+  Gerät. Namen kommen nur aus festen Listen im Code; Unbekanntes heißt „anderer Knopf“.
+- „Verbesserung vorschlagen“: am Computer fest unten links, am Handy oben unter „Mehr“; mitgeschickt wird die Seite davor.
+  Ohne Verbindung bleibt der Vorschlag liegen und geht später von selbst hinaus.
+- „Auswertung“ (unter „Daten“) mit dem Code des Briefkastens: Vorschläge, Abläufe, wo es hakt, Schritt für Schritt je Tag,
+  alles als Text kopierbar.
+
 ### Bei WikiTree suchen
 - Auf der Personenkarte Verstorbener, vorausgefüllt mit Vorname, Nachname und einem Jahr, oder über das Menü
   („WikiTree-Suche“) frei ohne Person. Alle Felder (auch Sterbejahr, Geburtsort) sind änderbar, ein Name genügt. Hinaus geht
