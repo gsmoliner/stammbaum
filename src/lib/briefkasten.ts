@@ -13,7 +13,8 @@ export type Grund =
 
 export class BriefkastenFehler extends Error {
   override name = "BriefkastenFehler";
-  constructor(readonly grund: Grund) {
+  /** `offen`: was bei „fehlt“ in der Einrichtung noch offen ist, wie im Kopf `X-Briefkasten-Fehlt`. */
+  constructor(readonly grund: Grund, readonly offen: string[] = []) {
     super(`Briefkasten: ${grund}`);
   }
 }
@@ -34,7 +35,10 @@ async function rufe(weg: string, init: RequestInit & { code?: string } = {}): Pr
     throw new BriefkastenFehler("netz");
   }
   if (antwort.headers.get("X-Briefkasten") !== "1") throw new BriefkastenFehler("fehlt");
-  if (!antwort.ok) throw new BriefkastenFehler(GRUENDE[antwort.status] ?? "netz");
+  if (!antwort.ok) {
+    const offen = antwort.headers.get("X-Briefkasten-Fehlt")?.split(",");
+    throw new BriefkastenFehler(GRUENDE[antwort.status] ?? "netz", offen);
+  }
   return antwort;
 }
 

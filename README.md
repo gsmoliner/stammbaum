@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.19.1 | 2026-12-24 | Briefkasten sagt, was in der Einrichtung noch fehlt |
 | 0.19.0 | 2026-12-24 | Zweig teilen: eigener Familien-Link ab einer Person, nur mit deren Nachkommen; zwei Farben im Baum für die Seite des Vaters und der Mutter |
 | 0.18.0 | 2026-12-24 | Dokumente bei der Person: Urkunden, Briefe, Sterbebilder, Tonaufnahmen, für Gäste nur nach Einzelfreigabe |
 | 0.17.0 | 2026-12-24 | Änderungsverlauf: was wann geändert wurde, auch je Person, und zurück zu einem früheren Stand |
