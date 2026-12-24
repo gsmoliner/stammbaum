@@ -49,6 +49,8 @@ export const adresseVon = (p: Pick<WikiPerson, "seite">) => `https://www.wikitre
 const ohneZusatz = (name: string) => name.replace(/[,(/].*$/, "").replace(/\s+(vlg|vulgo|genannt|gen|geb|verh|verw)\b.*$/i, "").trim();
 const geburtsname = (p: Person) => p.weitereNamen?.map((n) => /^geb\.?\s+(.+)$/i.exec(n)?.[1]).find(Boolean);
 
+const ehenamen = (p: Person) => (p.weitereNamen ?? []).flatMap((n) => /^verh\.?\s+(.+)$/i.exec(n)?.[1] ?? []);
+
 const wann = (p: Person, art: "geburt" | "tod"): Datum | undefined => {
   const d = ereignis(p, art)?.datum ?? ereignis(p, art === "geburt" ? "taufe" : "begraebnis")?.datum;
   return d?.von || d?.bis ? d : undefined;
@@ -95,16 +97,30 @@ export function ausFeldern(f: Suchfelder, vorschlag?: Suchangaben): Suchangaben 
 /** Gleicht deutsche, lateinische und slowenische Schreibweisen an: Joseph, Josephus, Josef; Matthias, Mathias. */
 const klang = (wort: string) =>
   vereinfache(wort).replace(/ph/g, "f").replace(/ck?/g, "k").replace(/y/g, "i").replace(/th/g, "t").replace(/(.)\1+/g, "$1").replace(/(us|es|is|a|e)$/, "");
-const woerter = (name: string) => name.split(/[\s\-,()/.]+/).map(klang).filter((w) => w.length > 1);
 const nah = (a: string, b: string) => abstand(a, b) <= (Math.min(a.length, b.length) >= 8 ? 2 : Math.min(a.length, b.length) >= 4 ? 1 : 0);
 
-export function gleicherName(p: Person, w: WikiPerson): boolean {
-  if (p.geschlecht !== "u" && w.geschlecht !== "u" && p.geschlecht !== w.geschlecht) return false;
-  const vornamen = woerter(w.vorname);
-  if (!woerter(`${p.vorname} ${p.rufname ?? ""}`).some((v) => vornamen.some((x) => nah(v, x)))) return false;
-  const eigene = [p.nachname, geburtsname(p) ?? ""].map(ohneZusatz).flatMap(woerter);
-  const deren = [w.nachname, w.spaeter].flatMap(woerter);
-  return eigene.some((n) => deren.some((x) => nah(n, x)));
+/** Zwei Namen, die nur so ähnlich sind, dass der Nutzer beide sehen soll: „Josef“ und „Joseph“. */
+type Paar = [eigener: string, deren: string];
+
+/** Nennt das ähnlichste Paar: `true`, wenn ein Wort genau übereinstimmt, `undefined`, wenn nichts passt. */
+function vergleiche(eigene: string[], deren: string[]): true | Paar | undefined {
+  const teile = (namen: string[]) => namen.flatMap((n) => n.split(/[\s\-,()/.]+/)).filter((w) => klang(w).length > 1);
+  const [e, d] = [teile(eigene), teile(deren)];
+  if (e.some((x) => d.some((y) => vereinfache(x) === vereinfache(y)))) return true;
+  for (const x of e) for (const y of d) if (nah(klang(x), klang(y))) return [x, y];
+  return undefined;
+}
+
+/** `aehnlich` nennt, was nicht genau gleich geschrieben ist; `undefined`, wenn der Name nicht passt. */
+export function vergleicheNamen(p: Person, w: WikiPerson): { aehnlich: Paar[] } | undefined {
+  if (p.geschlecht !== "u" && w.geschlecht !== "u" && p.geschlecht !== w.geschlecht) return undefined;
+  const vorname = vergleiche([p.vorname, p.rufname ?? ""], [w.vorname]);
+  // Im Stammbaum steht der Geburtsname. Der spätere Name dort zählt nur gegen einen hier eingetragenen Ehenamen, sonst
+  // passt zufällig jede, die in eine ähnlich heißende Familie geheiratet hat.
+  const nachname =
+    vergleiche([ohneZusatz(geburtsname(p) ?? p.nachname)], [w.nachname]) ?? vergleiche(ehenamen(p).map(ohneZusatz), [w.spaeter]);
+  if (!vorname || !nachname) return undefined;
+  return { aehnlich: [vorname, nachname].filter((x) => x !== true) };
 }
 
 const teile = (datum: string) => datum.split("-").map(Number) as [number, number, number];
@@ -119,36 +135,47 @@ export interface Bewertung {
   punkte: number;
   /** „Geburtstag stimmt überein“ und Ähnliches. */
   passt: string[];
+  /** Nur ähnlich geschriebene Namen, hier und dort. */
+  aehnlich: Paar[];
   abweichend: string[];
+}
+
+function abstandText(tage: number): string {
+  const [n, eins, viele] = tage <= 31 ? [tage, "Tag", "Tage"] : tage <= 366 ? [Math.round(tage / 30.4), "Monat", "Monate"] : [Math.round(tage / 365.25), "Jahr", "Jahre"];
+  return `${n} ${n === 1 ? eins : viele}`;
 }
 
 /** `undefined`, wenn Name oder Daten dagegen sprechen. Ein gleiches Datum bei anderem Namen zählt nie. */
 export function bewerte(p: Person, w: WikiPerson): Bewertung | undefined {
-  if (!gleicherName(p, w)) return undefined;
-  const b: Bewertung = { punkte: 0, passt: [], abweichend: [] };
-  for (const [art, name] of [["geburt", "Geburts"], ["tod", "Sterbe"]] as const) {
+  const name = vergleicheNamen(p, w);
+  if (!name) return undefined;
+  const b: Bewertung = { punkte: 0, passt: [], abweichend: [], aehnlich: name.aehnlich };
+  for (const [art, silbe] of [["geburt", "Geburts"], ["tod", "Sterbe"]] as const) {
     const d = wann(p, art);
     if (d && w[art]) {
       const [j, m, t] = teile(w[art]);
       const unterschied = Math.abs(jahrVon(d)! - j);
       if (unterschied > spielraum(d)) return undefined;
       const tag = d.art === "genau" ? d.von : undefined;
-      if (tag?.m && tag.t && m && t && !unterschied) {
-        const gleich = tag.m === m && tag.t === t;
-        b.punkte += gleich ? 4 : 1;
-        if (gleich) b.passt.push(art === "geburt" ? "Geburtstag" : "Sterbetag");
-        else b.abweichend.push(art === "geburt" ? "Geburtstag" : "Sterbetag");
+      if (tag?.m && tag.t && m && t) {
+        const tage = Math.round(Math.abs(Date.UTC(j, m - 1, t) - Date.UTC(tag.j, tag.m - 1, tag.t)) / 86_400_000);
+        // Taufe statt Geburt, ein Lesefehler im Kirchenbuch: Kleine Abweichungen sagen kaum etwas.
+        b.punkte += !tage ? 4 : tage <= 31 ? 3 : tage <= 366 ? 2 : 1;
+        if (tage) b.abweichend.push(`${silbe}tag ${abstandText(tage)} anders`);
+        else b.passt.push(`${silbe}tag`);
       } else {
         b.punkte += unterschied ? 1 : 2;
-        b.passt.push(unterschied ? `${name}jahr ungefähr` : `${name}jahr`);
+        b.passt.push(unterschied ? `${silbe}jahr ungefähr` : `${silbe}jahr`);
       }
     }
-    const ort = ereignis(p, art)?.ort;
+    const eigene = orte(ereignis(p, art)?.ort ?? "");
     const deren = orte(w[art === "geburt" ? "geburtsort" : "sterbeort"]);
-    if (ort && orte(ort).some((o) => deren.some((x) => nah(o, x)))) {
-      b.punkte += 2;
-      b.passt.push(art === "geburt" ? "Geburtsort" : "Sterbeort");
-    }
+    if (!eigene.length || !deren.length) continue;
+    const gleich = eigene.some((o) => deren.some((x) => nah(o, x)));
+    if (gleich) b.punkte += 2;
+    if (gleich) b.passt.push(`${silbe}ort`);
+    // Wie weit entfernt, weiß die App nicht; Leute zogen auch um. Daher nur nennen und weiter unten einreihen.
+    else b.abweichend.push(`anderer ${silbe}ort`);
   }
   return b;
 }
@@ -171,7 +198,7 @@ export function ordne(baum: Stammbaum, person: Person, gefunden: WikiPerson[]): 
       const b = bewerte(person, wer);
       return b && b.punkte >= GENUG ? [{ wer, ...b }] : [];
     })
-    .sort((a, b) => b.punkte - a.punkte);
+    .sort((a, b) => b.punkte - b.abweichend.length - (a.punkte - a.abweichend.length));
   return { treffer, rest: offen.filter((wer) => !treffer.some((t) => t.wer === wer)), abgelehnt: gefunden.length - offen.length };
 }
 
@@ -186,7 +213,7 @@ export function schonDa(baum: Stammbaum, person: Person, art: keyof Verwandte, w
   }[art]();
   return kreis.find((p) => {
     const d = wann(p, "geburt");
-    return gleicherName(p, w) && (!d || !w.geburt || Math.abs(jahrVon(d)! - teile(w.geburt)[0]) <= spielraum(d));
+    return vergleicheNamen(p, w) && (!d || !w.geburt || Math.abs(jahrVon(d)! - teile(w.geburt)[0]) <= spielraum(d));
   });
 }
 

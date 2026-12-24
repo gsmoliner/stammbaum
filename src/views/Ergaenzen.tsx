@@ -1,7 +1,8 @@
 import { Check, ImagePlus, Plus, Trash2 } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { DatumFeld } from "@/components/DatumFeld";
+import { FotoAufnehmen } from "@/components/FotoAufnehmen";
 import { NochJemandFelder } from "@/components/NochJemandFelder";
 import { Textfeld } from "@/components/Textfeld";
 import { Button } from "@/components/ui/button";
@@ -243,9 +244,8 @@ function Zeilen({ titel, einzeln, datum, ort, knopf, zeilen, onZeilen }: ZeilenP
 function Fotowahl({ name, fotos, onFotos, bilder, onBilder }: { name: string; fotos: string[]; onFotos: (fotos: string[]) => void; bilder: Bilder; onBilder: AbschnittProps["onBilder"] }) {
   const id = useId();
   const [meldung, setzeMeldung] = useState("");
-  const waehle = async (e: ChangeEvent<HTMLInputElement>) => {
-    const feld = e.target;
-    const dateien = [...(feld.files ?? [])];
+  const nimm = async (dateien: File[]) => {
+    if (!dateien.length) return;
     const passen = dateien.slice(0, HOECHSTENS_FOTOS - fotos.length);
     setzeMeldung("Fotos werden vorbereitet …");
     const neue: Bilder = {};
@@ -258,7 +258,6 @@ function Fotowahl({ name, fotos, onFotos, bilder, onBilder }: { name: string; fo
         nicht++;
       }
     }
-    feld.value = "";
     onBilder((alt) => ({ ...alt, ...neue }));
     onFotos([...fotos, ...Object.keys(neue)]);
     setzeMeldung(nicht ? "Ein Bildformat kennt der Browser nicht." : dateien.length > passen.length ? `Höchstens ${HOECHSTENS_FOTOS} Fotos auf einmal.` : "");
@@ -277,13 +276,25 @@ function Fotowahl({ name, fotos, onFotos, bilder, onBilder }: { name: string; fo
         </ul>
       )}
       {fotos.length < HOECHSTENS_FOTOS && (
-        <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
-          <label htmlFor={id} className="cursor-pointer">
-            <ImagePlus aria-hidden="true" />
-            Foto dazugeben
-            <input id={id} type="file" accept="image/*" multiple className="sr-only" onChange={(e) => void waehle(e)} />
-          </label>
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
+            <label htmlFor={id} className="cursor-pointer">
+              <ImagePlus aria-hidden="true" />
+              Foto dazugeben
+              <input
+                id={id}
+                type="file"
+                accept="image/*"
+                multiple
+                className="sr-only"
+                // Sonst bliebe dieselbe Datei beim zweiten Mal unbemerkt.
+                onClick={(e) => (e.currentTarget.value = "")}
+                onChange={(e) => void nimm([...(e.target.files ?? [])])}
+              />
+            </label>
+          </Button>
+          <FotoAufnehmen zusatz={`zu ${name}`} onDatei={(d) => void nimm([d])} />
+        </div>
       )}
       <p role="status" className="mt-2">{meldung}</p>
     </div>

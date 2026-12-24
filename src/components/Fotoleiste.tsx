@@ -1,5 +1,6 @@
 import { ImageOff, ImagePlus } from "lucide-react";
-import { useId, useState, type ChangeEvent } from "react";
+import { useId, useState } from "react";
+import { FotoAufnehmen } from "@/components/FotoAufnehmen";
 import { FotoDialog } from "@/components/FotoDialog";
 import { Button } from "@/components/ui/button";
 import { verkleinere } from "@/lib/bild";
@@ -18,9 +19,7 @@ export function Fotoleiste({ person }: { person: Person }) {
   const [meldung, setzeMeldung] = useState("");
   const medien = person.medienIds.flatMap((m) => baum.medien[m] ?? []);
 
-  const waehle = async (e: ChangeEvent<HTMLInputElement>) => {
-    const feld = e.target;
-    const dateien = [...(feld.files ?? [])];
+  const nimm = async (dateien: File[]) => {
     if (!dateien.length) return;
     setzeMeldung(dateien.length === 1 ? "Foto wird vorbereitet …" : `${dateien.length} Fotos werden vorbereitet …`);
     const neue: Fotoeintrag[] = [];
@@ -32,7 +31,6 @@ export function Fotoleiste({ person }: { person: Person }) {
         nicht.push(datei.name);
       }
     }
-    feld.value = "";
     try {
       await fotos.lege(neue);
     } catch {
@@ -53,13 +51,27 @@ export function Fotoleiste({ person }: { person: Person }) {
           {medien.map((m) => <li key={m.id}><Vorschaubild medium={m} person={person} onKlick={() => setzeOffenId(m.id)} /></li>)}
         </ul>
       )}
-      {!gast && <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
-        <label htmlFor={`${id}-datei`} className="cursor-pointer">
-          <ImagePlus aria-hidden="true" />
-          Foto hinzufügen
-          <input id={`${id}-datei`} type="file" accept="image/*" multiple className="sr-only" onChange={(e) => void waehle(e)} />
-        </label>
-      </Button>}
+      {!gast && (
+        <div className="flex flex-wrap gap-3">
+          <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
+            <label htmlFor={`${id}-datei`} className="cursor-pointer">
+              <ImagePlus aria-hidden="true" />
+              Foto hinzufügen
+              <input
+                id={`${id}-datei`}
+                type="file"
+                accept="image/*"
+                multiple
+                className="sr-only"
+                // Sonst bliebe dieselbe Datei beim zweiten Mal unbemerkt.
+                onClick={(e) => (e.currentTarget.value = "")}
+                onChange={(e) => void nimm([...(e.target.files ?? [])])}
+              />
+            </label>
+          </Button>
+          <FotoAufnehmen onDatei={(d) => void nimm([d])} />
+        </div>
+      )}
       {meldung && <p role="status" className="mt-3">{meldung}</p>}
       {offenId && <FotoDialog medienId={offenId} onZu={() => setzeOffenId(undefined)} />}
     </div>

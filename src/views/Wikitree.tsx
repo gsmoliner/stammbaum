@@ -193,7 +193,8 @@ function Trefferkarte({ person, wer, bewertung, onNein }: TrefferProps) {
       <Lebensdaten wer={wer} />
       {bewertung && (
         <p className="mt-2">
-          Stimmt überein: Name{bewertung.passt.map((p) => `, ${p}`).join("")}.
+          Stimmt überein: {[...(bewertung.aehnlich.length ? [] : ["Name"]), ...bewertung.passt].join(", ")}.
+          {bewertung.aehnlich.length > 0 && ` Name nur ähnlich: ${bewertung.aehnlich.map(([hier, dort]) => `hier ${hier}, dort ${dort}`).join("; ")}.`}
           {bewertung.abweichend.length > 0 && <strong> Anders: {bewertung.abweichend.join(", ")}.</strong>}
         </p>
       )}

@@ -1,6 +1,7 @@
 import { AudioLines, FilePlus2, FileText, Image, Mail } from "lucide-react";
-import { useId, useState, type ChangeEvent } from "react";
+import { useId, useState } from "react";
 import { DokumentDialog } from "@/components/DokumentDialog";
+import { FotoAufnehmen } from "@/components/FotoAufnehmen";
 import { Button } from "@/components/ui/button";
 import { verkleinere } from "@/lib/bild";
 import { neueId } from "@/model/bearbeiten";
@@ -21,10 +22,7 @@ export function Dokumente({ person }: { person: Person }) {
   const [meldung, setzeMeldung] = useState("");
   const liste = dokumenteVon(baum, person);
 
-  const waehle = async (e: ChangeEvent<HTMLInputElement>) => {
-    const feld = e.target;
-    const datei = feld.files?.[0];
-    if (!datei) return;
+  const nimm = async (datei: File) => {
     setzeMeldung("Datei wird vorbereitet …");
     const medienId = neueId("m");
     let fehler = "Diese Datei kennt die App nicht. Es gehen Bilder, PDF und Tonaufnahmen.";
@@ -48,7 +46,6 @@ export function Dokumente({ person }: { person: Person }) {
     } catch {
       // Der Text steht schon in `fehler`.
     }
-    feld.value = "";
     setzeMeldung(fehler);
   };
 
@@ -74,13 +71,27 @@ export function Dokumente({ person }: { person: Person }) {
         </ul>
       )}
       {!gast && (
-        <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
-          <label htmlFor={`${id}-datei`} className="cursor-pointer">
-            <FilePlus2 aria-hidden="true" />
-            Dokument hinzufügen
-            <input id={`${id}-datei`} type="file" accept="image/*,application/pdf,audio/*,.m4a,.opus,.amr" className="sr-only" onChange={(e) => void waehle(e)} />
-          </label>
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
+            <label htmlFor={`${id}-datei`} className="cursor-pointer">
+              <FilePlus2 aria-hidden="true" />
+              Dokument hinzufügen
+              <input
+                id={`${id}-datei`}
+                type="file"
+                accept="image/*,application/pdf,audio/*,.m4a,.opus,.amr"
+                className="sr-only"
+                // Sonst bliebe dieselbe Datei beim zweiten Mal unbemerkt.
+                onClick={(e) => (e.currentTarget.value = "")}
+                onChange={(e) => {
+                  const [datei] = e.target.files ?? [];
+                  if (datei) void nimm(datei);
+                }}
+              />
+            </label>
+          </Button>
+          <FotoAufnehmen zusatz="für Dokumente" onDatei={(d) => void nimm(d)} />
+        </div>
       )}
       {meldung && <p role="status" className="mt-3">{meldung}</p>}
       {offen && <DokumentDialog medienId={offen.id} neu={offen.neu} onZu={() => setzeOffen(undefined)} />}

@@ -38,19 +38,38 @@ test("Eigene Angaben: hinaus geht genau, was in den Feldern steht; ein Name gen�
 
 test("Name und Daten müssen zusammenpassen, ein gleiches Datum allein zählt nicht", () => {
   const p = person({});
-  expect(bewerte(p, wiki())).toEqual({ punkte: 6, passt: ["Geburtstag", "Geburtsort"], abweichend: [] });
+  expect(bewerte(p, wiki())).toEqual({ punkte: 6, passt: ["Geburtstag", "Geburtsort"], abweichend: [], aehnlich: [["Josef", "Joseph"]] });
+  expect(bewerte(p, wiki({ vorname: "Josef Anton" }))!.aehnlich).toEqual([]);
   // Gleicher Tag und Ort, anderer Name.
   expect(bewerte(p, wiki({ nachname: "Beispiel", spaeter: "Beispiel" }))).toBeUndefined();
   expect(bewerte(p, wiki({ vorname: "Franz" }))).toBeUndefined();
   expect(bewerte(p, wiki({ geschlecht: "w" }))).toBeUndefined();
   expect(bewerte(p, wiki({ geburt: "1830-01-01" }))).toBeUndefined();
   expect(bewerte(p, wiki({ tod: "1840-00-00" }))).toBeUndefined();
-  expect(bewerte(p, wiki({ geburt: "1822-09-01", geburtsort: "" }))).toEqual({ punkte: 1, passt: [], abweichend: ["Geburtstag"] });
+  expect(bewerte(p, wiki({ geburt: "1822-09-01", geburtsort: "" }))).toMatchObject({ punkte: 2, passt: [], abweichend: ["Geburtstag 6 Monate anders"] });
   // Gleiches Land ist kein gleicher Ort.
-  expect(bewerte(p, wiki({ geburt: "1822-00-00", geburtsort: "Wien, Österreich" }))).toEqual({ punkte: 2, passt: ["Geburtsjahr"], abweichend: [] });
-  // Verheiratete stehen dort unter beiden Namen.
+  expect(bewerte(p, wiki({ geburt: "1822-00-00", geburtsort: "Wien, Österreich" }))).toMatchObject({ punkte: 2, passt: ["Geburtsjahr"], abweichend: ["anderer Geburtsort"] });
+});
+
+test("Der Geburtsname zählt nur gegen den Geburtsnamen, der spätere nur gegen einen eingetragenen Ehenamen", () => {
   const anna = person({ vorname: "Katharina", nachname: "Muster", geschlecht: "w" });
-  expect(bewerte(anna, wiki({ vorname: "Catharina", nachname: "Beispiel", spaeter: "Muster", geschlecht: "w" }))?.punkte).toBe(6);
+  const dort = wiki({ vorname: "Katharina", nachname: "Beispiel", spaeter: "Muster", geschlecht: "w" });
+  expect(bewerte(anna, dort)).toBeUndefined();
+  expect(bewerte(anna, { ...dort, spaeter: "Musser" })).toBeUndefined();
+  expect(bewerte({ ...anna, nachname: "Probst", weitereNamen: ["verh. Muster"] }, dort)).toMatchObject({ punkte: 6, aehnlich: [] });
+  expect(bewerte({ ...anna, weitereNamen: ["geb. Beispiel"] }, dort)).toMatchObject({ punkte: 6, aehnlich: [] });
+  expect(bewerte(anna, { ...dort, nachname: "Musster" })!.aehnlich).toEqual([["Muster", "Musster"]]);
+});
+
+test("Abweichende Tage und Orte blenden nichts aus, sie werden genannt und reihen weiter unten ein", () => {
+  const p = person({ ereignisse: [wann("geburt", "14.3.1822", "Musterdorf"), wann("tod", "9.4.1890")] });
+  const weit = wiki({ id: 5, vorname: "Josef", tod: "1890-01-08", geburtsort: "Fernstadt", sterbeort: "Fernstadt" });
+  expect(bewerte(p, weit)).toEqual({ punkte: 6, passt: ["Geburtstag"], abweichend: ["anderer Geburtsort", "Sterbetag 3 Monate anders"], aehnlich: [] });
+  expect(bewerte(p, { ...weit, geburt: "1822-03-15" })!.abweichend[0]).toBe("Geburtstag 1 Tag anders");
+  expect(bewerte(p, { ...weit, geburt: "1824-01-01" })!.abweichend[0]).toBe("Geburtstag 2 Jahre anders");
+  const nah = { ...weit, id: 6, tod: "1890-04-12", geburtsort: "Musterdorf" };
+  expect(ordne({ ...muster, personen: { p } }, p, [weit, nah]).treffer.map((t) => t.wer.id)).toEqual([6, 5]);
+});
 });
 
 test("Reihenfolge, Abgelehnte und Gleichnamige", () => {

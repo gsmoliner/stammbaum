@@ -170,13 +170,20 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Haben zwei Geräte geändert, führt die App beides zusammen, auch bei derselben Person. Nur bei derselben Angabe zeigt
   sie beide Fassungen und fragt.
 
+### Fotos und Dokumente aufnehmen
+- „Foto aufnehmen“ bei Fotos, Dokumenten und im Ergänzungslink: am Handy und Tablet mit der Kamera-App, am Computer in
+  einem Fenster mit dem Bild der Webcam (Auslösen, „Noch einmal“, Übernehmen). Nach dem Schließen ist sie aus.
+
 ### Bei WikiTree suchen
 - Auf der Personenkarte Verstorbener, vorausgefüllt mit Vorname, Nachname und einem Jahr, oder über das Menü
   („WikiTree-Suche“) frei ohne Person. Alle Felder (auch Sterbejahr, Geburtsort) sind änderbar, ein Name genügt. Hinaus geht
   nur, was in den Feldern steht, und erst auf Knopfdruck. Hinweis: nicht nach Lebenden suchen. Stichwörter kann WikiTree nicht.
 - Von der Person aus zeigt „Weitere Ergebnisse“ auf Wunsch auch, was kaum übereinstimmt. Die freie Suche vergleicht nicht
   und merkt keinen Link.
-- „Könnte passen“ nur, wenn Name und Daten zusammenpassen; andere Schreibweisen (Joseph, Matthias) zählen mit. Ein gleiches
+- „Könnte passen“ nur, wenn Name und Daten zusammenpassen; andere Schreibweisen (Joseph, Matthias) zählen mit und
+  werden als „nur ähnlich“ samt beiden Namen genannt. Verglichen wird mit dem Geburtsnamen, der spätere Name dort zählt nur
+  gegen einen eingetragenen Ehenamen. Abweichende Tage und Orte blenden nichts aus, sondern
+  stehen dabei („Sterbetag 3 Monate anders“) und reihen den Treffer weiter unten ein. Ein gleiches
   Datum bei anderem Namen zählt nicht. „Passt nicht“ blendet einen Treffer dauerhaft aus.
 - „Verwandte zeigen“ nennt Eltern, Geschwister, Partner und Kinder und ob sie wohl schon im Stammbaum stehen. Übernommen
   wird nichts: Was stimmt, trägt man selbst ein. „Link merken“ schreibt die Adresse in die vertrauliche Notiz.
