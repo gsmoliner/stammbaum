@@ -50,6 +50,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Suchfeld (am Handy nur das oben; am Computer fehlt dafür die Schnellsuche links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
 - Wählbare Stammperson, von der aus Bäume starten. Beim Einlesen fragt die App danach und schlägt Personen mit
   vielen Angehörigen vor. Ohne Wahl beginnt der Baum bei der Person mit den meisten. Am Handy eine flache Zeile.
+- **Aktualisieren:** Knopf im Menü (am Handy unter „Mehr“) lädt neueste Fassung und neuesten Stand, denn der installierten
+  App fehlt der Knopf des Browsers. Offenes wird zuerst gesichert, sonst fragt die App. „Neue Version da“ erscheint von selbst,
+  neu geladen wird nie von selbst.
 - Am Handy führt der Reiter „Start“ (Haus) hierher; „Stammperson“ oben hat ein eigenes Zeichen.
 
 ### Alle Personen

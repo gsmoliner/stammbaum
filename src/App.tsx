@@ -4,7 +4,7 @@ import { Rahmen } from "@/components/Rahmen";
 import { Button } from "@/components/ui/button";
 import { Abgleich } from "@/drive/abgleich";
 import { DriveAblage } from "@/drive/ablage";
-import { AnmeldungFehlt, ladeGoogle } from "@/drive/anmeldung";
+import { AnmeldungFehlt, kommtVonAnmeldung, ladeGoogle } from "@/drive/anmeldung";
 import { driveUmgebung } from "@/drive/umgebung";
 import type { Hinweis } from "@/gedcom/import";
 import { oeffneBestand } from "@/lib/bestand";
@@ -180,6 +180,15 @@ function Eigener({ onBeispiel, onGast }: { onBeispiel: () => void; onGast: (date
       setzeSitzung({ art: "leer", fehler: text });
     }
   };
+
+  // Zurück von der Anmeldeseite: dort weitermachen, wo der Klick auf „Mit Google anmelden“ war.
+  const fortsetzen = leer && kommtVonAnmeldung();
+  useEffect(() => {
+    if (!fortsetzen) return;
+    const uhr = setTimeout(() => void melde());
+    return () => clearTimeout(uhr);
+    // Nur einmal; `melde` verbraucht die Rückkehr.
+  }, [fortsetzen]);
 
   const beginne = async (baum: Stammbaum, hinweise: Hinweis[]) => {
     try {

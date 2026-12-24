@@ -10,7 +10,7 @@ Hauptnutzer zu umständlich und überladen.
 - **Weitere Bearbeiter:** Familienmitglieder, die er freigibt. Sie ergänzen gelegentlich, oft **am Handy**.
 - **Daten:** liegen im **Google Drive des Hauptnutzers** (JSON plus Fotos). Kein eigener Server; einzige Ausnahme ist
   der Briefkasten für Ergänzungen bei Cloudflare, in dem nur Verschlüsseltes liegt. Suchen bei WikiTree reicht
-  Cloudflare nur durch, ohne etwas zu speichern.
+  Cloudflare nur durch, ohne etwas zu speichern; ebenso erneuert es dort die Google-Anmeldung.
 - **Bestand:** knapp 500 Personen und gut 150 Familien aus WinAhnen, viele lange Lebensbeschreibungen, einige Fotos.
 - **Design:** angelehnt an familyremnants.com (ruhig, warm, Serifen-Überschriften, Seitenleiste, Baum in der
   Mitte, Details rechts). Nur Anmutung, kein Nachbau: keine Texte, Namen, Logos oder Grafiken von dort übernehmen.
@@ -104,13 +104,14 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 | `src/drive/` | Anmeldung, Laden, Speichern, Zusammenführen, Fotos, Sicherung |
 | `src/views/` | Startseite, Personenkarte, Bearbeiten, Baum, Fächer, Zeitleiste, Karte, Prüfen, Buch, Präsentation |
 | `offline/` | Service Worker für „Ohne Internet“, Dateiliste setzt `vite.config.ts` ein |
-| `functions/` | Briefkasten für Ergänzungen und Umweg zu WikiTree, laufen bei Cloudflare Pages |
+| `functions/` | Briefkasten für Ergänzungen, Umweg zu WikiTree und dauerhafte Anmeldung, laufen bei Cloudflare Pages |
 | `src/components/ui/` | shadcn/ui-Komponenten |
 | `tests/fixtures/` | Familie Muster (GEDCOM + JSON) |
 | `docs/` | Anforderungen, Datenmodell, Import, Entscheidungen, Einrichtung |
 
 ## Stolpersteine
-- **Google-Token** gilt ca. 1 Stunde und lässt sich laut Google-Doku nur durch einen Klick erneuern, nicht still.
+- **Google-Token** gilt ca. 1 Stunde. Still erneuern geht nur über `functions/api/anmeldung` (nur Cloudflare, nur mit
+  `GOOGLE_GEHEIMNIS`), im Browser allein laut Google-Doku nur durch einen Klick; beide Wege müssen funktionieren.
   Deshalb weiterarbeiten lassen, Änderungen lokal halten, Schaltfläche „Wieder verbinden“; nie Daten verlieren (ungespeicherte Änderungen lokal in IndexedDB halten, bis Drive sie bestätigt).
 - **`drive.file`** sieht nur Dateien, die die App angelegt hat oder die per Picker gewählt wurden. Fotos, die
   jemand von Hand in Drive legt, sieht die App nicht.

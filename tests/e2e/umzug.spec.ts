@@ -9,6 +9,8 @@ const NEU = "https://alois-ahnenbuch.pages.dev/";
 async function beideAdressen(context: BrowserContext) {
   await context.route(/^https:\/\/(gsmoliner\.github\.io|alois-ahnenbuch\.pages\.dev)\//, (route) => {
     const pfad = new URL(route.request().url()).pathname.replace(/^\/stammbaum/, "");
+    // Die dauerhafte Anmeldung ist hier nicht eingerichtet.
+    if (pfad.startsWith("/api/")) return route.fulfill({ status: 404 });
     return route.fulfill({ path: `dist${pfad === "/" ? "/index.html" : pfad}` });
   });
 }

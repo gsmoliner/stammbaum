@@ -2,12 +2,12 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createHashRouter, RouterProvider } from "react-router";
 import { App } from "@/App";
-import { uebernimmZugang } from "@/drive/anmeldung";
+import { uebernimmAnmeldung } from "@/drive/anmeldung";
 import "@/index.css";
 import { richteAnzeigeEin } from "@/lib/anzeige";
 
 richteAnzeigeEin();
-uebernimmZugang();
+uebernimmAnmeldung();
 
 // Cloudflare zeigt die App auch unter „/*“ und anderen falsch kopierten Namen; Ordner und der Teil nach „#“ bleiben.
 const { pathname, search, hash } = window.location;

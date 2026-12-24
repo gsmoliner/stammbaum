@@ -35,6 +35,8 @@ export interface Fernablage extends Ablage {
 export interface Umgebung {
   meldeAn(email?: string): Promise<void>;
   angemeldet(): boolean;
+  /** Der Nutzer hat sich eben selbst angemeldet, auch wenn die Seite dabei neu geladen wurde. */
+  geradeAngemeldet?(): boolean;
   meldeAb(): void;
   email(): Promise<string>;
   ablage(dateiId?: string): Fernablage;
@@ -114,9 +116,9 @@ export class Abgleich {
   async verbinde(darfTauschen: () => boolean = () => true): Promise<void> {
     if (this.zustand.stand === "verbindet") return;
     this.setze({ stand: "verbindet" });
-    const schonAngemeldet = this.umgebung.angemeldet();
+    const schonAngemeldet = this.umgebung.angemeldet() && !this.umgebung.geradeAngemeldet?.();
     try {
-      if (!schonAngemeldet) await this.umgebung.meldeAn(this.verbindung?.email);
+      if (!this.umgebung.angemeldet()) await this.umgebung.meldeAn(this.verbindung?.email);
       const email = await this.umgebung.email();
       if (this.verbindung && this.verbindung.email !== email) {
         this.umgebung.meldeAb();

@@ -2,7 +2,7 @@ import { CloudAlert, CloudCheck, CloudOff, CloudUpload, type LucideIcon } from "
 import { useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router";
 import { Button } from "@/components/ui/button";
-import { beobachteZugang, zugang } from "@/drive/anmeldung";
+import { angemeldet as istAngemeldet, beobachteZugang } from "@/drive/anmeldung";
 import { useOnline } from "@/lib/online";
 import { cn } from "@/lib/utils";
 import { useStand } from "@/stand/kontext";
@@ -21,7 +21,7 @@ function useAmpel(): Ampel | undefined {
   const { pathname } = useLocation();
   const offeneFotos = useSyncExternalStore(fotos.beobachte, fotos.anzahlOffen);
   const online = useOnline();
-  const angemeldet = useSyncExternalStore(beobachteZugang, () => !!zugang());
+  const angemeldet = useSyncExternalStore(beobachteZugang, istAngemeldet);
   if (beispiel || gast) return undefined;
   const nochmal = { text: "Jetzt sichern", tu: speichereNochmal };
   if (speicherstand === "fehler") return { farbe: "rot", titel: "Nicht gespeichert", zusatz: "Bitte lass das Fenster offen.", knopf: nochmal };

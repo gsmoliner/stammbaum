@@ -1,6 +1,7 @@
 import { ALargeSmall, BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, Globe, Inbox, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { Aktualisieren } from "@/components/Aktualisieren";
 import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { Speicherampel } from "@/components/Speicherampel";
@@ -24,6 +25,7 @@ export function Mehr() {
           Person hinzufügen
         </Button>
       )}
+      <Aktualisieren size="lg" variant="outline" className="border-input bg-card" />
       <Button asChild size="lg" variant="outline" className="border-input bg-card">
         <Link to="/personen">
           <UsersRound aria-hidden="true" />

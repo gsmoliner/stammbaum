@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.35.0 | 2026-12-24 | Knopf „Aktualisieren“ und Hinweis „Neue Version da“; dauerhaft angemeldet bleiben, ohne stündliches „Wieder verbinden“ (sobald bei Google und Cloudflare eingerichtet) |
 | 0.34.0 | 2026-12-24 | Titel „Alois’ Ahnenbuch“, änderbar unter „Daten“; Startseite am Laptop enger mit nur einem Suchfeld; die App heißt am Gerät „Ahnenbuch“ |
 | 0.33.1 | 2026-12-24 | Angemeldet bleiben, auch wenn die App geschlossen wird (bis zu einer Stunde); „Anmeldung abgebrochen“ verschwindet von selbst |
 | 0.33.0 | 2026-12-24 | Zwei neue Größen „Klein“ und „Mittel“; am Computer ist „Mittel“ voreingestellt, das Menü links braucht weniger Platz |

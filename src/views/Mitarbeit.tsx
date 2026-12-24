@@ -2,7 +2,7 @@ import { FolderCheck, LogIn } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { DriveAblage } from "@/drive/ablage";
-import { AnmeldungFehlt, ladeGoogle, meldeAn, vergissZugang, zugang } from "@/drive/anmeldung";
+import { AnmeldungFehlt, kommtVonAnmeldung, ladeGoogle, meldeAn, vergissZugang, zugang } from "@/drive/anmeldung";
 import { waehleDateien } from "@/drive/auswahl";
 import { nichtOffen } from "@/drive/bearbeiter";
 import { angaben, eigeneEmail } from "@/drive/dateien";
@@ -66,6 +66,15 @@ export function Mitarbeit({ ids }: { ids: string[] }) {
       if (!zugang()) await meldeAn();
       await versuche();
     });
+  // Zurück von der Anmeldeseite: gleich weitermachen.
+  const fortsetzen = lage === "anmelden" && kommtVonAnmeldung();
+  useEffect(() => {
+    if (!fortsetzen) return;
+    const uhr = setTimeout(() => void melde());
+    return () => clearTimeout(uhr);
+    // Nur einmal; `melde` verbraucht die Rückkehr.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fortsetzen]);
   const waehle = () =>
     tu(async () => {
       await waehleDateien(ids, "Bitte alle Dateien auswählen");

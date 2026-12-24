@@ -1,6 +1,6 @@
 import type { Umgebung } from "@/drive/abgleich";
 import { DriveAblage } from "@/drive/ablage";
-import { meldeAn, vergissZugang, zugang } from "@/drive/anmeldung";
+import { geradeAngemeldet, meldeAn, vergissZugang, zugang } from "@/drive/anmeldung";
 import { eigeneEmail } from "@/drive/dateien";
 import { sichereWennFaellig } from "@/drive/sicherung";
 import { basis, verbindung } from "@/speicher/browser";
@@ -9,6 +9,7 @@ import { basis, verbindung } from "@/speicher/browser";
 export const driveUmgebung: Umgebung = {
   meldeAn,
   angemeldet: () => !!zugang(),
+  geradeAngemeldet,
   meldeAb: vergissZugang,
   email: eigeneEmail,
   ablage: (dateiId) => new DriveAblage(dateiId),
