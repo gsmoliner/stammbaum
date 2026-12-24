@@ -88,4 +88,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-24 | Ohne Internet über einen eigenen kleinen Service Worker (`offline/sw.js`), ohne Zusatzpaket, nur auf Wunsch je Gerät | Rund 60 Zeilen genügen. Seiten kommen zuerst aus dem Netz, damit neue Fassungen sofort gelten. |
 | 2026-12-24 | Bei gleichzeitigen Änderungen nur nach derselben Angabe fragen, nicht nach der ganzen Person | Bei der Wahl zwischen zwei ganzen Fassungen ginge immer etwas verloren. |
 | 2026-12-24 | „Alles herunterladen“ als unverdichtete ZIP-Datei, selbst geschrieben | Jeder Computer öffnet sie. Fotos, PDF und Ton sind schon verdichtet, ein Paket brächte nichts. |
+| 2026-12-24 | Farbprofile und Größe je Gerät im Browser, nicht im Stammbaum | Jeder sieht anders gut; niemand soll dem anderen die Anzeige verstellen. |
+| 2026-12-24 | Schrift in den Kästchen des Baums in festen Maßen, „Groß“ vergrößert dort das ganze Bild | Die Kästchen haben feste Größen; größere Schrift allein würde abgeschnitten. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

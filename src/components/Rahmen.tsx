@@ -1,4 +1,4 @@
-import { BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, House, Inbox, ListChecks, MapPinned, Menu, Network, Search, SearchCheck, Share2, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
+import { ALargeSmall, BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, House, Inbox, ListChecks, MapPinned, Menu, Network, Search, SearchCheck, Share2, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { SuchDialog } from "@/components/PersonenSuche";
@@ -32,7 +32,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
 
   return (
     <WegKontext value={weg}>
-      <div className="min-h-dvh lg:grid print:block lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="min-h-dvh lg:grid print:block lg:grid-cols-[min(17rem,22vw)_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r bg-leiste p-4 lg:flex print:hidden">
           <p className="px-2 pt-2 font-serif text-2xl leading-tight font-semibold">{baum.meta.titel}</p>
           <Speicherampel className="shrink-0" />
@@ -63,6 +63,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
               <Menuepunkt ziel="/pruefliste" symbol={<ListChecks />}>Prüfliste ({hinweise.length})</Menuepunkt>
             )}
             {!gast && <Menuepunkt ziel="/daten" symbol={<Database />}>Daten</Menuepunkt>}
+            <Menuepunkt ziel="/anzeige" symbol={<ALargeSmall />}>Anzeige</Menuepunkt>
           </nav>
           <Speicherstatus className="shrink-0 px-2" />
         </aside>

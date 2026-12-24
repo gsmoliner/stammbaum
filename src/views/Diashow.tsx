@@ -90,6 +90,7 @@ function Folie({ person }: { person: Person }) {
   const foto = useFoto(hauptfoto(person));
   return (
     <section
+      tabIndex={0}
       aria-label={vollerName(person)}
       className="flex min-h-0 flex-1 animate-in items-center justify-center gap-6 overflow-y-auto p-5 duration-700 fade-in-0 max-md:flex-col md:gap-[5vw] md:p-[5vw] motion-reduce:animate-none"
     >

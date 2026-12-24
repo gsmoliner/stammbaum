@@ -1,5 +1,6 @@
 import { select, zoom, zoomIdentity, type D3ZoomEvent, type ZoomBehavior, type ZoomTransform } from "d3";
 import { useCallback, useLayoutEffect, useRef, type CSSProperties } from "react";
+import { FAKTOR, useAnzeige } from "@/lib/anzeige";
 import type { Baumbild } from "@/model/baumlayout";
 
 export type Ausschnitt = Baumbild["rahmen"];
@@ -20,6 +21,8 @@ interface Optionen {
 
 /** Verschieben und Zoomen; `passeEin` zeigt alles oder, wenn das zu klein würde, die Umgebung der mittleren Person. */
 export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, startgroesse = 0.8, rand = 32, unten = 72, gemerkt, onAusschnitt }: Optionen = {}) {
+  // Die Kästchen haben feste Maße; wer größer eingestellt hat, sieht sie gleich näher.
+  const faktor = FAKTOR[useAnzeige().groesse];
   const flaeche = useRef<HTMLDivElement>(null);
   const ebene = useRef<HTMLDivElement>(null);
   const verhalten = useRef<ZoomBehavior<HTMLDivElement, unknown>>(null);
@@ -50,8 +53,8 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, s
   const passeEin = useCallback(() => {
     const el = flaeche.current!;
     const frei = { b: el.clientWidth - 2 * rand, h: el.clientHeight - rand - unten };
-    const passend = Math.min(frei.b / breite, frei.h / hoehe, 1);
-    const k = Math.max(passend, startgroesse);
+    const passend = Math.min(frei.b / breite, frei.h / hoehe, faktor);
+    const k = Math.max(passend, startgroesse * faktor);
     // Was nicht ganz Platz hat, wird auf die mittlere Person ausgerichtet.
     const mx = breite * k <= frei.b ? x + breite / 2 : begrenze(mitteX, x + frei.b / 2 / k, x + breite - frei.b / 2 / k);
     const my = hoehe * k <= frei.h ? y + hoehe / 2 : begrenze(mitteY, y + frei.h / 2 / k, y + hoehe - frei.h / 2 / k);
@@ -60,7 +63,7 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, s
       zoomIdentity.translate(rand + frei.b / 2 - mx * k, rand + frei.h / 2 - my * k).scale(k),
     );
     bewegt.current = false;
-  }, [x, y, breite, hoehe, mitteX, mitteY, startgroesse, rand, unten]);
+  }, [x, y, breite, hoehe, mitteX, mitteY, startgroesse, faktor, rand, unten]);
 
   const begonnen = useRef(false);
   useLayoutEffect(() => {

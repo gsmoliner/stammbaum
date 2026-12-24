@@ -1,5 +1,5 @@
 import { Copy, KeyRound, Printer, RefreshCw, Share2, Unlink } from "lucide-react";
-import { useEffect, useMemo, useState, } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { PersonenSuche } from "@/components/PersonenSuche";
 import { Geschichtenwahl } from "@/components/Geschichtenwahl";
@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { Familienlink } from "@/drive/familienlink";
+import { cn } from "@/lib/utils";
 import { passwortVorschlag } from "@/lib/passwort";
 import { kurzName, lebtVielleicht } from "@/model/abfragen";
 import { stufeFuer, type Lebende } from "@/model/auszug";
@@ -68,6 +69,8 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   const [wartet, setzeWartet] = useState(false);
   const [meldung, setzeMeldung] = useState("");
   const [abschalten, setzeAbschalten] = useState(false);
+  // Der Kasten mit dem Link steht ganz oben, gespeichert wird unten: Dort gleich weitergeben lassen.
+  const [frisch, setzeFrisch] = useState(false);
 
   // Nur einmal laden; `zugang` ist bei jeder Änderung am Stammbaum ein neues Objekt.
   const [anfang] = useState(zugang);
@@ -118,6 +121,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   const tu = async (arbeit: () => Promise<string>) => {
     setzeWartet(true);
     setzeMeldung("");
+    setzeFrisch(false);
     try {
       setzeMeldung(await arbeit());
     } catch {
@@ -132,12 +136,14 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
       setzeLink(await zugang.speichere({ passwort: passwort.trim(), geschichten: frei, zweig, lebende: stufe, ausgenommen: ausgenommen.filter((id) => id in baum.personen) }));
       setzeGeschichten(new Set(frei));
       setzePasswort(passwort.trim());
+      setzeFrisch(true);
       return link ? "Der Link zeigt jetzt den neuesten Stand." : "Der Link ist fertig.";
     });
 
+  const titel = zweigId && !fehlt ? `Zweig ${kurzName(baum.personen[zweigId]!)}` : baum.meta.titel;
   return (
     <>
-      {link && !fehlt && <Teilen link={link} titel={zweigId ? `Zweig ${kurzName(baum.personen[zweigId]!)}` : baum.meta.titel} />}
+      {link && !fehlt && <Teilen link={link} titel={titel} />}
       <div className="print:hidden">
         {fehlt ? (
           <Kasten titel="Diese Person gibt es nicht mehr">
@@ -181,6 +187,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
           {link && <Button size="lg" variant="outline" disabled={wartet} onClick={() => setzeAbschalten(true)}><Unlink aria-hidden="true" />Link abschalten</Button>}
         </div>
         <p role="status" className="mt-3 font-medium">{meldung}</p>
+        {link && frisch && <div className="my-2"><Weitergeben link={link} titel={titel} /></div>}
         {link && <p className="text-muted-foreground">Zuletzt aktualisiert am {new Date(link.zeit).toLocaleString("de-AT", { dateStyle: "long", timeStyle: "short" })}. Bei Änderungen am Stammbaum geschieht das höchstens einmal am Tag von selbst.</p>}
       </div>
       <AlertDialog open={abschalten} onOpenChange={setzeAbschalten}>
@@ -213,15 +220,6 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
 
 function Teilen({ link, titel }: { link: Familienlink; titel: string }) {
   const adresse = adresseVon(link);
-  const [kopiert, setzeKopiert] = useState("");
-  const kopiere = async () => {
-    try {
-      await navigator.clipboard.writeText(adresse);
-      setzeKopiert("Kopiert.");
-    } catch {
-      setzeKopiert("Kopieren geht hier nicht. Bitte markiere die Adresse.");
-    }
-  };
   return (
     <section aria-label="Link weitergeben" className="mt-6 rounded-xl border-2 border-primary bg-card p-5 text-center shadow-sm print:mt-0 print:border-4 print:border-double print:px-10 print:py-16 print:shadow-none">
       <h2 className="text-2xl font-semibold print:text-5xl">{titel}</h2>
@@ -229,17 +227,39 @@ function Teilen({ link, titel }: { link: Familienlink; titel: string }) {
       <QrBild text={adresse} className="mx-auto my-4 size-56 rounded-lg print:my-10 print:size-96" />
       <p className="font-mono text-base break-all select-all">{adresse}</p>
       <p className="mt-10 hidden text-xl print:block">Passwort: ______________________________</p>
-      <div className="mt-4 flex flex-wrap justify-center gap-2 print:hidden">
+      <div className="mt-4 print:hidden">
+        <Weitergeben link={link} titel={titel} className="justify-center">
+          <Button variant="outline" onClick={() => window.print()}><Printer aria-hidden="true" />Blatt drucken</Button>
+        </Weitergeben>
+      </div>
+    </section>
+  );
+}
+
+function Weitergeben({ link, titel, className, children }: { link: Familienlink; titel: string; className?: string; children?: ReactNode }) {
+  const adresse = adresseVon(link);
+  const [kopiert, setzeKopiert] = useState("");
+  const kopiere = async () => {
+    try {
+      await navigator.clipboard.writeText(adresse);
+      setzeKopiert("Kopiert. Du kannst den Link jetzt in eine Nachricht einfügen.");
+    } catch {
+      setzeKopiert(`Kopieren geht hier nicht. Bitte markiere die Adresse: ${adresse}`);
+    }
+  };
+  return (
+    <>
+      <div className={cn("flex flex-wrap gap-2", className)}>
         <Button onClick={() => void kopiere()}><Copy aria-hidden="true" />Link kopieren</Button>
         {"share" in navigator && (
           <Button variant="outline" onClick={() => void navigator.share({ title: titel, text: `${titel} zum Ansehen. Das Passwort sage ich dir extra.`, url: adresse }).catch(() => {})}>
             <Share2 aria-hidden="true" />Verschicken
           </Button>
         )}
-        <Button variant="outline" onClick={() => window.print()}><Printer aria-hidden="true" />Blatt drucken</Button>
+        {children}
       </div>
-      <p role="status" className="print:hidden">{kopiert}</p>
-    </section>
+      <p role="status" className="mt-1 wrap-anywhere">{kopiert}</p>
+    </>
   );
 }
 
