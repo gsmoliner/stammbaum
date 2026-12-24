@@ -137,8 +137,10 @@ export function useDrive(
     // Hintereinander, sonst würden zwei Durchgänge dieselbe Datei anlegen. Fehler zeigt „Daten“ als offene Fotos.
     laeuft.current = laeuft.current
       .then(async () => {
-        const { dateiId, geteilt } = (await verbindung.lade()) ?? {};
+        // Auch hier warten: „Gespeichert“ kann einen Augenblick vor der gemerkten Verbindung kommen.
+        const dateiId = await dateiInDrive();
         if (!dateiId) return;
+        const { geteilt } = (await verbindung.lade()) ?? {};
         await gleicheFotosAb(dateiId, fotos, () => aktuell.current, fotostand, geteilt?.fotos);
         // Familien-Link und Ergänzungen führt nur der Eigentümer.
         if (geteilt) return;
