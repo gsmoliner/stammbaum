@@ -481,7 +481,11 @@ test("Fächer: Darstellung wechseln, die nächste Person behält sie", async ({ 
   await expect(page.getByRole("heading", { level: 1, name: /^Vorfahren und Nachkommen von Gertrude/ })).toBeVisible();
   await expect(page.getByRole("group", { name: /^Stern/ }).getByRole("button", { name: /^Peter Muster/ })).toBeAttached();
   await art.getByRole("button", { name: "Ring" }).click();
-  await expect(page.getByRole("group", { name: /^Ring/ })).toBeVisible();
+  const ring = page.getByRole("group", { name: /^Ring/ });
+  await expect(ring).toBeVisible();
+  // Auch bei größter Schrift bleibt am Handy genug Platz für das Bild.
+  await page.evaluate(() => (document.documentElement.dataset.groesse = "sehrgross"));
+  expect((await ring.boundingBox())!.height).toBeGreaterThan(300);
 });
 
 test("Karte: Zeitregler zeigt, wer in einem Jahr gelebt hat, und läuft von selbst", async ({ page }) => {

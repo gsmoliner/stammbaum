@@ -70,7 +70,7 @@ function Bild({ person, art }: { person: Person; art: Art }) {
   const { titel, flaeche: name } = ARTEN.find((a) => a.art === art)!;
 
   return (
-    <div className="flex h-[calc(100dvh-13rem)] flex-col gap-3 p-3 lg:h-[calc(100dvh-3.5rem-1px)] lg:p-5">
+    <div className="flex min-h-[calc(100dvh-13rem)] flex-col gap-3 p-3 lg:h-[calc(100dvh-3.5rem-1px)] lg:p-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="mr-auto text-xl font-semibold sm:text-3xl">{titel} {kurzName(person)}{art === "leiter" && partner && ` und ${kurzName(partner)}`}</h1>
         <div role="group" aria-label="Darstellung" className="flex rounded-lg border border-input bg-card p-0.5 max-sm:w-full print:hidden">
@@ -108,7 +108,7 @@ function Bild({ person, art }: { person: Person; art: Art }) {
         ref={flaeche}
         role="group"
         aria-label={`${name}, mit der Maus oder dem Finger verschiebbar`}
-        className="druckflaeche relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche active:cursor-grabbing"
+        className="druckflaeche relative min-h-[45dvh] flex-1 lg:min-h-0 cursor-grab touch-none overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche active:cursor-grabbing"
         onScroll={(e) => e.currentTarget.scrollTo(0, 0)}
       >
         <div
