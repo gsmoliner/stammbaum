@@ -1,0 +1,122 @@
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { onRequest } from "../../functions/api/nutzung/[[weg]]";
+import { GOOGLE } from "../../src/config";
+import { Briefkasten, CODE } from "./briefkasten";
+import { FalschesGoogle } from "./google";
+import { pruefeLesbarkeit } from "./lesbarkeit";
+import { suchfeld } from "./suche";
+
+/** Der echte Dienst; nur die Rückfrage bei Google ist nachgebaut. */
+async function richteNutzungEin(context: BrowserContext, kasten: Briefkasten) {
+  const echt = globalThis.fetch;
+  globalThis.fetch = (ziel, init) => (String(ziel).includes("tokeninfo") ? Promise.resolve(Response.json({ aud: GOOGLE.clientId })) : echt(ziel, init));
+  await context.route(/\/api\/nutzung/, async (route) => {
+    const anfrage = route.request();
+    const inhalt = anfrage.postDataBuffer();
+    const kopf = anfrage.headers();
+    const antwort = await onRequest({
+      request: new Request(anfrage.url(), {
+        method: anfrage.method(),
+        headers: { "X-Code": kopf["x-code"] ?? "", Authorization: kopf.authorization ?? "", ...(inhalt && { "Content-Length": String(inhalt.length) }) },
+        ...(inhalt && { body: new Uint8Array(inhalt) }),
+      }),
+      env: { BRIEFKASTEN: kasten.speicher, BRIEFKASTEN_CODE: CODE },
+    });
+    await route.fulfill({ status: antwort.status, headers: Object.fromEntries(antwort.headers), body: Buffer.from(await antwort.arrayBuffer()) });
+  });
+}
+
+async function beginne(page: Page, google: FalschesGoogle) {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Mit Google anmelden" }).click();
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles("tests/fixtures/familie-muster.ged");
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect.poll(() => google.finde(/^stammbaum-.*\.ged$/).length).toBe(1);
+}
+
+const mitschrift = (page: Page) => page.evaluate(() => localStorage.getItem("nutzung-tage") ?? "");
+
+test("Bedienung aufzeichnen: Hinweis, nichts aus dem Stammbaum, Vorschlag, Auswertung, Ausschalten", async ({ page, context, isMobile }) => {
+  const google = new FalschesGoogle();
+  const kasten = new Briefkasten();
+  await google.richteEin(context);
+  await kasten.richteEin(context);
+  await richteNutzungEin(context, kasten);
+  await beginne(page, google);
+
+  const hinweis = page.getByRole("region", { name: "Hinweis zur Nutzung" });
+  await expect(hinweis).toContainText("merkt sich, wie sie bedient wird");
+  await pruefeLesbarkeit(page);
+  await page.goto("./#/anzeige");
+  await expect(hinweis).toBeVisible();
+  await hinweis.getByRole("button", { name: "Verstanden" }).click();
+  await expect(hinweis).toHaveCount(0);
+
+  await page.goto("./#/");
+  const feld = await suchfeld(page);
+  await feld.fill("Xyzzy");
+  await expect.poll(() => mitschrift(page)).toContain("Suche ohne Treffer");
+  await feld.fill("Peter Muster");
+  await page.getByRole("option", { name: /Peter Muster/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: /Peter Muster/ })).toBeVisible();
+  await page.getByRole("heading", { level: 1 }).click();
+  // Derselbe Punkt, aber kein Doppelklick, der Text markieren würde.
+  await page.waitForTimeout(700);
+  await page.getByRole("heading", { level: 1 }).click();
+  await page.goto("./#/baum");
+  // Am Handy zeigt der Stammbaum eine Familie statt Kästchen.
+  if (!isMobile) await page.locator("[data-person]").first().click();
+  const stand = await mitschrift(page);
+  for (const teil of ["Personenkarte", "Suchtreffer", "Überschrift", "Person suchen", ...(isMobile ? [] : ["Person im Stammbaum"])]) expect(stand).toContain(teil);
+  expect(stand).not.toMatch(/Peter|Muster|Xyzzy|#|\/person/);
+
+  // Der Vorschlag nennt die Seite davor, auch wenn man am Handy über „Mehr“ geht.
+  if (isMobile) await page.getByRole("link", { name: "Mehr", exact: true }).click();
+  const knopf = page.getByRole("button", { name: "Verbesserung vorschlagen" }).filter({ visible: true });
+  await expect(knopf).toBeInViewport({ ratio: 1 });
+  await knopf.click();
+  await expect(page.getByRole("dialog")).toContainText("„Stammbaum“");
+  await page.getByLabel("Was könnte einfacher oder besser sein?").fill("Schrift im Baum größer");
+  await page.getByRole("button", { name: "Abschicken" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Dein Vorschlag ist angekommen");
+  await page.getByRole("dialog").getByRole("button", { name: "Schließen" }).first().click();
+  const dort = () => [...kasten.speicher.daten].map(([k, v]) => k + Buffer.from(v.wert).toString("latin1")).join();
+  expect(dort()).not.toContain("Schrift im Baum");
+
+  // Beim Öffnen geht alles Offene hinaus.
+  await page.reload();
+  await expect.poll(() => [...kasten.speicher.daten.keys()].some((k) => k.startsWith("nutzung:"))).toBe(true);
+
+  await page.goto("./#/daten");
+  // Nach dem Neuladen steht dort zuerst „Wird geladen …“.
+  await expect(page.getByRole("heading", { level: 1, name: "Daten" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("link", { name: "Auswertung ansehen" }).click();
+  await page.getByLabel("Code des Briefkastens").fill(CODE);
+  await page.getByRole("button", { name: "Verbinden" }).click();
+  await expect(page.getByText("Schrift im Baum größer")).toBeVisible();
+  await expect(page.getByText("Suche ohne Treffer (Startseite)")).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.locator("summary").first().click();
+  await expect(page.getByText(/tippt vergeblich auf: Überschrift/)).toBeVisible();
+  await page.getByRole("button", { name: "Erledigt, löschen" }).click();
+  await expect(page.getByText("Noch keine.")).toBeVisible();
+
+  await page.goto("./#/daten");
+  await page.getByRole("switch", { name: "Bedienung wird aufgezeichnet" }).click();
+  await expect.poll(() => kasten.speicher.daten.size).toBe(0);
+  await page.goto("./#/personen");
+  await expect(page.getByRole("heading", { level: 1, name: "Alle Personen" })).toBeVisible();
+  expect(await mitschrift(page)).toBe("");
+});
+
+test("Im Beispiel wird nichts aufgezeichnet", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Beispiel ansehen" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.goto("./#/personen");
+  await expect(page.getByRole("region", { name: "Hinweis zur Nutzung" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Verbesserung vorschlagen" })).toHaveCount(0);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("nutzung")))).toEqual([]);
+});

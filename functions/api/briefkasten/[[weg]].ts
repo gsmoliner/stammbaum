@@ -22,7 +22,7 @@ const GROESSTE_BITTE = 50_000;
 const GROESSTE_ANTWORT = 8_000_000;
 /** Wer den Link hat, darf sich verbessern, aber nicht den Speicher eines Tages verbrauchen. */
 const HOECHSTENS = 20;
-const KUERZESTER_CODE = 20;
+export const KUERZESTER_CODE = 20;
 
 const antworte = (status: number, inhalt: ArrayBuffer | null = null) =>
   new Response(inhalt, {
@@ -110,7 +110,7 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
 }
 
 /** Nichts bei leerem oder zu großem Inhalt. Die angekündigte Länge zuerst, um Großes gar nicht erst einzulesen. */
-async function lies(request: Request, groesste: number): Promise<ArrayBuffer | undefined> {
+export async function lies(request: Request, groesste: number): Promise<ArrayBuffer | undefined> {
   const laenge = Number(request.headers.get("Content-Length"));
   if (!laenge || laenge > groesste) return undefined;
   const inhalt = await request.arrayBuffer();
@@ -118,7 +118,7 @@ async function lies(request: Request, groesste: number): Promise<ArrayBuffer | u
 }
 
 /** Vergleicht die Prüfsummen, damit die Dauer nichts über den Code verrät. */
-async function gleich(a: string, b: string): Promise<boolean> {
+export async function gleich(a: string, b: string): Promise<boolean> {
   const [x, y] = await Promise.all(
     [a, b].map(async (t) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))),
   );

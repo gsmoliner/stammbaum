@@ -9,7 +9,7 @@ Hauptnutzer zu umständlich und überladen.
 - **Hauptnutzer:** älterer Herr, langjähriger WinAhnen-Nutzer, arbeitet am **PC**. Er ist der Eigentümer der Daten.
 - **Weitere Bearbeiter:** Familienmitglieder, die er freigibt. Sie ergänzen gelegentlich, oft **am Handy**.
 - **Daten:** liegen im **Google Drive des Hauptnutzers** (JSON plus Fotos). Kein eigener Server; einzige Ausnahme ist
-  der Briefkasten für Ergänzungen bei Cloudflare, in dem nur Verschlüsseltes liegt. Suchen bei WikiTree reicht
+  der Briefkasten für Ergänzungen, Bedienprotokoll und Vorschläge bei Cloudflare, in dem nur Verschlüsseltes liegt. Suchen bei WikiTree reicht
   Cloudflare nur durch, ohne etwas zu speichern; ebenso erneuert es dort die Google-Anmeldung.
 - **Bestand:** knapp 500 Personen und gut 150 Familien aus WinAhnen, viele lange Lebensbeschreibungen, einige Fotos.
 - **Design:** angelehnt an familyremnants.com (ruhig, warm, Serifen-Überschriften, Seitenleiste, Baum in der
@@ -49,7 +49,8 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 - Die Google-Client-ID und der Picker-API-Schlüssel sind öffentlich (stehen im ausgelieferten JS) und dürfen in
   `src/config.ts`. Der API-Schlüssel ist in Google Cloud auf die Pages-Adresse, die Picker-API und die
   Drive-API (Lesen über den Familien-Link) beschränkt.
-- Kein Tracking, keine Analyse-Dienste, keine Schriften oder Skripte von fremden Servern zur Laufzeit
+- Kein Tracking, keine Analyse-Dienste (einzige Ausnahme: das eigene Bedienprotokoll `functions/api/nutzung`, nur beim
+  Eigentümer, mit sichtbarem Hinweis, abschaltbar, nie mit Angaben aus dem Stammbaum; neue Knöpfe in `src/model/knoepfe.ts`), keine Schriften oder Skripte von fremden Servern zur Laufzeit
   (Schriften selbst ausliefern). Einzige Ausnahmen: Google-Anmeldung/Drive/Picker, die Kartenkacheln, der Briefkasten
   und die Suche bei WikiTree (beide eigene Adresse, `functions/`).
 
@@ -104,7 +105,7 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 | `src/drive/` | Anmeldung, Laden, Speichern, Zusammenführen, Fotos, Sicherung |
 | `src/views/` | Startseite, Personenkarte, Bearbeiten, Baum, Fächer, Zeitleiste, Karte, Prüfen, Buch, Präsentation |
 | `offline/` | Service Worker für „Ohne Internet“, Dateiliste setzt `vite.config.ts` ein |
-| `functions/` | Briefkasten für Ergänzungen, Umweg zu WikiTree und dauerhafte Anmeldung, laufen bei Cloudflare Pages |
+| `functions/` | Briefkasten für Ergänzungen, Bedienprotokoll, Umweg zu WikiTree und dauerhafte Anmeldung, laufen bei Cloudflare Pages |
 | `src/components/ui/` | shadcn/ui-Komponenten |
 | `tests/fixtures/` | Familie Muster (GEDCOM + JSON) |
 | `docs/` | Anforderungen, Datenmodell, Import, Entscheidungen, Einrichtung |

@@ -84,3 +84,4 @@ const beobachte = (ruf: () => void) => {
   return () => void zuhoerer.delete(ruf);
 };
 export const useAnzeige = () => useSyncExternalStore(beobachte, () => jetzt);
+export const liesAnzeige = () => jetzt;

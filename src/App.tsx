@@ -22,6 +22,7 @@ import { Anzeigeseite } from "@/views/Anzeigeseite";
 import { AntwortPruefen } from "@/views/AntwortPruefen";
 import { Aelteste } from "@/views/Aelteste";
 import { AllePersonen } from "@/views/AllePersonen";
+import { Auswertung } from "@/views/Auswertung";
 import { Bitten } from "@/views/Bitten";
 import { Daten } from "@/views/Daten";
 import { Einlesen } from "@/views/Einlesen";
@@ -298,6 +299,7 @@ function Ansichten() {
               <Route path="/ergaenzungen" element={<Ergaenzungen />} />
               <Route path="/ergaenzungen/:geheim" element={<AntwortPruefen />} />
               <Route path="/wikitree/:id?" element={<Wikitree />} />
+              <Route path="/auswertung" element={<Auswertung />} />
               <Route path="/verlauf" element={<Verlauf />} />
               <Route path="/orte" element={<Orte />} />
               <Route path="/orte/:schluessel" element={<OrtZuordnen />} />

@@ -2,8 +2,11 @@ import { ALargeSmall, BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd,
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { Aktualisieren, NeueFassung } from "@/components/Aktualisieren";
+import { Mitschrift } from "@/components/Mitschrift";
+import { NutzungHinweis } from "@/components/Nutzung";
 import { SuchDialog } from "@/components/PersonenSuche";
 import { Speicherampel, Speicherzeichen } from "@/components/Speicherampel";
+import { VerbesserungVorschlagen } from "@/components/Verbesserung";
 import { Wegleiste } from "@/components/Wegleiste";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -35,10 +38,11 @@ export function Rahmen({ children }: { children: ReactNode }) {
 
   return (
     <WegKontext value={weg}>
+      <Mitschrift />
       <div className="min-h-dvh lg:grid print:block lg:grid-cols-[min(17rem,22vw)_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-dvh flex-col gap-3 border-r bg-leiste p-3 lg:flex print:hidden">
+        <aside className="sticky top-0 hidden h-dvh flex-col gap-2 border-r bg-leiste p-3 lg:flex print:hidden">
           <p className="px-2 pt-1 font-serif text-2xl leading-tight font-semibold">{titelVon(baum)}</p>
-          {drive?.geteiltVon && <p className="-mt-3 px-2 leading-snug text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
+          {drive?.geteiltVon && <p className="-mt-2 px-2 leading-snug text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
           <Speicherampel className="shrink-0" />
           {/* Die Startseite hat selbst ein Suchfeld. Strg+K geht überall. */}
           {(gast || pathname !== "/") && (
@@ -52,7 +56,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
               <span className="ml-auto text-muted-foreground">Strg+K</span>
             </Button>
           )}
-          <nav aria-label="Hauptmenü" className="-mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-1">
+          <nav aria-label="Hauptmenü" className="-mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-1 pointer-fine:gap-0">
             <Menuepunkt ziel="/" symbol={<House />}>Startseite</Menuepunkt>
             <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
             {person && <Menuepunkt ziel={`/person/${person}`} aktivBei="/person" symbol={<UserRound />}>Person</Menuepunkt>}
@@ -75,6 +79,8 @@ export function Rahmen({ children }: { children: ReactNode }) {
             <Aktualisieren variant="ghost" className="h-auto max-h-12 min-h-11 w-full flex-1 justify-start gap-3 rounded-lg px-3 has-[>svg]:px-3 text-base pointer-fine:min-h-8 [&_svg]:size-5" />
           </nav>
           <Speicherstatus className="shrink-0 px-2" />
+          {/* Außerhalb des rollenden Menüs, damit er immer zu sehen ist. */}
+          <VerbesserungVorschlagen className="shrink-0 border-input bg-card px-3" />
         </aside>
 
         <div className="flex min-w-0 flex-col pb-20 lg:pb-0 print:pb-0">
@@ -94,6 +100,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
           </header>
           <div className="sticky top-0 z-20 border-b bg-background max-lg:hidden print:hidden"><Wegleiste /></div>
           <NeueFassung />
+          <NutzungHinweis />
           <Speicherampel nurRot className="m-3 mb-0 lg:hidden print:hidden" />
           <Speicherstatus nurNachAenderung className="border-b bg-accent px-4 py-1 lg:hidden print:hidden" />
           <main className="flex flex-1 flex-col">{children}</main>

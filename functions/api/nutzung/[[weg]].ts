@@ -1,0 +1,133 @@
+import { GOOGLE } from "../../../src/config";
+import { gleich, KUERZESTER_CODE, lies, type Speicher, type Umgebung } from "../briefkasten/[[weg]]";
+
+/**
+ * Nutzungsprotokoll und Verbesserungsvorschläge, läuft bei Cloudflare Pages unter /api/nutzung (docs/datenmodell.md).
+ * Mitbenutzt werden Speicher und Code des Briefkastens. Schreiben darf nur, wer gerade mit dieser App bei Google
+ * angemeldet ist; lesen nur, wer den Code hat. Abgelegt wird verschlüsselt, und nach 30 Tagen verfällt es von selbst.
+ */
+export interface Protokollspeicher extends Speicher {
+  list(angaben: { prefix: string; cursor?: string }): Promise<{ keys: { name: string }[]; list_complete: boolean; cursor?: string }>;
+}
+
+const FRIST = 30 * 24 * 60 * 60;
+const GROESSTER_TAG = 400_000;
+const GROESSTER_VORSCHLAG = 20_000;
+const PRUEFUNG = "https://oauth2.googleapis.com/tokeninfo";
+const NONCE = 12;
+
+const antworte = (status: number, inhalt?: unknown) =>
+  new Response(inhalt === undefined ? null : JSON.stringify(inhalt), {
+    status,
+    // Am ersten Kopf erkennt die App, dass es das Protokoll an dieser Adresse gibt.
+    headers: { "X-Nutzung": "1", "Cache-Control": "no-store", "Content-Type": "application/json", "X-Content-Type-Options": "nosniff" },
+  });
+
+interface Aufruf {
+  request: Request;
+  env: Omit<Umgebung, "BRIEFKASTEN"> & { BRIEFKASTEN?: Protokollspeicher };
+}
+
+export async function onRequest(aufruf: Aufruf): Promise<Response> {
+  try {
+    return await bearbeite(aufruf);
+  } catch {
+    // Zum Beispiel, wenn das Tageslimit des Speichers erreicht ist.
+    return antworte(500);
+  }
+}
+
+async function bearbeite({ request, env }: Aufruf): Promise<Response> {
+  const { BRIEFKASTEN: kasten, BRIEFKASTEN_CODE: code } = env;
+  if (typeof kasten?.list !== "function" || !code || code.length < KUERZESTER_CODE) return antworte(503);
+  const weg = new URL(request.url).pathname.replace(/^\/api\/nutzung\/?/, "");
+  const [, art, id, datum] = /^(tag|vorschlag|geraet)\/([\w-]{22})(?:\/(\d{4}-\d\d-\d\d))?$/.exec(weg) ?? [];
+  const verwalter = () => gleich(request.headers.get("X-Code") ?? "", code);
+
+  if (!weg && request.method === "GET") {
+    return (await verwalter()) ? antworte(200, await alles(kasten, code)) : antworte(401);
+  }
+  if (!id || (art === "tag") !== !!datum) return antworte(404);
+  switch (`${request.method} ${art}`) {
+    case "PUT tag":
+    case "PUT vorschlag": {
+      if (!(await angemeldet(request))) return antworte(401);
+      const inhalt = await lies(request, art === "tag" ? GROESSTER_TAG : GROESSTER_VORSCHLAG);
+      if (!inhalt) return antworte(413);
+      const name = art === "tag" ? `nutzung:${id}:${datum}` : `vorschlag:${id}`;
+      await kasten.put(name, await verschluessle(inhalt, code, name), { expirationTtl: FRIST });
+      return antworte(204);
+    }
+    case "DELETE geraet": {
+      if (!(await angemeldet(request))) return antworte(401);
+      await Promise.all((await namen(kasten, `nutzung:${id}:`)).map((name) => kasten.delete(name)));
+      return antworte(204);
+    }
+    case "DELETE vorschlag":
+      if (!(await verwalter())) return antworte(401);
+      await kasten.delete(`vorschlag:${id}`);
+      return antworte(204);
+    default:
+      return antworte(405);
+  }
+}
+
+async function namen(kasten: Protokollspeicher, prefix: string): Promise<string[]> {
+  const gefunden: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const teil = await kasten.list({ prefix, ...(cursor && { cursor }) });
+    gefunden.push(...teil.keys.map((k) => k.name));
+    cursor = teil.list_complete ? undefined : teil.cursor;
+  } while (cursor);
+  return gefunden;
+}
+
+async function alles(kasten: Protokollspeicher, code: string) {
+  const oeffne = async (name: string): Promise<unknown> => {
+    const geheim = await kasten.get(name, "arrayBuffer");
+    if (!geheim) return undefined;
+    try {
+      return JSON.parse(await entschluessle(geheim, code, name));
+    } catch {
+      // Mit einem früheren Code abgelegt.
+      return undefined;
+    }
+  };
+  const [tage, vorschlaege] = await Promise.all([namen(kasten, "nutzung:"), namen(kasten, "vorschlag:")]);
+  const mitInhalt = async <T>(liste: string[], angaben: (teile: string[]) => T) =>
+    (await Promise.all(liste.map(async (name) => ({ ...angaben(name.split(":")), inhalt: await oeffne(name) })))).filter((e) => e.inhalt !== undefined);
+  return {
+    tage: await mitInhalt(tage, ([, geraet, datum]) => ({ geraet, datum })),
+    vorschlaege: await mitInhalt(vorschlaege, ([, id]) => ({ id })),
+  };
+}
+
+/** Fragt Google, ob der Zugang gilt und für diese App ausgestellt ist. Er wird weder gespeichert noch mitgeschrieben. */
+async function angemeldet(request: Request): Promise<boolean> {
+  const token = /^Bearer (.+)$/.exec(request.headers.get("Authorization") ?? "")?.[1];
+  if (!token) return false;
+  const antwort = await fetch(PRUEFUNG, { method: "POST", body: new URLSearchParams({ access_token: token }), signal: AbortSignal.timeout(10_000) });
+  return antwort.ok && ((await antwort.json()) as { aud?: string }).aud === GOOGLE.clientId;
+}
+
+const bytes = (text: string) => new TextEncoder().encode(text);
+
+async function schluessel(code: string): Promise<CryptoKey> {
+  const roh = await crypto.subtle.importKey("raw", bytes(code), "HKDF", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(), info: bytes("stammbaum nutzung") },
+    roh, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"],
+  );
+}
+
+async function verschluessle(inhalt: ArrayBuffer, code: string, name: string): Promise<ArrayBuffer> {
+  const iv = crypto.getRandomValues(new Uint8Array(NONCE));
+  const geheim = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: bytes(name) }, await schluessel(code), inhalt);
+  return new Uint8Array([...iv, ...new Uint8Array(geheim)]).buffer;
+}
+
+async function entschluessle(daten: ArrayBuffer, code: string, name: string): Promise<string> {
+  const angaben = { name: "AES-GCM", iv: daten.slice(0, NONCE), additionalData: bytes(name) };
+  return new TextDecoder().decode(await crypto.subtle.decrypt(angaben, await schluessel(code), daten.slice(NONCE)));
+}

@@ -3,6 +3,7 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { Link } from "react-router";
 import { AllesHerunterladen } from "@/components/AllesHerunterladen";
 import { AufDiesemGeraet } from "@/components/AufDiesemGeraet";
+import { NutzungSchalter } from "@/components/Nutzung";
 import { OhneInternet } from "@/components/OhneInternet";
 import { Papierkorb } from "@/components/Papierkorb";
 import { Sicherungen } from "@/components/Sicherungen";
@@ -70,6 +71,11 @@ export function Daten() {
       {drive && (
         <Abschnitt titel="Auf diesem Gerät" text="Damit die App schnell öffnet und nichts verloren geht, liegt der Stammbaum auch in diesem Browser.">
           <AufDiesemGeraet />
+        </Abschnitt>
+      )}
+      {drive && !drive.geteiltVon && (
+        <Abschnitt titel="Bedienung aufzeichnen" text="Hilft, die App einfacher zu machen: welche Seiten und Knöpfe du benutzt, wie lange, was du abbrichst und wo Fehler kommen, dazu Art und Größe des Geräts. Nie dabei sind Namen, Suchwörter, Texte und Fotos. Sehen kann es nur, wer die App betreut, und nach 30 Tagen ist es gelöscht.">
+          <NutzungSchalter />
         </Abschnitt>
       )}
       <Abschnitt titel="Fotos" text="Mehrere Fotos auf einmal hinzufügen. Die App schlägt vor, zu wem sie gehören, und du bestätigst.">

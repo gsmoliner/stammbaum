@@ -1,7 +1,7 @@
-import type { Speicher } from "../functions/api/briefkasten/[[weg]]";
+import type { Protokollspeicher } from "../functions/api/nutzung/[[weg]]";
 
 /** Cloudflare KV im Arbeitsspeicher. */
-export class FalscherSpeicher implements Speicher {
+export class FalscherSpeicher implements Protokollspeicher {
   daten = new Map<string, { wert: ArrayBuffer; ttl: number; metadata?: unknown }>();
 
   async get(schluessel: string) {
@@ -15,6 +15,9 @@ export class FalscherSpeicher implements Speicher {
   }
   async delete(schluessel: string) {
     this.daten.delete(schluessel);
+  }
+  async list({ prefix }: { prefix: string }) {
+    return { keys: [...this.daten.keys()].filter((name) => name.startsWith(prefix)).map((name) => ({ name })), list_complete: true };
   }
 }
 

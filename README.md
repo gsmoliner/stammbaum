@@ -1,7 +1,7 @@
 # Stammbaum
 
-Einfache Stammbaum-Web-App für die Familie. Daten liegen im Google Drive des Eigentümers, die App selbst
-speichert nichts auf fremden Servern.
+Einfache Stammbaum-Web-App für die Familie. Daten liegen im Google Drive des Eigentümers, auf fremden
+Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 
 - Anforderungen: `docs/anforderungen.md`
 - Einrichtung: `docs/einrichtung.md`
@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.40.0 | 2026-12-24 | „Verbesserung vorschlagen“ am Computer unten links, am Handy unter „Mehr“; die App merkt sich, wie sie bedient wird (ohne Namen und Inhalte, mit Hinweis, abschaltbar); Auswertung für den Verwalter unter „Daten“ |
 | 0.39.0 | 2026-12-24 | „+ Kind“ und „+ Partner/in“ direkt im Stammbaum bei der gewählten Person, am Handy unter der Familie |
 | 0.38.0 | 2026-12-24 | „Als Poster drucken“: der ganze Stammbaum oder ein Zweig auf A4- oder A3-Blättern zum Zusammenkleben, mit Plan, Schnittlinien und Kleberand, oder als ein großes Blatt für den Copyshop |
 | 0.37.0 | 2026-12-24 | Richtung des Stammbaums wählbar: oben nach unten, unten nach oben, links nach rechts, rechts nach links; auch im ganzen Stammbaum und für Gäste, jedes Gerät merkt sich seine Wahl |
