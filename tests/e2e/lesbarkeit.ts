@@ -5,6 +5,8 @@ import { expect, type Page } from "@playwright/test";
 export async function pruefeLesbarkeit(page: Page) {
   // Während des Einblendens wären Farben halb durchsichtig und der Kontrast zu gering.
   await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
+  // Solange die eigene Schrift noch lädt, hält axe Text für Bildzeichen und meldet fehlende Beschriftungen.
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   // Mindestschrift im Fließtext, kleinere Stufen haben 16 bis 17 px; der Baum ist zoombar und daher ausgenommen.
   const zuKlein = await page.evaluate(() => {
     const stufen: Record<string, number> = { kompakt: 16, klein: 16.5, mittel: 17 };
