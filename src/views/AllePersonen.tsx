@@ -24,7 +24,7 @@ export function AllePersonen() {
   const anzahl = abschnitte.reduce((n, a) => n + a.personen.length, 0);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-4xl font-semibold">Alle Personen</h1>
       <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="grid w-full gap-1.5 sm:w-80">

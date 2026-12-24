@@ -117,4 +117,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-24 | Datenschutz als eigene HTML-Seite neben der App, nicht als Ansicht darin | Google verlangt eine Adresse, die sich von der Startseite unterscheidet und ohne Anmeldung lesbar ist; ein Teil nach `#` zählt nicht als eigene Adresse. |
 | 2026-12-24 | Zehn feste Farbprofile, keine frei gemischten Farben | Vom Verwalter gewählt. Bei festen Farben prüft ein Test, dass Schrift und Linien überall gut lesbar sind. |
 | 2026-12-24 | Der Ergänzungslink fragt nach dem Namen nach der Heirat, ohne die eingetragene Hochzeit zu nennen | Der Link soll nichts aus dem Stammbaum verraten; bei mehreren Hochzeiten ordnet der Eigentümer zu. |
+| 2026-12-24 | „Kompakt“ ist am Handy voreingestellt, Tablet und Computer bleiben bei Normal | Entscheidung des Verwalters: Am Handy passte zu wenig auf den Schirm. Als Handy zählt ein Gerät mit Tippbedienung und unter 600 px an der kurzen Seite, unabhängig von Fenster und Tastatur. |
+| 2026-12-24 | Früher gespeichertes „Normal“ gilt nicht als Wahl | Es kam auch mit, wenn jemand nur die Farben geändert hatte. Größere Stufen bleiben. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

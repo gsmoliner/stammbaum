@@ -88,14 +88,14 @@ function Suche({ person }: { person?: Person }) {
   const zeigeRest = !person || alle;
   const lehneAb = (wer: WikiPerson) => person && (() => aendere("WikiTree-Treffer abgelehnt", (stand, u) => passtSo(stand, schluesselFuer(person.id, wer.id), u.zeit)));
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Bei WikiTree suchen</h1>
       <p className="mt-3 text-lg">
         WikiTree ist ein kostenloser Stammbaum, an dem Freiwillige aus aller Welt schreiben. Was dort steht, ist oft
         ungeprüft. Die App zeigt es nur an und übernimmt nichts.
       </p>
 
-      <section aria-labelledby={`${id}-titel`} className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
+      <section aria-labelledby={`${id}-titel`} className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
         <h2 id={`${id}-titel`} className="text-2xl font-semibold">{person ? vollerName(person) : "Wen suchst du?"}</h2>
         {person && (["geburt", "tod"] as const).map((art) => {
           const zeile = lebenszeile(person, art);
@@ -187,7 +187,7 @@ function Trefferkarte({ person, wer, bewertung, onNein }: TrefferProps) {
   };
 
   return (
-    <li className="rounded-xl border bg-card p-5 shadow-sm">
+    <li className="rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
       <h3 className="text-xl font-semibold">{nameVon(wer)}</h3>
       {wer.spaeter && wer.spaeter !== wer.nachname && <p className="text-muted-foreground">später {wer.spaeter}</p>}
       <Lebensdaten wer={wer} />

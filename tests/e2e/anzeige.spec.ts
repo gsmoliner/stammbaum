@@ -7,6 +7,7 @@ const SEITEN = [
   "", "person/p_maria", "person/p_maria/bearbeiten", "baum/p_friedrich", "baum/p_friedrich?gross=1", "baum/alle", "personen", "verwandt/p_peter/p_rosa",
   "aelteste/p_peter", "faecher/p_peter", "zeitleiste/p_friedrich", "diashow/p_friedrich", "karte", "luecken", "buch", "orte", "verlauf", "teilen", "mehr", "daten", "anzeige",
 ];
+const schriftgroesse = (page: Page) => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
 const grund = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
 // Größte Schrift zugleich mit jedem Farbprofil: Kontrast, Klickflächen und kein seitliches Rollen.
@@ -25,10 +26,94 @@ for (const farben of ["warm", "wald", "alpenblau", "weinrot", "lavendel", "foto"
   });
 }
 
-test("Anzeige: wählen wirkt sofort, bleibt nach dem Neuladen, Druck bleibt hell", async ({ page }) => {
+// 320 px ist das schmalste, was noch vorkommt.
+for (const breite of [320, 360]) {
+  test(`Anzeige kompakt bei ${breite} px: alle Seiten lesbar, alles antippbar`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, "nur am Handy voreingestellt");
+    test.setTimeout(120_000);
+    await page.route("https://tile.openstreetmap.org/**", (r) => r.abort());
+    await page.setViewportSize({ width: breite, height: 700 });
+    for (const seite of SEITEN) {
+      await test.step(seite || "Startseite", async () => {
+        await page.goto(`./#/${seite}`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        expect(await schriftgroesse(page)).toBeCloseTo(16);
+        await pruefeLesbarkeit(page);
+      });
+    }
+  });
+}
+
+test("Größe: Kompakt nur am Handy voreingestellt, Gewähltes bleibt", async ({ page, isMobile }) => {
+  const vorgabe = isMobile ? 16 : 18;
+  const mit = async (gespeichert: object | null) => {
+    await page.evaluate((g) => (g ? localStorage.setItem("anzeige", JSON.stringify(g)) : localStorage.removeItem("anzeige")), gespeichert);
+    await page.reload();
+    return schriftgroesse(page);
+  };
   await page.goto("./#/anzeige");
-  const schrift = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
-  expect(await schrift()).toBe(18);
+  expect(await schriftgroesse(page)).toBeCloseTo(vorgabe);
+  // Aus früheren Fassungen: „normal“ kam auch mit, wenn nur die Farben gewählt waren.
+  expect(await mit({ farben: "dunkel", groesse: "normal" })).toBeCloseTo(vorgabe);
+  await expect(page.getByRole("radio", { name: /^Dunkel/ })).toBeChecked();
+  expect(await mit({ farben: "hell", groesse: "gross" })).toBeCloseTo(21.6);
+  await mit(null);
+  await page.getByRole("radio", { name: /^Warm/ }).check();
+  await page.reload();
+  expect(await schriftgroesse(page)).toBeCloseTo(vorgabe);
+  await expect(page.getByRole("radio", { name: /^Warm/ })).toBeChecked();
+  await page.getByRole("radio", { name: "Normal", exact: true }).check();
+  await page.reload();
+  expect(await schriftgroesse(page)).toBeCloseTo(18);
+  await page.getByRole("radio", { name: "Kompakt", exact: true }).check();
+  await pruefeLesbarkeit(page);
+  await page.reload();
+  expect(await schriftgroesse(page)).toBeCloseTo(16);
+});
+
+test("Startseite am Handy: ein Suchfeld, flache Stammperson, kurze Gedenktage, Reiter „Start“", async ({ page, isMobile }) => {
+  await page.clock.setFixedTime(new Date(2026, 5, 20, 12));
+  await page.goto("./");
+  const haupt = page.getByRole("main");
+  await expect(haupt.getByRole("combobox")).toHaveCount(isMobile ? 0 : 1);
+  await expect(haupt.getByRole("link", { name: /Stammbaum öffnen/ })).toHaveCount(1);
+  const tage = page.getByRole("region", { name: "Heute in der Familie" });
+  const eintraege = tage.getByRole("listitem");
+  const alle = await page.evaluate(() => document.querySelectorAll("[aria-labelledby=gedenktage] li").length);
+  if (isMobile && alle > 3) {
+    await expect(eintraege).toHaveCount(3);
+    await tage.getByRole("button", { name: `Alle ${alle} anzeigen` }).click();
+  }
+  if (isMobile) await expect(eintraege).toHaveCount(alle);
+  if (!isMobile) return;
+  await page.goto("./#/person/p_maria");
+  await page.getByRole("link", { name: "Start", exact: true }).click();
+  await expect(haupt.getByRole("heading", { name: "Zuletzt angesehen" })).toBeVisible();
+  await haupt.getByRole("button", { name: /^Andere Person/ }).click();
+  await expect(page.getByRole("dialog", { name: "Stammperson wählen" })).toBeVisible();
+});
+
+test("Personenkarte: leere Kästen unten, Zeitleiste ohne „mit 0 Jahren“", async ({ page }) => {
+  await page.goto("./#/person/p_maria");
+  const titel = () => page.getByRole("main").getByRole("heading", { level: 2 }).allTextContents();
+  await expect(page.getByRole("heading", { name: "Fotos" })).toBeVisible();
+  expect((await titel()).slice(-2)).toEqual(["Fotos", "Dokumente"]);
+  // Das erste Foto bleibt, wo es hinzugefügt wurde; beim nächsten Öffnen steht es oben.
+  await page.getByLabel("Foto hinzufügen").setInputFiles({ name: "bild.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") });
+  await expect(page.getByRole("status").filter({ hasText: "Foto hinzugefügt" }).first()).toBeAttached();
+  expect((await titel()).slice(-2)).toEqual(["Fotos", "Dokumente"]);
+  await page.goto("./#/zeitleiste/p_friedrich");
+  await expect(page.getByText("Getauft")).toBeVisible();
+  await expect(page.getByText(/mit (etwa )?0 Jahren/)).toHaveCount(0);
+  await page.goto("./#/person/p_maria");
+  await expect(page.getByRole("heading", { name: "Fotos" })).toBeVisible();
+  expect((await titel())[0]).toBe("Fotos");
+});
+
+test("Anzeige: wählen wirkt sofort, bleibt nach dem Neuladen, Druck bleibt hell", async ({ page, isMobile }) => {
+  await page.goto("./#/anzeige");
+  const schrift = () => schriftgroesse(page);
+  expect(await schrift()).toBeCloseTo(isMobile ? 16 : 18);
   const hell = await grund(page);
   await page.getByRole("radio", { name: /^Groß/ }).check();
   await page.getByRole("radio", { name: /^Dunkel/ }).check();

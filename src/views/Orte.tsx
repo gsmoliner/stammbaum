@@ -13,7 +13,7 @@ export function Orte() {
     return [ohne.filter((o) => !uebersprungen(o)), ohne.filter(uebersprungen)];
   }, [baum]);
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Orte zuordnen</h1>
       <p className="mt-3 mb-6 text-lg">
         {offene.length === 0

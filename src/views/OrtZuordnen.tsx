@@ -97,7 +97,7 @@ function Zuordnen({ ort, bekannte, onUmbenannt }: Props) {
       <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">Wo liegt „{ort.name}“?</h1>
       <p className="mt-2 leading-snug text-muted-foreground">Kommt vor bei {wer(ort)}.</p>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-        <section aria-label="Suchen" className="grid gap-4 rounded-xl border bg-card p-5 shadow-sm">
+        <section aria-label="Suchen" className="grid gap-4 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
           <form onSubmit={(e) => void suche(e)} className="grid gap-2">
             <Label htmlFor={feld} className="text-base font-semibold">Nach welchem Ort soll gesucht werden?</Label>
             <div className="flex flex-wrap gap-2">

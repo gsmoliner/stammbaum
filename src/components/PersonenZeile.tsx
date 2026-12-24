@@ -9,7 +9,7 @@ export function PersonenZeile({ person, zusatz, ziel }: { person: Person; zusatz
   return (
     <Link
       to={ziel ?? `/person/${person.id}`}
-      className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-1.5 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
+      className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-1.5 kompakt:min-h-12 kompakt:py-1 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <Bildnis person={person} />
       <PersonenAngaben person={person} zusatz={zusatz} />

@@ -4,7 +4,7 @@ import { useStand } from "@/stand/kontext";
 export function Pruefliste() {
   const { baum, hinweise, hakeAb } = useStand();
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-4xl font-semibold">Prüfliste</h1>
       {hinweise.length ? (
         <>

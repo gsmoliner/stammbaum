@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { Briefkasten, CODE } from "./briefkasten";
 import { FalschesGoogle } from "./google";
 import { pruefeLesbarkeit } from "./lesbarkeit";
+import { suchfeld } from "./suche";
 
 // Kleinstes gültiges PNG.
 const BILD = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
@@ -20,7 +21,7 @@ const gespeichert = (google: FalschesGoogle) =>
 
 async function oeffnePerson(page: Page, name: string) {
   await page.goto("./#/");
-  await page.getByRole("main").getByRole("combobox").fill(name);
+  await (await suchfeld(page)).fill(name);
   await page.getByRole("option", { name: new RegExp(name) }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: new RegExp(name) })).toBeVisible();
 }

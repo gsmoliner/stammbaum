@@ -19,7 +19,7 @@ export function Daten() {
   const offeneFotos = useSyncExternalStore(fotos.beobachte, fotos.anzahlOffen);
   const verbunden = !!drive && ["gespeichert", "speichert", "fehler"].includes(drive.stand);
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-4xl font-semibold">Daten</h1>
       <Speicherampel className="lg:hidden" />
       {drive && (
@@ -136,7 +136,7 @@ export function Daten() {
 
 function Abschnitt({ titel, text, children }: { titel: string; text: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border bg-card p-5 shadow-sm">
+    <section className="rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
       <h2 className="text-2xl font-semibold">{titel}</h2>
       <p className="mt-2 mb-4">{text}</p>
       {children}

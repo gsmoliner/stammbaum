@@ -14,7 +14,7 @@ export function AeltesteKarte({ person }: { person: Person }) {
   if (!weitester) return null;
   const einer = !fruehester || fruehester.person === weitester.person;
   return (
-    <section aria-labelledby="aelteste" className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
+    <section aria-labelledby="aelteste" className="mt-6 kompakt:mt-4 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
       <h2 id="aelteste" className="text-2xl font-semibold">Älteste bekannte Vorfahren</h2>
       <p className="text-muted-foreground">Von {kurzName(person)} aus gerechnet</p>
       <div className="-mx-2 mt-2">

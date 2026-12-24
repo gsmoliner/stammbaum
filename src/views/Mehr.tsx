@@ -14,7 +14,7 @@ export function Mehr() {
   const navigiere = useNavigate();
   const { hinweise, gast, drive } = useStand();
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-8">
+    <div className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-8 kompakt:gap-2.5 kompakt:py-5">
       <h1 className="text-3xl font-semibold">Mehr</h1>
       {drive?.geteiltVon && <p className="-mt-4 text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
       <Speicherampel />

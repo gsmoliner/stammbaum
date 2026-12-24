@@ -17,7 +17,7 @@ export function Luecken() {
   }, [baum]);
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Lücken und Fehler</h1>
       {offen.length ? (
         <>

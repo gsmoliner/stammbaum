@@ -27,7 +27,7 @@ export function Zeitleiste() {
   const ohne = punkte.filter((p) => !p.ereignis.datum?.von);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <div className="flex flex-wrap items-center gap-4">
         <Bildnis person={person} groesse="mittel" />
         <h1 className="min-w-48 flex-1 text-3xl font-semibold sm:text-4xl">Zeitleiste von {kurzName(person)}</h1>
@@ -66,7 +66,7 @@ function Schalter({ id, text, an, onAn }: { id: string; text: string; an: boolea
 }
 
 function Punkt({ punkt: { ereignis: e, text, person, alter }, jahr }: { punkt: Zeitpunkt; jahr?: number }) {
-  const angaben = [e.datum && zeigeDatum(e.datum), e.ort, alter && `mit ${alter.replace("Jahre", "Jahren")}`].filter(Boolean).join(" · ");
+  const angaben = [e.datum && zeigeDatum(e.datum), e.ort, alter && !alter.endsWith(" 0 Jahre") && alter !== "0 Jahre" && `mit ${alter.replace("Jahre", "Jahren")}`].filter(Boolean).join(" · ");
   return (
     <li className="relative break-inside-avoid py-2 pl-6 leading-snug">
       <span

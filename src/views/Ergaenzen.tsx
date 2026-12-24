@@ -141,7 +141,7 @@ function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
         {formular.personen.map((person, nr) => (
           <Abschnitt key={nr} person={person} erste={nr === 0} einzige={formular.personen.length === 1} wert={entwurf.personen[nr]!} onWert={(neu) => aendere(nr, neu)} bilder={bilder} onBilder={setzeBilder} />
         ))}
-        <section className="grid gap-1.5 rounded-xl border bg-card p-5 shadow-sm">
+        <section className="grid gap-1.5 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
           <Label htmlFor="hinweis" className="text-base">Möchtest du sonst noch etwas sagen?</Label>
           <Textarea id="hinweis" rows={3} value={entwurf.hinweis} onChange={(e) => setzeEntwurf({ ...entwurf, hinweis: e.target.value })} />
         </section>
@@ -170,7 +170,7 @@ function Abschnitt({ person, erste, einzige, wert, onWert, bilder, onBilder }: A
   const vorname = person.name.split(" ")[0]!;
   const setze = (feld: Feld, w: string) => onWert({ felder: { ...wert.felder, [feld]: w } });
   return (
-    <section aria-labelledby={`${id}-titel`} className="grid gap-5 rounded-xl border bg-card p-5 shadow-sm">
+    <section aria-labelledby={`${id}-titel`} className="grid gap-5 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
       <div>
         <h2 id={`${id}-titel`} className="text-2xl font-semibold">{du ? (einzige ? "Über dich" : `${person.name}, das bist du`) : person.wer ? `${person.name} (${person.wer})` : person.name}</h2>
         {!du && !erste && <p className="text-muted-foreground">Nur wenn du etwas weißt.</p>}

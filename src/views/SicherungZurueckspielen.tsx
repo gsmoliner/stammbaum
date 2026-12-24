@@ -78,7 +78,7 @@ export function SicherungZurueckspielen({ bisher, fotos, sichereVorher, onFertig
 
   const personen = Object.keys(inhalt?.baum.personen ?? {}).length;
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-4xl font-semibold">Sicherung zurückspielen</h1>
       <p className="mt-3 text-lg">
         Wähle die ZIP-Datei aus „Alles herunterladen“, ohne sie zu entpacken. Du siehst zuerst, was darin ist, übernommen

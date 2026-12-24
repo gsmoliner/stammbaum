@@ -24,7 +24,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Schnellsuche** immer erreichbar (Strg+K am PC, Suchfeld oben am Handy), findet Personen auch mit
   Tippfehlern und alten Schreibweisen (ß/ss, ä/ae, Vulgonamen).
 - **Heute in der Familie** (Startseite): Geburts-, Hochzeits- und Todestage von heute und den nächsten sieben Tagen,
-  nur aus vollständigen, genauen Daten; Hochzeitstage geschiedener Paare nicht.
+  nur aus vollständigen, genauen Daten; Hochzeitstage geschiedener Paare nicht. Am Handy zuerst drei Einträge.
 - **Wie sind wir verwandt?** Zwei Personen wählen: Bezeichnung in einem Satz („Cousine 2. Grades“), darunter der Weg
   über die gemeinsamen Vorfahren, sonst über Ehen („verheiratet mit“). Je Generation steht dabei, was die beiden
   füreinander sind („Brüder“, „Cousinen“), dazu ein Satz in Alltagssprache („Ihre Großväter … waren Brüder“).
@@ -45,15 +45,18 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ## Funktionen erste Version (Phasen siehe Roadmap in CLAUDE.md)
 
 ### Startseite
-- Große Suche, zuletzt angesehene Personen, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
+- Große Suche (am Handy nur das Suchfeld oben), zuletzt angesehene Personen, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
 - Wählbare Stammperson, von der aus Bäume starten. Beim Einlesen fragt die App danach und schlägt Personen mit
-  vielen Angehörigen vor. Ohne Wahl beginnt der Baum bei der Person mit den meisten.
+  vielen Angehörigen vor. Ohne Wahl beginnt der Baum bei der Person mit den meisten. Am Handy eine flache Zeile.
+- Am Handy führt der Reiter „Start“ (Haus) hierher; „Stammperson“ oben hat ein eigenes Zeichen.
 
 ### Alle Personen
 - Liste von A bis Z nach Nachnamen, Filter nach einem Nachnamen, Sprung zum Buchstaben.
 
 ### Personenkarte
 - Kopf: Foto (oder Initiale), Name, Rufname, Lebensdaten („* 1892 Ort · † 1976 Ort“), Alter.
+- Reihenfolge: vorhandene Fotos und Dokumente, dann Familie, Lebensgeschichte und Lebenslauf; leere Kästen für Fotos und
+  Dokumente ganz unten.
 - Familie: Eltern, Partner (mit Heirat/Scheidung), Kinder, Geschwister – alles antippbar zur Navigation.
 - Lebensgeschichte (lange Notiz, gut lesbar gesetzt), Ereignisse (Geburt, Taufe mit Paten, Firmung, Heirat,
   Tod mit Ursache, Begräbnis, Wohnorte), Beruf, Ausbildung, Religion, Titel, Fotos.
@@ -161,7 +164,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Original bleibt, zusätzlich verkleinerte Fassung (max. 1600 px) für die Anzeige. EXIF-Drehung beachten.
 
 ### Anzeige
-- Seite „Anzeige“, auch für Gäste, gilt je Gerät: Größe Normal, Groß, Sehr groß (Schrift, Knöpfe und Kästchen im Baum);
+- Seite „Anzeige“, auch für Gäste, gilt je Gerät: Größe Kompakt, Normal, Groß, Sehr groß (Schrift, Knöpfe und Kästchen im Baum).
+  Voreingestellt ist am Handy Kompakt (Schrift 16 px, weniger Abstand, Tippflächen mindestens 44 px), sonst Normal;
   Farben Hell (Voreinstellung), Warm, Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Dunkel, Nacht, Hoher Kontrast oder wie
   das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.
 

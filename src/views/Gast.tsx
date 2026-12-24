@@ -73,7 +73,7 @@ export function Gast({ dateiId, onVerlassen, children }: Props) {
     <main className="mx-auto w-full max-w-xl px-4 py-12 sm:px-8 lg:py-20">
       <h1 className="text-4xl font-semibold sm:text-5xl">Willkommen in der Familie</h1>
       <p className="mt-3 text-lg">Jemand teilt einen Stammbaum mit dir. Gib das Passwort ein, das du dazu bekommen hast.</p>
-      <form onSubmit={sende} className="mt-8 grid gap-4 rounded-xl border bg-card p-5 shadow-sm">
+      <form onSubmit={sende} className="mt-8 grid gap-4 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
         <div className="grid gap-1.5">
           <Label htmlFor="passwort">Passwort</Label>
           <Input id="passwort" value={passwort} onChange={(e) => setzePasswort(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} aria-describedby="passwort-hinweis" />

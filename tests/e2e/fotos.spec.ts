@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test as basis, type Page } from "@playwright/test";
 import { FalschesGoogle } from "./google";
 import { pruefeLesbarkeit } from "./lesbarkeit";
+import { suchfeld } from "./suche";
 
 const test = basis.extend<{ google: FalschesGoogle }>({
   google: async ({ context }, nutze) => {
@@ -114,7 +115,7 @@ test("Dokumente: ablegen, freigeben, auf dem zweiten Gerät und als Gast öffnen
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
   await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
   const oeffne = async (seite: Page) => {
-    await seite.getByRole("main").getByRole("combobox").fill("Johann Mus");
+    await (await suchfeld(seite)).fill("Johann Mus");
     await seite.getByRole("option", { name: /^Johann Muster/ }).first().click();
     await expect(seite.getByRole("heading", { level: 1, name: "Johann Muster" })).toBeVisible();
   };
