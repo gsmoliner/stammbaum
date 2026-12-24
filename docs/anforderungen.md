@@ -164,8 +164,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Original bleibt, zusätzlich verkleinerte Fassung (max. 1600 px) für die Anzeige. EXIF-Drehung beachten.
 
 ### Anzeige
-- Seite „Anzeige“, auch für Gäste, gilt je Gerät: Größe Kompakt, Normal, Groß, Sehr groß (Schrift, Knöpfe und Kästchen im Baum).
-  Voreingestellt ist am Handy Kompakt (Schrift 16 px, weniger Abstand, Tippflächen mindestens 44 px), sonst Normal;
+- Seite „Anzeige“, auch für Gäste, gilt je Gerät: Größe Kompakt, Klein, Mittel, Normal, Groß, Sehr groß (Schrift, Knöpfe und Kästchen im Baum).
+  Voreingestellt ist am Handy Kompakt (Schrift 16 px, weniger Abstand, Tippflächen mindestens 44 px), am Computer
+  Mittel (17 px), am Tablet Normal (18 px). Das Menü links rückt am Computer bei wenig Höhe zusammen (Zeilen ab 32 px);
   Farben Hell (Voreinstellung), Warm, Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Dunkel, Nacht, Hoher Kontrast oder wie
   das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.
 

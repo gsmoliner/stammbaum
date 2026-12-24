@@ -16,7 +16,10 @@ const FARBEN: { wert: Farben; name: string; text: string }[] = [
   { wert: "geraet", name: "Wie mein Gerät", text: "Hell oder Dunkel, wie bei Handy oder Computer eingestellt." },
 ];
 const GROESSEN: { wert: Groesse; name: string; schrift: string }[] = [
-  { wert: "kompakt", name: "Kompakt", schrift: "text-[18px] kompakt:text-[16px]" },
+  // Die Proben sind nie kleiner als die gerade eingestellte Schrift.
+  { wert: "kompakt", name: "Kompakt", schrift: "text-[max(16px,min(1rem,18px))]" },
+  { wert: "klein", name: "Klein", schrift: "text-[max(16.5px,min(1rem,18px))]" },
+  { wert: "mittel", name: "Mittel", schrift: "text-[max(17px,min(1rem,18px))]" },
   { wert: "normal", name: "Normal", schrift: "text-[18px]" },
   { wert: "gross", name: "Groß", schrift: "text-[21.6px]" },
   { wert: "sehrgross", name: "Sehr groß", schrift: "text-[25.2px]" },
@@ -34,7 +37,7 @@ export function Anzeigeseite() {
       <h1 className="text-4xl font-semibold">Anzeige</h1>
       <p className="mt-2 text-lg">Gilt sofort und nur auf diesem Gerät. Andere sehen den Stammbaum weiter so, wie sie es eingestellt haben.</p>
       <Kasten titel="Größe">
-        <fieldset className="grid gap-2 grid-cols-2 lg:grid-cols-4">
+        <fieldset className="grid gap-2 grid-cols-2 lg:grid-cols-3">
           <legend className="sr-only">Größe</legend>
           {GROESSEN.map(({ wert, name, schrift }) => (
             <label key={wert} className={karte}>
@@ -43,7 +46,7 @@ export function Anzeigeseite() {
             </label>
           ))}
         </fieldset>
-        <p className="mt-3 text-muted-foreground">Kompakt zeigt mehr auf einmal und ist am Handy voreingestellt, sonst Normal.</p>
+        <p className="mt-3 text-muted-foreground">Je kleiner, desto mehr passt auf einmal auf den Schirm. Voreingestellt ist am Handy Kompakt, am Computer Mittel und am Tablet Normal.</p>
       </Kasten>
       <Kasten titel="Farben">
         <fieldset className="grid gap-2 sm:grid-cols-2">

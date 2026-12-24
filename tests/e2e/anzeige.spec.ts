@@ -44,8 +44,8 @@ for (const breite of [320, 360]) {
   });
 }
 
-test("Größe: Kompakt nur am Handy voreingestellt, Gewähltes bleibt", async ({ page, isMobile }) => {
-  const vorgabe = isMobile ? 16 : 18;
+test("Größe: am Handy Kompakt, am PC Mittel voreingestellt, Gewähltes bleibt", async ({ page, isMobile }) => {
+  const vorgabe = isMobile ? 16 : 17;
   const mit = async (gespeichert: object | null) => {
     await page.evaluate((g) => (g ? localStorage.setItem("anzeige", JSON.stringify(g)) : localStorage.removeItem("anzeige")), gespeichert);
     await page.reload();
@@ -65,10 +65,44 @@ test("Größe: Kompakt nur am Handy voreingestellt, Gewähltes bleibt", async ({
   await page.getByRole("radio", { name: "Normal", exact: true }).check();
   await page.reload();
   expect(await schriftgroesse(page)).toBeCloseTo(18);
+  // Mit 0.32.0 gewählt: bleibt genau so.
+  expect(await mit({ groesse: "normal", fassung: 2 })).toBeCloseTo(18);
+  expect(await mit({ groesse: "kompakt", fassung: 2 })).toBeCloseTo(16);
+  for (const [name, px] of [["Klein", 16.5], ["Mittel", 17]] as const) {
+    await page.getByRole("radio", { name, exact: true }).check();
+    await page.reload();
+    expect(await schriftgroesse(page)).toBeCloseTo(px);
+  }
   await page.getByRole("radio", { name: "Kompakt", exact: true }).check();
   await pruefeLesbarkeit(page);
   await page.reload();
   expect(await schriftgroesse(page)).toBeCloseTo(16);
+});
+
+for (const groesse of ["kompakt", "klein", "mittel"]) {
+  test(`Anzeige ${groesse} am kleinen Laptop: alle Seiten lesbar`, async ({ page, isMobile }) => {
+    test.skip(isMobile, "Handy siehe oben");
+    test.setTimeout(120_000);
+    await page.route("https://tile.openstreetmap.org/**", (r) => r.abort());
+    await page.addInitScript((g) => localStorage.setItem("anzeige", JSON.stringify({ groesse: g, fassung: 2 })), groesse);
+    await page.setViewportSize({ width: 1257, height: 650 });
+    for (const seite of SEITEN) {
+      await test.step(seite || "Startseite", async () => {
+        await page.goto(`./#/${seite}`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await pruefeLesbarkeit(page);
+      });
+    }
+  });
+}
+
+test("Menü links passt am üblichen Laptop ohne Rollen auf den Schirm", async ({ page, isMobile }) => {
+  test.skip(isMobile, "nur am PC");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("./");
+  const menue = page.getByRole("complementary").getByRole("navigation", { name: "Hauptmenü" });
+  await expect(menue).toBeVisible();
+  expect(await menue.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
 });
 
 test("Startseite am Handy: ein Suchfeld, flache Stammperson, kurze Gedenktage, Reiter „Start“", async ({ page, isMobile }) => {
@@ -113,7 +147,7 @@ test("Personenkarte: leere Kästen unten, Zeitleiste ohne „mit 0 Jahren“", a
 test("Anzeige: wählen wirkt sofort, bleibt nach dem Neuladen, Druck bleibt hell", async ({ page, isMobile }) => {
   await page.goto("./#/anzeige");
   const schrift = () => schriftgroesse(page);
-  expect(await schrift()).toBeCloseTo(isMobile ? 16 : 18);
+  expect(await schrift()).toBeCloseTo(isMobile ? 16 : 17);
   const hell = await grund(page);
   await page.getByRole("radio", { name: /^Groß/ }).check();
   await page.getByRole("radio", { name: /^Dunkel/ }).check();
