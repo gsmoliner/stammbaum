@@ -33,8 +33,8 @@ export function Rahmen({ children }: { children: ReactNode }) {
   return (
     <WegKontext value={weg}>
       <div className="min-h-dvh lg:grid print:block lg:grid-cols-[min(17rem,22vw)_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r bg-leiste p-4 lg:flex print:hidden">
-          <p className="px-2 pt-2 font-serif text-2xl leading-tight font-semibold">{baum.meta.titel}</p>
+        <aside className="sticky top-0 hidden h-dvh flex-col gap-3 border-r bg-leiste p-3 lg:flex print:hidden">
+          <p className="px-2 pt-1 font-serif text-2xl leading-tight font-semibold">{baum.meta.titel}</p>
           {drive?.geteiltVon && <p className="-mt-3 px-2 leading-snug text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
           <Speicherampel className="shrink-0" />
           <Button
@@ -46,7 +46,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
             Schnellsuche
             <span className="ml-auto text-muted-foreground">Strg+K</span>
           </Button>
-          <nav aria-label="Hauptmenü" className="-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1">
+          <nav aria-label="Hauptmenü" className="-mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-1">
             <Menuepunkt ziel="/" symbol={<House />}>Startseite</Menuepunkt>
             <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
             {person && <Menuepunkt ziel={`/person/${person}`} aktivBei="/person" symbol={<UserRound />}>Person</Menuepunkt>}
@@ -152,7 +152,8 @@ function Menuepunkt({ ziel, aktivBei, symbol, children }: PunktProps) {
       to={ziel}
       aria-current={aktiv ? "page" : undefined}
       className={cn(
-        "flex min-h-12 items-center gap-3 rounded-lg px-3 font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5",
+        // Bei wenig Höhe rücken die Punkte zusammen; mit dem Finger bedient bleiben sie 44 px hoch.
+        "flex max-h-12 min-h-11 flex-1 items-center gap-3 rounded-lg px-3 pointer-fine:min-h-8 font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5",
         aktiv && "bg-primary text-primary-foreground hover:bg-primary",
       )}
     >

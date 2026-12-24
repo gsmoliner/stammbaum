@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 /** Zu jedem Profil gehört ein Satz Farben in index.css. */
 export const PROFILE = ["hell", "warm", "wald", "alpenblau", "weinrot", "lavendel", "foto", "dunkel", "nacht", "kontrast"] as const;
 export type Farben = (typeof PROFILE)[number] | "geraet";
-export type Groesse = "kompakt" | "normal" | "gross" | "sehrgross";
+export type Groesse = "kompakt" | "klein" | "mittel" | "normal" | "gross" | "sehrgross";
 /** Farben und Größe für dieses Gerät. Sie gehören nicht zum Stammbaum: Jeder stellt sie sich selbst ein. */
 export interface Anzeige {
   farben: Farben;
@@ -12,12 +12,14 @@ export interface Anzeige {
 
 const SCHLUESSEL = "anzeige";
 const FASSUNG = 2;
-export const FAKTOR: Record<Groesse, number> = { kompakt: 16 / 18, normal: 1, gross: 1.2, sehrgross: 1.4 };
+export const FAKTOR: Record<Groesse, number> = { kompakt: 16 / 18, klein: 16.5 / 18, mittel: 17 / 18, normal: 1, gross: 1.2, sehrgross: 1.4 };
 const FARBEN: Farben[] = [...PROFILE, "geraet"];
 
 /** Am Handy passt sonst zu wenig auf den Schirm. Gemessen am Gerät, nicht am Fenster: Drehen und die Tastatur ändern nichts. */
 const istHandy = () => window.matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;
-export const voreingestellt = (): Groesse => (istHandy() ? "kompakt" : "normal");
+/** Laptop und PC; ein Tablet wird mit dem Finger bedient und bleibt bei „Normal“. */
+const hatMaus = () => window.matchMedia("(pointer: fine)").matches;
+export const voreingestellt = (): Groesse => (istHandy() ? "kompakt" : hatMaus() ? "mittel" : "normal");
 
 /** Nur Gewähltes; ohne Größe gilt die Voreinstellung des Geräts. */
 type Gewaehlt = Partial<Anzeige>;

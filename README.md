@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.33.0 | 2026-12-24 | Zwei neue Größen „Klein“ und „Mittel“; am Computer ist „Mittel“ voreingestellt, das Menü links braucht weniger Platz |
 | 0.32.0 | 2026-12-24 | Übersichtlicher am Handy: Größe „Kompakt“ voreingestellt, aufgeräumte Startseite mit einem Suchfeld, Reiter „Start“; Personenkarte zeigt Familie und Geschichte vor leeren Kästen; Familien-Link lässt sich auch gleich nach dem Einlesen öffnen |
 | 0.31.0 | 2026-12-24 | Der Ergänzungslink fragt nach dem Namen nach der Heirat, auch bei schon eingetragenen Hochzeiten; übernommen wird er als Namensänderung |
 | 0.30.0 | 2026-12-24 | Namensänderungen je Person (Heirat, Scheidung, Adoption …), Nachfrage beim Eintragen einer Heirat, Anzeige „…, geb. …“ |

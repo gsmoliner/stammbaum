@@ -8,7 +8,7 @@
 /* Weniger Abstand, wo es eng wird; die Schrift dazu steht unten bei html. */
 @custom-variant kompakt {
   @media screen {
-    &:where([data-groesse="kompakt"] *) {
+    &:where([data-groesse="kompakt"] *, [data-groesse="klein"] *) {
       @slot;
     }
   }
@@ -460,6 +460,23 @@
       --text-3xl: 1.5rem;
       --text-4xl: 1.75rem;
       --text-5xl: 2rem;
+    }
+    /* Klein und Mittel liegen dazwischen, bei Schrift (16,5 und 17 px) und Überschriften. */
+    html[data-groesse="klein"] {
+      --text-lg: 1.0625rem;
+      --text-xl: 1.15rem;
+      --text-2xl: 1.3125rem;
+      --text-3xl: 1.625rem;
+      --text-4xl: 1.875rem;
+      --text-5xl: 2.25rem;
+    }
+    html[data-groesse="mittel"] {
+      --text-lg: 1.09rem;
+      --text-xl: 1.2rem;
+      --text-2xl: 1.375rem;
+      --text-3xl: 1.75rem;
+      --text-4xl: 2.0625rem;
+      --text-5xl: 2.625rem;
     }
   }
   body {
