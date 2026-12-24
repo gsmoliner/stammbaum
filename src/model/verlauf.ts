@@ -9,7 +9,7 @@ import type { Basis, Ereignis, Familie, Person, Rueckweg, Stammbaum, VerlaufEint
  * ohne ihn als Ganzes aufzuheben. Orte (nur Lagen) und ausgeblendete Hinweise gehören nicht dazu.
  */
 const TEILE = ["personen", "familien", "medien"] as const;
-const VERWALTUNG = new Set(["id", "rev", "geaendert", "geaendertVon"]);
+export const VERWALTUNG = new Set(["id", "rev", "geaendert", "geaendertVon"]);
 /** Zeichen für alle Rückwege zusammen; der Verlauf wird bei jedem Speichern mit hochgeladen. */
 const HOECHSTENS = 400_000;
 const DETAILS = 12;
@@ -18,7 +18,7 @@ type Felder = Record<string, unknown>;
 // Formulare liefern dieselben Angaben oft in anderer Reihenfolge; das ist keine Änderung.
 const geordnet = (_: string, wert: unknown) =>
   wert && typeof wert === "object" && !Array.isArray(wert) ? Object.fromEntries(Object.entries(wert).sort(([a], [b]) => (a < b ? -1 : 1))) : wert;
-const gleich = (a: unknown, b: unknown) => a === b || JSON.stringify(a, geordnet) === JSON.stringify(b, geordnet);
+export const gleich = (a: unknown, b: unknown) => a === b || JSON.stringify(a, geordnet) === JSON.stringify(b, geordnet);
 
 /** Was `alt` ausmachte: null, wenn es den Datensatz nicht gab; `undefined`, wenn sich nichts geändert hat. */
 function frueher(alt: Basis | undefined, neu: Basis | undefined): Felder | null | undefined {
@@ -101,7 +101,7 @@ function benenne(vorher: Stammbaum, nachher: Stammbaum, weg: Rueckweg): string |
   return medium && `${medium.dokument ? "Dokument" : "Foto"} ${medium.titel ?? medium.dateiname} geändert`;
 }
 
-const FELDER: Record<string, string> = {
+export const FELDER: Record<string, string> = {
   vorname: "Vorname",
   nachname: "Nachname",
   rufname: "Rufname",
@@ -112,7 +112,7 @@ const FELDER: Record<string, string> = {
   religion: "Religion",
 };
 // Bei diesen sagt der Wert nichts oder er ist zu lang.
-const NUR_NAME: Record<string, string> = {
+export const NUR_NAME: Record<string, string> = {
   geschlecht: "Geschlecht",
   notiz: "Lebensgeschichte",
   medienIds: "Fotos",

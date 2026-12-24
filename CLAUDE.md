@@ -101,6 +101,7 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 | `src/stand/` | Geöffneter Stammbaum für die Oberfläche, Rückgängig |
 | `src/drive/` | Anmeldung, Laden, Speichern, Zusammenführen, Fotos, Sicherung |
 | `src/views/` | Startseite, Personenkarte, Bearbeiten, Baum, Fächer, Zeitleiste, Karte, Prüfen, Buch, Präsentation |
+| `offline/` | Service Worker für „Ohne Internet“, Dateiliste setzt `vite.config.ts` ein |
 | `functions/` | Briefkasten für Ergänzungen, läuft bei Cloudflare Pages |
 | `src/components/ui/` | shadcn/ui-Komponenten |
 | `tests/fixtures/` | Familie Muster (GEDCOM + JSON) |

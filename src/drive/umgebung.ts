@@ -3,7 +3,7 @@ import { DriveAblage } from "@/drive/ablage";
 import { meldeAn, vergissZugang, zugang } from "@/drive/anmeldung";
 import { eigeneEmail } from "@/drive/dateien";
 import { sichereWennFaellig } from "@/drive/sicherung";
-import { verbindung } from "@/speicher/browser";
+import { basis, verbindung } from "@/speicher/browser";
 
 /** Verbindet den Abgleich mit Google. */
 export const driveUmgebung: Umgebung = {
@@ -13,6 +13,7 @@ export const driveUmgebung: Umgebung = {
   email: eigeneEmail,
   ablage: (dateiId) => new DriveAblage(dateiId),
   merke: verbindung.speichere,
+  basis,
   verbunden: (ablage, baum) => {
     const sichere = async () => {
       const ordner = await (ablage as DriveAblage).ordner();

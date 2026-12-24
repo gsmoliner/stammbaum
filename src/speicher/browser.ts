@@ -93,6 +93,15 @@ export const verbindung = {
   speichere: (wert: Verbindung | undefined) => schreibe("verbindung", wert),
 };
 
+/** Zuletzt mit der Ferne übereinstimmender Stand. Nur damit zeigt sich später, wer was geändert hat. */
+export const basis = {
+  lade: async () => {
+    const gefunden = await lies<Geladen>("basis");
+    return gefunden && { ...gefunden, baum: pruefeStammbaum(gefunden.baum) };
+  },
+  speichere: (wert: Geladen | undefined) => schreibe("basis", wert),
+};
+
 /** Offene Punkte aus dem Einlesen. Sie sind Arbeitsnotizen dieses Browsers und kein Teil der Familiendaten. */
 export const pruefliste = {
   lade: async () => (await lies<Hinweis[]>("pruefliste")) ?? [],

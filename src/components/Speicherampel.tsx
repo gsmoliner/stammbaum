@@ -2,6 +2,7 @@ import { CloudAlert, CloudCheck, CloudUpload } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router";
 import { Button } from "@/components/ui/button";
+import { useOnline } from "@/lib/online";
 import { cn } from "@/lib/utils";
 import { useStand } from "@/stand/kontext";
 
@@ -17,6 +18,7 @@ function useAmpel(): Ampel | undefined {
   const { beispiel, gast, speicherstand, speichereNochmal, drive, fotos } = useStand();
   const { pathname } = useLocation();
   const offeneFotos = useSyncExternalStore(fotos.beobachte, fotos.anzahlOffen);
+  const online = useOnline();
   if (beispiel || gast) return undefined;
   const nochmal = { text: "Jetzt sichern", tu: speichereNochmal };
   if (speicherstand === "fehler") return { farbe: "rot", titel: "Nicht gespeichert", zusatz: "Bitte lass das Fenster offen.", knopf: nochmal };
@@ -36,7 +38,13 @@ function useAmpel(): Ampel | undefined {
   if (drive.stand === "gespeichert") {
     return offen ? { farbe: "gelb", titel: "Wird hochgeladen …", zusatz: `${offen} noch offen` } : { farbe: "gruen", titel: "In Google Drive gesichert", zusatz: wann };
   }
-  const wieder = drive.stand === "fehler" ? nochmal : verbinde(offen ? "Jetzt sichern" : "Wieder verbinden");
+  if (!online) {
+    return offen
+      ? { farbe: "rot", titel: "Noch nicht in Google Drive", zusatz: `${offen} offen, bisher nur auf diesem Gerät. Du bist ohne Internet, das Sichern geht danach weiter.` }
+      : { farbe: "gruen", titel: "In Google Drive gesichert", zusatz: `${wann ? `${wann}. ` : ""}Du bist gerade ohne Internet.` };
+  }
+  if (drive.stand === "konflikt" && !drive.fehler) return { farbe: "gelb", titel: "Wird zusammengeführt …", zusatz: imFormular ? "Speichere zuerst dieses Formular." : undefined };
+  const wieder = drive.stand === "fehler" || drive.stand === "konflikt" ? nochmal : verbinde(offen ? "Jetzt sichern" : "Wieder verbinden");
   if (!offen) return { farbe: "gruen", titel: "In Google Drive gesichert", zusatz: wann, knopf: wieder };
   return {
     farbe: "rot",
@@ -63,7 +71,9 @@ const FARBE = {
 export function Speicherampel({ nurRot, className }: { nurRot?: boolean; className?: string }) {
   const ampel = useAmpel();
   const { drive } = useStand();
-  if (!ampel || (nurRot && ampel.farbe !== "rot" && !drive?.fehler)) return null;
+  // Ohne Internet sagt das schon der Text darüber.
+  const fehler = useOnline() ? drive?.fehler : undefined;
+  if (!ampel || (nurRot && ampel.farbe !== "rot" && !fehler)) return null;
   const Symbol = SYMBOL[ampel.farbe];
   return (
     <div className={cn("rounded-xl border-2 p-3 leading-snug", FARBE[ampel.farbe], className)}>
@@ -73,7 +83,7 @@ export function Speicherampel({ nurRot, className }: { nurRot?: boolean; classNa
         <div className="min-w-0">
           <p className="font-semibold">{ampel.titel}</p>
           {ampel.zusatz && <p className="text-foreground">{ampel.zusatz}</p>}
-          {drive?.fehler && <p className="mt-1 font-medium text-destructive">{drive.fehler}</p>}
+          {fehler && <p className="mt-1 font-medium text-destructive">{fehler}</p>}
         </div>
       </div>
       {ampel.knopf && (

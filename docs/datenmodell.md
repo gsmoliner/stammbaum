@@ -146,18 +146,19 @@ Sortierung und Anzeige leiten sich ab (Alter, Generationen, Geschwister); nichts
 ## Speichern und Zusammenführen
 Ziel: Änderungen mehrerer Bearbeiter dürfen sich nicht gegenseitig überschreiben.
 
-**Stand seit 0.4.0:** Schritte 1, 2, 4 und 5 sind umgesetzt (`src/drive/abgleich.ts`). Bei Schritt 3 fragt die App noch
-nach, welche Fassung gelten soll; das Zusammenführen je Datensatz folgt in Phase 6. Als Version dient
-`headRevisionId` statt `version`, weil sie sich nur mit dem Inhalt ändert.
+Umgesetzt in `src/drive/abgleich.ts` und `src/model/zusammenfuehren.ts`. Als Version dient `headRevisionId` statt
+`version`, weil sie sich nur mit dem Inhalt ändert.
 
-1. Beim Laden merkt sich die App den Stand als **Basis** (Inhalt + Drive-`version`).
+1. Den zuletzt übereinstimmenden Stand hebt die App als **Basis** auf (IndexedDB, `basis`: Inhalt und Drive-Version).
 2. Lokale Änderungen landen sofort in IndexedDB (Warteschlange), Speichern in Drive ca. 2 s nach der letzten
    Änderung bzw. beim Verlassen.
-3. Vor dem Schreiben: `files.get(fields=version)`.
+3. Vor dem Schreiben die Version in Drive abfragen.
    - Gleich wie Basis → hochladen, neue Version als Basis merken.
-   - Abweichend → Drive-Stand laden und **dreiseitig je Datensatz zusammenführen** (Basis, lokal, Drive):
-     nur einer hat geändert → diese Fassung; beide → feldweise; dasselbe Feld unterschiedlich → jüngere
-     Änderung gewinnt, die andere Fassung kommt auf die Prüfliste „Gleichzeitige Änderungen“.
+   - Abweichend → Drive-Stand laden und **dreiseitig zusammenführen** (Basis, hier, Drive), je Angabe und je Ereignis:
+     nur einer hat geändert → diese Fassung; Listen (Kinder, Fotos …) → was dazukam und wegfiel, von beiden; dieselbe
+     Angabe verschieden, oder gelöscht und zugleich geändert → der Nutzer wählt. Bis dahin wird nichts geschrieben.
+   - Im Verlauf steht dafür ein Eintrag mit den Änderungen von diesem Gerät. Er führt zum Stand aus Drive zurück.
+   - Nicht, solange ein Formular offen ist. Fehlt die Basis, gilt nach Rückfrage eine der beiden Fassungen ganz.
    - Danach erneut Versionsprüfung und hochladen.
 4. Restrisiko: Drive kennt kein bedingtes Schreiben, zwischen Prüfung und Upload bleibt ein Fenster von etwa
    einer Sekunde. Bei wenigen Bearbeitern vertretbar (siehe `entscheidungen.md`).

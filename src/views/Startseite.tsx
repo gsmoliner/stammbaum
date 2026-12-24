@@ -7,12 +7,13 @@ import { Gedenktage } from "@/components/Gedenktage";
 import { PersonenSuche, SuchDialog } from "@/components/PersonenSuche";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
+import { Sicherungserinnerung } from "@/components/Sicherungserinnerung";
 import { Button } from "@/components/ui/button";
 import { lebenszeile, vollerName } from "@/model/abfragen";
 import { useStand } from "@/stand/kontext";
 
 export function Startseite() {
-  const { baum, zuletzt, aendere, drive } = useStand();
+  const { baum, zuletzt, aendere, drive, beispiel } = useStand();
   const antworten = drive?.ergaenzungen.neue ?? 0;
   const navigiere = useNavigate();
   const [neu, setzeNeu] = useState(false);
@@ -34,6 +35,8 @@ export function Startseite() {
           <Button asChild><Link to="/ergaenzungen">Ansehen</Link></Button>
         </p>
       )}
+
+      {!beispiel && <Sicherungserinnerung />}
 
       <section aria-labelledby="suche" className="mt-8">
         <h2 id="suche" className="mb-3 text-2xl font-semibold">Wen suchst du?</h2>

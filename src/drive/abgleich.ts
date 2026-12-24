@@ -1,3 +1,5 @@
+import type { Urheber } from "@/model/bearbeiten";
+import { fuehreZusammen, type Streitfall, type Wahl } from "@/model/zusammenfuehren";
 import type { Stammbaum } from "@/model/typen";
 import { Abgemeldet, Unerreichbar, Unlesbar, type Ablage, type Geladen } from "@/speicher/ablage";
 import type { Verbindung } from "@/speicher/browser";
@@ -17,6 +19,10 @@ export interface Fernzustand {
   anzahl?: number;
   /** Wann zuletzt alles in der Ferne lag. */
   gesichert?: string;
+  /** Hier und in der Ferne verschieden geändert; der Nutzer entscheidet. */
+  streit?: Streitfall[];
+  /** Der gemeinsame Ausgangspunkt fehlt: Es kann nur eine der beiden Fassungen ganz gelten. */
+  ganz?: true;
 }
 
 export interface Fernablage extends Ablage {
@@ -31,6 +37,8 @@ export interface Umgebung {
   email(): Promise<string>;
   ablage(dateiId?: string): Fernablage;
   merke(verbindung: Verbindung | undefined): Promise<void>;
+  /** Zuletzt übereinstimmender Stand. */
+  basis: { lade(): Promise<Geladen | undefined>; speichere(wert: Geladen | undefined): Promise<unknown> };
   /** Läuft einmal je Verbindung mit dem Stammbaum, der sicher in der Ferne liegt. */
   verbunden(ablage: Fernablage, baum: Stammbaum): void;
 }
@@ -45,10 +53,14 @@ class Hinderung extends Error {}
  * Was hier geändert wird, bleibt erhalten, auch ohne Internet oder Anmeldung.
  */
 export class Abgleich {
-  private zustand: Pick<Fernzustand, "stand" | "email" | "fehler">;
+  private zustand: Pick<Fernzustand, "stand" | "email" | "fehler" | "streit" | "ganz">;
   private gesichert: Verbindung["gesichert"];
   private aktuell: Stammbaum;
   private fern: Geladen | undefined;
+  /** Wie `fern`, aber auch noch im Konflikt bekannt. */
+  private basis: Geladen | undefined;
+  private gemerkteBasis = "";
+  private klaert = false;
   private ablage: Fernablage | undefined;
   private schreiber: Schreiber | undefined;
   private begruesst = false;
@@ -128,16 +140,7 @@ export class Abgleich {
     // Eine ungeklärte fremde Fassung nicht als bekannt merken, sonst würde nach dem Neuladen nicht mehr gefragt.
     this.fern = konflikt ? undefined : fern;
     // Im Konflikt bleibt der Schreiber auf der alten Fassung: Er kann dann nichts überschreiben, bis entschieden ist.
-    const schreiber = new Schreiber(ablage, konflikt ? this.verbindung?.fern : fern?.version, VERZUG);
-    this.schreiber = schreiber;
-    schreiber.beobachte(
-      (stand) => this.setze({ stand }),
-      (baum, version) => {
-        this.bestaetige({ baum, version });
-        this.merke();
-        this.melde(this.jetzt);
-      },
-    );
+    const schreiber = this.neuerSchreiber(ablage, konflikt ? this.verbindung?.fern : fern?.version);
     this.zustand = { ...this.zustand, email };
 
     if (konflikt) {
@@ -151,6 +154,51 @@ export class Abgleich {
     } else {
       schreiber.speichere(this.aktuell);
       schreiber.nochmal();
+    }
+  }
+
+  private neuerSchreiber(ablage: Fernablage, version: string | undefined): Schreiber {
+    const schreiber = (this.schreiber = new Schreiber(ablage, version, VERZUG));
+    schreiber.beobachte(
+      (stand) => this.setze({ stand }),
+      (baum, neu) => {
+        this.bestaetige({ baum, version: neu });
+        this.merke();
+        this.melde(this.jetzt);
+      },
+    );
+    return schreiber;
+  }
+
+  /**
+   * Führt nach einem Konflikt beide Fassungen zusammen. Bleibt etwas zu entscheiden, steht es danach in `streit`;
+   * mit den Antworten in `wahl` noch einmal rufen.
+   */
+  async klaere(wer: Urheber, wahl: Wahl = {}, darfTauschen: () => boolean = () => true) {
+    const { ablage } = this;
+    if (!ablage || this.klaert || this.zustand.stand !== "konflikt") return;
+    this.klaert = true;
+    try {
+      const fern = await ablage.lade();
+      if (!fern) throw new Unerreichbar();
+      const bekannt = this.verbindung?.fern;
+      const basis = this.basis?.version === bekannt ? this.basis : await this.umgebung.basis.lade().catch(() => undefined);
+      if (!basis || basis.version !== bekannt) return this.setze({ stand: "konflikt", ganz: true });
+      if (!darfTauschen()) return;
+      const { baum, streit } = fuehreZusammen(basis.baum, this.aktuell, fern.baum, wer, wahl);
+      if (streit.length) return this.setze({ stand: "konflikt", streit });
+      this.schreiber?.beende();
+      this.neuerSchreiber(ablage, fern.version);
+      this.fern = this.basis = fern;
+      this.merke();
+      this.setze({ stand: "speichert" });
+      // Kommt über `geaendert` zurück und wird dann hochgeladen.
+      this.uebernimm(baum);
+    } catch (e) {
+      // Bleibt im Konflikt, es ist also weiterhin nichts überschrieben; „Jetzt sichern“ versucht es wieder.
+      this.setze({ stand: "konflikt", fehler: fehlertext(e) });
+    } finally {
+      this.klaert = false;
     }
   }
 
@@ -191,11 +239,13 @@ export class Abgleich {
   /** Vergisst Konto und Datei. Der Stammbaum bleibt in diesem Browser und in der Ferne unverändert. */
   async trenne() {
     this.schreiber?.beende();
-    this.schreiber = this.ablage = this.fern = this.verbindung = this.gesichert = undefined;
+    this.schreiber = this.ablage = this.fern = this.basis = this.verbindung = this.gesichert = undefined;
     this.umgebung.meldeAb();
     this.zustand = { stand: "getrennt" };
     this.melde(this.jetzt);
+    this.gemerkteBasis = "";
     await this.umgebung.merke(undefined);
+    await this.umgebung.basis.speichere(undefined);
   }
 
   private tausche(fern: Geladen) {
@@ -207,7 +257,7 @@ export class Abgleich {
 
   /** Diese Fassung liegt nachweislich in der Ferne. */
   private bestaetige(fern: Geladen) {
-    this.fern = fern;
+    this.fern = this.basis = fern;
     this.gesichert = { zeit: new Date().toISOString(), bis: fern.baum.verlauf.at(-1)?.zeit ?? "" };
   }
 
@@ -222,13 +272,18 @@ export class Abgleich {
     };
     // Geht das schief, wird schlimmstenfalls beim nächsten Verbinden einmal zu viel nachgefragt.
     this.umgebung.merke(this.verbindung).catch(() => {});
+    if (this.gemerkteBasis !== this.fern.version) {
+      const { version } = this.fern;
+      this.gemerkteBasis = version;
+      this.umgebung.basis.speichere(this.fern).catch(() => (this.gemerkteBasis = ""));
+    }
     if (!this.begruesst) {
       this.begruesst = true;
       this.umgebung.verbunden(this.ablage, this.fern.baum);
     }
   }
 
-  private setze(neu: { stand: Fernstand; fehler?: string }) {
+  private setze(neu: Omit<Abgleich["zustand"], "email">) {
     this.zustand = { email: this.zustand.email, ...neu };
     this.melde(this.jetzt);
   }

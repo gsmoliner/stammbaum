@@ -100,22 +100,93 @@ test("ohne Internet bleibt alles erhalten und wird nachgereicht", async ({ page,
   await expect.poll(() => vornamen(google)).toContain("Lena");
 });
 
-test("andere Fassung in Drive: nichts wird überschrieben, der Nutzer entscheidet", async ({ page, google }) => {
+test("zwei Geräte ändern zugleich: Verschiedenes kommt zusammen, bei Widerspruch wählt der Nutzer", async ({ page, google }) => {
   await beginneMitMuster(page, google);
-  const datei = google.finde("stammbaum.json")[0]!;
-  const fremd = JSON.parse(datei.inhalt) as { meta: { titel: string } };
-  google.aendere(datei.id, JSON.stringify({ ...fremd, meta: { ...fremd.meta, titel: "Von anderswo" } }));
+  type Fremd = { meta: { titel: string }; personen: Record<string, { vorname: string; beruf?: string }> };
+  const dort = (wandle: (b: Fremd) => void) => {
+    const datei = google.finde("stammbaum.json")[0]!;
+    const fremd = JSON.parse(datei.inhalt) as Fremd;
+    wandle(fremd);
+    google.aendere(datei.id, JSON.stringify(fremd));
+  };
+  // Ohne Widerspruch fragt die App nicht.
+  dort((b) => (b.meta.titel = "Von anderswo"));
   await neuePerson(page, "Lena");
-  const frage = page.getByRole("alertdialog", { name: "In Google Drive liegt eine andere Fassung" });
-  await expect(frage).toBeVisible();
+  await expect.poll(() => vornamen(google)).toContain("Lena");
   expect(inDrive(google)?.meta.titel).toBe("Von anderswo");
-  await frage.getByRole("button", { name: "Andere Fassung laden" }).click();
+  await pruefeAmpel(page, "In Google Drive gesichert");
+
+  const beruf = async (text: string) => {
+    await page.getByRole("link", { name: "Bearbeiten" }).click();
+    await page.getByRole("textbox", { name: "Beruf" }).fill(text);
+    await page.getByRole("button", { name: "Speichern" }).filter({ visible: true }).first().click();
+    await expect(titel(page, "Lena")).toBeVisible();
+  };
+  const lena = (b: Fremd) => Object.values(b.personen).find((p) => p.vorname === "Lena")!;
+  dort((b) => (lena(b).beruf = "Lehrerin"));
+  await beruf("Köchin");
+  const frage = page.getByRole("alertdialog", { name: "Was soll gelten?" });
+  await expect(frage.getByRole("group", { name: "Lena · Beruf" })).toBeVisible();
+  await expect(frage.getByText("Lehrerin")).toBeVisible();
+  expect(lena(inDrive(google) as Fremd).beruf).toBe("Lehrerin");
+  await pruefeLesbarkeit(page);
+  await expect(frage.getByRole("button", { name: "Noch 1 offen" })).toBeDisabled();
+  await frage.getByRole("radio", { name: /Von diesem Gerät/ }).check();
+  await frage.getByRole("button", { name: "Übernehmen" }).click();
   await expect(frage).toBeHidden();
+  await expect.poll(() => lena(inDrive(google) as Fremd).beruf).toBe("Köchin");
+  await expect(page.getByText("Köchin").first()).toBeVisible();
+});
+
+test("ohne Internet öffnen, weiterarbeiten, von selbst nachreichen; wieder ausschaltbar", async ({ page, google, context }) => {
+  await beginneMitMuster(page, google);
+  await pruefeAmpel(page, "In Google Drive gesichert");
+  await page.goto("./#/daten");
+  const schalter = page.getByRole("switch", { name: "Auf diesem Gerät ohne Internet öffnen" });
+  await expect(schalter).not.toBeChecked();
+  expect(await page.evaluate(() => navigator.serviceWorker.getRegistrations().then((r) => r.length))).toBe(0);
+  await schalter.click();
+  await status(page, "Bereit. Karte, große Dokumente");
+  await pruefeLesbarkeit(page);
+
+  google.netz = false;
+  await context.setOffline(true);
   await page.goto("./#/");
-  await expect(titel(page, "Von anderswo")).toBeVisible();
-  await neuePerson(page, "Berta");
-  await expect.poll(() => vornamen(google)).toContain("Berta");
-  expect(vornamen(google)).not.toContain("Lena");
+  await page.reload();
+  await status(page, "31 Personen · 10 Familien");
+  await neuePerson(page, "Lena");
+  await status(page, "1 Änderung offen, bisher nur auf diesem Gerät. Du bist ohne Internet");
+  // Auch Ansichten, die hier noch nie offen waren.
+  await page.goto("./#/faecher");
+  await expect(titel(page, "Vorfahren von Lena")).toBeVisible();
+  google.netz = true;
+  await context.setOffline(false);
+  await expect.poll(() => vornamen(google), { timeout: 10_000 }).toContain("Lena");
+  await pruefeAmpel(page, "In Google Drive gesichert");
+
+  await page.goto("./#/daten");
+  await expect(schalter).toBeChecked();
+  await schalter.click();
+  await expect(schalter).not.toBeChecked();
+  expect(await page.evaluate(async () => [(await caches.keys()).length, (await navigator.serviceWorker.getRegistrations()).length])).toEqual([0, 0]);
+});
+
+test("Alles herunterladen: eine Datei mit allem, Erinnerung nach 30 Tagen", async ({ page, google }) => {
+  await beginneMitMuster(page, google);
+  await page.evaluate(() => localStorage.setItem("geraetesicherung", JSON.stringify({ seit: "2026-01-01T00:00:00Z" })));
+  await pruefeAmpel(page, "In Google Drive gesichert");
+  await page.reload();
+  await expect(page.getByText("Auf diesem Gerät gibt es noch keine Sicherung.")).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("link", { name: "Zur Sicherung" }).click();
+  const laden = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Alles herunterladen" }).click();
+  expect((await laden).suggestedFilename()).toMatch(/^stammbaum-sicherung-\d{4}-\d\d-\d\d\.zip$/);
+  await status(page, "Die Datei liegt jetzt bei deinen Downloads.");
+  await status(page, /^Zuletzt am /);
+  await page.goto("./#/");
+  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Erinnerung" })).toBeHidden();
 });
 
 test("Sicherung wiederherstellen, der jetzige Stand wird vorher gesichert", async ({ page, google }) => {

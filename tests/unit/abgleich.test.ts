@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { Abgleich, type Fernablage, type Umgebung } from "@/drive/abgleich";
 import type { Stammbaum } from "@/model/typen";
-import { Abgemeldet, Konflikt } from "@/speicher/ablage";
+import { Abgemeldet, Konflikt, type Geladen } from "@/speicher/ablage";
 import type { Verbindung } from "@/speicher/browser";
 import { baum } from "./muster";
 
@@ -15,6 +15,7 @@ class Ferne {
   angemeldet = true;
   konto = "eins@example.org";
   gemerkt: Verbindung | undefined;
+  basis: Geladen | undefined;
   begruesst = 0;
 
   schreibe(neu: Stammbaum) {
@@ -43,6 +44,7 @@ class Ferne {
         },
       }),
       merke: async (v) => void (this.gemerkt = v),
+      basis: { lade: async () => this.basis, speichere: async (b) => void (this.basis = b) },
       verbunden: () => this.begruesst++,
     };
   }
@@ -71,6 +73,7 @@ function browser(anfang: Stammbaum, verbindung?: Verbindung, version = "l1") {
   };
   abgleich.beobachte(() => {}, (neu) => {
     b.zeigt = neu;
+    abgleich.geaendert(neu);
     abgleich.lokalGesichert(neu, `l${++b.nummer}`);
   });
   return b;
@@ -213,6 +216,66 @@ test("schon ein anderer Stammbaum in der Ferne: nachfragen", async () => {
   await warte();
   expect(b.abgleich.jetzt.stand).toBe("konflikt");
   expect(titel(ferne.inhalt)).toBe("alt");
+});
+
+const mitPersonen = (...namen: string[]): Stammbaum => ({
+  ...fassung("a"),
+  personen: { ...baum.personen, ...Object.fromEntries(namen.map((n) => [n, { ...baum.personen.p_ignaz!, id: n, vorname: n, familienIds: [], medienIds: [] }])) },
+});
+const wer = { von: "x", zeit: "2026-12-24T12:00:00.000Z" };
+
+test("beide geändert: wird zusammengeführt, auch nach einem Neustart und während beide offen sind", async () => {
+  const a = browser(mitPersonen());
+  await a.abgleich.verbinde();
+  await warte();
+  const b = a.neuGestartet();
+  b.aendere(mitPersonen("Anna"));
+  ferne.schreibe(mitPersonen("Berta"));
+  await b.abgleich.verbinde();
+  await b.abgleich.klaere(wer, {}, () => false);
+  expect(b.abgleich.jetzt.stand).toBe("konflikt");
+  await b.abgleich.klaere(wer);
+  await warte();
+  expect(ferne.inhalt!.personen).toMatchObject({ Anna: {}, Berta: {} });
+  expect(b.zeigt.personen).toMatchObject({ Anna: {}, Berta: {} });
+  expect(b.abgleich.jetzt).toMatchObject({ stand: "gespeichert", offen: false });
+  // Verbunden, und ein anderer speichert dazwischen.
+  ferne.schreibe({ ...ferne.inhalt!, personen: { ...ferne.inhalt!.personen, Carl: { ...baum.personen.p_ignaz!, id: "Carl" } } });
+  b.aendere({ ...b.zeigt, personen: { ...b.zeigt.personen, Dora: { ...baum.personen.p_ignaz!, id: "Dora" } } });
+  await warte();
+  await b.abgleich.klaere(wer);
+  await warte();
+  expect(ferne.inhalt!.personen).toMatchObject({ Anna: {}, Berta: {}, Carl: {}, Dora: {} });
+});
+
+test("dieselbe Angabe verschieden geändert: fragen, bis dahin nichts schreiben", async () => {
+  const mitBeruf = (beruf: string) => ({ ...baum, personen: { ...baum.personen, p_ignaz: { ...baum.personen.p_ignaz!, beruf } } });
+  const a = browser(mitBeruf("Bauer"));
+  await a.abgleich.verbinde();
+  await warte();
+  ferne.schreibe(mitBeruf("Wirt"));
+  a.aendere(mitBeruf("Müller"));
+  await warte();
+  await a.abgleich.klaere(wer);
+  expect(a.abgleich.jetzt).toMatchObject({ stand: "konflikt", streit: [{ was: "Beruf", hier: "Müller", dort: "Wirt" }] });
+  expect(ferne.inhalt!.personen.p_ignaz!.beruf).toBe("Wirt");
+  // Ohne Netz bleibt der Konflikt bestehen.
+  ferne.netz = false;
+  await a.abgleich.klaere(wer, { "personen/p_ignaz/beruf": "hier" });
+  expect(a.abgleich.jetzt).toMatchObject({ stand: "konflikt" });
+  expect(a.abgleich.jetzt.fehler).toBeTruthy();
+  ferne.netz = true;
+  await a.abgleich.klaere(wer, { "personen/p_ignaz/beruf": "hier" });
+  await warte();
+  expect(ferne.inhalt!.personen.p_ignaz!.beruf).toBe("Müller");
+});
+
+test("ohne gemeinsamen Ausgangspunkt gilt eine Fassung ganz", async () => {
+  ferne.schreibe(fassung("alt"));
+  const b = browser(fassung("neu"));
+  await b.abgleich.verbinde();
+  await b.abgleich.klaere(wer);
+  expect(b.abgleich.jetzt).toMatchObject({ stand: "konflikt", ganz: true });
 });
 
 test("falsches Konto wird abgewiesen, nach dem Trennen erlaubt", async () => {

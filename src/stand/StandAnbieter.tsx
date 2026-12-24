@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { KonfliktDialog } from "@/components/KonfliktDialog";
+import { StreitDialog } from "@/components/StreitDialog";
 import type { Abgleich } from "@/drive/abgleich";
 import { useDrive } from "@/drive/useDrive";
 import type { Hinweis } from "@/gedcom/import";
@@ -82,7 +83,7 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
     }));
   }, [urheber]);
 
-  const { bereit, drive } = useDrive(abgleich, stand.baum, fotos, uebernimm, ersetze);
+  const { bereit, drive } = useDrive(abgleich, stand.baum, fotos, uebernimm, ersetze, urheber);
 
   // Auch, wenn etwas noch nicht in Drive liegt: Der Browserspeicher allein ist keine Sicherung.
   const offeneDateien = useSyncExternalStore(fotos.beobachte, fotos.anzahlOffen);
@@ -149,12 +150,20 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
         onEigene={() => void schreiber?.ersetzeAndereFassung()}
       />
       <KonfliktDialog
-        offen={drive?.stand === "konflikt" && speicherstand !== "konflikt"}
+        offen={drive?.stand === "konflikt" && !!drive.ganz && speicherstand !== "konflikt"}
         drive
         baum={stand.baum}
         onAndere={() => void abgleich?.nimmAndere()}
         onEigene={() => void abgleich?.behalteEigene()}
       />
+      {drive?.stand === "konflikt" && drive.streit && speicherstand !== "konflikt" && (
+        <StreitDialog
+          key={drive.streit.map((f) => `${f.schluessel}${f.hier}${f.dort}`).join()}
+          streit={drive.streit}
+          baum={stand.baum}
+          onFertig={(wahl) => void abgleich?.klaere(urheber(), wahl)}
+        />
+      )}
     </StandKontext>
   );
 }
