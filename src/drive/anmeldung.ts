@@ -63,6 +63,17 @@ export function zugang(): string | undefined {
   }
 }
 
+/** Meldet, wann sich nachzusehen lohnt, ob der Zugang noch gilt. Google sagt nicht Bescheid, wenn er abläuft. */
+export function beobachteZugang(melde: () => void): () => void {
+  const takt = setInterval(melde, 30_000);
+  // Im Hintergrund stellt der Browser die Uhr langsam.
+  window.addEventListener("focus", melde);
+  return () => {
+    clearInterval(takt);
+    window.removeEventListener("focus", melde);
+  };
+}
+
 export function vergissZugang() {
   sessionStorage.removeItem(MERKER);
 }

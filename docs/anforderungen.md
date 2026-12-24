@@ -38,7 +38,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   die Mitte, gleitet der Baum dorthin, die vorige Person bleibt kurz markiert.
 - **Rückgängig** für die letzte Änderung, sichtbar nach jedem Speichern („Gespeichert · Rückgängig“).
 - **Speicher-Ampel** immer sichtbar (am PC oben in der Seitenleiste, am Handy als Zeichen neben der Suche, bei Rot samt
-  Text): grün „In Google Drive gesichert“ mit Uhrzeit, gelb „Wird gespeichert …“, rot „Noch nicht in Google Drive“ mit
+  Text): grün „In Google Drive gesichert“ mit Uhrzeit, gelb „Wird gespeichert …“ oder „Alles gesichert“,
+  wenn die Anmeldung abgelaufen, das Internet weg oder Drive gestört ist (mit „Wieder verbinden“), rot „Noch nicht in Google Drive“ mit
   Zahl der offenen Änderungen und Knopf „Jetzt sichern“. Beim Schließen fragt der Browser nach, solange etwas offen ist.
 
 ## Funktionen erste Version (Phasen siehe Roadmap in CLAUDE.md)
