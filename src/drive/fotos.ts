@@ -1,4 +1,5 @@
 import { angaben, inhalt, inhaltRoh, JSON_ART, ladeHoch, legeOrdnerAn, ORDNER, suche, type Datei } from "@/drive/dateien";
+import { eigenerOrdner } from "@/drive/bearbeiter";
 import { erstBeimOeffnen } from "@/model/dokumente";
 import type { Stammbaum } from "@/model/typen";
 import type { Fotoeintrag, Fotos } from "@/speicher/fotos";
@@ -33,8 +34,22 @@ export async function gleicheFotosAb(
   fotos: Fotos,
   baum: () => Stammbaum,
   stand: Fotostand,
+  /** Kennungen der Sammeldateien, wenn der Stammbaum jemand anderem gehört. */
+  geteilt?: string[],
 ): Promise<void> {
   await fotos.oeffne();
+  if (geteilt) {
+    const dateien = await Promise.all(geteilt.map((id) => angaben(id).catch(() => undefined)));
+    const sammlungen = new Map<number, Datei>();
+    for (const d of dateien) {
+      const nr = Number(NAME.exec(d?.name ?? "")?.[1]);
+      if (d && nr) sammlungen.set(nr, d);
+    }
+    await gleicheSammlungenAb(sammlungen, fotos, baum, stand);
+    // In den Ordner des Eigentümers kann ein Bearbeiter nichts legen.
+    if (fotos.alle().some((e) => e.original)) await legeOriginaleAb(await eigenerOrdner(), fotos, baum());
+    return;
+  }
   const { parents, ownedByMe } = await angaben(stammbaumDatei);
   const ordner = parents?.[0];
   if (!ordner) return;
@@ -49,7 +64,11 @@ export async function gleicheFotosAb(
     const leer: Sammlung = { schemaVersion: 1, fotos: {} };
     sammlungen.set(nr, await ladeHoch({ name: `fotos-${nr}.json`, parents: [ordner] }, JSON.stringify(leer), JSON_ART));
   }
+  await gleicheSammlungenAb(sammlungen, fotos, baum, stand);
+  await legeOriginaleAb(ordner, fotos, baum());
+}
 
+async function gleicheSammlungenAb(sammlungen: Map<number, Datei>, fotos: Fotos, baum: () => Stammbaum, stand: Fotostand) {
   const bekannt = { ...(await stand.lade()) };
   for (const [nr, datei] of sammlungen) {
     if (bekannt[datei.id] !== datei.headRevisionId) {
@@ -63,7 +82,6 @@ export async function gleicheFotosAb(
     await fotos.lege(offen.map((e) => ({ ...fotos.eintrag(e.id)!, offen: false })));
     await stand.speichere(bekannt);
   }
-  await legeOriginaleAb(ordner, fotos, baum());
 }
 
 async function liesSammlung(id: string): Promise<Sammlung> {

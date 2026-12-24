@@ -15,7 +15,7 @@ const LAENGSTE_SEITE = 2400;
 
 /** Urkunden, Briefe, Sterbebilder und Tonaufnahmen einer Person. */
 export function Dokumente({ person }: { person: Person }) {
-  const { baum, fotos, aendere, gast } = useStand();
+  const { baum, fotos, aendere, gast, drive } = useStand();
   const id = useId();
   const [offen, setzeOffen] = useState<{ id: string; neu?: boolean }>();
   const [meldung, setzeMeldung] = useState("");
@@ -31,6 +31,10 @@ export function Dokumente({ person }: { person: Person }) {
     try {
       const format = await formatVon(datei);
       if (datei.size > GROESSTES) fehler = "Die Datei ist zu groß. Möglich sind höchstens 50 MB.";
+      // Große Dateien liegen im Ordner des Eigentümers, und dort kann ein Bearbeiter nichts ablegen.
+      else if (format && drive?.geteiltVon && erstBeimOeffnen({ dokument: { art: "urkunde", format, groesse: datei.size } })) {
+        fehler = "Für einen gemeinsamen Stammbaum ist die Datei zu groß. PDF und Ton gehen dort bis 2 MB.";
+      }
       else if (format) {
         const klein = format === "bild" ? await verkleinere(datei, LAENGSTE_SEITE) : datei;
         fehler = "Die Datei ließ sich nicht speichern. Vielleicht ist der Speicher dieses Browsers voll.";

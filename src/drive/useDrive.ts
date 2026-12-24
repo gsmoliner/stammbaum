@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useLocation } from "react-router";
+import { alleBearbeiter, gemeinsameDateien, ladeAus, ladeEin } from "@/drive/bearbeiter";
 import type { Abgleich, Fernzustand } from "@/drive/abgleich";
 import { DriveAblage } from "@/drive/ablage";
 import { ladeGoogle, zugang } from "@/drive/anmeldung";
@@ -24,6 +25,12 @@ async function ordner(): Promise<string> {
   const id = await new DriveAblage((await verbindung.lade())?.dateiId).ordner();
   if (!id) throw new Error("Ordner fehlt");
   return id;
+}
+
+async function datei(): Promise<string> {
+  const { dateiId } = (await verbindung.lade()) ?? {};
+  if (!dateiId) throw new Error("Nicht verbunden");
+  return dateiId;
 }
 
 /** Verbindet den Abgleich mit der Oberfläche. Ohne `abgleich` (Beispiel) geschieht nichts. */
@@ -102,9 +109,11 @@ export function useDrive(
     // Hintereinander, sonst würden zwei Durchgänge dieselbe Datei anlegen. Fehler zeigt „Daten“ als offene Fotos.
     laeuft.current = laeuft.current
       .then(async () => {
-        const dateiId = (await verbindung.lade())?.dateiId;
+        const { dateiId, geteilt } = (await verbindung.lade()) ?? {};
         if (!dateiId) return;
-        await gleicheFotosAb(dateiId, fotos, () => aktuell.current, fotostand);
+        await gleicheFotosAb(dateiId, fotos, () => aktuell.current, fotostand, geteilt?.fotos);
+        // Familien-Link und Ergänzungen führt nur der Eigentümer.
+        if (geteilt) return;
         // Nach den Fotos, damit auch neue dabei sind.
         const ablage = await ordner();
         await aktualisiereWennNoetig(ablage, aktuell.current, fotos, holeDatei);
@@ -141,6 +150,12 @@ export function useDrive(
         sichereJetzt: async () => sichere(await ordner(), baum),
         stelleWiederHer,
         holeDatei,
+        bearbeiter: {
+          lade: async () => alleBearbeiter(await datei()),
+          dateien: async () => gemeinsameDateien(await datei()),
+          ladeEin: async (email) => ladeEin(await datei(), email),
+          ladeAus: async (email) => ladeAus(await datei(), email),
+        },
         familienlink: {
           lade: async (zweig) => ladeLink(await ordner(), zweig),
           alle: async () => ladeAlleLinks(await ordner()),

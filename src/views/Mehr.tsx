@@ -15,6 +15,7 @@ export function Mehr() {
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-8">
       <h1 className="text-3xl font-semibold">Mehr</h1>
+      {drive?.geteiltVon && <p className="-mt-4 text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
       <Speicherampel />
       {!gast && (
         <Button size="lg" onClick={() => setzeNeu(true)}>
@@ -72,7 +73,7 @@ export function Mehr() {
           Diashow
         </Link>
       </Button>
-      {!gast && (
+      {!gast && !drive?.geteiltVon && (
         <Button asChild size="lg" variant="outline" className="border-input bg-card">
           <Link to="/teilen">
             <Share2 aria-hidden="true" />
@@ -80,7 +81,7 @@ export function Mehr() {
           </Link>
         </Button>
       )}
-      {drive && (
+      {drive && !drive.geteiltVon && (
         <Button asChild size="lg" variant="outline" className="border-input bg-card">
           <Link to="/ergaenzungen">
             <Inbox aria-hidden="true" />

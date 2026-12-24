@@ -168,10 +168,15 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Zurückspielen geht derzeit über die GEDCOM-Datei darin („Datei einlesen“), ohne Fotos und Verlauf.
 - Drive-Versionsverlauf ist eine zusätzliche, keine alleinige Sicherung.
 
-### Bearbeiter freigeben (Phase 6)
-- „Bearbeiter einladen“: Eigentümer gibt den Drive-Ordner `Stammbaum` frei (Anleitung in der App, wenn möglich
-  direkt per Drive-API mit E-Mail-Adresse und Rolle „Bearbeiter“).
-- Eingeladene öffnen die App, melden sich an und wählen die freigegebene Stammbaum-Datei einmal per Google-Dateiauswahl.
+### Gemeinsam bearbeiten
+- „Daten“ → „Bearbeiter einladen“: Der Eigentümer gibt die E-Mail-Adresse eines Google-Kontos ein und verschickt danach
+  den Link. Eingeladene sehen und ändern alles. „Ausladen“ sperrt weitere Änderungen.
+- Eingeladene öffnen den Link, melden sich an und wählen die angezeigten 9 Dateien einmal in der Dateiauswahl von Google.
+- Auf einem Gerät liegen der eigene und ein geteilter Stammbaum getrennt nebeneinander, gewechselt wird unter „Daten“.
+- Einlesen, Sicherungen, Familien-Link, Ergänzungen und Einladen bleiben dem Eigentümer vorbehalten.
+- Fotos in voller Größe legt die App beim Bearbeiter in dessen eigenes Drive. PDF und Ton gehen dort nur bis 2 MB.
+- **„Von diesem Gerät entfernen“** löscht den geöffneten Stammbaum aus dem Browser, aber nur, wenn alles davon in
+  Google Drive liegt.
 - Änderungsverlauf („Daten“, je Person auf der Personenkarte): wer hat wann was geändert, mit altem und neuem Wert.
   „Zurück zu diesem Stand“ nimmt alles Spätere zurück; auch das steht im Verlauf und ist umkehrbar. Seither
   Hinzugefügtes kommt in den Papierkorb.

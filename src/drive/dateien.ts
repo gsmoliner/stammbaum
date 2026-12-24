@@ -12,11 +12,12 @@ export interface Datei {
   parents?: string[];
   appProperties?: Record<string, string>;
   ownedByMe?: boolean;
+  owners?: { displayName?: string; emailAddress?: string }[];
 }
 
 const API = "https://www.googleapis.com/drive/v3/files";
 const HOCHLADEN = "https://www.googleapis.com/upload/drive/v3/files";
-const FELDER = "id,name,mimeType,headRevisionId,createdTime,trashed,parents,appProperties,ownedByMe";
+const FELDER = "id,name,mimeType,headRevisionId,createdTime,trashed,parents,appProperties,ownedByMe,owners(displayName,emailAddress)";
 export const ORDNER = "application/vnd.google-apps.folder";
 export const JSON_ART = "application/json";
 /** Etwas unter den 5 MB von Drive, weil Umlaute in der Übertragung zwei Bytes brauchen und Angaben dazukommen. */
@@ -123,13 +124,31 @@ export async function inDenPapierkorb(id: string): Promise<void> {
   });
 }
 
-/** Gibt eine Datei oder einen Ordner zum Bearbeiten frei. Google benachrichtigt die Person per E-Mail. */
+/** Gibt eine Datei zum Bearbeiten frei. Ohne E-Mail von Google: Sie würde auf eine unlesbare Datei führen. */
 export async function gibFrei(id: string, email: string): Promise<void> {
-  await rufe(`${API}/${id}/permissions?fields=id`, {
+  await rufe(`${API}/${id}/permissions?fields=id&sendNotificationEmail=false`, {
     method: "POST",
     headers: { "Content-Type": JSON_ART },
     body: JSON.stringify({ type: "user", role: "writer", emailAddress: email }),
   });
+}
+
+export interface Freigabe {
+  id: string;
+  type: string;
+  role: string;
+  emailAddress?: string;
+  displayName?: string;
+}
+
+/** Wer die Datei öffnen darf; auskunftsberechtigt ist nur, wer sie auch teilen darf. */
+export async function freigaben(id: string): Promise<Freigabe[]> {
+  const antwort = await rufe(`${API}/${id}/permissions?pageSize=100&fields=permissions(id,type,role,emailAddress,displayName)`);
+  return ((await antwort.json()) as { permissions: Freigabe[] }).permissions;
+}
+
+export async function nimmFreigabe(id: string, freigabeId: string): Promise<void> {
+  await rufe(`${API}/${id}/permissions/${freigabeId}`, { method: "DELETE" });
 }
 
 /** Lesbar für alle, die die Adresse kennen. */

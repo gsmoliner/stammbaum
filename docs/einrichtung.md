@@ -50,8 +50,8 @@ Lesezugriffe am Tag, 1 GB Speicher.
 4. *Fotos importieren:* Ordner `Ahnenfotos` wählen → Zuordnung prüfen → hochladen.
 5. Lesezeichen bzw. „App installieren“ im Browser, Verknüpfung auf den Desktop.
 
-## 4. Bearbeiter hinzufügen (ab Phase 6)
-1. Hauptnutzer: in der App „Bearbeiter einladen“ → E-Mail eintragen (gibt den Ordner `Stammbaum` frei).
-2. Bearbeiter: App-Link öffnen → mit eigenem Google-Konto anmelden → „Freigegebenen Stammbaum öffnen“ →
-   Datei `stammbaum.json` in der Google-Dateiauswahl wählen (einmalig; der Ordner allein genügt nicht).
-3. Handy: Link im Browser öffnen, „Zum Startbildschirm hinzufügen“.
+## 4. Bearbeiter hinzufügen
+1. Betreuer: Solange die App bei Google im Status „Testen“ ist, die Adresse in Google Cloud als Testnutzer eintragen.
+2. Hauptnutzer: „Daten“ → „Bearbeiter einladen“ → E-Mail-Adresse eingeben → den angezeigten Link verschicken.
+3. Bearbeiter: Link öffnen → mit dem eingeladenen Google-Konto anmelden → „Dateien auswählen“ → alle 9 Dateien markieren
+   → bestätigen. Das ist je Gerät einmal nötig.
