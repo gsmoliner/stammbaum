@@ -2,7 +2,7 @@ import type { Urheber } from "@/model/bearbeiten";
 import { fuehreZusammen, type Streitfall, type Wahl } from "@/model/zusammenfuehren";
 import type { Stammbaum } from "@/model/typen";
 import { Abgemeldet, Unerreichbar, Unlesbar, type Ablage, type Geladen } from "@/speicher/ablage";
-import type { Verbindung } from "@/speicher/browser";
+import type { Basisstand, Verbindung } from "@/speicher/browser";
 import { Schreiber, type Speicherstand } from "@/speicher/schreiber";
 
 /** „getrennt“: Es wird nur in diesem Browser gespeichert. */
@@ -42,7 +42,9 @@ export interface Umgebung {
   ablage(dateiId?: string): Fernablage;
   merke(verbindung: Verbindung | undefined): Promise<void>;
   /** Zuletzt übereinstimmender Stand. */
-  basis: { lade(): Promise<Geladen | undefined>; speichere(wert: Geladen | undefined): Promise<unknown> };
+  basis: { lade(): Promise<Basisstand | undefined>; speichere(wert: Basisstand | undefined): Promise<unknown> };
+  /** Hebt eine Fassung auf, bevor die andere sie ersetzt. Scheitert das, wird nichts ersetzt. */
+  sichere(ablage: Fernablage, baum: Stammbaum, woher: "hier" | "dort"): Promise<void>;
   /** Läuft einmal je Verbindung mit dem Stammbaum, der sicher in der Ferne liegt. */
   verbunden(ablage: Fernablage, baum: Stammbaum): void;
 }
@@ -142,6 +144,7 @@ export class Abgleich {
   private async gleicheAb(email: string, darfTauschen: () => boolean) {
     const ablage = this.umgebung.ablage(this.verbindung?.dateiId);
     const fern = await ablage.lade();
+    if (fern && !this.verbindung) await this.knuepfeAn(ablage.dateiId, email);
     if (fern && !darfTauschen()) return this.setze({ stand: "getrennt" });
     this.ablage = ablage;
     this.begruesst = false;
@@ -169,6 +172,14 @@ export class Abgleich {
       schreiber.speichere(this.aktuell);
       schreiber.nochmal();
     }
+  }
+
+  /** Nach dem Trennen dieselbe Datei: Dort weitermachen, wo beide zuletzt übereinstimmten, statt neu zu beginnen. */
+  private async knuepfeAn(dateiId: string | undefined, email: string) {
+    const gemerkt = await this.umgebung.basis.lade().catch(() => undefined);
+    if (!gemerkt?.zuvor || gemerkt.zuvor.dateiId !== dateiId) return;
+    this.verbindung = { ...gemerkt.zuvor, email };
+    this.gesichert = gemerkt.zuvor.gesichert;
   }
 
   private neuerSchreiber(ablage: Fernablage, version: string | undefined): Schreiber {
@@ -216,16 +227,17 @@ export class Abgleich {
     }
   }
 
-  /** Nach einem Konflikt: die Fassung aus der Ferne gilt. */
+  /** Nach einem Konflikt: die Fassung aus der Ferne gilt. Die eigene wird vorher aufgehoben. */
   async nimmAndere() {
-    if (!this.ablage) return;
+    const { ablage } = this;
+    if (!ablage || !(await this.hebeAuf(ablage, "hier"))) return;
     try {
-      const fern = await this.ablage.lade();
+      const fern = await ablage.lade();
       this.setze({ stand: "getrennt" });
       if (!fern) return void this.verbinde();
       this.schreiber?.beende();
       this.schreiber = undefined;
-      this.verbindung = { email: this.zustand.email!, dateiId: this.ablage.dateiId!, fern: fern.version, lokal: "", ...(this.verbindung?.geteilt && { geteilt: this.verbindung.geteilt }) };
+      this.verbindung = { email: this.zustand.email!, dateiId: ablage.dateiId!, fern: fern.version, lokal: "", ...(this.verbindung?.geteilt && { geteilt: this.verbindung.geteilt }) };
       this.tausche(fern);
       await this.verbinde();
     } catch (e) {
@@ -234,10 +246,25 @@ export class Abgleich {
     }
   }
 
-  /** Nach einem Konflikt: die eigene Fassung ersetzt die andere. */
+  /** Nach einem Konflikt: die eigene Fassung ersetzt die andere. Diese wird vorher aufgehoben. */
   async behalteEigene() {
+    const { ablage } = this;
+    if (!ablage || !(await this.hebeAuf(ablage, "dort"))) return;
     this.schreiber?.speichere(this.aktuell);
     await this.schreiber?.ersetzeAndereFassung();
+  }
+
+  private async hebeAuf(ablage: Fernablage, woher: "hier" | "dort"): Promise<boolean> {
+    const { ganz } = this.zustand;
+    this.setze({ stand: "speichert" });
+    try {
+      const baum = woher === "hier" ? this.aktuell : (await ablage.lade())?.baum;
+      if (baum) await this.umgebung.sichere(ablage, baum, woher);
+      return true;
+    } catch (e) {
+      this.setze({ stand: "konflikt", ...(ganz && { ganz }), fehler: this.fehlertext(e) });
+      return false;
+    }
   }
 
   nochmal() {
@@ -250,8 +277,12 @@ export class Abgleich {
     this.schreiber = undefined;
   }
 
-  /** Vergisst Konto und Datei. Der Stammbaum bleibt in diesem Browser und in der Ferne unverändert. */
+  /**
+   * Vergisst Konto und Datei. Der Stammbaum bleibt in diesem Browser und in der Ferne unverändert. Der letzte gemeinsame
+   * Stand bleibt aufgehoben: Nur damit lässt sich beim neuen Verbinden zusammenführen, was inzwischen geändert wurde.
+   */
   async trenne() {
+    const { verbindung: zuvor, basis: bekannt } = this;
     this.schreiber?.beende();
     this.schreiber = this.ablage = this.fern = this.basis = this.verbindung = this.gesichert = undefined;
     this.umgebung.meldeAb();
@@ -259,7 +290,9 @@ export class Abgleich {
     this.melde(this.jetzt);
     this.gemerkteBasis = "";
     await this.umgebung.merke(undefined);
-    await this.umgebung.basis.speichere(undefined);
+    if (!zuvor) return;
+    const basis = bekannt ?? (await this.umgebung.basis.lade().catch(() => undefined));
+    await this.umgebung.basis.speichere(basis && { baum: basis.baum, version: basis.version, zuvor });
   }
 
   private tausche(fern: Geladen) {

@@ -1,4 +1,4 @@
-import { Inbox, Network, UserPlus, UserRoundPen } from "lucide-react";
+import { BookOpenText, Inbox, Network, UserPlus, UserRoundPen } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
@@ -39,6 +39,16 @@ export function Startseite() {
           <Button asChild><Link to="/ergaenzungen">Ansehen</Link></Button>
         </p>
       )}
+
+      {drive?.familienlink.geaenderte.map(({ zweig, personen }) => (
+        <p key={zweig ?? ""} className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 text-lg">
+          <BookOpenText aria-hidden="true" className="size-6 text-primary" />
+          <span className="min-w-60 flex-1">
+            {personen.length === 1 ? "Eine Lebensgeschichte wurde" : `${personen.length} Lebensgeschichten wurden`} geändert. Der Familien-Link{zweig && baum.personen[zweig] && ` für den Zweig ${kurzName(baum.personen[zweig])}`} zeigt noch die frühere Fassung.
+          </span>
+          <Button asChild variant="outline"><Link to={zweig ? `/teilen/${zweig}` : "/teilen"}>Durchsehen</Link></Button>
+        </p>
+      ))}
 
       {!beispiel && <Sicherungserinnerung />}
 

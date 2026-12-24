@@ -8,6 +8,7 @@ Stammbaum/                      ← von der App angelegt; dieser Ordner wird fü
 ├── familien-link.bin           ← verschlüsselter Auszug für Gäste, für alle mit Adresse lesbar
 ├── familien-link.json          ← Passwort, freigegebene Geschichten, Zeitpunkt; nur für den Eigentümer
 │                                 dazu `lebende?: "name" | "daten" | "alles"` und `ausgenommen?: string[]` (Personen)
+│                                 und `texte?: Record<Person, Text>`: die Geschichten in der freigegebenen Fassung
 ├── familien-link-<Person>.*    ← dasselbe je geteiltem Zweig, zusätzlich `zweig: { personId, vorfahren? }`
 ├── ergaenzungen.json           ← Bitten an Verwandte, private Schlüssel, Code des Briefkastens; nur für den Eigentümer
 ├── ergaenzung-….bin            ← abgeholte Antworten, verschlüsselt; bis 30 Tage nach dem Bearbeiten
@@ -15,7 +16,7 @@ Stammbaum/                      ← von der App angelegt; dieser Ordner wird fü
 ├── Dokumente/                  ← Originale der Dokumente, ebenso
 └── Sicherungen/
     ├── stammbaum-JJJJ-MM-TT-HHMM.json
-    └── stammbaum-JJJJ-MM-TT-HHMM.ged
+    └── stammbaum-JJJJ-MM-TT-HHMM.ged   (mit `-hier` oder `-dort`: nicht gewählte Fassung nach einem Konflikt)
 ```
 ### Fotos
 ```ts
@@ -170,6 +171,8 @@ Umgesetzt in `src/drive/abgleich.ts` und `src/model/zusammenfuehren.ts`. Als Ver
 `version`, weil sie sich nur mit dem Inhalt ändert.
 
 1. Den zuletzt übereinstimmenden Stand hebt die App als **Basis** auf (IndexedDB, `basis`: Inhalt und Drive-Version).
+   Nach „Verbindung trennen“ bleibt sie samt der früheren Verbindung (`zuvor`) liegen und gilt wieder, wenn dieselbe Datei
+   verbunden wird.
 2. Lokale Änderungen landen sofort in IndexedDB (Warteschlange), Speichern in Drive ca. 2 s nach der letzten
    Änderung bzw. beim Verlassen.
 3. Vor dem Schreiben die Version in Drive abfragen.
@@ -178,7 +181,8 @@ Umgesetzt in `src/drive/abgleich.ts` und `src/model/zusammenfuehren.ts`. Als Ver
      nur einer hat geändert → diese Fassung; Listen (Kinder, Fotos …) → was dazukam und wegfiel, von beiden; dieselbe
      Angabe verschieden, oder gelöscht und zugleich geändert → der Nutzer wählt. Bis dahin wird nichts geschrieben.
    - Im Verlauf steht dafür ein Eintrag mit den Änderungen von diesem Gerät. Er führt zum Stand aus Drive zurück.
-   - Nicht, solange ein Formular offen ist. Fehlt die Basis, gilt nach Rückfrage eine der beiden Fassungen ganz.
+   - Nicht, solange ein Formular offen ist. Fehlt die Basis, gilt nach Rückfrage eine der beiden Fassungen ganz, die
+     andere wird vorher gesichert. Gelingt das nicht, wird nichts ersetzt.
    - Danach erneut Versionsprüfung und hochladen.
 4. Restrisiko: Drive kennt kein bedingtes Schreiben, zwischen Prüfung und Upload bleibt ein Fenster von etwa
    einer Sekunde. Bei wenigen Bearbeitern vertretbar (siehe `entscheidungen.md`).

@@ -2,8 +2,8 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { Abgleich, type Fernablage, type Umgebung } from "@/drive/abgleich";
 import { AnmeldungFehlt } from "@/drive/anmeldung";
 import type { Stammbaum } from "@/model/typen";
-import { Abgemeldet, Konflikt, type Geladen } from "@/speicher/ablage";
-import type { Verbindung } from "@/speicher/browser";
+import { Abgemeldet, Konflikt } from "@/speicher/ablage";
+import type { Basisstand, Verbindung } from "@/speicher/browser";
 import { baum } from "./muster";
 
 const fassung = (titel: string): Stammbaum => ({ ...baum, meta: { ...baum.meta, titel } });
@@ -11,12 +11,14 @@ const fassung = (titel: string): Stammbaum => ({ ...baum, meta: { ...baum.meta, 
 /** Ferne im Arbeitsspeicher; `netz` und `angemeldet` lassen sich abschalten. */
 class Ferne {
   inhalt: Stammbaum | undefined;
+  datei = "d1";
   nummer = 0;
   netz = true;
   angemeldet = true;
   konto = "eins@example.org";
   gemerkt: Verbindung | undefined;
-  basis: Geladen | undefined;
+  basis: Basisstand | undefined;
+  aufgehoben: string[] = [];
   begruesst = 0;
 
   schreibe(neu: Stammbaum) {
@@ -36,16 +38,22 @@ class Ferne {
       email: async () => (pruefe(), this.konto),
       ablage: (dateiId): Fernablage => ({
         dateiId,
-        lade: async () => (pruefe(), this.inhalt && { baum: JSON.parse(JSON.stringify(this.inhalt)) as Stammbaum, version: `r${this.nummer}` }),
+        lade: async function (this: Fernablage) {
+          pruefe();
+          if (!ferne.inhalt) return undefined;
+          this.dateiId ??= ferne.datei;
+          return { baum: JSON.parse(JSON.stringify(ferne.inhalt)) as Stammbaum, version: `r${ferne.nummer}` };
+        },
         speichere: async function (this: Fernablage, neu: Stammbaum, version: string | undefined) {
           pruefe();
           if ((ferne.inhalt ? `r${ferne.nummer}` : undefined) !== version) throw new Konflikt();
-          this.dateiId = "d1";
+          this.dateiId = ferne.datei;
           return ferne.schreibe(neu);
         },
       }),
       merke: async (v) => void (this.gemerkt = v),
       basis: { lade: async () => this.basis, speichere: async (b) => void (this.basis = b) },
+      sichere: async (_, b, woher) => (pruefe(), void this.aufgehoben.push(`${woher}: ${b.meta.titel}`)),
       verbunden: () => this.begruesst++,
     };
   }
@@ -197,12 +205,14 @@ test("beide geändert: eigene Fassung behalten", async () => {
   await warte();
   expect(titel(ferne.inhalt)).toBe("meins 2");
   expect(c.abgleich.jetzt.stand).toBe("gespeichert");
+  expect(ferne.aufgehoben).toEqual(["dort: fremd"]);
 });
 
 test("beide geändert: andere Fassung laden, danach normal weiterarbeiten", async () => {
   const c = await beideGeaendert();
   await c.abgleich.nimmAndere();
   await warte();
+  expect(ferne.aufgehoben).toEqual(["hier: meins 2"]);
   expect(titel(c.zeigt)).toBe("fremd");
   expect(titel(ferne.inhalt)).toBe("fremd");
   c.aendere(fassung("weiter"));
@@ -277,6 +287,60 @@ test("ohne gemeinsamen Ausgangspunkt gilt eine Fassung ganz", async () => {
   await b.abgleich.verbinde();
   await b.abgleich.klaere(wer);
   expect(b.abgleich.jetzt).toMatchObject({ stand: "konflikt", ganz: true });
+  // Lässt sich die andere nicht aufheben, wird auch nichts ersetzt.
+  ferne.netz = false;
+  await b.abgleich.behalteEigene();
+  expect(b.abgleich.jetzt).toMatchObject({ stand: "konflikt", ganz: true });
+  expect(b.abgleich.jetzt.fehler).toBeTruthy();
+  await b.abgleich.nimmAndere();
+  ferne.netz = true;
+  await warte();
+  expect(titel(b.zeigt)).toBe("neu");
+  expect(titel(ferne.inhalt)).toBe("alt");
+});
+
+const mitNotiz = (b: Stammbaum, id: string, notiz: string): Stammbaum => ({ ...b, personen: { ...b.personen, [id]: { ...b.personen[id]!, notiz } } });
+const notizen = (b: Stammbaum) => ["p_johann", "p_ignaz"].map((id) => b.personen[id]!.notiz);
+
+test.each([false, true])("getrennt und neu verbunden: beide Änderungen bleiben (dazwischen neu gestartet: %s)", async (neustart) => {
+  const a = browser(mitNotiz(mitNotiz(baum, "p_johann", "alt"), "p_ignaz", "alt"));
+  await a.abgleich.verbinde();
+  await warte();
+  ferne.schreibe(mitNotiz(ferne.inhalt!, "p_johann", "vom anderen Gerät"));
+  await a.abgleich.trenne();
+  const b = neustart ? a.neuGestartet() : a;
+  b.aendere(mitNotiz(b.zeigt, "p_ignaz", "von hier"));
+  await b.abgleich.verbinde();
+  await b.abgleich.klaere(wer);
+  await warte();
+  expect(b.abgleich.jetzt).toMatchObject({ stand: "gespeichert", offen: false });
+  expect(notizen(ferne.inhalt!)).toEqual(["vom anderen Gerät", "von hier"]);
+  expect(notizen(b.zeigt)).toEqual(["vom anderen Gerät", "von hier"]);
+});
+
+test("getrennt und neu verbunden ohne eigene Änderung: keine Frage, neuer Stand", async () => {
+  const b = browser(baum);
+  await b.abgleich.verbinde();
+  await warte();
+  ferne.schreibe(mitNotiz(ferne.inhalt!, "p_johann", "vom anderen Gerät"));
+  await b.abgleich.trenne();
+  await b.abgleich.verbinde();
+  await warte();
+  expect(b.abgleich.jetzt.stand).toBe("gespeichert");
+  expect(notizen(b.zeigt)[0]).toBe("vom anderen Gerät");
+});
+
+test("nach dem Trennen liegt dort eine andere Datei: nicht mischen, sondern fragen", async () => {
+  const b = browser(fassung("a"));
+  await b.abgleich.verbinde();
+  await warte();
+  await b.abgleich.trenne();
+  ferne.datei = "d2";
+  ferne.schreibe(fassung("ganz anderer"));
+  await b.abgleich.verbinde();
+  await b.abgleich.klaere(wer);
+  expect(b.abgleich.jetzt).toMatchObject({ stand: "konflikt", ganz: true });
+  expect(titel(ferne.inhalt)).toBe("ganz anderer");
 });
 
 test("falsches Konto wird abgewiesen, nach dem Trennen erlaubt", async () => {

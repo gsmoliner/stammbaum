@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.45.0 | 2026-12-24 | Nach „Verbindung trennen“ und neuem Verbinden führt die App beide Stände zusammen; eine nicht gewählte Fassung liegt immer bei den Sicherungen; geänderte Lebensgeschichten zeigt der Familien-Link erst nach neuer Freigabe; neue Versionen gehen erst nach vollständig bestandener Prüfung online |
 | 0.44.0 | 2026-12-24 | Eigene Farbe für Verwandte über beide Seiten der Familie, im Stammbaum und im Überblick; die Zeichenerklärung sagt auch, was Grau bedeutet; Pfeile am Kästchen zeigen, wo noch Eltern, Kinder oder Partner eingetragen sind |
 | 0.43.0 | 2026-12-24 | Familien-Link aktualisiert sich etwa 5 Minuten nach der letzten Änderung von selbst, auch mit den Änderungen anderer Bearbeiter; Gäste sehen den Stand mit Uhrzeit |
 | 0.42.0 | 2026-12-24 | Stammbaum: Das „+“ zeigt bei jeder angeklickten Person alles, was dort fehlt, auch Vater und Mutter; „weitere Vorfahren“ klappt den Rand auf; das kleine Zeichen am Kästchen stellt die Person in die Mitte, auch im ganzen Stammbaum |

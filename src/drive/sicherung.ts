@@ -6,11 +6,13 @@ import { version } from "../../package.json";
 
 const BEHALTEN = 12;
 const WOCHE = 7 * 24 * 60 * 60 * 1000;
-const NAME = /^stammbaum-\d{4}-\d\d-\d\d-\d{4}\.(json|ged)$/;
+const NAME = /^stammbaum-\d{4}-\d\d-\d\d-\d{4}(?:-(hier|dort))?\.(json|ged)$/;
 
 export interface Sicherung {
   id: string;
   zeit: string;
+  /** Aufgehoben, weil die andere Fassung gelten sollte: von diesem Gerät oder aus Google Drive. */
+  woher?: "hier" | "dort";
 }
 
 async function dateien(ordner: string): Promise<Datei[]> {
@@ -25,7 +27,10 @@ async function dateien(ordner: string): Promise<Datei[]> {
 export async function sicherungen(ordner: string): Promise<Sicherung[]> {
   return (await dateien(ordner))
     .filter((d) => d.name.endsWith(".json"))
-    .map((d) => ({ id: d.id, zeit: d.createdTime! }));
+    .map((d) => {
+      const woher = NAME.exec(d.name)?.[1] as Sicherung["woher"];
+      return { id: d.id, zeit: d.createdTime!, ...(woher && { woher }) };
+    });
 }
 
 /** Ordner „Sicherungen“; wird bei Bedarf angelegt. */
@@ -40,12 +45,12 @@ export async function hebeAuf(ordner: string, roh: string): Promise<void> {
   await ladeHoch({ name, parents: [await sicherungsordner(ordner)] }, roh, JSON_ART);
 }
 
-export async function sichere(ordner: string, baum: Stammbaum): Promise<void> {
+export async function sichere(ordner: string, baum: Stammbaum, woher?: Sicherung["woher"]): Promise<void> {
   const alte = await dateien(ordner);
   const ziel = await sicherungsordner(ordner);
   const jetzt = new Date();
   const z = (n: number) => String(n).padStart(2, "0");
-  const name = `stammbaum-${jetzt.getFullYear()}-${z(jetzt.getMonth() + 1)}-${z(jetzt.getDate())}-${z(jetzt.getHours())}${z(jetzt.getMinutes())}`;
+  const name = `stammbaum-${jetzt.getFullYear()}-${z(jetzt.getMonth() + 1)}-${z(jetzt.getDate())}-${z(jetzt.getHours())}${z(jetzt.getMinutes())}${woher ? `-${woher}` : ""}`;
   // JSON zuletzt: Nur vollständige Paare erscheinen in der Liste.
   await ladeHoch({ name: `${name}.ged`, parents: [ziel] }, exportiereGedcom(baum, version), "text/plain");
   await ladeHoch({ name: `${name}.json`, parents: [ziel] }, JSON.stringify(baum), JSON_ART);
@@ -58,7 +63,7 @@ export async function sichere(ordner: string, baum: Stammbaum): Promise<void> {
 }
 
 export async function sichereWennFaellig(ordner: string, baum: Stammbaum): Promise<void> {
-  const [letzte] = await sicherungen(ordner);
+  const letzte = (await sicherungen(ordner)).find((s) => !s.woher);
   if (!letzte || Date.now() - Date.parse(letzte.zeit) > WOCHE) await sichere(ordner, baum);
 }
 

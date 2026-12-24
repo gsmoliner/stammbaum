@@ -5,7 +5,7 @@ import type { Abgleich, Fernzustand } from "@/drive/abgleich";
 import { DriveAblage } from "@/drive/ablage";
 import { erneuere, kannErneuern, kommtVonAnmeldung, ladeGoogle, zugang } from "@/drive/anmeldung";
 import * as ergaenzungen from "@/drive/ergaenzungen";
-import { aktualisiereWennNoetig, darfTeilen, ladeAlleLinks, ladeLink, ruheNoch, schalteLinkAb, speichereLink } from "@/drive/familienlink";
+import { aktualisiereWennNoetig, darfTeilen, ladeAlleLinks, ladeLink, geaenderteGeschichten, ruheNoch, schalteLinkAb, speichereLink, type GeaenderteGeschichten } from "@/drive/familienlink";
 import { gleicheFotosAb, holeDatei } from "@/drive/fotos";
 import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
 import type { Urheber } from "@/model/bearbeiten";
@@ -123,6 +123,7 @@ export function useDrive(
   }, [baum]);
   const [runde, setzeRunde] = useState(0);
   const [neueAntworten, setzeNeueAntworten] = useState(0);
+  const [geaenderte, setzeGeaenderte] = useState<GeaenderteGeschichten[]>([]);
   const zuletztGeholt = useRef(0);
   const zaehle = useCallback((e: ergaenzungen.Ergaenzungen) => {
     setzeNeueAntworten(e.anfragen.filter(ergaenzungen.wartet).length);
@@ -150,7 +151,7 @@ export function useDrive(
         const noch = ruheNoch(aktuell.current);
         if (noch && !vorbei) uhr = setTimeout(() => setzeRunde((r) => r + 1), noch);
         const { fern } = (await verbindung.lade()) ?? {};
-        if (!noch && !vorbei && fern) await aktualisiereWennNoetig(dateiId, fern, ablage, aktuell.current, fotos, holeDatei);
+        if (!noch && !vorbei && fern) setzeGeaenderte(await aktualisiereWennNoetig(dateiId, fern, ablage, aktuell.current, fotos, holeDatei));
         if (Date.now() - zuletztGeholt.current < NACHSEHEN) return;
         zuletztGeholt.current = Date.now();
         zaehle(await ergaenzungen.hole(ablage));
@@ -191,10 +192,20 @@ export function useDrive(
           ladeAus: async (email) => ladeAus(await datei(), email),
         },
         familienlink: {
+          geaenderte,
           lade: async (zweig) => ladeLink(await ordner(), zweig),
           alle: async () => ladeAlleLinks(await ordner()),
-          speichere: async (angaben) => speichereLink(await ordner(), aktuell.current, fotos, holeDatei, angaben, (await verbindung.lade())?.fern),
-          schalteAb: async (zweig) => schalteLinkAb(await ordner(), zweig),
+          speichere: async (angaben) => {
+            const link = await speichereLink(await ordner(), aktuell.current, fotos, holeDatei, angaben, (await verbindung.lade())?.fern);
+            const zweig = link.zweig?.personId;
+            const personen = geaenderteGeschichten(aktuell.current, link);
+            setzeGeaenderte((alt) => [...alt.filter((g) => g.zweig !== zweig), ...(personen.length ? [{ ...(zweig && { zweig }), personen }] : [])]);
+            return link;
+          },
+          schalteAb: async (zweig) => {
+            await schalteLinkAb(await ordner(), zweig);
+            setzeGeaenderte((alt) => alt.filter((g) => g.zweig !== zweig));
+          },
           darf: async () => {
             const dateiId = await dateiInDrive();
             return !!dateiId && darfTeilen(dateiId);
@@ -214,7 +225,7 @@ export function useDrive(
           zieheZurueck: async (geheim) => zaehle(await ergaenzungen.zieheZurueck(await ordner(), geheim)),
         },
       },
-    [abgleich, zustand, baum, fotos, stelleWiederHer, neueAntworten, zaehle],
+    [abgleich, zustand, baum, fotos, stelleWiederHer, neueAntworten, geaenderte, zaehle],
   );
   return { bereit, drive };
 }

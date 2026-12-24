@@ -2,7 +2,7 @@ import { Copy, KeyRound, Printer, RefreshCw, Share2, Unlink } from "lucide-react
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { PersonenSuche } from "@/components/PersonenSuche";
-import { Geschichtenwahl } from "@/components/Geschichtenwahl";
+import { GeaenderteWahl, Geschichtenwahl } from "@/components/Geschichtenwahl";
 import { Kasten } from "@/components/Kasten";
 import { Lebendewahl } from "@/components/Lebendewahl";
 import { QrBild } from "@/components/QrBild";
@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import type { Familienlink } from "@/drive/familienlink";
+import { geaenderteGeschichten, type Familienlink } from "@/drive/familienlink";
 import { cn } from "@/lib/utils";
 import { passwortVorschlag } from "@/lib/passwort";
 import { kurzName, lebtVielleicht } from "@/model/abfragen";
@@ -68,6 +68,8 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   const [link, setzeLink] = useState<Familienlink>();
   const [passwort, setzePasswort] = useState(passwortVorschlag);
   const [geschichten, setzeGeschichten] = useState<ReadonlySet<string>>(new Set());
+  /** Geänderte Geschichten, deren neue Fassung der Link zeigen soll. */
+  const [bestaetigt, setzeBestaetigt] = useState<ReadonlySet<string>>(new Set());
   const [stufe, setzeStufe] = useState<Lebende>("name");
   const [ausgenommen, setzeAusgenommen] = useState<string[]>([]);
   const [wartet, setzeWartet] = useState(false);
@@ -112,6 +114,9 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
     [ganzer, mitGeschichte, stufe, ausgenommen],
   );
   const freie = new Set(mitGeschichte.filter((p) => geschichten.has(p.id)).map((p) => p.id));
+  const geaenderteIds = new Set(link ? geaenderteGeschichten(baum, link) : []);
+  const geaenderte = mitGeschichte.filter((p) => freie.has(p.id) && geaenderteIds.has(p.id));
+  const neueFassung = geaenderte.filter((p) => bestaetigt.has(p.id));
 
   if (lage === "laedt") return <p role="status" className="mt-8 text-muted-foreground">Wird geladen …</p>;
   if (lage === "fremd") return <Kasten titel="Nur der Eigentümer kann teilen"><p>Dieser Stammbaum liegt in einem anderen Google Drive. Bitte frag dort nach dem Familien-Link.</p></Kasten>;
@@ -122,7 +127,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   const versteckt = !!zweigId && !!ganzer.personen[zweigId]?.verborgen;
   const zeigtDokumente = new Set(personen.flatMap((p) => p.dokumentIds ?? []));
   const veraendert = !!link && (passwort !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || stufe !== (link.lebende ?? "name") ||
-    ungleich(ausgenommen, link.ausgenommen ?? []) || ungleich([...freie], link.geschichten));
+    ungleich(ausgenommen, link.ausgenommen ?? []) || ungleich([...freie], link.geschichten) || neueFassung.length > 0);
   const tu = async (arbeit: () => Promise<string>) => {
     setzeWartet(true);
     setzeMeldung("");
@@ -138,8 +143,11 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
     tu(async () => {
       const zweig = zweigId ? { personId: zweigId, ...(vorfahren && { vorfahren }) } : undefined;
       const frei = [...freie];
-      setzeLink(await zugang.speichere({ passwort: passwort.trim(), geschichten: frei, zweig, lebende: stufe, ausgenommen: ausgenommen.filter((id) => id in baum.personen) }));
+      // Ohne neue Freigabe bleibt es bei der bisherigen Fassung. Alles andere gilt so, wie es jetzt dasteht.
+      const texte = Object.fromEntries(geaenderte.filter((p) => !bestaetigt.has(p.id)).map((p) => [p.id, link!.texte![p.id]!]));
+      setzeLink(await zugang.speichere({ passwort: passwort.trim(), geschichten: frei, texte, zweig, lebende: stufe, ausgenommen: ausgenommen.filter((id) => id in baum.personen) }));
       setzeGeschichten(new Set(frei));
+      setzeBestaetigt(new Set());
       setzePasswort(passwort.trim());
       setzeFrisch(true);
       return link ? "Der Link zeigt jetzt den neuesten Stand." : "Der Link ist fertig.";
@@ -156,6 +164,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
             <p>{link ? "Der Link zeigt noch den letzten Stand. Du kannst ihn hier abschalten." : "Dazu gibt es auch keinen Link."}</p>
           </Kasten>
         ) : (<>
+        <GeaenderteWahl personen={geaenderte} bisher={link?.texte ?? {}} vorsicht={vorsicht} frei={bestaetigt} onFrei={setzeBestaetigt} />
         {!zweigId && <Zweige alle={zugang.alle} />}
         {zweigId && (
           <Kasten titel="Wer gezeigt wird">
@@ -195,7 +204,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
         </div>
         <p role="status" className="mt-3 font-medium">{meldung}</p>
         {link && frisch && <div className="my-2"><Weitergeben link={link} titel={titel} /></div>}
-        {link && <p className="text-muted-foreground">Zuletzt aktualisiert am {new Date(link.zeit).toLocaleString("de-AT", { dateStyle: "long", timeStyle: "short" })}. Nach Änderungen am Stammbaum geschieht das von selbst, etwa 5 Minuten nach der letzten. Was andere ändern, kommt dazu, sobald bei dir die App offen ist.</p>}
+        {link && <p className="text-muted-foreground">Zuletzt aktualisiert am {new Date(link.zeit).toLocaleString("de-AT", { dateStyle: "long", timeStyle: "short" })}. Nach Änderungen am Stammbaum geschieht das von selbst, etwa 5 Minuten nach der letzten. Was andere ändern, kommt dazu, sobald bei dir die App offen ist. Geänderte Lebensgeschichten zeigt der Link erst, wenn du sie hier neu freigibst.</p>}
       </div>
       <AlertDialog open={abschalten} onOpenChange={setzeAbschalten}>
         <AlertDialogContent>

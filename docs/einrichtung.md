@@ -8,7 +8,8 @@ vorgehen und diese Datei nachziehen.
 2. *Settings → Pages → Source:* „GitHub Actions“.
 3. Nach dem ersten erfolgreichen Workflow ist die App unter `https://<github-name>.github.io/stammbaum/` erreichbar.
 4. Hauptadresse: `https://alois-ahnenbuch.pages.dev`. Das gleichnamige Projekt bei Cloudflare Pages baut jeden Stand
-   von `main` mit. Die Adresse bei GitHub leitet dorthin weiter (`src/lib/umzug.ts`), mit `?hier` bleibt sie benutzbar.
+   von `main` mit, sobald ihn GitHub mit der Marke `geprueft` versehen hat (`scripts/warte-auf-pruefung.mjs`, höchstens
+   17 Minuten). Kam sie zu spät: bei Cloudflare in der obersten Production-Zeile *Retry deployment*. Die Adresse bei GitHub leitet dorthin weiter (`src/lib/umzug.ts`), mit `?hier` bleibt sie benutzbar.
 
 ## 2. Google Cloud (mit dem Konto des Betreuers)
 1. [console.cloud.google.com](https://console.cloud.google.com) → neues Projekt „Stammbaum“.
