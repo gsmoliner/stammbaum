@@ -1,5 +1,5 @@
 import { GOOGLE } from "@/config";
-import { zugang } from "@/drive/anmeldung";
+import { holeZugang } from "@/drive/anmeldung";
 import { Abgemeldet } from "@/speicher/ablage";
 
 /** Google Picker, nur die hier benutzten Teile. */
@@ -49,7 +49,7 @@ function ladePicker(): Promise<Picker> {
 
 /** Zeigt in der Dateiauswahl von Google genau diese Dateien. Erst was dort gewählt wird, darf die App öffnen. */
 export async function waehleDateien(ids: string[], titel: string): Promise<void> {
-  const token = zugang();
+  const token = await holeZugang();
   if (!token) throw new Abgemeldet("Nicht angemeldet");
   const picker = await ladePicker();
   return new Promise((ja) => {

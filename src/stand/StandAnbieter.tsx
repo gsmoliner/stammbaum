@@ -4,6 +4,7 @@ import { StreitDialog } from "@/components/StreitDialog";
 import type { Abgleich } from "@/drive/abgleich";
 import { useDrive } from "@/drive/useDrive";
 import type { Hinweis } from "@/gedcom/import";
+import { verlassenErlaubt } from "@/lib/verlassen";
 import type { Urheber } from "@/model/bearbeiten";
 import { raeumeAuf } from "@/model/papierkorb";
 import type { Stammbaum } from "@/model/typen";
@@ -90,7 +91,9 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
   const warnen = speicherstand !== "gespeichert" || (!!drive?.email && (drive.offen || offeneDateien > 0));
   useEffect(() => {
     if (!warnen) return;
-    const warne = (e: BeforeUnloadEvent) => e.preventDefault();
+    const warne = (e: BeforeUnloadEvent) => {
+      if (!verlassenErlaubt()) e.preventDefault();
+    };
     window.addEventListener("beforeunload", warne);
     return () => window.removeEventListener("beforeunload", warne);
   }, [warnen]);

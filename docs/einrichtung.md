@@ -26,7 +26,7 @@ vorgehen und diese Datei nachziehen.
      nur die einfache Prüfung ([Google-Doku](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)).
 4. *Anmeldedaten → OAuth-Client-ID:* Typ „Webanwendung“,
    autorisierte JavaScript-Quellen: `https://alois-ahnenbuch.pages.dev`, `https://<github-name>.github.io` und `http://localhost:5173`.
-   Keine Weiterleitungs-URI nötig (Token-Modell).
+   Autorisierte Weiterleitungs-URI: `https://alois-ahnenbuch.pages.dev/api/anmeldung/zurueck` (für 2b).
 5. *Anmeldedaten → API-Schlüssel* (für den Picker und den Familien-Link): einschränken auf HTTP-Referrer
    `https://alois-ahnenbuch.pages.dev/*`, `https://<github-name>.github.io/*`, `http://localhost:5173/*` und `https://docs.google.com/*`, API-Einschränkung
    „Google Picker API“ und „Google Drive API“ (Letztere, damit Gäste den Familien-Link ohne Anmeldung lesen). Ohne den dritten Eintrag meldet die Dateiauswahl „Der API-Entwicklerschlüssel ist ungültig“
@@ -46,6 +46,19 @@ Lesezugriffe am Tag, 1 GB Speicher.
    Die Einträge müssen für „Production“ gesetzt sein.
 5. In der App unter „Ergänzungen“ einmal denselben Code eingeben. Fehlt noch etwas, sagt die App was; ebenso der Kopf
    `X-Briefkasten-Fehlt` der Adresse `/api/briefkasten` (`speicher`, `code`, `code-zu-kurz`).
+
+## 2b. Dauerhaft angemeldet bleiben (Google und Cloudflare)
+Ohne diese Schritte fragt die App wie bisher nach etwa einer Stunde wieder nach der Anmeldung.
+1. Google Cloud → *Google Auth Platform → Clients* → die Webanwendung öffnen.
+2. *Autorisierte Weiterleitungs-URIs → URI hinzufügen:* `https://alois-ahnenbuch.pages.dev/api/anmeldung/zurueck` → Speichern.
+3. Dort unter *Clientschlüssel* („Client secrets“) einen Schlüssel anlegen und gleich kopieren. Google zeigt ihn später nicht mehr.
+4. Cloudflare → *Workers & Pages → Projekt → Settings → Variables and Secrets → Add:* `GOOGLE_GEHEIMNIS`, verschlüsselt, für
+   „Production“, Wert ist der Schlüssel. Nie ins Repo oder in einen Chat.
+5. Projekt neu veröffentlichen. Prüfen: `/api/anmeldung` antwortet danach mit 204 statt 503.
+6. An jedem Gerät einmal „Verbindung trennen“ und neu anmelden, oder warten, bis die App das nächste Mal danach fragt.
+7. Solange die App bei Google auf „Testen“ steht, endet jede Anmeldung nach 7 Tagen (2., Punkt 3: veröffentlichen).
+
+Wird der Schlüssel ersetzt, müssen sich alle einmal neu anmelden. Einzelne Zugriffe beendet jeder selbst im Google-Konto.
 
 ## 3. Erster Start beim Hauptnutzer
 1. App-Link am PC öffnen, mit **seinem** Google-Konto anmelden, Zugriff erlauben.

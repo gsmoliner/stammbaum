@@ -3,7 +3,7 @@ import { useLocation } from "react-router";
 import { alleBearbeiter, gemeinsameDateien, ladeAus, ladeEin } from "@/drive/bearbeiter";
 import type { Abgleich, Fernzustand } from "@/drive/abgleich";
 import { DriveAblage } from "@/drive/ablage";
-import { ladeGoogle, zugang } from "@/drive/anmeldung";
+import { erneuere, kannErneuern, kommtVonAnmeldung, ladeGoogle, zugang } from "@/drive/anmeldung";
 import * as ergaenzungen from "@/drive/ergaenzungen";
 import { aktualisiereWennNoetig, darfTeilen, ladeAlleLinks, ladeLink, schalteLinkAb, speichereLink } from "@/drive/familienlink";
 import { gleicheFotosAb, holeDatei } from "@/drive/fotos";
@@ -20,6 +20,11 @@ const NACHSEHEN = 10 * 60_000;
 
 /** Ein geöffnetes Formular hält eine Kopie der Person; ein Austausch darunter ginge beim Speichern verloren. */
 const keinFormularOffen = () => !window.location.hash.endsWith("/bearbeiten");
+
+/** Verbindet nur, wenn das ohne Zutun des Nutzers geht. */
+async function verbindeStill(abgleich: Abgleich) {
+  if (keinFormularOffen() && (zugang() || (await erneuere()))) await abgleich.verbinde(keinFormularOffen);
+}
 
 const WARTE_HOECHSTENS = 15_000;
 
@@ -56,14 +61,18 @@ export function useDrive(
 ): { bereit: boolean; drive?: DriveZugang } {
   const [zustand, setzeZustand] = useState<Fernzustand | undefined>(abgleich?.jetzt);
   // Ist die Anmeldung noch gültig, zuerst den neuesten Stand holen und erst dann anzeigen.
-  const [bereit, setzeBereit] = useState(() => !abgleich || !zugang());
+  const [bereit, setzeBereit] = useState(() => !abgleich || !(zugang() || kannErneuern()));
 
   useEffect(() => {
     if (!abgleich) return;
     abgleich.beobachte(setzeZustand, uebernimm);
     // Vorab laden, siehe `ladeGoogle`. Ein Fehler zeigt sich beim Klick.
-    if (zugang()) void abgleich.verbinde().then(() => setzeBereit(true));
-    else ladeGoogle().catch(() => {});
+    const beginne = async () => {
+      if (zugang() || (await erneuere()) || kommtVonAnmeldung()) await abgleich.verbinde();
+      else ladeGoogle().catch(() => {});
+      setzeBereit(true);
+    };
+    void beginne();
     return () => abgleich.beobachte(() => {}, () => {});
   }, [abgleich, uebernimm]);
 
@@ -74,7 +83,7 @@ export function useDrive(
     };
     const online = () => {
       // Ohne Internet geöffnet, wurde noch gar nicht verbunden. Ein Anmeldefenster ginge ohne Klick nicht auf.
-      if (abgleich.jetzt.stand === "getrennt" && abgleich.jetzt.email && zugang()) void abgleich.verbinde(keinFormularOffen);
+      if (abgleich.jetzt.stand === "getrennt" && abgleich.jetzt.email && (zugang() || kannErneuern())) void verbindeStill(abgleich);
       else abgleich.nochmal();
       ladeGoogle().catch(() => {});
     };
@@ -85,6 +94,13 @@ export function useDrive(
       window.removeEventListener("online", online);
     };
   }, [abgleich]);
+
+  // Mit dauerhafter Anmeldung geht es nach einer Störung von selbst weiter.
+  useEffect(() => {
+    if (!abgleich || zustand?.stand !== "getrennt" || !zustand.email || zustand.fehler || !kannErneuern()) return;
+    const uhr = setInterval(() => void verbindeStill(abgleich), NEUER_VERSUCH);
+    return () => clearInterval(uhr);
+  }, [abgleich, zustand]);
 
   useEffect(() => {
     if (zustand?.stand !== "fehler") return;

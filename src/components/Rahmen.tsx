@@ -1,6 +1,7 @@
 import { ALargeSmall, BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, Globe, House, Inbox, ListChecks, MapPinned, Menu, Network, Search, SearchCheck, Share2, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
+import { Aktualisieren, NeueFassung } from "@/components/Aktualisieren";
 import { SuchDialog } from "@/components/PersonenSuche";
 import { Speicherampel, Speicherzeichen } from "@/components/Speicherampel";
 import { Wegleiste } from "@/components/Wegleiste";
@@ -71,6 +72,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
             )}
             {!gast && <Menuepunkt ziel="/daten" symbol={<Database />}>Daten</Menuepunkt>}
             <Menuepunkt ziel="/anzeige" symbol={<ALargeSmall />}>Anzeige</Menuepunkt>
+            <Aktualisieren variant="ghost" className="h-auto max-h-12 min-h-11 w-full flex-1 justify-start gap-3 rounded-lg px-3 text-base pointer-fine:min-h-8 [&_svg]:size-5" />
           </nav>
           <Speicherstatus className="shrink-0 px-2" />
         </aside>
@@ -91,6 +93,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
             <div className="-mb-2"><Wegleiste /></div>
           </header>
           <div className="sticky top-0 z-20 border-b bg-background max-lg:hidden print:hidden"><Wegleiste /></div>
+          <NeueFassung />
           <Speicherampel nurRot className="m-3 mb-0 lg:hidden print:hidden" />
           <Speicherstatus nurNachAenderung className="border-b bg-accent px-4 py-1 lg:hidden print:hidden" />
           <main className="flex flex-1 flex-col">{children}</main>
