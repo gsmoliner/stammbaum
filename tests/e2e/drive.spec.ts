@@ -178,6 +178,57 @@ test("zwei Geräte ändern zugleich: Verschiedenes kommt zusammen, bei Widerspru
   await expect(page.getByText("Köchin").first()).toBeVisible();
 });
 
+test("Verbindung trennen und neu verbinden: beide Änderungen kommen zusammen", async ({ page, google }) => {
+  await beginneMitMuster(page, google);
+  await pruefeAmpel(page, "In Google Drive gesichert");
+  await page.goto("./#/daten");
+  await page.getByRole("button", { name: "Verbindung trennen" }).click();
+  const datei = google.finde("stammbaum.json")[0]!;
+  const fremd = JSON.parse(datei.inhalt) as { meta: { titel: string } };
+  fremd.meta.titel = "Von anderswo";
+  google.aendere(datei.id, JSON.stringify(fremd));
+  await neuePerson(page, "Lena");
+  await page.reload();
+  await page.goto("./#/daten");
+  await page.getByRole("button", { name: "Mit Google verbinden" }).filter({ visible: true }).first().click();
+  await expect.poll(() => vornamen(google)).toContain("Lena");
+  expect(inDrive(google)?.meta.titel).toBe("Von anderswo");
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+});
+
+test("fremder Stammbaum schon in Drive: die nicht gewählte Fassung liegt danach bei den Sicherungen", async ({ page, google }) => {
+  await beginneMitMuster(page, google);
+  await pruefeAmpel(page, "In Google Drive gesichert");
+  await page.goto("./#/daten");
+  await page.getByRole("button", { name: "Verbindung trennen" }).click();
+  // Wie bei einem Gerät, das schon vor dieser Fassung der App getrennt wurde: Der gemeinsame Stand fehlt.
+  await page.evaluate(
+    () =>
+      new Promise<void>((ja) => {
+        const anfrage = indexedDB.open("stammbaum");
+        anfrage.onsuccess = () => {
+          const t = anfrage.result.transaction("stand", "readwrite");
+          t.objectStore("stand").delete("basis");
+          t.oncomplete = () => (anfrage.result.close(), ja());
+        };
+      }),
+  );
+  await neuePerson(page, "Lena");
+  const datei = google.finde("stammbaum.json")[0]!;
+  google.aendere(datei.id, datei.inhalt.replace(/"titel":"[^"]*"/, '"titel":"Von anderswo"'));
+  await page.goto("./#/daten");
+  await page.getByRole("button", { name: "Mit Google verbinden" }).filter({ visible: true }).first().click();
+  const frage = page.getByRole("alertdialog", { name: "In Google Drive liegt eine andere Fassung" });
+  await expect(frage).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await frage.getByRole("button", { name: "Meine Fassung behalten" }).click();
+  await expect(frage).toBeHidden();
+  await expect.poll(() => vornamen(google)).toContain("Lena");
+  expect(google.finde(/^stammbaum-.*-dort\.json$/)).toHaveLength(1);
+  await page.reload();
+  await status(page, "Nicht gewählte Fassung aus Google Drive");
+});
+
 test("ohne Internet öffnen, weiterarbeiten, von selbst nachreichen; wieder ausschaltbar", async ({ page, google, context }) => {
   await beginneMitMuster(page, google);
   await pruefeAmpel(page, "In Google Drive gesichert");

@@ -295,7 +295,7 @@ function PersonFormular({ person }: { person: Person }) {
         </Teil>
 
         <Teil wert="geschichte" titel="Geschichte">
-          <Feld id={`${id}-notiz`} beschriftung="Lebensgeschichte" hinweis="Eine Leerzeile beginnt einen neuen Absatz.">
+          <Feld id={`${id}-notiz`} beschriftung="Lebensgeschichte" hinweis="Eine Leerzeile beginnt einen neuen Absatz. Gäste sehen Änderungen erst, wenn du sie unter „Familien-Link“ freigibst.">
             <Textarea
               id={`${id}-notiz`}
               aria-describedby={`${id}-notiz-hinweis`}

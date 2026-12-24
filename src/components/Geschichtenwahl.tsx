@@ -81,6 +81,47 @@ export function Geschichtenwahl({ personen, vorsicht, frei, onFrei }: Props) {
   );
 }
 
+interface GeaenderteProps extends Props {
+  /** Freigegebene Fassung je Person. */
+  bisher: Readonly<Record<string, string>>;
+}
+
+/** Freigegebene Geschichten, die seither geändert wurden: Gäste sehen die neue Fassung erst nach einem Ja. */
+export function GeaenderteWahl({ personen, bisher, vorsicht, frei, onFrei }: GeaenderteProps) {
+  if (!personen.length) return null;
+  const schalte = (id: string, an: boolean) => {
+    const neu = new Set(frei);
+    if (an) neu.add(id);
+    else neu.delete(id);
+    onFrei(neu);
+  };
+  return (
+    <section aria-labelledby="geaenderte" className="mt-6 rounded-xl border-2 border-warten-rand bg-warten/50 p-5">
+      <h2 id="geaenderte" className="text-2xl font-semibold">Geänderte Lebensgeschichten</h2>
+      <p>Gäste sehen noch die frühere Fassung. Lies die neue und schalte sie ein, wenn sie sie sehen dürfen. Tippe danach unten auf „Änderungen übernehmen“.</p>
+      <ul className="mt-2 divide-y">
+        {personen.map((p) => (
+          <li key={p.id} className="flex items-start gap-3 py-1">
+            <details className="min-w-0 flex-1">
+              <summary className="min-h-11 cursor-pointer py-2.5 leading-snug outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
+                {kurzName(p)} <span className="text-muted-foreground">({lebensjahre(p)})</span>
+                {vorsicht.has(p.id) && <span className="block pl-4">{vorsicht.get(p.id)}</span>}
+              </summary>
+              <h3 className="font-semibold">Neu</h3>
+              <p className="mb-3 font-serif leading-relaxed whitespace-pre-line wrap-break-word">{p.notiz}</p>
+              <h3 className="font-semibold">Bisher für Gäste</h3>
+              <p className="mb-3 font-serif leading-relaxed whitespace-pre-line wrap-break-word">{bisher[p.id]}</p>
+            </details>
+            <span className="flex min-h-11 items-center">
+              <Switch aria-label={`Neue Fassung von ${kurzName(p)} zeigen`} checked={frei.has(p.id)} onCheckedChange={(an) => schalte(p.id, an)} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 interface ListeProps {
   personen: Person[];
   vorsicht: ReadonlyMap<string, string>;

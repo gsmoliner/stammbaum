@@ -160,6 +160,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Geschichten auswählen:** einzeln, oder „Alle auswählen“ (bei einer Suche nur die Treffer) nach Rückfrage. Nennt eine
   Geschichte vielleicht geschützte Lebende, eine Krankheit, Adresse, Telefonnummer oder E-Mail, steht sie unter „Bitte erst
   lesen“ und lässt sich nur einzeln freigeben.
+- **Geänderte Geschichten:** Gäste sehen weiter die freigegebene Fassung, bis der Eigentümer die neue unter „Familien-Link“
+  einschaltet; die Startseite weist darauf hin. Eine gelöschte Geschichte verschwindet auch im Link, eine später neu
+  geschriebene ist nicht freigegeben.
 - **Zweig teilen** („Zweig teilen“ auf der Personenkarte oder unter „Familien-Link“): eigener Link mit eigenem Passwort,
   der nur eine Person, ihre Partner und alle Nachkommen samt deren Partnern zeigt, auf Wunsch auch die geraden
   Vorfahren. Mehrere Zweige gleichzeitig möglich, jeder einzeln abschaltbar. Es gelten dieselben Schutzregeln.
@@ -253,6 +256,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Sicherung
 - Beim Start prüfen: letzte Sicherung älter als 7 Tage → neue Sicherung (`Sicherungen/` in Drive, GEDCOM +
   JSON, die letzten 12 behalten). Zusätzlich „Jetzt sichern“ und „Sicherung wiederherstellen“.
+- Muss zwischen zwei ganzen Fassungen gewählt werden, kommt die nicht gewählte vorher zu den Sicherungen.
 - **Sicherung auf diesem Gerät:** „Alles herunterladen“ packt Stammbaum (GEDCOM und JSON), Fotos und Dokumente in eine
   ZIP-Datei und nennt, was fehlt. Alle 30 Tage erinnert die Startseite daran, je Gerät abschaltbar.
 - **„Sicherung zurückspielen“** („Daten“ und Willkommensseite) liest diese ZIP-Datei wieder ein: Stammbaum, Verlauf, Fotos und

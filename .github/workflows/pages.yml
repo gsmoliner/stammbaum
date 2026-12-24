@@ -9,9 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  pruefen:
+  logik:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -22,12 +22,48 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: dist
+
+  # Aufgeteilt, damit die Prüfung fertig ist, lange bevor Cloudflare das Warten abbricht (`scripts/warte-auf-pruefung.mjs`).
+  ansichten:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      matrix:
+        geraet: [pc, handy]
+        teil: [1, 2]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- --project=${{ matrix.geraet }} --shard=${{ matrix.teil }}/2
+
+  # Erst grün, wenn alles davor grün ist.
+  pruefen:
+    needs: [logik, ansichten]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "Alle Prüfungen bestanden."
+
+  # Auf diese Marke wartet der Bau bei Cloudflare.
+  marke:
+    if: github.ref == 'refs/heads/main'
+    needs: pruefen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: git push --force origin "HEAD:refs/tags/geprueft"
 
   veroeffentlichen:
     if: github.ref == 'refs/heads/main'

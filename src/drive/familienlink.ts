@@ -26,6 +26,8 @@ export interface Familienlink extends Gastregeln {
   passwort: string;
   /** Personen, deren Lebensgeschichte der Link zeigt. */
   geschichten: string[];
+  /** Diese Geschichten in der Fassung, die der Eigentümer freigegeben hat; fehlt bei älteren Links. */
+  texte?: Record<string, string>;
   /** Zeigt nur diesen Teil; fehlt beim Link für alles. */
   zweig?: Zweig;
   /** Letzte Aktualisierung. */
@@ -37,6 +39,12 @@ export interface Familienlink extends Gastregeln {
 /** Was der Eigentümer am Link einstellt. */
 export type Linkangaben = Omit<Familienlink, "dateiId" | "zeit" | "fassung">;
 
+/** Geschichten, die seit der Freigabe geändert wurden, je Link. */
+export interface GeaenderteGeschichten {
+  zweig?: string;
+  personen: string[];
+}
+
 /** Nur der Eigentümer darf teilen, was in seinem Google Drive liegt. */
 export async function darfTeilen(stammbaumDatei: string): Promise<boolean> {
   return !!(await angaben(stammbaumDatei)).ownedByMe;
@@ -45,6 +53,26 @@ export async function darfTeilen(stammbaumDatei: string): Promise<boolean> {
 export async function ladeLink(ordner: string, zweig?: string): Promise<Familienlink | undefined> {
   const [datei] = await suche({ name: name("json", zweig), ordner });
   return datei && (JSON.parse(await inhalt(datei.id)) as Familienlink);
+}
+
+/** Welche freigegebenen Geschichten jetzt anders lauten. Eine gelöschte zählt nicht: Sie fehlt auch im Link sofort. */
+export const geaenderteGeschichten = (baum: Stammbaum, { geschichten, texte = {} }: Pick<Familienlink, "geschichten" | "texte">): string[] =>
+  geschichten.filter((id) => id in texte && !!baum.personen[id]?.notiz && baum.personen[id].notiz !== texte[id]);
+
+/**
+ * Setzt die freigegebenen Fassungen ein. Was noch keine hat, gilt so, wie es jetzt dasteht. Eine gelöschte Geschichte
+ * fehlt danach in `texte`: Schreibt jemand später eine neue, ist sie nicht freigegeben.
+ */
+export function mitFreigegebenen(baum: Stammbaum, geschichten: string[], alte: Record<string, string> = {}): { baum: Stammbaum; texte: Record<string, string> } {
+  const personen = { ...baum.personen };
+  const texte: Record<string, string> = {};
+  for (const id of geschichten) {
+    const p = personen[id];
+    if (!p?.notiz) continue;
+    texte[id] = alte[id] ?? p.notiz;
+    personen[id] = { ...p, notiz: texte[id] };
+  }
+  return { baum: { ...baum, personen }, texte };
 }
 
 export async function ladeAlleLinks(ordner: string): Promise<Familienlink[]> {
@@ -58,11 +86,12 @@ export async function speichereLink(
   baum: Stammbaum,
   fotos: Fotos,
   holeDatei: (medienId: string) => Promise<Blob | undefined>,
-  { passwort, geschichten, zweig, lebende, ausgenommen }: Linkangaben,
+  { passwort, geschichten, texte: alteTexte, zweig, lebende, ausgenommen }: Linkangaben,
   fassung?: string,
 ): Promise<Familienlink> {
   await fotos.oeffne();
-  const alles = auszug(baum, new Set(geschichten), undefined, { lebende, ausgenommen });
+  const { baum: freigegeben, texte } = mitFreigegebenen(baum, geschichten, alteTexte);
+  const alles = auszug(freigegeben, new Set(geschichten), undefined, { lebende, ausgenommen });
   // Erst danach zuschneiden: Ob ein Foto oder Dokument auch Lebende betrifft, entscheidet der ganze Stammbaum.
   const gezeigt = zweig ? schneideZu(alles, zweig) : alles;
   const bilder = new Map<string, Blob>();
@@ -81,7 +110,7 @@ export async function speichereLink(
   const alt = await ladeLink(ordner, zweig?.personId);
   const daten = new Blob([tresor], { type: "application/octet-stream" });
   const datei = await ladeHoch(alt ? {} : { name: name("bin", zweig?.personId), parents: [ordner] }, daten, daten.type, alt?.dateiId);
-  const link: Familienlink = { dateiId: datei.id, passwort, geschichten, ...(zweig && { zweig }), ...(lebende && { lebende }), ...(ausgenommen?.length && { ausgenommen }), zeit, ...(fassung && { fassung }) };
+  const link: Familienlink = { dateiId: datei.id, passwort, geschichten: Object.keys(texte), texte, ...(zweig && { zweig }), ...(lebende && { lebende }), ...(ausgenommen?.length && { ausgenommen }), zeit, ...(fassung && { fassung }) };
   const [vorhanden] = await suche({ name: name("json", zweig?.personId), ordner });
   // Erst merken, dann freigeben: Sonst könnte eine öffentliche Datei zurückbleiben, von der die App nichts weiß.
   await ladeHoch(vorhanden ? {} : { name: name("json", zweig?.personId), parents: [ordner] }, JSON.stringify(link), JSON_ART, vorhanden?.id);
@@ -98,7 +127,8 @@ export const ruheNoch = (baum: Stammbaum, jetzt = Date.now()) => Math.max(0, Mat
 
 /**
  * Bringt Links auf den Stand des Stammbaums in Drive, auch nach Änderungen anderer Bearbeiter. `fassung` gehört zu
- * `baum`: Hat inzwischen ein anderes Gerät gespeichert, wäre dieser Stand veraltet und bleibt hier.
+ * `baum`: Hat inzwischen ein anderes Gerät gespeichert, wäre dieser Stand veraltet und bleibt hier. Geänderte
+ * Lebensgeschichten zeigt der Link weiter in der freigegebenen Fassung; sie kommen zurück, damit die App nachfragt.
  */
 export async function aktualisiereWennNoetig(
   stammbaumDatei: string,
@@ -107,14 +137,20 @@ export async function aktualisiereWennNoetig(
   baum: Stammbaum,
   fotos: Fotos,
   holeDatei: (medienId: string) => Promise<Blob | undefined>,
-): Promise<void> {
-  const veraltet = (await ladeAlleLinks(ordner)).filter((link) => link.fassung !== fassung);
-  if (!veraltet.length || (await angaben(stammbaumDatei)).headRevisionId !== fassung) return;
+): Promise<GeaenderteGeschichten[]> {
+  const alle = await ladeAlleLinks(ordner);
+  const offen = alle
+    .map((link) => ({ ...(link.zweig && { zweig: link.zweig.personId }), personen: geaenderteGeschichten(baum, link) }))
+    .filter(({ personen }) => personen.length);
+  // Ältere Links kennen die freigegebenen Fassungen noch nicht und merken sie sich hier.
+  const veraltet = alle.filter((link) => link.fassung !== fassung || !link.texte);
+  if (!veraltet.length || (await angaben(stammbaumDatei)).headRevisionId !== fassung) return offen;
   for (const link of veraltet) {
     // Ohne die Person gibt es keinen Zweig mehr; der Link bleibt, wie er war, bis ihn jemand abschaltet.
     if (link.zweig && !(link.zweig.personId in baum.personen)) continue;
     await speichereLink(ordner, baum, fotos, holeDatei, link, fassung);
   }
+  return offen;
 }
 
 /** Der Link führt danach ins Leere, auch für alle, die ihn schon haben. */

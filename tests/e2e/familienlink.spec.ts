@@ -103,18 +103,23 @@ test("Familien-Link folgt Änderungen nach fünf Minuten Ruhe, auch denen von an
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
   await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
   await page.goto("./#/teilen");
+  const schalter = page.getByRole("switch", { name: /^Geschichte von/ }).first();
+  const wer = (await schalter.getAttribute("aria-label"))!.replace(/^Geschichte von | freigeben$/g, "");
+  await schalter.click();
   await page.getByRole("button", { name: "Link erstellen" }).click();
   await expect(page.getByText("Der Link ist fertig.")).toBeVisible({ timeout: 15_000 });
+  const freigegeben = () => Object.values((JSON.parse(google.finde("familien-link.json")[0]!.inhalt) as { texte: Record<string, string> }).texte);
+  const ersterText = freigegeben()[0]!;
   const stand = () => (JSON.parse(google.finde("familien-link.json")[0]!.inhalt) as { fassung: string }).fassung;
   const fassung = () => google.finde("stammbaum.json")[0]!.headRevisionId!;
   const speichereNotiz = async (text: string) => {
     const vorher = fassung();
     await page.goto("./#/personen");
-    await page.getByRole("main").getByRole("link", { name: /^Peter Muster/ }).click();
+    await page.getByRole("main").getByRole("link", { name: new RegExp(`^${wer}`) }).first().click();
     await page.getByRole("link", { name: "Bearbeiten" }).first().click();
     await page.getByLabel("Lebensgeschichte").fill(text);
     await page.getByRole("button", { name: "Speichern" }).first().click();
-    await expect(page.getByRole("heading", { level: 1, name: /^Peter/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: wer })).toBeVisible();
     await expect.poll(async () => { await page.clock.fastForward(1000); return fassung(); }).not.toBe(vorher);
   };
   const erste = stand();
@@ -126,6 +131,27 @@ test("Familien-Link folgt Änderungen nach fünf Minuten Ruhe, auch denen von an
   expect(stand()).toBe(erste);
   await page.clock.fastForward(2 * 60_000);
   await expect.poll(stand, { timeout: 15_000 }).toBe(fassung());
+
+  // Die geänderte Geschichte geht erst nach einem Ja hinaus.
+  expect(freigegeben()).toEqual([ersterText]);
+  await page.goto("./#/");
+  await expect(page.getByText("Eine Lebensgeschichte wurde geändert.", { exact: false })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("link", { name: "Durchsehen" }).click();
+  const geaendert = page.getByRole("region", { name: "Geänderte Lebensgeschichten" });
+  await geaendert.getByText(wer).first().click();
+  await expect(geaendert.getByText("Zweite Fassung.")).toBeVisible();
+  await expect(geaendert.getByText(ersterText)).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Jetzt aktualisieren" }).click();
+  await expect(page.getByText("Der Link zeigt jetzt den neuesten Stand.")).toBeVisible({ timeout: 15_000 });
+  expect(freigegeben()).toEqual([ersterText]);
+  await page.getByRole("switch", { name: `Neue Fassung von ${wer} zeigen` }).click();
+  await page.getByRole("button", { name: "Änderungen übernehmen" }).click();
+  await expect(geaendert).toBeHidden({ timeout: 15_000 });
+  expect(freigegeben()).toEqual(["Zweite Fassung."]);
+  await page.goto("./#/");
+  await expect(page.getByRole("link", { name: "Durchsehen" })).toHaveCount(0);
 
   // Jemand anderer hat vor einer Stunde gespeichert, als hier die App zu war.
   const datei = google.finde("stammbaum.json")[0]!;

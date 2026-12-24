@@ -2,7 +2,7 @@ import { createContext, useContext, useSyncExternalStore } from "react";
 import type { Fernzustand } from "@/drive/abgleich";
 import type { Bearbeiter } from "@/drive/bearbeiter";
 import type { Ergaenzungen, Anfrage, NeueAnfrage, OffeneAntwort } from "@/drive/ergaenzungen";
-import type { Familienlink, Linkangaben } from "@/drive/familienlink";
+import type { Familienlink, GeaenderteGeschichten, Linkangaben } from "@/drive/familienlink";
 import type { Sicherung } from "@/drive/sicherung";
 import type { Hinweis } from "@/gedcom/import";
 import type { Urheber } from "@/model/bearbeiten";
@@ -29,6 +29,8 @@ export interface DriveZugang extends Fernzustand {
     ladeAus: (email: string) => Promise<void>;
   };
   familienlink: {
+    /** Geschichten, die auf eine neue Freigabe warten, soweit schon nachgesehen. */
+    geaenderte: GeaenderteGeschichten[];
     /** `undefined`, solange es keinen gibt. Mit Person: der Link für ihren Zweig. */
     lade: (zweig?: string) => Promise<Familienlink | undefined>;
     /** Der Link für alles und die Links für einzelne Zweige. */

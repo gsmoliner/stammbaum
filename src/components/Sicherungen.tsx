@@ -56,7 +56,10 @@ export function Sicherungen({ drive }: { drive: DriveZugang }) {
         <ul className="mt-4 divide-y border-t">
           {liste.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
-              <span>{zeige(s.zeit)}</span>
+              <span>
+                {zeige(s.zeit)}
+                {s.woher && <span className="block text-muted-foreground">{s.woher === "hier" ? "Nicht gewählte Fassung von einem Gerät" : "Nicht gewählte Fassung aus Google Drive"}</span>}
+              </span>
               <Button variant="outline" disabled={arbeitet} onClick={() => setzeWahl(s)} aria-label={`Sicherung vom ${zeige(s.zeit)} wiederherstellen`}>
                 Wiederherstellen
               </Button>

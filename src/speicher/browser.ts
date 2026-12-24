@@ -114,13 +114,16 @@ export const verbindung = {
   speichere: (wert: Verbindung | undefined) => schreibe("verbindung", wert),
 };
 
+/** `zuvor` steht nur nach dem Trennen darin: womit dieser Stand übereinstimmte. */
+export type Basisstand = Geladen & { zuvor?: Verbindung };
+
 /** Zuletzt mit der Ferne übereinstimmender Stand. Nur damit zeigt sich später, wer was geändert hat. */
 export const basis = {
   lade: async () => {
-    const gefunden = await lies<Geladen>("basis");
+    const gefunden = await lies<Basisstand>("basis");
     return gefunden && { ...gefunden, baum: pruefeStammbaum(gefunden.baum) };
   },
-  speichere: (wert: Geladen | undefined) => schreibe("basis", wert),
+  speichere: (wert: Basisstand | undefined) => schreibe("basis", wert),
 };
 
 /** Offene Punkte aus dem Einlesen. Sie sind Arbeitsnotizen dieses Browsers und kein Teil der Familiendaten. */

@@ -9,7 +9,7 @@ import { anriss, diashow } from "@/model/diashow";
 import type { Ereignis, Medium, Person, Stammbaum } from "@/model/typen";
 import { bitteLesen } from "@/model/lesevorsicht";
 import { imZweig, schneideZu } from "@/model/zweig";
-import { RUHE, ruheNoch } from "@/drive/familienlink";
+import { geaenderteGeschichten, mitFreigegebenen, RUHE, ruheNoch } from "@/drive/familienlink";
 import { baum } from "./muster";
 
 const GEHEIM = "GEHEIM";
@@ -227,4 +227,18 @@ test("Link wartet fünf Minuten ab der letzten Änderung, auch wenn eine andere 
   expect(nach("2026-06-20T11:00:00Z")).toBe(0);
   expect(nach("2026-06-20T18:00:00Z")).toBe(RUHE);
   expect(nach("")).toBe(0);
+});
+
+test("Geänderte Geschichten bleiben in der freigegebenen Fassung, gelöschte verschwinden samt Freigabe", () => {
+  const mit = (notiz?: string): Stammbaum => ({ ...familie, personen: { ...familie.personen, alt: { ...familie.personen.alt!, notiz } } });
+  const erste = mitFreigegebenen(mit("erste"), ["alt"]);
+  expect(erste.texte).toEqual({ alt: "erste" });
+  const spaeter = mitFreigegebenen(mit("zweite"), ["alt"], erste.texte);
+  expect(auszug(spaeter.baum, new Set(["alt"]), JAHR).personen.alt!.notiz).toBe("erste");
+  expect(geaenderteGeschichten(mit("zweite"), { geschichten: ["alt"], texte: spaeter.texte })).toEqual(["alt"]);
+  expect(geaenderteGeschichten(mit("erste"), { geschichten: ["alt"], texte: spaeter.texte })).toEqual([]);
+  const geloescht = mitFreigegebenen(mit(undefined), ["alt"], erste.texte);
+  expect(geloescht.texte).toEqual({});
+  expect(auszug(geloescht.baum, new Set(["alt"]), JAHR).personen.alt!.notiz).toBeUndefined();
+  expect(geaenderteGeschichten(mit(undefined), { geschichten: ["alt"], texte: erste.texte })).toEqual([]);
 });
