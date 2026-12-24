@@ -164,7 +164,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Familienbuch, samt ihren Fotos und Hochzeiten. Geschichten, die sie nennen, stehen unter „Bitte erst lesen“.
 - **Vertrauliche Notiz** je Person: Lesen alle Bearbeiter, sie steht nie in Links, im Buch, im Ausdruck oder in der Datei für
   andere Programme. In den eigenen Sicherungen ist sie enthalten.
-- Aktualisiert sich bei Änderungen höchstens einmal am Tag, sobald der Eigentümer mit Google verbunden ist, oder auf Klick.
+- Aktualisiert sich von selbst etwa 5 Minuten nach der letzten Änderung, oder sofort auf Klick. Das macht nur die App des
+  Eigentümers: War sie zu oder kam die Änderung von einem anderen Bearbeiter, dann beim nächsten Öffnen. Gäste sehen
+  auf ihrer Startseite „Stand: heute, 22:40“; wer den Link schon offen hat, lädt einmal neu.
 
 ### Ergänzungen von Verwandten
 - „Um Ergänzung bitten“ auf der Personenkarte erzeugt einen Link für eine Person, 30 Tage gültig, jederzeit

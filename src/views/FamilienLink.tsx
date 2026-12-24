@@ -195,7 +195,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
         </div>
         <p role="status" className="mt-3 font-medium">{meldung}</p>
         {link && frisch && <div className="my-2"><Weitergeben link={link} titel={titel} /></div>}
-        {link && <p className="text-muted-foreground">Zuletzt aktualisiert am {new Date(link.zeit).toLocaleString("de-AT", { dateStyle: "long", timeStyle: "short" })}. Bei Änderungen am Stammbaum geschieht das höchstens einmal am Tag von selbst.</p>}
+        {link && <p className="text-muted-foreground">Zuletzt aktualisiert am {new Date(link.zeit).toLocaleString("de-AT", { dateStyle: "long", timeStyle: "short" })}. Nach Änderungen am Stammbaum geschieht das von selbst, etwa 5 Minuten nach der letzten. Was andere ändern, kommt dazu, sobald bei dir die App offen ist.</p>}
       </div>
       <AlertDialog open={abschalten} onOpenChange={setzeAbschalten}>
         <AlertDialogContent>

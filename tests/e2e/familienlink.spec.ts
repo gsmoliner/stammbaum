@@ -92,6 +92,51 @@ test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page
   await fremdes.close();
 });
 
+test("Familien-Link folgt Änderungen nach fünf Minuten Ruhe, auch denen von anderen", async ({ page, context }) => {
+  const google = new FalschesGoogle();
+  await google.richteEin(context);
+  await page.clock.install();
+  await page.goto("./");
+  await page.getByRole("button", { name: "Mit Google anmelden" }).click();
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles("tests/fixtures/familie-muster.ged");
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
+  await page.goto("./#/teilen");
+  await page.getByRole("button", { name: "Link erstellen" }).click();
+  await expect(page.getByText("Der Link ist fertig.")).toBeVisible({ timeout: 15_000 });
+  const stand = () => (JSON.parse(google.finde("familien-link.json")[0]!.inhalt) as { fassung: string }).fassung;
+  const fassung = () => google.finde("stammbaum.json")[0]!.headRevisionId!;
+  const speichereNotiz = async (text: string) => {
+    const vorher = fassung();
+    await page.goto("./#/personen");
+    await page.getByRole("main").getByRole("link", { name: /^Peter Muster/ }).click();
+    await page.getByRole("link", { name: "Bearbeiten" }).first().click();
+    await page.getByLabel("Lebensgeschichte").fill(text);
+    await page.getByRole("button", { name: "Speichern" }).first().click();
+    await expect(page.getByRole("heading", { level: 1, name: /^Peter/ })).toBeVisible();
+    await expect.poll(async () => { await page.clock.fastForward(1000); return fassung(); }).not.toBe(vorher);
+  };
+  const erste = stand();
+  await speichereNotiz("Erste Fassung.");
+  await page.clock.fastForward(4 * 60_000);
+  // Eine weitere Änderung: Das Warten beginnt von vorn.
+  await speichereNotiz("Zweite Fassung.");
+  await page.clock.fastForward(4 * 60_000);
+  expect(stand()).toBe(erste);
+  await page.clock.fastForward(2 * 60_000);
+  await expect.poll(stand, { timeout: 15_000 }).toBe(fassung());
+
+  // Jemand anderer hat vor einer Stunde gespeichert, als hier die App zu war.
+  const datei = google.finde("stammbaum.json")[0]!;
+  const baum = JSON.parse(datei.inhalt) as { meta: { geaendert: string } };
+  baum.meta.geaendert = new Date(Date.now() - 3_600_000).toISOString();
+  google.aendere(datei.id, JSON.stringify(baum));
+  await page.goto("./");
+  await page.reload();
+  await expect.poll(stand, { timeout: 15_000 }).toBe(fassung());
+});
+
 test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", async ({ page, context, browser }) => {
   const google = new FalschesGoogle();
   await google.richteEin(context);

@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.43.0 | 2026-12-24 | Familien-Link aktualisiert sich etwa 5 Minuten nach der letzten Änderung von selbst, auch mit den Änderungen anderer Bearbeiter; Gäste sehen den Stand mit Uhrzeit |
 | 0.42.0 | 2026-12-24 | Stammbaum: Das „+“ zeigt bei jeder angeklickten Person alles, was dort fehlt, auch Vater und Mutter; „weitere Vorfahren“ klappt den Rand auf; das kleine Zeichen am Kästchen stellt die Person in die Mitte, auch im ganzen Stammbaum |
 | 0.41.0 | 2026-12-24 | „Ganzer Stammbaum“ auch am Handy, im Baum und unter „Mehr“, mit mehr Platz fürs Bild; von dort geht es auch zum Poster |
 | 0.40.0 | 2026-12-24 | „Verbesserung vorschlagen“ am Computer unten links, am Handy unter „Mehr“; die App merkt sich, wie sie bedient wird (ohne Namen und Inhalte, mit Hinweis, abschaltbar); Auswertung für den Verwalter unter „Daten“ |

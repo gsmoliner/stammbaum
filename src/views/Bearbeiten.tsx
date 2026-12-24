@@ -322,7 +322,7 @@ function PersonFormular({ person }: { person: Person }) {
                 <Label htmlFor={`${id}-sichtbar`} className="flex min-h-11 items-center text-base">Gäste sehen diese Person</Label>
               </div>
               <p id={`${id}-sichtbar-hinweis`} className="leading-snug text-muted-foreground">
-                Ausgeschaltet fehlt sie im Familien-Link und im Familienbuch, samt ihren Fotos. Ein bestehender Link übernimmt das innerhalb eines Tages, sofort mit „Jetzt aktualisieren“.
+                Ausgeschaltet fehlt sie im Familien-Link und im Familienbuch, samt ihren Fotos. Ein bestehender Link übernimmt das etwa 5 Minuten nach der letzten Änderung, sofort mit „Jetzt aktualisieren“.
               </p>
             </div>
             <Feld id={`${id}-vertraulich`} beschriftung="Vertrauliche Notiz" hinweis="Lesen alle, die am Stammbaum mitarbeiten. Sie steht nie in einem Link und in keinem Buch.">

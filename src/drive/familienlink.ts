@@ -30,10 +30,12 @@ export interface Familienlink extends Gastregeln {
   zweig?: Zweig;
   /** Letzte Aktualisierung. */
   zeit: string;
+  /** Welche Fassung des Stammbaums in Drive er zeigt; fehlt bei älteren. */
+  fassung?: string;
 }
 
 /** Was der Eigentümer am Link einstellt. */
-export type Linkangaben = Omit<Familienlink, "dateiId" | "zeit">;
+export type Linkangaben = Omit<Familienlink, "dateiId" | "zeit" | "fassung">;
 
 /** Nur der Eigentümer darf teilen, was in seinem Google Drive liegt. */
 export async function darfTeilen(stammbaumDatei: string): Promise<boolean> {
@@ -57,6 +59,7 @@ export async function speichereLink(
   fotos: Fotos,
   holeDatei: (medienId: string) => Promise<Blob | undefined>,
   { passwort, geschichten, zweig, lebende, ausgenommen }: Linkangaben,
+  fassung?: string,
 ): Promise<Familienlink> {
   await fotos.oeffne();
   const alles = auszug(baum, new Set(geschichten), undefined, { lebende, ausgenommen });
@@ -78,7 +81,7 @@ export async function speichereLink(
   const alt = await ladeLink(ordner, zweig?.personId);
   const daten = new Blob([tresor], { type: "application/octet-stream" });
   const datei = await ladeHoch(alt ? {} : { name: name("bin", zweig?.personId), parents: [ordner] }, daten, daten.type, alt?.dateiId);
-  const link: Familienlink = { dateiId: datei.id, passwort, geschichten, ...(zweig && { zweig }), ...(lebende && { lebende }), ...(ausgenommen?.length && { ausgenommen }), zeit };
+  const link: Familienlink = { dateiId: datei.id, passwort, geschichten, ...(zweig && { zweig }), ...(lebende && { lebende }), ...(ausgenommen?.length && { ausgenommen }), zeit, ...(fassung && { fassung }) };
   const [vorhanden] = await suche({ name: name("json", zweig?.personId), ordner });
   // Erst merken, dann freigeben: Sonst könnte eine öffentliche Datei zurückbleiben, von der die App nichts weiß.
   await ladeHoch(vorhanden ? {} : { name: name("json", zweig?.personId), parents: [ordner] }, JSON.stringify(link), JSON_ART, vorhanden?.id);
@@ -87,15 +90,30 @@ export async function speichereLink(
   return link;
 }
 
-const TAG = 24 * 60 * 60 * 1000;
+/** So lange muss Ruhe sein: Mehrere Änderungen gehen zusammen hinaus, und ein Tippfehler lässt sich vorher berichtigen. */
+export const RUHE = 5 * 60_000;
 
-/** Hält bestehende Links höchstens einmal am Tag von selbst aktuell, etwa wenn jemand gestorben ist. */
-export async function aktualisiereWennNoetig(ordner: string, baum: Stammbaum, fotos: Fotos, holeDatei: (medienId: string) => Promise<Blob | undefined>): Promise<void> {
-  for (const link of await ladeAlleLinks(ordner)) {
-    if (Date.now() - Date.parse(link.zeit) < TAG || baum.meta.geaendert <= link.zeit) continue;
+/** Wie lange die Links noch warten. Die Uhr eines anderen Geräts kann vorgehen, länger als `RUHE` wird es trotzdem nicht. */
+export const ruheNoch = (baum: Stammbaum, jetzt = Date.now()) => Math.max(0, Math.min(RUHE, Date.parse(baum.meta.geaendert) + RUHE - jetzt || 0));
+
+/**
+ * Bringt Links auf den Stand des Stammbaums in Drive, auch nach Änderungen anderer Bearbeiter. `fassung` gehört zu
+ * `baum`: Hat inzwischen ein anderes Gerät gespeichert, wäre dieser Stand veraltet und bleibt hier.
+ */
+export async function aktualisiereWennNoetig(
+  stammbaumDatei: string,
+  fassung: string,
+  ordner: string,
+  baum: Stammbaum,
+  fotos: Fotos,
+  holeDatei: (medienId: string) => Promise<Blob | undefined>,
+): Promise<void> {
+  const veraltet = (await ladeAlleLinks(ordner)).filter((link) => link.fassung !== fassung);
+  if (!veraltet.length || (await angaben(stammbaumDatei)).headRevisionId !== fassung) return;
+  for (const link of veraltet) {
     // Ohne die Person gibt es keinen Zweig mehr; der Link bleibt, wie er war, bis ihn jemand abschaltet.
     if (link.zweig && !(link.zweig.personId in baum.personen)) continue;
-    await speichereLink(ordner, baum, fotos, holeDatei, link);
+    await speichereLink(ordner, baum, fotos, holeDatei, link, fassung);
   }
 }
 

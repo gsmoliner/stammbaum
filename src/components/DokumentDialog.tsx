@@ -181,7 +181,7 @@ function Angaben({ medium, abbrechen, onZu }: { medium: Medium; abbrechen: strin
         </div>
         <p className="leading-snug text-muted-foreground">
           {frei && hindernis ? `Der Link zeigt es trotzdem nicht: ${hindernis}`
-            : "Urkunden nennen oft auch Lebende. Der Link wird höchstens einmal am Tag von selbst erneuert, sofort geht es unter „Familien-Link“."}
+            : "Urkunden nennen oft auch Lebende. Der Link wird etwa 5 Minuten nach der letzten Änderung von selbst erneuert, sofort geht es unter „Familien-Link“."}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
