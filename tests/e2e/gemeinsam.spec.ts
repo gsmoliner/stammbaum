@@ -67,7 +67,7 @@ test("Einladen, mitbearbeiten, wechseln, ausladen und vom Gerät entfernen", asy
   await pruefeLesbarkeit(seite);
   enkel.hoechstens = Infinity;
   await seite.getByRole("button", { name: "Dateien auswählen" }).click();
-  await expect(titel(seite, "Unser Stammbaum")).toBeVisible();
+  await expect(titel(seite, "Alois’ Ahnenbuch")).toBeVisible();
   await expect(seite.getByText("31 Personen · 10 Familien")).toBeVisible();
 
   // Was er ändert, liegt beim Eigentümer, samt Foto; sein eigener Stammbaum bleibt unberührt.

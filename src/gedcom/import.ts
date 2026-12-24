@@ -1,6 +1,7 @@
 import { datumAusGedcom } from "@/gedcom/datum";
 import { istVerweis, klartext, leseZeilen, type Eintrag } from "@/gedcom/zeilen";
 import { neueId, type Urheber } from "@/model/bearbeiten";
+import { STANDARDTITEL } from "@/model/titel";
 import type { Basis, Ereignis, EreignisArt, Familie, Medium, NamensAnlass, Person, Stammbaum } from "@/model/typen";
 import { ANLAESSE } from "@/model/namen";
 import { leererStammbaum } from "@/model/leer";
@@ -65,7 +66,7 @@ const MEHRZEILIG = { TITL: "titel", OCCU: "beruf", EDUC: "ausbildung", RELI: "re
 
 export class KeinGedcom extends Error {}
 
-export function importiereGedcom(text: string, urheber: Urheber, titel = "Unser Stammbaum"): Importergebnis {
+export function importiereGedcom(text: string, urheber: Urheber, titel = STANDARDTITEL): Importergebnis {
   const { eintraege, fortgesetzt } = leseZeilen(text);
   if (eintraege[0]?.tag !== "HEAD") throw new KeinGedcom("Die Datei beginnt nicht wie ein Stammbaum.");
   const leser = new Leser(eintraege, urheber, titel);

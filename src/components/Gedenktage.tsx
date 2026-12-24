@@ -26,7 +26,7 @@ export function Gedenktage() {
   const amPcWeg = (stelle: number) => !alle && stelle >= ZUERST;
   const zeile = (t: Gedenktag, stelle: number, unter: number): Zeile => ({ tag: t, klasse: cn(amHandyWeg(stelle) && "max-md:hidden", amPcWeg(unter) && "md:hidden") });
   return (
-    <section aria-labelledby="gedenktage" className="mt-6 kompakt:mt-4 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
+    <section aria-labelledby="gedenktage" className="mt-6 lg:mt-4 kompakt:mt-4 rounded-xl border bg-card p-5 shadow-sm lg:p-4 kompakt:p-4">
       <h2 id="gedenktage" className="text-2xl font-semibold">Heute in der Familie</h2>
       {heute.length ? <Liste zeilen={heute.map((t, i) => zeile(t, i, 0))} /> : <p className="mt-2 text-muted-foreground">Heute ist kein Gedenktag.</p>}
       {spaeter.length > 0 && (

@@ -4,6 +4,7 @@ import { berechneBaum, KASTEN } from "@/model/baumlayout";
 import { fehlendeEltern, loeschePerson, moeglicheVerwandte, neuePerson, verknuepfe } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { suchePersonen } from "@/model/suche";
+import { STANDARDTITEL, titelVon } from "@/model/titel";
 import { baum, urheber, verknuepfungsfehler } from "./muster";
 
 const person = (id: string) => baum.personen[id]!;
@@ -132,4 +133,11 @@ describe("Baum", () => {
     const { kaesten } = berechneBaum(baum, "p_johann", { mitPartnern: true });
     expect(kaesten.filter((k) => k.fehlt).map((k) => k.fehlt).sort()).toEqual(["mutter", "vater"]);
   });
+});
+
+test("Titel: die alte Vorgabe zeigt sich neu, ein eigener Titel bleibt", () => {
+  const mit = (titel: string) => titelVon({ meta: { ...baum.meta, titel } });
+  expect(mit("Unser Stammbaum")).toBe(STANDARDTITEL);
+  expect(mit("")).toBe(STANDARDTITEL);
+  expect(mit("Familie Muster")).toBe("Familie Muster");
 });

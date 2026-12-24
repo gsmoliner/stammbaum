@@ -11,6 +11,7 @@ import { Sicherungserinnerung } from "@/components/Sicherungserinnerung";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { kurzName, lebenszeile, vollerName } from "@/model/abfragen";
+import { titelVon } from "@/model/titel";
 import { useStand } from "@/stand/kontext";
 
 export function Startseite() {
@@ -23,11 +24,13 @@ export function Startseite() {
   const angesehen = zuletzt.flatMap((id) => baum.personen[id] ?? []);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
-      <h1 className="text-4xl font-semibold sm:text-5xl">{baum.meta.titel}</h1>
-      <p className="mt-2 text-lg text-muted-foreground">
-        {Object.keys(baum.personen).length} Personen · {Object.keys(baum.familien).length} Familien
-      </p>
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-6 kompakt:py-5">
+      <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+        <h1 className="text-4xl font-semibold sm:max-lg:text-5xl">{titelVon(baum)}</h1>
+        <p className="text-lg text-muted-foreground">
+          {Object.keys(baum.personen).length} Personen · {Object.keys(baum.familien).length} Familien
+        </p>
+      </div>
 
       {antworten > 0 && (
         <p className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border-2 border-primary bg-card p-4 text-lg">
@@ -40,14 +43,14 @@ export function Startseite() {
       {!beispiel && <Sicherungserinnerung />}
 
       {/* Darunter steht dieselbe Suche schon oben auf jeder Seite. */}
-      <section aria-labelledby="suche" className="mt-8 max-lg:hidden">
-        <h2 id="suche" className="mb-3 text-2xl font-semibold">Wen suchst du?</h2>
+      <section aria-labelledby="suche" className="mt-5 max-lg:hidden">
+        <h2 id="suche" className="sr-only">Wen suchst du?</h2>
         <PersonenSuche merken onWahl={(p) => void navigiere(`/person/${p.id}`)} />
       </section>
 
-      <div className="mt-10 grid gap-6 max-lg:mt-6 md:grid-cols-2 kompakt:gap-4 kompakt:max-lg:mt-4">
-        <section aria-labelledby="stammperson" className="flex flex-col rounded-xl border bg-card p-5 shadow-sm max-md:py-3 kompakt:p-4 kompakt:max-md:py-2">
-          <h2 id="stammperson" className={cn("text-2xl font-semibold", stammperson && "max-md:sr-only")}>Stammbaum</h2>
+      <div className={cn("mt-6 grid gap-6 lg:mt-5 lg:gap-4 kompakt:gap-4 kompakt:max-lg:mt-4", angesehen.length > 0 && "md:grid-cols-2")}>
+        <section aria-labelledby="stammperson" className="rounded-xl border bg-card p-5 shadow-sm max-md:py-3 lg:p-4 kompakt:p-4 kompakt:max-md:py-2">
+          <h2 id="stammperson" className={cn("text-2xl font-semibold", stammperson && "sr-only")}>Stammbaum</h2>
           {stammperson ? (
             <>
               {/* Am Handy eine flache Zeile, die gleich in den Stammbaum führt. */}
@@ -61,21 +64,24 @@ export function Startseite() {
                 </Link>
                 <Button variant="ghost" size="icon" aria-label="Andere Person als Stammperson wählen" onClick={() => setzeWahl(true)}><UserRoundPen aria-hidden="true" /></Button>
               </div>
-              <div className="my-5 flex items-center gap-4 max-md:hidden">
-                <Bildnis person={stammperson} groesse="mittel" />
-                <div>
-                  <p className="font-serif text-xl leading-snug font-semibold">{vollerName(stammperson)}</p>
-                  <p className="text-muted-foreground">{lebenszeile(stammperson, "geburt")}</p>
+              {/* Allein in einer Zeile; neben „Zuletzt angesehen“ rutschen die Knöpfe darunter. */}
+              <div className="flex flex-wrap items-center gap-4 max-md:hidden">
+                <div className="flex min-w-72 flex-1 items-center gap-4">
+                  <Bildnis person={stammperson} groesse="mittel" />
+                  <div className="min-w-0">
+                    <p className="font-serif text-xl leading-snug font-semibold">{vollerName(stammperson)}</p>
+                    <p className="text-muted-foreground">{lebenszeile(stammperson, "geburt")}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="mt-auto flex flex-wrap gap-2 max-md:hidden">
-                <Button asChild>
-                  <Link to={`/baum/${stammperson.id}`}>
-                    <Network aria-hidden="true" />
-                    Stammbaum öffnen
-                  </Link>
-                </Button>
-                <Button variant="outline" onClick={() => setzeWahl(true)}>Andere Person</Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild>
+                    <Link to={`/baum/${stammperson.id}`}>
+                      <Network aria-hidden="true" />
+                      Stammbaum öffnen
+                    </Link>
+                  </Button>
+                  <Button variant="outline" onClick={() => setzeWahl(true)}>Andere Person</Button>
+                </div>
               </div>
             </>
           ) : (
@@ -86,18 +92,16 @@ export function Startseite() {
           )}
         </section>
 
-        <section aria-labelledby="zuletzt" className="rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
-          <h2 id="zuletzt" className="text-2xl font-semibold">Zuletzt angesehen</h2>
-          {angesehen.length ? (
-            <ul className="-mx-2 mt-3">
+        {angesehen.length > 0 && (
+          <section aria-labelledby="zuletzt" className="rounded-xl border bg-card p-5 shadow-sm lg:p-4 kompakt:p-4">
+            <h2 id="zuletzt" className="text-2xl font-semibold">Zuletzt angesehen</h2>
+            <ul className="-mx-2 mt-2">
               {angesehen.slice(0, 4).map((p) => (
                 <li key={p.id}><PersonenZeile person={p} /></li>
               ))}
             </ul>
-          ) : (
-            <p className="mt-3 text-muted-foreground">Hier findest du die Personen wieder, die du geöffnet hast.</p>
-          )}
-        </section>
+          </section>
+        )}
       </div>
 
       <Gedenktage />

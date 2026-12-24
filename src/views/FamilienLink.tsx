@@ -20,6 +20,7 @@ import { kurzName, lebtVielleicht } from "@/model/abfragen";
 import { stufeFuer, type Lebende } from "@/model/auszug";
 import { hindernisFuerGaeste } from "@/model/dokumente";
 import { bitteLesen } from "@/model/lesevorsicht";
+import { titelVon } from "@/model/titel";
 import { ohneVerborgene } from "@/model/verborgen";
 import { imZweig } from "@/model/zweig";
 import type { DriveZugang } from "@/stand/kontext";
@@ -144,7 +145,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
       return link ? "Der Link zeigt jetzt den neuesten Stand." : "Der Link ist fertig.";
     });
 
-  const titel = zweigId && !fehlt ? `Zweig ${kurzName(baum.personen[zweigId]!)}` : baum.meta.titel;
+  const titel = zweigId && !fehlt ? `Zweig ${kurzName(baum.personen[zweigId]!)}` : titelVon(baum);
   return (
     <>
       {link && !fehlt && <Teilen link={link} titel={titel} />}

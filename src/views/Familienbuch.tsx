@@ -13,6 +13,7 @@ import { buchkapitel, type Buchumfang } from "@/model/buch";
 import { heute, zeigeDatum } from "@/model/datum";
 import { hauptfoto } from "@/model/fotos";
 import { beinamen, nameMitGeburtsname, namensfolge } from "@/model/namen";
+import { titelVon } from "@/model/titel";
 import type { Ereignis, Medium, Person, Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 import { ohneVerborgene } from "@/model/verborgen";
@@ -99,7 +100,7 @@ function Deckblatt({ baum, person, titel }: { baum: Stammbaum; person: Person; t
   const foto = useFoto(hauptfoto(person));
   return (
     <section aria-label="Deckblatt" className="buch-deckblatt mt-10 flex min-h-96 flex-col items-center justify-center gap-6 rounded-xl border bg-card p-8 text-center shadow-sm print:rounded-none print:border-4 print:border-double print:border-primary print:shadow-none">
-      <p className="font-serif text-xl text-muted-foreground">{baum.meta.titel}</p>
+      <p className="font-serif text-xl text-muted-foreground">{titelVon(baum)}</p>
       {foto && <img src={foto} alt="" className="max-h-80 max-w-full rounded-lg" />}
       <h2 className="text-4xl leading-tight font-semibold sm:text-5xl">{titel}</h2>
       <p className="font-serif text-xl">{lebensjahre(person)}</p>

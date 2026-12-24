@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { importiereGedcom, KeinGedcom, type Hinweis, type Importergebnis } from "@/gedcom/import";
 import { dekodiere } from "@/gedcom/zeilen";
+import { STANDARDTITEL, titelVon } from "@/model/titel";
 import type { Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 
@@ -30,7 +31,7 @@ interface Props {
 export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
   const id = useId();
   const [ergebnis, setzeErgebnis] = useState<Importergebnis>();
-  const [titel, setzeTitel] = useState(bisher?.meta.titel ?? "Unser Stammbaum");
+  const [titel, setzeTitel] = useState(bisher ? titelVon(bisher) : STANDARDTITEL);
   const [stammpersonId, setzeStammpersonId] = useState<string>();
   const [fehler, setzeFehler] = useState("");
   const [nachfrage, setzeNachfrage] = useState(false);
@@ -64,7 +65,7 @@ export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
   const uebernimm = () => {
     if (!ergebnis) return;
     const { baum, hinweise } = ergebnis;
-    onFertig({ ...baum, meta: { ...baum.meta, titel: titel.trim() || "Unser Stammbaum", stammpersonId } }, hinweise);
+    onFertig({ ...baum, meta: { ...baum.meta, titel: titel.trim() || STANDARDTITEL, stammpersonId } }, hinweise);
   };
 
   return (
@@ -116,7 +117,7 @@ export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
             <AlertDialogHeader>
               <AlertDialogTitle>Bisherigen Stammbaum ersetzen?</AlertDialogTitle>
               <AlertDialogDescription>
-                „{bisher.meta.titel}“ mit {Object.keys(bisher.personen).length} Personen wird durch die eingelesene Datei
+                „{titelVon(bisher)}“ mit {Object.keys(bisher.personen).length} Personen wird durch die eingelesene Datei
                 ersetzt. Bis zur nächsten Änderung kannst du das rückgängig machen.
                 {dokumente > 0 && ` Abgelegte Dokumente (${dokumente}) kennt die Datei nicht, sie stehen danach bei niemandem mehr.`}
               </AlertDialogDescription>

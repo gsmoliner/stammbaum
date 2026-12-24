@@ -4,6 +4,7 @@ import { hauptfoto } from "@/model/fotos";
 import { leererStammbaum } from "@/model/leer";
 import { spaetererName, verbundenMit } from "@/model/namen";
 import { ortsschluessel } from "@/model/orte";
+import { titelVon } from "@/model/titel";
 import { ohneVerborgene } from "@/model/verborgen";
 import type { Basis, Ereignis, Familie, Medium, Namensaenderung, Person, Stammbaum } from "@/model/typen";
 
@@ -134,8 +135,8 @@ export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr
   const alle = [...Object.values(personen), ...Object.values(familien)].flatMap((d) => d.ereignisse);
   const benutzt = new Set(alle.flatMap((e) => (e.ort ? ortsschluessel(e.ort) : [])));
   return {
-    ...leererStammbaum(baum.meta.titel, ""),
-    meta: ohneLeere({ titel: baum.meta.titel, stammpersonId: baum.meta.stammpersonId, erstellt: "", geaendert: "" }),
+    ...leererStammbaum(titelVon(baum), ""),
+    meta: ohneLeere({ titel: titelVon(baum), stammpersonId: baum.meta.stammpersonId, erstellt: "", geaendert: "" }),
     personen,
     familien,
     medien,

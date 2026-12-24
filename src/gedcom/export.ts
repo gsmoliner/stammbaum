@@ -1,5 +1,6 @@
 import { datumAusGedcom, datumNachGedcom } from "@/gedcom/datum";
 import { maskiere, schreibeZeile } from "@/gedcom/zeilen";
+import { titelVon } from "@/model/titel";
 import type { Datum, Ereignis, EreignisArt, Familie, Person, Stammbaum } from "@/model/typen";
 
 const TAGS: Record<EreignisArt, string> = {
@@ -37,7 +38,7 @@ export function exportiereGedcom(baum: Stammbaum, version: string): string {
   z(1, "CHAR", "UTF-8");
   z(1, "LANG", "German");
   z(0, "SUBM", undefined, "@SUBM@");
-  z(1, "NAME", baum.meta.titel);
+  z(1, "NAME", titelVon(baum));
 
   const datum = (ebene: number, d: Datum, tag = "DATE") => {
     const text = datumNachGedcom(d);

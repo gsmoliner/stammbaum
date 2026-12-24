@@ -7,6 +7,7 @@ import { OhneInternet } from "@/components/OhneInternet";
 import { Papierkorb } from "@/components/Papierkorb";
 import { Sicherungen } from "@/components/Sicherungen";
 import { Speicherampel } from "@/components/Speicherampel";
+import { TitelAendern } from "@/components/TitelAendern";
 import { Button } from "@/components/ui/button";
 import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { ladeAlsDatei } from "@/lib/ausgabe";
@@ -22,6 +23,9 @@ export function Daten() {
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-4xl font-semibold">Daten</h1>
       <Speicherampel className="lg:hidden" />
+      <Abschnitt titel="Titel" text="Steht über dem Stammbaum, im Familien-Link und im Familienbuch.">
+        <TitelAendern />
+      </Abschnitt>
       {drive && (
         <Abschnitt
           titel="Google Drive"

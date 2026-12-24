@@ -4,6 +4,7 @@ import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { Button } from "@/components/ui/button";
 import type { Hinweis } from "@/gedcom/import";
 import { leererStammbaum } from "@/model/leer";
+import { STANDARDTITEL } from "@/model/titel";
 import type { Stammbaum } from "@/model/typen";
 import type { Fotos } from "@/speicher/fotos";
 import { Einlesen } from "@/views/Einlesen";
@@ -60,7 +61,7 @@ export function Willkommen({ onBeginn, onBeispiel, onAnmelden, wartet, email, fe
           size="lg"
           variant="outline"
           className="border-input bg-card"
-          onClick={() => onBeginn(leererStammbaum("Unser Stammbaum", new Date().toISOString()), [])}
+          onClick={() => onBeginn(leererStammbaum(STANDARDTITEL, new Date().toISOString()), [])}
         >
           <Plus aria-hidden="true" />
           Leer beginnen

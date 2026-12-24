@@ -1,5 +1,6 @@
 import { familienVon, kurzName, partnerIds } from "@/model/abfragen";
 import { ortsschluessel } from "@/model/orte";
+import { titelVon } from "@/model/titel";
 import type { Familie, Person, Stammbaum } from "@/model/typen";
 
 /** Teil des Stammbaums ab einer Person. */
@@ -59,7 +60,7 @@ export function schneideZu(baum: Stammbaum, zweig: Zweig): Stammbaum {
   const person = baum.personen[zweig.personId];
   return {
     ...baum,
-    meta: { ...baum.meta, titel: person ? `Zweig ${kurzName(person)}` : baum.meta.titel, stammpersonId: zweig.personId },
+    meta: { ...baum.meta, titel: person ? `Zweig ${kurzName(person)}` : titelVon(baum), stammpersonId: zweig.personId },
     personen,
     familien,
     medien: Object.fromEntries(Object.entries(baum.medien).filter(([id]) => medien.has(id))),

@@ -29,7 +29,7 @@ async function beginneMitMuster(page: Page, google: FalschesGoogle) {
   await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
   await page.getByLabel("Datei").setInputFiles(DATEI);
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
-  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
   await expect.poll(() => vornamen(google).length).toBe(31);
 }
 
@@ -225,7 +225,7 @@ test("Alles herunterladen: eine Datei mit allem, Erinnerung nach 30 Tagen", asyn
   await status(page, "Die Datei liegt jetzt bei deinen Downloads.");
   await status(page, /^Zuletzt am /);
   await page.goto("./#/");
-  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
   await expect(page.getByRole("region", { name: "Erinnerung" })).toBeHidden();
 });
 
@@ -251,7 +251,7 @@ test("gelöschte Datei: es entsteht kein zweiter Stammbaum", async ({ page, goog
   await page.reload();
   await status(page, "Der Stammbaum liegt nicht mehr in Google Drive.");
   expect(google.finde("stammbaum.json")).toHaveLength(0);
-  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
 });
 
 test("Verlauf: zurück zu einem früheren Stand, ältere Datei wird vorher aufgehoben", async ({ page, google }) => {

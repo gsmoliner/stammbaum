@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { pruefeLesbarkeit } from "./lesbarkeit";
+import { suchfeld } from "./suche";
 
 test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("beispiel", "1")));
 
@@ -47,8 +48,7 @@ for (const [name, adresse] of Object.entries(SEITEN)) {
 }
 
 async function suche(page: Page, text: string) {
-  await page.getByRole("button", { name: /Schnellsuche|Person suchen/ }).filter({ visible: true }).click();
-  await page.getByRole("dialog").getByRole("combobox").fill(text);
+  await (await suchfeld(page)).fill(text);
 }
 
 test("Suche verzeiht Tippfehler und führt zur Person", async ({ page }) => {
