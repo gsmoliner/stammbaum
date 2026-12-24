@@ -151,3 +151,23 @@ test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", a
   await expect(page.getByText("Der Link ist abgeschaltet.")).toBeVisible();
   expect(google.finde(/^familien-link/).map((d) => d.name).sort()).toEqual(["familien-link.bin", "familien-link.json"]);
 });
+
+test("Familien-Link gleich nach dem Einlesen geöffnet: wartet, bis der Stammbaum in Drive liegt", async ({ page, context }) => {
+  const google = new FalschesGoogle();
+  await google.richteEin(context);
+  // Langsames Netz: Die Datei ist noch unterwegs, wenn die Seite schon offen ist.
+  await context.route("https://www.googleapis.com/upload/**", async (r) => {
+    await new Promise((weiter) => setTimeout(weiter, 1500));
+    await r.fallback();
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Mit Google anmelden" }).click();
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles("tests/fixtures/familie-muster.ged");
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect(page.getByText("31 Personen · 10 Familien")).toBeVisible();
+  await page.goto("./#/teilen");
+  await expect(page.getByRole("heading", { level: 1, name: "Familien-Link" })).toBeVisible();
+  expect(google.finde("stammbaum.json")).toHaveLength(0);
+  await expect(page.getByRole("button", { name: "Link erstellen" })).toBeVisible({ timeout: 10_000 });
+});

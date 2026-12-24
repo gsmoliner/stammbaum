@@ -21,14 +21,26 @@ const NACHSEHEN = 10 * 60_000;
 /** Ein geöffnetes Formular hält eine Kopie der Person; ein Austausch darunter ginge beim Speichern verloren. */
 const keinFormularOffen = () => !window.location.hash.endsWith("/bearbeiten");
 
+const WARTE_HOECHSTENS = 15_000;
+
+/** Beim allerersten Speichern ist die Datei noch unterwegs, während sich Seiten schon öffnen lassen. */
+async function dateiInDrive(): Promise<string | undefined> {
+  const ende = Date.now() + WARTE_HOECHSTENS;
+  for (;;) {
+    const id = (await verbindung.lade())?.dateiId;
+    if (id || Date.now() > ende) return id;
+    await new Promise((weiter) => setTimeout(weiter, 200));
+  }
+}
+
 async function ordner(): Promise<string> {
-  const id = await new DriveAblage((await verbindung.lade())?.dateiId).ordner();
+  const id = await new DriveAblage(await dateiInDrive()).ordner();
   if (!id) throw new Error("Ordner fehlt");
   return id;
 }
 
 async function datei(): Promise<string> {
-  const { dateiId } = (await verbindung.lade()) ?? {};
+  const dateiId = await dateiInDrive();
   if (!dateiId) throw new Error("Nicht verbunden");
   return dateiId;
 }
@@ -162,14 +174,14 @@ export function useDrive(
           speichere: async (angaben) => speichereLink(await ordner(), aktuell.current, fotos, holeDatei, angaben),
           schalteAb: async (zweig) => schalteLinkAb(await ordner(), zweig),
           darf: async () => {
-            const dateiId = (await verbindung.lade())?.dateiId;
+            const dateiId = await dateiInDrive();
             return !!dateiId && darfTeilen(dateiId);
           },
         },
         ergaenzungen: {
           neue: neueAntworten,
           lade: async () => {
-            const dateiId = (await verbindung.lade())?.dateiId;
+            const dateiId = await dateiInDrive();
             return dateiId && (await darfTeilen(dateiId)) ? zaehle(await ergaenzungen.lade(await ordner())) : undefined;
           },
           verbinde: async (code) => ergaenzungen.verbinde(await ordner(), code),
