@@ -112,8 +112,9 @@ export class FalschesGoogle {
       const name = /name = '([^']*)'/.exec(q)?.[1];
       const ordner = /'([^']*)' in parents/.exec(q)?.[1];
       const art = /mimeType = '([^']*)'/.exec(q)?.[1];
+      const medium = /key='medium' and value='([^']*)'/.exec(q)?.[1];
       const files = this.dateien
-        .filter((d) => !d.trashed && (!name || d.name === name) && (!ordner || d.parents.includes(ordner)) && (!art || d.mimeType === art))
+        .filter((d) => !d.trashed && (!medium || d.appProperties.medium === medium) && (!name || d.name === name) && (!ordner || d.parents.includes(ordner)) && (!art || d.mimeType === art))
         .sort((a, b) => b.geaendert - a.geaendert);
       return json({ files });
     }

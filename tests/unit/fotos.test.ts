@@ -1,7 +1,8 @@
 import { expect, test, vi } from "vitest";
 import { sammlungVon } from "@/drive/fotos";
+import { formatVon } from "@/model/dokumente";
 import { aendereFoto, behalteFotos, fuegeFotosHinzu, hauptfoto, loescheFoto, ordneZu, personenAuf } from "@/model/fotos";
-import { stelleWiederHer } from "@/model/papierkorb";
+import { eintragName, stelleWiederHer } from "@/model/papierkorb";
 import { Fotos, type Fotoeintrag } from "@/speicher/fotos";
 import { baum, urheber } from "./muster";
 
@@ -80,4 +81,32 @@ test("ein Bild erscheint erst, wenn es dauerhaft abgelegt ist", async () => {
   await fotos.lege([{ ...eintrag, offen: false }]);
   expect(fotos.anzahlOffen()).toBe(0);
   expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+});
+
+test("Dokumente: getrennt von Fotos, löschen und zurückholen, auch mit mehreren Personen", () => {
+  const dokument = { art: "urkunde", format: "pdf", groesse: 10 } as const;
+  const da = fuegeFotosHinzu(mit, ["p_maria", "p_peter"].map((personId) => ({ id: "m_d", dateiname: "taufschein.pdf", personId, dokument })), urheber);
+  expect(da.personen.p_peter!.dokumentIds).toEqual(["m_d"]);
+  expect(da.personen.p_peter!.medienIds).toEqual(mit.personen.p_peter!.medienIds);
+  expect(personenAuf(da, "m_d").map((p) => p.id).sort()).toEqual(["p_maria", "p_peter"]);
+  // Eine gleichnamige Bilddatei gehört nicht zum Dokument.
+  expect(ordneZu(da, "taufschein.pdf", () => false).art).toBe("offen");
+  const frei = aendereFoto(da, "m_d", { titel: "Taufschein", personIds: ["p_maria"], hauptfotoVon: [], dokument: { ...dokument, frei: true } }, urheber);
+  expect(frei.medien.m_d).toMatchObject({ titel: "Taufschein", dokument: { frei: true } });
+  expect(frei.personen.p_peter!.dokumentIds).toEqual([]);
+  const weg = loescheFoto(frei, "m_d", urheber);
+  expect(weg.personen.p_maria!.dokumentIds).toEqual([]);
+  expect(eintragName(weg, weg.papierkorb.at(-1)!)).toBe("Dokument Taufschein");
+  const wieder = stelleWiederHer(weg, weg.papierkorb.at(-1)!, urheber);
+  expect(wieder.personen.p_maria!.dokumentIds).toEqual(["m_d"]);
+  expect(wieder.personen.p_maria!.medienIds).toEqual(mit.personen.p_maria!.medienIds);
+});
+
+test("Dokumente: das Format kommt aus dem Inhalt", async () => {
+  const datei = (inhalt: string, name: string, type = "") => new File([inhalt], name, { type });
+  expect(await formatVon(datei("%PDF-1.7 …", "scan"))).toBe("pdf");
+  expect(await formatVon(datei("<html>", "falsch.pdf", "application/pdf"))).toBeUndefined();
+  expect(await formatVon(datei("x", "opa.m4a"))).toBe("ton");
+  expect(await formatVon(datei("x", "a.jpg", "image/jpeg"))).toBe("bild");
+  expect(await formatVon(datei("x", "film.mp4", "video/mp4"))).toBeUndefined();
 });

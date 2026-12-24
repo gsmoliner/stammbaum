@@ -1,7 +1,7 @@
-import { Star, Trash2, UserPlus, X } from "lucide-react";
+import { Star, Trash2 } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { DatumFeld } from "@/components/DatumFeld";
-import { PersonenSuche } from "@/components/PersonenSuche";
+import { PersonenZuordnung } from "@/components/PersonenZuordnung";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,7 +31,6 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
   const [datum, setzeDatum] = useState(medium?.datum?.text ?? "");
   const [personIds, setzePersonIds] = useState(() => personenAuf(baum, medienId).map((p) => p.id));
   const [haupt, setzeHaupt] = useState(() => personenAuf(baum, medienId).filter((p) => p.hauptfotoId === medienId).map((p) => p.id));
-  const [suche, setzeSuche] = useState(false);
   const [bearbeiten, setzeBearbeiten] = useState(!adresse);
   const [loeschen, setzeLoeschen] = useState(false);
   if (!medium) return null;
@@ -82,33 +81,17 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
             </div>
             <section aria-labelledby={`${id}-wer`}>
               <h3 id={`${id}-wer`} className="font-serif text-lg font-semibold">Wer ist zu sehen?</h3>
-              <ul className="mt-1 divide-y">
-                {personen.map((p) => (
-                  <li key={p.id} className="flex flex-wrap items-center gap-1 py-1.5">
-                    <span className="min-w-40 flex-1">{kurzName(p)}</span>
-                    <Button type="button" variant={haupt.includes(p.id) ? "secondary" : "ghost"} className="px-3" aria-pressed={haupt.includes(p.id)} onClick={() => setzeHaupt((h) => schalte(h, p.id))}>
-                      <Star aria-hidden="true" className={haupt.includes(p.id) ? "fill-current" : undefined} />
-                      Hauptfoto<span className="sr-only"> von {kurzName(p)}</span>
-                    </Button>
-                    <Button type="button" variant="ghost" size="icon" aria-label={`${kurzName(p)} ist nicht zu sehen`} onClick={() => setzePersonIds((x) => schalte(x, p.id))}><X /></Button>
-                  </li>
-                ))}
-              </ul>
-              {suche ? (
-                <PersonenSuche
-                  autoFocus
-                  auswahl={Object.values(baum.personen).filter((p) => !personIds.includes(p.id))}
-                  onWahl={(p) => {
-                    setzePersonIds((x) => [...x, p.id]);
-                    setzeSuche(false);
-                  }}
-                />
-              ) : (
-                <Button type="button" variant="outline" className="mt-2 border-dashed border-input bg-card" onClick={() => setzeSuche(true)}>
-                  <UserPlus aria-hidden="true" />
-                  Weitere Person
-                </Button>
-              )}
+              <PersonenZuordnung
+                personIds={personIds}
+                onPersonIds={setzePersonIds}
+                entfernen="ist nicht zu sehen"
+                zusatz={(p) => (
+                  <Button type="button" variant={haupt.includes(p.id) ? "secondary" : "ghost"} className="px-3" aria-pressed={haupt.includes(p.id)} onClick={() => setzeHaupt((h) => schalte(h, p.id))}>
+                    <Star aria-hidden="true" className={haupt.includes(p.id) ? "fill-current" : undefined} />
+                    Hauptfoto<span className="sr-only"> von {kurzName(p)}</span>
+                  </Button>
+                )}
+              />
             </section>
             <div className="flex flex-wrap gap-2">
               <Button type="submit" size="lg">Speichern</Button>

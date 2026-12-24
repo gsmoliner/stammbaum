@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import type { Familienlink } from "@/drive/familienlink";
 import { passwortVorschlag } from "@/lib/passwort";
 import { kurzName, lebensjahre, lebtVielleicht } from "@/model/abfragen";
+import { hindernisFuerGaeste } from "@/model/dokumente";
 import type { DriveZugang } from "@/stand/kontext";
 import { useStand } from "@/stand/kontext";
 
@@ -106,6 +107,7 @@ function Verwaltung({ link: zugang }: { link: DriveZugang["familienlink"] }) {
             <li><strong>Von Lebenden</strong> nur Name, ein Foto und die Verwandtschaft. Derzeit sind das {Object.values(baum.personen).filter((p) => lebtVielleicht(p)).length} Personen. Ohne Sterbedatum gilt jemand im Zweifel als lebend.</li>
             <li><strong>Von Verstorbenen</strong> Lebensdaten, Orte, Beruf und Fotos. Todesursachen, Telefonnummern und Notizen zu einzelnen Ereignissen fehlen, weil darin Krankheiten stehen können.</li>
             <li><strong>Lebensgeschichten</strong> nur, wenn du sie unten einzeln freigibst.</li>
+            <li><strong>Dokumente</strong> nur, wenn du sie auf der Personenkarte einzeln freigibst. Derzeit: {Object.values(baum.medien).filter((m) => m.dokument?.frei && !hindernisFuerGaeste(baum, m)).length}.</li>
           </ul>
         </Kasten>
         <Geschichten frei={geschichten} onFrei={setzeGeschichten} />

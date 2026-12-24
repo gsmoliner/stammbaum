@@ -1,5 +1,5 @@
 import type { Urheber } from "@/model/bearbeiten";
-import type { Basis, Datum, Medium, Person, Stammbaum } from "@/model/typen";
+import type { Basis, Datum, Dokument, Medium, Person, Stammbaum } from "@/model/typen";
 import { suchePersonen } from "@/model/suche";
 
 const angefasst = <T extends Basis>(d: T, u: Urheber): T => ({ ...d, rev: d.rev + 1, geaendert: u.zeit, geaendertVon: u.von });
@@ -9,8 +9,23 @@ export function hauptfoto(person: Person): string | undefined {
   return person.hauptfotoId ?? person.medienIds[0];
 }
 
+/** Dokumente und Fotos stehen bei den Personen in getrennten Listen, sonst gelten dieselben Regeln. */
+const listeFuer = (medium: Pick<Medium, "dokument"> | undefined) => (medium?.dokument ? "dokumentIds" : "medienIds");
+const idsIn = (person: Person, liste: "dokumentIds" | "medienIds") => person[liste] ?? [];
+
+/** Wer auf einem Foto zu sehen ist oder zu wem ein Dokument gehört. */
 export function personenAuf(baum: Stammbaum, medienId: string): Person[] {
-  return Object.values(baum.personen).filter((p) => p.medienIds.includes(medienId));
+  const liste = listeFuer(baum.medien[medienId]);
+  return Object.values(baum.personen).filter((p) => idsIn(p, liste).includes(medienId));
+}
+
+/** Für den Papierkorb: was es braucht, um alles an dieselbe Stelle zurückzulegen. */
+export function mitStellen(baum: Stammbaum, medium: Medium): GeloeschtesFoto {
+  const liste = listeFuer(medium);
+  return {
+    medium,
+    personen: personenAuf(baum, medium.id).map((p) => ({ id: p.id, stelle: idsIn(p, liste).indexOf(medium.id), haupt: p.hauptfotoId === medium.id })),
+  };
 }
 
 export interface NeuesFoto {
@@ -18,19 +33,21 @@ export interface NeuesFoto {
   id: string;
   dateiname: string;
   personId: string;
+  dokument?: Dokument;
 }
 
 export function fuegeFotosHinzu(baum: Stammbaum, neue: NeuesFoto[], urheber: Urheber): Stammbaum {
   const personen = { ...baum.personen };
   const medien = { ...baum.medien };
-  for (const { id, dateiname, personId } of neue) {
+  for (const { id, dateiname, personId, dokument } of neue) {
     const person = personen[personId];
     if (!person) continue;
     if (!medien[id]) {
-      medien[id] = { id, dateiname, rev: 1, geaendert: urheber.zeit, geaendertVon: urheber.von };
+      medien[id] = { id, dateiname, ...(dokument && { dokument }), rev: 1, geaendert: urheber.zeit, geaendertVon: urheber.von };
     }
-    if (person.medienIds.includes(id)) continue;
-    personen[personId] = { ...angefasst(person, urheber), medienIds: [...person.medienIds, id] };
+    const liste = listeFuer(medien[id]);
+    if (idsIn(person, liste).includes(id)) continue;
+    personen[personId] = { ...angefasst(person, urheber), [liste]: [...idsIn(person, liste), id] };
   }
   return { ...baum, meta: { ...baum.meta, geaendert: urheber.zeit }, personen, medien };
 }
@@ -42,20 +59,24 @@ export interface Fotoangaben {
   personIds: string[];
   /** Bei diesen Personen ist es das Hauptfoto. */
   hauptfotoVon: string[];
+  /** Nur bei Dokumenten. */
+  dokument?: Dokument;
 }
 
 export function aendereFoto(baum: Stammbaum, id: string, neu: Fotoangaben, urheber: Urheber): Stammbaum {
   const alt = baum.medien[id];
   if (!alt) return baum;
-  const medium: Medium = { ...angefasst(alt, urheber), titel: neu.titel, datum: neu.datum };
+  const medium: Medium = { ...angefasst(alt, urheber), titel: neu.titel, datum: neu.datum, ...(neu.dokument && { dokument: neu.dokument }) };
+  const liste = listeFuer(alt);
   const personen = { ...baum.personen };
   for (const p of Object.values(baum.personen)) {
     const soll = neu.personIds.includes(p.id);
     const haupt = soll && neu.hauptfotoVon.includes(p.id);
     const wechsel = haupt !== (p.hauptfotoId === id);
-    if (soll === p.medienIds.includes(id) && !wechsel) continue;
+    const ist = idsIn(p, liste).includes(id);
+    if (soll === ist && !wechsel) continue;
     const person = { ...angefasst(p, urheber) };
-    if (soll !== p.medienIds.includes(id)) person.medienIds = soll ? [...p.medienIds, id] : p.medienIds.filter((m) => m !== id);
+    if (soll !== ist) person[liste] = soll ? [...idsIn(p, liste), id] : idsIn(p, liste).filter((m) => m !== id);
     if (haupt) person.hauptfotoId = id;
     else if (p.hauptfotoId === id) delete person.hauptfotoId;
     personen[p.id] = person;
@@ -76,11 +97,7 @@ export interface GeloeschtesFoto {
 export function loescheFoto(baum: Stammbaum, id: string, urheber: Urheber): Stammbaum {
   const medium = baum.medien[id];
   if (!medium) return baum;
-  const auf = personenAuf(baum, id);
-  const daten: GeloeschtesFoto = {
-    medium,
-    personen: auf.map((p) => ({ id: p.id, stelle: p.medienIds.indexOf(id), haupt: p.hauptfotoId === id })),
-  };
+  const daten = mitStellen(baum, medium);
   const ohne = aendereFoto(baum, id, { titel: medium.titel, datum: medium.datum, personIds: [], hauptfotoVon: [] }, urheber);
   const medien = { ...baum.medien };
   delete medien[id];
@@ -94,11 +111,12 @@ export function loescheFoto(baum: Stammbaum, id: string, urheber: Urheber): Stam
 /** Teil von `stelleWiederHer`: setzt ein gelöschtes Foto bei allen Personen wieder ein, die es noch gibt. */
 export function holeFotoZurueck(baum: Stammbaum, { medium, personen: frueher }: GeloeschtesFoto, urheber: Urheber): Stammbaum {
   const personen = { ...baum.personen };
+  const liste = listeFuer(medium);
   for (const { id, stelle, haupt } of frueher) {
     const p = personen[id];
-    if (!p || p.medienIds.includes(medium.id)) continue;
-    const medienIds = [...p.medienIds.slice(0, stelle), medium.id, ...p.medienIds.slice(stelle)];
-    personen[id] = { ...angefasst(p, urheber), medienIds, ...(haupt && !p.hauptfotoId && { hauptfotoId: medium.id }) };
+    if (!p || idsIn(p, liste).includes(medium.id)) continue;
+    const ids = idsIn(p, liste);
+    personen[id] = { ...angefasst(p, urheber), [liste]: [...ids.slice(0, stelle), medium.id, ...ids.slice(stelle)], ...(haupt && !p.hauptfotoId && { hauptfotoId: medium.id }) };
   }
   return { ...baum, personen, medien: { ...baum.medien, [medium.id]: angefasst(medium, urheber) } };
 }
@@ -117,7 +135,7 @@ export type Zuordnung =
 /** Zu wem gehört eine Bilddatei? Verglichen wird mit den Fotonamen aus WinAhnen, sonst mit den Personennamen. */
 export function ordneZu(baum: Stammbaum, dateiname: string, hatBild: (medienId: string) => boolean): Zuordnung {
   const name = gleichNamig(dateiname);
-  const medien = Object.values(baum.medien);
+  const medien = Object.values(baum.medien).filter((m) => !m.dokument);
   const genau = medien.filter((m) => gleichNamig(m.dateiname) === name);
   const aehnlich = medien.filter((m) => ohneEndung(gleichNamig(m.dateiname)) === ohneEndung(name));
   const treffer = genau.length ? genau : aehnlich;

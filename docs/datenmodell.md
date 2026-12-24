@@ -10,6 +10,7 @@ Stammbaum/                      ← von der App angelegt; dieser Ordner wird fü
 ├── ergaenzungen.json           ← Bitten an Verwandte, private Schlüssel, Code des Briefkastens; nur für den Eigentümer
 ├── ergaenzung-….bin            ← abgeholte Antworten, verschlüsselt; bis 30 Tage nach dem Bearbeiten
 ├── Fotos/                      ← Originale in voller Größe unter ihrem Dateinamen
+├── Dokumente/                  ← Originale der Dokumente, ebenso
 └── Sicherungen/
     ├── stammbaum-JJJJ-MM-TT-HHMM.json
     └── stammbaum-JJJJ-MM-TT-HHMM.ged
@@ -25,6 +26,8 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
   noch hat, lädt dieses Gerät es wieder hoch.
 - Originale tragen in `appProperties.medium` die Kennung des Mediums. Beim Löschen eines Fotos bleiben sie liegen.
 - Im Browser liegen die Bilder in IndexedDB (`fotos`), das Original nur bis es in Drive ist.
+- Dokumente liegen ebenso, Bilder davon größer (2400 px). PDF und Ton über 2 MB kommen nicht in die Sammeldateien:
+  Ein Gerät holt sie erst beim Öffnen über `appProperties.medium`. Das kann nur, wer sie abgelegt hat (`drive.file`).
 - Zu jedem Foto steht in `stammbaum.json` ein `Medium`; gibt es dazu kein Bild, ist nur der Name aus WinAhnen bekannt.
 
 ### Familien-Link
@@ -51,7 +54,7 @@ Picker gewählt).
 ## stammbaum.json
 ```ts
 interface Stammbaum {
-  schemaVersion: 2;                         // 2 seit 0.17.0: Verlauf mit Rückwegen
+  schemaVersion: 3;                         // 2 seit 0.17.0: Verlauf mit Rückwegen · 3 seit 0.18.0: Dokumente
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -78,6 +81,7 @@ interface Person extends Basis {
   ereignisse: Ereignis[];                       // Geburt, Taufe, Firmung, Tod, Begräbnis, Wohnort …
   notiz?: string;                               // Lebensgeschichte (mehrzeilig, beliebig lang)
   medienIds: string[]; hauptfotoId?: string;
+  dokumentIds?: string[];                       // getrennt, damit Dokumente nirgends als Foto erscheinen
   elternFamilieId?: string;                     // Familie, in der die Person Kind ist
   familienIds: string[];                        // Familien, in denen die Person Partner ist
 }
@@ -111,6 +115,10 @@ interface Medium extends Basis {
   dateiname: string;                            // Originalname, Grundlage der Foto-Zuordnung
   altPfad?: string;                             // Pfad aus WinAhnen (C:\…\Ahnenfotos\…)
   titel?: string; datum?: Datum;
+  dokument?: {                                  // fehlt bei Fotos
+    art: "urkunde" | "brief" | "sterbebild" | "ton" | "anderes"; format: "bild" | "pdf" | "ton";
+    groesse: number; frei?: true;               // frei: Gäste dürfen es sehen
+  };
 }
 
 // Von Hand ohne lat/lon: „Das ist kein Ort“. Gleiche lat/lon: Namen für denselben Ort.

@@ -5,6 +5,7 @@ import { rufe } from "@/drive/anmeldung";
 export interface Datei {
   id: string;
   name: string;
+  mimeType?: string;
   headRevisionId?: string;
   createdTime?: string;
   trashed?: boolean;
@@ -15,7 +16,7 @@ export interface Datei {
 
 const API = "https://www.googleapis.com/drive/v3/files";
 const HOCHLADEN = "https://www.googleapis.com/upload/drive/v3/files";
-const FELDER = "id,name,headRevisionId,createdTime,trashed,parents,appProperties,ownedByMe";
+const FELDER = "id,name,mimeType,headRevisionId,createdTime,trashed,parents,appProperties,ownedByMe";
 export const ORDNER = "application/vnd.google-apps.folder";
 export const JSON_ART = "application/json";
 /** Etwas unter den 5 MB von Drive, weil Umlaute in der Übertragung zwei Bytes brauchen und Angaben dazukommen. */
@@ -24,11 +25,12 @@ const GROSS = 2_000_000;
 const text = (wert: string) => `'${wert.replace(/['\\]/g, "\\$&")}'`;
 
 /** Dateien eines Namens oder in einem Ordner, zuletzt geänderte zuerst. Ohne Papierkorb. */
-export async function suche({ name, ordner, art }: { name?: string; ordner?: string; art?: string }): Promise<Datei[]> {
+export async function suche({ name, ordner, art, medium }: { name?: string; ordner?: string; art?: string; medium?: string }): Promise<Datei[]> {
   const bedingungen = [
     "trashed = false",
     name && `name = ${text(name)}`,
     ordner && `${text(ordner)} in parents`,
+    medium && `appProperties has { key='medium' and value=${text(medium)} }`,
     art && `mimeType = ${text(art)}`,
   ];
   const treffer: Datei[] = [];

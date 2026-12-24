@@ -54,6 +54,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Familie: Eltern, Partner (mit Heirat/Scheidung), Kinder, Geschwister – alles antippbar zur Navigation.
 - Lebensgeschichte (lange Notiz, gut lesbar gesetzt), Ereignisse (Geburt, Taufe mit Paten, Firmung, Heirat,
   Tod mit Ursache, Begräbnis, Wohnorte), Beruf, Ausbildung, Religion, Titel, Fotos.
+- **Dokumente:** Urkunden, Briefe, Sterbebilder und Tonaufnahmen als Bild, PDF oder Tondatei (höchstens 50 MB), mit
+  Titel, Art, Datum und allen Personen, zu denen sie gehören. Ansehen, anhören, löschen über den Papierkorb.
+  Gäste sehen ein Dokument nur nach Einzelfreigabe, und nie, wenn es auch zu jemand Lebendem gehört.
 - Ausgabe der Altersangabe: aus Daten berechnet; ist nur ein gespeichertes Alter vorhanden, dieses zeigen.
 
 ### Bearbeiten
@@ -145,5 +148,5 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Hinzugefügtes kommt in den Papierkorb.
 
 ## Bewusst nicht enthalten
-Sprachaufnahmen, Rezepte, Quellenverwaltung, DNA, Forschungsaufgaben, Abgleich mit Online-Datenbanken,
+Aufnehmen von Ton in der App (Dateien ablegen geht), Rezepte, Quellenverwaltung, DNA, Forschungsaufgaben, Abgleich mit Online-Datenbanken,
 Kommentare/Anfragen, Benutzerkonten außerhalb von Google.

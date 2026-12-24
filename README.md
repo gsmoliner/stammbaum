@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.18.0 | 2026-12-24 | Dokumente bei der Person: Urkunden, Briefe, Sterbebilder, Tonaufnahmen, für Gäste nur nach Einzelfreigabe |
 | 0.17.0 | 2026-12-24 | Änderungsverlauf: was wann geändert wurde, auch je Person, und zurück zu einem früheren Stand |
 | 0.16.0 | 2026-12-24 | Orte selbst zuordnen: Liste der nicht gefundenen, anders suchen, Nadel setzen, Schreibweise überall korrigieren |
 | 0.15.0 | 2026-12-23 | Ergänzungen: Verwandte tragen fehlende Angaben über einen Link selbst ein, übernommen wird nach Prüfung |

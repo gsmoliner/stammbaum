@@ -17,6 +17,8 @@ export interface DriveZugang extends Fernzustand {
   sichereJetzt: () => Promise<void>;
   /** Sichert zuerst den jetzigen Stand und setzt dann den gesicherten ein. */
   stelleWiederHer: (sicherung: Sicherung) => Promise<void>;
+  /** PDF oder Ton zu einem Dokument, das noch nicht in diesem Browser liegt. */
+  holeDatei: (medienId: string) => Promise<Blob | undefined>;
   familienlink: {
     /** `undefined`, solange es keinen gibt. */
     lade: () => Promise<Familienlink | undefined>;

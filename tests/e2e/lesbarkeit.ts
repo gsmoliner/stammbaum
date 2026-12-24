@@ -17,7 +17,7 @@ export async function pruefeLesbarkeit(page: Page) {
 
   // Klickflächen; Links im Fließtext sind laut WCAG ausgenommen.
   const zuSchmal = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>("button:not([role=switch]), nav a, li a, input, select")]
+    [...document.querySelectorAll<HTMLElement>("button:not([role=switch]), nav a, li a, input:not([aria-hidden]), select")]
       // Bei Auswahlpunkten ist die ganze Beschriftung anklickbar.
       .filter((el) => el.offsetParent && (el.closest("label") ?? el).offsetHeight < 44)
       .map((el) => el.outerHTML.slice(0, 120)),

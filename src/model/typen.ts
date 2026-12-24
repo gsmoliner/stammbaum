@@ -1,6 +1,6 @@
 /** Aufbau von stammbaum.json, siehe docs/datenmodell.md. */
 export interface Stammbaum {
-  schemaVersion: 2;
+  schemaVersion: 3;
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -36,6 +36,8 @@ export interface Person extends Basis {
   notiz?: string;
   medienIds: string[];
   hauptfotoId?: string;
+  /** Urkunden, Briefe und Ähnliches; getrennt von den Fotos, damit sie nirgends versehentlich erscheinen. */
+  dokumentIds?: string[];
   elternFamilieId?: string;
   familienIds: string[];
   /** Nur im Auszug für den Familien-Link: Von Lebenden fehlen die Daten mit Absicht. */
@@ -94,6 +96,18 @@ export interface Medium extends Basis {
   altPfad?: string;
   titel?: string;
   datum?: Datum;
+  /** Nur bei Dokumenten; fehlt bei Fotos. */
+  dokument?: Dokument;
+}
+
+export interface Dokument {
+  art: "urkunde" | "brief" | "sterbebild" | "ton" | "anderes";
+  /** Bilder liegen wie Fotos in den Sammeldateien, alles andere als eigene Datei im Ordner „Dokumente“. */
+  format: "bild" | "pdf" | "ton";
+  /** Größe der Originaldatei in Bytes. */
+  groesse: number;
+  /** Gäste dürfen es sehen. */
+  frei?: true;
 }
 
 export interface Ort {

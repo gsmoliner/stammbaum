@@ -1,7 +1,7 @@
 import { EREIGNIS_NAMEN, kurzName, partnerIds, vollerName } from "@/model/abfragen";
 import type { Urheber } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
-import { personenAuf } from "@/model/fotos";
+import { mitStellen, personenAuf } from "@/model/fotos";
 import type { Basis, Ereignis, Familie, Person, Rueckweg, Stammbaum, VerlaufEintrag } from "@/model/typen";
 
 /**
@@ -98,7 +98,7 @@ function benenne(vorher: Stammbaum, nachher: Stammbaum, weg: Rueckweg): string |
     return `Familie von ${paar.map(kurzName).join(" und ") || "Unbekannt"} geändert`;
   }
   const medium = nachher.medien[Object.keys(weg.medien ?? {})[0] ?? ""];
-  return medium && `Foto ${medium.titel ?? medium.dateiname} geändert`;
+  return medium && `${medium.dokument ? "Dokument" : "Foto"} ${medium.titel ?? medium.dateiname} geändert`;
 }
 
 const FELDER: Record<string, string> = {
@@ -116,6 +116,7 @@ const NUR_NAME: Record<string, string> = {
   geschlecht: "Geschlecht",
   notiz: "Lebensgeschichte",
   medienIds: "Fotos",
+  dokumentIds: "Dokumente",
   hauptfotoId: "Hauptfoto",
   kinderIds: "Kinder",
 };
@@ -213,7 +214,7 @@ export function zurueckZu(baum: Stammbaum, stelle: number, urheber: Urheber): St
       ...Object.values(baum.medien).filter((m) => !(m.id in medien)).map((medium) => ({
         ...eintrag,
         art: "medium" as const,
-        daten: { medium, personen: personenAuf(baum, medium.id).map((p) => ({ id: p.id, stelle: p.medienIds.indexOf(medium.id), haupt: p.hauptfotoId === medium.id })) },
+        daten: mitStellen(baum, medium),
       })),
     ],
   };

@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
+import { Dokumente } from "@/components/Dokumente";
 import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { Vorlesen } from "@/components/Vorlesen";
@@ -60,6 +61,7 @@ export function Personenkarte() {
       </header>
 
       {(!gast || person.medienIds.length > 0) && <Abschnitt titel="Fotos" className="mt-8"><Fotoleiste person={person} /></Abschnitt>}
+      {(!gast || !!person.dokumentIds?.length) && <Abschnitt titel="Dokumente" className="mt-6"><Dokumente person={person} /></Abschnitt>}
 
       {/* Im Handy untereinander; am PC steht die Lebensgeschichte links über die volle Höhe. */}
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:grid-rows-[auto_1fr]">
