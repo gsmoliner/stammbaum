@@ -1,6 +1,7 @@
 import { elternVon, ereignis, familienVon, geschwisterVon, kinderVon, partnerIn } from "@/model/abfragen";
 import { speicherePerson, type Urheber } from "@/model/bearbeiten";
 import { zeigeTag } from "@/model/datum";
+import { geburtsname, ohneZusatz } from "@/model/namen";
 import { abstand, vereinfache } from "@/model/suche";
 import type { Datum, Geschlecht, Person, Stammbaum } from "@/model/typen";
 
@@ -45,11 +46,12 @@ export interface Suchangaben {
 
 export const adresseVon = (p: Pick<WikiPerson, "seite">) => `https://www.wikitree.com/wiki/${encodeURIComponent(p.seite)}`;
 
-/** Ohne Hofnamen und Zusätze: „Muster vlg. Hofbauer“ → „Muster“. */
-const ohneZusatz = (name: string) => name.replace(/[,(/].*$/, "").replace(/\s+(vlg|vulgo|genannt|gen|geb|verh|verw)\b.*$/i, "").trim();
-const geburtsname = (p: Person) => p.weitereNamen?.map((n) => /^geb\.?\s+(.+)$/i.exec(n)?.[1]).find(Boolean);
-
-const ehenamen = (p: Person) => (p.weitereNamen ?? []).flatMap((n) => /^verh\.?\s+(.+)$/i.exec(n)?.[1] ?? []);
+/** Nur was als Ehename eingetragen ist, frei („verh. …“) oder als Namensänderung. */
+const ehenamen = (p: Person) => [
+  ...(p.weitereNamen ?? []).flatMap((n) => /^verh\.?\s+(.+)$/i.exec(n)?.[1] ?? []),
+  ...(p.namen ?? []).filter((n) => n.anlass !== "schreibweise").map((n) => n.name),
+];
+const schreibweisen = (p: Person) => (p.namen ?? []).filter((n) => n.anlass === "schreibweise").map((n) => n.name);
 
 const wann = (p: Person, art: "geburt" | "tod"): Datum | undefined => {
   const d = ereignis(p, art)?.datum ?? ereignis(p, art === "geburt" ? "taufe" : "begraebnis")?.datum;
@@ -118,7 +120,7 @@ export function vergleicheNamen(p: Person, w: WikiPerson): { aehnlich: Paar[] } 
   // Im Stammbaum steht der Geburtsname. Der spätere Name dort zählt nur gegen einen hier eingetragenen Ehenamen, sonst
   // passt zufällig jede, die in eine ähnlich heißende Familie geheiratet hat.
   const nachname =
-    vergleiche([ohneZusatz(geburtsname(p) ?? p.nachname)], [w.nachname]) ?? vergleiche(ehenamen(p).map(ohneZusatz), [w.spaeter]);
+    vergleiche([geburtsname(p) ?? p.nachname, ...schreibweisen(p)].map(ohneZusatz), [w.nachname]) ?? vergleiche(ehenamen(p).map(ohneZusatz), [w.spaeter]);
   if (!vorname || !nachname) return undefined;
   return { aehnlich: [vorname, nachname].filter((x) => x !== true) };
 }

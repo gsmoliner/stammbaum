@@ -12,6 +12,7 @@ import {
 import { buchkapitel, type Buchumfang } from "@/model/buch";
 import { heute, zeigeDatum } from "@/model/datum";
 import { hauptfoto } from "@/model/fotos";
+import { beinamen, nameMitGeburtsname, namensfolge } from "@/model/namen";
 import type { Ereignis, Medium, Person, Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 import { ohneVerborgene } from "@/model/verborgen";
@@ -109,7 +110,8 @@ function Deckblatt({ baum, person, titel }: { baum: Stammbaum; person: Person; t
 
 function Eintrag({ baum, person, nummern }: { baum: Stammbaum; person: Person; nummern: Map<string, number> }) {
   const nummer = nummern.size > 1 ? nummern.get(person.id) : undefined;
-  const beinamen = [person.rufname && `genannt ${person.rufname}`, ...(person.weitereNamen ?? [])].filter(Boolean).join(" · ");
+  const andere = beinamen(person).join(" · ");
+  const folge = namensfolge(person);
   const medien = person.medienIds.flatMap((m) => baum.medien[m] ?? []);
   // Das heutige Alter Lebender wäre im gedruckten Buch bald falsch.
   const alter = person.ereignisse.some((e) => e.art === "tod") ? alterText(person) : undefined;
@@ -118,13 +120,14 @@ function Eintrag({ baum, person, nummern }: { baum: Stammbaum; person: Person; n
       <header className="mb-3 break-after-avoid break-inside-avoid">
         <h3 className="text-2xl font-semibold wrap-break-word">
           {nummer && <span className="mr-2 text-primary">{nummer}</span>}
-          {vollerName(person)}
+          {nameMitGeburtsname(person)}
         </h3>
-        {beinamen && <p className="font-serif text-lg text-muted-foreground italic">{beinamen}</p>}
+        {andere && <p className="font-serif text-lg text-muted-foreground italic">{andere}</p>}
         <p className="text-muted-foreground">{[lebensjahre(person), alter].filter(Boolean).join(" · ")}</p>
       </header>
       <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-[9rem_minmax(0,1fr)] print:grid-cols-[9rem_minmax(0,1fr)]">
         {nachZeit(person.ereignisse).filter((e) => e.art === "tod" || angaben(e)).map((e) => <Zeile key={e.id} name={EREIGNIS_NAMEN[e.art]}>{angaben(e)}</Zeile>)}
+        {folge.length > 0 && <Zeile name="Namen">{folge.map((n) => (n.dazu ? `${n.name} (${n.dazu})` : n.name)).join(", ")}</Zeile>}
         {person.beruf && <Zeile name="Beruf">{person.beruf}</Zeile>}
         {person.ausbildung && <Zeile name="Ausbildung">{person.ausbildung}</Zeile>}
         {person.religion && <Zeile name="Religion">{person.religion}</Zeile>}

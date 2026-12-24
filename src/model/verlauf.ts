@@ -2,7 +2,8 @@ import { EREIGNIS_NAMEN, kurzName, partnerIds, vollerName } from "@/model/abfrag
 import type { Urheber } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
 import { mitStellen, personenAuf } from "@/model/fotos";
-import type { Basis, Ereignis, Familie, Person, Rueckweg, Stammbaum, VerlaufEintrag } from "@/model/typen";
+import { namenstext } from "@/model/namen";
+import type { Basis, Ereignis, Namensaenderung, Familie, Person, Rueckweg, Stammbaum, VerlaufEintrag } from "@/model/typen";
 
 /**
  * Änderungsverlauf. Zu jeder Änderung steht, was vorher da war; damit lässt sich jeder frühere Stand wiederherstellen,
@@ -121,6 +122,7 @@ export const NUR_NAME: Record<string, string> = {
   vertraulich: "Vertrauliche Notiz",
   verborgen: "Sichtbarkeit für Gäste",
   kinderIds: "Kinder",
+  namen: "Namensänderungen",
 };
 
 const vonNach = (name: string, alt: string, neu: string) => (alt === neu ? name : `${name}: ${alt || "leer"} → ${neu || "leer"}`);
@@ -138,11 +140,20 @@ function beschreibe(vorher: Stammbaum, nachher: Stammbaum, weg: Rueckweg): strin
   return Object.keys(felder)
     .flatMap((f) => {
       if (f === "ereignisse") return ereignisse(alt[f] as Ereignis[], neu[f] as Ereignis[]);
+      if (f === "namen") return namen(alt[f] as Namensaenderung[] | undefined, neu[f] as Namensaenderung[] | undefined);
       if (FELDER[f]) return vonNach(FELDER[f], text(alt[f]), text(neu[f]));
       if (f === "notiz" && id in nachher.familien) return "Notiz";
       return NUR_NAME[f] ?? [];
     })
     .slice(0, DETAILS);
+}
+
+function namen(alt: Namensaenderung[] = [], neu: Namensaenderung[] = []): string[] {
+  const ids = new Set([...alt, ...neu].map((n) => n.id));
+  return [...ids].flatMap((id) => {
+    const [a, n] = [alt, neu].map((liste) => liste.find((x) => x.id === id));
+    return gleich(a, n) ? [] : [vonNach("Namensänderung", namenstext(a), namenstext(n))];
+  });
 }
 
 function ereignisse(alt: Ereignis[], neu: Ereignis[]): string[] {

@@ -39,9 +39,9 @@ export function exportiereGedcom(baum: Stammbaum, version: string): string {
   z(0, "SUBM", undefined, "@SUBM@");
   z(1, "NAME", baum.meta.titel);
 
-  const datum = (ebene: number, d: Datum) => {
+  const datum = (ebene: number, d: Datum, tag = "DATE") => {
     const text = datumNachGedcom(d);
-    z(ebene, "DATE", text);
+    z(ebene, tag, text);
     // Die Originaleingabe mitgeben, wo das genormte Datum sie nicht wiederherstellt. Fremde Programme übergehen _TEXT.
     if (datumAusGedcom(text)?.datum.text !== d.text) z(ebene + 1, "_TEXT", d.text);
   };
@@ -72,6 +72,14 @@ export function exportiereGedcom(baum: Stammbaum, version: string): string {
     for (const name of p.weitereNamen ?? []) {
       z(1, "NAME", name);
       z(2, "TYPE", "aka");
+    }
+    for (const n of p.namen ?? []) {
+      z(1, "NAME", `${p.vorname} /${n.name}/`.trim());
+      z(2, "TYPE", n.anlass === "heirat" ? "married" : "aka");
+      z(2, "SURN", n.name);
+      // Für Anlass und Datum eines Namens kennt GEDCOM keine Felder; am ersten erkennt das Einlesen die eigenen Einträge.
+      z(2, "_ANLASS", n.anlass ?? "unbekannt");
+      if (n.datum) datum(2, n.datum, "_DATE");
     }
     z(1, "SEX", { m: "M", w: "F", u: "U" }[p.geschlecht]);
     feld(1, "TITL", p.titel);

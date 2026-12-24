@@ -1,6 +1,7 @@
 import { elternVon, ereignis, familienVon, geschwisterVon, kinderVon, kurzName, lebensjahre, nachkommenIds, partnerIn, vorfahrenIds } from "@/model/abfragen";
 import { moeglicheVerwandte, neuePerson, speicherePerson, verknuepfe, verknuepfeGeschwister, type Urheber } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
+import { alleNachnamen } from "@/model/namen";
 import { trageEin, type Ziel } from "@/model/ergaenzung";
 import { abstand, gleicherVorname, vereinfache } from "@/model/suche";
 import type { EreignisArt, Geschlecht, Person, Stammbaum } from "@/model/typen";
@@ -76,7 +77,7 @@ export function aehnliche(baum: Stammbaum, person: Person, n: NochJemand): Perso
       if (p.id === person.id || (p.geschlecht !== "u" && p.geschlecht !== geschlecht)) return false;
       const vornamen = vereinfache(`${p.vorname} ${p.rufname ?? ""}`).split(" ").filter(Boolean);
       if (!vornamen.some((v) => nah(v, vorname))) return false;
-      const nachnamen = [p.nachname, ...(p.weitereNamen ?? [])].flatMap((x) => vereinfache(x).split(" ")).filter(Boolean);
+      const nachnamen = alleNachnamen(p).flatMap((x) => vereinfache(x).split(" ")).filter(Boolean);
       if (nachname && nachnamen.length && !nachname.split(" ").some((x) => nachnamen.some((y) => nah(x, y)))) return false;
       const jahr = ereignis(p, "geburt")?.datum?.von?.j;
       return geburt === undefined || jahr === undefined || Math.abs(geburt - jahr) <= 5;

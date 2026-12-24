@@ -1,7 +1,8 @@
 import { datumAusGedcom } from "@/gedcom/datum";
 import { istVerweis, klartext, leseZeilen, type Eintrag } from "@/gedcom/zeilen";
 import { neueId, type Urheber } from "@/model/bearbeiten";
-import type { Basis, Ereignis, EreignisArt, Familie, Medium, Person, Stammbaum } from "@/model/typen";
+import type { Basis, Ereignis, EreignisArt, Familie, Medium, NamensAnlass, Person, Stammbaum } from "@/model/typen";
+import { ANLAESSE } from "@/model/namen";
 import { leererStammbaum } from "@/model/leer";
 
 /** Ein Punkt der Prüfliste. `gruppe` ist die Überschrift, unter der er erscheint. */
@@ -138,7 +139,9 @@ class Leser {
     for (const e of satz.kinder) {
       const text = klartext(e);
       if (e.tag === "NAME") {
+        const anlass = klartext(e.kinder.find((k) => k.tag === "_ANLASS"));
         if (ersterName) this.liesName(e, person, weitereNamen, reste);
+        else if (anlass) this.liesNamensaenderung(e, anlass, person, reste);
         else {
           const name = text.replace(/\s*\/([^/]*)\/\s*/, " $1 ").trim();
           const typ = klartext(e.kinder.find((k) => k.tag === "TYPE")).toLowerCase();
@@ -196,6 +199,26 @@ class Leser {
     if (rufname) person.rufname = rufname;
     for (const name of [kind("NSFX") || zusatz, kind("_MARNM") && `verh. ${kind("_MARNM")}`]) if (name) weitere.push(name);
     this.sammleReste(e, ["GIVN", "SURN", "NPFX", "NSFX", "NICK", "_RUFNAME", "_MARNM", "TYPE"], "Name", reste);
+  }
+
+  /** Vom eigenen Export geschrieben; Namen aus anderen Programmen bleiben als „verh. …“ bei den weiteren Namen. */
+  private liesNamensaenderung(e: Eintrag, anlass: string, person: Person, reste: string[]) {
+    const kind = (tag: string) => e.kinder.find((k) => k.tag === tag);
+    const name = klartext(kind("SURN"));
+    if (!name) {
+      reste.push(this.alsText(e));
+      return;
+    }
+    const wann = kind("_DATE");
+    const datum = datumAusGedcom(klartext(wann))?.datum;
+    const original = klartext(wann?.kinder.find((k) => k.tag === "_TEXT"));
+    (person.namen ??= []).push({
+      id: neueId("n"),
+      name,
+      ...(anlass in ANLAESSE && { anlass: anlass as NamensAnlass }),
+      ...(datum && { datum: original ? { ...datum, text: original } : datum }),
+    });
+    this.sammleReste(e, ["TYPE", "GIVN", "SURN", "_ANLASS", "_DATE"], "Weiterer Name", reste);
   }
 
   private liesEreignis(e: Eintrag, art: EreignisArt, personId: string | undefined, reste: string[]): Ereignis | undefined {

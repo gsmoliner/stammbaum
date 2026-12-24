@@ -2,7 +2,8 @@ import { EREIGNIS_NAMEN, partnerIds, vollerName } from "@/model/abfragen";
 import type { Urheber } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
 import { dokumentName, DOKUMENTARTEN } from "@/model/dokumente";
-import type { Basis, Datum, Dokument, Ereignis, EreignisArt, Familie, Medium, PapierkorbEintrag, Person, Stammbaum, VerlaufEintrag } from "@/model/typen";
+import { namenstext } from "@/model/namen";
+import type { Basis, Datum, Dokument, Ereignis, EreignisArt, Familie, Medium, Namensaenderung, PapierkorbEintrag, Person, Stammbaum, VerlaufEintrag } from "@/model/typen";
 import { FELDER, gleich, NUR_NAME, protokolliere, VERWALTUNG } from "@/model/verlauf";
 
 /** Hier und in Google Drive verschieden geändert. */
@@ -74,10 +75,13 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
     return String(wert);
   };
 
-  function ereignisse(alt: Ereignis[], h: Ereignis[], d: Ereignis[], ort: { teil: Teil; id: string }): Ereignis[] {
-    const neu = (liste: Ereignis[]) => liste.filter((e) => !alt.some((a) => a.id === e.id));
+  /** Listen aus Einträgen mit Kennung. `dasselbe` erkennt, wenn beide unabhängig denselben Eintrag ergänzt haben. */
+  function eintraege<T extends { id: string }>(
+    alt: T[], h: T[], d: T[], ort: { teil: Teil; id: string }, dasselbe: (a: T, b: T) => boolean, was: (e: T) => string, text: (e: T | undefined) => string,
+  ): T[] {
+    const neu = (liste: T[]) => liste.filter((e) => !alt.some((a) => a.id === e.id));
     const angeglichen = h.map((e) => {
-      const zwilling = EINMALIG.has(e.art) && neu(h).includes(e) && neu(d).find((x) => x.art === e.art);
+      const zwilling = neu(h).includes(e) && neu(d).find((x) => dasselbe(e, x));
       return zwilling ? { ...e, id: zwilling.id } : e;
     });
     const ids = [...new Set([...d, ...angeglichen].map((e) => e.id))];
@@ -87,13 +91,20 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
         waehle(a, eh, ed, () => ({
           schluessel: `${ort.teil}/${ort.id}/${eid}`,
           wer: nenne(ort.teil, ort.id),
-          was: EREIGNIS_NAMEN[(ed ?? eh)!.art],
-          hier: ereignistext(eh),
-          dort: ereignistext(ed),
+          was: was((ed ?? eh)!),
+          hier: text(eh),
+          dort: text(ed),
         })) ?? []
       );
     });
   }
+
+  const ereignisse = (alt: Ereignis[], h: Ereignis[], d: Ereignis[], ort: { teil: Teil; id: string }) =>
+    eintraege(alt, h, d, ort, (a, b) => EINMALIG.has(a.art) && a.art === b.art, (e) => EREIGNIS_NAMEN[e.art], ereignistext);
+  const namen = (alt: Namensaenderung[] = [], h: Namensaenderung[] = [], d: Namensaenderung[] = [], ort: { teil: Teil; id: string }) => {
+    const liste = eintraege(alt, h, d, ort, (a, b) => a.name === b.name && a.anlass === b.anlass, () => "Namensänderung", (n) => namenstext(n) || "keine Angabe");
+    return liste.length ? liste : undefined;
+  };
 
   function datensatz(teil: Teil, id: string, alt: Basis | undefined, h: Basis | undefined, d: Basis | undefined): Basis | undefined {
     if (!h || !d) {
@@ -113,6 +124,7 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
       if (VERWALTUNG.has(f)) continue;
       const wert =
         f === "ereignisse" ? ereignisse((a[f] ?? []) as Ereignis[], (fh[f] ?? []) as Ereignis[], (fd[f] ?? []) as Ereignis[], { teil, id })
+        : f === "namen" ? namen(a[f] as Namensaenderung[], fh[f] as Namensaenderung[], fd[f] as Namensaenderung[], { teil, id })
         : LISTEN.has(f) ? mische(a[f] as string[], fh[f] as string[], fd[f] as string[])
         : waehle(a[f], fh[f], fd[f], () => ({
             schluessel: `${teil}/${id}/${f}`,

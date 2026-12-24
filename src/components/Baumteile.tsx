@@ -10,6 +10,7 @@ import { alterText, kurzName, lebensjahre, lebenszeile, vollerName } from "@/mod
 import { KASTEN, type Baumbild, type Kasten } from "@/model/baumlayout";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { hauptfoto } from "@/model/fotos";
+import { andereNamen } from "@/model/namen";
 import type { Elternseite } from "@/model/seiten";
 import type { Person } from "@/model/typen";
 import { useFoto, useStand } from "@/stand/kontext";
@@ -205,6 +206,7 @@ interface DetailsProps {
 export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", frage = "", onZu }: DetailsProps) {
   const { gast } = useStand();
   const navigiere = useNavigate();
+  const andere = andereNamen(person);
   return (
     <aside
       aria-label={`Details zu ${vollerName(person)}`}
@@ -214,7 +216,7 @@ export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", fr
         <Bildnis person={person} groesse="mittel" />
         <div className="min-w-0 flex-1">
           <h2 className="text-2xl leading-tight font-semibold wrap-break-word">{vollerName(person)}</h2>
-          {person.weitereNamen && <p className="font-serif text-muted-foreground italic">{person.weitereNamen.join(" · ")}</p>}
+          {andere.length > 0 && <p className="font-serif text-muted-foreground italic">{andere.join(" · ")}</p>}
         </div>
         <Button variant="ghost" size="icon" className="-mt-2 -mr-2" aria-label="Details schließen" onClick={onZu}><X /></Button>
       </div>

@@ -26,7 +26,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { alleOrte, EREIGNIS_NAMEN, vollerName } from "@/model/abfragen";
 import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
-import type { Ereignis, EreignisArt, Person } from "@/model/typen";
+import { ANLAESSE } from "@/model/namen";
+import type { Ereignis, EreignisArt, Namensaenderung, NamensAnlass, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 import { useWeg } from "@/stand/weg";
 
@@ -39,8 +40,22 @@ type Formular = {
   /** Gäste sehen die Person. */
   sichtbar: boolean;
   weitereNamen: string;
+  namen: Namenszeile[];
   ereignisse: Zeile[];
 };
+type Namenszeile = { id: string; name: string; anlass: NamensAnlass | ""; datumText: string };
+
+const namenszeile = ({ id, name, anlass, datum }: Namensaenderung): Namenszeile => ({ id, name, anlass: anlass ?? "", datumText: datum?.text ?? "" });
+
+/** Eine Heirat, die im selben Formular eingetragen wird, ergänzt Namen; Angefangenes im Formular bleibt. */
+function zieheNach(f: Formular, alt: Namensaenderung[] = [], neu: Namensaenderung[] = []): Formular {
+  const bleibt = f.namen.flatMap((z) => {
+    const [vorher, jetzt] = [alt, neu].map((liste) => liste.find((n) => n.id === z.id));
+    if (JSON.stringify(vorher) === JSON.stringify(jetzt)) return z;
+    return jetzt ? namenszeile(jetzt) : [];
+  });
+  return { ...f, namen: [...bleibt, ...neu.filter((n) => !alt.some((a) => a.id === n.id)).map(namenszeile)] };
+}
 
 function ausPerson(p: Person): Formular {
   const zeile = ({ datum, ...rest }: Ereignis): Zeile => ({
@@ -66,6 +81,7 @@ function ausPerson(p: Person): Formular {
     },
     sichtbar: !p.verborgen,
     weitereNamen: (p.weitereNamen ?? []).join(", "),
+    namen: (p.namen ?? []).map(namenszeile),
     ereignisse: [...p.ereignisse.map(zeile), ...fehlende.map((art) => ({ id: neueId("e"), art, datumText: "" }))],
   };
 }
@@ -74,6 +90,10 @@ function wendeAn(p: Person, f: Formular): Person {
   const { geschlecht, vorname, nachname, ...freiwillig } = f.person;
   const texte = Object.fromEntries(Object.entries(freiwillig).map(([k, v]) => [k, v.trim() || undefined]));
   const namen = f.weitereNamen.split(",").map((n) => n.trim()).filter(Boolean);
+  const aenderungen = f.namen.flatMap(({ id, name, anlass, datumText }): Namensaenderung[] => {
+    const datum = leseDatum(datumText);
+    return name.trim() ? [{ id, name: name.trim(), ...(anlass && { anlass }), ...(datum && { datum }) }] : [];
+  });
   const ereignisse = f.ereignisse.flatMap(({ datumText, ...e }): Ereignis[] => {
     const datum = leseDatum(datumText);
     const { id, art, ...inhalt } = e;
@@ -90,6 +110,7 @@ function wendeAn(p: Person, f: Formular): Person {
     nachname: nachname.trim(),
     geschlecht,
     weitereNamen: namen.length ? namen : undefined,
+    namen: aenderungen.length ? aenderungen : undefined,
     verborgen: f.sichtbar ? undefined : true,
     ereignisse,
   };
@@ -107,12 +128,19 @@ function PersonFormular({ person }: { person: Person }) {
   const navigiere = useNavigate();
   const [suche] = useSearchParams();
   const id = useId();
-  const [anfang] = useState(() => ausPerson(person));
+  const [anfang, setzeAnfang] = useState(() => ausPerson(person));
   const [form, setzeForm] = useState(anfang);
-  const [offen, setzeOffen] = useState(() => ["name", "leben", suche.get("abschnitt") ?? "geschichte"]);
+  const [namen, setzeNamen] = useState(person.namen);
+  if (namen !== person.namen) {
+    setzeNamen(person.namen);
+    setzeAnfang((f) => zieheNach(f, namen, person.namen));
+    setzeForm((f) => zieheNach(f, namen, person.namen));
+  }
+  const [offen, setzeOffen] = useState(() => ["name", ...(person.namen ? ["namen"] : []), "leben", suche.get("abschnitt") ?? "geschichte"]);
   const [loeschen, setzeLoeschen] = useState(false);
   const [abbruch, setzeAbbruch] = useState(false);
   const [fehler, setzeFehler] = useState("");
+  const [fehlerNamen, setzeFehlerNamen] = useState("");
   const geaendert = JSON.stringify(form) !== JSON.stringify(anfang);
 
   // Als Ref, weil direkt nach dem Speichern weggeführt wird, bevor der neue Zustand gezeichnet ist.
@@ -132,6 +160,8 @@ function PersonFormular({ person }: { person: Person }) {
     setzeForm((f) => ({ ...f, person: { ...f.person, [feld]: wert } }));
   const setzeEreignis = (eid: string, felder: Partial<Zeile>) =>
     setzeForm((f) => ({ ...f, ereignisse: f.ereignisse.map((e) => (e.id === eid ? { ...e, ...felder } : e)) }));
+  const setzeName = (nid: string, felder: Partial<Namenszeile>) =>
+    setzeForm((f) => ({ ...f, namen: f.namen.map((n) => (n.id === nid ? { ...n, ...felder } : n)) }));
   const text = (feld: Exclude<keyof Formular["person"], "geschlecht">, beschriftung: string) => (
     <Feld id={`${id}-${feld}`} beschriftung={beschriftung}>
       <Input id={`${id}-${feld}`} value={form.person[feld]} onChange={(e) => setze(feld, e.target.value)} autoComplete="off" />
@@ -146,6 +176,11 @@ function PersonFormular({ person }: { person: Person }) {
     if (!form.person.vorname.trim() && !form.person.nachname.trim()) {
       setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
       setzeOffen((o) => [...new Set([...o, "name"])]);
+      return;
+    }
+    if (form.namen.some((n) => !n.name.trim() && (n.anlass || n.datumText.trim()))) {
+      setzeFehlerNamen("Bitte den neuen Namen eingeben oder die Zeile entfernen.");
+      setzeOffen((o) => [...new Set([...o, "namen"])]);
       return;
     }
     if (geaendert) {
@@ -185,6 +220,33 @@ function PersonFormular({ person }: { person: Person }) {
             <Feld id={`${id}-geschlecht`} beschriftung="Geschlecht">
               <GeschlechtWahl id={`${id}-geschlecht`} wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
             </Feld>
+          </div>
+        </Teil>
+
+        <Teil wert="namen" titel="Namensänderungen">
+          {fehlerNamen && <p role="alert" className="mb-4 text-destructive">{fehlerNamen}</p>}
+          <div className="grid gap-6">
+            <p className="leading-snug text-muted-foreground">
+              Zum Beispiel nach einer Heirat, der Reihe nach. Im Stammbaum bleibt der Name von oben stehen, am besten der Geburtsname.
+            </p>
+            {form.namen.map((n, i) => (
+              <Namensfelder
+                key={n.id}
+                nummer={i + 1}
+                zeile={n}
+                onAendern={(felder) => setzeName(n.id, felder)}
+                onEntfernen={() => setzeForm((f) => ({ ...f, namen: f.namen.filter((x) => x.id !== n.id) }))}
+              />
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              className="justify-self-start border-dashed border-input bg-card"
+              onClick={() => setzeForm((f) => ({ ...f, namen: [...f.namen, { id: neueId("n"), name: "", anlass: "", datumText: "" }] }))}
+            >
+              <Plus aria-hidden="true" />
+              Anderen Namen hinzufügen
+            </Button>
           </div>
         </Teil>
 
@@ -327,6 +389,28 @@ function Feld({ id, beschriftung, hinweis, className = "", children }: { id: str
       {children}
       {hinweis && <p id={`${id}-hinweis`} className="leading-snug text-muted-foreground">{hinweis}</p>}
     </div>
+  );
+}
+
+function Namensfelder({ nummer, zeile, onAendern, onEntfernen }: { nummer: number; zeile: Namenszeile; onAendern: (felder: Partial<Namenszeile>) => void; onEntfernen: () => void }) {
+  const id = useId();
+  return (
+    <fieldset className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2">
+      <legend className="sr-only">Namensänderung {nummer}</legend>
+      <Feld id={`${id}-name`} beschriftung="Neuer Nachname">
+        <Input id={`${id}-name`} value={zeile.name} onChange={(e) => onAendern({ name: e.target.value })} autoComplete="off" />
+      </Feld>
+      <Feld id={`${id}-anlass`} beschriftung="Anlass">
+        <NativeSelect id={`${id}-anlass`} value={zeile.anlass} onChange={(e) => onAendern({ anlass: e.target.value as NamensAnlass | "" })}>
+          <NativeSelectOption value="">Nicht bekannt</NativeSelectOption>
+          {Object.entries(ANLAESSE).map(([wert, name]) => <NativeSelectOption key={wert} value={wert}>{name}</NativeSelectOption>)}
+        </NativeSelect>
+      </Feld>
+      <DatumFeld beschriftung="Datum" wert={zeile.datumText} onWert={(datumText) => onAendern({ datumText })} />
+      <Button type="button" variant="ghost" className="self-end justify-self-start" aria-label={`${zeile.name || "Namensänderung"} entfernen`} onClick={onEntfernen}>
+        <X aria-hidden="true" />Entfernen
+      </Button>
+    </fieldset>
   );
 }
 

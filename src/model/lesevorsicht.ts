@@ -1,4 +1,5 @@
 import { elternVon, familienVon, kinderVon, kurzName, partnerIn } from "@/model/abfragen";
+import { alleNachnamen } from "@/model/namen";
 import type { Person, Stammbaum } from "@/model/typen";
 
 /** Wie weit verwandt jemand höchstens ist, dass der bloße Vorname genügt: Urenkel, Neffen, Schwiegerkinder. */
@@ -35,7 +36,7 @@ export function bitteLesen(baum: Stammbaum, auswahl: Person[], geschuetzt: (pers
   const namen = Object.values(baum.personen).filter(geschuetzt).map((person) => ({
     person,
     vornamen: [...woerter(person.vorname), ...woerter(person.rufname ?? "")].filter((w) => w.length > 2),
-    nachnamen: [person.nachname, ...(person.weitereNamen ?? [])].flatMap(woerter).filter((w) => w.length > 2),
+    nachnamen: alleNachnamen(person).flatMap(woerter).filter((w) => w.length > 2),
   }));
   const gruende = new Map<string, string>();
   for (const p of auswahl) {

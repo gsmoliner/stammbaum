@@ -1,6 +1,6 @@
 /** Aufbau von stammbaum.json, siehe docs/datenmodell.md. */
 export interface Stammbaum {
-  schemaVersion: 4;
+  schemaVersion: 5;
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -21,12 +21,25 @@ export interface Basis {
 
 export type Geschlecht = "m" | "w" | "u";
 
+export type NamensAnlass = "heirat" | "scheidung" | "adoption" | "amtlich" | "schreibweise";
+
+/** Ein Nachname, den die Person nicht von Anfang an trug. */
+export interface Namensaenderung {
+  id: string;
+  name: string;
+  /** Fehlt, wenn er nicht bekannt ist. */
+  anlass?: NamensAnlass;
+  datum?: Datum;
+}
+
 export interface Person extends Basis {
   vorname: string;
   nachname: string;
   rufname?: string;
   /** Geburtsname, Vulgoname, andere Schreibweisen – so wie eingegeben, z. B. „geb. Probst“. */
   weitereNamen?: string[];
+  /** Spätere Nachnamen, siehe src/model/namen.ts. */
+  namen?: Namensaenderung[];
   geschlecht: Geschlecht;
   titel?: string;
   beruf?: string;
