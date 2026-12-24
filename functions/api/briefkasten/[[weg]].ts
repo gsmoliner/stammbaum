@@ -53,7 +53,16 @@ export async function onRequest(aufruf: Aufruf): Promise<Response> {
 async function bearbeite({ request, env }: Aufruf): Promise<Response> {
   const kasten = env.BRIEFKASTEN;
   const code = env.BRIEFKASTEN_CODE;
-  if (!kasten || !code || code.length < KUERZESTER_CODE) return antworte(503);
+  const fehlt = [
+    typeof kasten?.get !== "function" && "speicher",
+    !code ? "code" : code.length < KUERZESTER_CODE && "code-zu-kurz",
+  ].filter(Boolean);
+  if (!kasten || !code || fehlt.length) {
+    const antwort = antworte(503);
+    // Nur welcher Punkt offen ist, nie ein Wert. Solange etwas fehlt, ist der Briefkasten ohnehin gesperrt.
+    antwort.headers.set("X-Briefkasten-Fehlt", fehlt.join(","));
+    return antwort;
+  }
 
   const weg = new URL(request.url).pathname.replace(/^\/api\/briefkasten\/?/, "");
   const eigentuemer = () => gleich(request.headers.get("X-Code") ?? "", code);

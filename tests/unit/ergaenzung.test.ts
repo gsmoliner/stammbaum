@@ -91,10 +91,18 @@ test("Briefkasten: Grenzen für Größe und Anzahl, nicht eingerichtet", async (
   for (let i = 0; i < 21; i++) mal.push((await rufe("PUT", `/antwort/${ID}`, { inhalt: "x" })).status);
   expect(mal.filter((s) => s === 204)).toHaveLength(20);
   expect(mal.at(-1)).toBe(429);
-  for (const env of [{ BRIEFKASTEN: undefined }, { BRIEFKASTEN_CODE: undefined }, { BRIEFKASTEN_CODE: "kurz" }]) {
+  for (const [env, fehlt] of [
+    [{ BRIEFKASTEN: undefined }, "speicher"],
+    [{ BRIEFKASTEN: "Text statt Speicher" }, "speicher"],
+    [{ BRIEFKASTEN_CODE: undefined }, "code"],
+    [{ BRIEFKASTEN_CODE: "x".repeat(19) }, "code-zu-kurz"],
+    [{ BRIEFKASTEN: undefined, BRIEFKASTEN_CODE: undefined }, "speicher,code"],
+  ] as const) {
     const antwort = await kasten(env).rufe("GET", "", { code: "kurz" });
-    expect([antwort.status, antwort.headers.get("X-Briefkasten")]).toEqual([503, "1"]);
+    expect([antwort.status, antwort.headers.get("X-Briefkasten"), antwort.headers.get("X-Briefkasten-Fehlt")]).toEqual([503, "1", fehlt]);
   }
+  const genau = "x".repeat(20);
+  expect((await kasten({ BRIEFKASTEN_CODE: genau }).rufe("GET", "", { code: genau })).status).toBe(204);
 });
 
 test("Formular: nur Lücken, nichts Vorhandenes, keine Krankheiten", () => {

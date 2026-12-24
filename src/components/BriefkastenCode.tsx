@@ -4,6 +4,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BriefkastenFehler } from "@/lib/briefkasten";
 
+const OFFEN: Record<string, string> = {
+  speicher: "Der Speicher BRIEFKASTEN fehlt.",
+  code: "Der Code BRIEFKASTEN_CODE fehlt.",
+  "code-zu-kurz": "Der Code BRIEFKASTEN_CODE hat weniger als 20 Zeichen.",
+};
+
 /** Einmaliges Verbinden mit dem Briefkasten. */
 export function BriefkastenCode({ onCode }: { onCode: (code: string) => Promise<void> }) {
   const id = useId();
@@ -18,9 +24,10 @@ export function BriefkastenCode({ onCode }: { onCode: (code: string) => Promise<
     try {
       await onCode(code.trim());
     } catch (f) {
-      const grund = f instanceof BriefkastenFehler ? f.grund : "netz";
+      const { grund, offen } = f instanceof BriefkastenFehler ? f : { grund: "netz", offen: [] };
       setzeFehler(
         grund === "code" ? "Dieser Code passt nicht. Er steht bei Cloudflare unter BRIEFKASTEN_CODE."
+        : offen.length ? `Der Briefkasten ist bei Cloudflare noch nicht fertig eingerichtet: ${offen.map((o) => OFFEN[o] ?? o).join(" ")}`
         : grund === "fehlt" ? "An dieser Adresse gibt es noch keinen Briefkasten. Er läuft nur an der neuen Adresse und muss dort eingerichtet sein."
         : "Das hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.",
       );

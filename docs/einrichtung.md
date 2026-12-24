@@ -37,7 +37,9 @@ Lesezugriffe am Tag, 1 GB Speicher.
 3. *Settings → Variables and Secrets → Add:* `BRIEFKASTEN_CODE`, verschlüsselt (*Encrypt*), selbst gewählt, mindestens
    20 Zeichen. Nie ins Repo oder in einen Chat.
 4. Projekt neu veröffentlichen, erst dann gelten die Einstellungen.
-5. In der App unter „Ergänzungen“ einmal denselben Code eingeben.
+   Die Einträge müssen für „Production“ gesetzt sein.
+5. In der App unter „Ergänzungen“ einmal denselben Code eingeben. Fehlt noch etwas, sagt die App was; ebenso der Kopf
+   `X-Briefkasten-Fehlt` der Adresse `/api/briefkasten` (`speicher`, `code`, `code-zu-kurz`).
 
 ## 3. Erster Start beim Hauptnutzer
 1. App-Link am PC öffnen, mit **seinem** Google-Konto anmelden, Zugriff erlauben.
