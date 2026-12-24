@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router";
+import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -86,6 +87,7 @@ export function Gast({ dateiId, onVerlassen, children }: Props) {
         {fehler && <p role="alert" className="font-medium text-destructive">{fehler}</p>}
       </form>
       <Button variant="ghost" className="mt-4 px-2" onClick={() => { vergissGast(); onVerlassen(); }}>Zum eigenen Stammbaum</Button>
+      <DatenschutzLink className="mt-4" />
     </main>
   );
 }

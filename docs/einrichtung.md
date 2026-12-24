@@ -17,9 +17,13 @@ vorgehen und diese Datei nachziehen.
    - Nutzertyp „Extern“, App-Name „Stammbaum“, Support- und Entwickler-E-Mail eintragen, **kein Logo**
      (ein Logo löst eine Markenprüfung aus).
    - Scope: `https://www.googleapis.com/auth/drive.file` (nicht sensibel).
-   - Veröffentlichungsstatus auf **„In Produktion“** setzen. Im Status „Testen“ dürfen nur eingetragene
-     Testnutzer und Anmeldungen laufen ab. Ob für `drive.file` ohne Logo wirklich keine Prüfung nötig ist,
-     beim Umschalten bestätigen (Annahme laut Google-Doku).
+   - *Branding:* Startseite `https://alois-ahnenbuch.pages.dev`, Datenschutz
+     `https://alois-ahnenbuch.pages.dev/datenschutz`, autorisierte Domain `alois-ahnenbuch.pages.dev`. Nutzungsbedingungen
+     sind freiwillig ([Google-Doku](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification)).
+   - Veröffentlichungsstatus auf **„In Produktion“** setzen. Im Status „Testen“ dürfen nur eingetragene Testnutzer
+     (höchstens 100), und ihre Zustimmung läuft nach 7 Tagen ab
+     ([Google-Doku](https://support.google.com/cloud/answer/15549945)). `drive.file` gilt als nicht sensibel und braucht
+     nur die einfache Prüfung ([Google-Doku](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)).
 4. *Anmeldedaten → OAuth-Client-ID:* Typ „Webanwendung“,
    autorisierte JavaScript-Quellen: `https://alois-ahnenbuch.pages.dev`, `https://<github-name>.github.io` und `http://localhost:5173`.
    Keine Weiterleitungs-URI nötig (Token-Modell).

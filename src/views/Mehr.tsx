@@ -1,6 +1,7 @@
 import { ALargeSmall, BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, Inbox, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { Speicherampel } from "@/components/Speicherampel";
 import { Speicherstatus } from "@/components/Rahmen";
@@ -112,6 +113,7 @@ export function Mehr() {
         </Link>
       </Button>
       <Speicherstatus />
+      <DatenschutzLink />
       {neu && <PersonHinzufuegen onZu={() => setzeNeu(false)} onFertig={(p) => void navigiere(`/person/${p.id}`)} />}
     </div>
   );

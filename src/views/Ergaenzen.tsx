@@ -1,5 +1,6 @@
 import { Check, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { DatumFeld } from "@/components/DatumFeld";
 import { NochJemandFelder } from "@/components/NochJemandFelder";
 import { Textfeld } from "@/components/Textfeld";
@@ -294,6 +295,7 @@ function Seite({ titel, kopf, children }: { titel: string; kopf?: React.Ref<HTML
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-8 lg:py-16">
       <h1 ref={kopf} tabIndex={-1} className="mb-3 text-4xl font-semibold outline-none wrap-break-word">{titel}</h1>
       {children}
+      <DatenschutzLink className="mt-8" />
     </main>
   );
 }
