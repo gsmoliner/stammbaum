@@ -122,8 +122,14 @@ export function berechneBaum(
     kaesten,
     mitte: { x, y },
     linien: zeichneLinien(baum, !!nurLesen, richtung, knoten, (k) => schluessel.get(k)!, (id) => platzhalter.has(id)),
-    rahmen: rahmenUm(kaesten, KASTEN),
+    // Vor der mittleren Person bleibt Platz für „+ Kind“, auch wenn dort noch niemand steht.
+    rahmen: rahmenUm(nurLesen ? kaesten : [...kaesten, neben(richtung, { x, y })], KASTEN),
   };
+}
+
+function neben(richtung: Richtung, { x, y }: { x: number; y: number }) {
+  const v = aufsBild(richtung, [0, istLiegend(richtung) ? 150 : 56]);
+  return { x: x + v.x, y: y + v.y };
 }
 
 function zuBuchstabe(g: Geschlecht): "M" | "F" {

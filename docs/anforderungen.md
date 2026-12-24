@@ -104,6 +104,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Schriftgrößen, Richtung wie am Bildschirm. Vorher stehen Blattzahl und Größe da. Vorne liegt ein Plan mit Anleitung und
   einer Linie zum Nachmessen; jedes Blatt trägt „Reihe 2, Blatt 5“, 1 cm Kleberand und Schnittlinien, leere Blätter
   entfallen. Auch als ein großes Blatt bis 5 m. Im Kästchen Name, Lebensjahre und Foto, kein Wohnort.
+- **Ergänzen im Stammbaum:** leere Felder für fehlende Eltern; bei der gewählten Person je Partnerschaft „+ Kind“ (beide
+  Eltern gleich eingetragen), ohne Partner auch „+ Partner/in“. In der Familienansicht am Handy stehen sie unter den
+  Kindern. Gäste sehen nichts davon.
 - Geschiedene Paare: gepunktete Linie mit dem Zeichen für Scheidung (zwei getrennte Ringe), Datum auf der Karte.
 - **Ganzer Stammbaum:** alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
   Hinspringen. Nur am PC angeboten; am Handy gibt es dafür „Alle Personen“.

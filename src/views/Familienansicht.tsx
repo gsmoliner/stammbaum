@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { Paarangaben } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
 import { PersonenZeile } from "@/components/PersonenZeile";
-import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
+import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
 import { cn } from "@/lib/utils";
@@ -38,7 +38,7 @@ interface Props {
 /** Stammbaum am Handy: Eltern oben, die Person in der Mitte, darunter Partner und Kinder. Antippen rückt in die Mitte. */
 export function Familienansicht({ person, vorigeId }: Props) {
   const { baum, gast } = useStand();
-  const [neu, setzeNeu] = useState<"vater" | "mutter">();
+  const [neu, setzeNeu] = useState<Bezug>();
   const eltern = elternVon(baum, person);
   const geschwister = geschwisterVon(baum, person);
   const familien = familienVon(baum, person);
@@ -52,7 +52,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
       <button
         key={art}
         type="button"
-        onClick={() => setzeNeu(art)}
+        onClick={() => setzeNeu({ person, art })}
         className="flex size-full min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-baumlinie p-2 text-center leading-tight outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <Plus aria-hidden="true" className="size-5" />
@@ -105,19 +105,28 @@ export function Familienansicht({ person, vorigeId }: Props) {
         {offen && (
           <>
             <Strich art={partnerIn(baum, offen, person) && paarart(baum, offen, !!gast)} />
-            <Familienblock familie={offen} person={person} vorigeId={vorigeId} />
+            <Familienblock familie={offen} person={person} vorigeId={vorigeId} onNeu={setzeNeu} />
+          </>
+        )}
+        {!offen && !gast && (
+          <>
+            <Strich />
+            <div className="grid grid-cols-2 gap-3">
+              <Ergaenzen art="partner" onKlick={() => setzeNeu({ person, art: "partner" })} />
+              <Ergaenzen art="kind" onKlick={() => setzeNeu({ person, art: "kind" })} />
+            </div>
           </>
         )}
         {weitere.map((f) => {
           const partner = partnerIn(baum, f, person);
           return (
             <Klappe key={f.id} name={f.id} titel={partner ? `${paarart(baum, f, !!gast) === "partner" ? "Weitere Partnerschaft" : "Weitere Ehe"} mit ${kurzName(partner)}` : "Weitere Kinder"}>
-              <Familienblock familie={f} person={person} vorigeId={vorigeId} />
+              <Familienblock familie={f} person={person} vorigeId={vorigeId} onNeu={setzeNeu} />
             </Klappe>
           );
         })}
       </div>
-      {neu && <PersonHinzufuegen bezug={{ person, art: neu }} onZu={() => setzeNeu(undefined)} />}
+      {neu && <PersonHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
     </div>
   );
 }
@@ -151,8 +160,27 @@ function Elternkarte({ person, markiert }: { person: Person; markiert: boolean }
   );
 }
 
-function Familienblock({ familie, person, vorigeId }: { familie: Familie; person: Person; vorigeId?: string }) {
-  const { baum } = useStand();
+/** Leeres Feld wie bei fehlenden Eltern, nur flacher. */
+const Ergaenzen = ({ art, onKlick }: { art: "partner" | "kind"; onKlick: () => void }) => (
+  <button
+    type="button"
+    onClick={onKlick}
+    className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-1 rounded-xl border-2 border-dashed border-baumlinie px-2 py-1 text-center leading-tight outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring"
+  >
+    <Plus aria-hidden="true" className="size-5 shrink-0" />
+    {art === "kind" ? "Kind" : "Partner/in"} hinzufügen
+  </button>
+);
+
+interface FamilienblockProps {
+  familie: Familie;
+  person: Person;
+  vorigeId?: string;
+  onNeu: (bezug: Bezug) => void;
+}
+
+function Familienblock({ familie, person, vorigeId, onNeu }: FamilienblockProps) {
+  const { baum, gast } = useStand();
   const partner = partnerIn(baum, familie, person);
   const kinder = kinderVon(baum, familie);
   return (
@@ -172,6 +200,12 @@ function Familienblock({ familie, person, vorigeId }: { familie: Familie; person
           <h2 className="mt-4 mb-1 px-1 font-sans font-semibold">{kinder.length === 1 ? "1 Kind" : `${kinder.length} Kinder`}</h2>
           <Personenliste personen={kinder} vorigeId={vorigeId} />
         </>
+      )}
+      {!gast && (
+        <div className={cn("mt-3 grid gap-3", !partner && "grid-cols-2")}>
+          {!partner && <Ergaenzen art="partner" onKlick={() => onNeu({ person, art: "partner" })} />}
+          <Ergaenzen art="kind" onKlick={() => onNeu({ person, art: "kind", familieId: familie.id })} />
+        </div>
       )}
     </>
   );

@@ -194,6 +194,43 @@ test("Baum: Alter, Verstorbene und Wohnort; Partner mit einem Klick verheiratet"
   await expect(page.getByRole("button", { name: /keine Heirat eingetragen/ }).first()).toBeVisible();
 });
 
+test("Baum: „+“ bei der gewählten Person trägt Kind und Partner richtig ein", async ({ page, isMobile }) => {
+  const eintragen = async (vorname: string) => {
+    await page.getByLabel("Vorname").fill(vorname);
+    await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+  };
+  // Zwei Ehen: Das Kind kommt zu der, bei der man drückt.
+  await page.goto("./#/baum/p_friedrich");
+  if (isMobile) await page.getByRole("button", { name: "Weitere Ehe mit Gertrude Muster" }).click();
+  await page.getByRole("button", { name: isMobile ? "Kind hinzufügen" : /^Kind hinzufügen für .*Gertrude/ }).last().click();
+  await expect(page.getByLabel("Anderer Elternteil").locator("option:checked")).toHaveText("Gertrude Muster");
+  await eintragen("Kurt");
+  await expect(page.getByRole("main").getByText("Kurt Muster").first()).toBeVisible();
+
+  // Ohne Partner stehen beide Möglichkeiten da, danach gibt es ein Paar.
+  await page.goto("./#/baum/p_monika");
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: /^Partner\/in hinzufügen/ }).click();
+  await eintragen("Emil");
+  await expect(page.getByRole("button", { name: /^Partner\/in hinzufügen/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /^Kind hinzufügen/ }).click();
+  await expect(page.getByLabel("Anderer Elternteil").locator("option:checked")).toHaveText("Emil");
+  await eintragen("Nora");
+  await expect(page.getByRole("main").getByText("Nora Muster").first()).toBeVisible();
+
+  // Auch im großen Baum und im Gesamtbild.
+  await page.goto("./#/baum/alle");
+  await page.getByRole("button", { name: /^Ignaz Muster/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Kind hinzufügen für Ignaz Muster" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Partner/in hinzufügen für Ignaz Muster" })).toBeVisible();
+  if (!isMobile) return;
+  await page.getByRole("complementary", { name: "Details zu Ignaz Muster" }).getByRole("button", { name: "Kind", exact: true }).click();
+  await eintragen("Lena");
+  await expect(page.getByRole("complementary", { name: "Details zu Ignaz Muster" }).getByText("Lena Muster")).toBeVisible();
+});
+
 test("Richtung: vier Möglichkeiten, gemerkt je Gerät, auch im ganzen Stammbaum", async ({ page, isMobile }) => {
   await page.goto("./#/baum/p_friedrich?gross=1");
   const mitte = async (id: string) => {

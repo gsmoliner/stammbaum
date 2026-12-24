@@ -1,8 +1,9 @@
 import type { ZoomTransform } from "d3";
 import { Printer } from "lucide-react";
-import { useMemo, useRef, type PointerEvent } from "react";
+import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
-import { Details, Kaestchen, Legende, Linien, Paare, Zoomleiste } from "@/components/Baumteile";
+import { Details, Ergaenzen, Kaestchen, Legende, Linien, Paare, Zoomleiste } from "@/components/Baumteile";
+import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { useAusschnitt, type Ausschnitt } from "@/lib/ausschnitt";
@@ -34,6 +35,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
   const schmal = useSchmal();
   const liegend = istLiegend(richtung);
   const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", undefined);
+  const [neu, setzeNeu] = useState<Bezug>();
   const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}`);
   const bild = useMemo(() => berechneGesamtbild(baum, mitteId, !!gast, richtung), [baum, mitteId, gast, richtung]);
   const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
@@ -87,6 +89,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
                 />
               ))}
               <Paare bild={bild} onFokus={zeige} />
+              {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KLEINER_KASTEN} onNeu={setzeNeu} />}
             </div>
             <Zoomleiste schmal={schmal && liegend} vergroessere={vergroessere} passeEin={passeEin} />
           </div>
@@ -97,10 +100,12 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
           key={gewaehlt.id}
           person={gewaehlt}
           istMitte={false}
+          onNeu={setzeNeu}
           oeffnen="Nur diesen Zweig zeigen"
           onZu={() => setzeGewaehltId(undefined)}
         />
       )}
+      {neu && <PersonHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
     </div>
   );
 }
