@@ -70,4 +70,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | Im Briefkasten liegt nur Verschlüsseltes, höchstens 30 Tage; Antworten sind asymmetrisch verschlüsselt | Weder Cloudflare noch jemand mit dem Link kann eine Antwort lesen. |
 | 2026-12-23 | Zugang des Eigentümers über einen Code, der als geheime Einstellung bei Cloudflare liegt | Ohne ihn könnte jeder den Speicher füllen; eine Google-Anmeldung zu prüfen hieße, dem Briefkasten Zugriff auf Drive zu geben. |
 | 2026-12-23 | KV statt D1 | Einträge verfallen von selbst, keine Tabellen einzurichten. Nachteil: Ein Rückzug kann eine Minute oder länger brauchen, bis er überall gilt. |
+| 2026-12-24 | Beim Zuordnen wird nur die Lage gemerkt; Namen mit genau derselben Lage zählen auf der Karte als ein Ort | Alte Ortsnamen sind Teil der Überlieferung. Ein eigenes Feld für „derselbe Ort“ ist damit unnötig. |
+| 2026-12-24 | „Das ist kein Ort“ ist ein Eintrag von Hand ohne Koordinaten | Passt ins bestehende Format, keine Migration nötig. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

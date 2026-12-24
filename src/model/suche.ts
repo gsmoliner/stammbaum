@@ -33,7 +33,7 @@ export function abstand(a: string, b: string): number {
 }
 
 // 0 = genau, höher = schlechter, undefined = passt nicht
-function bewerteWort(gesucht: string, wort: string): number | undefined {
+export function bewerteWort(gesucht: string, wort: string): number | undefined {
   if (wort === gesucht) return 0;
   if (wort.startsWith(gesucht)) return 1;
   if (gesucht.length >= 3 && wort.includes(gesucht)) return 2;

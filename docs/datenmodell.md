@@ -113,6 +113,7 @@ interface Medium extends Basis {
   titel?: string; datum?: Datum;
 }
 
+// Von Hand ohne lat/lon: „Das ist kein Ort“. Gleiche lat/lon: Namen für denselben Ort.
 interface Ort { name: string; lat?: number; lon?: number; quelle: "nominatim" | "hand"; }
 // daten: bei „person“ { person, familien } mit den Familien vor dem Löschen, bei „familie“ die gelöste Familie,
 // bei „medium“ { medium, personen } mit Stelle und Hauptfoto je Person.

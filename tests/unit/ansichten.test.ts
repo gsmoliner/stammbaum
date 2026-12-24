@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { sucheOrt } from "@/lib/ortssuche";
 import { berechneFaecher } from "@/model/faecher";
-import { kartenorte, ortsschluessel, suchtext } from "@/model/orte";
+import { aehnlicheOrte, angabenVon, berichtige, kartenorte, korrigiereSchreibweise, ortsschluessel, setzeOrte, suchtext, uebersprungen, verortet } from "@/model/orte";
 import { zeitleiste } from "@/model/zeitleiste";
 import { baum } from "./muster";
 
@@ -47,6 +47,34 @@ test("Karte: gleiche Orte zusammen, Filter nach Zeit und Familie", () => {
   expect(zahl(frueh) + zahl(spaet)).toBeLessThanOrEqual(zahl(alle));
   expect(frueh.flatMap((o) => o.eintraege).every((e) => e.jahr! < 1900)).toBe(true);
   expect(zahl(kartenorte(baum, { personId: "p_ignaz" }))).toBeLessThan(zahl(alle));
+});
+
+test("Orte: gleiche Lage zählt als ein Ort, Übersprungenes gilt als erledigt", () => {
+  const lage = { lat: 47, lon: 14, quelle: "hand" as const };
+  const neu = setzeOrte(baum, { musterdorf: { name: "Musterdorf", ...lage }, oberprob: { name: "Oberprob", ...lage }, galizien: { name: "Galizien", quelle: "hand" } }, "z");
+  const orte = kartenorte(neu);
+  const ort = orte.find(verortet)!;
+  expect(ort.schreibweisen.map((s) => s.name)).toEqual(["Musterdorf", "Oberprob"]);
+  expect(orte).toHaveLength(kartenorte(baum).length - 1);
+  expect(orte.filter(uebersprungen).map((o) => o.name)).toEqual(["Galizien"]);
+  expect(neu.personen).toBe(baum.personen);
+  expect(aehnlicheOrte(orte, "Oberprop, Land")).toEqual([ort]);
+  expect(setzeOrte(neu, { oberprob: undefined }, "z").orte.oberprob).toBeUndefined();
+});
+
+test("Orte: Schreibfehler ausbessern lässt Hausnummern und andere Teile stehen", () => {
+  expect(berichtige("Mustedorf 19", "Musterdorf")).toBe("Musterdorf 19");
+  expect(berichtige("Mustedorf 19a / Probe; 9999", "Musterdorf, Probe")).toBe("Musterdorf 19a / Probe; 9999");
+  expect(berichtige("Oberprob b. Mustedorf 3, Land", "Oberprob bei Musterdorf, Land")).toBe("Oberprob bei Musterdorf 3, Land");
+  expect(berichtige("Mustedorf 19, 9999", "Musterdorf, Land")).toBe("Musterdorf 19, Land, 9999");
+  const mitLage = setzeOrte(baum, { oberprob: { name: "Oberprob", lat: 47, lon: 14, quelle: "hand" } }, "z");
+  const vorher = angabenVon(baum, "oberprob").flatMap((a) => a.personen.map((x) => x.id));
+  const neu = korrigiereSchreibweise(mitLage, "oberprob", "Oberprobe", { von: "x", zeit: "z" });
+  expect(vorher.length).toBeGreaterThan(0);
+  expect(angabenVon(neu, "oberprob")).toEqual([]);
+  expect(angabenVon(neu, "oberprobe").flatMap((a) => a.personen.map((x) => x.id))).toEqual(vorher);
+  expect(neu.orte).toEqual({ oberprobe: { name: "Oberprobe", lat: 47, lon: 14, quelle: "hand" } });
+  expect(Object.keys(neu.personen).filter((id) => neu.personen[id] !== baum.personen[id]).every((id) => vorher.includes(id))).toBe(true);
 });
 
 beforeEach(() => void vi.useFakeTimers());

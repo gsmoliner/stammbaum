@@ -85,6 +85,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Geburts-, Wohn- und Sterbeorte auf einer Karte, Filter nach Person/Familie/Zeitraum.
 - Orte werden einmal gesucht (OpenStreetMap/Nominatim) und die Koordinaten gespeichert; der Nutzer kann
   falsch gefundene Orte auf der Karte korrigieren.
+- „Orte zuordnen“ listet alles ohne Lage samt den Personen, die häufigsten zuerst. Wege: anders suchen, wie ein schon
+  bekannter Ort, Nadel setzen oder „Das ist kein Ort“. Der überlieferte Name bei den Personen bleibt stehen.
+- „Schreibweise überall korrigieren“ bessert echte Tippfehler aus und zeigt vorher, wen es betrifft.
 
 ### Lücken und Fehler
 - Prüfliste mit Sprung zur Person: Begräbnis vor Tod, Tod vor Geburt, Eltern jünger als 12 bzw. älter als 60
