@@ -128,6 +128,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Zweig teilen** („Zweig teilen“ auf der Personenkarte oder unter „Familien-Link“): eigener Link mit eigenem Passwort,
   der nur eine Person, ihre Partner und alle Nachkommen samt deren Partnern zeigt, auf Wunsch auch die geraden
   Vorfahren. Mehrere Zweige gleichzeitig möglich, jeder einzeln abschaltbar. Es gelten dieselben Schutzregeln.
+- **„Gäste sehen diese Person“** je Person abschaltbar (unter „Bearbeiten“): Sie fehlt dann in jedem Link und im
+  Familienbuch, samt ihren Fotos und Hochzeiten. Geschichten, die sie nennen, stehen unter „Bitte erst lesen“.
+- **Vertrauliche Notiz** je Person: Lesen alle Bearbeiter, sie steht nie in Links, im Buch, im Ausdruck oder in der Datei für
+  andere Programme. In den eigenen Sicherungen ist sie enthalten.
 - Aktualisiert sich bei Änderungen höchstens einmal am Tag, sobald der Eigentümer mit Google verbunden ist, oder auf Klick.
 
 ### Ergänzungen von Verwandten
@@ -137,6 +141,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   verstorbenen Eltern und Großeltern. Nach Krankheiten und Todesursachen wird nicht gefragt. Bis zu 5 Fotos je Person.
 - Die Antwort steht als Vorschlag da, neu neben bisher. **Übernommen wird nur Angehaktes**, in einem Schritt und
   rückgängig machbar. Vorgewählt ist nur, was eine Lücke füllt. Danach noch 30 Tage nachzulesen.
+- **„Da fehlt noch jemand?“** Im selben Formular lassen sich fehlende nächste Verwandte vorschlagen (Geschwister, Kinder,
+  Partner, Eltern) mit Namen, Daten, „Woher weißt du das?“ und einem vertraulichen Feld. Neue Personen sind nie
+  vorgewählt. Die App nennt Personen, die es schon sein könnten, und lässt wählen, wohin die neue gehört.
+- Ein Kind aus einer anderen Beziehung erscheint wie jedes andere Kind, ohne Zusatz.
 - Gibt es nur an der Adresse bei Cloudflare, weil dort der Briefkasten läuft.
 
 ### Import und Export

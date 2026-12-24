@@ -1,6 +1,6 @@
 /** Aufbau von stammbaum.json, siehe docs/datenmodell.md. */
 export interface Stammbaum {
-  schemaVersion: 3;
+  schemaVersion: 4;
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -34,6 +34,10 @@ export interface Person extends Basis {
   religion?: string;
   ereignisse: Ereignis[];
   notiz?: string;
+  /** Nur für die Bearbeiter: steht nie in Links, im Buch oder in der Datei für andere Programme. */
+  vertraulich?: string;
+  /** Gäste sehen diese Person nicht. */
+  verborgen?: true;
   medienIds: string[];
   hauptfotoId?: string;
   /** Urkunden, Briefe und Ähnliches; getrennt von den Fotos, damit sie nirgends versehentlich erscheinen. */

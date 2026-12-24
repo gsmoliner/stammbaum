@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { alleOrte, EREIGNIS_NAMEN, vollerName } from "@/model/abfragen";
 import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
@@ -34,7 +35,9 @@ const WEITERE: EreignisArt[] = ["firmung", "wohnort", "sonstiges"];
 
 type Zeile = Omit<Ereignis, "datum"> & { datumText: string };
 type Formular = {
-  person: Pick<Person, "geschlecht"> & Record<"titel" | "vorname" | "nachname" | "rufname" | "beruf" | "ausbildung" | "religion" | "notiz", string>;
+  person: Pick<Person, "geschlecht"> & Record<"titel" | "vorname" | "nachname" | "rufname" | "beruf" | "ausbildung" | "religion" | "notiz" | "vertraulich", string>;
+  /** Gäste sehen die Person. */
+  sichtbar: boolean;
   weitereNamen: string;
   ereignisse: Zeile[];
 };
@@ -59,7 +62,9 @@ function ausPerson(p: Person): Formular {
       ausbildung: p.ausbildung ?? "",
       religion: p.religion ?? "",
       notiz: p.notiz ?? "",
+      vertraulich: p.vertraulich ?? "",
     },
+    sichtbar: !p.verborgen,
     weitereNamen: (p.weitereNamen ?? []).join(", "),
     ereignisse: [...p.ereignisse.map(zeile), ...fehlende.map((art) => ({ id: neueId("e"), art, datumText: "" }))],
   };
@@ -85,6 +90,7 @@ function wendeAn(p: Person, f: Formular): Person {
     nachname: nachname.trim(),
     geschlecht,
     weitereNamen: namen.length ? namen : undefined,
+    verborgen: f.sichtbar ? undefined : true,
     ereignisse,
   };
 }
@@ -241,6 +247,23 @@ function PersonFormular({ person }: { person: Person }) {
 
         <Teil wert="fotos" titel="Fotos">
           <Fotoleiste person={person} />
+        </Teil>
+
+        <Teil wert="vertraulich" titel="Vertrauliches und Gäste">
+          <div className="grid gap-5">
+            <div>
+              <div className="flex min-h-11 items-center gap-3">
+                <Switch id={`${id}-sichtbar`} aria-describedby={`${id}-sichtbar-hinweis`} checked={form.sichtbar} onCheckedChange={(sichtbar) => setzeForm((f) => ({ ...f, sichtbar }))} />
+                <Label htmlFor={`${id}-sichtbar`} className="flex min-h-11 items-center text-base">Gäste sehen diese Person</Label>
+              </div>
+              <p id={`${id}-sichtbar-hinweis`} className="leading-snug text-muted-foreground">
+                Ausgeschaltet fehlt sie im Familien-Link und im Familienbuch, samt ihren Fotos. Ein bestehender Link übernimmt das innerhalb eines Tages, sofort mit „Jetzt aktualisieren“.
+              </p>
+            </div>
+            <Feld id={`${id}-vertraulich`} beschriftung="Vertrauliche Notiz" hinweis="Lesen alle, die am Stammbaum mitarbeiten. Sie steht nie in einem Link und in keinem Buch.">
+              <Textarea id={`${id}-vertraulich`} aria-describedby={`${id}-vertraulich-hinweis`} value={form.person.vertraulich} onChange={(e) => setze("vertraulich", e.target.value)} />
+            </Feld>
+          </div>
         </Teil>
       </Accordion>
 

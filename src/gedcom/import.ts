@@ -156,6 +156,10 @@ class Leser {
         this.sammleReste(e, [], text || e.tag, reste);
       } else if (e.tag === "NOTE") {
         notizen.push(this.notiztext(e));
+      } else if (e.tag === "RESN" && text.toLowerCase() === "confidential") {
+        person.verborgen = true;
+      } else if (e.tag === "_VERTRAULICH") {
+        person.vertraulich = text;
       } else if (e.tag === "OBJE") {
         this.liesMedium(e, person, reste);
       } else if (e.tag === "ADDR" || e.tag === "PHON") {

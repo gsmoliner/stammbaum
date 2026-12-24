@@ -98,4 +98,10 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-24 | Google schickt bei der Einladung keine E-Mail | Sie würde auf eine unlesbare JSON-Datei führen; die App liefert eine eigene Nachricht mit dem richtigen Link. |
 | 2026-12-24 | Eigener und geteilter Stammbaum in zwei getrennten Datenbanken des Browsers, Wechsel mit Neuladen | So kann sich nie etwas vom einen in den anderen mischen. |
 | 2026-12-24 | „Von diesem Gerät entfernen“ prüft und löscht in einer Transaktion | Ein zweites Fenster könnte dazwischen etwas geändert haben, das noch nicht in Drive liegt. |
+| 2026-12-24 | Verwandte schlagen nur die nächsten Angehörigen der Person im Link vor | Vom Verwalter gewählt. Weiter weg wäre unklar, wohin jemand gehört. |
+| 2026-12-24 | Das Formular sagt, dass es Vorhandenes nicht zeigt; auf Doppelte weist die App erst beim Prüfen hin | Der Link soll nichts aus dem Stammbaum verraten. |
+| 2026-12-24 | „Woher weißt du das?“ kommt in die vertrauliche Notiz | Eine Quelle nennt oft Lebende. |
+| 2026-12-24 | Ausgeblendete Personen werden vor dem Auszug entfernt, nicht nur in der Ansicht versteckt | In der Datei für Gäste steht dann gar nichts von ihnen. |
+| 2026-12-24 | `schemaVersion` 4, obwohl nur Felder dazukamen | Eine ältere, noch offene Fassung der App würde ausgeblendete Personen sonst in den Familien-Link schreiben. |
+| 2026-12-24 | Sicherungen enthalten Vertrauliches (`RESN confidential`, `_VERTRAULICH`), die Datei für andere Programme nur den Vermerk, keine Notiz | Eine Sicherung muss alles wiederherstellen, die andere Datei gibt man weiter. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

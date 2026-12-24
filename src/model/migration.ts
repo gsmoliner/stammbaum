@@ -9,7 +9,7 @@ interface EintragV1 {
 }
 
 type StammbaumV1 = Omit<Stammbaum, "schemaVersion" | "verlauf"> & { schemaVersion: 1; verlauf?: EintragV1[] };
-type StammbaumV2 = Omit<Stammbaum, "schemaVersion"> & { schemaVersion: 2 };
+type StammbaumV2 = Omit<Stammbaum, "schemaVersion"> & { schemaVersion: 2 | 3 };
 
 /** Hebt ältere Daten auf den heutigen Aufbau. Gleiche Daten ergeben immer dasselbe Ergebnis. */
 export function migriere(alt: StammbaumV1 | StammbaumV2 | Stammbaum): Stammbaum {
@@ -17,8 +17,9 @@ export function migriere(alt: StammbaumV1 | StammbaumV2 | Stammbaum): Stammbaum 
     case 1:
       return migriere({ ...alt, schemaVersion: 2, verlauf: hebeVerlauf(alt) });
     case 2:
-      // Dokumente kamen dazu; Vorhandenes bleibt, wie es ist.
-      return { ...alt, schemaVersion: 3 };
+    case 3:
+      // Dokumente (3), Vertrauliches und ausgeblendete Personen (4) kamen dazu; Vorhandenes bleibt, wie es ist.
+      return { ...alt, schemaVersion: 4 };
     default:
       return alt;
   }

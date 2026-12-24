@@ -62,7 +62,7 @@ Picker gewählt).
 ## stammbaum.json
 ```ts
 interface Stammbaum {
-  schemaVersion: 3;                         // 2 seit 0.17.0: Verlauf mit Rückwegen · 3 seit 0.18.0: Dokumente
+  schemaVersion: 4;                         // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -88,6 +88,8 @@ interface Person extends Basis {
   titel?: string; beruf?: string; ausbildung?: string; religion?: string;
   ereignisse: Ereignis[];                       // Geburt, Taufe, Firmung, Tod, Begräbnis, Wohnort …
   notiz?: string;                               // Lebensgeschichte (mehrzeilig, beliebig lang)
+  vertraulich?: string;                         // nur für Bearbeiter: nie in Links, Buch oder Datei für andere Programme
+  verborgen?: true;                             // Gäste sehen die Person nicht (`src/model/verborgen.ts`)
   medienIds: string[]; hauptfotoId?: string;
   dokumentIds?: string[];                       // getrennt, damit Dokumente nirgends als Foto erscheinen
   elternFamilieId?: string;                     // Familie, in der die Person Kind ist
@@ -181,6 +183,8 @@ Umgesetzt in `src/drive/abgleich.ts` und `src/model/zusammenfuehren.ts`. Als Ver
 | `INDI` / `NAME Vorname /Nachname/`, `GIVN`, `SURN` | `Person.vorname`, `nachname` |
 | `NAME … 2 _RUFNAME` | `rufname` |
 | `SEX M/F` | `geschlecht` |
+| `RESN confidential` | `verborgen` |
+| `_VERTRAULICH` (nur in Sicherungen) | `vertraulich` |
 | `TITL`, `OCCU`, `EDUC`, `RELI` | `titel`, `beruf`, `ausbildung`, `religion` (mehrzeilig über `CONT`) |
 | `BIRT`/`BAPM`/`CONF`/`DEAT`/`BURI`/`RESI` mit `DATE`, `PLAC`, `NOTE` | `ereignisse[]` |
 | `DATE … 3 TIME HH:MM` | `Ereignis.zeit` |

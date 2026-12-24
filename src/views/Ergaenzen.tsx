@@ -1,8 +1,9 @@
 import { Check, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { DatumFeld } from "@/components/DatumFeld";
+import { NochJemandFelder } from "@/components/NochJemandFelder";
+import { Textfeld } from "@/components/Textfeld";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,12 +12,13 @@ import { briefkasten, BriefkastenFehler } from "@/lib/briefkasten";
 import { packeAntwort } from "@/lib/ergaenzungspaket";
 import { istGeheimnis, kennungAus, oeffneBitte, versiegle } from "@/lib/umschlag";
 import { ausgefuellt, FELDER, HOECHSTENS_FOTOS, type Ehe, type Feld, type Formular, type Formularperson, type Personenantwort } from "@/model/ergaenzung";
+import { nochJemandDa } from "@/model/nochjemand";
 import type { Geschlecht } from "@/model/typen";
 
 type Bilder = Record<string, { blob: Blob; adresse: string }>;
 
 const leereZeile: Ehe = { vorname: "", nachname: "", geschlecht: "u", datum: "", ort: "" };
-const leer = (): Personenantwort => ({ felder: {}, ehen: [], kinder: [], fotos: [] });
+const leer = (): Personenantwort => ({ felder: {}, ehen: [], kinder: [], nochJemand: [], fotos: [] });
 
 /** Seite für Verwandte: fehlende Angaben eintragen und zurückschicken. Ohne Anmeldung und ohne Einblick in den Stammbaum. */
 export function Ergaenzen({ geheim }: { geheim: string }) {
@@ -63,7 +65,7 @@ interface Entwurf {
 function liesEntwurf(name: string, anzahl: number): Entwurf {
   try {
     const e = JSON.parse(sessionStorage.getItem(name) ?? "null") as Entwurf | null;
-    if (e?.personen.length === anzahl) return { ...e, personen: e.personen.map((p) => ({ ...p, fotos: [] })) };
+    if (e?.personen.length === anzahl) return { ...e, personen: e.personen.map((p) => ({ ...leer(), ...p, fotos: [] })) };
   } catch {
     // Unlesbar: neu beginnen.
   }
@@ -90,7 +92,7 @@ function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
     setzeEntwurf((e) => ({ ...e, personen: e.personen.map((p, i) => (i === nr ? { ...p, ...neu } : p)) }));
   const etwasDa =
     entwurf.hinweis.trim() !== "" ||
-    entwurf.personen.some((p) => p.fotos.length || p.ehen.some(ausgefuellt) || p.kinder.some(ausgefuellt) || Object.values(p.felder).some((w) => w.trim()));
+    entwurf.personen.some((p) => p.fotos.length || p.ehen.some(ausgefuellt) || p.kinder.some(ausgefuellt) || p.nochJemand.some(nochJemandDa) || Object.values(p.felder).some((w) => w.trim()));
 
   const sende = async (e: FormEvent) => {
     e.preventDefault();
@@ -184,6 +186,7 @@ function Abschnitt({ person, erste, einzige, wert, onWert, bilder, onBilder }: A
       {person.kinder && (
         <Zeilen titel="Kinder" einzeln="Kind" datum="Geburtsdatum" ort="Geburtsort" knopf="Kind eintragen" zeilen={wert.kinder} onZeilen={(kinder) => onWert({ kinder })} />
       )}
+      {person.nochJemand && <NochJemandFelder name={person.name} du={du} zeilen={wert.nochJemand} onZeilen={(nochJemand) => onWert({ nochJemand })} />}
       {person.felder.includes("geschichte") && (
         <div className="grid gap-1.5">
           <Label htmlFor={`${id}-geschichte`} className="text-base">{du ? "Erzähl ein paar Zeilen über dich" : "Was soll man über diesen Menschen wissen?"}</Label>
@@ -196,17 +199,6 @@ function Abschnitt({ person, erste, einzige, wert, onWert, bilder, onBilder }: A
 }
 
 const HINWEISE: Partial<Record<Feld, string>> = { wohnort: "Nur der Ort, keine Adresse", geburtsname: "Der Name vor der ersten Heirat" };
-
-function Textfeld({ beschriftung, hinweis, wert, onWert }: { beschriftung: string; hinweis?: string; wert: string; onWert: (w: string) => void }) {
-  const id = useId();
-  return (
-    <div className="grid content-start gap-1.5">
-      <Label htmlFor={id}>{beschriftung}</Label>
-      <Input id={id} value={wert} maxLength={200} autoComplete="off" onChange={(e) => onWert(e.target.value)} aria-describedby={hinweis && `${id}-hinweis`} />
-      {hinweis && <p id={`${id}-hinweis`} className="text-muted-foreground">{hinweis}</p>}
-    </div>
-  );
-}
 
 interface ZeilenProps {
   titel: string;

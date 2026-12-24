@@ -14,20 +14,31 @@ import { heute, zeigeDatum } from "@/model/datum";
 import { hauptfoto } from "@/model/fotos";
 import type { Ereignis, Medium, Person, Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
+import { ohneVerborgene } from "@/model/verborgen";
 import { useFoto, useStand } from "@/stand/kontext";
 
 const UMFANG: Record<Buchumfang, string> = { person: "Nur diese Person", vorfahren: "Mit Vorfahren", nachkommen: "Mit Nachkommen" };
 
 /** Buch zum Drucken; was am Bildschirm steht, kommt aufs Papier. Auswahl in der Adresse, damit „Zurück“ stimmt. */
 export function Familienbuch() {
-  const { baum, zuletzt } = useStand();
-  const { id = zuletzt[0] ?? startpersonId(baum) ?? "" } = useParams();
+  const { baum: ganzer, zuletzt } = useStand();
+  const baum = useMemo(() => ohneVerborgene(ganzer), [ganzer]);
+  const { id = zuletzt.find((z) => z in baum.personen) ?? startpersonId(baum) ?? "" } = useParams();
   const [suche] = useSearchParams();
   const navigiere = useNavigate();
   const person = baum.personen[id];
   const gewaehlt = suche.get("umfang") ?? "";
   const umfang = gewaehlt in UMFANG ? (gewaehlt as Buchumfang) : "vorfahren";
   const alle = useMemo(() => (person ? buchkapitel(baum, person, umfang) : []), [baum, person, umfang]);
+  if (!person && ganzer.personen[id]) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+        <h1 className="text-3xl font-semibold sm:text-4xl">Familienbuch</h1>
+        <p className="mt-2 mb-6 text-lg">{kurzName(ganzer.personen[id])} ist für Gäste ausgeblendet und kommt daher in kein Buch. Das lässt sich unter „Bearbeiten“ ändern.</p>
+        <Personenwahl onWahl={(p) => void navigiere(`/buch/${p.id}`)} />
+      </div>
+    );
+  }
   if (!person) return <NichtGefunden />;
 
   const hoechstens = alle.length - 1;
@@ -65,6 +76,7 @@ export function Familienbuch() {
         <p className="mt-4 text-muted-foreground">
           {nummern.size === 1 ? "1 Person" : `${nummern.size} Personen`} · Für ein PDF im Druckfenster „Als PDF speichern“ wählen.
         </p>
+        {baum !== ganzer && <p className="mt-2 font-medium">Personen, die du für Gäste ausgeblendet hast, fehlen hier. Lebensgeschichten stehen unverändert im Buch und könnten sie trotzdem nennen.</p>}
       </div>
 
       {umfang !== "person" && <Deckblatt baum={baum} person={person} titel={titel} />}

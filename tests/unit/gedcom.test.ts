@@ -71,6 +71,8 @@ describe("Rundlauf mit Familie Muster", () => {
       ausbildung: "Volksschule\n3 Klassen Ackerbauschule\n\n1884 Lehre",
       medienIds: ["m_1"],
       hauptfotoId: "m_1",
+      verborgen: true,
+      vertraulich: "Nur für uns\n\nWoher: Erzählung",
       notiz: `${"Sehr lange Lebensgeschichte mit @ und Leerzeichen  ".repeat(30)}Ende\n1 NOTE sieht nur so aus\n  eingerückt`,
       ereignisse: [
         { id: "e1", art: "geburt", zeit: "04:30", ort: "Musterdorf" },
