@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useLocation } from "react-router";
 import type { Abgleich, Fernzustand } from "@/drive/abgleich";
 import { DriveAblage } from "@/drive/ablage";
 import { ladeGoogle, zugang } from "@/drive/anmeldung";
@@ -6,6 +7,7 @@ import * as ergaenzungen from "@/drive/ergaenzungen";
 import { aktualisiereWennNoetig, darfTeilen, ladeAlleLinks, ladeLink, schalteLinkAb, speichereLink } from "@/drive/familienlink";
 import { gleicheFotosAb, holeDatei } from "@/drive/fotos";
 import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
+import type { Urheber } from "@/model/bearbeiten";
 import type { Stammbaum } from "@/model/typen";
 import { fotostand, verbindung } from "@/speicher/browser";
 import type { Fotos } from "@/speicher/fotos";
@@ -31,6 +33,7 @@ export function useDrive(
   fotos: Fotos,
   uebernimm: (baum: Stammbaum) => void,
   ersetze: Stand["ersetze"],
+  urheber: () => Urheber,
 ): { bereit: boolean; drive?: DriveZugang } {
   const [zustand, setzeZustand] = useState<Fernzustand | undefined>(abgleich?.jetzt);
   // Ist die Anmeldung noch gültig, zuerst den neuesten Stand holen und erst dann anzeigen.
@@ -50,7 +53,12 @@ export function useDrive(
     const imHintergrund = () => {
       if (document.visibilityState === "hidden") abgleich.nochmal();
     };
-    const online = () => abgleich.nochmal();
+    const online = () => {
+      // Ohne Internet geöffnet, wurde noch gar nicht verbunden. Ein Anmeldefenster ginge ohne Klick nicht auf.
+      if (abgleich.jetzt.stand === "getrennt" && abgleich.jetzt.email && zugang()) void abgleich.verbinde(keinFormularOffen);
+      else abgleich.nochmal();
+      ladeGoogle().catch(() => {});
+    };
     document.addEventListener("visibilitychange", imHintergrund);
     window.addEventListener("online", online);
     return () => {
@@ -64,6 +72,13 @@ export function useDrive(
     const uhr = setTimeout(() => abgleich?.nochmal(), NEUER_VERSUCH);
     return () => clearTimeout(uhr);
   }, [abgleich, zustand]);
+
+  // Zwei Geräte haben gespeichert: zusammenführen, sobald kein Formular mehr offen ist.
+  const { pathname } = useLocation();
+  const zuKlaeren = zustand?.stand === "konflikt" && !zustand.streit && !zustand.ganz && !zustand.fehler;
+  useEffect(() => {
+    if (zuKlaeren && keinFormularOffen()) void abgleich?.klaere(urheber(), undefined, keinFormularOffen);
+  }, [abgleich, zuKlaeren, pathname, urheber]);
 
   // Fotos nach dem Stammbaum: Er sagt, welche es gibt. Danach auch, wenn hier neue dazukommen.
   const offeneFotos = useSyncExternalStore(fotos.beobachte, fotos.anzahlOffen);

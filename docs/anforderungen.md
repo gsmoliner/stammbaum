@@ -148,9 +148,20 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Ohne passenden Fotonamen schlägt die App anhand des Personennamens vor. Einzelne Fotos auch auf der Personenkarte.
   Original bleibt, zusätzlich verkleinerte Fassung (max. 1600 px) für die Anzeige. EXIF-Drehung beachten.
 
+### Ohne Internet
+- Je Gerät einschaltbar („Daten“, „Ohne Internet“), Voreinstellung aus. Dann öffnet die App samt Stammbaum und
+  verkleinerten Fotos auch ohne Netz und lässt sich installieren. Karte und große Dokumente brauchen Internet.
+- Änderungen gehen von selbst nach Google Drive, sobald das Netz zurück ist. Ist die Anmeldung inzwischen abgelaufen
+  oder war die App geschlossen, genügt „Jetzt sichern“.
+- Haben zwei Geräte geändert, führt die App beides zusammen, auch bei derselben Person. Nur bei derselben Angabe zeigt
+  sie beide Fassungen und fragt.
+
 ### Sicherung
 - Beim Start prüfen: letzte Sicherung älter als 7 Tage → neue Sicherung (`Sicherungen/` in Drive, GEDCOM +
   JSON, die letzten 12 behalten). Zusätzlich „Jetzt sichern“ und „Sicherung wiederherstellen“.
+- **Sicherung auf diesem Gerät:** „Alles herunterladen“ packt Stammbaum (GEDCOM und JSON), Fotos und Dokumente in eine
+  ZIP-Datei und nennt, was fehlt. Alle 30 Tage erinnert die Startseite daran, je Gerät abschaltbar.
+- Zurückspielen geht derzeit über die GEDCOM-Datei darin („Datei einlesen“), ohne Fotos und Verlauf.
 - Drive-Versionsverlauf ist eine zusätzliche, keine alleinige Sicherung.
 
 ### Bearbeiter freigeben (Phase 6)

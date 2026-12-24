@@ -85,4 +85,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-24 | Ampel statt Statuszeile; die Zahl offener Änderungen kommt aus dem Verlauf | Vom Nutzer gewünscht: Auf einen Blick sehen, dass nichts verloren geht. Der Verlauf zählt ohnehin schon jede Änderung. |
 | 2026-12-24 | Mehr Angaben zu Lebenden nur je Link und mit Warnung, Voreinstellung unverändert | Vom Verwalter gewünscht. Ein enger Kreis kann mehr sehen als entfernte Verwandte; bestehende Links ändern sich nicht. |
 | 2026-12-24 | „Bitte erst lesen“ prüft bei nahen Verwandten schon den Vornamen, bei anderen nur Vor- und Nachname nebeneinander | Geschichten nennen Kinder und Enkel meist nur beim Vornamen; bei allen anderen träfe das fast jede Geschichte. |
+| 2026-12-24 | Ohne Internet über einen eigenen kleinen Service Worker (`offline/sw.js`), ohne Zusatzpaket, nur auf Wunsch je Gerät | Rund 60 Zeilen genügen. Seiten kommen zuerst aus dem Netz, damit neue Fassungen sofort gelten. |
+| 2026-12-24 | Bei gleichzeitigen Änderungen nur nach derselben Angabe fragen, nicht nach der ganzen Person | Bei der Wahl zwischen zwei ganzen Fassungen ginge immer etwas verloren. |
+| 2026-12-24 | „Alles herunterladen“ als unverdichtete ZIP-Datei, selbst geschrieben | Jeder Computer öffnet sie. Fotos, PDF und Ton sind schon verdichtet, ein Paket brächte nichts. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

@@ -1,11 +1,14 @@
 import { Download, Eye, FileInput, History, ImagePlus } from "lucide-react";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Link } from "react-router";
+import { AllesHerunterladen } from "@/components/AllesHerunterladen";
+import { OhneInternet } from "@/components/OhneInternet";
 import { Papierkorb } from "@/components/Papierkorb";
 import { Sicherungen } from "@/components/Sicherungen";
 import { Speicherampel } from "@/components/Speicherampel";
 import { Button } from "@/components/ui/button";
 import { ladeAlsDatei } from "@/lib/ausgabe";
+import { offlineMoeglich } from "@/lib/offline";
 import { useStand } from "@/stand/kontext";
 
 export function Daten() {
@@ -40,6 +43,11 @@ export function Daten() {
           <Sicherungen drive={drive} />
         </Abschnitt>
       )}
+      {!beispiel && offlineMoeglich() && (
+        <Abschnitt titel="Ohne Internet" text="Öffnet den Stammbaum samt Fotos auch unterwegs. Was du änderst, geht nach Google Drive, sobald du wieder verbunden bist. Schalte es nur auf deinen eigenen Geräten ein.">
+          <OhneInternet />
+        </Abschnitt>
+      )}
       <Abschnitt titel="Fotos" text="Mehrere Fotos auf einmal hinzufügen. Die App schlägt vor, zu wem sie gehören, und du bestätigst.">
         <Button asChild>
           <Link to="/fotos">
@@ -65,8 +73,11 @@ export function Daten() {
       <Abschnitt titel="Papierkorb" text="Gelöschtes bleibt 30 Tage hier und lässt sich zurückholen.">
         <Papierkorb />
       </Abschnitt>
-      <Abschnitt titel="Als Datei sichern" text="Speichert alle Personen und Notizen in einer Datei, die auch andere Ahnenprogramme lesen. Fotos sind nicht enthalten.">
-        <Button onClick={() => ladeAlsDatei(baum)}>
+      <Abschnitt titel="Sicherung auf diesem Gerät" text="Lädt alle Personen, Notizen, Fotos und Dokumente in einer einzigen Datei herunter. Sie gehört dir, auch ohne Google.">
+        <AllesHerunterladen />
+      </Abschnitt>
+      <Abschnitt titel="Für andere Ahnenprogramme" text="Speichert alle Personen und Notizen in einer Datei, die auch andere Ahnenprogramme lesen. Fotos sind nicht enthalten.">
+        <Button variant="outline" onClick={() => ladeAlsDatei(baum)}>
           <Download aria-hidden="true" />
           Datei herunterladen
         </Button>
