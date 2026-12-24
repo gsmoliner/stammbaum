@@ -25,7 +25,7 @@ export function Bildnis({ person, groesse = "klein" }: { person: Person; groesse
     >
       {foto ? (
         // Köpfe sind auf Porträts meist im oberen Teil.
-        <img src={foto} alt="" className="size-full object-cover object-[50%_25%]" />
+        <img src={foto} alt="" className="bildnis size-full object-cover object-[50%_25%]" />
       ) : (
         (person.vorname || person.nachname || "?").charAt(0).toUpperCase()
       )}

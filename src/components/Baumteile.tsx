@@ -142,7 +142,7 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, gewaehlt, on
       )}
     >
       {seite && <span aria-hidden="true" className={cn("pointer-events-none absolute -inset-0.5 rounded-[inherit]", RAND[seite])} />}
-      {foto && <img src={foto} alt="" draggable={false} className="h-[72px] w-[45px] shrink-0 rounded-md object-cover object-[50%_25%]" />}
+      {foto && <img src={foto} alt="" draggable={false} className="bildnis h-[72px] w-[45px] shrink-0 rounded-md object-cover object-[50%_25%]" />}
       <span className="flex min-w-0 flex-col items-center">
         <span className={cn("line-clamp-2 font-serif text-[20.25px] leading-[1.15] font-semibold", foto && "max-w-full text-[18px] leading-[1.15] wrap-break-word hyphens-auto")}>{kurzName(person)}</span>
         <span className="mt-0.5">{lebensjahre(person)}</span>

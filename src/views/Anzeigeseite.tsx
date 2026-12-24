@@ -5,9 +5,15 @@ import { cn } from "@/lib/utils";
 const FARBEN: { wert: Farben; name: string; text: string }[] = [
   { wert: "hell", name: "Hell", text: "Die gewohnten Farben." },
   { wert: "warm", name: "Warm", text: "Wie altes Papier, angenehm am Abend." },
+  { wert: "wald", name: "Wald", text: "Helles Grün und Holz." },
+  { wert: "alpenblau", name: "Alpenblau", text: "Kühles Blau und Schneeweiß." },
+  { wert: "weinrot", name: "Weinrot", text: "Creme und Bordeaux wie ein Familienalbum." },
+  { wert: "lavendel", name: "Lavendel", text: "Zartes Violett und Grau." },
+  { wert: "foto", name: "Altes Foto", text: "Sepia, auch für die Fotos im Baum. Die Fotos selbst ändern sich nicht." },
   { wert: "dunkel", name: "Dunkel", text: "Helle Schrift auf dunklem Grund." },
+  { wert: "nacht", name: "Nacht", text: "Dunkelblau und Gold, sanfter als Dunkel." },
   { wert: "kontrast", name: "Hoher Kontrast", text: "Schwarz auf Weiß mit kräftigen Rändern." },
-  { wert: "geraet", name: "Wie mein Gerät", text: "Richtet sich nach der Einstellung von Handy oder Computer." },
+  { wert: "geraet", name: "Wie mein Gerät", text: "Hell oder Dunkel, wie bei Handy oder Computer eingestellt." },
 ];
 const GROESSEN: { wert: Groesse; name: string; schrift: string }[] = [
   { wert: "normal", name: "Normal", schrift: "text-[18px]" },
@@ -47,16 +53,32 @@ export function Anzeigeseite() {
                 <span className="block font-semibold">{name}</span>
                 <span className="block">{text}</span>
               </span>
-              {wert !== "geraet" && (
-                <span aria-hidden="true" data-farben={wert} className="flex size-11 shrink-0 items-end justify-center gap-1 rounded-md border-2 bg-background p-1">
-                  <span className="h-6 w-2.5 rounded-sm bg-primary" />
-                  <span className="h-4 w-2.5 rounded-sm bg-foreground" />
-                </span>
-              )}
+              {wert !== "geraet" && <Vorschau farben={wert} />}
             </label>
           ))}
         </fieldset>
       </Kasten>
     </div>
+  );
+}
+
+/** Ein kleiner Stammbaum in den Farben des Profils: zwei Eltern, ein Kind, ein Knopf. */
+function Vorschau({ farben }: { farben: Farben }) {
+  return (
+    <span aria-hidden="true" data-farben={farben} className="flex h-16 w-24 shrink-0 overflow-hidden rounded-md border-2 bg-baumflaeche">
+      <span className="flex w-4 flex-col items-center gap-1 bg-leiste pt-1.5">
+        <span className="h-1 w-2.5 rounded-full bg-primary" />
+        <span className="h-1 w-2.5 rounded-full bg-foreground" />
+        <span className="h-1 w-2.5 rounded-full bg-foreground" />
+      </span>
+      <span className="flex flex-1 flex-col items-center justify-center">
+        <span className="flex gap-1.5">
+          <span className="h-4 w-7 rounded-sm border-2 border-mann-rand bg-mann" />
+          <span className="h-4 w-7 rounded-sm border-2 border-frau-rand bg-frau" />
+        </span>
+        <span className="h-2 w-0.5 bg-baumlinie" />
+        <span className="h-4 w-9 rounded-sm bg-primary" />
+      </span>
+    </span>
   );
 }
