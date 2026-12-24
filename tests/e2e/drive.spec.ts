@@ -201,6 +201,21 @@ test("fremder Stammbaum schon in Drive: die nicht gewählte Fassung liegt danach
   await pruefeAmpel(page, "In Google Drive gesichert");
   await page.goto("./#/daten");
   await page.getByRole("button", { name: "Verbindung trennen" }).click();
+  // Das Trennen schreibt noch; erst danach löschen, sonst käme der gemeinsame Stand wieder.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<boolean>((ja) => {
+            const anfrage = indexedDB.open("stammbaum");
+            anfrage.onsuccess = () => {
+              const lies = anfrage.result.transaction("stand").objectStore("stand").get("verbindung");
+              lies.onsuccess = () => (anfrage.result.close(), ja(lies.result === undefined));
+            };
+          }),
+      ),
+    )
+    .toBe(true);
   // Wie bei einem Gerät, das schon vor dieser Fassung der App getrennt wurde: Der gemeinsame Stand fehlt.
   await page.evaluate(
     () =>

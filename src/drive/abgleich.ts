@@ -289,10 +289,12 @@ export class Abgleich {
     this.zustand = { stand: "getrennt" };
     this.melde(this.jetzt);
     this.gemerkteBasis = "";
+    // Zuerst aufheben, dann vergessen: Wird das Fenster dazwischen geschlossen, ist das Gerät einfach noch verbunden.
+    if (zuvor) {
+      const basis = bekannt ?? (await this.umgebung.basis.lade().catch(() => undefined));
+      await this.umgebung.basis.speichere(basis && { baum: basis.baum, version: basis.version, zuvor }).catch(() => {});
+    }
     await this.umgebung.merke(undefined);
-    if (!zuvor) return;
-    const basis = bekannt ?? (await this.umgebung.basis.lade().catch(() => undefined));
-    await this.umgebung.basis.speichere(basis && { baum: basis.baum, version: basis.version, zuvor });
   }
 
   private tausche(fern: Geladen) {
