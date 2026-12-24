@@ -246,6 +246,7 @@ test("Richtung: vier Möglichkeiten, gemerkt je Gerät, auch im ganzen Stammbaum
   }
   await page.goto("./#/baum/alle");
   await page.reload();
+  if (isMobile) await page.getByText("Richtung, Poster, Zeichenerklärung").click();
   await expect(wahl).toHaveValue("links");
   await expect(page.getByText("die ältesten rechts")).toBeVisible();
   await expect.poll(async () => (await mitte("p_karl")).x - (await mitte("p_friedrich")).x).toBeGreaterThan(50);
@@ -555,4 +556,22 @@ test("Familienbuch: Umfang wählen, Deckblatt für sich, Einzelperson ohne Deckb
   if (isMobile) return;
   const seiten = (await page.pdf({ preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page\b/g)!.length;
   expect(seiten).toBeGreaterThan(1);
+});
+
+test("Handy: zum ganzen Stammbaum aus der Familie und über „Mehr“, von dort zum Poster", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Am Computer steht der Knopf über dem Stammbaum");
+  await page.goto("./#/baum/p_friedrich");
+  await page.getByRole("link", { name: "Ganzer Stammbaum" }).click();
+  const bild = page.getByRole("group", { name: /^Ganzer Stammbaum/ });
+  // Ohne Rollen ganz zu sehen.
+  await expect(bild).toBeInViewport({ ratio: 0.95 });
+  await pruefeLesbarkeit(page);
+  await page.getByText("Richtung, Poster, Zeichenerklärung").click();
+  await expect(page.getByText("verheiratet", { exact: true })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("link", { name: "Als Poster drucken" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Als Poster drucken" })).toBeVisible();
+  await page.goto("./#/mehr");
+  await page.getByRole("link", { name: "Ganzer Stammbaum" }).click();
+  await expect(bild).toBeVisible();
 });

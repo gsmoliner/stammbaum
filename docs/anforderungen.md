@@ -108,8 +108,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Eltern gleich eingetragen), ohne Partner auch „+ Partner/in“. In der Familienansicht am Handy stehen sie unter den
   Kindern. Gäste sehen nichts davon.
 - Geschiedene Paare: gepunktete Linie mit dem Zeichen für Scheidung (zwei getrennte Ringe), Datum auf der Karte.
-- **Ganzer Stammbaum:** alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
-  Hinspringen. Nur am PC angeboten; am Handy gibt es dafür „Alle Personen“.
+- **Ganzer Stammbaum** (am Handy auch bei der Person in der Familienansicht und unter „Mehr“, dort sind Richtung, Poster und
+  Zeichenerklärung zugeklappt): alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
+  Hinspringen.
 - **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen).
 - Druckbar: „Drucken“ setzt Stammbaum und Fächer auf eine Seite A4 quer (A3 über die Skalierung im Druckdialog).
 

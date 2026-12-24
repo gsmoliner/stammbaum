@@ -11,7 +11,7 @@ import { useStand } from "@/stand/kontext";
 export function NutzungHinweis() {
   const { drive } = useStand();
   const einstellung = useEinstellung();
-  if (!drive || drive.geteiltVon || !einstellung?.an || einstellung.gesehen) return null;
+  if (!drive?.email || drive.geteiltVon || !einstellung?.an || einstellung.gesehen) return null;
   return (
     <section aria-label="Hinweis zur Nutzung" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-accent px-4 py-2 print:hidden">
       <p className="flex min-w-0 flex-[1_1_20rem] items-start gap-3 leading-snug">

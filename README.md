@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.41.0 | 2026-12-24 | „Ganzer Stammbaum“ auch am Handy, im Baum und unter „Mehr“, mit mehr Platz fürs Bild; von dort geht es auch zum Poster |
 | 0.40.0 | 2026-12-24 | „Verbesserung vorschlagen“ am Computer unten links, am Handy unter „Mehr“; die App merkt sich, wie sie bedient wird (ohne Namen und Inhalte, mit Hinweis, abschaltbar); Auswertung für den Verwalter unter „Daten“ |
 | 0.39.0 | 2026-12-24 | „+ Kind“ und „+ Partner/in“ direkt im Stammbaum bei der gewählten Person, am Handy unter der Familie |
 | 0.38.0 | 2026-12-24 | „Als Poster drucken“: der ganze Stammbaum oder ein Zweig auf A4- oder A3-Blättern zum Zusammenkleben, mit Plan, Schnittlinien und Kleberand, oder als ein großes Blatt für den Copyshop |

@@ -1,4 +1,4 @@
-import { ChevronDown, Network, Plus, UserRound } from "lucide-react";
+import { ChevronDown, Expand, Network, Plus, UserRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Paarangaben } from "@/components/Angehoerige";
@@ -93,6 +93,9 @@ export function Familienansicht({ person, vorigeId }: Props) {
             <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Ganze Karte</Link></Button>
             <Button asChild variant="outline" className="border-input bg-card">
               <Link to={`/baum/${person.id}?gross=1`}><Network aria-hidden="true" />Großer Baum</Link>
+            </Button>
+            <Button asChild variant="outline" className="border-input bg-card">
+              <Link to={`/baum/alle?person=${person.id}`}><Expand aria-hidden="true" />Ganzer Stammbaum</Link>
             </Button>
           </div>
         </section>

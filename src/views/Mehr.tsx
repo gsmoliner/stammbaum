@@ -1,4 +1,4 @@
-import { ALargeSmall, BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, Globe, Inbox, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
+import { ALargeSmall, BookOpen, ChartGantt, Database, Expand, Fan, GalleryHorizontalEnd, Globe, Inbox, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Aktualisieren } from "@/components/Aktualisieren";
@@ -28,6 +28,12 @@ export function Mehr() {
         </Button>
       )}
       <Aktualisieren size="lg" variant="outline" className="border-input bg-card" />
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/baum/alle">
+          <Expand aria-hidden="true" />
+          Ganzer Stammbaum
+        </Link>
+      </Button>
       <Button asChild size="lg" variant="outline" className="border-input bg-card">
         <Link to="/personen">
           <UsersRound aria-hidden="true" />
