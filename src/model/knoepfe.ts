@@ -58,5 +58,5 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Zum Stammbaum", "Zur Karte", "Zur Karte der Orte", "Zur neuen Adresse", "Zur Sicherung", "Zur Stammperson",
   "Zur Startseite", "Zurück zu allen Orten", "Zurück zu diesem Stand", "Zurück zum Stand davor", "Zurücksetzen",
   "Zurückziehen", "Zweig teilen", "Zweite Person",
-  "Auswertung ansehen", "Ausschalten", "Verstanden",
+  "Auswertung ansehen", "Richtung, Poster, Zeichenerklärung", "Ausschalten", "Verstanden",
 ]);

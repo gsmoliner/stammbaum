@@ -12,7 +12,7 @@ export function Mitschrift() {
   const { drive, beispiel, gast } = useStand();
   const { key, pathname } = useLocation();
   const art = useNavigationType();
-  const eigener = !!drive && !drive.geteiltVon && !beispiel && !gast;
+  const eigener = !!drive?.email && !drive.geteiltVon && !beispiel && !gast;
 
   useEffect(() => {
     schalteMitschrift(eigener);

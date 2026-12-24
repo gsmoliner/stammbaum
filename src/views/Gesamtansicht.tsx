@@ -1,5 +1,5 @@
 import type { ZoomTransform } from "d3";
-import { Printer } from "lucide-react";
+import { Printer, Settings2 } from "lucide-react";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { Details, Ergaenzen, Kaestchen, Legende, Linien, Paare, Zoomleiste } from "@/components/Baumteile";
@@ -47,20 +47,34 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
   });
   const gewaehlt = gewaehltId ? baum.personen[gewaehltId] : undefined;
 
+  const einstellungen = (
+    <>
+      <Richtungswahl className="lg:ml-auto" />
+      <Button asChild variant="outline" className="border-input bg-card">
+        <Link to="/poster"><Printer aria-hidden="true" />Als Poster drucken</Link>
+      </Button>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {seiten.size > 0 && <p>Von {kurzName(baum.personen[mitteId]!)} aus:</p>}
+        <Legende seiten={seiten} bild={bild} baum={baum} />
+      </div>
+    </>
+  );
   return (
     <div className="flex flex-1 flex-col lg:h-[calc(100dvh-3.5rem-1px)] lg:flex-none lg:flex-row">
       <div className="flex min-w-0 flex-1 flex-col gap-3 p-3 lg:p-5">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h1 className="text-xl font-semibold sm:text-3xl">Ganzer Stammbaum</h1>
           <p className="text-muted-foreground">{bild.kaesten.length} Personen, die ältesten {RICHTUNGEN.find((r) => r.wert === richtung)!.aelteste}</p>
-          <Richtungswahl className="lg:ml-auto" />
-          <Button asChild variant="outline" className="border-input bg-card">
-            <Link to="/poster"><Printer aria-hidden="true" />Als Poster drucken</Link>
-          </Button>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            {seiten.size > 0 && <p>Von {kurzName(baum.personen[mitteId]!)} aus:</p>}
-            <Legende seiten={seiten} bild={bild} baum={baum} />
-          </div>
+          {/* Am Handy zugeklappt, damit gleich der Stammbaum zu sehen ist. */}
+          {schmal ? (
+            <details className="w-full">
+              <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-medium text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
+                <Settings2 aria-hidden="true" className="size-5" />
+                Richtung, Poster, Zeichenerklärung
+              </summary>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pt-2">{einstellungen}</div>
+            </details>
+          ) : einstellungen}
         </div>
         <div className={cn("flex min-h-0 flex-1 gap-3", !liegend && "flex-col")}>
           <Ueberblick liegend={liegend} bild={bild} seiten={seiten} sichtbar={sichtbar} onZeige={zeige} />
@@ -68,7 +82,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
             ref={flaeche}
             role="group"
             aria-label="Ganzer Stammbaum, mit der Maus oder dem Finger verschiebbar"
-            className="relative h-[calc(100dvh-23.5rem)] min-h-80 min-w-0 flex-1 cursor-grab touch-none overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche active:cursor-grabbing lg:h-auto lg:min-h-0 lg:flex-1"
+            className="relative h-[calc(100dvh-26rem)] min-h-80 min-w-0 flex-1 cursor-grab touch-none overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche active:cursor-grabbing lg:h-auto lg:min-h-0 lg:flex-1"
             // Der Browser würde beim Weiterspringen mit der Tabulatortaste sonst selbst verschieben.
             onScroll={(e) => e.currentTarget.scrollTo(0, 0)}
           >
