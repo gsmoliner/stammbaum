@@ -174,7 +174,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   JSON, die letzten 12 behalten). Zusätzlich „Jetzt sichern“ und „Sicherung wiederherstellen“.
 - **Sicherung auf diesem Gerät:** „Alles herunterladen“ packt Stammbaum (GEDCOM und JSON), Fotos und Dokumente in eine
   ZIP-Datei und nennt, was fehlt. Alle 30 Tage erinnert die Startseite daran, je Gerät abschaltbar.
-- Zurückspielen geht derzeit über die GEDCOM-Datei darin („Datei einlesen“), ohne Fotos und Verlauf.
+- **„Sicherung zurückspielen“** („Daten“ und Willkommensseite) liest diese ZIP-Datei wieder ein: Stammbaum, Verlauf, Fotos und
+  Dokumente, auch in ein anderes Google-Konto. Zuerst eine Vorschau samt fehlender Dateien, dann die Rückfrage; mit Google
+  verbunden wird der jetzige Stand vorher gesichert. Nicht dabei sind Bilder aus dem Papierkorb, Prüfliste, Bearbeiter,
+  Familien-Links und offene Ergänzungen.
 - Drive-Versionsverlauf ist eine zusätzliche, keine alleinige Sicherung.
 
 ### Gemeinsam bearbeiten

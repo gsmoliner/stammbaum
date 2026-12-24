@@ -137,8 +137,9 @@ async function legeOriginaleAb(ordner: string, fotos: Fotos, baum: Stammbaum) {
       const [vorhanden] = await suche({ name: ablage, ordner, art: ORDNER });
       ziele.set(ablage, (vorhanden ?? (await legeOrdnerAn(ablage, ordner))).id);
     }
-    const { daten, name } = e.original!;
-    await ladeHoch({ name, parents: [ziele.get(ablage)!], appProperties: { medium: e.id } }, daten, daten.type || "application/octet-stream");
+    const { daten, name, pruefe } = e.original!;
+    const schonDa = pruefe && (await suche({ medium: e.id })).length > 0;
+    if (!schonDa) await ladeHoch({ name, parents: [ziele.get(ablage)!], appProperties: { medium: e.id } }, daten, daten.type || "application/octet-stream");
     const ohne = { ...fotos.eintrag(e.id)! };
     delete ohne.original;
     await fotos.lege([ohne]);

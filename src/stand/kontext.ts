@@ -59,7 +59,7 @@ export interface Stand {
   /** Text der letzten Änderung, solange sie sich rückgängig machen lässt. */
   letzteAenderung?: string;
   aendere: (text: string, wandle: (baum: Stammbaum, urheber: Urheber) => Stammbaum) => void;
-  /** Tauscht den ganzen Stammbaum samt Prüfliste, etwa nach dem Einlesen. Ohne `hinweise` bleibt die Prüfliste. */
+  /** Tauscht den ganzen Stammbaum samt Prüfliste, etwa nach dem Einlesen. Ohne `hinweise` ist es derselbe in anderem Stand: Prüfliste und Verlauf bleiben. */
   ersetze: (text: string, baum: Stammbaum, hinweise?: Hinweis[]) => void;
   rueckgaengig: () => void;
   urheber: () => Urheber;

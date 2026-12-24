@@ -7,7 +7,12 @@ export interface Fotoeintrag {
   /** Die Anzeigefassung liegt noch nicht in Google Drive. */
   offen: boolean;
   /** Bild in voller Größe; nur bis es in Google Drive liegt. */
-  original?: { daten: Blob; name: string };
+  original?: {
+    daten: Blob;
+    name: string;
+    /** Aus einer Sicherung: Vielleicht liegt es schon in Google Drive, dann nicht noch einmal hochladen. */
+    pruefe?: boolean;
+  };
 }
 
 export interface Fotolager {

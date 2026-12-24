@@ -1,4 +1,4 @@
-import { Download, Eye, FileInput, History, ImagePlus, UserPlus } from "lucide-react";
+import { ArchiveRestore, Download, Eye, FileInput, History, ImagePlus, UserPlus } from "lucide-react";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Link } from "react-router";
 import { AllesHerunterladen } from "@/components/AllesHerunterladen";
@@ -95,6 +95,14 @@ export function Daten() {
       </Abschnitt>
       <Abschnitt titel="Sicherung auf diesem Gerät" text="Lädt alle Personen, Notizen, Fotos und Dokumente in einer einzigen Datei herunter. Sie gehört dir, auch ohne Google.">
         <AllesHerunterladen />
+        {!beispiel && !drive?.geteiltVon && (
+          <Button asChild variant="outline" className="mt-3">
+            <Link to="/zurueckspielen">
+              <ArchiveRestore aria-hidden="true" />
+              Sicherung zurückspielen
+            </Link>
+          </Button>
+        )}
       </Abschnitt>
       <Abschnitt titel="Für andere Ahnenprogramme" text="Speichert alle Personen und Notizen in einer Datei, die auch andere Ahnenprogramme lesen. Fotos und vertrauliche Notizen sind nicht enthalten, Personen, die Gäste nicht sehen, schon.">
         <Button variant="outline" onClick={() => ladeAlsDatei(ohneVertrauliches(baum))}>
