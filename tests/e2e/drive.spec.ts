@@ -128,3 +128,33 @@ test("gelöschte Datei: es entsteht kein zweiter Stammbaum", async ({ page, goog
   expect(google.finde("stammbaum.json")).toHaveLength(0);
   await expect(titel(page, "Unser Stammbaum")).toBeVisible();
 });
+
+test("Verlauf: zurück zu einem früheren Stand, ältere Datei wird vorher aufgehoben", async ({ page, google }) => {
+  await beginneMitMuster(page, google);
+  await expect.poll(() => google.finde(/^stammbaum-.*\.json$/).length).toBe(1);
+  // So liegt der Stammbaum aus einer früheren Fassung der App in Drive.
+  const datei = google.finde("stammbaum.json")[0]!;
+  google.aendere(datei.id, JSON.stringify({ ...(JSON.parse(datei.inhalt) as object), schemaVersion: 1, verlauf: [] }));
+  await page.reload();
+  await status(page, "31 Personen · 10 Familien");
+  await neuePerson(page, "Lena");
+  await neuePerson(page, "Berta");
+  await expect.poll(() => vornamen(google)).toContain("Berta");
+  const alte = google.finde(/^stammbaum-vor-umstellung-/);
+  expect(alte).toHaveLength(1);
+  expect((JSON.parse(alte[0]!.inhalt) as { schemaVersion: number }).schemaVersion).toBe(1);
+
+  await page.goto("./#/daten");
+  await page.getByRole("link", { name: "Verlauf ansehen" }).click();
+  await expect(titel(page, "Änderungsverlauf")).toBeVisible();
+  await expect(page.getByText(/ Uhr · du$/)).toHaveCount(2);
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: /^Zurück zu diesem Stand: nach „Lena hinzugefügt“/ }).click();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Zurücksetzen" }).click();
+  await expect.poll(() => vornamen(google)).not.toContain("Berta");
+  expect(vornamen(google)).toContain("Lena");
+  await page.getByRole("button", { name: /^Zurück zu diesem Stand: nach „Berta hinzugefügt“/ }).click();
+  await page.getByRole("button", { name: "Zurücksetzen" }).click();
+  await expect.poll(() => vornamen(google)).toContain("Berta");
+});

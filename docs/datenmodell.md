@@ -51,7 +51,7 @@ Picker gewählt).
 ## stammbaum.json
 ```ts
 interface Stammbaum {
-  schemaVersion: 1;
+  schemaVersion: 2;                         // 2 seit 0.17.0: Verlauf mit Rückwegen
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -118,7 +118,18 @@ interface Ort { name: string; lat?: number; lon?: number; quelle: "nominatim" | 
 // daten: bei „person“ { person, familien } mit den Familien vor dem Löschen, bei „familie“ die gelöste Familie,
 // bei „medium“ { medium, personen } mit Stelle und Hauptfoto je Person.
 interface PapierkorbEintrag { geloescht: string; von: string; art: "person" | "familie" | "medium"; daten: unknown; }
-interface VerlaufEintrag { zeit: string; von: string; art: "neu" | "geaendert" | "geloescht"; id: string; felder?: string[]; }
+interface VerlaufEintrag {
+  zeit: string; von: string; text: string;      // „Maria Muster geändert“
+  details?: string[];                           // „Beruf: Tischlerin → Lehrerin“
+  personen: string[];                           // betroffene Personen
+  geloescht?: string[];                         // gelöschte Fotos
+  zurueck?: Rueckweg;                           // fehlt bei älteren (zusammen höchstens 400.000 Zeichen)
+}
+// Je Datensatz nur die geänderten Felder mit dem Wert davor; null: das Feld oder den Datensatz gab es nicht.
+interface Rueckweg {
+  meta?: { titel?: string; stammpersonId?: string | null };
+  personen?: Record<string, object | null>; familien?: Record<string, object | null>; medien?: Record<string, object | null>;
+}
 ```
 Sortierung und Anzeige leiten sich ab (Alter, Generationen, Geschwister); nichts Abgeleitetes speichern.
 

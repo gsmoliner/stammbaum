@@ -1,3 +1,4 @@
+import { migriere } from "@/model/migration";
 import type { Stammbaum } from "@/model/typen";
 
 /**
@@ -32,9 +33,9 @@ export class Unerreichbar extends Error {}
 export class Unlesbar extends Error {}
 
 export function pruefeStammbaum(daten: unknown): Stammbaum {
-  const baum = daten as Partial<Stammbaum> | null;
-  if (baum?.schemaVersion !== 1 || !baum.meta || !baum.personen || !baum.familien) {
+  const baum = daten as (Partial<Omit<Stammbaum, "schemaVersion">> & { schemaVersion?: number }) | null;
+  if (!baum || ![1, 2].includes(baum.schemaVersion!) || !baum.meta || !baum.personen || !baum.familien) {
     throw new Unlesbar("Unbekannter Aufbau der gespeicherten Daten");
   }
-  return baum as Stammbaum;
+  return baum.schemaVersion === 1 ? migriere(baum as Parameters<typeof migriere>[0]) : (baum as Stammbaum);
 }

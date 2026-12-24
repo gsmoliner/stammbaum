@@ -140,7 +140,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - „Bearbeiter einladen“: Eigentümer gibt den Drive-Ordner `Stammbaum` frei (Anleitung in der App, wenn möglich
   direkt per Drive-API mit E-Mail-Adresse und Rolle „Bearbeiter“).
 - Eingeladene öffnen die App, melden sich an und wählen die freigegebene Stammbaum-Datei einmal per Google-Dateiauswahl.
-- Änderungsverlauf: wer hat wann was geändert (je Person einsehbar).
+- Änderungsverlauf („Daten“, je Person auf der Personenkarte): wer hat wann was geändert, mit altem und neuem Wert.
+  „Zurück zu diesem Stand“ nimmt alles Spätere zurück; auch das steht im Verlauf und ist umkehrbar. Seither
+  Hinzugefügtes kommt in den Papierkorb.
 
 ## Bewusst nicht enthalten
 Sprachaufnahmen, Rezepte, Quellenverwaltung, DNA, Forschungsaufgaben, Abgleich mit Online-Datenbanken,

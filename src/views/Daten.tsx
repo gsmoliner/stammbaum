@@ -1,4 +1,4 @@
-import { Download, Eye, FileInput, ImagePlus } from "lucide-react";
+import { Download, Eye, FileInput, History, ImagePlus } from "lucide-react";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Papierkorb } from "@/components/Papierkorb";
@@ -52,6 +52,14 @@ export function Daten() {
             {verbunden ? " Das Hochladen läuft im Hintergrund." : " Verbinde dich mit Google, dann werden sie hochgeladen."}
           </p>
         )}
+      </Abschnitt>
+      <Abschnitt titel="Änderungsverlauf" text="Was wann geändert wurde. Du kannst zu einem früheren Stand zurück.">
+        <Button asChild variant="outline">
+          <Link to="/verlauf">
+            <History aria-hidden="true" />
+            Verlauf ansehen
+          </Link>
+        </Button>
       </Abschnitt>
       <Abschnitt titel="Papierkorb" text="Gelöschtes bleibt 30 Tage hier und lässt sich zurückholen.">
         <Papierkorb />

@@ -1,5 +1,6 @@
 import { DriveFehler } from "@/drive/anmeldung";
 import { angaben, inhalt, JSON_ART, ladeHoch, legeOrdnerAn, ORDNER, suche, type Datei } from "@/drive/dateien";
+import { hebeAuf } from "@/drive/sicherung";
 import { Konflikt, pruefeStammbaum, Unerreichbar, Unlesbar, type Ablage, type Geladen } from "@/speicher/ablage";
 import type { Stammbaum } from "@/model/typen";
 
@@ -12,6 +13,9 @@ const DATEI = "stammbaum.json";
 export class DriveAblage implements Ablage {
   /** Kennung des letzten eigenen Schreibversuchs, siehe `speichere`. */
   private versuch = "";
+
+  /** Inhalt in einem älteren Aufbau; wird aufgehoben, bevor ihn die erste Änderung ersetzt. */
+  private alterAufbau: string | undefined;
 
   constructor(public dateiId?: string) {}
 
@@ -26,7 +30,9 @@ export class DriveAblage implements Ablage {
     } catch {
       throw new Unlesbar("Die Datei in Google Drive ist beschädigt");
     }
-    return { baum: pruefeStammbaum(daten), version: datei.headRevisionId! };
+    const baum = pruefeStammbaum(daten);
+    this.alterAufbau = (daten as { schemaVersion: number }).schemaVersion === baum.schemaVersion ? undefined : roh;
+    return { baum, version: datei.headRevisionId! };
   }
 
   async speichere(baum: Stammbaum, version: string | undefined): Promise<string> {
@@ -34,6 +40,14 @@ export class DriveAblage implements Ablage {
     // Kam beim letzten Hochladen nur die Antwort nicht an, stammt die fremde Fassung in Wahrheit von hier.
     const eigene = !!this.versuch && datei?.appProperties?.versuch === this.versuch;
     if (datei && datei.headRevisionId !== version && !eigene) throw new Konflikt("In Drive wurde inzwischen gespeichert");
+
+    if (datei?.parents && this.alterAufbau) {
+      // Bearbeiter dürfen im Ordner des Eigentümers nichts anlegen; der Versionsverlauf von Drive bleibt auch dann.
+      await hebeAuf(datei.parents[0]!, this.alterAufbau).catch((e) => {
+        if (!(e instanceof DriveFehler)) throw e;
+      });
+      this.alterAufbau = undefined;
+    }
 
     this.versuch = [...crypto.getRandomValues(new Uint32Array(2))].map((n) => n.toString(36)).join("");
     const daten = JSON.stringify(baum);

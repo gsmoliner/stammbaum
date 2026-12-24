@@ -6,6 +6,7 @@ import type { Hinweis } from "@/gedcom/import";
 import type { Urheber } from "@/model/bearbeiten";
 import { raeumeAuf } from "@/model/papierkorb";
 import type { Stammbaum } from "@/model/typen";
+import { protokolliere } from "@/model/verlauf";
 import { pruefliste } from "@/speicher/browser";
 import type { Fotos } from "@/speicher/fotos";
 import type { Schreiber, Speicherstand } from "@/speicher/schreiber";
@@ -69,22 +70,30 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
   // Eine Fassung aus der Ferne ist keine eigene Änderung und daher nicht rückgängig zu machen.
   const uebernimm = useCallback((baum: Stammbaum) => setzeStand(({ hinweise }) => ({ baum, hinweise })), []);
 
-  const ersetze = useCallback<Stand["ersetze"]>((text, baum, hinweise) => {
-    setzeStand((s) => ({ baum, hinweise: hinweise ?? s.hinweise, vorher: { baum: s.baum, hinweise: s.hinweise }, text }));
-  }, []);
-
-  const { bereit, drive } = useDrive(abgleich, stand.baum, fotos, uebernimm, ersetze);
-  const email = drive?.email;
-
   const urheber = useCallback(
     // Bis zur Anmeldung bei Google ist nicht bekannt, wer gerade bearbeitet.
-    (): Urheber => ({ von: email ?? "lokal", zeit: new Date().toISOString() }),
-    [email],
+    (): Urheber => ({ von: abgleich?.jetzt.email ?? "lokal", zeit: new Date().toISOString() }),
+    [abgleich],
   );
+
+  const ersetze = useCallback<Stand["ersetze"]>((text, baum, hinweise) => {
+    const wer = urheber();
+    setzeStand((s) => ({
+      // Nach dem Einlesen haben alle Personen neue Kennungen: Der alte Verlauf passt nicht mehr dazu.
+      baum: hinweise
+        ? { ...baum, verlauf: [{ ...wer, text, personen: [] }] }
+        : protokolliere(s.baum, { ...baum, verlauf: s.baum.verlauf }, wer, text),
+      hinweise: hinweise ?? s.hinweise,
+      vorher: { baum: s.baum, hinweise: s.hinweise },
+      text,
+    }));
+  }, [urheber]);
+
+  const { bereit, drive } = useDrive(abgleich, stand.baum, fotos, uebernimm, ersetze);
 
   const aendere = useCallback<Stand["aendere"]>((text, wandle) => {
     const wer = urheber();
-    setzeStand(({ baum, hinweise }) => ({ baum: raeumeAuf(wandle(baum, wer), wer.zeit), hinweise, vorher: { baum }, text }));
+    setzeStand(({ baum, hinweise }) => ({ baum: raeumeAuf(protokolliere(baum, wandle(baum, wer), wer, text), wer.zeit), hinweise, vorher: { baum }, text }));
   }, [urheber]);
 
   const rueckgaengig = useCallback(() => {

@@ -1,6 +1,6 @@
 /** Aufbau von stammbaum.json, siehe docs/datenmodell.md. */
 export interface Stammbaum {
-  schemaVersion: 1;
+  schemaVersion: 2;
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -110,10 +110,27 @@ export interface PapierkorbEintrag {
   daten: unknown;
 }
 
+/**
+ * Werte vor einer Änderung. Je Datensatz nur die geänderten Felder; null heißt, dass es das Feld oder den ganzen
+ * Datensatz nicht gab.
+ */
+export interface Rueckweg {
+  meta?: { titel?: string; stammpersonId?: string | null };
+  personen?: Record<string, Record<string, unknown> | null>;
+  familien?: Record<string, Record<string, unknown> | null>;
+  medien?: Record<string, Record<string, unknown> | null>;
+}
+
 export interface VerlaufEintrag {
   zeit: string;
   von: string;
-  art: "neu" | "geaendert" | "geloescht";
-  id: string;
-  felder?: string[];
+  text: string;
+  /** Was sich geändert hat, für die Anzeige. */
+  details?: string[];
+  /** Betroffene Personen. */
+  personen: string[];
+  /** Gelöschte Fotos; ihre Bilder dürfen aus den Sammeldateien verschwinden. */
+  geloescht?: string[];
+  /** Fehlt bei älteren Einträgen, damit die Datei klein bleibt. */
+  zurueck?: Rueckweg;
 }

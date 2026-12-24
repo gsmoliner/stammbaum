@@ -72,4 +72,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | KV statt D1 | Einträge verfallen von selbst, keine Tabellen einzurichten. Nachteil: Ein Rückzug kann eine Minute oder länger brauchen, bis er überall gilt. |
 | 2026-12-24 | Beim Zuordnen wird nur die Lage gemerkt; Namen mit genau derselben Lage zählen auf der Karte als ein Ort | Alte Ortsnamen sind Teil der Überlieferung. Ein eigenes Feld für „derselbe Ort“ ist damit unnötig. |
 | 2026-12-24 | „Das ist kein Ort“ ist ein Eintrag von Hand ohne Koordinaten | Passt ins bestehende Format, keine Migration nötig. |
+| 2026-12-24 | Der Verlauf speichert je Änderung nur, was vorher in den geänderten Feldern stand | Jeder frühere Stand lässt sich daraus zusammensetzen, ohne ganze Kopien. Die Versionen in Drive verfallen laut Google nach 30 Tagen oder 100 Fassungen. |
+| 2026-12-24 | Rückwege zusammen höchstens 400.000 Zeichen, die ältesten fallen zuerst weg | Der Verlauf wird bei jedem Speichern mit hochgeladen. Weiter zurück helfen die Sicherungen. |
+| 2026-12-24 | Mitgeschrieben wird an einer Stelle durch Vergleich zweier Stände, nicht in jeder Funktion | Neue Funktionen stehen so von selbst im Verlauf. |
+| 2026-12-24 | Beim Heben auf `schemaVersion` 2 bleibt die alte Datei in „Sicherungen“ liegen | Vor jeder Umstellung eine Sicherung (`docs/datenmodell.md`). |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

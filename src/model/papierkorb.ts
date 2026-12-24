@@ -42,21 +42,17 @@ export function stelleWiederHer(baum: Stammbaum, eintrag: PapierkorbEintrag, urh
   const personen = { ...baum.personen };
   const familien = { ...baum.familien };
   let { medien } = baum;
-  let id: string;
   if (eintrag.art === "person") {
     const { person, familien: fruehere } = eintrag.daten as GeloeschtePerson;
-    id = person.id;
+    const { id } = person;
     const wieder = { ...person, rev: person.rev + 1, geaendert: urheber.zeit, geaendertVon: urheber.von, familienIds: [] };
     delete wieder.elternFamilieId;
     personen[id] = wieder;
     for (const f of fruehere) if (f) verbinde(personen, familien, f, urheber, id);
   } else if (eintrag.art === "familie") {
-    const familie = eintrag.daten as Familie;
-    id = familie.id;
-    verbinde(personen, familien, familie, urheber);
+    verbinde(personen, familien, eintrag.daten as Familie, urheber);
   } else {
     const foto = eintrag.daten as GeloeschtesFoto;
-    id = foto.medium.id;
     const mit = holeFotoZurueck(baum, foto, urheber);
     Object.assign(personen, mit.personen);
     medien = mit.medien;
@@ -68,7 +64,6 @@ export function stelleWiederHer(baum: Stammbaum, eintrag: PapierkorbEintrag, urh
     personen,
     familien,
     papierkorb: baum.papierkorb.filter((e) => e !== eintrag),
-    verlauf: [...baum.verlauf, { zeit: urheber.zeit, von: urheber.von, art: "neu", id }],
   };
 }
 
