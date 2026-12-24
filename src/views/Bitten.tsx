@@ -36,7 +36,7 @@ export function Bitten() {
   );
 }
 
-const fragen = (f: Formularperson) => [...f.felder.map((x) => FELDER[x]), f.ehen && "Hochzeit", f.kinder && "Kinder", "fehlende Verwandte", "Fotos"].filter(Boolean).join(", ");
+const fragen = (f: Formularperson) => [...f.felder.map((x) => FELDER[x]), f.ehen && "Hochzeit", f.nameDanach && "Name nach der Heirat", f.kinder && "Kinder", "fehlende Verwandte", "Fotos"].filter(Boolean).join(", ");
 
 function Formular({ person, zugang }: { person: Person; zugang: DriveZugang["ergaenzungen"] }) {
   const { baum } = useStand();

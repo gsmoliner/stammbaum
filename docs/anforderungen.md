@@ -142,6 +142,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   verstorbenen Eltern und Großeltern. Nach Krankheiten und Todesursachen wird nicht gefragt. Bis zu 5 Fotos je Person.
 - Die Antwort steht als Vorschlag da, neu neben bisher. **Übernommen wird nur Angehaktes**, in einem Schritt und
   rückgängig machbar. Vorgewählt ist nur, was eine Lücke füllt. Danach noch 30 Tage nachzulesen.
+- **Name nach der Heirat:** Bei „Hochzeit eintragen“ fragt das Formular für beide nach dem Nachnamen danach, bei schon
+  eingetragenen Hochzeiten einmal eigens (nicht bei Männern, nur ohne eingetragenen Namen). Voreingestellt ist „Weiß ich
+  nicht“. Beim Prüfen ist er ein eigener Vorschlag und wird zur Namensänderung mit Anlass Heirat und Datum der Hochzeit.
 - **„Da fehlt noch jemand?“** Im selben Formular lassen sich fehlende nächste Verwandte vorschlagen (Geschwister, Kinder,
   Partner, Eltern) mit Namen, Daten, „Woher weißt du das?“ und einem vertraulichen Feld. Neue Personen sind nie
   vorgewählt. Die App nennt Personen, die es schon sein könnten, und lässt wählen, wohin die neue gehört.

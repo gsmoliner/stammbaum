@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { DatumFeld } from "@/components/DatumFeld";
 import { FotoAufnehmen } from "@/components/FotoAufnehmen";
+import { HeiratsnameFeld } from "@/components/HeiratsnameFeld";
 import { NochJemandFelder } from "@/components/NochJemandFelder";
 import { Textfeld } from "@/components/Textfeld";
 import { Button } from "@/components/ui/button";
@@ -94,7 +95,7 @@ function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
     setzeEntwurf((e) => ({ ...e, personen: e.personen.map((p, i) => (i === nr ? { ...p, ...neu } : p)) }));
   const etwasDa =
     entwurf.hinweis.trim() !== "" ||
-    entwurf.personen.some((p) => p.fotos.length || p.ehen.some(ausgefuellt) || p.kinder.some(ausgefuellt) || p.nochJemand.some(nochJemandDa) || Object.values(p.felder).some((w) => w.trim()));
+    entwurf.personen.some((p) => p.fotos.length || p.nameDanach?.trim() || p.ehen.some(ausgefuellt) || p.kinder.some(ausgefuellt) || p.nochJemand.some(nochJemandDa) || Object.values(p.felder).some((w) => w.trim()));
 
   const sende = async (e: FormEvent) => {
     e.preventDefault();
@@ -166,6 +167,7 @@ interface AbschnittProps {
 function Abschnitt({ person, erste, einzige, wert, onWert, bilder, onBilder }: AbschnittProps) {
   const id = useId();
   const du = erste && !person.verstorben;
+  const vorname = person.name.split(" ")[0]!;
   const setze = (feld: Feld, w: string) => onWert({ felder: { ...wert.felder, [feld]: w } });
   return (
     <section aria-labelledby={`${id}-titel`} className="grid gap-5 rounded-xl border bg-card p-5 shadow-sm">
@@ -183,7 +185,18 @@ function Abschnitt({ person, erste, einzige, wert, onWert, bilder, onBilder }: A
         )}
       </div>
       {person.ehen && (
-        <Zeilen titel="Hochzeit" einzeln="Partnerin oder Partner" datum="Datum der Hochzeit" ort="Ort der Hochzeit" knopf="Hochzeit eintragen" zeilen={wert.ehen} onZeilen={(ehen) => onWert({ ehen })} />
+        <Zeilen titel="Hochzeit" einzeln="Partnerin oder Partner" datum="Datum der Hochzeit" ort="Ort der Hochzeit" knopf="Hochzeit eintragen" zeilen={wert.ehen} onZeilen={(ehen) => onWert({ ehen })}
+          danach={(z, setzeZeile) => (
+            <>
+              <HeiratsnameFeld beschriftung={du ? "Dein Nachname danach" : `Nachname von ${vorname} danach`} eigener={person.nachname} anderer={z.nachname} wert={z.nameDanach ?? ""} onWert={(nameDanach) => setzeZeile({ nameDanach })} />
+              <HeiratsnameFeld beschriftung={`Nachname von ${z.vorname.trim() || "Partnerin oder Partner"} danach`} eigener={z.nachname} anderer={person.nachname} wert={z.partnerDanach ?? ""} onWert={(partnerDanach) => setzeZeile({ partnerDanach })} />
+            </>
+          )}
+        />
+      )}
+      {/* Wer oben eine Hochzeit einträgt, wird dort gefragt und nicht noch einmal. */}
+      {person.nameDanach && (!wert.ehen.length || !!wert.nameDanach) && (
+        <HeiratsnameFeld beschriftung={du ? "Dein Nachname nach der Heirat" : `Nachname von ${vorname} nach der Heirat`} eigener={person.nachname} wert={wert.nameDanach ?? ""} onWert={(nameDanach) => onWert({ nameDanach })} />
       )}
       {person.kinder && (
         <Zeilen titel="Kinder" einzeln="Kind" datum="Geburtsdatum" ort="Geburtsort" knopf="Kind eintragen" zeilen={wert.kinder} onZeilen={(kinder) => onWert({ kinder })} />
@@ -210,9 +223,11 @@ interface ZeilenProps {
   knopf: string;
   zeilen: Ehe[];
   onZeilen: (zeilen: Ehe[]) => void;
+  /** Weitere Felder je Zeile. */
+  danach?: (zeile: Ehe, setze: (neu: Partial<Ehe>) => void) => ReactNode;
 }
 
-function Zeilen({ titel, einzeln, datum, ort, knopf, zeilen, onZeilen }: ZeilenProps) {
+function Zeilen({ titel, einzeln, datum, ort, knopf, zeilen, onZeilen, danach }: ZeilenProps) {
   const id = useId();
   const setze = (nr: number, neu: Partial<Ehe>) => onZeilen(zeilen.map((z, i) => (i === nr ? { ...z, ...neu } : z)));
   return (
@@ -233,6 +248,7 @@ function Zeilen({ titel, einzeln, datum, ort, knopf, zeilen, onZeilen }: ZeilenP
               <NativeSelectOption value="m">Männlich</NativeSelectOption>
             </NativeSelect>
           </div>
+          {danach?.(z, (neu) => setze(nr, neu))}
           <Button type="button" variant="ghost" className="justify-self-start self-end px-2" onClick={() => onZeilen(zeilen.filter((_, i) => i !== nr))}><Trash2 aria-hidden="true" />Entfernen</Button>
         </fieldset>
       ))}

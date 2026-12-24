@@ -1,10 +1,10 @@
 import { elternVon, ereignis, familienVon, kinderVon, kurzName, lebtVielleicht, partnerIn } from "@/model/abfragen";
 import { aendereFamilie, neueId, neuePerson, speicherePerson, verknuepfe, type Urheber } from "@/model/bearbeiten";
 import { leseDatum, zeigeDatum } from "@/model/datum";
-import { geburtsname, istGeburtsname } from "@/model/namen";
+import { geburtsname, istGeburtsname, mitHeiratsnamen, namenstext, ohneZusatz, spaetererName } from "@/model/namen";
 import { liesNochJemand, ROLLEN, uebernimmNochJemand, vorschlagNochJemand, type NochJemand } from "@/model/nochjemand";
-import { gleicherVorname } from "@/model/suche";
-import type { Datum, Ereignis, EreignisArt, Geschlecht, Person, Stammbaum } from "@/model/typen";
+import { gleicherVorname, vereinfache } from "@/model/suche";
+import type { Datum, Ereignis, EreignisArt, Familie, Geschlecht, Person, Stammbaum } from "@/model/typen";
 
 export const FELDER = {
   geburtsname: "Geburtsname",
@@ -29,6 +29,8 @@ export interface Formular {
 
 export interface Formularperson {
   name: string;
+  /** Für die Auswahl nach der Heirat; fehlt bei Links aus früheren Fassungen. */
+  nachname?: string;
   /** „Mutter“ oder „Großvater“; fehlt bei der Person, an die der Link geht. */
   wer?: string;
   verstorben: boolean;
@@ -37,7 +39,12 @@ export interface Formularperson {
   kinder: boolean;
   /** Fehlende Verwandte vorschlagen; fehlt bei Links aus früheren Fassungen. */
   nochJemand?: true;
+  /** Die Hochzeit ist eingetragen, der Name danach nicht; fehlt bei Links aus früheren Fassungen. */
+  nameDanach?: true;
 }
+
+/** Antwort „Wie bisher“. Kein Name, damit sie nie als solcher im Stammbaum landet. */
+export const NAME_BLIEB = "=";
 
 export interface Ehe {
   vorname: string;
@@ -45,6 +52,9 @@ export interface Ehe {
   geschlecht: Geschlecht;
   datum: string;
   ort: string;
+  /** Nachname der gefragten Person nach dieser Hochzeit, oder `NAME_BLIEB`; leer oder fehlend heißt nicht bekannt. */
+  nameDanach?: string;
+  partnerDanach?: string;
 }
 
 export interface Kind {
@@ -60,6 +70,8 @@ export interface Personenantwort {
   ehen: Ehe[];
   kinder: Kind[];
   nochJemand: NochJemand[];
+  /** Nachname nach einer schon eingetragenen Hochzeit, sonst wie bei `Ehe`. */
+  nameDanach?: string;
   /** Kennungen der mitgeschickten Bilder. */
   fotos: string[];
 }
@@ -93,6 +105,14 @@ function bisher(p: Person, feld: Feld): string | undefined {
   }
 }
 
+/** Die Hochzeit steht da, aber nicht, wie die Person danach hieß. Männer wie beim Geburtsnamen nicht eigens fragen. */
+function heiratsnameFehlt(p: Person, familien: Familie[]): boolean {
+  if (p.geschlecht === "m" || !familien.some((f) => ereignis(f, "heirat")) || p.namen?.some((n) => n.anlass === "heirat")) return false;
+  // „Anna Beispiel, geb. Muster“: Der Name im Stammbaum ist schon der spätere.
+  const geboren = geburtsname(p);
+  return !geboren || geboren === p.nachname;
+}
+
 /** Nur was fehlt. Nach Krankheiten und Todesursachen wird nie gefragt. */
 export function fragenAn(baum: Stammbaum, person: Person, wer?: string): Formularperson {
   const verstorben = !lebtVielleicht(person);
@@ -106,16 +126,18 @@ export function fragenAn(baum: Stammbaum, person: Person, wer?: string): Formula
   const kinder = familien.flatMap((f) => kinderVon(baum, f));
   return {
     name: kurzName(person),
+    ...(ohneZusatz(person.nachname) && { nachname: ohneZusatz(person.nachname) }),
     ...(wer && { wer }),
     verstorben,
     felder,
     ehen: !familien.length || familien.some((f) => partnerIn(baum, f, person) && !(ereignis(f, "heirat")?.datum && ereignis(f, "heirat")?.ort)),
     kinder: !kinder.length || kinder.some((k) => !ereignis(k, "geburt")?.datum),
     nochJemand: true,
+    ...(heiratsnameFehlt(person, familien) && { nameDanach: true }),
   };
 }
 
-export const hatFragen = (f: Formularperson) => f.felder.length > 0 || f.ehen || f.kinder;
+export const hatFragen = (f: Formularperson) => f.felder.length > 0 || f.ehen || f.kinder || !!f.nameDanach;
 
 const NAMEN: Record<Geschlecht, [string, string]> = {
   m: ["Vater", "Großvater"],
@@ -158,6 +180,11 @@ export function liesAntwort(roh: unknown): Antwort {
     };
   };
   const zeilen = (w: unknown) => liste(w, HOECHSTENS_ZEILEN).map(zeile).filter(ausgefuellt);
+  const danach = <K extends "nameDanach" | "partnerDanach">(w: unknown, feld: K) => {
+    const name = text(objekt(w)[feld]);
+    return (name ? { [feld]: name } : {}) as Partial<Record<K, string>>;
+  };
+  const ehen = (w: unknown) => liste(w, HOECHSTENS_ZEILEN).map((e): Ehe => ({ ...zeile(e), ...danach(e, "nameDanach"), ...danach(e, "partnerDanach") })).filter(ausgefuellt);
   const alles = objekt(roh);
   if (alles.schemaVersion !== 1) throw new Error("Antwort einer anderen Fassung der App");
   return {
@@ -172,7 +199,8 @@ export function liesAntwort(roh: unknown): Antwort {
             .map((f) => [f, text(felder[f], f === "geschichte" ? GESCHICHTE : LAENGE)] as const)
             .filter(([, wert]) => wert),
         ),
-        ehen: zeilen(objekt(p).ehen),
+        ehen: ehen(objekt(p).ehen),
+        ...danach(p, "nameDanach"),
         kinder: zeilen(objekt(p).kinder),
         nochJemand: liste(objekt(p).nochJemand, HOECHSTENS_ZEILEN).flatMap((n) => liesNochJemand(objekt(n), text) ?? []),
         fotos: liste(objekt(p).fotos, HOECHSTENS_FOTOS).map((f) => text(f)),
@@ -181,7 +209,8 @@ export function liesAntwort(roh: unknown): Antwort {
   };
 }
 
-export const ausgefuellt = (z: Ehe | Kind) => !!(z.vorname.trim() || z.nachname.trim() || z.datum.trim() || z.ort.trim());
+const hatAngaben = (z: Ehe | Kind) => !!(z.vorname.trim() || z.nachname.trim() || z.datum.trim() || z.ort.trim());
+export const ausgefuellt = (z: Ehe | Kind) => hatAngaben(z) || ("nameDanach" in z && !!z.nameDanach?.trim()) || ("partnerDanach" in z && !!z.partnerDanach?.trim());
 
 export interface Ziel {
   /** Kennung der vorhandenen Familie oder Person, sonst „neu“ oder „neu:“ mit der Familie. */
@@ -192,6 +221,19 @@ export interface Ziel {
 export type Vorschlag =
   | { id: string; art: "feld"; feld: Feld; neu: string }
   | { id: string; art: "ehe"; ehe: Ehe; ziele: Ziel[] }
+  | {
+      id: string;
+      art: "name";
+      name: string;
+      wessen: "person" | "partner";
+      /** Vorname der Partnerin oder des Partners. */
+      von?: string;
+      /** Datum aus der Antwort, falls die Hochzeit selbst keines hat. */
+      datum?: string;
+      /** Kennung des Vorschlags mit der Hochzeit; dessen Ziel gilt auch hier. */
+      zu?: string;
+      ziele: Ziel[];
+    }
   | { id: string; art: "kind"; kind: Kind; ziele: Ziel[] }
   | { id: string; art: "nochJemand"; wer: NochJemand; ziele: Ziel[]; aehnliche: Person[] };
 
@@ -214,17 +256,37 @@ export function vorschlaege(baum: Stammbaum, person: Person, antwort: Personenan
     const wert = feld.endsWith("datum") ? zeigeDatum(leseDatum(neu)!) : neu;
     return bisher(person, feld) === wert ? [] : [{ id: feld, art: "feld", feld, neu }];
   });
-  const ehen = antwort.ehen.map((ehe, i): Vorschlag => {
-    const mit = familien.flatMap((f) => {
-      const partner = partnerIn(baum, f, person);
-      return partner ? [{ partner, ziel: { wert: f.id, name: `Ehe mit ${name(partner)}` } }] : [];
-    });
+  const mit = familien.flatMap((f) => {
+    const partner = partnerIn(baum, f, person);
+    return partner ? [{ partner, ziel: { wert: f.id, name: `Ehe mit ${name(partner)}` } }] : [];
+  });
+  // „Wie bisher“ und was schon so dasteht, ist kein Vorschlag.
+  const neuerName = (n: string | undefined, bisheriger: string) => (n && n !== NAME_BLIEB && vereinfache(n) !== vereinfache(bisheriger) ? n : undefined);
+  const heute = (p: Person) => spaetererName(p) ?? p.nachname;
+  const nachHeirat = (id: string, n: string | undefined, dazu: { datum?: string; zu?: string; ziele?: Ziel[] } = {}): Vorschlag[] => {
+    const neu = neuerName(n, heute(person));
+    // Ohne eingetragene Partnerschaft lässt sich der Name trotzdem festhalten.
+    const eigene = mit.length ? mit.map((m) => m.ziel) : [{ wert: "neu", name: "Ohne Hochzeit" }];
+    return neu ? [{ id, art: "name", wessen: "person", name: neu, ziele: eigene, ...dazu }] : [];
+  };
+  const ehen = antwort.ehen.flatMap((ehe, i): Vorschlag[] => {
     const da = zuerst(mit, ({ partner }) => gleicherVorname(partner.vorname, ehe.vorname));
     const neu = { wert: "neu", name: "Neue Partnerschaft" };
     // Ohne Namen ist bei nur einer Partnerschaft die gemeint, sonst zählt der Vorname.
     const bekannt = da[0] && (gleicherVorname(da[0].partner.vorname, ehe.vorname) || (!ehe.vorname && da.length === 1));
-    const ziele = da.map((d) => d.ziel);
-    return { id: `ehe${i}`, art: "ehe", ehe, ziele: bekannt ? [...ziele, neu] : [neu, ...ziele] };
+    const vorhandene = da.map((d) => d.ziel);
+    const id = `ehe${i}`;
+    const hochzeit = hatAngaben(ehe);
+    const ziele = !hochzeit ? vorhandene : bekannt ? [...vorhandene, neu] : [neu, ...vorhandene];
+    const dazu = { ...(ehe.datum && { datum: ehe.datum }), ...(hochzeit && { zu: id, ziele }) };
+    const partner = (hochzeit ? bekannt : da.length === 1) ? da[0]!.partner : undefined;
+    const partnerName = neuerName(ehe.partnerDanach, partner ? heute(partner) : ehe.nachname);
+    const von = ehe.vorname || partner?.vorname;
+    return [
+      ...(hochzeit ? [{ id, art: "ehe" as const, ehe, ziele }] : []),
+      ...nachHeirat(`${id}-name`, ehe.nameDanach, dazu),
+      ...(partnerName ? [{ id: `${id}-partner`, art: "name" as const, wessen: "partner" as const, name: partnerName, ...(von && { von }), ziele, ...dazu }] : []),
+    ];
   });
   const kinder = antwort.kinder.map((kind, i): Vorschlag => {
     const da = zuerst(familien.flatMap((f) => kinderVon(baum, f)), (k) => gleicherVorname(k.vorname, kind.vorname));
@@ -235,7 +297,7 @@ export function vorschlaege(baum: Stammbaum, person: Person, antwort: Personenan
     return { id: `kind${i}`, art: "kind", kind, ziele: da[0] && gleicherVorname(da[0].vorname, kind.vorname) ? [...ziele, ...neu] : [...neu, ...ziele] };
   });
   const nochJemand = antwort.nochJemand.map((n, i): Vorschlag => ({ id: `noch${i}`, art: "nochJemand", wer: n, ...vorschlagNochJemand(baum, person, n) }));
-  return [...felder, ...ehen, ...kinder, ...nochJemand];
+  return [...felder, ...ehen, ...nachHeirat("nameDanach", antwort.nameDanach), ...kinder, ...nochJemand];
 }
 
 const lebensangabe = (e: Ereignis | undefined) => [e?.datum && zeigeDatum(e.datum), e?.ort].filter(Boolean).join(" · ") || undefined;
@@ -243,6 +305,11 @@ const lebensangabe = (e: Ereignis | undefined) => [e?.datum && zeigeDatum(e.datu
 /** Was jetzt an der Stelle steht, die der Vorschlag ändern würde. */
 export function jetzigerWert(baum: Stammbaum, person: Person, { vorschlag, ziel }: Auswahl): string | undefined {
   if (vorschlag.art === "feld") return bisher(person, vorschlag.feld);
+  if (vorschlag.art === "name") {
+    const familie = ziel ? baum.familien[ziel] : undefined;
+    const p = vorschlag.wessen === "person" ? person : familie && partnerIn(baum, familie, person);
+    return namenstext(p?.namen?.filter((n) => n.anlass === "heirat").at(-1)) || undefined;
+  }
   if (!ziel || ziel.startsWith("neu") || vorschlag.art === "nochJemand") return undefined;
   if (vorschlag.art === "ehe") return lebensangabe(baum.familien[ziel] && ereignis(baum.familien[ziel], "heirat"));
   return lebensangabe(baum.personen[ziel] && ereignis(baum.personen[ziel], "geburt"));
@@ -285,6 +352,7 @@ export function uebernimm(baum: Stammbaum, personId: string, auswahl: Auswahl[],
   const felder = auswahl.flatMap(({ vorschlag: v }) => (v.art === "feld" ? [v] : []));
   if (felder.length) stand = speicherePerson(stand, felder.reduce((p, v) => mitFeld(p, v.feld, v.neu), person()), wer);
 
+  const familieZu = new Map<string, string>();
   // Ehen vor Kindern, damit ein Kind zu einer eben eingetragenen Partnerschaft kommt.
   for (const { vorschlag: v, ziel } of auswahl) {
     if (v.art !== "ehe") continue;
@@ -297,8 +365,20 @@ export function uebernimm(baum: Stammbaum, personId: string, auswahl: Auswahl[],
     }
     const familie = stand.familien[familieId];
     if (!familie) continue;
+    familieZu.set(v.id, familieId);
     const ereignisse = trageEin(familie.ereignisse, "heirat", { datum: leseDatum(v.ehe.datum), ort: v.ehe.ort });
     stand = aendereFamilie(stand, familieId, { ereignisse, notiz: familie.notiz, kinderIds: familie.kinderIds, entfernt: [] }, wer);
+  }
+
+  // Nach den Ehen, damit das Datum der Hochzeit und neue Partner schon da sind.
+  for (const { vorschlag: v, ziel } of auswahl) {
+    if (v.art !== "name") continue;
+    const familie = stand.familien[(v.zu && familieZu.get(v.zu)) ?? ziel ?? ""];
+    const p = v.wessen === "person" ? person() : familie && partnerIn(stand, familie, person());
+    if (!p) continue;
+    const datum = (familie && ereignis(familie, "heirat")?.datum) ?? (v.datum ? leseDatum(v.datum) : undefined);
+    const mit = mitHeiratsnamen(p, { id: neueId("n"), name: v.name, anlass: "heirat", ...(datum && { datum }) });
+    if (mit !== p) stand = speicherePerson(stand, mit, wer);
   }
 
   for (const { vorschlag: v, ziel } of auswahl) {
