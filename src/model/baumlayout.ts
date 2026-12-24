@@ -15,8 +15,8 @@ export interface Kasten {
   personId: string;
   /** Leeres Feld zum Ergänzen eines Elternteils von `personId`. */
   fehlt?: "vater" | "mutter";
-  /** Es gibt Angehörige, die in diesem Ausschnitt nicht zu sehen sind. */
-  mehr: boolean;
+  /** Wer von den Angehörigen in diesem Ausschnitt nicht zu sehen ist, und in welcher Richtung er stünde. */
+  mehr: { wer: "eltern" | "kinder" | "partner"; x: number; y: number }[];
   /** Hier endet das Bild, obwohl die Eltern eingetragen sind. */
   weiter?: boolean;
 }
@@ -117,14 +117,22 @@ export function berechneBaum(
     const leer = platzhalter.get(k.data.id);
     const d = nachId.get(k.data.id);
     const partner = d ? familienVon(baum, baum.personen[d.id]!).map((f) => partnerIn(baum, f, baum.personen[d.id]!)?.id) : [];
-    const verwandte = d ? [...elternVon(baum, baum.personen[d.id]!).map((e) => e.id), ...d.rels.children, ...(mitPartnern ? partner : [])] : [];
+    const fehlt = (ids: (string | undefined)[]) => ids.some((id) => id !== undefined && !sichtbar.has(id));
+    const weiter = !!d && (k.is_ancestry || d.id === mitteId) && endet(d.id);
+    const neben = k.coparent ?? k.spouses?.[0] ?? k.spouse;
+    const mehr: Kasten["mehr"] = [];
+    // Am Rand der Vorfahren steht statt des Pfeils „weitere Vorfahren“.
+    if (d && !weiter && fehlt(elternVon(baum, baum.personen[d.id]!).map((e) => e.id))) mehr.push({ wer: "eltern", ...aufsBild(richtung, [0, -1]) });
+    if (d && fehlt(d.rels.children)) mehr.push({ wer: "kinder", ...aufsBild(richtung, [0, 1]) });
+    // Auf der freien Seite, nicht über dem Zeichen des Paares.
+    if (mitPartnern && fehlt(partner)) mehr.push({ wer: "partner", ...aufsBild(richtung, [neben && neben.x > k.x ? -1 : 1, 0]) });
     return {
       schluessel: schluessel.get(k)!,
       ...aufsBild(richtung, [k.x, k.y]),
       personId: leer?.personId ?? k.data.id,
       ...(leer && { fehlt: leer.fehlt }),
-      mehr: verwandte.some((id) => id !== undefined && !sichtbar.has(id)),
-      ...(d && (k.is_ancestry || d.id === mitteId) && endet(d.id) && { weiter: true }),
+      mehr,
+      ...(weiter && { weiter }),
     };
   });
 
@@ -137,7 +145,7 @@ export function berechneBaum(
     rahmen: rahmenUm(
       [
         ...kaesten,
-        ...(nurLesen ? [] : [neben(richtung, { x, y }, 150, 56)]),
+        ...(nurLesen ? [] : [neben(richtung, { x, y }, 150, 62)]),
         ...kaesten.filter((k) => k.weiter || (!nurLesen && !k.fehlt)).map((k) => neben(richtung, k, k.weiter ? -225 : -115, -56)),
       ],
       KASTEN,

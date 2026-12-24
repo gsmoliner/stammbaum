@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, UsersRound, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, UsersRound, X } from "lucide-react";
 import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -144,6 +144,8 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
     bild.linien.flatMap(({ zeichen: z }) => (z && person.familienIds.includes(z.familieId) ? [[z.familieId, z] as const] : [])),
   );
   const paare = familienVon(baum, person).filter((f) => partnerIn(baum, f, person));
+  // Im Gesamtbild sind die Generationen enger beisammen.
+  const vorne = mass === KASTEN ? 38 : 32;
   // Nahe der Mitte steht dafür schon ein leeres Feld.
   const eltern = bild.kaesten.some((k) => k.fehlt && k.personId === person.id) ? [] : fehlendeEltern(baum, person);
   const knopf = (bezug: Bezug, text: string, name: string) => (
@@ -153,8 +155,8 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
     </Bildknopf>
   );
   const rand = liegend ? mass.breite / 2 : mass.hoehe / 2;
-  // „weitere Vorfahren“ steht näher am Kästchen.
-  const weiter = kasten.weiter ? (liegend ? 215 : 50) : 0;
+  // „weitere Vorfahren“ und der Pfeil stehen näher am Kästchen.
+  const weiter = kasten.weiter ? (liegend ? 215 : 50) : kasten.mehr.some((m) => m.wer === "eltern") ? 14 : 0;
   return (
     <>
       {eltern.length > 0 && (
@@ -165,14 +167,14 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
           })}
         </div>
       )}
-      {/* Liegend ist zwischen den Partnern Platz, sonst steht der Knopf vor den beiden Kästchen, unter dem Zeichen in der Ecke. */}
+      {/* Liegend ist zwischen den Partnern Platz, sonst steht der Knopf vor den beiden Kästchen, unter Pfeil und Zeichen. */}
       {[...eigene].map(([familieId, z]) => (
-        <div key={familieId} className={HUELLE} style={ab(richtung, z, liegend ? 66 : rand + 32)}>
+        <div key={familieId} className={HUELLE} style={ab(richtung, z, liegend ? 66 : rand + vorne)}>
           {knopf({ person, art: "kind", familieId }, "Kind", `Kind hinzufügen für ${paarname(baum, familieId)}`)}
         </div>
       ))}
       {!eigene.size && (
-        <div className={cn(HUELLE, liegend && "flex-col")} style={ab(richtung, kasten, rand + (liegend ? (paare.length ? 52 : 78) : 32))}>
+        <div className={cn(HUELLE, liegend && "flex-col")} style={ab(richtung, kasten, rand + (liegend ? (paare.length ? 52 : 78) : vorne))}>
           {knopf({ person, art: "kind" }, "Kind", `Kind hinzufügen für ${kurzName(person)}`)}
           {!paare.length && knopf({ person, art: "partner" }, "Partner/in", `Partner/in hinzufügen für ${kurzName(person)}`)}
         </div>
@@ -201,36 +203,64 @@ export function WeitereVorfahren({ bild, richtung, onAufklappen, onFokus }: { bi
   ));
 }
 
-interface MittenknoepfeProps {
-  kaesten: Kasten[];
-  mass: { breite: number; hoehe: number };
-  /** Was der Knopf in diesem Bild bewirkt, für Vorlesen und Hinweis. */
-  name: "In die Mitte" | "Zweig zeigen";
+const FEHLT = { eltern: "Eltern anzeigen", kinder: "Alle Kinder anzeigen", partner: "Partner anzeigen" };
+
+interface EckknopfProps {
+  person: Person;
+  titel: string;
+  /** Mitte des Knopfs. */
+  x: number;
+  y: number;
   /** Zusatz zur Adresse. */
   frage?: string;
-  onFokus: (k: Kasten) => void;
+  onFokus: () => void;
+  children: React.ReactNode;
 }
 
-/** Das kleine Zeichen unten rechts am Kästchen. Eigener Knopf, denn das Kästchen selbst wählt nur aus. */
-export function Mittenknoepfe({ kaesten, mass, name, frage = "", onFokus }: MittenknoepfeProps) {
-  const { baum } = useStand();
+/** Kleiner Knopf am Rand eines Kästchens; öffnet den Stammbaum um diese Person. Das Kästchen selbst wählt nur aus. */
+function Eckknopf({ person, titel, x, y, frage = "", onFokus, children }: EckknopfProps) {
   const navigiere = useNavigate();
-  return kaesten.map((k) => (
+  return (
     <button
-      key={k.schluessel}
       type="button"
       data-blende
-      title={name === "In die Mitte" ? "In die Mitte stellen und mehr Verwandte zeigen" : "Nur den Zweig dieser Person zeigen"}
-      aria-label={`${name}: ${kurzName(baum.personen[k.personId]!)}`}
-      style={{ left: k.x + mass.breite / 2 - 26, top: k.y + mass.hoehe / 2 - 26 }}
+      title={titel}
+      aria-label={`${titel}: ${kurzName(person)}`}
+      style={{ left: x - 22, top: y - 22 }}
       className="group absolute flex size-[44px] cursor-pointer items-center justify-center outline-none print:hidden"
-      onClick={() => void navigiere(`/baum/${k.personId}${frage}`)}
-      onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFokus(k)}
+      onClick={() => void navigiere(`/baum/${person.id}${frage}`)}
+      onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFokus()}
     >
       <span className="flex size-[30px] items-center justify-center rounded-full border-2 border-primary bg-card shadow-sm group-hover:bg-primary group-hover:text-primary-foreground group-focus-visible:ring-4 group-focus-visible:ring-ring">
-        <Network aria-hidden="true" className="size-[17px]" />
+        {children}
       </span>
     </button>
+  );
+}
+
+/** Pfeile dorthin, wo Eltern, Kinder oder Partner eingetragen, aber nicht gezeichnet sind; sie rücken die Person in die Mitte. */
+export function Pfeile({ kaesten, frage, onFokus }: { kaesten: Kasten[]; frage?: string; onFokus: (k: Kasten) => void }) {
+  const { baum } = useStand();
+  return kaesten.flatMap((k) =>
+    k.mehr.map(({ wer, x, y }) => {
+      const Pfeil = y < 0 ? ArrowUp : y > 0 ? ArrowDown : x < 0 ? ArrowLeft : ArrowRight;
+      return (
+        // 7: Der Knopf sitzt mehr außen als innen, damit er keinen Text verdeckt.
+        <Eckknopf key={`${k.schluessel} ${wer}`} person={baum.personen[k.personId]!} titel={FEHLT[wer]} x={k.x + x * (KASTEN.breite / 2 + 7)} y={k.y + y * (KASTEN.hoehe / 2 + 7)} frage={frage} onFokus={() => onFokus(k)}>
+          <Pfeil aria-hidden="true" className="size-[19px]" />
+        </Eckknopf>
+      );
+    }),
+  );
+}
+
+/** Im ganzen Stammbaum sind alle zu sehen, dort führt ein Zeichen in der Ecke zum Zweig der Person. */
+export function Zweigknoepfe({ kaesten, onFokus }: { kaesten: Kasten[]; onFokus: (k: Kasten) => void }) {
+  const { baum } = useStand();
+  return kaesten.map((k) => (
+    <Eckknopf key={k.schluessel} person={baum.personen[k.personId]!} titel="Zweig zeigen" x={k.x + KLEINER_KASTEN.breite / 2 - 4} y={k.y + KLEINER_KASTEN.hoehe / 2 - 4} onFokus={() => onFokus(k)}>
+      <Network aria-hidden="true" className="size-[17px]" />
+    </Eckknopf>
   ));
 }
 
@@ -246,11 +276,12 @@ export function Anfangshinweis({ schmal, className }: { schmal: boolean; classNa
   );
 }
 
+const SEITENTEXT: Record<Elternseite, string> = { vater: "Seite des Vaters", mutter: "Seite der Mutter", beide: "über beide Seiten verwandt" };
 const PAARTEXT = { ehe: "verheiratet", partner: "keine Heirat eingetragen", getrennt: "geschieden" };
 
-/** Erklärt Farben, Linien und gedämpfte Kästchen, aber nur, was im Bild vorkommt. */
-export function Legende({ seiten, bild, baum, className }: { seiten: ReadonlyMap<string, Elternseite>; bild: Baumbild; baum: Stammbaum; className?: string }) {
-  const da = new Set(seiten.values());
+/** Erklärt Farben, Linien und gedämpfte Kästchen, aber nur, was im Bild vorkommt. `uebrige`: auch das Grau des Überblicks. */
+export function Legende({ seiten, bild, baum, uebrige, className }: { seiten: ReadonlyMap<string, Elternseite>; bild: Baumbild; baum: Stammbaum; uebrige?: boolean; className?: string }) {
+  const da = new Set(bild.kaesten.flatMap((k) => seiten.get(k.personId) ?? []));
   const arten = new Set(bild.linien.map((l) => l.art));
   const verstorben = bild.kaesten.some((k) => !k.fehlt && istVerstorben(baum.personen[k.personId]!));
   const paare = (["ehe", "partner", "getrennt"] as const).filter((a) => arten.has(a));
@@ -258,12 +289,18 @@ export function Legende({ seiten, bild, baum, className }: { seiten: ReadonlyMap
   const zeile = "flex items-center gap-2";
   return (
     <ul aria-label="Zeichenerklärung" className={cn("flex flex-wrap gap-x-4 gap-y-1 leading-tight", className)}>
-      {(["vater", "mutter"] as const).filter((s) => da.has(s)).map((s) => (
+      {(["vater", "mutter", "beide"] as const).filter((s) => da.has(s)).map((s) => (
         <li key={s} className={zeile}>
           <span aria-hidden="true" className={cn("h-5 w-8 rounded-md border border-baumlinie bg-card", RAND[s])} />
-          {s === "vater" ? "Seite des Vaters" : "Seite der Mutter"}
+          {SEITENTEXT[s]}
         </li>
       ))}
+      {uebrige && da.size > 0 && (
+        <li className={zeile}>
+          <span aria-hidden="true" className="h-3 w-6 bg-baumlinie/60" />
+          alle anderen, auch Angeheiratete und eigene Nachkommen
+        </li>
+      )}
       {paare.map((art) => (
         <li key={art} className={zeile}>
           <span aria-hidden="true" className="flex items-center">
@@ -300,8 +337,8 @@ export function Zoomleiste({ vergroessere, passeEin, schmal }: Pick<ReturnType<t
   );
 }
 
-/** Ocker am linken Rand für die Seite des Vaters, Violett am rechten für die der Mutter: auch ohne Farben zu unterscheiden. */
-const RAND = { vater: "border-l-8 border-vaterseite", mutter: "border-r-8 border-mutterseite" };
+/** Ocker links für die Seite des Vaters, Violett rechts für die der Mutter, Petrol auf beiden: auch ohne Farben zu unterscheiden. */
+const RAND = { vater: "border-l-8 border-vaterseite", mutter: "border-r-8 border-mutterseite", beide: "border-x-8 border-beideseiten" };
 
 interface KaestchenProps {
   kasten: Kasten;
@@ -376,7 +413,7 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort,
             <span className="truncate">{wohnort}</span>
           </span>
         )}
-        {seite && <span className="sr-only">, Seite {seite === "vater" ? "des Vaters" : "der Mutter"}</span>}
+        {seite && <span className="sr-only">, {SEITENTEXT[seite]}</span>}
       </span>
     </button>
   );

@@ -101,7 +101,7 @@ test("Ortssuche: höchstens eine Anfrage je Sekunde, zweiter Versuch ohne Gemein
   expect(zeiten[1]! - zeiten[0]!).toBeGreaterThanOrEqual(1000);
 });
 
-test("Seiten: Vater, Mutter, Halbgeschwister; ohne Angeheiratete, Geschwister und Nachkommen", () => {
+test("Seiten: Vater, Mutter, Halbgeschwister; Geschwister auf beiden; ohne Angeheiratete und Nachkommen", () => {
   const vonPeter = elternseiten(baum, "p_peter");
   expect(["p_friedrich", "p_johann", "p_josef"].map((id) => vonPeter.get(id))).toEqual(["vater", "vater", "vater"]);
   expect(vonPeter.get(elternVon(baum, baum.personen.p_peter!).find((e) => e.geschlecht === "w")!.id)).toBe("mutter");
@@ -112,7 +112,17 @@ test("Seiten: Vater, Mutter, Halbgeschwister; ohne Angeheiratete, Geschwister un
 
   const vonKarl = elternseiten(baum, "p_karl");
   // Vollgeschwister gehören zu beiden Seiten, eigene Kinder zu keiner.
-  expect(["p_josef", "p_friedrich", "p_maria"].filter((id) => vonKarl.has(id))).toEqual([]);
+  expect(vonKarl.get("p_josef")).toBe("beide");
+  expect(["p_friedrich", "p_maria"].filter((id) => vonKarl.has(id))).toEqual([]);
   expect([vonKarl.get("p_johann"), vonKarl.get("p_theresia")]).toEqual(["vater", "mutter"]);
   expect(elternseiten(baum, "p_johann").size).toBe(0);
+
+  // Sind die Eltern selbst verwandt, zählen ihre gemeinsamen Ahnen zu beiden Seiten, sie selbst nicht.
+  const verwandt = structuredClone(baum);
+  verwandt.personen.p_theresia!.elternFamilieId = "f_ahnen";
+  verwandt.personen.p_johann!.elternFamilieId = "f_ahnen";
+  verwandt.familien.f_ahnen = { ...Object.values(baum.familien)[0]!, id: "f_ahnen", partner1Id: "p_anna", partner2Id: undefined, kinderIds: ["p_theresia", "p_johann"] };
+  verwandt.personen.p_anna!.familienIds = ["f_ahnen"];
+  const seiten = elternseiten(verwandt, "p_karl");
+  expect([seiten.get("p_anna"), seiten.get("p_johann"), seiten.get("p_theresia")]).toEqual(["beide", "vater", "mutter"]);
 });

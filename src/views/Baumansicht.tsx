@@ -2,7 +2,7 @@ import type { ZoomTransform } from "d3";
 import { Expand, Printer } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { Anfangshinweis, Details, Ergaenzen, Kaestchen, Linien, Legende, Mittenknoepfe, Paare, Randknoepfe, WeitereVorfahren, Zoomleiste } from "@/components/Baumteile";
+import { Anfangshinweis, Details, Ergaenzen, Kaestchen, Linien, Legende, Paare, Pfeile, Randknoepfe, WeitereVorfahren, Zoomleiste } from "@/components/Baumteile";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
@@ -128,7 +128,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
               />
             ))}
             <Paare bild={bild} onFokus={zeige} />
-            <Mittenknoepfe kaesten={bild.kaesten.filter((k) => k.mehr && k.personId !== mitteId)} mass={KASTEN} name="In die Mitte" frage={vollbild ? "?gross=1" : undefined} onFokus={zeige} />
+            <Pfeile kaesten={bild.kaesten.filter((k) => k.personId !== mitteId)} frage={vollbild ? "?gross=1" : undefined} onFokus={zeige} />
             <WeitereVorfahren
               bild={bild}
               richtung={richtung}
