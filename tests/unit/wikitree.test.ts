@@ -70,7 +70,6 @@ test("Abweichende Tage und Orte blenden nichts aus, sie werden genannt und reihe
   const nah = { ...weit, id: 6, tod: "1890-04-12", geburtsort: "Musterdorf" };
   expect(ordne({ ...muster, personen: { p } }, p, [weit, nah]).treffer.map((t) => t.wer.id)).toEqual([6, 5]);
 });
-});
 
 test("Reihenfolge, Abgelehnte und Gleichnamige", () => {
   const p = person({});
