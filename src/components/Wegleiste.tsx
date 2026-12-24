@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight, House } from "lucide-react";
+import { ArrowLeft, ChevronRight, UserStar } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { Button } from "@/components/ui/button";
 import { kurzName } from "@/model/abfragen";
@@ -21,7 +21,7 @@ export function Wegleiste() {
   const spur = weg.spur.flatMap((id) => baum.personen[id] ?? []);
 
   return (
-    <nav aria-label="Weg" className="flex h-14 items-center gap-2 px-1 lg:px-5">
+    <nav aria-label="Weg" className="flex h-14 kompakt:h-12 items-center gap-2 px-1 lg:px-5">
       {zurueck && (
         <Button variant="ghost" className="min-w-0 shrink justify-start px-2 text-primary lg:max-w-[45%]" aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
           <ArrowLeft aria-hidden="true" />
@@ -48,7 +48,7 @@ export function Wegleiste() {
       )}
       <Button asChild variant="outline" className="ml-auto border-input bg-card max-lg:px-3">
         <Link to={ziel(start)} aria-label={`Zur Stammperson ${kurzName(baum.personen[start]!)}`}>
-          <House aria-hidden="true" />
+          <UserStar aria-hidden="true" />
           <span className="max-lg:hidden">Zur Stammperson</span>
           <span className="lg:hidden">Stammperson</span>
         </Link>

@@ -54,7 +54,7 @@ export function AntwortPruefen() {
   }, [verbunden, zugang, geheim, offen, fehler]);
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Antwort prüfen</h1>
       {offen ? (
         <Pruefung {...offen} />
@@ -187,7 +187,7 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
       </p>
       {anfrage.erledigt && <p className="mt-2 font-medium">Diese Antwort hast du schon bearbeitet.</p>}
       {teile.map(({ person, inhalt, liste }) => (
-        <section key={person.id} aria-label={kurzName(person)} className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
+        <section key={person.id} aria-label={kurzName(person)} className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
           <h2 className="mb-2 text-2xl font-semibold">{kurzName(person)}</h2>
           {!liste.length && !bilderVon(inhalt).length && <p className="text-muted-foreground">Nichts Neues.</p>}
           <ul className="divide-y">
@@ -227,7 +227,7 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
         </section>
       ))}
       {antwort.hinweis && (
-        <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
+        <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
           <h2 className="mb-2 text-2xl font-semibold">Nachricht dazu</h2>
           <p className="whitespace-pre-line wrap-break-word">{antwort.hinweis}</p>
         </section>

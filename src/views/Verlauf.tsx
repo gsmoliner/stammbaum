@@ -42,7 +42,7 @@ export function Verlauf() {
   const zurueckgenommen = wahl ? verlauf.length - 1 - wahl.stelle : 0;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">{person ? `Änderungen bei ${kurzName(person)}` : "Änderungsverlauf"}</h1>
       <p className="mt-3 text-lg">
         {!passend.length ? "Hier steht, was sich ändert, sobald du etwas bearbeitest."

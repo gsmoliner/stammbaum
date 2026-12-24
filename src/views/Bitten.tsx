@@ -21,13 +21,13 @@ export function Bitten() {
   if (!person) return <NichtGefunden />;
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">Um Ergänzung bitten</h1>
       <p className="mt-2 text-lg">Zu <Link to={`/person/${id}`} className="font-medium text-primary underline underline-offset-4">{vollerName(person)}</Link>. Wer den Link bekommt, trägt fehlende Angaben selbst ein. In den Stammbaum kommt nur, was du danach übernimmst.</p>
       {drive && verbunden ? (
         <Formular key={id} person={person} zugang={drive.ergaenzungen} />
       ) : (
-        <div className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
+        <div className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
           <p>{beispiel ? "Im Beispiel lassen sich keine Links verschicken." : "Dafür muss der Stammbaum mit Google verbunden sein."}</p>
           {drive && <Button className="mt-4" onClick={drive.verbinde} disabled={drive.stand === "verbindet"}>Mit Google verbinden</Button>}
         </div>
@@ -57,7 +57,7 @@ function Formular({ person, zugang }: { person: Person; zugang: DriveZugang["erg
   const offen = stand.anfragen.find((a) => a.personIds[0] === person.id && !a.antwort && !abgelaufen(a));
   if (offen) {
     return (
-      <section aria-label="Link verschicken" className="mt-6 rounded-xl border-2 border-primary bg-card p-5 shadow-sm">
+      <section aria-label="Link verschicken" className="mt-6 rounded-xl border-2 border-primary bg-card p-5 shadow-sm kompakt:p-4">
         <h2 className="mb-2 text-2xl font-semibold">Der Link ist bereit</h2>
         <p className="mb-3">Er gilt bis {new Date(offen.endet).toLocaleDateString("de-AT", { dateStyle: "long" })} und nur für {kurzName(person)}. Schick ihn nicht in eine Gruppe.</p>
         <BitteTeilen anfrage={offen} person={person} />
@@ -86,7 +86,7 @@ function Formular({ person, zugang }: { person: Person; zugang: DriveZugang["erg
     setzeWartet(false);
   };
   return (
-    <section aria-label="Fragen" className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
+    <section aria-label="Fragen" className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
       <h2 className="mb-2 text-2xl font-semibold">Was gefragt wird</h2>
       <p><strong>{kurzName(person)}:</strong> {fragen(fragenAn(baum, person))}</p>
       {weitere.length > 0 && (

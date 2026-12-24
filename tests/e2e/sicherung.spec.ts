@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FalschesGoogle } from "./google";
 import { pruefeLesbarkeit } from "./lesbarkeit";
+import { suchfeld } from "./suche";
 
 const BASIS = "http://localhost:4173/stammbaum/";
 const titel = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
@@ -16,7 +17,7 @@ const bild = (page: Page) =>
 
 async function oeffneJohann(page: Page) {
   await page.goto(`${BASIS}#/`);
-  await page.getByRole("main").getByRole("combobox").fill("Johann Mus");
+  await (await suchfeld(page)).fill("Johann Mus");
   await page.getByRole("option", { name: /^Johann Muster/ }).first().click();
   await expect(titel(page, "Johann Muster")).toBeVisible();
 }

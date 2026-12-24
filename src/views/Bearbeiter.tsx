@@ -17,7 +17,7 @@ export function Bearbeiter() {
   const { drive, beispiel } = useStand();
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Gemeinsam bearbeiten</h1>
       <p className="mt-2 text-lg">Wer eingeladen ist, sieht den ganzen Stammbaum samt allen Angaben zu Lebenden und kann alles ändern. Zum bloßen Ansehen gibt es den Familien-Link.</p>
       {drive?.geteiltVon ? (
@@ -97,7 +97,7 @@ function Verwaltung({ zugang }: { zugang: DriveZugang["bearbeiter"] }) {
         <p className="mt-2 text-muted-foreground">Solange die App bei Google im Testbetrieb läuft, muss der Verwalter diese Adresse dort zuerst als Testnutzer eintragen.</p>
       </Kasten>
       {(frisch || liste.length > 0) && (
-        <section aria-label="Link schicken" className="mt-6 rounded-xl border-2 border-primary bg-card p-5 shadow-sm">
+        <section aria-label="Link schicken" className="mt-6 rounded-xl border-2 border-primary bg-card p-5 shadow-sm kompakt:p-4">
           <h2 className="text-2xl font-semibold">{frisch ? "Eingeladen. Schick jetzt noch den Link" : "Link für Eingeladene"}</h2>
           <p className="mt-1 mb-3">{frisch && `${frisch} meldet sich damit an und wählt die Dateien einmal aus. `}Der Link gilt nur für eingeladene Google-Konten.</p>
           <NachrichtTeilen adresse={adresse} empfaenger={frisch} text="Hallo, hier kannst du unseren Stammbaum mit mir bearbeiten. Melde dich mit dem Google-Konto an, das ich eingeladen habe:" />

@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.32.0 | 2026-12-24 | Übersichtlicher am Handy: Größe „Kompakt“ voreingestellt, aufgeräumte Startseite mit einem Suchfeld, Reiter „Start“; Personenkarte zeigt Familie und Geschichte vor leeren Kästen |
 | 0.31.0 | 2026-12-24 | Der Ergänzungslink fragt nach dem Namen nach der Heirat, auch bei schon eingetragenen Hochzeiten; übernommen wird er als Namensänderung |
 | 0.30.0 | 2026-12-24 | Namensänderungen je Person (Heirat, Scheidung, Adoption …), Nachfrage beim Eintragen einer Heirat, Anzeige „…, geb. …“ |
 | 0.29.0 | 2026-12-24 | WikiTree-Suche mit eigenen Angaben (Name, Jahre, Geburtsort), von der Person aus oder frei über das Menü, strengerer Namensvergleich; „Foto aufnehmen“ mit der Kamera von Handy, Tablet oder Computer; Speicher-Ampel ist nur noch grün, wenn auch die Verbindung zu Google steht |

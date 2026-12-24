@@ -5,6 +5,14 @@
 @import "@fontsource-variable/source-sans-3/wght.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Weniger Abstand, wo es eng wird; die Schrift dazu steht unten bei html. */
+@custom-variant kompakt {
+  @media screen {
+    &:where([data-groesse="kompakt"] *) {
+      @slot;
+    }
+  }
+}
 
 /* Alle Farben laufen über diese Variablen; je Farbprofil ein Satz (src/lib/anzeige.ts). Gedruckt wird immer hell. */
 :root,
@@ -443,6 +451,15 @@
   @media screen {
     html {
       font-size: calc(112.5% * var(--groesse, 1));
+    }
+    /* Kompakt: Fließtext 16 px, Überschriften noch etwas mehr zurück. Tippflächen bleiben bei 44 px (2.75rem). */
+    html[data-groesse="kompakt"] {
+      --text-lg: 1.0625rem;
+      --text-xl: 1.125rem;
+      --text-2xl: 1.25rem;
+      --text-3xl: 1.5rem;
+      --text-4xl: 1.75rem;
+      --text-5xl: 2rem;
     }
   }
   body {

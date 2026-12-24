@@ -68,7 +68,7 @@ export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-4xl font-semibold">Aus WinAhnen einlesen</h1>
       <p className="mt-3 text-lg">
         Wähle die Datei mit der Endung „.ged“. Du siehst zuerst eine Vorschau, übernommen wird noch nichts. Die Datei

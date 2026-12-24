@@ -43,7 +43,7 @@ export function BriefkastenCode({ onCode }: { onCode: (code: string) => Promise<
     }
   };
   return (
-    <form onSubmit={(e) => void sende(e)} className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
+    <form onSubmit={(e) => void sende(e)} className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
       <h2 className="text-2xl font-semibold">Briefkasten verbinden</h2>
       <p className="mt-2">Antworten kommen verschlüsselt in einem Briefkasten an. Dafür fragt die App einmal nach dem Code und danach nicht mehr.</p>
       <Label htmlFor={id} className="mt-4 text-base">Code des Briefkastens</Label>

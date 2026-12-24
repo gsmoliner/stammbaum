@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { FalschesGoogle } from "./google";
 import { pruefeLesbarkeit } from "./lesbarkeit";
+import { suchfeld } from "./suche";
 
 test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page, context, browser }) => {
   const google = new FalschesGoogle();
@@ -58,7 +59,7 @@ test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page
   await gast.getByRole("button", { name: "Stammbaum öffnen" }).click();
   await expect(gast.getByRole("heading", { name: "Wer bist du?" })).toBeVisible({ timeout: 15_000 });
   await pruefeLesbarkeit(gast);
-  await gast.getByRole("main").getByRole("combobox").fill("Peter Mus");
+  await (await suchfeld(gast)).fill("Peter Mus");
   await gast.getByRole("option", { name: /Peter Muster/ }).click();
   await expect(gast).toHaveURL(/#\/baum\//);
   await expect(gast.getByRole("button", { name: /hinzufügen/ })).toHaveCount(0);
@@ -66,7 +67,7 @@ test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page
   await expect(gast.getByRole("heading", { level: 1, name: "Hallo Peter!" })).toBeVisible({ timeout: 15_000 });
 
   // Freigegebene Geschichte ist da, ändern geht nirgends.
-  await gast.getByRole("main").getByRole("combobox").fill(wer);
+  await (await suchfeld(gast)).fill(wer);
   await gast.getByRole("option").first().click();
   await expect(gast.getByRole("heading", { name: "Lebensgeschichte" })).toBeVisible();
   await expect(gast.getByRole("link", { name: "Bearbeiten" })).toHaveCount(0);
@@ -133,7 +134,7 @@ test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", a
   await gast.getByLabel("Passwort").fill("zweig baum wiese 34");
   await gast.getByRole("button", { name: "Stammbaum öffnen" }).click();
   await expect(gast.getByRole("heading", { name: "Wer bist du?" })).toBeVisible({ timeout: 15_000 });
-  const suche = gast.getByRole("main").getByRole("combobox");
+  const suche = await suchfeld(gast);
   await suche.fill("Johann Muster");
   await expect(gast.getByRole("option", { name: /^Johann Muster/ })).toHaveCount(0);
   await suche.fill("Peter Mus");

@@ -19,7 +19,7 @@ export function Ergaenzungen() {
   const { drive, beispiel } = useStand();
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Ergänzungen</h1>
       <p className="mt-2 text-lg">Bitte Verwandte, fehlende Angaben selbst einzutragen. Den Link dafür findest du auf jeder Personenkarte unter „Um Ergänzung bitten“.</p>
       {drive && verbunden ? (
@@ -155,7 +155,7 @@ function Uebersicht({ zugang }: { zugang: DriveZugang["ergaenzungen"] }) {
 
 function Kasten({ titel, children }: { titel: string; children: ReactNode }) {
   return (
-    <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
+    <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
       <h2 className="mb-3 text-2xl font-semibold">{titel}</h2>
       {children}
     </section>

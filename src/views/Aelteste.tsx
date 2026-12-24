@@ -25,7 +25,7 @@ export function Aelteste() {
   const einer = fruehester && fruehester.person === weitester?.person;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <div className="flex flex-wrap items-center gap-4">
         <h1 className="min-w-48 flex-1 text-3xl font-semibold sm:text-4xl">Älteste Vorfahren von {kurzName(person)}</h1>
         <Personenwahl onWahl={(p) => void navigiere(`/aelteste/${p.id}`)} />

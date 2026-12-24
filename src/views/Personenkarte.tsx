@@ -1,5 +1,5 @@
 import { EyeOff, FileClock, GalleryHorizontalEnd, History, Network, Pencil, Printer, SearchCheck, Send, Share2, Waypoints } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
@@ -22,6 +22,10 @@ export function Personenkarte() {
   useEffect(() => {
     if (gibtEs) merkeAngesehen(id);
   }, [id, gibtEs, merkeAngesehen]);
+  // Beim Öffnen entschieden: Spränge der Kasten beim ersten Foto nach oben, ginge ein offenes Fenster darin zu.
+  const lage = () => ({ id, gibtEs, fotos: !!person?.medienIds.length, dokumente: !!person?.dokumentIds?.length });
+  const [voll, setzeVoll] = useState(lage);
+  if (voll.id !== id || voll.gibtEs !== gibtEs) setzeVoll(lage());
 
   if (!person) return <NichtGefunden />;
   const angaben = (
@@ -32,6 +36,8 @@ export function Personenkarte() {
     ] as const
   ).filter(([, wert]) => wert);
   const folge = namensfolge(person);
+  const fotos = (!gast || person.medienIds.length > 0) && <Abschnitt titel="Fotos"><Fotoleiste person={person} /></Abschnitt>;
+  const dokumente = (!gast || !!person.dokumentIds?.length) && <Abschnitt titel="Dokumente"><Dokumente person={person} /></Abschnitt>;
 
   return (
     <article className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-10">
@@ -75,11 +81,11 @@ export function Personenkarte() {
         </section>
       )}
 
-      {(!gast || person.medienIds.length > 0) && <Abschnitt titel="Fotos" className="mt-8"><Fotoleiste person={person} /></Abschnitt>}
-      {(!gast || !!person.dokumentIds?.length) && <Abschnitt titel="Dokumente" className="mt-6"><Dokumente person={person} /></Abschnitt>}
+      {voll.fotos && <div className="mt-8 kompakt:mt-5">{fotos}</div>}
+      {voll.dokumente && <div className="mt-6 kompakt:mt-4">{dokumente}</div>}
 
       {/* Im Handy untereinander; am PC steht die Lebensgeschichte links über die volle Höhe. */}
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:grid-rows-[auto_1fr]">
+      <div className="mt-6 grid items-start gap-6 kompakt:mt-4 kompakt:gap-4 lg:grid-cols-[minmax(0,1fr)_23rem] lg:grid-rows-[auto_1fr]">
         <Abschnitt titel="Familie" className="lg:col-start-2">
           <Angehoerige person={person} />
           <Button asChild variant="ghost" className="mt-4 -ml-2 px-2 text-primary">
@@ -156,6 +162,14 @@ export function Personenkarte() {
           <Ereignisliste ereignisse={person.ereignisse} />
         </Abschnitt>}
       </div>
+
+      {/* Leere Kästen zum Hinzufügen stehen erst hier, damit Familie und Geschichte zuerst kommen. */}
+      {!gast && (!voll.fotos || !voll.dokumente) && (
+        <div className="mt-6 grid items-start gap-6 kompakt:mt-4 kompakt:gap-4 md:grid-cols-2">
+          {!voll.fotos && fotos}
+          {!voll.dokumente && dokumente}
+        </div>
+      )}
     </article>
   );
 }
@@ -167,7 +181,7 @@ function Beinamen({ person }: { person: Person }) {
 
 function Abschnitt({ titel, className = "", children }: { titel: string; className?: string; children: ReactNode }) {
   return (
-    <section className={`rounded-xl border bg-card p-5 shadow-sm ${className}`}>
+    <section className={`rounded-xl border bg-card p-5 shadow-sm kompakt:p-4 ${className}`}>
       <h2 className="mb-4 text-2xl font-semibold">{titel}</h2>
       {children}
     </section>

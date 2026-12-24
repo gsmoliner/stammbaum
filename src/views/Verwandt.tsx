@@ -24,7 +24,7 @@ export function Verwandt() {
   const gehe = (x: string, y: string) => void navigiere(`/verwandt/${x}/${y}`, { replace: true });
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Wie sind wir verwandt?</h1>
       <p className="mt-2 text-lg">Wähle zwei Personen aus.</p>
       <div className="mt-6 grid items-center gap-3 sm:grid-cols-[1fr_auto_1fr]">

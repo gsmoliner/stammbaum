@@ -2,13 +2,17 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { kurzName } from "@/model/abfragen";
 import { MONATE } from "@/model/datum";
+import { ohneZusatz } from "@/model/namen";
 import { gedenktage, gedenktext, type Gedenktag } from "@/model/gedenktage";
 import { useStand } from "@/stand/kontext";
 
 const VORAUS = 7;
 const ZUERST = 4;
+/** Am Handy zusammen mit den heutigen, sonst füllt die Liste mehrere Schirme. */
+const ZUERST_HANDY = 3;
 
 /** Geburts-, Hochzeits- und Todestage von heute und den nächsten Tagen. */
 export function Gedenktage() {
@@ -17,38 +21,54 @@ export function Gedenktage() {
   const tage = useMemo(() => gedenktage(baum, VORAUS), [baum]);
   const heute = tage.filter((t) => t.inTagen === 0);
   const spaeter = tage.filter((t) => t.inTagen > 0);
-  const sichtbar = alle ? spaeter : spaeter.slice(0, ZUERST);
+  // Ob das Gerät schmal ist, entscheidet CSS.
+  const amHandyWeg = (stelle: number) => !alle && stelle >= ZUERST_HANDY;
+  const amPcWeg = (stelle: number) => !alle && stelle >= ZUERST;
+  const zeile = (t: Gedenktag, stelle: number, unter: number): Zeile => ({ tag: t, klasse: cn(amHandyWeg(stelle) && "max-md:hidden", amPcWeg(unter) && "md:hidden") });
   return (
-    <section aria-labelledby="gedenktage" className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
+    <section aria-labelledby="gedenktage" className="mt-6 kompakt:mt-4 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
       <h2 id="gedenktage" className="text-2xl font-semibold">Heute in der Familie</h2>
-      {heute.length ? <Liste tage={heute} /> : <p className="mt-2 text-muted-foreground">Heute ist kein Gedenktag.</p>}
-      {sichtbar.length > 0 && (
-        <>
-          <h3 className="mt-5 font-sans font-semibold text-muted-foreground">In den nächsten Tagen</h3>
-          <Liste tage={sichtbar} />
-        </>
+      {heute.length ? <Liste zeilen={heute.map((t, i) => zeile(t, i, 0))} /> : <p className="mt-2 text-muted-foreground">Heute ist kein Gedenktag.</p>}
+      {spaeter.length > 0 && (
+        <div className={cn(amHandyWeg(heute.length) && "max-md:hidden")}>
+          <h3 className="mt-5 font-sans font-semibold text-muted-foreground kompakt:mt-3">In den nächsten Tagen</h3>
+          <Liste zeilen={spaeter.map((t, i) => zeile(t, heute.length + i, i))} />
+        </div>
       )}
-      {spaeter.length > sichtbar.length && (
-        <Button variant="outline" className="mt-2 border-input bg-card" onClick={() => setzeAlle(true)}>
-          Alle {spaeter.length} anzeigen
+      {(amHandyWeg(tage.length - 1) || amPcWeg(spaeter.length - 1)) && (
+        <Button
+          variant="outline"
+          className={cn("mt-2 border-input bg-card", !amHandyWeg(tage.length - 1) && "max-md:hidden", !amPcWeg(spaeter.length - 1) && "md:hidden")}
+          onClick={() => setzeAlle(true)}
+        >
+          Alle {tage.length} anzeigen
         </Button>
       )}
     </section>
   );
 }
 
-function Liste({ tage }: { tage: Gedenktag[] }) {
+interface Zeile {
+  tag: Gedenktag;
+  klasse: string;
+}
+
+/** Bei Paaren ohne Hofnamen, damit beide Namen in zwei Zeilen passen. */
+const namen = ({ personen }: Gedenktag) =>
+  personen.length > 1 ? personen.map((p) => kurzName({ ...p, nachname: ohneZusatz(p.nachname) })).join(" und ") : personen.map(kurzName).join("");
+
+function Liste({ zeilen }: { zeilen: Zeile[] }) {
   return (
     <ul className="-mx-2 mt-1 grid gap-x-6 md:grid-cols-2">
-      {tage.map((t) => (
-        <li key={t.id}>
+      {zeilen.map(({ tag: t, klasse }) => (
+        <li key={t.id} className={klasse}>
           <Link
             to={`/person/${t.personen[0]!.id}`}
-            className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-1.5 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
+            className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-1.5 kompakt:min-h-12 kompakt:py-1 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
           >
             <span className="flex shrink-0 -space-x-4">{t.personen.map((p) => <Bildnis key={p.id} person={p} />)}</span>
             <span className="min-w-0">
-              <span className="block font-serif text-lg leading-snug font-semibold">{t.personen.map(kurzName).join(" und ")}</span>
+              <span className="block font-serif text-lg leading-snug font-semibold">{namen(t)}</span>
               <span className="block leading-snug text-muted-foreground">{[wann(t), gedenktext(t)].filter(Boolean).join(" · ")}</span>
             </span>
           </Link>

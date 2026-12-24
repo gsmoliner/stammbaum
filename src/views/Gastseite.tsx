@@ -19,7 +19,7 @@ export function Gastseite() {
   const person = ich ? baum.personen[ich] : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-4xl font-semibold sm:text-5xl">{person ? `Hallo ${person.rufname ?? person.vorname}!` : baum.meta.titel}</h1>
       <p className="mt-2 text-lg text-muted-foreground">
         {person && `${baum.meta.titel} · `}{Object.keys(baum.personen).length} Personen
@@ -27,7 +27,7 @@ export function Gastseite() {
       </p>
 
       {person ? (
-        <section aria-labelledby="ich" className="mt-8 rounded-xl border bg-card p-5 shadow-sm">
+        <section aria-labelledby="ich" className="mt-8 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
           <h2 id="ich" className="text-2xl font-semibold">Dein Platz in der Familie</h2>
           <div className="my-4 flex items-center gap-4">
             <Bildnis person={person} groesse="mittel" />
@@ -42,7 +42,7 @@ export function Gastseite() {
         </section>
       ) : (
         !ueberspringe && (
-          <section aria-labelledby="wer" className="mt-8 rounded-xl border-2 border-primary bg-card p-5 shadow-sm">
+          <section aria-labelledby="wer" className="mt-8 rounded-xl border-2 border-primary bg-card p-5 shadow-sm kompakt:p-4">
             <h2 id="wer" className="text-2xl font-semibold">Wer bist du?</h2>
             <p className="mt-1 mb-4">Such deinen Namen, dann beginnt der Stammbaum bei dir.</p>
             <PersonenSuche

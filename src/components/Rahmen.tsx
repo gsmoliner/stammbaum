@@ -95,7 +95,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
           aria-label="Hauptmenü"
           className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t bg-leiste pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
         >
-          <Reiter ziel="/" symbol={<Search />}>Suchen</Reiter>
+          <Reiter ziel="/" symbol={<House />}>Start</Reiter>
           <Reiter ziel={person ? `/person/${person}` : "/"} aktivBei="/person" symbol={<UserRound />}>Person</Reiter>
           <Reiter ziel="/baum" symbol={<Network />}>Baum</Reiter>
           <Reiter ziel="/mehr" symbol={<Menu />}>Mehr</Reiter>
@@ -169,7 +169,7 @@ function Reiter({ ziel, aktivBei, symbol, children }: PunktProps) {
       to={ziel}
       aria-current={aktiv ? "page" : undefined}
       className={cn(
-        "flex min-h-16 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-6",
+        "flex min-h-16 kompakt:min-h-14 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-6",
         aktiv ? "border-primary font-semibold text-primary" : "text-muted-foreground",
       )}
     >
