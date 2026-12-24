@@ -2,9 +2,9 @@ import type { ZoomTransform } from "d3";
 import { Expand, Printer } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { Details, Kaestchen, Linien, Legende, Paare, Randknoepfe, Zoomleiste } from "@/components/Baumteile";
+import { Details, Ergaenzen, Kaestchen, Linien, Legende, Paare, Randknoepfe, Zoomleiste } from "@/components/Baumteile";
 import { NichtGefunden } from "@/components/NichtGefunden";
-import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
+import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -15,10 +15,9 @@ import { useRichtung } from "@/lib/richtung";
 import { useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import { kurzName } from "@/model/abfragen";
-import { berechneBaum } from "@/model/baumlayout";
+import { berechneBaum, KASTEN } from "@/model/baumlayout";
 import type { Richtung } from "@/model/richtung";
 import { elternseiten } from "@/model/seiten";
-import type { Person } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt, useMerkzettel, useWeg } from "@/stand/weg";
@@ -50,7 +49,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   const [mitPartnern, setzeMitPartnern] = useGemerkt("partner", true);
   const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}`);
   const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", vollbild ? undefined : mitteId);
-  const [neu, setzeNeu] = useState<{ person: Person; art: "vater" | "mutter" }>();
+  const [neu, setzeNeu] = useState<Bezug>();
   const bild = useMemo(() => berechneBaum(baum, mitteId, { mitPartnern, nurLesen: !!gast, richtung }), [baum, mitteId, mitPartnern, gast, richtung]);
   const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
   const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, unten: 16 } : { gemerkt });
@@ -115,6 +114,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
               />
             ))}
             <Paare bild={bild} onFokus={zeige} />
+            {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KASTEN} onNeu={setzeNeu} />}
           </div>
           {vollbild && <Legende seiten={seiten} bild={bild} baum={baum} className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 flex-col rounded-xl border border-input bg-card/90 px-3 py-2" />}
           {vollbild ? (
@@ -129,6 +129,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
         <Details
           person={gewaehlt}
           istMitte={gewaehlt.id === mitteId}
+          onNeu={setzeNeu}
           frage={vollbild ? "?gross=1" : undefined}
           onZu={() => setzeGewaehltId(undefined)}
         />

@@ -26,9 +26,16 @@ const ROLLEN: Record<Verwandtschaft, string> = {
   kind: "Kind",
 };
 
+export interface Bezug {
+  person: Person;
+  art: Verwandtschaft;
+  /** Bei einem Kind: aus welcher Partnerschaft. Ohne Angabe ist die letzte vorausgewählt. */
+  familieId?: string;
+}
+
 interface Props {
   /** Ohne Bezug entsteht eine Person ohne Verknüpfung. */
-  bezug?: { person: Person; art: Verwandtschaft };
+  bezug?: Bezug;
   onZu: () => void;
   onFertig?: (person: Person) => void;
 }
@@ -47,7 +54,7 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
   const [fehler, setzeFehler] = useState("");
 
   const familien = bezug?.art === "kind" ? familienVon(baum, bezug.person) : [];
-  const [familieId, setzeFamilieId] = useState(familien.at(-1)?.id ?? "");
+  const [familieId, setzeFamilieId] = useState(bezug?.familieId ?? familien.at(-1)?.id ?? "");
   const auswahl = useMemo(
     () => (bezug ? moeglicheVerwandte(baum, bezug.person, bezug.art) : []),
     [baum, bezug],
