@@ -89,6 +89,8 @@ test("Bedienung aufzeichnen: Hinweis, nichts aus dem Stammbaum, Vorschlag, Auswe
   await expect.poll(() => [...kasten.speicher.daten.keys()].some((k) => k.startsWith("nutzung:"))).toBe(true);
 
   await page.goto("./#/daten");
+  // Nach dem Neuladen steht dort zuerst „Wird geladen …“.
+  await expect(page.getByRole("heading", { level: 1, name: "Daten" })).toBeVisible();
   await pruefeLesbarkeit(page);
   await page.getByRole("link", { name: "Auswertung ansehen" }).click();
   await page.getByLabel("Code des Briefkastens").fill(CODE);

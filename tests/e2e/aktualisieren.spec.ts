@@ -7,11 +7,12 @@ test("Neue Version: Hinweis erscheint von selbst, der Knopf lädt neu", async ({
   await page.clock.install();
   await page.goto("./");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  // Gleiche Fassung: kein Hinweis.
-  await page.clock.runFor(11 * 60_000);
+  // Gleiche Fassung: kein Hinweis. Vorspringen statt ablaufen lassen: Sonst liefe auch die Frist der Abfrage in Sekunden-
+  // bruchteilen ab, und sie bräche ab, bevor die Antwort da ist.
+  await Promise.all([page.waitForResponse(/\?fassung=/), page.clock.fastForward(11 * 60_000)]);
   await expect(page.getByText("Neue Version da")).toHaveCount(0);
   await page.route(/\?fassung=/, (r) => r.fulfill({ contentType: "text/html", body: '<script type="module" src="/stammbaum/assets/index-neu.js"></script>' }));
-  await page.clock.runFor(11 * 60_000);
+  await page.clock.fastForward(11 * 60_000);
   const hinweis = page.getByRole("complementary", { name: "Neue Version" });
   await expect(hinweis).toBeVisible();
   await pruefeLesbarkeit(page);
