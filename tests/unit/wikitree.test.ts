@@ -3,7 +3,7 @@ import { onRequest } from "../../functions/api/wikitree/[[weg]]";
 import { leseDatum } from "@/model/datum";
 import { passtSo } from "@/model/luecken";
 import type { Ereignis, Person, Stammbaum } from "@/model/typen";
-import { bewerte, merkeLink, ordne, schluesselFuer, schonDa, suchangaben, zeigeWikidatum, type WikiPerson } from "@/model/wikitree";
+import { alsFelder, ausFeldern, bewerte, merkeLink, ordne, schluesselFuer, schonDa, suchangaben, zeigeWikidatum, type WikiPerson } from "@/model/wikitree";
 import { baum as muster } from "./muster";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -17,36 +17,65 @@ const wiki = (mehr: Partial<WikiPerson> = {}): WikiPerson => ({
   id: 1, seite: "Muster-1", vorname: "Joseph", nachname: "Muster", spaeter: "Muster", geschlecht: "m", geburt: "1822-03-14", tod: "", geburtsort: "Musterdorf, Kaisertum Österreich", sterbeort: "", ...mehr,
 });
 
-test("Gesucht wird nur mit dem Nötigsten, ohne Hofnamen, und nie ohne Jahr", () => {
+test("Vorgeschlagen wird nur das Nötigste, ohne Hofnamen", () => {
   expect(suchangaben(person({}))).toEqual({ vorname: "Josef", nachname: "Muster", geburt: 1822, spielraum: 2 });
   expect(suchangaben(person({ vorname: "Anna Maria", weitereNamen: ["geb. Beispiel"], ereignisse: [wann("tod", "um 1850")] }))).toEqual({ vorname: "Anna", nachname: "Beispiel", tod: 1850, spielraum: 5 });
   expect(suchangaben(person({ ereignisse: [wann("taufe", "1822")] }))).toMatchObject({ geburt: 1822 });
-  expect(suchangaben(person({ ereignisse: [wann("tod", "im Krieg")] }))).toBeUndefined();
-  expect(suchangaben(person({ vorname: "" }))).toBeUndefined();
+  expect(suchangaben(person({ ereignisse: [wann("tod", "im Krieg")] }))).toEqual({ vorname: "Josef", nachname: "Muster", spielraum: 5 });
+});
+
+test("Eigene Angaben: hinaus geht genau, was in den Feldern steht; ein Name genügt", () => {
+  const vorschlag = suchangaben(person({}));
+  const felder = alsFelder(vorschlag);
+  expect(felder).toEqual({ vorname: "Josef", nachname: "Muster", geburt: "1822", tod: "", ort: "" });
+  expect(ausFeldern(felder, vorschlag)).toEqual(vorschlag);
+  // Ein selbst geändertes Jahr darf weiter danebenliegen als ein genaues Datum.
+  expect(ausFeldern({ ...felder, geburt: " 1825 ", ort: " Musterdorf " }, vorschlag)).toEqual({ vorname: "Josef", nachname: "Muster", geburt: 1825, ort: "Musterdorf", spielraum: 5 });
+  expect(ausFeldern({ ...alsFelder(), nachname: "Muster" })).toEqual({ vorname: "", nachname: "Muster", spielraum: 5 });
+  expect(ausFeldern({ ...alsFelder(), ort: "Musterdorf", geburt: "1822" })).toMatch(/Vornamen oder Nachnamen/);
+  expect(ausFeldern({ ...felder, tod: "um 1890" })).toMatch(/vier Ziffern/);
 });
 
 test("Name und Daten müssen zusammenpassen, ein gleiches Datum allein zählt nicht", () => {
   const p = person({});
-  expect(bewerte(p, wiki())).toEqual({ punkte: 6, passt: ["Geburtstag", "Geburtsort"], abweichend: [] });
+  expect(bewerte(p, wiki())).toEqual({ punkte: 6, passt: ["Geburtstag", "Geburtsort"], abweichend: [], aehnlich: [["Josef", "Joseph"]] });
+  expect(bewerte(p, wiki({ vorname: "Josef Anton" }))!.aehnlich).toEqual([]);
   // Gleicher Tag und Ort, anderer Name.
   expect(bewerte(p, wiki({ nachname: "Beispiel", spaeter: "Beispiel" }))).toBeUndefined();
   expect(bewerte(p, wiki({ vorname: "Franz" }))).toBeUndefined();
   expect(bewerte(p, wiki({ geschlecht: "w" }))).toBeUndefined();
   expect(bewerte(p, wiki({ geburt: "1830-01-01" }))).toBeUndefined();
   expect(bewerte(p, wiki({ tod: "1840-00-00" }))).toBeUndefined();
-  expect(bewerte(p, wiki({ geburt: "1822-09-01", geburtsort: "" }))).toEqual({ punkte: 1, passt: [], abweichend: ["Geburtstag"] });
+  expect(bewerte(p, wiki({ geburt: "1822-09-01", geburtsort: "" }))).toMatchObject({ punkte: 2, passt: [], abweichend: ["Geburtstag 6 Monate anders"] });
   // Gleiches Land ist kein gleicher Ort.
-  expect(bewerte(p, wiki({ geburt: "1822-00-00", geburtsort: "Wien, Österreich" }))).toEqual({ punkte: 2, passt: ["Geburtsjahr"], abweichend: [] });
-  // Verheiratete stehen dort unter beiden Namen.
+  expect(bewerte(p, wiki({ geburt: "1822-00-00", geburtsort: "Wien, Österreich" }))).toMatchObject({ punkte: 2, passt: ["Geburtsjahr"], abweichend: ["anderer Geburtsort"] });
+});
+
+test("Der Geburtsname zählt nur gegen den Geburtsnamen, der spätere nur gegen einen eingetragenen Ehenamen", () => {
   const anna = person({ vorname: "Katharina", nachname: "Muster", geschlecht: "w" });
-  expect(bewerte(anna, wiki({ vorname: "Catharina", nachname: "Beispiel", spaeter: "Muster", geschlecht: "w" }))?.punkte).toBe(6);
+  const dort = wiki({ vorname: "Katharina", nachname: "Beispiel", spaeter: "Muster", geschlecht: "w" });
+  expect(bewerte(anna, dort)).toBeUndefined();
+  expect(bewerte(anna, { ...dort, spaeter: "Musser" })).toBeUndefined();
+  expect(bewerte({ ...anna, nachname: "Probst", weitereNamen: ["verh. Muster"] }, dort)).toMatchObject({ punkte: 6, aehnlich: [] });
+  expect(bewerte({ ...anna, weitereNamen: ["geb. Beispiel"] }, dort)).toMatchObject({ punkte: 6, aehnlich: [] });
+  expect(bewerte(anna, { ...dort, nachname: "Musster" })!.aehnlich).toEqual([["Muster", "Musster"]]);
+});
+
+test("Abweichende Tage und Orte blenden nichts aus, sie werden genannt und reihen weiter unten ein", () => {
+  const p = person({ ereignisse: [wann("geburt", "14.3.1822", "Musterdorf"), wann("tod", "9.4.1890")] });
+  const weit = wiki({ id: 5, vorname: "Josef", tod: "1890-01-08", geburtsort: "Fernstadt", sterbeort: "Fernstadt" });
+  expect(bewerte(p, weit)).toEqual({ punkte: 6, passt: ["Geburtstag"], abweichend: ["anderer Geburtsort", "Sterbetag 3 Monate anders"], aehnlich: [] });
+  expect(bewerte(p, { ...weit, geburt: "1822-03-15" })!.abweichend[0]).toBe("Geburtstag 1 Tag anders");
+  expect(bewerte(p, { ...weit, geburt: "1824-01-01" })!.abweichend[0]).toBe("Geburtstag 2 Jahre anders");
+  const nah = { ...weit, id: 6, tod: "1890-04-12", geburtsort: "Musterdorf" };
+  expect(ordne({ ...muster, personen: { p } }, p, [weit, nah]).treffer.map((t) => t.wer.id)).toEqual([6, 5]);
 });
 
 test("Reihenfolge, Abgelehnte und Gleichnamige", () => {
   const p = person({});
   const stand: Stammbaum = { ...muster, personen: { p } };
   const funde = [wiki({ id: 1, geburt: "1821-00-00" }), wiki({ id: 2 }), wiki({ id: 3, geburt: "1822-00-00", geburtsort: "" }), wiki({ id: 4, vorname: "Franz" })];
-  expect(ordne(stand, p, funde)).toMatchObject({ treffer: [{ wer: { id: 2 } }, { wer: { id: 1 } }], schwach: 1, abgelehnt: 0 });
+  expect(ordne(stand, p, funde)).toMatchObject({ treffer: [{ wer: { id: 2 } }, { wer: { id: 1 } }], rest: [{ id: 3 }, { id: 4 }], abgelehnt: 0 });
   expect(ordne(passtSo(stand, schluesselFuer("p", 2), "z"), p, funde)).toMatchObject({ treffer: [{ wer: { id: 1 } }], abgelehnt: 1 });
 });
 
@@ -88,6 +117,9 @@ test("Umweg zu WikiTree: nur für die eigene Seite, nur Bekanntes hinaus, nur Ve
   expect(hinaus[0]!.url).not.toContain("Muster");
   expect(hinaus[0]!.angaben).toMatchObject({ action: "searchPerson", FirstName: "Josef", LastName: "Muster", BirthDate: "1822", dateSpread: "2" });
   expect(JSON.stringify(hinaus)).not.toContain("geheim");
+  await rufe("suche", { nachname: "Muster", ort: "Musterdorf" });
+  expect(hinaus[1]!.angaben).toMatchObject({ LastName: "Muster", BirthLocation: "Musterdorf" });
+  expect(Object.keys(hinaus[1]!.angaben).filter((k) => /First|Date|date/.test(k))).toEqual([]);
 
   antwort = [{ status: 0, items: [{ person: { ...roh, Parents: { 1: { ...roh, Id: 1 }, 2: { ...roh, Id: 2, IsLiving: 1 } }, Siblings: [], Spouses: {}, Children: { 3: { ...roh, Id: 3 } } } }] }];
   const nah = (await (await rufe("verwandte", { id: 7 })).json()) as Record<string, WikiPerson[]>;
@@ -97,7 +129,7 @@ test("Umweg zu WikiTree: nur für die eigene Seite, nur Bekanntes hinaus, nur Ve
   hinaus.length = 0;
   expect(await status(rufe("suche", frage, { von: "https://fremd.example" }))).toBe(403);
   expect(await status(rufe("suche", frage, { methode: "GET" }))).toBe(405);
-  expect(await status(rufe("suche", { vorname: "Josef", nachname: "Muster" }))).toBe(400);
+  expect(await status(rufe("suche", { ort: "Musterdorf", geburt: 1822 }))).toBe(400);
   expect(await status(rufe("verwandte", { id: "7 oder 8" }))).toBe(400);
   expect(await status(rufe("anderes", {}))).toBe(404);
   expect(await status(rufe("suche", { ...frage, x: "x".repeat(3000) }))).toBe(413);

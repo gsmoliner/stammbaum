@@ -90,6 +90,31 @@ test("abgelaufene Anmeldung: weiterarbeiten, dann wieder verbinden", async ({ pa
   await pruefeAmpel(page, "In Google Drive gesichert");
 });
 
+test("Ampel: abgelaufene Anmeldung ohne offene Änderungen ist gelb, nach dem Verbinden wieder grün", async ({ page, google, context }) => {
+  await beginneMitMuster(page, google);
+  await pruefeAmpel(page, "In Google Drive gesichert");
+  const laufeAb = () =>
+    page.evaluate(() => {
+      sessionStorage.setItem("google-zugang", JSON.stringify({ ...(JSON.parse(sessionStorage.getItem("google-zugang")!) as object), bis: 0 }));
+      window.dispatchEvent(new Event("focus"));
+    });
+  // Bei offener Seite und ebenso nach dem Neuladen.
+  await laufeAb();
+  await pruefeAmpel(page, "Alles gesichert");
+  await page.reload();
+  await pruefeAmpel(page, "Alles gesichert");
+  await expect(page.getByText("In Google Drive gesichert")).toHaveCount(0);
+  await page.goto("./#/mehr");
+  await status(page, "Für neue Änderungen bitte wieder verbinden.");
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Wieder verbinden" }).filter({ visible: true }).first().click();
+  await pruefeAmpel(page, "In Google Drive gesichert");
+  await context.setOffline(true);
+  await pruefeAmpel(page, "Alles gesichert");
+  await context.setOffline(false);
+  await pruefeAmpel(page, "In Google Drive gesichert");
+});
+
 test("ohne Internet bleibt alles erhalten und wird nachgereicht", async ({ page, google }) => {
   await beginneMitMuster(page, google);
   google.netz = false;
