@@ -118,7 +118,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Ganzer Stammbaum** (am Handy auch bei der Person in der Familienansicht und unter „Mehr“, dort sind Richtung, Poster und
   Zeichenerklärung zugeklappt): alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
   Hinspringen.
-- **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen).
+- **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
+  - **Ring:** Vorfahren rundherum im Vollkreis, die Person in der Mitte.
+  - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
+    die väterliche Seite links und die mütterliche rechts.
+  - **Stern:** Vorfahren und Nachkommen strahlenförmig nach außen, Nachkommen mit gestrichelter Linie.
 - Druckbar: „Drucken“ setzt Stammbaum und Fächer auf eine Seite A4 quer (A3 über die Skalierung im Druckdialog).
 
 ### Zeitleiste
@@ -126,6 +130,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 
 ### Karte der Orte
 - Geburts-, Wohn- und Sterbeorte auf einer Karte, Filter nach Person/Familie/Zeitraum.
+- **Zeitregler:** Schieber mit Jahreszahl und „Abspielen“. Zeigt, wer in dem Jahr gelebt hat, jeweils beim letzten Ort, zu
+  dem ein Jahr eingetragen ist. Ohne genaues Datum zählt nur der gesicherte Zeitraum, geraten wird nichts. Personen ohne
+  Ort in diesem Jahr stehen darunter.
 - Orte werden einmal gesucht (OpenStreetMap/Nominatim) und die Koordinaten gespeichert; der Nutzer kann
   falsch gefundene Orte auf der Karte korrigieren.
 - „Orte zuordnen“ listet alles ohne Lage samt den Personen, die häufigsten zuerst. Wege: anders suchen, wie ein schon
@@ -137,6 +144,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   bei Geburt eines Kindes, ungültige Daten, Personen ohne Verknüpfung, mögliche Dubletten, fehlende
   Geburtsdaten, widersprüchliche Altersangaben.
 - Einzelne Hinweise als „passt so“ markierbar (bleiben dann ausgeblendet).
+- **Offene Fragen:** eigener Merkzettel oben auf der Seite, je Frage auf Wunsch eine Person, zum Abhaken. Gäste sehen ihn
+  nie; auf der Personenkarte steht nichts davon. Er liegt im Stammbaum und in der ganzen Sicherung, nicht im Export für
+  andere Programme.
 
 ### Familienbuch / Druck
 - Auswahl: Person mit Vorfahren oder Nachkommen, Anzahl Generationen.

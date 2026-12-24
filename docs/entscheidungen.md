@@ -141,3 +141,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-24 | Der Bau bei Cloudflare wartet selbst auf die Marke `geprueft`, statt eines eigenen Veröffentlichungs-Zweigs | Braucht keine Umstellung bei Cloudflare. Preis: Der Bau steht bis zu 17 der erlaubten 20 Minuten still; deshalb laufen die Ansichten-Tests aufgeteilt. |
 | 2026-12-24 | Der Familien-Link zeigt geänderte Geschichten in der alten Fassung, statt sie wegzulassen | Eine berichtigte Kleinigkeit ließe sonst die ganze Geschichte bei den Gästen verschwinden. Der Text liegt dafür ein zweites Mal im Drive des Eigentümers. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |
+| 2026-12-25 | `schemaVersion` 6 für „Offene Fragen“, obwohl nur ein Feld dazukam | Eine ältere, noch offene Fassung der App würde die Fragen beim Zusammenführen sonst verlieren. |
+| 2026-12-25 | „Offene Fragen“ nur in „Lücken und Fehler“, ohne Änderungsverlauf | Vom Nutzer so klein wie möglich gewünscht; ein Merkzettel ist keine Angabe zur Familie. |
+| 2026-12-25 | Leiter, Ring und Stern als Auswahl beim Fächer | Das Menü soll nicht länger werden. |
+| 2026-12-25 | Der Zeitregler nutzt nur Orte mit Jahr und den gesicherten Zeitraum | Nichts raten; Wohnorte ohne Jahr würden sonst ein falsches Bild ergeben. |

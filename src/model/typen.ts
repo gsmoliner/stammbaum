@@ -1,6 +1,6 @@
 /** Aufbau von stammbaum.json, siehe docs/datenmodell.md. */
 export interface Stammbaum {
-  schemaVersion: 5;
+  schemaVersion: 6;
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -9,6 +9,15 @@ export interface Stammbaum {
   papierkorb: PapierkorbEintrag[];
   verlauf: VerlaufEintrag[];
   ignorierteHinweise: string[];
+  /** Eigene Merkzettel unter „Lücken und Fehler“; Gäste sehen sie nie. */
+  fragen?: Frage[];
+}
+
+export interface Frage {
+  id: string;
+  text: string;
+  personId?: string;
+  erledigt?: true;
 }
 
 export interface Basis {

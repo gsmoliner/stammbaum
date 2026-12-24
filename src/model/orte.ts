@@ -52,21 +52,30 @@ export interface Ortsfilter {
 /** Alle Orte mit dem, was dort geschah, die häufigsten zuerst. Namen mit derselben Lage zählen als ein Ort. */
 export function kartenorte(baum: Stammbaum, { personId, von, bis }: Ortsfilter = {}): Kartenort[] {
   const nur = personId ? new Set([personId, ...vorfahrenIds(baum, personId), ...nachkommenIds(baum, personId)]) : undefined;
-  const orte = new Map<string, Kartenort>();
+  const eintraege: { angabe: string; eintrag: Ortseintrag }[] = [];
   const sammle = (d: { ereignisse: Person["ereignisse"] }, personen: Person[]) => {
     if (nur && !personen.some((p) => nur.has(p.id))) return;
     for (const { ort, art, datum } of d.ereignisse) {
-      const schluessel = ort && ortsschluessel(ort);
-      if (!schluessel) continue;
+      if (!ort || !ortsschluessel(ort)) continue;
       const jahr = datum?.von?.j;
       if ((von !== undefined || bis !== undefined) && (jahr === undefined || jahr < (von ?? -Infinity) || jahr > (bis ?? Infinity))) continue;
-      let eintrag = orte.get(schluessel);
-      if (!eintrag) orte.set(schluessel, (eintrag = { schluessel, name: suchtext(ort), ort: baum.orte[schluessel], eintraege: [], schreibweisen: [{ schluessel, name: suchtext(ort) }] }));
-      eintrag.eintraege.push({ art, personen, jahr });
+      eintraege.push({ angabe: ort, eintrag: { art, personen, jahr } });
     }
   };
   for (const p of Object.values(baum.personen)) sammle(p, [p]);
   for (const f of Object.values(baum.familien)) sammle(f, partnerIds(f).flatMap((id) => baum.personen[id] ?? []));
+  return fasseZusammen(baum, eintraege);
+}
+
+/** Einträge je Ort, die häufigsten zuerst. */
+export function fasseZusammen(baum: Stammbaum, eintraege: { angabe: string; eintrag: Ortseintrag }[]): Kartenort[] {
+  const orte = new Map<string, Kartenort>();
+  for (const { angabe, eintrag } of eintraege) {
+    const schluessel = ortsschluessel(angabe);
+    let ort = orte.get(schluessel);
+    if (!ort) orte.set(schluessel, (ort = { schluessel, name: suchtext(angabe), ort: baum.orte[schluessel], eintraege: [], schreibweisen: [{ schluessel, name: suchtext(angabe) }] }));
+    ort.eintraege.push(eintrag);
+  }
   const haeufig = (a: Kartenort, b: Kartenort) => b.eintraege.length - a.eintraege.length || a.name.localeCompare(b.name, "de");
   const stellen = new Map<string, Kartenort>();
   for (const o of [...orte.values()].sort(haeufig)) {

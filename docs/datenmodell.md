@@ -73,7 +73,7 @@ Picker gewählt).
 ## stammbaum.json
 ```ts
 interface Stammbaum {
-  schemaVersion: 5;                         // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen
+  schemaVersion: 6;                         // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen · 6 seit 0.46.0: offene Fragen
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -82,7 +82,10 @@ interface Stammbaum {
   papierkorb: PapierkorbEintrag[];          // 30 Tage
   verlauf: VerlaufEintrag[];                // Änderungsverlauf, gekürzt auf die letzten 2000
   ignorierteHinweise: string[];             // „Passt so“ bei Lücken und Fehlern: Art, Personen und beanstandete Werte
+  fragen?: Frage[];                         // eigener Merkzettel; nie im Familien-Link, nicht im GEDCOM, nicht im Verlauf
 }
+
+interface Frage { id: string; text: string; personId?: string; erledigt?: true }
 
 interface Basis {                           // jeder Datensatz
   id: string;                               // stabil, z. B. "p_8f3k2…" (nie wiederverwenden)

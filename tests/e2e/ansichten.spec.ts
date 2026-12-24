@@ -21,6 +21,9 @@ const SEITEN = {
   "Verwandtschaft über eine Ehe": "./#/verwandt/p_ingrid/p_rosa",
   "Älteste Vorfahren": "./#/aelteste/p_peter",
   Fächer: "./#/faecher/p_peter",
+  Ring: "./#/faecher/p_peter?art=ring",
+  Leiter: "./#/faecher/p_friedrich?art=leiter",
+  Stern: "./#/faecher/p_friedrich?art=stern",
   Zeitleiste: "./#/zeitleiste/p_friedrich",
   Diashow: "./#/diashow/p_friedrich",
   "Familien-Link": "./#/teilen",
@@ -465,6 +468,53 @@ test("Fächer: Antippen stellt den Vorfahren in die Mitte, gedruckt eine Seite",
   await page.goto("./#/baum/p_friedrich");
   await expect(page.getByRole("button", { name: "Drucken" })).toBeVisible();
   expect(await seiten()).toBe(1);
+});
+
+test("Fächer: Darstellung wechseln, die nächste Person behält sie", async ({ page }) => {
+  await page.goto("./#/faecher/p_friedrich");
+  const art = page.getByRole("group", { name: "Darstellung" });
+  await art.getByRole("button", { name: "Leiter" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Vorfahren von Friedrich Muster und Gertrude Muster" })).toBeVisible();
+  await page.getByRole("group", { name: /^Leiter der Vorfahren/ }).getByRole("button", { name: /^Gertrude Muster/ }).click();
+  await expect(art.getByRole("button", { name: "Leiter" })).toHaveAttribute("aria-pressed", "true");
+  await art.getByRole("button", { name: "Stern" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Vorfahren und Nachkommen von Gertrude/ })).toBeVisible();
+  await expect(page.getByRole("group", { name: /^Stern/ }).getByRole("button", { name: /^Peter Muster/ })).toBeAttached();
+  await art.getByRole("button", { name: "Ring" }).click();
+  await expect(page.getByRole("group", { name: /^Ring/ })).toBeVisible();
+});
+
+test("Karte: Zeitregler zeigt, wer in einem Jahr gelebt hat, und läuft von selbst", async ({ page }) => {
+  await page.route("https://tile.openstreetmap.org/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg'/>" }));
+  await page.goto("./#/karte");
+  await page.getByRole("button", { name: "Zeitregler" }).click();
+  const regler = page.getByRole("slider", { name: "Jahr" });
+  await expect(regler).toHaveValue("1900");
+  await expect(page.getByRole("heading", { name: /^1900: \d+ Personen? lebten?$/ })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Abspielen" }).click();
+  await expect.poll(async () => Number(await regler.inputValue())).toBeGreaterThan(1902);
+  await page.getByRole("button", { name: "Anhalten" }).click();
+  await regler.fill((await regler.getAttribute("min"))!);
+  await expect(page.getByRole("button", { name: "Abspielen" })).toBeVisible();
+  await page.getByRole("button", { name: "Zeitregler" }).click();
+  await expect(page.getByLabel("Zeitraum")).toBeVisible();
+});
+
+test("Offene Fragen: merken, zur Person, abhaken, wieder zeigen", async ({ page }) => {
+  await page.goto("./#/luecken");
+  await page.getByLabel("Neue Frage").fill("Wo war die Hochzeit?");
+  await page.getByRole("button", { name: "Zu einer Person" }).click();
+  await page.getByRole("dialog").getByRole("combobox").fill("Peter Mus");
+  await page.getByRole("option", { name: /^Peter Muster/ }).first().click();
+  await page.getByRole("button", { name: "Merken" }).click();
+  const fragen = page.getByRole("region", { name: "Offene Fragen" });
+  await expect(fragen.getByRole("link", { name: "Peter Muster" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await fragen.getByRole("checkbox", { name: "Wo war die Hochzeit?" }).click();
+  await expect(fragen.getByRole("checkbox")).toHaveCount(0);
+  await fragen.getByRole("switch", { name: "Erledigte zeigen (1)" }).click();
+  await expect(fragen.getByRole("checkbox", { name: "Wo war die Hochzeit?" })).toBeChecked();
 });
 
 test("Karte: Orte suchen, prüfen, übernehmen und den Rest selbst zuordnen", async ({ page }) => {

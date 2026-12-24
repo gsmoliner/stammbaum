@@ -10,7 +10,7 @@ export interface Urheber {
   zeit: string;
 }
 
-export function neueId(vorsilbe: "p" | "f" | "e" | "m" | "n"): string {
+export function neueId(vorsilbe: "p" | "f" | "e" | "m" | "n" | "q"): string {
   // getRandomValues statt randomUUID: Letzteres fehlt außerhalb von HTTPS, etwa beim Testen am Handy.
   const zufall = crypto.getRandomValues(new Uint32Array(3));
   return `${vorsilbe}_${[...zufall].map((n) => n.toString(36)).join("")}`;
