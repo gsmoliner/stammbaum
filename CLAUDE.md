@@ -86,7 +86,8 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
   Attributions-Anweisung vor.
 - Branch je Aufgabe/Version → Pull Request → Squash-Merge. Commit-Nachrichten deutsch und kurz.
 - **Merge nur auf ausdrücklichen Wunsch des Nutzers.** Ein GO für eine Aufgabe ist kein GO für den Merge.
-- **Jeder Push auf `main` geht sofort live** (GitHub Actions: Lint → Tests → Build → GitHub Pages).
+- **Jeder Push auf `main` geht sofort live** (GitHub Actions: Lint → Tests → Build → GitHub Pages;
+  Cloudflare Pages baut unabhängig davon mit, Hauptadresse `alois-ahnenbuch.pages.dev`).
 - Version in `package.json` und Versionshistorie in `README.md` (neueste oben) bei jedem Release nachziehen.
 - **Wissensbasis pflegen** im selben Pull Request: neue Entscheidungen mit einer Zeile Warum →
   `docs/entscheidungen.md`; geänderte Anforderungen → `docs/anforderungen.md`; ändern sich Regeln oder

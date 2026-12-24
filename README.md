@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.22.1 | 2026-12-24 | Umzug auf die neue Adresse: Die alte leitet weiter, sobald alles in Google Drive liegt |
 | 0.22.0 | 2026-12-24 | Anzeige einstellbar: Größe und Farben (Warm, Dunkel, Hoher Kontrast); „Link kopieren“ gleich nach dem Erstellen; klarere Hilfe beim Code des Briefkastens |
 | 0.21.0 | 2026-12-24 | Ohne Internet arbeiten, je Gerät einschaltbar; Änderungen von zwei Geräten werden zusammengeführt; „Alles herunterladen“ mit monatlicher Erinnerung |
 | 0.20.0 | 2026-12-24 | Speicher-Ampel mit „Jetzt sichern“ und Warnung beim Schließen; Familien-Link: alle Geschichten auf einmal auswählen, auf Wunsch mehr von Lebenden |
