@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { berechneBaum } from "@/model/baumlayout";
 import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
-import { neuePerson, speicherePerson, verknuepfe } from "@/model/bearbeiten";
+import { lebtVielleicht } from "@/model/abfragen";
+import { neuePerson, speicherePerson, trageHeiratEin, verknuepfe } from "@/model/bearbeiten";
 import type { Stammbaum } from "@/model/typen";
 import { nachAnfangsbuchstaben, nachnamen, startpersonId, vorschlaegeStammperson } from "@/model/uebersicht";
 import { baum, urheber } from "./muster";
@@ -75,10 +76,27 @@ test("Liste: nach Nachname geordnet, Umlaute beim Grundbuchstaben, ohne Nachname
   ]);
 });
 
-test("geschiedene Paare tragen in beiden Ansichten ein Zeichen, andere nicht", () => {
+test("jedes Paar trägt in beiden Ansichten das passende Zeichen; Gäste sehen bei Lebenden ohne Heirat eine neutrale Linie", () => {
+  const ohne = (id: string): Stammbaum => ({ ...baum, familien: { ...baum.familien, [id]: { ...baum.familien[id]!, ereignisse: [] } } });
+  const art = (stand: Stammbaum, id: string, gast = false) => berechneGesamtbild(stand, undefined, gast).linien.find((l) => l.schluessel === `paar_${id}`)!;
   const geschieden = Object.values(baum.familien).filter((f) => f.ereignisse.some((e) => e.art === "scheidung"));
-  const mitZeichen = (linien: { zeichen?: unknown }[]) => linien.filter((l) => l.zeichen).length;
   expect(geschieden).toHaveLength(1);
-  expect(mitZeichen(berechneGesamtbild(baum).linien)).toBe(1);
-  expect(mitZeichen(berechneBaum(baum, "p_rudolf", { mitPartnern: true }).linien)).toBe(1);
+  expect(art(baum, geschieden[0]!.id)).toMatchObject({ art: "getrennt", zeichen: { familieId: geschieden[0]!.id } });
+  // Auch ohne Eintrag zur Heirat bleibt eine Scheidung eine Scheidung.
+  const nurScheidung = { ...geschieden[0]!, ereignisse: geschieden[0]!.ereignisse.filter((e) => e.art !== "heirat") };
+  expect(art({ ...baum, familien: { ...baum.familien, [nurScheidung.id]: nurScheidung } }, nurScheidung.id).art).toBe("getrennt");
+
+  const f = Object.values(baum.familien).find((x) => x.id !== geschieden[0]!.id && x.partner1Id && x.partner2Id && lebtVielleicht(baum.personen[x.partner1Id]!, 2026))!;
+  expect(art(baum, f.id).art).toBe("ehe");
+  expect(art(ohne(f.id), f.id).art).toBe("partner");
+  expect(art(ohne(f.id), f.id, true)).not.toHaveProperty("zeichen");
+  const imBaum = (stand: Stammbaum, nurLesen: boolean) =>
+    berechneBaum(stand, f.partner1Id!, { mitPartnern: true, nurLesen }).linien.filter((l) => l.zeichen?.familieId === f.id).map((l) => l.art);
+  expect(imBaum(baum, false)).toEqual(["ehe"]);
+  expect(imBaum(ohne(f.id), false)).toEqual(["partner"]);
+  expect(imBaum(ohne(f.id), true)).toEqual([]);
+
+  const danach = trageHeiratEin(ohne(f.id), f.id, urheber);
+  expect(art(danach, f.id).art).toBe("ehe");
+  expect(trageHeiratEin(danach, f.id, urheber)).toBe(danach);
 });

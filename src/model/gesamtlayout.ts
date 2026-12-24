@@ -1,9 +1,10 @@
-import { familienVon, partnerIds } from "@/model/abfragen";
+import { familienVon, paarart, partnerIds } from "@/model/abfragen";
 import type { Baumbild, Kasten, Linie } from "@/model/baumlayout";
 import type { Familie, Stammbaum } from "@/model/typen";
 
-export const KLEINER_KASTEN = { breite: 168, hoehe: 76 };
-const PAAR_LUECKE = 20;
+export const KLEINER_KASTEN = { breite: 192, hoehe: 122 };
+// Neben dem Zeichen muss die Linie noch zu erkennen sein: doppelt, gestrichelt oder gepunktet.
+const PAAR_LUECKE = 56;
 const LUECKE = 36;
 const TEIL_LUECKE = 200;
 /** Freiraum über und unter den Querlinien zwischen zwei Generationen. */
@@ -35,7 +36,7 @@ const SCHRITT = KLEINER_KASTEN.breite + PAAR_LUECKE;
  * Zeichnet alle Personen auf einmal, nach Generationen geordnet. Vorgehen wie bei geschichteten Graphen üblich:
  * Ebenen vergeben, je Ebene so ordnen, dass sich wenig kreuzt, dann waagrecht ausrichten.
  */
-export function berechneGesamtbild(baum: Stammbaum, mitteId?: string): Baumbild {
+export function berechneGesamtbild(baum: Stammbaum, mitteId?: string, gast = false): Baumbild {
   const gruppen = bildeGruppen(baum);
   const teile = zusammenhaengende(gruppen).sort((a, b) => zaehle(b) - zaehle(a));
   const kaesten: Kasten[] = [];
@@ -48,7 +49,7 @@ export function berechneGesamtbild(baum: Stammbaum, mitteId?: string): Baumbild 
     const linkerRand = Math.min(...teil.map((g) => g.x));
     for (const g of teil) g.x += links - linkerRand;
     links = Math.max(...teil.map((g) => g.x + g.breite)) + TEIL_LUECKE;
-    zeichne(baum, ebenen, kaesten, linien);
+    zeichne(baum, gast, ebenen, kaesten, linien);
   }
   const { breite: b, hoehe: h } = KLEINER_KASTEN;
   const mitte = kaesten.find((k) => k.personId === mitteId) ?? kaesten[0] ?? { x: 0, y: 0 };
@@ -299,7 +300,7 @@ function verteile(ebene: Gruppe[], ziele: number[]) {
   }
 }
 
-function zeichne(baum: Stammbaum, ebenen: Gruppe[][], kaesten: Kasten[], linien: Linie[]) {
+function zeichne(baum: Stammbaum, gast: boolean, ebenen: Gruppe[][], kaesten: Kasten[], linien: Linie[]) {
   let y = 0;
   const yVon: number[] = [];
   const spurVon = new Map<string, number>();
@@ -331,7 +332,7 @@ function zeichne(baum: Stammbaum, ebenen: Gruppe[][], kaesten: Kasten[], linien:
       for (const f of familien) {
         const [a, b] = partnerIds(f).filter((id) => g.personen.includes(id));
         if (!a || !b) continue;
-        const geschieden = f.ereignisse.some((e) => e.art === "scheidung");
+        const art = paarart(baum, f, gast);
         // Neben dem, der nur diese eine Ehe hat; beim anderen wäre unklar, welche gemeint ist.
         const [innen, aussen] =
           baum.personen[a]!.familienIds.length < baum.personen[b]!.familienIds.length ? [b, a] : [a, b];
@@ -339,8 +340,8 @@ function zeichne(baum: Stammbaum, ebenen: Gruppe[][], kaesten: Kasten[], linien:
         linien.push({
           schluessel: `paar_${f.id}`,
           pfad: `M${personX(g, a)},${yVon[nr]}H${personX(g, b)}`,
-          art: geschieden ? "getrennt" : "paar",
-          ...(geschieden && { zeichen: { x, y: yVon[nr]! } }),
+          art,
+          ...(art !== "paar" && { zeichen: { x, y: yVon[nr]!, familieId: f.id } }),
         });
       }
       for (const v of g.kinder) {

@@ -169,6 +169,31 @@ test("Heirat eintragen, dann die Verbindung lösen und aus dem Papierkorb zurüc
   await expect(page.getByText("geheiratet Mai 1990")).toBeVisible();
 });
 
+test("Baum: Alter, Verstorbene und Wohnort; Partner mit einem Klick verheiratet", async ({ page, isMobile }) => {
+  await page.goto("./#/person/p_peter");
+  await page.getByRole("button", { name: "Partner/in", exact: true }).click();
+  await page.getByLabel("Vorname").fill("Vera");
+  await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Peter Muster" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Vera/ }).first()).toBeVisible();
+
+  await page.goto("./#/baum/p_peter");
+  if (isMobile) {
+    await page.getByRole("button", { name: "keine Heirat eingetragen" }).click();
+  } else {
+    const legende = page.getByRole("list", { name: "Zeichenerklärung" });
+    await expect(legende).toContainText("Partner, keine Heirat eingetragen");
+    await expect(page.locator('[data-person^="p_karl_"]')).toContainText("† 1978, mit 81");
+    await expect(page.locator('[data-person^="p_friedrich_"]')).toContainText("Wohnort: Neustadt an der Probe");
+    await page.getByRole("button", { name: /Peter Muster und Vera.*: keine Heirat eingetragen/ }).click();
+  }
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Verheiratet", exact: true }).click();
+  await expect(page.getByRole("button", { name: /keine Heirat eingetragen/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Rückgängig" }).click();
+  await expect(page.getByRole("button", { name: /keine Heirat eingetragen/ }).first()).toBeVisible();
+});
+
 test("Bearbeiten: Uhrzeit, Alter und Telefon", async ({ page }) => {
   await page.goto("./#/person/p_ignaz/bearbeiten");
   const tod = page.getByRole("group", { name: "Tod", exact: true });
