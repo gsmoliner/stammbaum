@@ -1,7 +1,8 @@
-import { Download, Eye, FileInput, History, ImagePlus } from "lucide-react";
+import { Download, Eye, FileInput, History, ImagePlus, UserPlus } from "lucide-react";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Link } from "react-router";
 import { AllesHerunterladen } from "@/components/AllesHerunterladen";
+import { AufDiesemGeraet } from "@/components/AufDiesemGeraet";
 import { OhneInternet } from "@/components/OhneInternet";
 import { Papierkorb } from "@/components/Papierkorb";
 import { Sicherungen } from "@/components/Sicherungen";
@@ -24,7 +25,9 @@ export function Daten() {
           titel="Google Drive"
           text={
             drive.email
-              ? `Verbunden mit ${drive.email}. Der Stammbaum liegt dort im Ordner „Stammbaum“.`
+              ? drive.geteiltVon
+                ? `Verbunden mit ${drive.email}. Der Stammbaum liegt im Google Drive von ${drive.geteiltVon}.`
+                : `Verbunden mit ${drive.email}. Der Stammbaum liegt dort im Ordner „Stammbaum“.`
               : "Speichert den Stammbaum in deinem Google Drive. So ist er auch auf anderen Geräten da."
           }
         >
@@ -34,11 +37,21 @@ export function Daten() {
                 {drive.email ? "Wieder verbinden" : "Mit Google verbinden"}
               </Button>
             )}
-            {drive.email && <Button variant="outline" onClick={drive.trenne}>Verbindung trennen</Button>}
+            {drive.email && !drive.geteiltVon && <Button variant="outline" onClick={drive.trenne}>Verbindung trennen</Button>}
           </div>
         </Abschnitt>
       )}
-      {drive && verbunden && (
+      {drive && !drive.geteiltVon && (
+        <Abschnitt titel="Gemeinsam bearbeiten" text="Lade jemanden ein, der diesen Stammbaum mit dem eigenen Google-Konto mitbearbeitet.">
+          <Button asChild variant="outline">
+            <Link to="/bearbeiter">
+              <UserPlus aria-hidden="true" />
+              Bearbeiter einladen
+            </Link>
+          </Button>
+        </Abschnitt>
+      )}
+      {drive && verbunden && !drive.geteiltVon && (
         <Abschnitt titel="Sicherungen" text="Einmal pro Woche sichert die App von selbst, sobald du mit Google verbunden bist. Die letzten 12 Sicherungen bleiben erhalten.">
           <Sicherungen drive={drive} />
         </Abschnitt>
@@ -46,6 +59,11 @@ export function Daten() {
       {!beispiel && offlineMoeglich() && (
         <Abschnitt titel="Ohne Internet" text="Öffnet den Stammbaum samt Fotos auch unterwegs. Was du änderst, geht nach Google Drive, sobald du wieder verbunden bist. Schalte es nur auf deinen eigenen Geräten ein.">
           <OhneInternet />
+        </Abschnitt>
+      )}
+      {drive && (
+        <Abschnitt titel="Auf diesem Gerät" text="Damit die App schnell öffnet und nichts verloren geht, liegt der Stammbaum auch in diesem Browser.">
+          <AufDiesemGeraet />
         </Abschnitt>
       )}
       <Abschnitt titel="Fotos" text="Mehrere Fotos auf einmal hinzufügen. Die App schlägt vor, zu wem sie gehören, und du bestätigst.">
@@ -84,14 +102,14 @@ export function Daten() {
       </Abschnitt>
       {!beispiel && (
         <>
-          <Abschnitt titel="Aus WinAhnen einlesen" text="Ersetzt diesen Stammbaum durch den Inhalt einer Datei. Vorher siehst du eine Vorschau.">
+          {!drive?.geteiltVon && <Abschnitt titel="Aus WinAhnen einlesen" text="Ersetzt diesen Stammbaum durch den Inhalt einer Datei. Vorher siehst du eine Vorschau.">
             <Button asChild variant="outline">
               <Link to="/einlesen">
                 <FileInput aria-hidden="true" />
                 Datei einlesen
               </Link>
             </Button>
-          </Abschnitt>
+          </Abschnitt>}
           <Abschnitt titel="Beispiel" text="Eine erfundene Familie zum Ausprobieren. Dein Stammbaum bleibt dabei unverändert.">
             {/* Beim Wechsel wird dieser Stand geschlossen; Ungespeichertes ginge verloren. */}
             <Button variant="outline" onClick={wechsle} disabled={speicherstand !== "gespeichert" || drive?.stand === "speichert"}>

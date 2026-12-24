@@ -23,6 +23,8 @@ export interface Fernzustand {
   streit?: Streitfall[];
   /** Der gemeinsame Ausgangspunkt fehlt: Es kann nur eine der beiden Fassungen ganz gelten. */
   ganz?: true;
+  /** Wem der Stammbaum gehört, wenn hier nur mitgearbeitet wird. */
+  geteiltVon?: string;
 }
 
 export interface Fernablage extends Ablage {
@@ -81,7 +83,8 @@ export class Abgleich {
     const offen = this.fern ? this.fern.baum !== this.aktuell : this.lokal.baum !== this.aktuell || this.verbindung?.lokal !== this.lokal.version;
     const { zeit, bis } = this.gesichert ?? {};
     const anzahl = offen && bis !== undefined ? this.aktuell.verlauf.filter((v) => v.zeit > bis).length : 0;
-    return { ...this.zustand, offen, ...(anzahl && { anzahl }), ...(zeit && { gesichert: zeit }) };
+    const { von } = this.verbindung?.geteilt ?? {};
+    return { ...this.zustand, offen, ...(von && { geteiltVon: von }), ...(anzahl && { anzahl }), ...(zeit && { gesichert: zeit }) };
   }
 
   /** `uebernimm` tauscht den angezeigten Stammbaum gegen eine neuere Fassung aus der Ferne. */
@@ -121,7 +124,7 @@ export class Abgleich {
       if (!darfTauschen()) return this.setze({ stand: "getrennt" });
       await this.gleicheAb(email, darfTauschen);
     } catch (e) {
-      this.setze({ stand: "getrennt", fehler: fehlertext(e) });
+      this.setze({ stand: "getrennt", fehler: this.fehlertext(e) });
     }
   }
 
@@ -196,7 +199,7 @@ export class Abgleich {
       this.uebernimm(baum);
     } catch (e) {
       // Bleibt im Konflikt, es ist also weiterhin nichts überschrieben; „Jetzt sichern“ versucht es wieder.
-      this.setze({ stand: "konflikt", fehler: fehlertext(e) });
+      this.setze({ stand: "konflikt", fehler: this.fehlertext(e) });
     } finally {
       this.klaert = false;
     }
@@ -211,12 +214,12 @@ export class Abgleich {
       if (!fern) return void this.verbinde();
       this.schreiber?.beende();
       this.schreiber = undefined;
-      this.verbindung = { email: this.zustand.email!, dateiId: this.ablage.dateiId!, fern: fern.version, lokal: "" };
+      this.verbindung = { email: this.zustand.email!, dateiId: this.ablage.dateiId!, fern: fern.version, lokal: "", ...(this.verbindung?.geteilt && { geteilt: this.verbindung.geteilt }) };
       this.tausche(fern);
       await this.verbinde();
     } catch (e) {
       this.schreiber = undefined;
-      this.setze({ stand: "getrennt", fehler: fehlertext(e) });
+      this.setze({ stand: "getrennt", fehler: this.fehlertext(e) });
     }
   }
 
@@ -269,6 +272,7 @@ export class Abgleich {
       fern: this.fern.version,
       lokal: this.fern.baum === this.lokal.baum ? this.lokal.version : "",
       ...(this.gesichert && { gesichert: this.gesichert }),
+      ...(this.verbindung?.geteilt && { geteilt: this.verbindung.geteilt }),
     };
     // Geht das schief, wird schlimmstenfalls beim nächsten Verbinden einmal zu viel nachgefragt.
     this.umgebung.merke(this.verbindung).catch(() => {});
@@ -281,6 +285,11 @@ export class Abgleich {
       this.begruesst = true;
       this.umgebung.verbunden(this.ablage, this.fern.baum);
     }
+  }
+
+  private fehlertext(e: unknown): string {
+    if (e instanceof Unerreichbar && this.verbindung?.geteilt) return "Der Stammbaum ist für dich nicht mehr freigegeben. Bitte frag in der Familie nach. Deine Änderungen von hier bleiben auf diesem Gerät.";
+    return fehlertext(e);
   }
 
   private setze(neu: Omit<Abgleich["zustand"], "email">) {

@@ -86,12 +86,12 @@ export function Personenkarte() {
               <Link to={`/verlauf?person=${id}`}><FileClock aria-hidden="true" />Änderungen</Link>
             </Button>
           )}
-          {drive && (
+          {drive && !drive.geteiltVon && (
             <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
               <Link to={`/bitten/${id}`}><Send aria-hidden="true" />Um Ergänzung bitten</Link>
             </Button>
           )}
-          {drive && (
+          {drive && !drive.geteiltVon && (
             <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
               <Link to={`/teilen/${id}`}><Share2 aria-hidden="true" />Zweig teilen</Link>
             </Button>

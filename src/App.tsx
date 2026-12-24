@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { matchPath, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { Rahmen } from "@/components/Rahmen";
 import { Button } from "@/components/ui/button";
@@ -7,12 +7,13 @@ import { DriveAblage } from "@/drive/ablage";
 import { AnmeldungFehlt, ladeGoogle } from "@/drive/anmeldung";
 import { driveUmgebung } from "@/drive/umgebung";
 import type { Hinweis } from "@/gedcom/import";
+import { oeffneBestand } from "@/lib/bestand";
 import { gastAmGeraet, gastImFenster } from "@/lib/gast";
 import { hashMitPruefliste, zieheUm } from "@/lib/umzug";
 import { behalteFotos } from "@/model/fotos";
 import type { Stammbaum } from "@/model/typen";
 import { Unlesbar } from "@/speicher/ablage";
-import { browserAblage, browserFotolager, pruefliste, verbindung, type Verbindung } from "@/speicher/browser";
+import { bestand, browserAblage, browserFotolager, pruefliste, verbindung, type Verbindung } from "@/speicher/browser";
 import { Fotos } from "@/speicher/fotos";
 import { Schreiber } from "@/speicher/schreiber";
 import { useStand } from "@/stand/kontext";
@@ -38,6 +39,8 @@ import { Pruefliste } from "@/views/Pruefliste";
 import { Verlauf } from "@/views/Verlauf";
 import { Verwandt } from "@/views/Verwandt";
 import { Startseite } from "@/views/Startseite";
+import { Bearbeiter } from "@/views/Bearbeiter";
+import { Mitarbeit } from "@/views/Mitarbeit";
 import { Einzug, Umzugsleiste, Weiterleitung } from "@/views/Umzug";
 import { Zeitleiste } from "@/views/Zeitleiste";
 import { Willkommen } from "@/views/Willkommen";
@@ -79,11 +82,14 @@ export function App() {
 
   // Formular für Verwandte. Es braucht weder Stammbaum noch Anmeldung und lässt beides unberührt.
   const bitte = matchPath("/e/:geheim", pathname)?.params.geheim;
+  const einladung = matchPath("/gemeinsam/:ids", pathname)?.params.ids;
+  const eingeladen = useMemo(() => einladung?.split("."), [einladung]);
   const umzug = zieheUm();
   // Wer nur über einen Link liest, hat hier nichts gespeichert, was verloren gehen könnte.
   if (umzug && (bitte || gast)) return <Weiterleitung hash={bitte ? `#/e/${bitte}` : `#/f/${gast}`} />;
   const mitgebracht = matchPath("/umzug/:liste", pathname)?.params.liste;
   if (mitgebracht) return <Einzug liste={mitgebracht} />;
+  if (eingeladen) return <Mitarbeit ids={eingeladen} />;
   if (bitte) return <Ergaenzen key={bitte} geheim={bitte} />;
   if (gast) return <Gast key={gast} dateiId={gast} onVerlassen={verlasse}><Ansichten /></Gast>;
   return beispiel && !umzug ? (
@@ -116,6 +122,11 @@ const oeffne = (baum: Stammbaum, version: string, hinweise: Hinweis[], verbunden
 async function ladeSitzung(): Promise<Sitzung> {
   try {
     const geladen = await browserAblage.lade();
+    if (!geladen && bestand === "geteilt") {
+      // Hier entsteht nie ein neuer Stammbaum; zurück zum eigenen.
+      oeffneBestand("eigen");
+      return { art: "laedt" };
+    }
     if (!geladen) return zieheUm() && !gastAmGeraet() ? { art: "weiter", hash: window.location.hash } : { art: "leer" };
     const [hinweise, verbunden] = [await pruefliste.lade(), await verbindung.lade()];
     if (zieheUm() && verbunden?.lokal === geladen.version) {
@@ -252,6 +263,7 @@ function Ansichten() {
           <Route path="/" element={gast ? <Gastseite /> : <Startseite />} />
           <Route path="/person/:id" element={<Personenkarte />} />
           <Route path="/diashow/:id?" element={<Diashow />} />
+          <Route path="/bearbeiter" element={<Bearbeiter />} />
           <Route path="/baum/alle" element={<Gesamtansicht />} />
           <Route path="/personen" element={<AllePersonen />} />
           <Route path="/baum/:id?" element={<Baumansicht />} />

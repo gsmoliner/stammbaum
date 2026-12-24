@@ -1,14 +1,10 @@
 import { GOOGLE } from "@/config";
 import { zugang } from "@/drive/anmeldung";
-import { ORDNER } from "@/drive/dateien";
 import { Abgemeldet } from "@/speicher/ablage";
 
 /** Google Picker, nur die hier benutzten Teile. */
 interface Ansicht {
-  setIncludeFolders(an: boolean): Ansicht;
-  setSelectFolderEnabled(an: boolean): Ansicht;
-  setOwnedByMe(an: boolean): Ansicht;
-  setMimeTypes(arten: string): Ansicht;
+  setFileIds(ids: string): Ansicht;
 }
 interface Bauer {
   setAppId(nummer: string): Bauer;
@@ -18,7 +14,7 @@ interface Bauer {
   setTitle(titel: string): Bauer;
   addView(ansicht: Ansicht): Bauer;
   enableFeature(merkmal: string): Bauer;
-  setCallback(ruf: (antwort: { action: string; docs?: { id: string; name: string }[] }) => void): Bauer;
+  setCallback(ruf: (antwort: { action: string }) => void): Bauer;
   build(): { setVisible(an: boolean): void };
 }
 interface Picker {
@@ -51,27 +47,25 @@ function ladePicker(): Promise<Picker> {
   return bibliothek;
 }
 
-/** Öffnet die Dateiauswahl von Google für Dateien, die andere freigegeben haben. Leer bei Abbruch. */
-export async function waehleFreigegebenes(was: "ordner" | "dateien", titel: string): Promise<{ id: string; name: string }[]> {
+/** Zeigt in der Dateiauswahl von Google genau diese Dateien. Erst was dort gewählt wird, darf die App öffnen. */
+export async function waehleDateien(ids: string[], titel: string): Promise<void> {
   const token = zugang();
   if (!token) throw new Abgemeldet("Nicht angemeldet");
   const picker = await ladePicker();
-  const ansicht = new picker.DocsView().setIncludeFolders(true).setOwnedByMe(false);
-  if (was === "ordner") ansicht.setSelectFolderEnabled(true).setMimeTypes(ORDNER);
   return new Promise((ja) => {
-    const bauer = new picker.PickerBuilder()
+    new picker.PickerBuilder()
       // Ohne Projektnummer bekäme die App keinen Zugriff auf das Gewählte.
       .setAppId(GOOGLE.projektnummer)
       .setDeveloperKey(GOOGLE.apiSchluessel)
       .setOAuthToken(token)
       .setLocale("de")
       .setTitle(titel)
-      .addView(ansicht)
-      .setCallback(({ action, docs }) => {
-        if (action === "picked") ja((docs ?? []).map(({ id, name }) => ({ id, name })));
-        else if (action === "cancel") ja([]);
-      });
-    if (was === "dateien") bauer.enableFeature(picker.Feature.MULTISELECT_ENABLED);
-    bauer.build().setVisible(true);
+      .addView(new picker.DocsView().setFileIds(ids.join(",")))
+      .enableFeature(picker.Feature.MULTISELECT_ENABLED)
+      .setCallback(({ action }) => {
+        if (action === "picked" || action === "cancel") ja();
+      })
+      .build()
+      .setVisible(true);
   });
 }

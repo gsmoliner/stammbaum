@@ -1,5 +1,6 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
 import type { Fernzustand } from "@/drive/abgleich";
+import type { Bearbeiter } from "@/drive/bearbeiter";
 import type { Ergaenzungen, Anfrage, NeueAnfrage, OffeneAntwort } from "@/drive/ergaenzungen";
 import type { Familienlink, Linkangaben } from "@/drive/familienlink";
 import type { Sicherung } from "@/drive/sicherung";
@@ -19,6 +20,14 @@ export interface DriveZugang extends Fernzustand {
   stelleWiederHer: (sicherung: Sicherung) => Promise<void>;
   /** PDF oder Ton zu einem Dokument, das noch nicht in diesem Browser liegt. */
   holeDatei: (medienId: string) => Promise<Blob | undefined>;
+  /** Wer mitarbeiten darf; nur für den Eigentümer. */
+  bearbeiter: {
+    lade: () => Promise<Bearbeiter[]>;
+    /** Kennungen der gemeinsamen Dateien, für den Einladungslink. */
+    dateien: () => Promise<string[]>;
+    ladeEin: (email: string) => Promise<void>;
+    ladeAus: (email: string) => Promise<void>;
+  };
   familienlink: {
     /** `undefined`, solange es keinen gibt. Mit Person: der Link für ihren Zweig. */
     lade: (zweig?: string) => Promise<Familienlink | undefined>;

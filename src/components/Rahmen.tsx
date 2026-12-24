@@ -35,6 +35,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
       <div className="min-h-dvh lg:grid print:block lg:grid-cols-[min(17rem,22vw)_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r bg-leiste p-4 lg:flex print:hidden">
           <p className="px-2 pt-2 font-serif text-2xl leading-tight font-semibold">{baum.meta.titel}</p>
+          {drive?.geteiltVon && <p className="-mt-3 px-2 leading-snug text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
           <Speicherampel className="shrink-0" />
           <Button
             variant="outline"
@@ -57,8 +58,8 @@ export function Rahmen({ children }: { children: ReactNode }) {
             {!gast && <Menuepunkt ziel="/luecken" symbol={<SearchCheck />}>Lücken und Fehler</Menuepunkt>}
             <Menuepunkt ziel="/buch" symbol={<BookOpen />}>Familienbuch</Menuepunkt>
             <Menuepunkt ziel="/diashow" symbol={<GalleryHorizontalEnd />}>Diashow</Menuepunkt>
-            {!gast && <Menuepunkt ziel="/teilen" symbol={<Share2 />}>Familien-Link</Menuepunkt>}
-            {drive && <Menuepunkt ziel="/ergaenzungen" symbol={<Inbox />}>Ergänzungen{drive.ergaenzungen.neue > 0 && ` (${drive.ergaenzungen.neue} neu)`}</Menuepunkt>}
+            {!gast && !drive?.geteiltVon && <Menuepunkt ziel="/teilen" symbol={<Share2 />}>Familien-Link</Menuepunkt>}
+            {drive && !drive.geteiltVon && <Menuepunkt ziel="/ergaenzungen" symbol={<Inbox />}>Ergänzungen{drive.ergaenzungen.neue > 0 && ` (${drive.ergaenzungen.neue} neu)`}</Menuepunkt>}
             {hinweise.length > 0 && (
               <Menuepunkt ziel="/pruefliste" symbol={<ListChecks />}>Prüfliste ({hinweise.length})</Menuepunkt>
             )}

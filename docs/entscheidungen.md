@@ -93,4 +93,9 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-24 | Hauptadresse ist `alois-ahnenbuch.pages.dev`; `gsmoliner.github.io/stammbaum` leitet weiter | Kürzere Adresse, und nur dort läuft der Briefkasten. |
 | 2026-12-24 | Weitergeleitet wird erst, wenn Stammbaum und Fotos dieses Browsers in Google Drive liegen; die Prüfliste zieht einmal im Teil nach `#` mit | Der Browser speichert je Adresse getrennt, sonst bliebe Ungesichertes unbemerkt zurück. |
 | 2026-12-24 | `?hier` hält die alte Adresse benutzbar | Ausweg, falls die neue einmal ausfällt. |
+| 2026-12-24 | Freigegeben werden nur `stammbaum.json` und die acht Sammeldateien, nicht der Ordner | Im Ordner liegen auch das Passwort des Familien-Links und die Schlüssel der Ergänzungen. |
+| 2026-12-24 | Der Einladungslink nennt die Kennungen der Dateien, die Dateiauswahl zeigt genau diese (`setFileIds`) | Niemand muss in Google Drive suchen. Ohne Freigabe nützen die Kennungen nichts. |
+| 2026-12-24 | Google schickt bei der Einladung keine E-Mail | Sie würde auf eine unlesbare JSON-Datei führen; die App liefert eine eigene Nachricht mit dem richtigen Link. |
+| 2026-12-24 | Eigener und geteilter Stammbaum in zwei getrennten Datenbanken des Browsers, Wechsel mit Neuladen | So kann sich nie etwas vom einen in den anderen mischen. |
+| 2026-12-24 | „Von diesem Gerät entfernen“ prüft und löscht in einer Transaktion | Ein zweites Fenster könnte dazwischen etwas geändert haben, das noch nicht in Drive liegt. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

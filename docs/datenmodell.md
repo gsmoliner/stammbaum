@@ -53,6 +53,12 @@ Die App merkt sich Konto, Datei-ID und zuletzt abgeglichene Fassung lokal (Index
 `files.list` nach der Datei `stammbaum.json` (bei `drive.file` nur sichtbar, wenn von der App angelegt oder per
 Picker gewählt).
 
+### Gemeinsam bearbeiten
+- Adresse: `#/gemeinsam/<Datei-ID>.<Datei-ID>…`, zuerst `stammbaum.json`, dann `fotos-1.json` bis `fotos-8.json`.
+- Der geteilte Stammbaum liegt im Browser in der eigenen Datenbank `stammbaum-geteilt`; `localStorage.bestand` sagt,
+  welcher offen ist. `verbindung.geteilt` hält den Namen des Eigentümers und die Kennungen der Sammeldateien, weil ein
+  Bearbeiter den Ordner nicht sieht.
+
 ## stammbaum.json
 ```ts
 interface Stammbaum {

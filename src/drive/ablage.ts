@@ -41,7 +41,7 @@ export class DriveAblage implements Ablage {
     const eigene = !!this.versuch && datei?.appProperties?.versuch === this.versuch;
     if (datei && datei.headRevisionId !== version && !eigene) throw new Konflikt("In Drive wurde inzwischen gespeichert");
 
-    if (datei?.parents && this.alterAufbau) {
+    if (datei?.parents && datei.ownedByMe && this.alterAufbau) {
       // Bearbeiter dürfen im Ordner des Eigentümers nichts anlegen; der Versionsverlauf von Drive bleibt auch dann.
       await hebeAuf(datei.parents[0]!, this.alterAufbau).catch((e) => {
         if (!(e instanceof DriveFehler)) throw e;
@@ -59,9 +59,10 @@ export class DriveAblage implements Ablage {
     return neu.headRevisionId!;
   }
 
-  /** Ordner, in dem die Datei liegt. */
+  /** Ordner, in dem die Datei liegt; nur beim Eigentümer, denn nur er kann darin etwas anlegen. */
   async ordner(): Promise<string | undefined> {
-    return (await this.finde())?.parents?.[0];
+    const datei = await this.finde();
+    return datei?.ownedByMe ? datei.parents?.[0] : undefined;
   }
 
   private async finde(): Promise<Datei | undefined> {
