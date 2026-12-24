@@ -17,6 +17,8 @@ export interface Kasten {
   fehlt?: "vater" | "mutter";
   /** Es gibt Angehörige, die in diesem Ausschnitt nicht zu sehen sind. */
   mehr: boolean;
+  /** Hier endet das Bild, obwohl die Eltern eingetragen sind. */
+  weiter?: boolean;
 }
 
 export interface Linie {
@@ -41,8 +43,13 @@ interface Optionen {
   nurLesen?: boolean;
   richtung?: Richtung;
   vorfahren?: number;
+  /** Personen, bei denen es über `vorfahren` hinaus weitergeht. */
+  aufgeklappt?: readonly string[];
   nachkommen?: number;
 }
+
+/** So viele Generationen kommen je Klick auf „weitere Vorfahren“ dazu. */
+const WEITERE = 2;
 
 type Knoten = ReturnType<typeof calculateTree>["data"][number];
 
@@ -53,16 +60,18 @@ type Knoten = ReturnType<typeof calculateTree>["data"][number];
 export function berechneBaum(
   baum: Stammbaum,
   mitteId: string,
-  { mitPartnern, nurLesen, richtung = "runter", vorfahren = 3, nachkommen = 3 }: Optionen,
+  { mitPartnern, nurLesen, richtung = "runter", vorfahren = 3, aufgeklappt = [], nachkommen = 3 }: Optionen,
 ): Baumbild {
   const { quer, tief } = abstaende(richtung);
+  const offen = reichweite(baum, mitteId, vorfahren, aufgeklappt);
+  const endet = (id: string) => offen.get(id) === 0 && elternVon(baum, baum.personen[id]!).length > 0;
   const daten = Object.values(baum.personen).map((p) => {
     const familien = familienVon(baum, p);
     return {
       id: p.id,
       data: { gender: zuBuchstabe(p.geschlecht) },
       rels: {
-        parents: elternVon(baum, p).map((e) => e.id),
+        parents: endet(p.id) ? [] : elternVon(baum, p).map((e) => e.id),
         spouses: mitPartnern ? familien.flatMap((f) => partnerIn(baum, f, p)?.id ?? []) : [],
         children: familien.flatMap((f) => kinderVon(baum, f).map((k) => k.id)),
       },
@@ -94,7 +103,8 @@ export function berechneBaum(
     node_separation: quer,
     level_separation: tief,
     single_parent_empty_card: false,
-    ancestry_depth: vorfahren,
+    // Wo Schluss ist, sagt meist `endet`; die Zahl gilt, wo jemand durch Ahnenschwund auf zwei Wegen vorkommt.
+    ancestry_depth: vorfahren + aufgeklappt.length * WEITERE,
     progeny_depth: nachkommen,
   }).data;
 
@@ -104,16 +114,17 @@ export function berechneBaum(
   const schluessel = new Map(knoten.map((k, i) => [k, `${k.data.id}_${i}`]));
   const sichtbar = new Set(knoten.map((k) => k.data.id));
   const kaesten = knoten.map((k): Kasten => {
-    const offen = platzhalter.get(k.data.id);
+    const leer = platzhalter.get(k.data.id);
     const d = nachId.get(k.data.id);
     const partner = d ? familienVon(baum, baum.personen[d.id]!).map((f) => partnerIn(baum, f, baum.personen[d.id]!)?.id) : [];
-    const verwandte = d ? [...d.rels.parents, ...d.rels.children, ...(mitPartnern ? partner : [])] : [];
+    const verwandte = d ? [...elternVon(baum, baum.personen[d.id]!).map((e) => e.id), ...d.rels.children, ...(mitPartnern ? partner : [])] : [];
     return {
       schluessel: schluessel.get(k)!,
       ...aufsBild(richtung, [k.x, k.y]),
-      personId: offen?.personId ?? k.data.id,
-      ...(offen && { fehlt: offen.fehlt }),
+      personId: leer?.personId ?? k.data.id,
+      ...(leer && { fehlt: leer.fehlt }),
       mehr: verwandte.some((id) => id !== undefined && !sichtbar.has(id)),
+      ...(d && (k.is_ancestry || d.id === mitteId) && endet(d.id) && { weiter: true }),
     };
   });
 
@@ -122,13 +133,33 @@ export function berechneBaum(
     kaesten,
     mitte: { x, y },
     linien: zeichneLinien(baum, !!nurLesen, richtung, knoten, (k) => schluessel.get(k)!, (id) => platzhalter.has(id)),
-    // Vor der mittleren Person bleibt Platz für „+ Kind“, auch wenn dort noch niemand steht.
-    rahmen: rahmenUm(nurLesen ? kaesten : [...kaesten, neben(richtung, { x, y })], KASTEN),
+    // Platz für „+ Kind“ bei der mittleren Person und am Rand der Vorfahren für „+ Vater“ oder „weitere Vorfahren“.
+    rahmen: rahmenUm(
+      [
+        ...kaesten,
+        ...(nurLesen ? [] : [neben(richtung, { x, y }, 150, 56)]),
+        ...kaesten.filter((k) => k.weiter || (!nurLesen && !k.fehlt)).map((k) => neben(richtung, k, k.weiter ? -225 : -115, -56)),
+      ],
+      KASTEN,
+    ),
   };
 }
 
-function neben(richtung: Richtung, { x, y }: { x: number; y: number }) {
-  const v = aufsBild(richtung, [0, istLiegend(richtung) ? 150 : 56]);
+/** Wie viele Generationen es bei jedem Vorfahren noch weitergeht. Bei Ahnenschwund zählt der längere Weg. */
+function reichweite(baum: Stammbaum, mitteId: string, vorfahren: number, aufgeklappt: readonly string[]): Map<string, number> {
+  const weit = new Map<string, number>();
+  const gehe = (id: string, rest: number) => {
+    const r = rest === 0 && aufgeklappt.includes(id) ? WEITERE : rest;
+    if ((weit.get(id) ?? -1) >= r) return;
+    weit.set(id, r);
+    if (r > 0) for (const e of elternVon(baum, baum.personen[id]!)) gehe(e.id, r - 1);
+  };
+  gehe(mitteId, vorfahren);
+  return weit;
+}
+
+function neben(richtung: Richtung, { x, y }: { x: number; y: number }, liegend: number, stehend: number) {
+  const v = aufsBild(richtung, [0, istLiegend(richtung) ? liegend : stehend]);
   return { x: x + v.x, y: y + v.y };
 }
 

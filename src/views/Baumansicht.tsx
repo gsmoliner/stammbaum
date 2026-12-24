@@ -1,8 +1,8 @@
 import type { ZoomTransform } from "d3";
 import { Expand, Printer } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { Details, Ergaenzen, Kaestchen, Linien, Legende, Paare, Randknoepfe, Zoomleiste } from "@/components/Baumteile";
+import { Anfangshinweis, Details, Ergaenzen, Kaestchen, Linien, Legende, Mittenknoepfe, Paare, Randknoepfe, WeitereVorfahren, Zoomleiste } from "@/components/Baumteile";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useGleiten } from "@/lib/gleiten";
+import { hinweisErledigt } from "@/lib/hinweis";
 import { druckmass, useAusschnitt } from "@/lib/ausschnitt";
 import { useRichtung } from "@/lib/richtung";
 import { useSchmal } from "@/lib/schmal";
@@ -50,10 +51,23 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}`);
   const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", vollbild ? undefined : mitteId);
   const [neu, setzeNeu] = useState<Bezug>();
-  const bild = useMemo(() => berechneBaum(baum, mitteId, { mitPartnern, nurLesen: !!gast, richtung }), [baum, mitteId, mitPartnern, gast, richtung]);
+  const [aufgeklappt, setzeAufgeklappt] = useGemerkt<readonly string[]>("aufgeklappt", []);
+  const bild = useMemo(() => berechneBaum(baum, mitteId, { mitPartnern, nurLesen: !!gast, richtung, aufgeklappt }), [baum, mitteId, mitPartnern, gast, richtung, aufgeklappt]);
   const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
   const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, unten: 16 } : { gemerkt });
-  useGleiten(bild, mitteId, flaeche, ebene);
+  // Nach dem Aufklappen rückt die Person in den Blick; muss vor `useGleiten` stehen, das vom neuen Ausschnitt ausgeht.
+  const aufgeklappteId = useRef<string>(undefined);
+  useLayoutEffect(() => {
+    const id = aufgeklappteId.current;
+    aufgeklappteId.current = undefined;
+    const kasten = bild.kaesten.find((k) => k.personId === id && !k.fehlt);
+    if (kasten) zeige(kasten);
+  });
+  useGleiten(bild, mitteId, flaeche, ebene, aufgeklappt.length);
+  const zuruecksetzen = () => {
+    setzeAufgeklappt([]);
+    passeEin();
+  };
   const gewaehlt = gewaehltId ? baum.personen[gewaehltId] : undefined;
 
   // Kam man von der Familienansicht, dorthin zurück statt einen neuen Schritt anzulegen.
@@ -108,19 +122,30 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
                 onKlick={() =>
                   k.fehlt
                     ? setzeNeu({ person: baum.personen[k.personId]!, art: k.fehlt })
-                    : setzeGewaehltId(k.personId)
+                    : (setzeGewaehltId(k.personId), hinweisErledigt())
                 }
                 onFokus={() => zeige(k)}
               />
             ))}
             <Paare bild={bild} onFokus={zeige} />
+            <Mittenknoepfe kaesten={bild.kaesten.filter((k) => k.mehr && k.personId !== mitteId)} mass={KASTEN} name="In die Mitte" frage={vollbild ? "?gross=1" : undefined} onFokus={zeige} />
+            <WeitereVorfahren
+              bild={bild}
+              richtung={richtung}
+              onFokus={zeige}
+              onAufklappen={(k) => {
+                aufgeklappteId.current = k.personId;
+                setzeAufgeklappt([...aufgeklappt, k.personId]);
+              }}
+            />
             {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KASTEN} onNeu={setzeNeu} />}
           </div>
           {vollbild && <Legende seiten={seiten} bild={bild} baum={baum} className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 flex-col rounded-xl border border-input bg-card/90 px-3 py-2" />}
+          <Anfangshinweis schmal={vollbild} className={vollbild ? "top-[calc(max(0.75rem,env(safe-area-inset-top))+7.5rem)]" : undefined} />
           {vollbild ? (
-            <Randknoepfe vergroessere={vergroessere} passeEin={passeEin} mitPartnern={mitPartnern} onPartner={setzeMitPartnern} onZurueck={zurFamilie} />
+            <Randknoepfe vergroessere={vergroessere} passeEin={zuruecksetzen} mitPartnern={mitPartnern} onPartner={setzeMitPartnern} onZurueck={zurFamilie} />
           ) : (
-            <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />
+            <Zoomleiste vergroessere={vergroessere} passeEin={zuruecksetzen} />
           )}
         </div>
       </div>

@@ -231,6 +231,47 @@ test("Baum: „+“ bei der gewählten Person trägt Kind und Partner richtig ei
   await expect(page.getByRole("complementary", { name: "Details zu Ignaz Muster" }).getByText("Lena Muster")).toBeVisible();
 });
 
+test("Baum: Eltern überall ergänzen, weitere Vorfahren aufklappen, Zeichen am Kästchen", async ({ page, isMobile }) => {
+  const hinweis = page.getByText(/^Person (anklicken|antippen), um Verwandte/);
+  const bild = page.getByRole("group", { name: /^Stammbaum, mit/ });
+  await page.goto("./#/baum/p_peter?gross=1");
+  await expect(hinweis).toBeVisible();
+  // Drei Generationen zurück ist jemand ohne Eltern: anklicken genügt.
+  await bild.getByRole("button", { name: /^Franz Beispiel/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(hinweis).toBeHidden();
+  const plus = bild.getByRole("button", { name: "Vater hinzufügen für Franz Beispiel" });
+  await expect(plus).toBeVisible();
+  await expect(bild.getByRole("button", { name: "Mutter hinzufügen für Franz Beispiel" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  if (isMobile) await page.getByRole("complementary").getByRole("button", { name: "Vater", exact: true }).click();
+  else await plus.click();
+  await page.getByLabel("Vorname").fill("Urban");
+  await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  if (isMobile) await page.getByRole("button", { name: "Details schließen" }).click();
+
+  // Er ist die vierte Generation, also erst nach dem Aufklappen im Bild.
+  const urban = bild.getByRole("button", { name: /^Urban/ });
+  await expect(urban).toHaveCount(0);
+  const weiter = bild.getByRole("button", { name: "Weitere Vorfahren von Franz Beispiel" });
+  await weiter.focus();
+  await page.keyboard.press("Enter");
+  await expect(urban).toBeInViewport();
+  await expect(weiter).toHaveCount(0);
+  await page.getByRole("button", { name: "Ansicht zurücksetzen" }).click();
+  await expect(urban).toHaveCount(0);
+  await expect(weiter).toBeVisible();
+
+  await page.reload();
+  await expect(hinweis).toHaveCount(0);
+  await bild.getByRole("button", { name: "In die Mitte: Franz Beispiel" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Franz Beispiel" })).toBeVisible();
+  await page.goto("./#/baum/alle?person=p_peter");
+  await page.getByRole("button", { name: "Zweig zeigen: Peter Muster" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Peter Muster" })).toBeVisible();
+});
+
 test("Richtung: vier Möglichkeiten, gemerkt je Gerät, auch im ganzen Stammbaum", async ({ page, isMobile }) => {
   await page.goto("./#/baum/p_friedrich?gross=1");
   const mitte = async (id: string) => {

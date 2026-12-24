@@ -91,12 +91,15 @@ const SEITEN: [muster: string, name: string][] = [
 /** Name der Seite ohne alles, was in der Adresse steht. */
 export const seitenname = (pfad: string) => SEITEN.find(([muster]) => matchPath(muster, pfad))?.[1] ?? "Andere Seite";
 
-const HINZU = ["Vater hinzufügen", "Mutter hinzufügen", "Kind hinzufügen", "Partner/in hinzufügen"];
+const MIT_NAMEN = [
+  "Vater hinzufügen", "Mutter hinzufügen", "Kind hinzufügen", "Partner/in hinzufügen",
+  "In die Mitte", "Zweig zeigen", "Weitere Vorfahren",
+];
 
 /** Beschriftung, wenn sie wörtlich im Code steht. */
 export function bekannt(text: string): string | undefined {
   const rein = text.replace(/\s+/g, " ").replace(/\s*\(\d+[^)]*\)$/, "").trim();
-  return KNOEPFE.has(rein) ? rein : HINZU.find((h) => rein.startsWith(`${h} `));
+  return KNOEPFE.has(rein) ? rein : MIT_NAMEN.find((h) => rein.startsWith(`${h} `) || rein.startsWith(`${h}: `));
 }
 
 // --- Auswertung ---

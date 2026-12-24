@@ -104,9 +104,13 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Schriftgrößen, Richtung wie am Bildschirm. Vorher stehen Blattzahl und Größe da. Vorne liegt ein Plan mit Anleitung und
   einer Linie zum Nachmessen; jedes Blatt trägt „Reihe 2, Blatt 5“, 1 cm Kleberand und Schnittlinien, leere Blätter
   entfallen. Auch als ein großes Blatt bis 5 m. Im Kästchen Name, Lebensjahre und Foto, kein Wohnort.
-- **Ergänzen im Stammbaum:** leere Felder für fehlende Eltern; bei der gewählten Person je Partnerschaft „+ Kind“ (beide
-  Eltern gleich eingetragen), ohne Partner auch „+ Partner/in“. In der Familienansicht am Handy stehen sie unter den
+- **Ergänzen im Stammbaum:** Für jede angeklickte Person gilt dasselbe: „+ Vater“ und „+ Mutter“, soweit sie fehlen, je
+  Partnerschaft „+ Kind“ (beide Eltern gleich eingetragen), ohne Partner auch „+ Partner/in“. Nahe der Mitte stehen für
+  fehlende Eltern leere Felder. Ein Hinweis erklärt das einmal je Gerät, bis zum ersten Klick auf eine Person. In der Familienansicht am Handy stehen sie unter den
   Kindern. Gäste sehen nichts davon.
+- **Weitere Vorfahren:** Gezeichnet werden drei Generationen zurück. Wo noch jemand eingetragen ist, steht am Rand
+  „weitere Vorfahren“; jeder Klick zeigt zwei Generationen mehr. „Ansicht zurücksetzen“ klappt wieder zu.
+- Das kleine Zeichen unten rechts am Kästchen stellt die Person in die Mitte, im ganzen Stammbaum öffnet es ihren Zweig.
 - Geschiedene Paare: gepunktete Linie mit dem Zeichen für Scheidung (zwei getrennte Ringe), Datum auf der Karte.
 - **Ganzer Stammbaum** (am Handy auch bei der Person in der Familienansicht und unter „Mehr“, dort sind Richtung, Poster und
   Zeichenerklärung zugeklappt): alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
