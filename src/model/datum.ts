@@ -138,3 +138,11 @@ export function heute(jetzt = new Date()): Datum {
     von: { j: jetzt.getFullYear(), m: jetzt.getMonth() + 1, t: jetzt.getDate() },
   };
 }
+
+/** „heute, 22:40“, „gestern, 08:05“ oder mit Datum. */
+export function zeigeZeitpunkt(zeit: string, jetzt = new Date()): string {
+  const wann = new Date(zeit);
+  const gestern = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate() - 1);
+  const tag = wann.toDateString() === jetzt.toDateString() ? "heute" : wann.toDateString() === gestern.toDateString() ? "gestern" : zeigeDatum(heute(wann));
+  return `${tag}, ${wann.toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })}`;
+}

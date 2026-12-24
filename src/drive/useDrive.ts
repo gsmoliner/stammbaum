@@ -5,7 +5,7 @@ import type { Abgleich, Fernzustand } from "@/drive/abgleich";
 import { DriveAblage } from "@/drive/ablage";
 import { erneuere, kannErneuern, kommtVonAnmeldung, ladeGoogle, zugang } from "@/drive/anmeldung";
 import * as ergaenzungen from "@/drive/ergaenzungen";
-import { aktualisiereWennNoetig, darfTeilen, ladeAlleLinks, ladeLink, schalteLinkAb, speichereLink } from "@/drive/familienlink";
+import { aktualisiereWennNoetig, darfTeilen, ladeAlleLinks, ladeLink, ruheNoch, schalteLinkAb, speichereLink } from "@/drive/familienlink";
 import { gleicheFotosAb, holeDatei } from "@/drive/fotos";
 import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
 import type { Urheber } from "@/model/bearbeiten";
@@ -146,7 +146,11 @@ export function useDrive(
         if (geteilt) return;
         // Nach den Fotos, damit auch neue dabei sind.
         const ablage = await ordner();
-        await aktualisiereWennNoetig(ablage, aktuell.current, fotos, holeDatei);
+        // Jede weitere Änderung beginnt diesen Durchgang neu und damit auch das Warten.
+        const noch = ruheNoch(aktuell.current);
+        if (noch && !vorbei) uhr = setTimeout(() => setzeRunde((r) => r + 1), noch);
+        const { fern } = (await verbindung.lade()) ?? {};
+        if (!noch && !vorbei && fern) await aktualisiereWennNoetig(dateiId, fern, ablage, aktuell.current, fotos, holeDatei);
         if (Date.now() - zuletztGeholt.current < NACHSEHEN) return;
         zuletztGeholt.current = Date.now();
         zaehle(await ergaenzungen.hole(ablage));
@@ -189,7 +193,7 @@ export function useDrive(
         familienlink: {
           lade: async (zweig) => ladeLink(await ordner(), zweig),
           alle: async () => ladeAlleLinks(await ordner()),
-          speichere: async (angaben) => speichereLink(await ordner(), aktuell.current, fotos, holeDatei, angaben),
+          speichere: async (angaben) => speichereLink(await ordner(), aktuell.current, fotos, holeDatei, angaben, (await verbindung.lade())?.fern),
           schalteAb: async (zweig) => schalteLinkAb(await ordner(), zweig),
           darf: async () => {
             const dateiId = await dateiInDrive();

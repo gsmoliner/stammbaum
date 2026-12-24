@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { jahreZwischen, leseDatum, zeigeDatum, zeigeJahr } from "@/model/datum";
+import { jahreZwischen, leseDatum, zeigeDatum, zeigeJahr, zeigeZeitpunkt } from "@/model/datum";
 
 describe("Datum lesen", () => {
   test.each([
@@ -59,4 +59,11 @@ describe("Jahre zwischen zwei Daten", () => {
     expect(jahre("vor 1901", "1989")).toBeUndefined();
     expect(jahre("1989", "1901")).toBeUndefined();
   });
+});
+
+test("Zeitpunkt: heute, gestern, sonst mit Datum", () => {
+  const jetzt = new Date(2026, 0, 1, 9, 30);
+  expect(zeigeZeitpunkt(new Date(2026, 0, 1, 8, 5).toISOString(), jetzt)).toBe("heute, 08:05");
+  expect(zeigeZeitpunkt(new Date(2025, 11, 31, 22, 40).toISOString(), jetzt)).toBe("gestern, 22:40");
+  expect(zeigeZeitpunkt(new Date(2025, 11, 24, 22, 40).toISOString(), jetzt)).toBe("24. Dezember 2025, 22:40");
 });

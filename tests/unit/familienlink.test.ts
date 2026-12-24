@@ -9,6 +9,7 @@ import { anriss, diashow } from "@/model/diashow";
 import type { Ereignis, Medium, Person, Stammbaum } from "@/model/typen";
 import { bitteLesen } from "@/model/lesevorsicht";
 import { imZweig, schneideZu } from "@/model/zweig";
+import { RUHE, ruheNoch } from "@/drive/familienlink";
 import { baum } from "./muster";
 
 const GEHEIM = "GEHEIM";
@@ -217,4 +218,13 @@ test("Diashow: nahe Verwandte zuerst, nur mit Foto oder Geschichte; Anriss endet
   expect(anriss("Sie kam am 4. Mai zur Welt. Danach zog sie weit fort in ein anderes Land.", 45)).toBe("Sie kam am 4. Mai zur Welt.");
   expect(anriss("kurz\n\nund gut")).toBe("kurz und gut");
   expect(anriss("wort ".repeat(50), 20)).toBe("wort wort wort wort …");
+});
+
+test("Link wartet fünf Minuten ab der letzten Änderung, auch wenn eine andere Uhr vorgeht", () => {
+  const jetzt = Date.parse("2026-06-20T12:00:00Z");
+  const nach = (geaendert: string) => ruheNoch({ ...baum, meta: { ...baum.meta, geaendert } }, jetzt);
+  expect(nach("2026-06-20T11:58:00Z")).toBe(3 * 60_000);
+  expect(nach("2026-06-20T11:00:00Z")).toBe(0);
+  expect(nach("2026-06-20T18:00:00Z")).toBe(RUHE);
+  expect(nach("")).toBe(0);
 });

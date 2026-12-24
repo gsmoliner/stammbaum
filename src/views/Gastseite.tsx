@@ -7,7 +7,7 @@ import { PersonenSuche } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
 import { gastImFenster, merkeIch } from "@/lib/gast";
 import { kurzName } from "@/model/abfragen";
-import { zeigeDatum, heute } from "@/model/datum";
+import { zeigeZeitpunkt } from "@/model/datum";
 import { titelVon } from "@/model/titel";
 import { useStand } from "@/stand/kontext";
 
@@ -24,7 +24,7 @@ export function Gastseite() {
       <h1 className="text-4xl font-semibold sm:text-5xl">{person ? `Hallo ${person.rufname ?? person.vorname}!` : titelVon(baum)}</h1>
       <p className="mt-2 text-lg text-muted-foreground">
         {person && `${titelVon(baum)} · `}{Object.keys(baum.personen).length} Personen
-        {gast && ` · Stand ${zeigeDatum(heute(new Date(gast.zeit)))}`}
+        {gast && ` · Stand: ${zeigeZeitpunkt(gast.zeit)}`}
       </p>
 
       {person ? (
