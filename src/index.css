@@ -50,6 +50,7 @@
   --gefahr: #fbe9e5;
   --vaterseite: #a06c0c;
   --mutterseite: #7a4b8c;
+  --beideseiten: #123f56;
   --neutral: #f5f1e8;
   --neutral-rand: #7a735f;
 }
@@ -88,6 +89,7 @@
     --gefahr: #46261f;
     --vaterseite: #d9a344;
     --mutterseite: #bd92cf;
+    --beideseiten: #b4f3f6;
     --neutral: #35362f;
     --neutral-rand: #a39c86;
   }
@@ -124,6 +126,7 @@
     --gefahr: #f8d6c6;
     --vaterseite: #8f5d00;
     --mutterseite: #70427f;
+    --beideseiten: #123f56;
     --neutral: #efdfbf;
     --neutral-rand: #786548;
   }
@@ -160,6 +163,7 @@
     --gefahr: #ffe0da;
     --vaterseite: #8a5200;
     --mutterseite: #5c1f78;
+    --beideseiten: #1473c8;
     --neutral: #f0f0f0;
     --neutral-rand: #333333;
   }
@@ -196,6 +200,7 @@
     --gefahr: #fadfd4;
     --vaterseite: #8d5a0a;
     --mutterseite: #75447f;
+    --beideseiten: #123f56;
     --neutral: #eceadb;
     --neutral-rand: #6f6a55;
   }
@@ -232,6 +237,7 @@
     --gefahr: #fbe2e0;
     --vaterseite: #95600a;
     --mutterseite: #7b3f94;
+    --beideseiten: #123f56;
     --neutral: #eef0f3;
     --neutral-rand: #65717f;
   }
@@ -268,6 +274,7 @@
     --gefahr: #fbe0cf;
     --vaterseite: #8f5f05;
     --mutterseite: #6b4594;
+    --beideseiten: #123f56;
     --neutral: #f3ecdf;
     --neutral-rand: #776a5c;
   }
@@ -304,6 +311,7 @@
     --gefahr: #fbe1e4;
     --vaterseite: #8d6000;
     --mutterseite: #8b3a9c;
+    --beideseiten: #123f56;
     --neutral: #eeedf1;
     --neutral-rand: #6d6a78;
   }
@@ -340,6 +348,7 @@
     --gefahr: #f4d5c1;
     --vaterseite: #855300;
     --mutterseite: #6e4468;
+    --beideseiten: #123f56;
     --neutral: #e9dcc6;
     --neutral-rand: #74614a;
   }
@@ -376,6 +385,7 @@
     --gefahr: #4a2730;
     --vaterseite: #e0a83f;
     --mutterseite: #c596e0;
+    --beideseiten: #b4f3f6;
     --neutral: #2f364a;
     --neutral-rand: #a0a6b8;
   }
@@ -419,6 +429,7 @@
   --color-gefahr: var(--gefahr);
   --color-vaterseite: var(--vaterseite);
   --color-mutterseite: var(--mutterseite);
+  --color-beideseiten: var(--beideseiten);
   --color-mann: var(--mann);
   --color-mann-rand: var(--mann-rand);
   --color-frau: var(--frau);

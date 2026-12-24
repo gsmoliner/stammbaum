@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { alterText, elternVon, geschwisterVon, lebensjahre } from "@/model/abfragen";
+import { alterText, elternVon, familienVon, geschwisterVon, lebensjahre } from "@/model/abfragen";
 import { abstaende, berechneBaum, KASTEN } from "@/model/baumlayout";
+import type { Richtung } from "@/model/richtung";
 import { fehlendeEltern, loeschePerson, moeglicheVerwandte, neuePerson, verknuepfe } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { suchePersonen } from "@/model/suche";
@@ -143,6 +144,24 @@ describe("Baum", () => {
       }
       for (const e of eltern(id)) expect(!!bild.kaesten.find((k) => k.personId === e)?.weiter).toBe(eltern(e).length > 0);
     }
+  });
+
+  test("Pfeile zeigen in jeder Richtung dorthin, wo Verwandte fehlen", () => {
+    const pfeile = (id: string, richtung: Richtung) => {
+      const { kaesten } = berechneBaum(baum, "p_peter", { mitPartnern: true, richtung });
+      const da = new Set(kaesten.map((k) => k.personId));
+      for (const k of kaesten.filter((k) => !k.fehlt)) {
+        const person = baum.personen[k.personId]!;
+        const fehlt = (ids: string[]) => ids.some((x) => !da.has(x));
+        expect(k.mehr.some((m) => m.wer === "eltern")).toBe(!k.weiter && fehlt(elternVon(baum, person).map((e) => e.id)));
+        expect(k.mehr.some((m) => m.wer === "kinder")).toBe(fehlt(familienVon(baum, person).flatMap((f) => f.kinderIds)));
+      }
+      return kaesten.find((k) => k.personId === id)!.mehr.find((m) => m.wer === "kinder");
+    };
+    // Karl hat außer Friedrich noch Kinder, die hier nicht zu sehen sind.
+    expect((["runter", "hoch", "rechts", "links"] as const).map((r) => pfeile("p_karl", r))).toEqual(
+      [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([x, y]) => ({ wer: "kinder", x, y })),
+    );
   });
 
   test("fehlende Eltern erscheinen als leere Felder", () => {

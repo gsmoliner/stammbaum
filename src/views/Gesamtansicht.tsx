@@ -2,7 +2,7 @@ import type { ZoomTransform } from "d3";
 import { Printer, Settings2 } from "lucide-react";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
-import { Anfangshinweis, Details, Ergaenzen, Kaestchen, Legende, Linien, Mittenknoepfe, Paare, Zoomleiste } from "@/components/Baumteile";
+import { Anfangshinweis, Details, Ergaenzen, Kaestchen, Legende, Linien, Paare, Zoomleiste, Zweigknoepfe } from "@/components/Baumteile";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
@@ -56,7 +56,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
       </Button>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         {seiten.size > 0 && <p>Von {kurzName(baum.personen[mitteId]!)} aus:</p>}
-        <Legende seiten={seiten} bild={bild} baum={baum} />
+        <Legende seiten={seiten} bild={bild} baum={baum} uebrige />
       </div>
     </>
   );
@@ -107,7 +107,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
                 />
               ))}
               <Paare bild={bild} onFokus={zeige} />
-              <Mittenknoepfe kaesten={bild.kaesten} mass={KLEINER_KASTEN} name="Zweig zeigen" onFokus={zeige} />
+              <Zweigknoepfe kaesten={bild.kaesten} onFokus={zeige} />
               {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KLEINER_KASTEN} onNeu={setzeNeu} />}
             </div>
             <Anfangshinweis schmal={schmal} />
@@ -170,7 +170,7 @@ function Ueberblick({ liegend, bild: { kaesten, rahmen }, seiten, sichtbar, onZe
           y={k.y - KLEINER_KASTEN.hoehe / 2}
           width={KLEINER_KASTEN.breite}
           height={KLEINER_KASTEN.hoehe}
-          className={{ vater: "fill-vaterseite", mutter: "fill-mutterseite", keine: "fill-baumlinie/60" }[seiten.get(k.personId) ?? "keine"]}
+          className={{ vater: "fill-vaterseite", mutter: "fill-mutterseite", beide: "fill-beideseiten", keine: "fill-baumlinie/60" }[seiten.get(k.personId) ?? "keine"]}
         />
       ))}
       <rect ref={sichtbar} className="fill-primary/15 stroke-primary" strokeWidth={3} vectorEffect="non-scaling-stroke" />

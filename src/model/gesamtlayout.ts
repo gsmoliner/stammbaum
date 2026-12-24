@@ -322,7 +322,7 @@ function zeichne(baum: Stammbaum, gast: boolean, richtung: Richtung, ebenen: Gru
   ebenen.forEach((ebene, nr) => {
     for (const g of ebene) {
       for (const id of g.personen) {
-        kaesten.push({ schluessel: id, personId: id, ...aufsBild(richtung, stelle(personX(g, id), yVon[nr]!)), mehr: false });
+        kaesten.push({ schluessel: id, personId: id, ...aufsBild(richtung, stelle(personX(g, id), yVon[nr]!)), mehr: [] });
       }
       const familien = new Set(g.personen.flatMap((id) => familienVon(baum, baum.personen[id]!)));
       for (const f of familien) {

@@ -87,8 +87,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Partner und Kinder; Geschwister und weitere Ehen zum Aufklappen. Antippen stellt in die Mitte. Der große Baum öffnet
   sich im Vollbild mit Knöpfen am Rand, auch im Querformat.
 - Seite des Vaters mit ockerfarbenem Rand links, Seite der Mutter mit violettem Rand rechts, von der Person in der Mitte
-  aus; mit Legende. Ohne Rand bleiben Angeheiratete und wer über beide Seiten verwandt ist. Im ganzen Stammbaum auch
-  im Überblick.
+  aus; mit Legende. Wer über beide Seiten verwandt ist (Geschwister, gemeinsame Vorfahren der Eltern und deren Nachkommen),
+  hat links und rechts einen petrolfarbenen Rand. Ohne Rand bleiben Angeheiratete, die Person selbst und ihre
+  Nachkommen. Im ganzen Stammbaum auch im Überblick, dort ist Grau in der Legende erklärt.
 - Im Kästchen: Name, Geburtsjahr mit Alter („* 1958 · 68 Jahre“) oder Todesjahr mit erreichtem Alter („* 1923 · † 1994,
   mit 71“). Wer rechnerisch über 110 wäre und keinen Todeseintrag hat, bekommt „Tod unbekannt“ statt eines Alters.
   Verstorbene haben ein gedämpftes Kästchen. Am Computer dazu der letzte Wohnort, nur der Ort ohne Straße; am Handy steht
@@ -110,7 +111,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Kindern. Gäste sehen nichts davon.
 - **Weitere Vorfahren:** Gezeichnet werden drei Generationen zurück. Wo noch jemand eingetragen ist, steht am Rand
   „weitere Vorfahren“; jeder Klick zeigt zwei Generationen mehr. „Ansicht zurücksetzen“ klappt wieder zu.
-- Das kleine Zeichen unten rechts am Kästchen stellt die Person in die Mitte, im ganzen Stammbaum öffnet es ihren Zweig.
+- **Pfeile am Kästchen** zeigen, wo noch jemand eingetragen, aber nicht zu sehen ist: Eltern auf der Seite der Vorfahren,
+  Kinder auf der der Nachkommen, Partner seitlich. Ein Klick stellt die Person in die Mitte. Im ganzen Stammbaum sind alle zu
+  sehen, dort öffnet ein Zeichen in der Ecke den Zweig der Person.
 - Geschiedene Paare: gepunktete Linie mit dem Zeichen für Scheidung (zwei getrennte Ringe), Datum auf der Karte.
 - **Ganzer Stammbaum** (am Handy auch bei der Person in der Familienansicht und unter „Mehr“, dort sind Richtung, Poster und
   Zeichenerklärung zugeklappt): alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum

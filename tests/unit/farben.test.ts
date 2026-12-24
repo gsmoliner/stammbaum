@@ -36,6 +36,7 @@ const LINIEN: [string, string[]][] = [
   ["neutral-rand", ["baumflaeche", "neutral"]],
   ["vaterseite", ["baumflaeche", "card"]],
   ["mutterseite", ["baumflaeche", "card"]],
+  ["beideseiten", ["baumflaeche", "card"]],
 ];
 
 test.each(PROFILE)("Farbprofil %s: vollständig, Schrift und Linien gut erkennbar", (profil) => {

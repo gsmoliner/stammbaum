@@ -231,7 +231,7 @@ test("Baum: „+“ bei der gewählten Person trägt Kind und Partner richtig ei
   await expect(page.getByRole("complementary", { name: "Details zu Ignaz Muster" }).getByText("Lena Muster")).toBeVisible();
 });
 
-test("Baum: Eltern überall ergänzen, weitere Vorfahren aufklappen, Zeichen am Kästchen", async ({ page, isMobile }) => {
+test("Baum: Eltern überall ergänzen, weitere Vorfahren aufklappen, Pfeile am Kästchen", async ({ page, isMobile }) => {
   const hinweis = page.getByText(/^Person (anklicken|antippen), um Verwandte/);
   const bild = page.getByRole("group", { name: /^Stammbaum, mit/ });
   await page.goto("./#/baum/p_peter?gross=1");
@@ -265,8 +265,9 @@ test("Baum: Eltern überall ergänzen, weitere Vorfahren aufklappen, Zeichen am 
 
   await page.reload();
   await expect(hinweis).toHaveCount(0);
-  await bild.getByRole("button", { name: "In die Mitte: Franz Beispiel" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Franz Beispiel" })).toBeVisible();
+  await bild.getByRole("button", { name: "Alle Kinder anzeigen: Karl Muster" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Karl Muster" })).toBeVisible();
+  await expect(bild.getByRole("button", { name: /^Josef Muster|^Friedrich Muster/ }).first()).toBeVisible();
   await page.goto("./#/baum/alle?person=p_peter");
   await page.getByRole("button", { name: "Zweig zeigen: Peter Muster" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Peter Muster" })).toBeVisible();
