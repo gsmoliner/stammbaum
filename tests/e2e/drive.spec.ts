@@ -96,6 +96,7 @@ test("Ampel: abgelaufene Anmeldung ohne offene Änderungen ist gelb, nach dem Ve
   const laufeAb = () =>
     page.evaluate(() => {
       sessionStorage.setItem("google-zugang", JSON.stringify({ ...(JSON.parse(sessionStorage.getItem("google-zugang")!) as object), bis: 0 }));
+      localStorage.setItem("google-zugang", sessionStorage.getItem("google-zugang")!);
       window.dispatchEvent(new Event("focus"));
     });
   // Bei offener Seite und ebenso nach dem Neuladen.
@@ -113,6 +114,20 @@ test("Ampel: abgelaufene Anmeldung ohne offene Änderungen ist gelb, nach dem Ve
   await pruefeAmpel(page, "Alles gesichert");
   await context.setOffline(false);
   await pruefeAmpel(page, "In Google Drive gesichert");
+});
+
+test("App schließen und neu öffnen: noch angemeldet, nach dem Trennen nicht mehr", async ({ page, google, context }) => {
+  await beginneMitMuster(page, google);
+  await pruefeAmpel(page, "In Google Drive gesichert");
+  await page.close();
+  const neu = await context.newPage();
+  await neu.goto("./");
+  await pruefeAmpel(neu, "In Google Drive gesichert");
+  await neuePerson(neu, "Lena");
+  await expect.poll(() => vornamen(google)).toContain("Lena");
+  await neu.goto("./#/daten");
+  await neu.getByRole("button", { name: /trennen/i }).first().click();
+  await expect.poll(() => neu.evaluate(() => localStorage.getItem("google-zugang") ?? sessionStorage.getItem("google-zugang"))).toBeNull();
 });
 
 test("ohne Internet bleibt alles erhalten und wird nachgereicht", async ({ page, google }) => {

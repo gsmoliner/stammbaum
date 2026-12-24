@@ -46,6 +46,8 @@ export interface Umgebung {
 }
 
 const VERZUG = 2000;
+/** So lange steht eine Meldung, bei der nichts zu tun ist. */
+const FLUECHTIG = 8000;
 
 /** Fehler, dessen Text der Nutzer sieht. */
 class Hinderung extends Error {}
@@ -112,11 +114,14 @@ export class Abgleich {
   async verbinde(darfTauschen: () => boolean = () => true): Promise<void> {
     if (this.zustand.stand === "verbindet") return;
     this.setze({ stand: "verbindet" });
+    const schonAngemeldet = this.umgebung.angemeldet();
     try {
-      if (!this.umgebung.angemeldet()) await this.umgebung.meldeAn(this.verbindung?.email);
+      if (!schonAngemeldet) await this.umgebung.meldeAn(this.verbindung?.email);
       const email = await this.umgebung.email();
       if (this.verbindung && this.verbindung.email !== email) {
         this.umgebung.meldeAb();
+        // Die Anmeldung stammt aus einem anderen Fenster dieses Geräts, hier hat niemand etwas falsch gemacht.
+        if (schonAngemeldet) return this.setze({ stand: "getrennt" });
         throw new Hinderung(
           `Dieser Stammbaum gehört zum Konto ${this.verbindung.email}. Angemeldet hast du dich mit ${email}. Zum Wechseln trenne zuerst unter „Daten“ die Verbindung.`,
         );
@@ -125,6 +130,10 @@ export class Abgleich {
       await this.gleicheAb(email, darfTauschen);
     } catch (e) {
       this.setze({ stand: "getrennt", fehler: this.fehlertext(e) });
+      if ((e as { fluechtig?: boolean }).fluechtig) {
+        const { zustand } = this;
+        setTimeout(() => this.zustand === zustand && this.setze({ stand: "getrennt" }), FLUECHTIG);
+      }
     }
   }
 
