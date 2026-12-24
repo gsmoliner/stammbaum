@@ -89,6 +89,14 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Seite des Vaters mit ockerfarbenem Rand links, Seite der Mutter mit violettem Rand rechts, von der Person in der Mitte
   aus; mit Legende. Ohne Rand bleiben Angeheiratete und wer über beide Seiten verwandt ist. Im ganzen Stammbaum auch
   im Überblick.
+- Im Kästchen: Name, Geburtsjahr mit Alter („* 1958 · 68 Jahre“) oder Todesjahr mit erreichtem Alter („* 1923 · † 1994,
+  mit 71“). Wer rechnerisch über 110 wäre und keinen Todeseintrag hat, bekommt „Tod unbekannt“ statt eines Alters.
+  Verstorbene haben ein gedämpftes Kästchen. Am Computer dazu der letzte Wohnort, nur der Ort ohne Straße; am Handy steht
+  er auf der Personenkarte.
+- Verheiratete Paare: doppelte Linie mit verschlungenen Ringen (⚭). Partner ohne eingetragene Heirat: gestrichelte Linie,
+  ein Klick auf das Zeichen fragt nach und trägt „Verheiratet“ ein, mit oder ohne Datum. Zeichenerklärung über dem Bild.
+- Gäste im Familien-Link: Von Lebenden erscheinen weder Wohnort noch Alter (Alter nur, wenn der Link Lebensdaten zeigt),
+  und ein Paar ohne sichtbare Heirat hat eine neutrale Linie.
 - Geschiedene Paare: gepunktete Linie mit dem Zeichen für Scheidung (zwei getrennte Ringe), Datum auf der Karte.
 - **Ganzer Stammbaum:** alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
   Hinspringen. Nur am PC angeboten; am Handy gibt es dafür „Alle Personen“.

@@ -207,6 +207,15 @@ export interface Familienaenderung {
 }
 
 /** Heirat, Scheidung, Notiz und Reihenfolge der Kinder; löst außerdem falsche Verknüpfungen. */
+/** „Geheiratet, Näheres unbekannt“: Datum und Ort lassen sich später ergänzen. */
+export function trageHeiratEin(baum: Stammbaum, familieId: string, urheber: Urheber): Stammbaum {
+  const familie = baum.familien[familieId];
+  if (!familie || familie.ereignisse.some((e) => e.art === "heirat")) return baum;
+  const { kinderIds, notiz } = familie;
+  const ereignisse = [{ id: neueId("e"), art: "heirat" as const }, ...familie.ereignisse];
+  return aendereFamilie(baum, familieId, { ereignisse, notiz, kinderIds, entfernt: [] }, urheber);
+}
+
 export function aendereFamilie(baum: Stammbaum, familieId: string, neu: Familienaenderung, urheber: Urheber): Stammbaum {
   const alt = baum.familien[familieId];
   if (!alt) return baum;

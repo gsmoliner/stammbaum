@@ -1,8 +1,9 @@
 import type { ZoomTransform } from "d3";
 import { useMemo, useRef, type PointerEvent } from "react";
 import { Navigate, useSearchParams } from "react-router";
-import { Details, Kaestchen, Linien, Scheidungszeichen, Seitenlegende, Zoomleiste } from "@/components/Baumteile";
+import { Details, Kaestchen, Legende, Linien, Paare, Zoomleiste } from "@/components/Baumteile";
 import { useAusschnitt, type Ausschnitt } from "@/lib/ausschnitt";
+import { useSchmal } from "@/lib/schmal";
 import type { Baumbild } from "@/model/baumlayout";
 import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { elternseiten, type Elternseite } from "@/model/seiten";
@@ -22,9 +23,11 @@ export function Gesamtansicht() {
 }
 
 function Gesamt({ baum, mitteId }: { baum: Stammbaum; mitteId: string }) {
+  const { gast } = useStand();
+  const schmal = useSchmal();
   const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", undefined);
   const gemerkt = useMerkzettel<ZoomTransform>("ausschnitt");
-  const bild = useMemo(() => berechneGesamtbild(baum, mitteId), [baum, mitteId]);
+  const bild = useMemo(() => berechneGesamtbild(baum, mitteId, !!gast), [baum, mitteId, gast]);
   const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
   const sichtbar = useRef<SVGRectElement>(null);
   const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, {
@@ -40,12 +43,10 @@ function Gesamt({ baum, mitteId }: { baum: Stammbaum; mitteId: string }) {
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <h1 className="text-xl font-semibold sm:text-3xl">Ganzer Stammbaum</h1>
           <p className="text-muted-foreground">{bild.kaesten.length} Personen, die ältesten Generationen oben</p>
-          {seiten.size > 0 && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <p>Von {kurzName(baum.personen[mitteId]!)} aus:</p>
-              <Seitenlegende seiten={seiten} />
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {seiten.size > 0 && <p>Von {kurzName(baum.personen[mitteId]!)} aus:</p>}
+            <Legende seiten={seiten} bild={bild} baum={baum} />
+          </div>
         </div>
         <Ueberblick bild={bild} seiten={seiten} sichtbar={sichtbar} onZeige={zeige} />
         <div
@@ -62,6 +63,7 @@ function Gesamt({ baum, mitteId }: { baum: Stammbaum; mitteId: string }) {
               <Kaestchen
                 key={k.schluessel}
                 klein
+                ohneWohnort={schmal}
                 kasten={k}
                 person={baum.personen[k.personId]!}
                 seite={seiten.get(k.personId)}
@@ -71,7 +73,7 @@ function Gesamt({ baum, mitteId }: { baum: Stammbaum; mitteId: string }) {
                 onFokus={() => zeige(k)}
               />
             ))}
-            <Scheidungszeichen bild={bild} />
+            <Paare bild={bild} onFokus={zeige} />
           </div>
           <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />
         </div>

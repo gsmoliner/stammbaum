@@ -1,18 +1,21 @@
-import { ArrowLeft, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, UsersRound, X } from "lucide-react";
+import { ArrowLeft, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, UsersRound, X } from "lucide-react";
+import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
+import { HeiratFrage } from "@/components/HeiratFrage";
 import { Button } from "@/components/ui/button";
 import type { useAusschnitt } from "@/lib/ausschnitt";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
 import { cn } from "@/lib/utils";
-import { alterText, kurzName, lebensjahre, lebenszeile, vollerName } from "@/model/abfragen";
-import { KASTEN, type Baumbild, type Kasten } from "@/model/baumlayout";
+import { alterText, istVerstorben, kastenzeile, kurzName, lebenszeile, paarname, vollerName } from "@/model/abfragen";
+import { KASTEN, type Baumbild, type Kasten, type Linie } from "@/model/baumlayout";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { hauptfoto } from "@/model/fotos";
 import { andereNamen } from "@/model/namen";
 import type { Elternseite } from "@/model/seiten";
-import type { Person } from "@/model/typen";
+import type { Person, Stammbaum } from "@/model/typen";
+import { letzterWohnort } from "@/model/wohnort";
 import { useFoto, useStand } from "@/stand/kontext";
 
 export function Linien({ bild: { rahmen, linien } }: { bild: Baumbild }) {
@@ -25,38 +28,116 @@ export function Linien({ bild: { rahmen, linien } }: { bild: Baumbild }) {
       height={rahmen.hoehe}
       viewBox={`${rahmen.x} ${rahmen.y} ${rahmen.breite} ${rahmen.hoehe}`}
     >
-      {linien.map((l) => (
-        <path
-          key={l.schluessel}
-          d={l.pfad}
-          strokeWidth={l.art === "paar" ? 4 : 2}
-          strokeDasharray={l.art === "getrennt" ? "3 5" : l.art === "offen" ? "6 6" : undefined}
-        />
-      ))}
+      {linien.map((l) => <Strich key={l.schluessel} art={l.art} d={l.pfad} />)}
     </svg>
   );
 }
 
-/** Das in der Ahnenforschung übliche Zeichen: zwei getrennte Ringe. Liegt über den Kästchen, weil die Lücke schmal ist. */
-export function Scheidungszeichen({ bild: { linien } }: { bild: Baumbild }) {
-  return linien.map(
-    ({ schluessel, zeichen: z }) =>
-      z && (
-        <svg
-          key={schluessel}
-          aria-hidden="true"
-          viewBox="0 0 36 28"
-          className="pointer-events-none absolute h-[28px] w-[36px] fill-none stroke-foreground stroke-2"
-          style={{ left: z.x - 18, top: z.y - 14 }}
-        >
-          <rect x="1" y="1" width="34" height="26" rx="13" className="fill-card stroke-baumlinie" />
-          <circle cx="10.5" cy="14" r="4.5" />
-          <circle cx="25.5" cy="14" r="4.5" />
-          <path d="M18 6V22" />
-        </svg>
-      ),
+/** Die Ehe als doppelte Linie: breit in der Linienfarbe, darüber schmal in der Farbe des Grundes. */
+function Strich({ art, d, grund = "var(--baumflaeche)" }: { art: Linie["art"]; d: string; grund?: string }) {
+  return (
+    <>
+      <path d={d} {...LINIENART[art]} />
+      {art === "ehe" && <path d={d} strokeWidth={3} style={{ stroke: grund }} />}
+    </>
   );
 }
+
+const LINIENART = {
+  ehe: { strokeWidth: 7 },
+  paar: { strokeWidth: 4 },
+  partner: { strokeWidth: 3, strokeDasharray: "9 6" },
+  getrennt: { strokeWidth: 2, strokeDasharray: "3 5" },
+  kind: { strokeWidth: 2 },
+  offen: { strokeWidth: 2, strokeDasharray: "6 6" },
+};
+
+/** Die in der Ahnenforschung üblichen Zeichen: verschlungene Ringe für die Ehe, getrennte für die Scheidung. */
+const RINGE = {
+  ehe: <><circle cx="14.5" cy="14" r="5" /><circle cx="21.5" cy="14" r="5" /></>,
+  getrennt: <><circle cx="10.5" cy="14" r="4.5" /><circle cx="25.5" cy="14" r="4.5" /><path d="M18 6V22" /></>,
+  partner: <><circle cx="11.5" cy="14" r="4.5" /><circle cx="24.5" cy="14" r="4.5" /></>,
+};
+type Zeichenart = keyof typeof RINGE;
+
+function Paarzeichen({ art, ...props }: { art: Zeichenart } & React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 36 28" className="h-[28px] w-[36px] shrink-0 fill-none stroke-foreground stroke-2" {...props}>
+      <rect x="1" y="1" width="34" height="26" rx="13" className="fill-card stroke-baumlinie" strokeDasharray={art === "partner" ? "4 3" : undefined} />
+      {RINGE[art]}
+    </svg>
+  );
+}
+
+/** Liegt über den Kästchen, weil die Lücke schmal ist. Fehlt die Heirat, lässt sie sich hier gleich eintragen. */
+export function Paare({ bild: { linien }, onFokus }: { bild: Baumbild; onFokus: (stelle: { x: number; y: number }) => void }) {
+  const { baum, gast } = useStand();
+  const [offen, setzeOffen] = useState<string>();
+  return (
+    <>
+      {linien.map(({ schluessel, art, zeichen: z }) => {
+        if (!z || art === "paar" || art === "kind" || art === "offen") return null;
+        const lage = { left: z.x - 18, top: z.y - 14 };
+        if (art !== "partner" || gast) return <Paarzeichen key={schluessel} art={art} className="pointer-events-none absolute h-[28px] w-[36px] fill-none stroke-foreground stroke-2" style={lage} />;
+        return (
+          <button
+            key={schluessel}
+            type="button"
+            style={{ left: z.x - 22, top: z.y - 22 }}
+            title="Keine Heirat eingetragen"
+            aria-label={`${paarname(baum, z.familieId)}: keine Heirat eingetragen`}
+            className="absolute flex size-[44px] cursor-pointer items-center justify-center rounded-full outline-none hover:shadow-md focus-visible:ring-4 focus-visible:ring-ring"
+            onClick={() => setzeOffen(z.familieId)}
+            onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFokus(z)}
+          >
+            <Paarzeichen art={art} />
+          </button>
+        );
+      })}
+      {offen && <HeiratFrage familieId={offen} onZu={() => setzeOffen(undefined)} />}
+    </>
+  );
+}
+
+const PAARTEXT = { ehe: "verheiratet", partner: "Partner, keine Heirat eingetragen", getrennt: "geschieden" };
+
+/** Erklärt Farben, Linien und gedämpfte Kästchen, aber nur, was im Bild vorkommt. */
+export function Legende({ seiten, bild, baum, className }: { seiten: ReadonlyMap<string, Elternseite>; bild: Baumbild; baum: Stammbaum; className?: string }) {
+  const da = new Set(seiten.values());
+  const arten = new Set(bild.linien.map((l) => l.art));
+  const verstorben = bild.kaesten.some((k) => !k.fehlt && istVerstorben(baum.personen[k.personId]!));
+  const paare = (["ehe", "partner", "getrennt"] as const).filter((a) => arten.has(a));
+  if (!da.size && !paare.length && !verstorben) return null;
+  const zeile = "flex items-center gap-2";
+  return (
+    <ul aria-label="Zeichenerklärung" className={cn("flex flex-wrap gap-x-4 gap-y-1 leading-tight", className)}>
+      {(["vater", "mutter"] as const).filter((s) => da.has(s)).map((s) => (
+        <li key={s} className={zeile}>
+          <span aria-hidden="true" className={cn("h-5 w-8 rounded-md border border-baumlinie bg-card", RAND[s])} />
+          {s === "vater" ? "Seite des Vaters" : "Seite der Mutter"}
+        </li>
+      ))}
+      {paare.map((art) => (
+        <li key={art} className={zeile}>
+          <span aria-hidden="true" className="flex items-center">
+            <Musterlinie art={art} /><Paarzeichen art={art} /><Musterlinie art={art} />
+          </span>
+          {PAARTEXT[art]}
+        </li>
+      ))}
+      {verstorben && (
+        <li className={zeile}>
+          <span aria-hidden="true" className={cn("flex h-5 w-8 items-center justify-center rounded-md border-2 leading-none", geschlechtsfarbe("m", true))}>†</span>
+          verstorben
+        </li>
+      )}
+    </ul>
+  );
+}
+
+const Musterlinie = ({ art }: { art: Zeichenart }) => (
+  <svg viewBox="0 0 16 10" className="h-[10px] w-[16px] fill-none stroke-baumlinie"><Strich art={art} d="M0,5H16" grund="var(--background)" /></svg>
+);
 
 /** Größer, kleiner, zurück zum Anfang. */
 export function Zoomleiste({ vergroessere, passeEin }: Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin">) {
@@ -75,22 +156,6 @@ export function Zoomleiste({ vergroessere, passeEin }: Pick<ReturnType<typeof us
 /** Ocker am linken Rand für die Seite des Vaters, Violett am rechten für die der Mutter: auch ohne Farben zu unterscheiden. */
 const RAND = { vater: "border-l-8 border-vaterseite", mutter: "border-r-8 border-mutterseite" };
 
-/** Erklärt die beiden Farben, sobald sie im Bild vorkommen. */
-export function Seitenlegende({ seiten, className }: { seiten: ReadonlyMap<string, Elternseite>; className?: string }) {
-  const da = new Set(seiten.values());
-  if (!da.size) return null;
-  return (
-    <ul aria-label="Farben" className={cn("flex flex-wrap gap-x-4 gap-y-1 leading-tight", className)}>
-      {(["vater", "mutter"] as const).filter((s) => da.has(s)).map((s) => (
-        <li key={s} className="flex items-center gap-2">
-          <span aria-hidden="true" className={cn("h-5 w-8 rounded-md border border-baumlinie bg-card", RAND[s])} />
-          {s === "vater" ? "Seite des Vaters" : "Seite der Mutter"}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 interface KaestchenProps {
   kasten: Kasten;
   person: Person;
@@ -98,16 +163,19 @@ interface KaestchenProps {
   istMitte: boolean;
   /** Für das Gesamtbild, in dem Hunderte Kästchen stehen. */
   klein?: boolean;
+  /** Am Handy steht der Wohnort nur auf der Personenkarte. */
+  ohneWohnort?: boolean;
   gewaehlt: boolean;
   onKlick: () => void;
   onFokus: () => void;
 }
 
-export function Kaestchen({ kasten, person, seite, istMitte, klein, gewaehlt, onKlick, onFokus }: KaestchenProps) {
+export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort, gewaehlt, onKlick, onFokus }: KaestchenProps) {
   const { breite, hoehe } = klein ? KLEINER_KASTEN : KASTEN;
   const lage = { left: kasten.x - breite / 2, top: kasten.y - hoehe / 2, width: breite, height: hoehe };
   // Im Gesamtbild wären die Fotos zu klein, um jemanden zu erkennen.
   const foto = useFoto(klein || kasten.fehlt ? undefined : hauptfoto(person));
+  const wohnort = ohneWohnort || kasten.fehlt ? undefined : letzterWohnort(person);
   const beiTastatur = (e: React.FocusEvent) => e.currentTarget.matches(":focus-visible") && onFokus();
   if (kasten.fehlt) {
     const wer = kasten.fehlt === "vater" ? "Vater" : "Mutter";
@@ -135,8 +203,8 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, gewaehlt, on
       aria-pressed={gewaehlt}
       className={cn(
         "absolute flex cursor-pointer items-center justify-center gap-1 border-2 text-center text-[18px] leading-tight shadow-sm outline-none hover:shadow-md focus-visible:ring-4 focus-visible:ring-ring",
-        klein ? "px-[7px]" : foto ? "px-[4px]" : "px-[13px]",
-        geschlechtsfarbe(person.geschlecht),
+        klein ? "px-[7px]" : foto ? "px-[4px]" : "px-[9px]",
+        geschlechtsfarbe(person.geschlecht, istVerstorben(person)),
         person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-md",
         istMitte && "border-4 border-primary",
         gewaehlt && "ring-4 ring-primary/45",
@@ -146,7 +214,21 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, gewaehlt, on
       {foto && <img src={foto} alt="" draggable={false} className="bildnis h-[72px] w-[45px] shrink-0 rounded-md object-cover object-[50%_25%]" />}
       <span className="flex min-w-0 flex-col items-center">
         <span className={cn("line-clamp-2 font-serif text-[20.25px] leading-[1.15] font-semibold", foto && "max-w-full text-[18px] leading-[1.15] wrap-break-word hyphens-auto")}>{kurzName(person)}</span>
-        <span className="mt-0.5">{lebensjahre(person)}</span>
+        <span className="mt-0.5 leading-[1.15]">
+          {kastenzeile(person).split(" · ").map((teil, i, alle) => (
+            <Fragment key={teil}>
+              {i > 0 && " "}
+              <span className="whitespace-nowrap">{teil}{i < alle.length - 1 && " ·"}</span>
+            </Fragment>
+          ))}
+        </span>
+        {wohnort && (
+          <span className="mt-0.5 flex max-w-full items-center gap-[3px] leading-[1.2]">
+            <House aria-hidden="true" className="size-[15px] shrink-0" />
+            <span className="sr-only">Wohnort: </span>
+            <span className="truncate">{wohnort}</span>
+          </span>
+        )}
         {seite && <span className="sr-only">, Seite {seite === "vater" ? "des Vaters" : "der Mutter"}</span>}
       </span>
       {kasten.mehr && (

@@ -2,7 +2,7 @@ import type { ZoomTransform } from "d3";
 import { Expand, Printer } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { Details, Kaestchen, Linien, Randknoepfe, Scheidungszeichen, Seitenlegende, Zoomleiste } from "@/components/Baumteile";
+import { Details, Kaestchen, Linien, Legende, Paare, Randknoepfe, Zoomleiste } from "@/components/Baumteile";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
@@ -78,7 +78,7 @@ function Baum({ mitteId, vollbild }: { mitteId: string; vollbild: boolean }) {
           )}
         </div>
 
-        {!vollbild && <Seitenlegende seiten={seiten} />}
+        {!vollbild && <Legende seiten={seiten} bild={bild} baum={baum} />}
         <div
           ref={flaeche}
           role="group"
@@ -96,6 +96,7 @@ function Baum({ mitteId, vollbild }: { mitteId: string; vollbild: boolean }) {
               <Kaestchen
                 key={k.schluessel}
                 kasten={k}
+                ohneWohnort={vollbild}
                 person={baum.personen[k.personId]!}
                 seite={seiten.get(k.personId)}
                 istMitte={!k.fehlt && k.personId === mitteId}
@@ -108,9 +109,9 @@ function Baum({ mitteId, vollbild }: { mitteId: string; vollbild: boolean }) {
                 onFokus={() => zeige(k)}
               />
             ))}
-            <Scheidungszeichen bild={bild} />
+            <Paare bild={bild} onFokus={zeige} />
           </div>
-          {vollbild && <Seitenlegende seiten={seiten} className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 flex-col rounded-xl border border-input bg-card/90 px-3 py-2" />}
+          {vollbild && <Legende seiten={seiten} bild={bild} baum={baum} className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 flex-col rounded-xl border border-input bg-card/90 px-3 py-2" />}
           {vollbild ? (
             <Randknoepfe vergroessere={vergroessere} passeEin={passeEin} mitPartnern={mitPartnern} onPartner={setzeMitPartnern} onZurueck={zurFamilie} />
           ) : (

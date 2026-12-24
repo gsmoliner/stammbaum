@@ -1,9 +1,9 @@
 import { calculateTree } from "family-chart";
-import { elternVon, familienVon, kinderVon, partnerIn } from "@/model/abfragen";
+import { elternVon, familienVon, kinderVon, paarart, partnerIn, partnerIds, type Paarart } from "@/model/abfragen";
 import { fehlendeEltern } from "@/model/bearbeiten";
-import type { Geschlecht, Stammbaum } from "@/model/typen";
+import type { Familie, Geschlecht, Stammbaum } from "@/model/typen";
 
-export const KASTEN = { breite: 188, hoehe: 84, abstandX: 208, abstandY: 156 };
+export const KASTEN = { breite: 196, hoehe: 124, abstandX: 252, abstandY: 200 };
 
 export interface Kasten {
   schluessel: string;
@@ -19,9 +19,9 @@ export interface Kasten {
 export interface Linie {
   schluessel: string;
   pfad: string;
-  art: "paar" | "getrennt" | "kind" | "offen";
-  /** Stelle für das Scheidungszeichen, in der Lücke neben einem der beiden. */
-  zeichen?: { x: number; y: number };
+  art: Paarart | "kind" | "offen";
+  /** Stelle für das Zeichen des Paares, in der Lücke neben einem der beiden. */
+  zeichen?: { x: number; y: number; familieId: string };
 }
 
 export interface Baumbild {
@@ -121,7 +121,7 @@ export function berechneBaum(
   return {
     kaesten,
     mitte: { x, y },
-    linien: zeichneLinien(baum, knoten, (k) => schluessel.get(k)!, (id) => platzhalter.has(id)),
+    linien: zeichneLinien(baum, !!nurLesen, knoten, (k) => schluessel.get(k)!, (id) => platzhalter.has(id)),
     rahmen: { x: links, y: oben, breite: rechts - links, hoehe: unten - oben },
   };
 }
@@ -141,19 +141,22 @@ function stelleInDieMitte(k: Knoten) {
 
 function zeichneLinien(
   baum: Stammbaum,
+  gast: boolean,
   knoten: Knoten[],
   schluessel: (k: Knoten) => string,
   istOffen: (id: string) => boolean,
 ): Linie[] {
   const linien: Linie[] = [];
   const paarlinie = (a: Knoten, b: Knoten) => {
-    const art =
-      istOffen(a.data.id) || istOffen(b.data.id) ? "offen" : getrennt(baum, a.data.id, b.data.id) ? "getrennt" : "paar";
+    const familie = familieVon(baum, a.data.id, b.data.id);
+    const art = istOffen(a.data.id) || istOffen(b.data.id) ? "offen" : familie ? paarart(baum, familie, gast) : "paar";
     linien.push({
       schluessel: `paar_${schluessel(a)}_${schluessel(b)}`,
       pfad: `M${a.x},${a.y}H${b.x}`,
       art,
-      ...(art === "getrennt" && { zeichen: { x: b.x + (Math.sign(a.x - b.x) * KASTEN.abstandX) / 2, y: b.y } }),
+      ...(familie && art !== "offen" && art !== "paar" && {
+        zeichen: { x: b.x + (Math.sign(a.x - b.x) * KASTEN.abstandX) / 2, y: b.y, familieId: familie.id },
+      }),
     });
   };
   const kindlinie = (kind: Knoten, x: number, y: number, versatz: number, offen: boolean) => {
@@ -182,10 +185,11 @@ function zeichneLinien(
   return linien;
 }
 
-function getrennt(baum: Stammbaum, a: string, b: string): boolean {
-  return Object.values(baum.familien).some(
-    (f) =>
-      ((f.partner1Id === a && f.partner2Id === b) || (f.partner1Id === b && f.partner2Id === a)) &&
-      f.ereignisse.some((e) => e.art === "scheidung"),
-  );
+/** Stehen zwei mehrfach zusammen im Bestand, gilt die Familie, die mehr über sie sagt. */
+function familieVon(baum: Stammbaum, a: string, b: string): Familie | undefined {
+  const gemeinsame = Object.values(baum.familien).filter((f) => {
+    const ids = partnerIds(f);
+    return ids.includes(a) && ids.includes(b);
+  });
+  return (["getrennt", "ehe"] as const).map((art) => gemeinsame.find((f) => paarart(baum, f) === art)).find(Boolean) ?? gemeinsame[0];
 }

@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.36.0 | 2026-12-24 | Stammbaum zeigt Alter, † mit Todesjahr und letzten Wohnort, Verstorbene gedämpft; verheiratete Paare mit doppelter Linie und ⚭, Partner ohne eingetragene Heirat gestrichelt, mit einem Klick auf „Verheiratet“ umstellbar; Zeichenerklärung |
 | 0.35.0 | 2026-12-24 | Knopf „Aktualisieren“ und Hinweis „Neue Version da“; dauerhaft angemeldet bleiben, ohne stündliches „Wieder verbinden“ (sobald bei Google und Cloudflare eingerichtet) |
 | 0.34.0 | 2026-12-24 | Titel „Alois’ Ahnenbuch“, änderbar unter „Daten“; Startseite am Laptop enger mit nur einem Suchfeld; die App heißt am Gerät „Ahnenbuch“ |
 | 0.33.1 | 2026-12-24 | Angemeldet bleiben, auch wenn die App geschlossen wird (bis zu einer Stunde); „Anmeldung abgebrochen“ verschwindet von selbst |

@@ -16,10 +16,13 @@ import {
   geschwisterVon,
   kinderVon,
   kurzName,
-  lebensjahre,
+  istVerstorben,
+  kastenzeile,
   lebenszeile,
+  paarart,
   partnerIn,
   vollerName,
+  type Paarart,
 } from "@/model/abfragen";
 import { fehlendeEltern } from "@/model/bearbeiten";
 import type { Familie, Person } from "@/model/typen";
@@ -101,14 +104,14 @@ export function Familienansicht({ person, vorigeId }: Props) {
         )}
         {offen && (
           <>
-            <Strich />
+            <Strich art={partnerIn(baum, offen, person) && paarart(baum, offen, !!gast)} />
             <Familienblock familie={offen} person={person} vorigeId={vorigeId} />
           </>
         )}
         {weitere.map((f) => {
           const partner = partnerIn(baum, f, person);
           return (
-            <Klappe key={f.id} name={f.id} titel={partner ? `Weitere Ehe mit ${kurzName(partner)}` : "Weitere Kinder"}>
+            <Klappe key={f.id} name={f.id} titel={partner ? `${paarart(baum, f, !!gast) === "partner" ? "Weitere Partnerschaft" : "Weitere Ehe"} mit ${kurzName(partner)}` : "Weitere Kinder"}>
               <Familienblock familie={f} person={person} vorigeId={vorigeId} />
             </Klappe>
           );
@@ -119,7 +122,16 @@ export function Familienansicht({ person, vorigeId }: Props) {
   );
 }
 
-const Strich = () => <div aria-hidden="true" className="mx-auto h-4 w-0.5 bg-baumlinie" />;
+/** Doppelt zur Ehefrau oder zum Ehemann, gestrichelt ohne Heirat, wie im großen Baum. */
+const Strich = ({ art }: { art?: Paarart }) => (
+  <div
+    aria-hidden="true"
+    className={cn(
+      "mx-auto h-4 border-baumlinie",
+      art === "ehe" ? "w-2 border-x-2" : art === "partner" || art === "getrennt" ? "w-0 border-l-2 border-dashed" : "w-0 border-l-2",
+    )}
+  />
+);
 
 function Elternkarte({ person, markiert }: { person: Person; markiert: boolean }) {
   return (
@@ -127,14 +139,14 @@ function Elternkarte({ person, markiert }: { person: Person; markiert: boolean }
       to={`/baum/${person.id}`}
       className={cn(
         "flex size-full min-h-32 flex-col items-center gap-1 border-2 p-2 text-center shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-        geschlechtsfarbe(person.geschlecht),
+        geschlechtsfarbe(person.geschlecht, istVerstorben(person)),
         person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-xl",
         markiert && "animate-woher",
       )}
     >
       <Bildnis person={person} />
       <span className="max-w-full font-serif text-lg leading-tight font-semibold wrap-break-word hyphens-auto">{kurzName(person)}</span>
-      <span className="leading-tight">{lebensjahre(person)}</span>
+      <span className="leading-tight">{kastenzeile(person)}</span>
     </Link>
   );
 }
@@ -146,7 +158,7 @@ function Familienblock({ familie, person, vorigeId }: { familie: Familie; person
   return (
     <>
       {partner && (
-        <div className={cn("rounded-xl border-2 p-1 shadow-sm", geschlechtsfarbe(partner.geschlecht), partner.id === vorigeId && "animate-woher")}>
+        <div className={cn("rounded-xl border-2 p-1 shadow-sm", geschlechtsfarbe(partner.geschlecht, istVerstorben(partner)), partner.id === vorigeId && "animate-woher")}>
           <PersonenZeile
             person={partner}
             ziel={`/baum/${partner.id}`}

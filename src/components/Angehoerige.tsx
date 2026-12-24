@@ -1,10 +1,11 @@
 import { Pencil, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { FamilieBearbeiten } from "@/components/FamilieBearbeiten";
+import { HeiratFrage } from "@/components/HeiratFrage";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
-import { elternVon, ereignis, familienVon, geschwisterVon, kinderVon, partnerIn } from "@/model/abfragen";
+import { elternVon, ereignis, familienVon, geschwisterVon, kinderVon, paarart, partnerIn } from "@/model/abfragen";
 import { fehlendeEltern, type Verwandtschaft } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
 import type { Familie, Geschlecht, Person } from "@/model/typen";
@@ -107,12 +108,25 @@ function Knoepfe({ children }: { children: ReactNode }) {
 
 /** Heirat, Scheidung und Notiz eines Paares in Worten. */
 export function Paarangaben({ familie }: { familie: Familie }) {
+  const { baum, gast } = useStand();
+  const [frage, setzeFrage] = useState(false);
   const teile = (["heirat", "scheidung"] as const).flatMap((art) => {
     const e = ereignis(familie, art);
     if (!e) return [];
     const wann = [e.datum && zeigeDatum(e.datum), e.ort].filter(Boolean).join(" · ");
     return `${art === "heirat" ? "geheiratet" : "geschieden"}${wann ? ` ${wann}` : ""}`;
   });
+  const fehlt = !gast && paarart(baum, familie) === "partner";
   if (familie.notiz) teile.push(familie.notiz);
-  return teile.map((t) => <p key={t} className="px-2 pl-16 leading-snug whitespace-pre-line text-muted-foreground">{t}</p>);
+  return (
+    <>
+      {fehlt && (
+        <Button type="button" variant="ghost" className="ml-14 h-auto min-h-11 px-2 py-1 text-left font-normal whitespace-normal text-muted-foreground underline underline-offset-4" onClick={() => setzeFrage(true)}>
+          keine Heirat eingetragen
+        </Button>
+      )}
+      {teile.map((t) => <p key={t} className="px-2 pl-16 leading-snug whitespace-pre-line text-muted-foreground">{t}</p>)}
+      {frage && <HeiratFrage familieId={familie.id} onZu={() => setzeFrage(false)} />}
+    </>
+  );
 }

@@ -72,7 +72,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
             )}
             {!gast && <Menuepunkt ziel="/daten" symbol={<Database />}>Daten</Menuepunkt>}
             <Menuepunkt ziel="/anzeige" symbol={<ALargeSmall />}>Anzeige</Menuepunkt>
-            <Aktualisieren variant="ghost" className="h-auto max-h-12 min-h-11 w-full flex-1 justify-start gap-3 rounded-lg px-3 text-base pointer-fine:min-h-8 [&_svg]:size-5" />
+            <Aktualisieren variant="ghost" className="h-auto max-h-12 min-h-11 w-full flex-1 justify-start gap-3 rounded-lg px-3 has-[>svg]:px-3 text-base pointer-fine:min-h-8 [&_svg]:size-5" />
           </nav>
           <Speicherstatus className="shrink-0 px-2" />
         </aside>

@@ -43,6 +43,21 @@ export function elternVon(baum: Stammbaum, person: Person): Person[] {
   return familie ? vorhanden(partnerIds(familie).map((id) => baum.personen[id])) : [];
 }
 
+export function paarname(baum: Stammbaum, familieId: string): string {
+  const familie = baum.familien[familieId];
+  return familie ? partnerIds(familie).flatMap((id) => (baum.personen[id] ? kurzName(baum.personen[id]) : [])).join(" und ") : "";
+}
+
+/** „paar“: Mehr ist über die beiden nicht zu sagen, etwa weil Gäste von Lebenden keine Heirat sehen. */
+export type Paarart = "ehe" | "partner" | "getrennt" | "paar";
+
+export function paarart(baum: Stammbaum, familie: Familie, gast = false): Paarart {
+  if (ereignis(familie, "scheidung")) return "getrennt";
+  if (ereignis(familie, "heirat")) return "ehe";
+  const lebt = partnerIds(familie).some((id) => baum.personen[id] && (baum.personen[id].lebt || lebtVielleicht(baum.personen[id])));
+  return gast && lebt ? "paar" : "partner";
+}
+
 export function kinderVon(baum: Stammbaum, familie: Familie): Person[] {
   return vorhanden(familie.kinderIds.map((id) => baum.personen[id]));
 }
@@ -109,6 +124,38 @@ export function alterText(person: Person, stichtag = heute()): string | undefine
   const alter = geburt ? jahreZwischen(geburt, stichtag) : undefined;
   if (!alter || alter.jahre > HOECHSTALTER) return undefined;
   return `${alter.ungefaehr ? "etwa " : ""}${jahreWort(alter.jahre)} alt`;
+}
+
+/** Verstorben laut Eintrag oder weil es das Geburtsjahr nicht anders zulässt. */
+export function istVerstorben(person: Person): boolean {
+  return !person.lebt && !lebtVielleicht(person);
+}
+
+/** Für das Baumkästchen: „* 1958 · 68 Jahre“, „* 1923 · † 1994, mit 71“ oder „* 1850 · Tod unbekannt“. */
+export function kastenzeile(person: Person, stichtag = heute()): string {
+  if (person.lebt) return "";
+  const geburt = ereignis(person, "geburt")?.datum;
+  const jahr = geburt && zeigeJahr(geburt);
+  const tod = ereignis(person, "tod");
+  const teile = jahr && jahr !== "?" ? [`* ${jahr}`] : [];
+  const mitAlter = (alter: { jahre: number; ungefaehr: boolean } | undefined) =>
+    alter && (alter.ungefaehr ? "etwa " : "") + alter.jahre;
+  if (tod) {
+    const bis = tod.datum ? zeigeJahr(tod.datum) : "?";
+    const gespeichert = /^(\d+)\s*y?$/.exec(tod.alter ?? "")?.[1];
+    const gerechnet = geburt && tod.datum ? jahreZwischen(geburt, tod.datum) : undefined;
+    // Wie in `alterText`: Ein gespeichertes Alter ist genauer als eine Schätzung.
+    const alter = gerechnet && !gerechnet.ungefaehr ? mitAlter(gerechnet) : (gespeichert ?? mitAlter(gerechnet));
+    teile.push(`†${bis === "?" ? "" : ` ${bis}`}${alter === undefined ? "" : alter === "0" ? ", im 1. Jahr" : `, mit ${alter}`}`);
+  } else if (ereignis(person, "begraebnis")) {
+    teile.push("†");
+  } else if (!lebtVielleicht(person, stichtag.von?.j)) {
+    teile.push("Tod unbekannt");
+  } else {
+    const alter = geburt ? jahreZwischen(geburt, stichtag) : undefined;
+    if (alter && alter.jahre <= HOECHSTALTER) teile.push(`${alter.ungefaehr ? "etwa " : ""}${jahreWort(alter.jahre)}`);
+  }
+  return teile.join(" · ") || "Daten unbekannt";
 }
 
 /** Ohne Todeseintrag im Zweifel lebend, außer das Geburtsjahr schließt es aus. */
