@@ -2,13 +2,14 @@ import { ArrowLeft, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw,
 import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
+import { RichtungRund } from "@/components/Richtungswahl";
 import { Bildnis } from "@/components/Bildnis";
 import { HeiratFrage } from "@/components/HeiratFrage";
 import { Button } from "@/components/ui/button";
 import type { useAusschnitt } from "@/lib/ausschnitt";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
 import { cn } from "@/lib/utils";
-import { alterText, istVerstorben, kastenzeile, kurzName, lebenszeile, paarname, vollerName } from "@/model/abfragen";
+import { alterText, istVerstorben, kastenzeile, kurzName, lebensjahre, lebenszeile, paarname, vollerName } from "@/model/abfragen";
 import { KASTEN, type Baumbild, type Kasten, type Linie } from "@/model/baumlayout";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { hauptfoto } from "@/model/fotos";
@@ -18,7 +19,7 @@ import type { Person, Stammbaum } from "@/model/typen";
 import { letzterWohnort } from "@/model/wohnort";
 import { useFoto, useStand } from "@/stand/kontext";
 
-export function Linien({ bild: { rahmen, linien } }: { bild: Baumbild }) {
+export function Linien({ bild: { rahmen, linien }, grund }: { bild: Pick<Baumbild, "rahmen" | "linien">; grund?: string }) {
   return (
     <svg
       aria-hidden="true"
@@ -28,7 +29,7 @@ export function Linien({ bild: { rahmen, linien } }: { bild: Baumbild }) {
       height={rahmen.hoehe}
       viewBox={`${rahmen.x} ${rahmen.y} ${rahmen.breite} ${rahmen.hoehe}`}
     >
-      {linien.map((l) => <Strich key={l.schluessel} art={l.art} d={l.pfad} />)}
+      {linien.map((l) => <Strich key={l.schluessel} art={l.art} d={l.pfad} grund={grund} />)}
     </svg>
   );
 }
@@ -99,7 +100,7 @@ export function Paare({ bild: { linien }, onFokus }: { bild: Baumbild; onFokus: 
   );
 }
 
-const PAARTEXT = { ehe: "verheiratet", partner: "Partner, keine Heirat eingetragen", getrennt: "geschieden" };
+const PAARTEXT = { ehe: "verheiratet", partner: "keine Heirat eingetragen", getrennt: "geschieden" };
 
 /** Erklärt Farben, Linien und gedämpfte Kästchen, aber nur, was im Bild vorkommt. */
 export function Legende({ seiten, bild, baum, className }: { seiten: ReadonlyMap<string, Elternseite>; bild: Baumbild; baum: Stammbaum; className?: string }) {
@@ -140,14 +141,14 @@ const Musterlinie = ({ art }: { art: Zeichenart }) => (
 );
 
 /** Größer, kleiner, zurück zum Anfang. */
-export function Zoomleiste({ vergroessere, passeEin }: Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin">) {
+export function Zoomleiste({ vergroessere, passeEin, schmal }: Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin"> & { schmal?: boolean }) {
   return (
     <div className="absolute bottom-3 left-3 flex cursor-default print:hidden overflow-hidden rounded-xl border border-input bg-card shadow-sm">
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Button>
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Button>
-      <Button variant="ghost" className="rounded-none border-l border-border px-4" onClick={passeEin}>
+      <Button variant="ghost" className="rounded-none border-l border-border px-4" aria-label="Ansicht zurücksetzen" onClick={passeEin}>
         <RotateCcw aria-hidden="true" />
-        Ansicht zurücksetzen
+        {!schmal && "Ansicht zurücksetzen"}
       </Button>
     </div>
   );
@@ -241,6 +242,36 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort,
   );
 }
 
+/** Kästchen fürs Poster: ohne Wohnort und heutiges Alter, denn es hängt offen an der Wand und das Alter wäre bald falsch. */
+export function Posterkasten({ kasten: { x, y }, person }: { kasten: Kasten; person: Person }) {
+  const { breite, hoehe } = KLEINER_KASTEN;
+  const foto = useFoto(hauptfoto(person));
+  return (
+    <div
+      style={{ left: x - breite / 2, top: y - hoehe / 2, width: breite, height: hoehe }}
+      className={cn(
+        "absolute flex items-center justify-center gap-1 border-2 text-center text-[18px] leading-tight",
+        foto ? "px-[4px]" : "px-[7px]",
+        geschlechtsfarbe(person.geschlecht, istVerstorben(person)),
+        person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-md",
+      )}
+    >
+      {foto && <img src={foto} alt="" className="h-[84px] w-[53px] shrink-0 rounded-md object-cover object-[50%_25%]" />}
+      <span className="flex min-w-0 flex-col items-center">
+        <span className={cn("line-clamp-3 font-serif text-[20.25px] leading-[1.15] font-semibold wrap-break-word hyphens-auto", foto && "max-w-full text-[18px]")}>{kurzName(person)}</span>
+        <span className="mt-0.5">{lebensjahre(person)}</span>
+      </span>
+    </div>
+  );
+}
+
+export function Posterpaare({ linien }: { linien: Linie[] }) {
+  return linien.map(
+    ({ schluessel, art, zeichen: z }) =>
+      z && art in RINGE && <Paarzeichen key={schluessel} art={art as Zeichenart} className="absolute h-[28px] w-[36px] fill-none stroke-foreground stroke-2" style={{ left: z.x - 18, top: z.y - 14 }} />,
+  );
+}
+
 interface RandknoepfeProps extends Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin"> {
   mitPartnern: boolean;
   onPartner: (an: boolean) => void;
@@ -266,6 +297,7 @@ export function Randknoepfe({ vergroessere, passeEin, mitPartnern, onPartner, on
       >
         <UsersRound />
       </Button>
+      <RichtungRund className={cn(rund, "absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+3.5rem)] right-3")} />
       <div className="absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] grid gap-2">
         <Button variant="outline" size="icon" className={rund} aria-label="Ansicht zurücksetzen" onClick={passeEin}><RotateCcw /></Button>
         <Button variant="outline" size="icon" className={rund} aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Button>

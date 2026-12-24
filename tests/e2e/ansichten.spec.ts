@@ -182,7 +182,7 @@ test("Baum: Alter, Verstorbene und Wohnort; Partner mit einem Klick verheiratet"
     await page.getByRole("button", { name: "keine Heirat eingetragen" }).click();
   } else {
     const legende = page.getByRole("list", { name: "Zeichenerklärung" });
-    await expect(legende).toContainText("Partner, keine Heirat eingetragen");
+    await expect(legende).toContainText("keine Heirat eingetragen");
     await expect(page.locator('[data-person^="p_karl_"]')).toContainText("† 1978, mit 81");
     await expect(page.locator('[data-person^="p_friedrich_"]')).toContainText("Wohnort: Neustadt an der Probe");
     await page.getByRole("button", { name: /Peter Muster und Vera.*: keine Heirat eingetragen/ }).click();
@@ -192,6 +192,31 @@ test("Baum: Alter, Verstorbene und Wohnort; Partner mit einem Klick verheiratet"
   await expect(page.getByRole("button", { name: /keine Heirat eingetragen/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Rückgängig" }).click();
   await expect(page.getByRole("button", { name: /keine Heirat eingetragen/ }).first()).toBeVisible();
+});
+
+test("Richtung: vier Möglichkeiten, gemerkt je Gerät, auch im ganzen Stammbaum", async ({ page, isMobile }) => {
+  await page.goto("./#/baum/p_friedrich?gross=1");
+  const mitte = async (id: string) => {
+    const b = (await page.locator(`[data-person^="${id}"]`).first().boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const wahl = page.getByRole("combobox", { name: "Richtung" });
+  await expect(wahl).toHaveValue("runter");
+  for (const [name, achse, zeichen] of [["Oben nach unten", "y", 1], ["Unten nach oben", "y", -1], ["Links nach rechts", "x", 1], ["Rechts nach links", "x", -1]] as const) {
+    await wahl.selectOption(name);
+    await expect.poll(async () => ((await mitte("p_friedrich"))[achse] - (await mitte("p_karl"))[achse]) * zeichen).toBeGreaterThan(50);
+    await pruefeLesbarkeit(page);
+  }
+  await page.goto("./#/baum/alle");
+  await page.reload();
+  await expect(wahl).toHaveValue("links");
+  await expect(page.getByText("die ältesten rechts")).toBeVisible();
+  await expect.poll(async () => (await mitte("p_karl")).x - (await mitte("p_friedrich")).x).toBeGreaterThan(50);
+  await pruefeLesbarkeit(page);
+  if (isMobile) return;
+  // Der Überblick steht dann hochkant daneben und führt per Klick an die Stelle.
+  await wahl.selectOption("Oben nach unten");
+  await expect(page.getByText("die ältesten oben")).toBeVisible();
 });
 
 test("Bearbeiten: Uhrzeit, Alter und Telefon", async ({ page }) => {

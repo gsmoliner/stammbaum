@@ -1,5 +1,6 @@
 import { familienVon, paarart, partnerIds } from "@/model/abfragen";
 import type { Baumbild, Kasten, Linie } from "@/model/baumlayout";
+import { aufsBild, istLiegend, linienzug, rahmenUm, type Richtung, type Stelle } from "@/model/richtung";
 import type { Familie, Stammbaum } from "@/model/typen";
 
 export const KLEINER_KASTEN = { breite: 192, hoehe: 122 };
@@ -31,12 +32,13 @@ interface Verbindung {
 }
 
 const SCHRITT = KLEINER_KASTEN.breite + PAAR_LUECKE;
+const LIEGEND = (KLEINER_KASTEN.hoehe + 48) / SCHRITT;
 
 /**
  * Zeichnet alle Personen auf einmal, nach Generationen geordnet. Vorgehen wie bei geschichteten Graphen üblich:
  * Ebenen vergeben, je Ebene so ordnen, dass sich wenig kreuzt, dann waagrecht ausrichten.
  */
-export function berechneGesamtbild(baum: Stammbaum, mitteId?: string, gast = false): Baumbild {
+export function berechneGesamtbild(baum: Stammbaum, mitteId?: string, gast = false, richtung: Richtung = "runter"): Baumbild {
   const gruppen = bildeGruppen(baum);
   const teile = zusammenhaengende(gruppen).sort((a, b) => zaehle(b) - zaehle(a));
   const kaesten: Kasten[] = [];
@@ -49,21 +51,10 @@ export function berechneGesamtbild(baum: Stammbaum, mitteId?: string, gast = fal
     const linkerRand = Math.min(...teil.map((g) => g.x));
     for (const g of teil) g.x += links - linkerRand;
     links = Math.max(...teil.map((g) => g.x + g.breite)) + TEIL_LUECKE;
-    zeichne(baum, gast, ebenen, kaesten, linien);
+    zeichne(baum, gast, richtung, ebenen, kaesten, linien);
   }
-  const { breite: b, hoehe: h } = KLEINER_KASTEN;
   const mitte = kaesten.find((k) => k.personId === mitteId) ?? kaesten[0] ?? { x: 0, y: 0 };
-  return {
-    kaesten,
-    linien,
-    mitte: { x: mitte.x, y: mitte.y },
-    rahmen: {
-      x: 0,
-      y: -h / 2,
-      breite: Math.max(b, links - TEIL_LUECKE),
-      hoehe: Math.max(h, ...kaesten.map((k) => k.y + h)),
-    },
-  };
+  return { kaesten, linien, mitte: { x: mitte.x, y: mitte.y }, rahmen: rahmenUm(kaesten, KLEINER_KASTEN) };
 }
 
 const zaehle = (teil: Gruppe[]) => teil.reduce((n, g) => n + g.personen.length, 0);
@@ -300,7 +291,12 @@ function verteile(ebene: Gruppe[], ziele: number[]) {
   }
 }
 
-function zeichne(baum: Stammbaum, gast: boolean, ebenen: Gruppe[][], kaesten: Kasten[], linien: Linie[]) {
+function zeichne(baum: Stammbaum, gast: boolean, richtung: Richtung, ebenen: Gruppe[][], kaesten: Kasten[], linien: Linie[]) {
+  const liegend = istLiegend(richtung);
+  const kastentiefe = liegend ? KLEINER_KASTEN.breite : KLEINER_KASTEN.hoehe;
+  // Gerechnet wird immer mit breiten Kästchen; liegend stehen sie übereinander und brauchen weniger Platz.
+  const maszstab = liegend ? LIEGEND : 1;
+  const stelle = (quer: number, tief: number): Stelle => [quer * maszstab, tief];
   let y = 0;
   const yVon: number[] = [];
   const spurVon = new Map<string, number>();
@@ -320,13 +316,13 @@ function zeichne(baum: Stammbaum, gast: boolean, ebenen: Gruppe[][], kaesten: Ka
       belegt[spur] = s.bis;
       spurVon.set(s.id, spur);
     }
-    y += KLEINER_KASTEN.hoehe + 2 * LINIEN_RAND + Math.max(0, belegt.length - 1) * SPUR;
+    y += kastentiefe + 2 * LINIEN_RAND + Math.max(0, belegt.length - 1) * SPUR;
   });
 
   ebenen.forEach((ebene, nr) => {
     for (const g of ebene) {
       for (const id of g.personen) {
-        kaesten.push({ schluessel: id, personId: id, x: personX(g, id), y: yVon[nr]!, mehr: false });
+        kaesten.push({ schluessel: id, personId: id, ...aufsBild(richtung, stelle(personX(g, id), yVon[nr]!)), mehr: false });
       }
       const familien = new Set(g.personen.flatMap((id) => familienVon(baum, baum.personen[id]!)));
       for (const f of familien) {
@@ -339,16 +335,21 @@ function zeichne(baum: Stammbaum, gast: boolean, ebenen: Gruppe[][], kaesten: Ka
         const x = personX(g, aussen) + (Math.sign(personX(g, innen) - personX(g, aussen)) * SCHRITT) / 2;
         linien.push({
           schluessel: `paar_${f.id}`,
-          pfad: `M${personX(g, a)},${yVon[nr]}H${personX(g, b)}`,
+          pfad: linienzug(richtung, [stelle(personX(g, a), yVon[nr]!), stelle(personX(g, b), yVon[nr]!)]),
           art,
-          ...(art !== "paar" && { zeichen: { x, y: yVon[nr]!, familieId: f.id } }),
+          ...(art !== "paar" && { zeichen: { ...aufsBild(richtung, stelle(x, yVon[nr]!)), familieId: f.id } }),
         });
       }
       for (const v of g.kinder) {
-        const knick = yVon[nr]! + KLEINER_KASTEN.hoehe / 2 + LINIEN_RAND + spurVon.get(v.familie.id)! * SPUR;
+        const knick = yVon[nr]! + kastentiefe / 2 + LINIEN_RAND + spurVon.get(v.familie.id)! * SPUR;
         linien.push({
           schluessel: `kind_${v.familie.id}_${v.kind}`,
-          pfad: `M${familienX(g, v.familie)},${yVon[nr]}V${knick}H${personX(v.zu, v.kind)}V${yVon[v.zu.ebene]}`,
+          pfad: linienzug(richtung, [
+            stelle(familienX(g, v.familie), yVon[nr]!),
+            stelle(familienX(g, v.familie), knick),
+            stelle(personX(v.zu, v.kind), knick),
+            stelle(personX(v.zu, v.kind), yVon[v.zu.ebene]!),
+          ]),
           art: "kind",
         });
       }

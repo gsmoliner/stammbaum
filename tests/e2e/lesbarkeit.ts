@@ -13,6 +13,8 @@ export async function pruefeLesbarkeit(page: Page) {
     return [...document.querySelectorAll<HTMLElement>("main *, nav *, aside *")]
       .filter((el) => [...el.childNodes].some((k) => k.nodeType === 3 && k.textContent!.trim()))
       .filter((el) => !el.closest("svg"))
+      // Was nur auf dem Papier erscheint, hat Druckgrößen.
+      .filter((el) => el.checkVisibility())
       .filter((el) => parseFloat(getComputedStyle(el).fontSize) < mindestens)
       .map((el) => el.textContent);
   });

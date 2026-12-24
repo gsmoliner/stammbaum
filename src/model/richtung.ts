@@ -1,0 +1,41 @@
+/** Wohin die Nachkommen wachsen. */
+export type Richtung = "runter" | "hoch" | "rechts" | "links";
+export const RICHTUNGEN: { wert: Richtung; name: string; aelteste: string }[] = [
+  { wert: "runter", name: "Oben nach unten", aelteste: "oben" },
+  { wert: "hoch", name: "Unten nach oben", aelteste: "unten" },
+  { wert: "rechts", name: "Links nach rechts", aelteste: "links" },
+  { wert: "links", name: "Rechts nach links", aelteste: "rechts" },
+];
+
+/** Generationen stehen nebeneinander statt übereinander. */
+export const istLiegend = (r: Richtung) => r === "rechts" || r === "links";
+
+/** Stelle im gedachten Bild: `quer` entlang einer Generation, `tief` von den Vorfahren zu den Nachkommen. */
+export type Stelle = [quer: number, tief: number];
+
+export function aufsBild(richtung: Richtung, [quer, tief]: Stelle): { x: number; y: number } {
+  // `|| 0` vermeidet eine negative Null.
+  const t = richtung === "hoch" || richtung === "links" ? -tief || 0 : tief;
+  return istLiegend(richtung) ? { x: t, y: quer } : { x: quer, y: t };
+}
+
+export function linienzug(richtung: Richtung, stellen: Stelle[]): string {
+  return stellen
+    .map((s, i) => {
+      const { x, y } = aufsBild(richtung, s);
+      return `${i ? "L" : "M"}${x},${y}`;
+    })
+    .join("");
+}
+
+export function rahmenUm(kaesten: { x: number; y: number }[], { breite, hoehe }: { breite: number; hoehe: number }) {
+  // Schleife statt Math.min(...): sicher auch bei sehr vielen Kästchen.
+  const r = { links: Infinity, rechts: -Infinity, oben: Infinity, unten: -Infinity };
+  for (const { x, y } of kaesten) {
+    r.links = Math.min(r.links, x - breite / 2);
+    r.rechts = Math.max(r.rechts, x + breite / 2);
+    r.oben = Math.min(r.oben, y - hoehe / 2);
+    r.unten = Math.max(r.unten, y + hoehe / 2);
+  }
+  return kaesten.length ? { x: r.links, y: r.oben, breite: r.rechts - r.links, hoehe: r.unten - r.oben } : { x: 0, y: 0, breite, hoehe };
+}

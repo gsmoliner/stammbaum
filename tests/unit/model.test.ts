@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { alterText, geschwisterVon, lebensjahre } from "@/model/abfragen";
-import { berechneBaum, KASTEN } from "@/model/baumlayout";
+import { abstaende, berechneBaum, KASTEN } from "@/model/baumlayout";
 import { fehlendeEltern, loeschePerson, moeglicheVerwandte, neuePerson, verknuepfe } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { suchePersonen } from "@/model/suche";
@@ -125,8 +125,8 @@ describe("Baum", () => {
   test("bei zwei Ehen steht die Person zwischen den Partnerinnen", () => {
     const { kaesten } = berechneBaum(baum, "p_friedrich", { mitPartnern: true });
     const x = (id: string) => kaesten.find((k) => k.personId === id && !k.fehlt)!.x;
-    expect(Math.abs(x("p_gertrude") - x("p_friedrich"))).toBe(KASTEN.abstandX);
-    expect(Math.abs(x("p_ingrid") - x("p_friedrich"))).toBe(KASTEN.abstandX);
+    expect(Math.abs(x("p_gertrude") - x("p_friedrich"))).toBe(abstaende("runter").quer);
+    expect(Math.abs(x("p_ingrid") - x("p_friedrich"))).toBe(abstaende("runter").quer);
   });
 
   test("fehlende Eltern erscheinen als leere Felder", () => {
