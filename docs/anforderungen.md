@@ -174,6 +174,16 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - „Foto aufnehmen“ bei Fotos, Dokumenten und im Ergänzungslink: am Handy und Tablet mit der Kamera-App, am Computer in
   einem Fenster mit dem Bild der Webcam (Auslösen, „Noch einmal“, Übernehmen). Nach dem Schließen ist sie aus.
 
+### Namensänderungen
+- Eigener Abschnitt „Namensänderungen“ beim Bearbeiten: neuer Nachname, Anlass (Heirat, Scheidung, Adoption, amtliche
+  Änderung, andere Schreibweise oder nicht bekannt), Datum; mehrere möglich. „Weitere Namen“ bleibt für alles Freie.
+- Wird bei einem Paar eine Heirat neu eingetragen, fragt der Dialog für beide „Wie hieß … danach?“: wie bisher, Name des
+  anderen, Doppelname oder nicht bekannt. Nichts ist vorausgewählt; bestehende Paare bleiben unverändert.
+- Personenkarte und Familienbuch zeigen „Anna Beispiel, geb. Muster“ und alle Namen der Reihe nach. Im Baum bleibt der
+  Name im Stammbaum groß; Suche und Listen kennen auch die späteren Namen.
+- Der Familien-Link zeigt von Lebenden nur den heutigen Namen, ohne Anlass und Datum; ebenso ohne beides, wenn jemand
+  Verstorbener mit jemandem Lebenden verbunden war.
+
 ### Bei WikiTree suchen
 - Auf der Personenkarte Verstorbener, vorausgefüllt mit Vorname, Nachname und einem Jahr, oder über das Menü
   („WikiTree-Suche“) frei ohne Person. Alle Felder (auch Sterbejahr, Geburtsort) sind änderbar, ein Name genügt. Hinaus geht

@@ -2,9 +2,10 @@ import { ereignis, lebtVielleicht, partnerIds } from "@/model/abfragen";
 import { hindernisFuerGaeste } from "@/model/dokumente";
 import { hauptfoto } from "@/model/fotos";
 import { leererStammbaum } from "@/model/leer";
+import { spaetererName, verbundenMit } from "@/model/namen";
 import { ortsschluessel } from "@/model/orte";
 import { ohneVerborgene } from "@/model/verborgen";
-import type { Basis, Ereignis, Familie, Medium, Person, Stammbaum } from "@/model/typen";
+import type { Basis, Ereignis, Familie, Medium, Namensaenderung, Person, Stammbaum } from "@/model/typen";
 
 // Wer wann bearbeitet hat (E-Mail-Adressen!) und alte Kennungen gehen niemanden etwas an.
 const basis = (d: Basis): Basis => ({ id: d.id, rev: 1, geaendert: "", geaendertVon: "" });
@@ -53,6 +54,18 @@ export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr
     const frei = ids.filter((id) => baum.medien[id]?.dokument?.frei && !hindernisFuerGaeste(baum, baum.medien[id], jahr));
     return frei.length ? frei : undefined;
   };
+  /** Von Lebenden nur der heutige Name: Anlass und Datum erzählen von Heirat, Scheidung oder Adoption. */
+  const namen = (p: Person): Namensaenderung[] | undefined => {
+    if (!p.namen) return undefined;
+    if (lebend.has(p.id)) {
+      const heute = spaetererName(p);
+      return heute ? [{ id: "heute", name: heute }] : undefined;
+    }
+    const mitLebendem = verbundenMit(p, baum.familien, (id) => lebend.has(id));
+    return p.namen.map(({ id, name, anlass, datum }) =>
+      mitLebendem && anlass !== "schreibweise" ? { id, name } : ohneLeere({ id, name, anlass, datum }),
+    );
+  };
   const personen: Record<string, Person> = {};
   for (const p of Object.values(baum.personen)) {
     const name = {
@@ -61,6 +74,7 @@ export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr
       nachname: p.nachname,
       rufname: p.rufname,
       weitereNamen: p.weitereNamen,
+      namen: namen(p),
       geschlecht: p.geschlecht,
       elternFamilieId: p.elternFamilieId,
       familienIds: p.familienIds,

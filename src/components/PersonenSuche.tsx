@@ -3,6 +3,7 @@ import { Bildnis } from "@/components/Bildnis";
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { andereNamen } from "@/model/namen";
 import { suchePersonen } from "@/model/suche";
 import type { Person, Stammbaum } from "@/model/typen";
 import { useGemerkt } from "@/stand/weg";
@@ -49,7 +50,7 @@ export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "N
         {treffer.map((person) => (
           <CommandItem key={person.id} value={person.id} onSelect={() => onWahl(person)}>
             <Bildnis person={person} />
-            <PersonenAngaben person={person} zusatz={person.weitereNamen?.[0]} />
+            <PersonenAngaben person={person} zusatz={andereNamen(person)[0]} />
           </CommandItem>
         ))}
       </CommandList>

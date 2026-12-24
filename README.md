@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.30.0 | 2026-12-24 | Namensänderungen je Person (Heirat, Scheidung, Adoption …), Nachfrage beim Eintragen einer Heirat, Anzeige „…, geb. …“ |
 | 0.29.0 | 2026-12-24 | WikiTree-Suche mit eigenen Angaben (Name, Jahre, Geburtsort), von der Person aus oder frei über das Menü, strengerer Namensvergleich; „Foto aufnehmen“ mit der Kamera von Handy, Tablet oder Computer; Speicher-Ampel ist nur noch grün, wenn auch die Verbindung zu Google steht |
 | 0.28.0 | 2026-12-24 | Verstorbene bei WikiTree suchen: Treffer mit den eigenen Angaben vergleichen, Verwandte ansehen, Link merken |
 | 0.27.0 | 2026-12-24 | „Sicherung zurückspielen“: die ZIP-Datei aus „Alles herunterladen“ bringt Stammbaum, Fotos, Dokumente und Verlauf zurück, auch in ein anderes Google-Konto |

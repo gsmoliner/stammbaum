@@ -1,3 +1,4 @@
+import { alleNachnamen } from "@/model/namen";
 import type { Person, Stammbaum } from "@/model/typen";
 
 /**
@@ -58,7 +59,7 @@ export function suchePersonen(baum: Stammbaum, eingabe: string, hoechstens = 12)
       .filter((e) => e.art === "geburt" || e.art === "tod")
       .map((e) => e.datum?.von?.j ?? "");
     const woerter = vereinfache(
-      [person.vorname, person.nachname, person.rufname, ...(person.weitereNamen ?? []), ...jahre].join(" "),
+      [person.vorname, person.rufname, ...alleNachnamen(person), ...jahre].join(" "),
     ).split(" ");
     let punkte = 0;
     const alle = gesucht.every((g) => {

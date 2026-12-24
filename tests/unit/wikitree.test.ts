@@ -57,6 +57,8 @@ test("Der Geburtsname zählt nur gegen den Geburtsnamen, der spätere nur gegen 
   expect(bewerte(anna, dort)).toBeUndefined();
   expect(bewerte(anna, { ...dort, spaeter: "Musser" })).toBeUndefined();
   expect(bewerte({ ...anna, nachname: "Probst", weitereNamen: ["verh. Muster"] }, dort)).toMatchObject({ punkte: 6, aehnlich: [] });
+  expect(bewerte({ ...anna, nachname: "Probst", namen: [{ id: "n", name: "Muster", anlass: "heirat" }] }, dort)).toMatchObject({ punkte: 6, aehnlich: [] });
+  expect(bewerte({ ...anna, nachname: "Probst", namen: [{ id: "n", name: "Muster", anlass: "schreibweise" }] }, dort)).toBeUndefined();
   expect(bewerte({ ...anna, weitereNamen: ["geb. Beispiel"] }, dort)).toMatchObject({ punkte: 6, aehnlich: [] });
   expect(bewerte(anna, { ...dort, nachname: "Musster" })!.aehnlich).toEqual([["Muster", "Musster"]]);
 });

@@ -78,7 +78,7 @@ test("Ältere Sicherung ohne Zuordnung: Eindeutiges wird erkannt, bei gleichen N
     { name: "Dokumente/Großer Brief.pdf", daten: text("pdf-c") },
   ]);
   const { baum: neu, texte, fehlt } = await spieleZurueck(zip);
-  expect(neu.schemaVersion).toBe(4);
+  expect(neu.schemaVersion).toBe(5);
   expect(texte).toEqual({ c: ALLES.c, e: ["klein-e", undefined, true] });
   expect(fehlt.map((m) => m.id)).toEqual(["a", "b", "d", "f"]);
 });

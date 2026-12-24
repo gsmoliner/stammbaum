@@ -8,8 +8,9 @@ import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { Vorlesen } from "@/components/Vorlesen";
 import { Button } from "@/components/ui/button";
-import { alterText, EREIGNIS_NAMEN, lebenszeile, lebtVielleicht, nachZeit, vollerName } from "@/model/abfragen";
+import { alterText, EREIGNIS_NAMEN, lebenszeile, lebtVielleicht, nachZeit } from "@/model/abfragen";
 import { zeigeDatum } from "@/model/datum";
+import { beinamen, nameMitGeburtsname, namensfolge } from "@/model/namen";
 import type { Ereignis, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 
@@ -30,6 +31,7 @@ export function Personenkarte() {
       ["Religion", person.religion],
     ] as const
   ).filter(([, wert]) => wert);
+  const folge = namensfolge(person);
 
   return (
     <article className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-10">
@@ -37,7 +39,7 @@ export function Personenkarte() {
         <div className="flex min-w-0 flex-1 items-start gap-4 sm:gap-6">
           <Bildnis person={person} groesse="gross" />
           <div className="min-w-0">
-            <h1 className="text-3xl leading-tight font-semibold wrap-break-word sm:text-4xl">{vollerName(person)}</h1>
+            <h1 className="text-3xl leading-tight font-semibold wrap-break-word sm:text-4xl">{nameMitGeburtsname(person)}</h1>
             <Beinamen person={person} />
             <div className="mt-2 leading-relaxed">
               {(["geburt", "tod"] as const).map((art) => {
@@ -133,8 +135,16 @@ export function Personenkarte() {
           )}
         </Abschnitt>}
         {!person.lebt && <Abschnitt titel="Lebenslauf" className="lg:col-start-2">
-          {angaben.length > 0 && (
+          {(angaben.length > 0 || folge.length > 0) && (
             <dl className="mb-5 grid gap-3">
+              {folge.length > 0 && (
+                <div>
+                  <dt className="text-muted-foreground">Namen</dt>
+                  {folge.map((n) => (
+                    <dd key={n.id} className="leading-snug">{n.name}{n.dazu && <span className="text-muted-foreground"> · {n.dazu}</span>}</dd>
+                  ))}
+                </div>
+              )}
               {angaben.map(([name, wert]) => (
                 <div key={name}>
                   <dt className="text-muted-foreground">{name}</dt>
@@ -151,7 +161,7 @@ export function Personenkarte() {
 }
 
 function Beinamen({ person }: { person: Person }) {
-  const teile = [person.rufname && `genannt ${person.rufname}`, ...(person.weitereNamen ?? [])].filter(Boolean);
+  const teile = beinamen(person);
   return teile.length ? <p className="mt-1 font-serif text-lg text-muted-foreground italic">{teile.join(" · ")}</p> : null;
 }
 

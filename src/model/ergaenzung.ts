@@ -1,6 +1,7 @@
 import { elternVon, ereignis, familienVon, kinderVon, kurzName, lebtVielleicht, partnerIn } from "@/model/abfragen";
 import { aendereFamilie, neueId, neuePerson, speicherePerson, verknuepfe, type Urheber } from "@/model/bearbeiten";
 import { leseDatum, zeigeDatum } from "@/model/datum";
+import { geburtsname, istGeburtsname } from "@/model/namen";
 import { liesNochJemand, ROLLEN, uebernimmNochJemand, vorschlagNochJemand, type NochJemand } from "@/model/nochjemand";
 import { gleicherVorname } from "@/model/suche";
 import type { Datum, Ereignis, EreignisArt, Geschlecht, Person, Stammbaum } from "@/model/typen";
@@ -73,8 +74,6 @@ export interface Antwort {
 
 export const HOECHSTENS_FOTOS = 5;
 
-const geburtsname = (p: Person) => p.weitereNamen?.find((n) => /^geb\.?\s/i.test(n));
-
 /** Bisheriger Wert eines Felds, so wie ihn der Eigentümer liest. */
 function bisher(p: Person, feld: Feld): string | undefined {
   const datum = (art: EreignisArt) => {
@@ -82,7 +81,7 @@ function bisher(p: Person, feld: Feld): string | undefined {
     return d && zeigeDatum(d);
   };
   switch (feld) {
-    case "geburtsname": return geburtsname(p)?.replace(/^geb\.?\s+/i, "");
+    case "geburtsname": return geburtsname(p);
     case "geburtsdatum": return datum("geburt");
     case "geburtsort": return ereignis(p, "geburt")?.ort;
     case "sterbedatum": return datum("tod");
@@ -262,7 +261,7 @@ function mitFeld(p: Person, feld: Feld, wert: string): Person {
   const datum = () => leseDatum(wert);
   switch (feld) {
     case "geburtsname": {
-      const alt = geburtsname(p);
+      const alt = p.weitereNamen?.find(istGeburtsname);
       return { ...p, weitereNamen: [`geb. ${wert.replace(/^geb\.?\s+/i, "")}`, ...(p.weitereNamen ?? []).filter((n) => n !== alt)] };
     }
     case "geburtsdatum": return { ...p, ereignisse: trageEin(p.ereignisse, "geburt", { datum: datum() }) };

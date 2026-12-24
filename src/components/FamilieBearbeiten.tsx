@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { alleOrte, EREIGNIS_NAMEN, ereignis, kinderVon, kurzName, partnerIds } from "@/model/abfragen";
-import { aendereFamilie, neueId } from "@/model/bearbeiten";
+import { aendereFamilie, neueId, speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
+import { mitHeiratsnamen, wahlNachHeirat } from "@/model/namen";
 import type { Ereignis, Familie, Person } from "@/model/typen";
 import { cn } from "@/lib/utils";
 import { useStand } from "@/stand/kontext";
@@ -34,6 +36,11 @@ function Formular({ familie, onZu }: { familie: Familie; onZu: () => void }) {
       ARTEN.map((art) => [art, { datum: ereignis(familie, art)?.datum?.text ?? "", ort: ereignis(familie, art)?.ort ?? "" }]),
     ) as Record<(typeof ARTEN)[number], { datum: string; ort: string }>,
   );
+  // Nur bei einer neu eingetragenen Heirat: Bestehende Paare rührt die App nicht an.
+  const vorherige = ereignis(familie, "heirat");
+  const neueHeirat = !vorherige?.datum && !vorherige?.ort && !!(felder.heirat.datum.trim() || felder.heirat.ort.trim());
+  const [danach, setzeDanach] = useState<Record<string, string>>({});
+  const namenswahl = partner.length === 2 ? partner.map((p, i) => ({ person: p, wahl: wahlNachHeirat(p, partner[1 - i]!) })) : [];
   const uebrig = partner.length + kinder.length - entfernt.length;
 
   const speichere = (e: FormEvent) => {
@@ -49,14 +56,22 @@ function Formular({ familie, onZu }: { familie: Familie; onZu: () => void }) {
       const ohneAngaben = ereignis(familie, art) && !_d && !_o;
       return datum || ort || ohneAngaben || Object.keys(alt).length > 2 ? [{ ...alt, ...(datum && { datum }), ...(ort && { ort }) }] : [];
     });
-    aendere(entfernt.length ? "Verknüpfung gelöst" : "Gespeichert", (stand, urheber) =>
-      aendereFamilie(
+    const heiratsdatum = leseDatum(felder.heirat.datum);
+    aendere(entfernt.length ? "Verknüpfung gelöst" : "Gespeichert", (stand, urheber) => {
+      const neu = aendereFamilie(
         stand,
         familie.id,
         { ereignisse: [...eigene, ...andere], notiz: notiz.trim() || undefined, kinderIds: kinder.map((k) => k.id), entfernt },
         urheber,
-      ),
-    );
+      );
+      if (!neueHeirat) return neu;
+      return namenswahl.reduce((b, { person, wahl }) => {
+        const name = wahl.find((w) => w.wert === danach[person.id])?.name;
+        const p = b.personen[person.id];
+        const mit = p && name ? mitHeiratsnamen(p, { id: neueId("n"), name, anlass: "heirat", ...(heiratsdatum && { datum: heiratsdatum }) }) : p;
+        return mit && mit !== p ? speicherePerson(b, mit, urheber) : b;
+      }, neu);
+    });
     onZu();
   };
 
@@ -118,6 +133,19 @@ function Formular({ familie, onZu }: { familie: Familie; onZu: () => void }) {
                     autoComplete="off"
                   />
                 </div>
+                {art === "heirat" && neueHeirat && namenswahl.map(({ person, wahl }) => (
+                  <div key={person.id} className="grid content-start gap-1.5">
+                    <Label htmlFor={`${id}-name-${person.id}`}>Wie hieß {person.vorname || kurzName(person)} danach?</Label>
+                    <NativeSelect
+                      id={`${id}-name-${person.id}`}
+                      value={danach[person.id] ?? ""}
+                      onChange={(e) => setzeDanach((d) => ({ ...d, [person.id]: e.target.value }))}
+                    >
+                      <NativeSelectOption value="">Bitte wählen</NativeSelectOption>
+                      {wahl.map((w) => <NativeSelectOption key={w.wert} value={w.wert}>{w.text}</NativeSelectOption>)}
+                    </NativeSelect>
+                  </div>
+                ))}
               </fieldset>
             ))}
           <section aria-labelledby={`${id}-paar`}>

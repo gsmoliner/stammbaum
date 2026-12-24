@@ -1,0 +1,114 @@
+import { zeigeDatum, sortierwert } from "@/model/datum";
+import type { Familie, Namensaenderung, NamensAnlass, Person } from "@/model/typen";
+
+/**
+ * Namen im Lauf des Lebens. `nachname` bleibt, was im Stammbaum groß steht, in der Regel der Geburtsname. Was später
+ * dazukam, steht in `namen`; Freies wie „vulgo Lindenhofer“ weiterhin in `weitereNamen`.
+ */
+export const ANLAESSE: Record<NamensAnlass, string> = {
+  heirat: "Heirat",
+  scheidung: "Scheidung",
+  adoption: "Adoption",
+  amtlich: "Amtliche Änderung",
+  schreibweise: "Andere Schreibweise",
+};
+
+/** Ohne Hofnamen und Zusätze: „Muster vlg. Hofbauer“ → „Muster“. */
+export const ohneZusatz = (name: string) => name.replace(/[,(/].*$/, "").replace(/\s+(vlg|vulgo|genannt|gen|geb|verh|verw)\b.*$/i, "").trim();
+
+const GEBOREN = /^geb\.?\s+(.+)$/i;
+export const istGeburtsname = (weiterer: string) => GEBOREN.test(weiterer);
+
+/** Der Name nach der letzten Änderung; ohne vergleichbares Datum gilt die Reihenfolge der Liste. */
+export function spaetererName(p: Person): string | undefined {
+  let letzte: Namensaenderung | undefined;
+  for (const n of p.namen ?? []) {
+    if (n.anlass === "schreibweise") continue;
+    const [alt, neu] = [letzte?.datum?.von, n.datum?.von];
+    if (!alt || !neu || sortierwert(neu) >= sortierwert(alt)) letzte = n;
+  }
+  return letzte?.name;
+}
+
+/** Ausdrücklich eingetragen, oder der Name im Stammbaum, wenn danach ein anderer kam. */
+export function geburtsname(p: Person): string | undefined {
+  const genannt = p.weitereNamen?.map((n) => GEBOREN.exec(n)?.[1]).find(Boolean);
+  if (genannt) return genannt;
+  // Ist auch der Name im Stammbaum durch eine Änderung entstanden, bleibt offen, wie die Person geboren wurde.
+  const geaendert = (p.namen ?? []).filter((n) => n.anlass !== "schreibweise");
+  return p.nachname && geaendert.length && geaendert.every((n) => n.name !== p.nachname) ? p.nachname : undefined;
+}
+
+/** „Anna Beispiel, geb. Muster“ für Personenkarte und Buch (geschützter Abstand, damit „geb.“ nicht allein am Zeilenende steht); ohne Namensänderung der Name wie im Stammbaum. */
+export function nameMitGeburtsname(p: Person): string {
+  const spaeter = spaetererName(p);
+  const geboren = geburtsname(p);
+  const name = [p.titel, p.vorname, spaeter ?? p.nachname].filter(Boolean).join(" ") || "Ohne Namen";
+  return spaeter && geboren && geboren !== spaeter ? `${name}, geb.\u00A0${geboren}` : name;
+}
+
+const schreibweisen = (p: Person) => (p.namen ?? []).filter((n) => n.anlass === "schreibweise").map((n) => `auch ${n.name}`);
+
+/** Zeile unter `nameMitGeburtsname`; was dort schon steht, nicht noch einmal. */
+export function beinamen(p: Person): string[] {
+  const weitere = spaetererName(p) ? (p.weitereNamen ?? []).filter((n) => !istGeburtsname(n)) : (p.weitereNamen ?? []);
+  return [...(p.rufname ? [`genannt ${p.rufname}`] : []), ...schreibweisen(p), ...weitere];
+}
+
+/** Zusatz in Listen und im Baum, wo der Name im Stammbaum steht. */
+export function andereNamen(p: Person): string[] {
+  const spaeter = spaetererName(p);
+  return [...(spaeter && spaeter !== p.nachname ? [`später ${spaeter}`] : []), ...schreibweisen(p), ...(p.weitereNamen ?? [])];
+}
+
+/** Alle Namen für Suche und Vergleich. */
+export const alleNachnamen = (p: Person): string[] => [p.nachname, ...(p.namen ?? []).map((n) => n.name), ...(p.weitereNamen ?? [])];
+
+/** „Heirat 1948“; leer, wenn nichts davon bekannt ist. */
+export const anlassText = (n: Namensaenderung): string => [n.anlass && ANLAESSE[n.anlass], n.datum && zeigeDatum(n.datum)].filter(Boolean).join(" · ");
+
+/** „Beispiel (Heirat · 1948)“. */
+export const namenstext = (n: Namensaenderung | undefined): string => (n ? [n.name, anlassText(n) && `(${anlassText(n)})`].filter(Boolean).join(" ") : "");
+
+/** Alle Stationen zum Nachlesen, zuerst der Geburtsname; leer ohne Namensänderung. */
+export function namensfolge(p: Person): { id: string; name: string; dazu: string }[] {
+  if (!p.namen?.length) return [];
+  const geboren = geburtsname(p);
+  const alle = p.namen.map((n) => ({ id: n.id, name: n.name, dazu: anlassText(n) }));
+  const vorher = geboren ? [{ id: "geburt", name: geboren, dazu: "Geburtsname" }] : [];
+  // Der Name im Stammbaum fehlt sonst, wenn er weder Geburtsname noch eine Station ist.
+  if (p.nachname && p.nachname !== geboren && !alle.some((n) => n.name === p.nachname)) vorher.push({ id: "stammbaum", name: p.nachname, dazu: "Name im Stammbaum" });
+  return [...vorher, ...alle];
+}
+
+export interface Namenswahl {
+  wert: string;
+  text: string;
+  /** Fehlt, wenn nichts einzutragen ist. */
+  name?: string;
+}
+
+/** Was nach der Heirat in Frage kommt. Eine Vermutung stellt die App nicht an. */
+export function wahlNachHeirat(p: Person, partner: Person): Namenswahl[] {
+  const eigener = ohneZusatz(spaetererName(p) ?? p.nachname);
+  const anderer = ohneZusatz(spaetererName(partner) ?? partner.nachname);
+  const verschieden = anderer && anderer !== eigener;
+  return [
+    ...(eigener ? [{ wert: "gleich", text: `Wie bisher: ${eigener}` }] : []),
+    ...(verschieden ? [{ wert: "partner", text: anderer, name: anderer }] : []),
+    ...(verschieden && eigener
+      ? [`${eigener}-${anderer}`, `${anderer}-${eigener}`].map((name, i) => ({ wert: `doppelt${i}`, text: name, name }))
+      : []),
+    { wert: "unbekannt", text: "Nicht bekannt" },
+  ];
+}
+
+/** Trägt den Namen nach einer Heirat ein, außer er steht schon so da. */
+export function mitHeiratsnamen(p: Person, neu: Namensaenderung): Person {
+  if (p.namen?.some((n) => n.anlass === "heirat" && n.name === neu.name)) return p;
+  return { ...p, namen: [...(p.namen ?? []), neu] };
+}
+
+/** Ob die Person etwas mit jemandem verbindet, für den `trifftZu` gilt; dann verrät ein Hochzeitsdatum auch über den etwas. */
+export const verbundenMit = (p: Person, familien: Record<string, Familie>, trifftZu: (id: string) => boolean): boolean =>
+  p.familienIds.some((id) => [familien[id]?.partner1Id, familien[id]?.partner2Id].some((x) => x !== undefined && x !== p.id && trifftZu(x)));

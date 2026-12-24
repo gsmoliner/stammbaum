@@ -62,7 +62,7 @@ Picker gewählt).
 ## stammbaum.json
 ```ts
 interface Stammbaum {
-  schemaVersion: 4;                         // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches
+  schemaVersion: 5;                         // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -83,7 +83,9 @@ interface Basis {                           // jeder Datensatz
 
 interface Person extends Basis {
   vorname: string; nachname: string;
-  rufname?: string; weitereNamen?: string[];   // Geburtsname, Vulgoname, andere Schreibweisen
+  rufname?: string; weitereNamen?: string[];   // frei: „geb. …“, Vulgoname
+  // Spätere Nachnamen der Reihe nach (`src/model/namen.ts`); `nachname` bleibt der Name im Baum. Ohne anlass: nicht bekannt.
+  namen?: { id: string; name: string; anlass?: "heirat" | "scheidung" | "adoption" | "amtlich" | "schreibweise"; datum?: Datum }[];
   geschlecht: "m" | "w" | "u";
   titel?: string; beruf?: string; ausbildung?: string; religion?: string;
   ereignisse: Ereignis[];                       // Geburt, Taufe, Firmung, Tod, Begräbnis, Wohnort …
@@ -182,6 +184,7 @@ Umgesetzt in `src/drive/abgleich.ts` und `src/model/zusammenfuehren.ts`. Als Ver
 |---|---|
 | `INDI` / `NAME Vorname /Nachname/`, `GIVN`, `SURN` | `Person.vorname`, `nachname` |
 | `NAME … 2 _RUFNAME` | `rufname` |
+| weiteres `NAME`, `TYPE`, `SURN`, `_ANLASS`, `_DATE` | `namen[]`; ohne `_ANLASS` (fremde Dateien) wie bisher `weitereNamen` |
 | `SEX M/F` | `geschlecht` |
 | `RESN confidential` | `verborgen` |
 | `_VERTRAULICH` (nur in Sicherungen) | `vertraulich` |
