@@ -36,7 +36,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-23 | Einlesen ersetzt den Stammbaum; Ergänzen eines bestehenden ist noch nicht gebaut | Der Bestand wird einmal eingespielt; Ergänzen braucht einen Dubletten-Abgleich. |
 | 2026-12-23 | Export schreibt die Originaleingabe eines Datums als `_TEXT` unter `DATE` | Nur so übersteht z. B. „14.3.1868“ den Rundlauf wörtlich; andere Programme übergehen das Feld. |
 | 2026-12-23 | Drive-Fassung wird an `headRevisionId` erkannt, nicht an `version` | `version` steigt laut Google auch bei unsichtbaren Änderungen und Freigaben; es würde grundlos nachgefragt. |
-| 2026-12-23 | Anmeldung gilt je Fenster (`sessionStorage`), höchstens eine Stunde | Übersteht das Neuladen, liegt aber nicht dauerhaft auf dem Gerät. |
+| 2026-12-24 | Anmeldung gilt je Gerät, höchstens eine Stunde; ein Fenster übernimmt sie nur beim Öffnen | Nur im Fenster gemerkt, war sie nach jedem Schließen der App weg, das störte den Hauptnutzer. Mittendrin übernommen, könnte ein zweites Konto am selben Gerät dazwischengeraten. Preis: Wer in dieser Stunde an das Gerät kommt, kommt in den Stammbaum. |
 | 2026-12-23 | Google wird erst im eigenen Stammbaum geladen, nicht im Beispiel | Vorab nötig, weil Browser das Anmeldefenster sonst blockieren können; das Beispiel bleibt ohne fremde Server. |
 | 2026-12-23 | Sicherungen tragen die Uhrzeit im Namen; überzählige kommen in den Drive-Papierkorb | „Jetzt sichern“ ersetzt so keine Sicherung vom selben Tag, und ein Irrtum bleibt 30 Tage umkehrbar. |
 | 2026-12-23 | Hochladen als eine Anfrage (`multipart`) | Reicht laut Google bis 5 MB; der Bestand liegt weit darunter. |

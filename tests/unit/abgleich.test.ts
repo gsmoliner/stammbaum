@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { Abgleich, type Fernablage, type Umgebung } from "@/drive/abgleich";
+import { AnmeldungFehlt } from "@/drive/anmeldung";
 import type { Stammbaum } from "@/model/typen";
 import { Abgemeldet, Konflikt, type Geladen } from "@/speicher/ablage";
 import type { Verbindung } from "@/speicher/browser";
@@ -284,6 +285,7 @@ test("falsches Konto wird abgewiesen, nach dem Trennen erlaubt", async () => {
   await warte();
   const c = b.neuGestartet();
   ferne.konto = "zwei@example.org";
+  ferne.angemeldet = false;
   await c.abgleich.verbinde();
   expect(c.abgleich.jetzt).toMatchObject({ stand: "getrennt", email: "eins@example.org" });
   expect(c.abgleich.jetzt.fehler).toContain("zwei@example.org");
@@ -300,4 +302,30 @@ test("offenes Formular: nach der Anmeldung wird nichts ausgetauscht", async () =
   await b.abgleich.verbinde(() => false);
   expect(b.abgleich.jetzt.stand).toBe("getrennt");
   expect(titel(b.zeigt)).toBe("a");
+});
+
+test("Anmeldung eines anderen Kontos aus einem anderen Fenster gilt hier nicht, ohne Fehlermeldung", async () => {
+  const b = browser(fassung("Muster"));
+  await b.abgleich.verbinde();
+  await vi.runAllTimersAsync();
+  ferne.konto = "zwei@example.org";
+  const c = b.neuGestartet();
+  await c.abgleich.verbinde();
+  expect(c.abgleich.jetzt).toMatchObject({ stand: "getrennt", email: "eins@example.org" });
+  expect(c.abgleich.jetzt.fehler).toBeUndefined();
+  expect(ferne.angemeldet).toBe(false);
+});
+
+test("„Anmeldung abgebrochen“ verschwindet von selbst, anderes bleibt stehen", async () => {
+  const mit = (fluechtig: boolean) => {
+    const umgebung = { ...ferne.umgebung(), angemeldet: () => false, meldeAn: () => Promise.reject(new AnmeldungFehlt("Hinweis", fluechtig)) };
+    return new Abgleich(umgebung, { baum, version: "l1" }, undefined);
+  };
+  for (const fluechtig of [true, false]) {
+    const abgleich = mit(fluechtig);
+    await abgleich.verbinde();
+    expect(abgleich.jetzt.fehler).toBe("Hinweis");
+    await vi.runAllTimersAsync();
+    expect(abgleich.jetzt.fehler).toBe(fluechtig ? undefined : "Hinweis");
+  }
 });

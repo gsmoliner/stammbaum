@@ -29,6 +29,13 @@ const MERKER = "google-zugang";
 /** Die Anmeldung kam nicht zustande; `message` ist für den Nutzer bestimmt. */
 export class AnmeldungFehlt extends Error {
   override name = "AnmeldungFehlt";
+  constructor(
+    message: string,
+    /** Nur eine Rückmeldung auf den Klick, es gibt nichts zu tun. */
+    readonly fluechtig = false,
+  ) {
+    super(message);
+  }
 }
 
 let bibliothek: Promise<GoogleKonto> | undefined;
@@ -53,13 +60,30 @@ export function ladeGoogle(): Promise<GoogleKonto> {
   return bibliothek;
 }
 
-/** Gültiger Zugang dieses Fensters. Er übersteht das Neuladen, aber nicht das Schließen. */
-export function zugang(): string | undefined {
+function lies(speicher: Storage): string | undefined {
   try {
-    const { token, bis } = JSON.parse(sessionStorage.getItem(MERKER) ?? "{}") as { token?: string; bis?: number };
+    const { token, bis } = JSON.parse(speicher.getItem(MERKER) ?? "{}") as { token?: string; bis?: number };
     return bis && bis > Date.now() ? token : undefined;
   } catch {
     return undefined;
+  }
+}
+
+/** Gültiger Zugang dieses Fensters. */
+export const zugang = () => lies(sessionStorage);
+
+/**
+ * Beim Öffnen den Zugang vom Gerät holen, solange er noch gilt: Sonst wäre nach jedem Schließen der App neu
+ * anzumelden. Nur beim Öffnen, denn dann prüft der Abgleich das Konto; mittendrin könnte ein anderes Fenster ein
+ * anderes Konto unterschieben.
+ */
+export function uebernimmZugang() {
+  try {
+    if (!zugang() && lies(localStorage)) sessionStorage.setItem(MERKER, localStorage.getItem(MERKER)!);
+    // Abgelaufenes nicht liegen lassen.
+    else if (!lies(localStorage)) localStorage.removeItem(MERKER);
+  } catch {
+    // Dann eben neu anmelden.
   }
 }
 
@@ -76,6 +100,7 @@ export function beobachteZugang(melde: () => void): () => void {
 
 export function vergissZugang() {
   sessionStorage.removeItem(MERKER);
+  localStorage.removeItem(MERKER);
 }
 
 /** Öffnet das Anmeldefenster von Google. Muss aus einem Klick heraus gerufen werden. */
@@ -99,19 +124,26 @@ export async function meldeAn(email?: string): Promise<void> {
               type === "popup_failed_to_open"
                 ? "Der Browser hat das Anmeldefenster blockiert. Bitte erlaube es für diese Seite."
                 : "Die Anmeldung wurde abgebrochen.",
+              type !== "popup_failed_to_open",
             ),
           ),
       })
       .requestAccessToken();
   });
-  if (!antwort.access_token) throw new AnmeldungFehlt("Die Anmeldung wurde abgebrochen.");
+  if (!antwort.access_token) throw new AnmeldungFehlt("Die Anmeldung wurde abgebrochen.", true);
   // Google lässt den Nutzer einzelne Berechtigungen abwählen.
   if (!antwort.scope?.split(" ").includes(BEREICH)) {
     throw new AnmeldungFehlt("Ohne den Zugriff auf Google Drive kann die App nicht speichern. Bitte setze das Häkchen dafür.");
   }
   // Eine Minute Reserve, damit kein Speichern an der Grenze scheitert.
   const bis = Date.now() + (Number(antwort.expires_in ?? 0) - 60) * 1000;
-  sessionStorage.setItem(MERKER, JSON.stringify({ token: antwort.access_token, bis }));
+  const merker = JSON.stringify({ token: antwort.access_token, bis });
+  sessionStorage.setItem(MERKER, merker);
+  try {
+    localStorage.setItem(MERKER, merker);
+  } catch {
+    // Ist der Speicher voll, gilt sie nur in diesem Fenster.
+  }
 }
 
 /** Anfrage an Google mit der aktuellen Anmeldung. Wirft bei jeder Antwort außer 2xx. */
