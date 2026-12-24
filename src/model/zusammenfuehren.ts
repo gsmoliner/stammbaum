@@ -63,6 +63,7 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
   };
 
   const zeige = (feld: string, wert: unknown): string => {
+    if (feld === "verborgen") return wert ? "ausgeblendet" : "sichtbar";
     if (wert === undefined || wert === "") return "keine Angabe";
     if (feld === "datum") return zeigeDatum(wert as Datum);
     if (feld === "geschlecht") return { m: "männlich", w: "weiblich", u: "unbekannt" }[wert as "m" | "w" | "u"];
@@ -137,7 +138,7 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
   };
 
   const medien = fuehre<Medium>("medien");
-  const { personen, familien } = verknuepfe(fuehre<Person>("personen"), fuehre<Familie>("familien"), medien);
+  const { personen, familien } = gleicheAn(fuehre<Person>("personen"), fuehre<Familie>("familien"), medien);
   const meta = { ...dort.meta, geaendert: wer.zeit };
   meta.titel = waehle(basis.meta.titel, hier.meta.titel, dort.meta.titel, () => ({ schluessel: "titel", wer: "Stammbaum", was: "Name", hier: hier.meta.titel, dort: dort.meta.titel }));
   const stamm = [basis, hier, dort].map((b) => b.meta.stammpersonId) as [string?, string?, string?];
@@ -213,7 +214,7 @@ function papierkorb(...staende: [Stammbaum, Stammbaum, Stammbaum]): PapierkorbEi
  * Beide Enden jeder Verknüpfung passend machen: Hat einer eine Person gelöscht, die der andere eben verknüpft hat,
  * zeigte sonst etwas ins Leere. Für Kinder gilt, was bei der Person steht, für Partner, was bei der Familie steht.
  */
-function verknuepfe(personen: Record<string, Person>, familien: Record<string, Familie>, medien: Record<string, Medium>) {
+export function gleicheAn(personen: Record<string, Person>, familien: Record<string, Familie>, medien: Record<string, Medium>) {
   const kinder = new Map<string, string[]>();
   for (const p of Object.values(personen)) {
     if (p.elternFamilieId) kinder.set(p.elternFamilieId, [...(kinder.get(p.elternFamilieId) ?? []), p.id]);

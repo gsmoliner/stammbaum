@@ -32,6 +32,11 @@ export function abstand(a: string, b: string): number {
   return d[a.length]![b.length]!;
 }
 
+export const gleicherVorname = (a: string, b: string) => {
+  const [x, y] = [a, b].map((n) => vereinfache(n).split(" ")[0]);
+  return !!x && x === y;
+};
+
 // 0 = genau, höher = schlechter, undefined = passt nicht
 export function bewerteWort(gesucht: string, wort: string): number | undefined {
   if (wort === gesucht) return 0;

@@ -1,16 +1,17 @@
 import { Check } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { OffeneAntwort } from "@/drive/ergaenzungen";
 import { verkleinere } from "@/lib/bild";
-import { kurzName, vollerName } from "@/model/abfragen";
-import { neueId } from "@/model/bearbeiten";
+import { kurzName, lebensjahre, vollerName } from "@/model/abfragen";
+import { neueId, type Urheber } from "@/model/bearbeiten";
 import { leseDatum, zeigeDatum } from "@/model/datum";
 import { FELDER, jetzigerWert, uebernimm, vorschlaege, type Ehe, type Personenantwort, type Vorschlag } from "@/model/ergaenzung";
+import { ROLLEN, type NochJemand } from "@/model/nochjemand";
 import { fuegeFotosHinzu } from "@/model/fotos";
-import type { Person } from "@/model/typen";
+import type { Person, Stammbaum } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 
 const datum = (d: string) => { const gelesen = leseDatum(d); return gelesen && zeigeDatum(gelesen); };
@@ -19,6 +20,11 @@ const zeile = (z: Ehe) => [[z.vorname, z.nachname].filter(Boolean).join(" "), da
 function beschreibe(v: Vorschlag): { titel: string; neu: string } {
   if (v.art === "ehe") return { titel: "Hochzeit", neu: zeile(v.ehe) };
   if (v.art === "kind") return { titel: "Kind", neu: zeile(v.kind) };
+  if (v.art === "nochJemand") {
+    const { rolle, vorname, nachname, geburt, tod, andere } = v.wer;
+    const neu = [[vorname, nachname].filter(Boolean).join(" ") || "Ohne Namen", geburt && `geboren ${datum(geburt)}`, tod && `gestorben ${datum(tod)}`, andere && "aus einer anderen Beziehung"];
+    return { titel: `Fehlt vielleicht: ${ROLLEN[rolle].name}`, neu: neu.filter(Boolean).join(" · ") };
+  }
   return { titel: FELDER[v.feld], neu: v.feld.endsWith("datum") ? datum(v.neu)! : v.neu };
 }
 
@@ -82,7 +88,7 @@ async function zeichne(fotos: Map<string, Blob>): Promise<Bild[]> {
 }
 
 function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAntwort; bilder: Bild[] }) {
-  const { baum, fotos, aendere, drive } = useStand();
+  const { baum, fotos, aendere, urheber, drive } = useStand();
   const navigiere = useNavigate();
   // Vorschläge gegen den Stand beim Öffnen; sonst verschwänden sie während des Übernehmens.
   const [anfang] = useState(baum);
@@ -95,19 +101,22 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
     [anfang, anfrage, antwort],
   );
   const [ziele, setzeZiele] = useState<Record<string, string>>({});
-  const zielVon = (personId: string, v: Vorschlag) => (v.art === "feld" ? undefined : (ziele[`${personId} ${v.id}`] ?? v.ziele[0]!.wert));
+  const zielVon = (personId: string, v: Vorschlag) => (v.art === "feld" ? undefined : (ziele[`${personId} ${v.id}`] ?? v.ziele[0]?.wert));
   // Vorgewählt ist nur, was eine Lücke füllt. Ein neues Kind neben vorhandenen könnte doppelt sein.
   const [an, setzeAn] = useState<ReadonlySet<string>>(
     () =>
       new Set(
         teile.flatMap(({ person, inhalt, liste }) => [
           ...liste
-            .filter((v) => !jetzigerWert(anfang, person, { vorschlag: v, ziel: v.art === "feld" ? undefined : v.ziele[0]!.wert }) && !(v.art !== "feld" && v.ziele.length > 1 && v.ziele[0]!.wert.startsWith("neu")))
+            .filter((v) => v.art !== "nochJemand" && !jetzigerWert(anfang, person, { vorschlag: v, ziel: v.art === "feld" ? undefined : v.ziele[0]!.wert }) && !(v.art !== "feld" && v.ziele.length > 1 && v.ziele[0]!.wert.startsWith("neu")))
             .map((v) => `${person.id} ${v.id}`),
           ...inhalt.fotos.map((f) => `${person.id} ${f}`),
         ]),
       ),
   );
+  // Wer Vertrauliches dazuschreibt, meint meist auch, dass es nicht jeder sehen soll.
+  const [sichtbar, setzeSichtbar] = useState<Record<string, boolean>>({});
+  const siehtMan = (schluessel: string, v: Vorschlag) => sichtbar[schluessel] ?? !(v.art === "nochJemand" && v.wer.vertraulich);
   const [fehler, setzeFehler] = useState("");
   const [wartet, setzeWartet] = useState(false);
   const schalte = (schluessel: string) => {
@@ -123,6 +132,19 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
   const erste = anfang.personen[anfrage.personIds[0]!];
 
   const fertig = async (uebernehmen: boolean) => {
+    const trageAlleEin = (stand: Stammbaum, wer: Urheber) =>
+      teile.reduce((s, { person, liste }) => {
+        const gewaehlt = liste.filter((v) => an.has(`${person.id} ${v.id}`));
+        return uebernimm(s, person.id, gewaehlt.map((v) => ({ vorschlag: v, ziel: zielVon(person.id, v), verborgen: !siehtMan(`${person.id} ${v.id}`, v) })), wer);
+      }, stand);
+    if (uebernehmen) {
+      try {
+        // Zuerst nur probieren: Manches passt einzeln, aber nicht zusammen, etwa zwei neue Mütter.
+        trageAlleEin(baum, urheber());
+      } catch {
+        return setzeFehler("Das passt nicht zusammen: Jemand hätte mehr als zwei Eltern oder käme zweimal vor. Bitte nimm einen Haken weg.");
+      }
+    }
     setzeWartet(true);
     setzeFehler("");
     try {
@@ -135,11 +157,7 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
         await fotos.lege(neue.map((n) => ({ id: n.id, klein: n.blob, offen: true, original: { daten: n.blob, name: n.dateiname } })));
         aendere(`Angaben von ${erste ? kurzName(erste) : "Verwandten"} übernommen`, (stand, wer) =>
           fuegeFotosHinzu(
-            teile.reduce(
-              (s, { person, liste }) =>
-                uebernimm(s, person.id, liste.filter((v) => an.has(`${person.id} ${v.id}`)).map((v) => ({ vorschlag: v, ziel: zielVon(person.id, v) })), wer),
-              stand,
-            ),
+            trageAlleEin(stand, wer),
             neue,
             wer,
           ),
@@ -180,6 +198,8 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
                   ziel={zielVon(person.id, v)}
                   onAn={() => schalte(schluessel)}
                   onZiel={(z) => setzeZiele({ ...ziele, [schluessel]: z })}
+                  sichtbar={siehtMan(schluessel, v)}
+                  onSichtbar={(s) => setzeSichtbar({ ...sichtbar, [schluessel]: s })}
                 />
               );
             })}
@@ -224,23 +244,29 @@ interface ZeileProps {
   ziel?: string;
   onAn: () => void;
   onZiel: (ziel: string) => void;
+  /** Ob Gäste eine neu eingetragene Person sehen. */
+  sichtbar: boolean;
+  onSichtbar: (sichtbar: boolean) => void;
 }
 
-function Zeile({ vorschlag, person, an, ziel, onAn, onZiel }: ZeileProps) {
+function Zeile({ vorschlag, person, an, ziel, onAn, onZiel, sichtbar, onSichtbar }: ZeileProps) {
   const { baum } = useStand();
   const { titel, neu } = beschreibe(vorschlag);
   const alt = jetzigerWert(baum, baum.personen[person.id] ?? person, { vorschlag, ziel });
   const haengtAn = vorschlag.art === "feld" && vorschlag.feld === "geschichte";
+  const unmoeglich = vorschlag.art !== "feld" && !vorschlag.ziele.length;
   return (
     <li className="py-3">
       <label className="flex cursor-pointer items-start gap-3">
-        <input type="checkbox" className="mt-1 size-5 shrink-0 accent-primary" checked={an} onChange={onAn} />
+        <input type="checkbox" className="mt-1 size-5 shrink-0 accent-primary" checked={an} disabled={unmoeglich} onChange={onAn} />
         <span className="min-w-0 leading-snug">
           <span className="block text-muted-foreground">{titel}</span>
           <span className="block font-semibold whitespace-pre-line wrap-break-word">{neu}</span>
           {alt && <span className="block wrap-break-word">{haengtAn ? "Wird an die vorhandene Geschichte angehängt." : `Bisher: ${alt}`}</span>}
         </span>
       </label>
+      {vorschlag.art === "nochJemand" && <Dazu wer={vorschlag.wer} aehnliche={vorschlag.aehnliche} />}
+      {unmoeglich && <p className="mt-2 ml-8 font-medium">Es sind schon zwei Eltern eingetragen. Übernehmen lässt sich das so nicht.</p>}
       {vorschlag.art !== "feld" && vorschlag.ziele.length > 1 && (
         <div className="mt-2 ml-8">
           <NativeSelect aria-label={`${titel} ${neu} eintragen bei`} value={ziel} onChange={(e) => onZiel(e.target.value)}>
@@ -248,6 +274,34 @@ function Zeile({ vorschlag, person, an, ziel, onAn, onZiel }: ZeileProps) {
           </NativeSelect>
         </div>
       )}
+      {vorschlag.art === "nochJemand" && ziel?.startsWith("neu") && (
+        <label className="mt-2 ml-8 flex min-h-11 cursor-pointer items-center gap-3 leading-snug">
+          <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={sichtbar} onChange={(e) => onSichtbar(e.target.checked)} />
+          Gäste mit dem Familien-Link sehen diese Person
+        </label>
+      )}
     </li>
+  );
+}
+
+/** Was zum Vorschlag dazugehört, und wer es im Stammbaum schon sein könnte. */
+function Dazu({ wer: { quelle, vertraulich }, aehnliche }: { wer: NochJemand; aehnliche: Person[] }) {
+  return (
+    <div className="mt-1 ml-8 grid gap-1 leading-snug wrap-break-word">
+      {quelle && <p>Woher: {quelle}</p>}
+      {vertraulich && <p className="whitespace-pre-line">Vertraulich: {vertraulich}</p>}
+      {(quelle || vertraulich) && <p className="text-muted-foreground">Kommt in die vertrauliche Notiz der Person.</p>}
+      {aehnliche.length > 0 && (
+        <p className="mt-1 rounded-lg border-2 border-warten-rand bg-warten/50 px-3 py-2">
+          Vielleicht schon im Stammbaum:{" "}
+          {aehnliche.map((p, i) => (
+            <Fragment key={p.id}>
+              {i > 0 && ", "}
+              <a href={`#/person/${p.id}`} target="_blank" rel="noreferrer" className="font-medium text-primary underline underline-offset-4">{[kurzName(p), lebensjahre(p)].filter(Boolean).join(", ")}</a>
+            </Fragment>
+          ))}
+        </p>
+      )}
+    </div>
   );
 }

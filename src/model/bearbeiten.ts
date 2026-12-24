@@ -139,6 +139,25 @@ export function verknuepfe(
   return { ...stand, personen, familien };
 }
 
+/** Trägt `andere` als Kind derselben Eltern ein, auch wenn von diesen Eltern noch niemand bekannt ist. */
+export function verknuepfeGeschwister(baum: Stammbaum, personId: string, andere: Person, urheber: Urheber): Stammbaum {
+  const stand = andere.id in baum.personen ? baum : speicherePerson(baum, andere, urheber);
+  const person = stand.personen[personId];
+  const neu = stand.personen[andere.id]!;
+  if (!person) throw new Error("Person fehlt");
+  if (neu.elternFamilieId) throw new Error("Diese Person hat schon Eltern.");
+  const alt = person.elternFamilieId ? stand.familien[person.elternFamilieId] : undefined;
+  const familie: Familie = alt
+    ? { ...angefasst(alt, urheber), kinderIds: nachGeburt(stand.personen, [...alt.kinderIds, neu.id]) }
+    : { ...neueBasis(neueId("f"), urheber), kinderIds: nachGeburt(stand.personen, [person.id, neu.id]), ereignisse: [] };
+  const mitEltern = (p: Person) => ({ ...angefasst(p, urheber), elternFamilieId: familie.id });
+  return {
+    ...stand,
+    personen: { ...stand.personen, [neu.id]: mitEltern(neu), ...(!alt && { [person.id]: mitEltern(person) }) },
+    familien: { ...stand.familien, [familie.id]: familie },
+  };
+}
+
 // Nur nach vorne reihen, wenn beide Geburtsdaten bekannt sind; sonst bleibt die Reihenfolge der Eingabe.
 function nachGeburt(personen: Record<string, Person>, ids: string[]): string[] {
   const neu = ids.at(-1)!;

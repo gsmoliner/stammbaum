@@ -2,7 +2,7 @@ import type { Stammbaum } from "@/model/typen";
 
 export function leererStammbaum(titel: string, zeit: string): Stammbaum {
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     meta: { titel, erstellt: zeit, geaendert: zeit },
     personen: {},
     familien: {},

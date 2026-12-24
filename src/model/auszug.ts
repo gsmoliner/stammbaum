@@ -3,6 +3,7 @@ import { hindernisFuerGaeste } from "@/model/dokumente";
 import { hauptfoto } from "@/model/fotos";
 import { leererStammbaum } from "@/model/leer";
 import { ortsschluessel } from "@/model/orte";
+import { ohneVerborgene } from "@/model/verborgen";
 import type { Basis, Ereignis, Familie, Medium, Person, Stammbaum } from "@/model/typen";
 
 // Wer wann bearbeitet hat (E-Mail-Adressen!) und alte Kennungen gehen niemanden etwas an.
@@ -44,7 +45,8 @@ const nurTagUndOrt = (e: Ereignis | undefined): Ereignis[] => (e ? [ohneLeere({ 
  * Was der Familien-Link zeigt. Von Lebenden nur Name, ein Foto und die Verwandtschaft, außer `regeln` erlaubt mehr; von
  * Verstorbenen alles bis auf Krankheiten; Lebensgeschichten nur, wenn sie in `geschichten` einzeln freigegeben sind.
  */
-export function auszug(baum: Stammbaum, geschichten: ReadonlySet<string>, jahr?: number, regeln: Gastregeln = {}): Stammbaum {
+export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr?: number, regeln: Gastregeln = {}): Stammbaum {
+  const baum = ohneVerborgene(ganzer);
   const lebend = new Set(Object.values(baum.personen).filter((p) => lebtVielleicht(p, jahr)).map((p) => p.id));
   // Nur einzeln freigegebene, und nie eines, das auch zu jemand Lebendem gehört.
   const freie = (ids: string[] = []) => {

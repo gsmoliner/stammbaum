@@ -1,7 +1,8 @@
 import { elternVon, ereignis, familienVon, kinderVon, kurzName, lebtVielleicht, partnerIn } from "@/model/abfragen";
 import { aendereFamilie, neueId, neuePerson, speicherePerson, verknuepfe, type Urheber } from "@/model/bearbeiten";
 import { leseDatum, zeigeDatum } from "@/model/datum";
-import { vereinfache } from "@/model/suche";
+import { liesNochJemand, ROLLEN, uebernimmNochJemand, vorschlagNochJemand, type NochJemand } from "@/model/nochjemand";
+import { gleicherVorname } from "@/model/suche";
 import type { Datum, Ereignis, EreignisArt, Geschlecht, Person, Stammbaum } from "@/model/typen";
 
 export const FELDER = {
@@ -33,6 +34,8 @@ export interface Formularperson {
   felder: Feld[];
   ehen: boolean;
   kinder: boolean;
+  /** Fehlende Verwandte vorschlagen; fehlt bei Links aus früheren Fassungen. */
+  nochJemand?: true;
 }
 
 export interface Ehe {
@@ -55,6 +58,7 @@ export interface Personenantwort {
   felder: Partial<Record<Feld, string>>;
   ehen: Ehe[];
   kinder: Kind[];
+  nochJemand: NochJemand[];
   /** Kennungen der mitgeschickten Bilder. */
   fotos: string[];
 }
@@ -108,6 +112,7 @@ export function fragenAn(baum: Stammbaum, person: Person, wer?: string): Formula
     felder,
     ehen: !familien.length || familien.some((f) => partnerIn(baum, f, person) && !(ereignis(f, "heirat")?.datum && ereignis(f, "heirat")?.ort)),
     kinder: !kinder.length || kinder.some((k) => !ereignis(k, "geburt")?.datum),
+    nochJemand: true,
   };
 }
 
@@ -128,7 +133,7 @@ export function mitAusfuellbare(baum: Stammbaum, person: Person): { person: Pers
   ];
   const gesehen = new Set<string>();
   return kandidaten.filter(({ person: p }) => {
-    if (gesehen.has(p.id) || lebtVielleicht(p) || !hatFragen(fragenAn(baum, p))) return false;
+    if (gesehen.has(p.id) || p.verborgen || lebtVielleicht(p) || !hatFragen(fragenAn(baum, p))) return false;
     gesehen.add(p.id);
     return true;
   });
@@ -170,6 +175,7 @@ export function liesAntwort(roh: unknown): Antwort {
         ),
         ehen: zeilen(objekt(p).ehen),
         kinder: zeilen(objekt(p).kinder),
+        nochJemand: liste(objekt(p).nochJemand, HOECHSTENS_ZEILEN).flatMap((n) => liesNochJemand(objekt(n), text) ?? []),
         fotos: liste(objekt(p).fotos, HOECHSTENS_FOTOS).map((f) => text(f)),
       };
     }),
@@ -178,7 +184,7 @@ export function liesAntwort(roh: unknown): Antwort {
 
 export const ausgefuellt = (z: Ehe | Kind) => !!(z.vorname.trim() || z.nachname.trim() || z.datum.trim() || z.ort.trim());
 
-interface Ziel {
+export interface Ziel {
   /** Kennung der vorhandenen Familie oder Person, sonst „neu“ oder „neu:“ mit der Familie. */
   wert: string;
   name: string;
@@ -187,18 +193,17 @@ interface Ziel {
 export type Vorschlag =
   | { id: string; art: "feld"; feld: Feld; neu: string }
   | { id: string; art: "ehe"; ehe: Ehe; ziele: Ziel[] }
-  | { id: string; art: "kind"; kind: Kind; ziele: Ziel[] };
+  | { id: string; art: "kind"; kind: Kind; ziele: Ziel[] }
+  | { id: string; art: "nochJemand"; wer: NochJemand; ziele: Ziel[]; aehnliche: Person[] };
 
 /** Ein Vorschlag, wie ihn der Eigentümer bestätigt. */
 export interface Auswahl {
   vorschlag: Vorschlag;
   ziel?: string;
+  /** Neu eingetragene Person vor Gästen verbergen. */
+  verborgen?: boolean;
 }
 
-const gleicherVorname = (a: string, b: string) => {
-  const [x, y] = [a, b].map((n) => vereinfache(n).split(" ")[0]);
-  return !!x && x === y;
-};
 const zuerst = <T>(liste: T[], passt: (t: T) => boolean) => [...liste.filter(passt), ...liste.filter((t) => !passt(t))];
 
 /** Alles, was sich vom Stammbaum unterscheidet. Das wahrscheinlichste Ziel steht jeweils vorn. */
@@ -230,7 +235,8 @@ export function vorschlaege(baum: Stammbaum, person: Person, antwort: Personenan
     const ziele = da.map((k) => ({ wert: k.id, name: `${kurzName(k)}, schon eingetragen` }));
     return { id: `kind${i}`, art: "kind", kind, ziele: da[0] && gleicherVorname(da[0].vorname, kind.vorname) ? [...ziele, ...neu] : [...neu, ...ziele] };
   });
-  return [...felder, ...ehen, ...kinder];
+  const nochJemand = antwort.nochJemand.map((n, i): Vorschlag => ({ id: `noch${i}`, art: "nochJemand", wer: n, ...vorschlagNochJemand(baum, person, n) }));
+  return [...felder, ...ehen, ...kinder, ...nochJemand];
 }
 
 const lebensangabe = (e: Ereignis | undefined) => [e?.datum && zeigeDatum(e.datum), e?.ort].filter(Boolean).join(" · ") || undefined;
@@ -238,13 +244,13 @@ const lebensangabe = (e: Ereignis | undefined) => [e?.datum && zeigeDatum(e.datu
 /** Was jetzt an der Stelle steht, die der Vorschlag ändern würde. */
 export function jetzigerWert(baum: Stammbaum, person: Person, { vorschlag, ziel }: Auswahl): string | undefined {
   if (vorschlag.art === "feld") return bisher(person, vorschlag.feld);
-  if (!ziel || ziel.startsWith("neu")) return undefined;
+  if (!ziel || ziel.startsWith("neu") || vorschlag.art === "nochJemand") return undefined;
   if (vorschlag.art === "ehe") return lebensangabe(baum.familien[ziel] && ereignis(baum.familien[ziel], "heirat"));
   return lebensangabe(baum.personen[ziel] && ereignis(baum.personen[ziel], "geburt"));
 }
 
 /** Datum und Ort in ein vorhandenes Ereignis eintragen oder eines anlegen; was nicht genannt ist, bleibt. */
-function trageEin(ereignisse: Ereignis[], art: EreignisArt, neu: { datum?: Datum; ort?: string }): Ereignis[] {
+export function trageEin(ereignisse: Ereignis[], art: EreignisArt, neu: { datum?: Datum; ort?: string }): Ereignis[] {
   const werte = { ...(neu.datum && { datum: neu.datum }), ...(neu.ort && { ort: neu.ort }) };
   if (!Object.keys(werte).length) return ereignisse;
   const stelle = ereignisse.findIndex((e) => e.art === art);
@@ -309,6 +315,13 @@ export function uebernimm(baum: Stammbaum, personId: string, auswahl: Auswahl[],
     const familien = person().familienIds;
     const familieId = ziel?.startsWith("neu:") ? ziel.slice(4) : familien.length === 1 ? familien[0] : undefined;
     stand = verknuepfe(stand, personId, kind, "kind", wer, familieId);
+  }
+
+  const reihe = ["elternteil", "partner", "geschwister", "kind"];
+  // Eltern und Partner zuerst, damit Geschwister und Kinder in deren Familie kommen.
+  const nochJemand = auswahl.flatMap(({ vorschlag: v, ...a }) => (v.art === "nochJemand" && a.ziel ? [{ ...a, wer: v.wer, ziel: a.ziel }] : []));
+  for (const n of nochJemand.sort((a, b) => reihe.indexOf(ROLLEN[a.wer.rolle].art) - reihe.indexOf(ROLLEN[b.wer.rolle].art))) {
+    stand = uebernimmNochJemand(stand, personId, n.wer, n.ziel, !!n.verborgen, wer);
   }
   return stand;
 }

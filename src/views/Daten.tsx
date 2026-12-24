@@ -9,6 +9,7 @@ import { Sicherungen } from "@/components/Sicherungen";
 import { Speicherampel } from "@/components/Speicherampel";
 import { Button } from "@/components/ui/button";
 import { ladeAlsDatei } from "@/lib/ausgabe";
+import { ohneVertrauliches } from "@/model/verborgen";
 import { offlineMoeglich } from "@/lib/offline";
 import { useStand } from "@/stand/kontext";
 
@@ -94,8 +95,8 @@ export function Daten() {
       <Abschnitt titel="Sicherung auf diesem Gerät" text="Lädt alle Personen, Notizen, Fotos und Dokumente in einer einzigen Datei herunter. Sie gehört dir, auch ohne Google.">
         <AllesHerunterladen />
       </Abschnitt>
-      <Abschnitt titel="Für andere Ahnenprogramme" text="Speichert alle Personen und Notizen in einer Datei, die auch andere Ahnenprogramme lesen. Fotos sind nicht enthalten.">
-        <Button variant="outline" onClick={() => ladeAlsDatei(baum)}>
+      <Abschnitt titel="Für andere Ahnenprogramme" text="Speichert alle Personen und Notizen in einer Datei, die auch andere Ahnenprogramme lesen. Fotos und vertrauliche Notizen sind nicht enthalten, Personen, die Gäste nicht sehen, schon.">
+        <Button variant="outline" onClick={() => ladeAlsDatei(ohneVertrauliches(baum))}>
           <Download aria-hidden="true" />
           Datei herunterladen
         </Button>

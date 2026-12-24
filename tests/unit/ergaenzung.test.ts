@@ -16,7 +16,7 @@ const basis = { rev: 1, geaendert: "", geaendertVon: "" };
 const wann = (art: Ereignis["art"], datum: string, ort?: string): Ereignis => ({ id: `${art}${datum}`, art, datum: leseDatum(datum), ...(ort && { ort }) });
 const person = (id: string, mehr: Partial<Person> = {}): Person => ({ ...basis, id, vorname: id, nachname: "Muster", geschlecht: "u", ereignisse: [], medienIds: [], familienIds: [], ...mehr });
 const familie = (id: string, mehr: Partial<Familie>): Familie => ({ ...basis, id, kinderIds: [], ereignisse: [], ...mehr });
-const leer: Personenantwort = { felder: {}, ehen: [], kinder: [], fotos: [] };
+const leer: Personenantwort = { felder: {}, ehen: [], kinder: [], nochJemand: [], fotos: [] };
 const zeile = (mehr: object) => ({ vorname: "", nachname: "", geschlecht: "u" as const, datum: "", ort: "", ...mehr });
 
 const stand: Stammbaum = {
@@ -108,7 +108,7 @@ test("Briefkasten: Grenzen für Größe und Anzahl, nicht eingerichtet", async (
 
 test("Formular: nur Lücken, nichts Vorhandenes, keine Krankheiten", () => {
   const f = fragenAn(stand, eva);
-  expect(f).toEqual({ name: "Eva Muster", verstorben: false, felder: ["geburtsname", "geburtsort", "wohnort", "ausbildung", "geschichte"], ehen: true, kinder: true });
+  expect(f).toEqual({ name: "Eva Muster", verstorben: false, felder: ["geburtsname", "geburtsort", "wohnort", "ausbildung", "geschichte"], ehen: true, kinder: true, nochJemand: true });
   expect(JSON.stringify(f)).not.toMatch(/Tom|Lea|1980|Lehrerin/);
   expect(fragenAn(stand, stand.personen.Karl!, "Vater").felder).not.toContain("geburtsname");
   expect(fragenAn(stand, stand.personen.Karl!, "Vater").felder).toContain("sterbeort");

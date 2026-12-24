@@ -118,6 +118,8 @@ export const NUR_NAME: Record<string, string> = {
   medienIds: "Fotos",
   dokumentIds: "Dokumente",
   hauptfotoId: "Hauptfoto",
+  vertraulich: "Vertrauliche Notiz",
+  verborgen: "Sichtbarkeit für Gäste",
   kinderIds: "Kinder",
 };
 

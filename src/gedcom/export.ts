@@ -80,6 +80,8 @@ export function exportiereGedcom(baum: Stammbaum, version: string): string {
     feld(1, "EDUC", p.ausbildung);
     feld(1, "RELI", p.religion);
     feld(1, "NOTE", p.notiz);
+    if (p.verborgen) z(1, "RESN", "confidential");
+    feld(1, "_VERTRAULICH", p.vertraulich);
     for (const id of p.medienIds) {
       const m = baum.medien[id];
       if (!m) continue;

@@ -1,4 +1,4 @@
-import { FileClock, GalleryHorizontalEnd, History, Network, Pencil, Printer, Send, Share2, Waypoints } from "lucide-react";
+import { EyeOff, FileClock, GalleryHorizontalEnd, History, Network, Pencil, Printer, Send, Share2, Waypoints } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -59,6 +59,19 @@ export function Personenkarte() {
           </Button>
         </div>
       </header>
+
+      {!gast && (person.vertraulich || person.verborgen) && (
+        <section aria-label="Vertraulich" className="mt-6 rounded-xl border-2 border-dashed border-input bg-card p-5 print:hidden">
+          {person.verborgen && <p className="flex items-center gap-2 font-medium"><EyeOff aria-hidden="true" className="size-5 shrink-0" />Gäste sehen diese Person nicht.</p>}
+          {person.vertraulich && (
+            <>
+              <h2 className="text-xl font-semibold not-first:mt-3">Vertrauliche Notiz</h2>
+              <p className="mt-1 whitespace-pre-line wrap-break-word">{person.vertraulich}</p>
+              <p className="mt-1 text-muted-foreground">Lesen nur die, die am Stammbaum mitarbeiten.</p>
+            </>
+          )}
+        </section>
+      )}
 
       {(!gast || person.medienIds.length > 0) && <Abschnitt titel="Fotos" className="mt-8"><Fotoleiste person={person} /></Abschnitt>}
       {(!gast || !!person.dokumentIds?.length) && <Abschnitt titel="Dokumente" className="mt-6"><Dokumente person={person} /></Abschnitt>}

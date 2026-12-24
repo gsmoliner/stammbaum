@@ -57,8 +57,11 @@ export function geschwisterVon(baum: Stammbaum, person: Person): { person: Perso
   const eigene = person.elternFamilieId;
   if (!eigene) return [];
   const gefunden = new Map<string, { person: Person; halb: boolean }>();
-  for (const elternteil of elternVon(baum, person)) {
-    for (const familie of familienVon(baum, elternteil)) {
+  const eltern = elternVon(baum, person);
+  // Auch wenn von den Eltern niemand bekannt ist, gehören die Kinder einer Familie zusammen.
+  const ohneEltern = !eltern.length && baum.familien[eigene];
+  for (const familien of ohneEltern ? [[ohneEltern]] : eltern.map((e) => familienVon(baum, e))) {
+    for (const familie of familien) {
       for (const kind of kinderVon(baum, familie)) {
         if (kind.id !== person.id && !gefunden.has(kind.id)) {
           gefunden.set(kind.id, { person: kind, halb: familie.id !== eigene });

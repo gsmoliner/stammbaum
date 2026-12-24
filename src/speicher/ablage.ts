@@ -34,7 +34,7 @@ export class Unlesbar extends Error {}
 
 export function pruefeStammbaum(daten: unknown): Stammbaum {
   const baum = daten as (Partial<Omit<Stammbaum, "schemaVersion">> & { schemaVersion?: number }) | null;
-  if (!baum || ![1, 2, 3].includes(baum.schemaVersion!) || !baum.meta || !baum.personen || !baum.familien) {
+  if (!baum || ![1, 2, 3, 4].includes(baum.schemaVersion!) || !baum.meta || !baum.personen || !baum.familien) {
     throw new Unlesbar("Unbekannter Aufbau der gespeicherten Daten");
   }
   return migriere(baum as Parameters<typeof migriere>[0]);

@@ -20,6 +20,7 @@ import { kurzName, lebtVielleicht } from "@/model/abfragen";
 import { stufeFuer, type Lebende } from "@/model/auszug";
 import { hindernisFuerGaeste } from "@/model/dokumente";
 import { bitteLesen } from "@/model/lesevorsicht";
+import { ohneVerborgene } from "@/model/verborgen";
 import { imZweig } from "@/model/zweig";
 import type { DriveZugang } from "@/stand/kontext";
 import { useStand } from "@/stand/kontext";
@@ -58,7 +59,9 @@ export function FamilienLink() {
 type Lage = "laedt" | "fremd" | "fehler" | "bereit";
 
 function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink"]; zweigId?: string }) {
-  const { baum } = useStand();
+  const { baum: ganzer } = useStand();
+  const baum = useMemo(() => ohneVerborgene(ganzer), [ganzer]);
+  const verborgene = Object.values(ganzer.personen).filter((p) => p.verborgen).length;
   const [vorfahren, setzeVorfahren] = useState(false);
   const [lage, setzeLage] = useState<Lage>("laedt");
   const [link, setzeLink] = useState<Familienlink>();
@@ -104,8 +107,8 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   );
   // Wer selbst alles zeigen lässt, darf auch in den Geschichten anderer vorkommen.
   const vorsicht = useMemo(
-    () => bitteLesen(baum, mitGeschichte, (p) => (stufeFuer(p, { lebende: stufe, ausgenommen }) ?? "alles") !== "alles"),
-    [baum, mitGeschichte, stufe, ausgenommen],
+    () => bitteLesen(ganzer, mitGeschichte, (p) => !!p.verborgen || (stufeFuer(p, { lebende: stufe, ausgenommen }) ?? "alles") !== "alles"),
+    [ganzer, mitGeschichte, stufe, ausgenommen],
   );
   const freie = new Set(mitGeschichte.filter((p) => geschichten.has(p.id)).map((p) => p.id));
 
@@ -115,6 +118,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
 
   const kurz = passwort.replace(/[\s-]/g, "").length < KUERZESTES;
   const fehlt = !!zweigId && !(zweigId in baum.personen);
+  const versteckt = !!zweigId && !!ganzer.personen[zweigId]?.verborgen;
   const zeigtDokumente = new Set(personen.flatMap((p) => p.dokumentIds ?? []));
   const veraendert = !!link && (passwort !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || stufe !== (link.lebende ?? "name") ||
     ungleich(ausgenommen, link.ausgenommen ?? []) || ungleich([...freie], link.geschichten));
@@ -146,7 +150,8 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
       {link && !fehlt && <Teilen link={link} titel={titel} />}
       <div className="print:hidden">
         {fehlt ? (
-          <Kasten titel="Diese Person gibt es nicht mehr">
+          <Kasten titel={versteckt ? "Gäste sehen diese Person nicht" : "Diese Person gibt es nicht mehr"}>
+            {versteckt && <p>Du hast sie für Gäste ausgeblendet. Das lässt sich unter „Bearbeiten“ ändern.</p>}
             <p>{link ? "Der Link zeigt noch den letzten Stand. Du kannst ihn hier abschalten." : "Dazu gibt es auch keinen Link."}</p>
           </Kasten>
         ) : (<>
@@ -165,6 +170,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
             <li><strong>Von Lebenden</strong> das, was du unten wählst.</li>
             <li><strong>Von Verstorbenen</strong> Lebensdaten, Orte, Beruf und Fotos. Todesursachen, Telefonnummern und Notizen zu einzelnen Ereignissen fehlen, weil darin Krankheiten stehen können.</li>
             <li><strong>Lebensgeschichten</strong> nur, wenn du sie unten auswählst.</li>
+            {verborgene > 0 && <li><strong>Ausgeblendet</strong> {verborgene === 1 ? "ist 1 Person" : `sind ${verborgene} Personen`} im ganzen Stammbaum. Sie {verborgene === 1 ? "fehlt" : "fehlen"} im Link ganz.</li>}
             <li><strong>Dokumente</strong> nur, wenn du sie auf der Personenkarte einzeln freigibst. Derzeit: {Object.values(baum.medien).filter((m) => m.dokument?.frei && zeigtDokumente.has(m.id) && !hindernisFuerGaeste(baum, m)).length}.</li>
           </ul>
         </Kasten>

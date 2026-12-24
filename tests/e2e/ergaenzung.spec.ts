@@ -143,3 +143,85 @@ test("Ergänzung: zurückziehen, und ohne Briefkasten eine klare Meldung", async
   await page.goto(adresse);
   await expect(page.getByRole("heading", { level: 1, name: "Dieser Link gilt nicht mehr" })).toBeVisible();
 });
+
+test("Ergänzung: fehlende Verwandte vorschlagen, prüfen, vor Gästen verbergen", async ({ page, context, browser }) => {
+  const google = new FalschesGoogle();
+  const kasten = new Briefkasten();
+  await google.richteEin(context);
+  await kasten.richteEin(context);
+  await beginne(page, google);
+  await oeffnePerson(page, "Peter Muster");
+  await page.getByRole("link", { name: "Um Ergänzung bitten" }).click();
+  await page.getByLabel("Code des Briefkastens").fill(CODE);
+  await page.getByRole("button", { name: "Verbinden" }).click();
+  await page.getByRole("button", { name: "Link erstellen" }).click();
+  const adresse = await page.getByText(/#\/e\/[\w-]{22}$/).innerText();
+
+  const fremdes = await browser.newContext(test.info().project.use);
+  await kasten.richteEin(fremdes);
+  const gast = await fremdes.newPage();
+  await gast.goto(adresse);
+  await gast.getByRole("button", { name: "Person vorschlagen" }).click();
+  const bruder = gast.getByRole("group", { name: "Fehlende Person", exact: true });
+  await bruder.getByLabel("Vorname").fill("Neubruder");
+  await bruder.getByLabel("Nachname").fill("Muster");
+  await expect(bruder.getByRole("checkbox")).toHaveCount(0);
+  await gast.getByRole("button", { name: "Person vorschlagen" }).click();
+  const tochter = gast.getByRole("group", { name: "Fehlende Person 2" });
+  await tochter.getByLabel("Wer ist das für dich?").selectOption("Tochter");
+  await tochter.getByLabel("Vorname").fill("Stilltochter");
+  await tochter.getByLabel("Woher weißt du das?").fill("selbst erzählt");
+  await tochter.getByLabel("Tochter aus einer anderen Beziehung").check();
+  await tochter.getByLabel("Vertraulich dazu").fill("Bitte nicht weitersagen");
+  await pruefeLesbarkeit(gast);
+  await gast.reload();
+  await expect(gast.getByLabel("Vertraulich dazu").nth(1)).toHaveValue("Bitte nicht weitersagen");
+  await gast.getByRole("button", { name: "Abschicken" }).click();
+  await expect(gast.getByRole("heading", { level: 1, name: "Vielen Dank!" })).toBeVisible();
+  await fremdes.close();
+
+  await page.goto("./#/ergaenzungen");
+  await page.getByRole("link", { name: "Antwort zu Peter Muster ansehen" }).click();
+  const [a, b] = [page.getByRole("checkbox", { name: /Neubruder/ }), page.getByRole("checkbox", { name: /Stilltochter/ })];
+  // Neue Personen sind nie vorgewählt.
+  await expect(a).not.toBeChecked();
+  await expect(b).not.toBeChecked();
+  await expect(page.getByText("Vertraulich: Bitte nicht weitersagen")).toBeVisible();
+  const zeile = page.getByRole("listitem").filter({ hasText: "Stilltochter" });
+  await expect(zeile.getByLabel("Gäste mit dem Familien-Link sehen diese Person")).not.toBeChecked();
+  await expect(zeile).toContainText("aus einer anderen Beziehung");
+  await pruefeLesbarkeit(page);
+  await a.check();
+  await b.check();
+  await page.getByRole("button", { name: "2 Angaben übernehmen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Peter Muster/ })).toBeVisible();
+  await expect.poll(() => Object.values(gespeichert(google).personen).filter((p) => /Neubruder|Stilltochter/.test(p.vorname)).length).toBe(2);
+
+  await oeffnePerson(page, "Stilltochter");
+  await expect(page.getByRole("region", { name: "Vertraulich" })).toContainText("Gäste sehen diese Person nicht.");
+  await expect(page.getByRole("region", { name: "Vertraulich" })).toContainText("Woher: selbst erzählt");
+  await pruefeLesbarkeit(page);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByText("Bitte nicht weitersagen")).toBeHidden();
+  await page.emulateMedia({ media: null });
+  const id = page.url().split("/").at(-1)!;
+  await page.goto(`./#/buch/${id}`);
+  await expect(page.getByText(/kommt daher in kein Buch/)).toBeVisible();
+  await page.goto(`./#/teilen/${id}`);
+  await expect(page.getByText("Gäste sehen diese Person nicht")).toBeVisible();
+  await page.goto("./#/teilen");
+  await expect(page.getByText(/ist 1 Person im ganzen Stammbaum/)).toBeVisible();
+
+  await page.goto(`./#/person/${id}/bearbeiten`);
+  await page.getByRole("button", { name: "Vertrauliches und Gäste" }).click();
+  await expect(page.getByLabel("Vertrauliche Notiz")).toHaveValue(/Bitte nicht weitersagen/);
+  await page.getByRole("switch", { name: "Gäste sehen diese Person" }).click();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  // Gespeichert führt dorthin zurück, wo man vorher war.
+  await expect(page.getByRole("heading", { level: 1, name: "Familien-Link" })).toBeVisible();
+  await expect(page.getByText(/ist 1 Person im ganzen Stammbaum/)).toHaveCount(0);
+  await page.goto(`./#/person/${id}`);
+  await expect(page.getByText("Bitte nicht weitersagen")).toBeVisible();
+  await expect(page.getByText("Gäste sehen diese Person nicht.")).toHaveCount(0);
+});
