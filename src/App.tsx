@@ -16,6 +16,7 @@ import { Fotos } from "@/speicher/fotos";
 import { Schreiber } from "@/speicher/schreiber";
 import { useStand } from "@/stand/kontext";
 import { StandAnbieter } from "@/stand/StandAnbieter";
+import { Anzeigeseite } from "@/views/Anzeigeseite";
 import { AntwortPruefen } from "@/views/AntwortPruefen";
 import { Aelteste } from "@/views/Aelteste";
 import { AllePersonen } from "@/views/AllePersonen";
@@ -244,6 +245,7 @@ function Ansichten() {
           <Route path="/zeitleiste/:id?" element={<Zeitleiste />} />
           <Route path="/karte" element={<Karte />} />
           <Route path="/buch/:id?" element={<Familienbuch />} />
+          <Route path="/anzeige" element={<Anzeigeseite />} />
           <Route path="/mehr" element={<Mehr />} />
           {!gast && (
             <>

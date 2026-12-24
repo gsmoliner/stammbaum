@@ -6,8 +6,10 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Alle Farben laufen über diese Variablen. Dunkel kommt später als zweiter Satz (.dark) dazu. */
-:root {
+/* Alle Farben laufen über diese Variablen; je Farbprofil ein Satz (src/lib/anzeige.ts). Gedruckt wird immer hell. */
+:root,
+[data-farben="hell"] {
+  color-scheme: light;
   --radius: 0.625rem;
   --background: #fbf8f1;
   --foreground: #23291f;
@@ -24,6 +26,7 @@
   --accent: #e4ecdf;
   --accent-foreground: #1f4635;
   --destructive: #9c2f22;
+  --destructive-foreground: #fffdf9;
   --border: #ddd5c3;
   --input: #8b8671;
   --ring: #285943;
@@ -41,6 +44,117 @@
   --mutterseite: #7a4b8c;
   --neutral: #f5f1e8;
   --neutral-rand: #7a735f;
+}
+
+@media screen {
+  [data-farben="dunkel"] {
+    color-scheme: dark;
+    --background: #1b1e1a;
+    --foreground: #ece8dc;
+    --card: #252923;
+    --card-foreground: #ece8dc;
+    --popover: #252923;
+    --popover-foreground: #ece8dc;
+    --primary: #9bceb1;
+    --primary-foreground: #14241b;
+    --secondary: #363b33;
+    --secondary-foreground: #ece8dc;
+    --muted: #2e332c;
+    --muted-foreground: #bdb9aa;
+    --accent: #2f4237;
+    --accent-foreground: #d3ead9;
+    --destructive: #f3a99b;
+    --destructive-foreground: #2b0f0a;
+    --border: #454a40;
+    --input: #8b9082;
+    --ring: #9bceb1;
+    --leiste: #20241f;
+    --baumflaeche: #22261f;
+    --baumlinie: #a89a78;
+    --mann: #26383e;
+    --mann-rand: #86b0bd;
+    --frau: #43302b;
+    --frau-rand: #d79a8a;
+    --warten: #40371a;
+    --warten-rand: #d3aa42;
+    --gefahr: #46261f;
+    --vaterseite: #d9a344;
+    --mutterseite: #bd92cf;
+    --neutral: #35362f;
+    --neutral-rand: #a39c86;
+  }
+  [data-farben="warm"] {
+    color-scheme: light;
+    --background: #f3e3c3;
+    --foreground: #33261a;
+    --card: #faeed6;
+    --card-foreground: #33261a;
+    --popover: #faeed6;
+    --popover-foreground: #33261a;
+    --primary: #6b4420;
+    --primary-foreground: #fff8ea;
+    --secondary: #e6d1a8;
+    --secondary-foreground: #33261a;
+    --muted: #ecd9b4;
+    --muted-foreground: #604c36;
+    --accent: #ebd5a6;
+    --accent-foreground: #4d2f14;
+    --destructive: #8f2718;
+    --destructive-foreground: #fff8ea;
+    --border: #d3b98c;
+    --input: #87694a;
+    --ring: #6b4420;
+    --leiste: #ecd8b0;
+    --baumflaeche: #ecd7ac;
+    --baumlinie: #83663d;
+    --mann: #e0e4d6;
+    --mann-rand: #55707a;
+    --frau: #f7d9c6;
+    --frau-rand: #99543f;
+    --warten: #fbe49c;
+    --warten-rand: #9b7110;
+    --gefahr: #f8d6c6;
+    --vaterseite: #8f5d00;
+    --mutterseite: #70427f;
+    --neutral: #efdfbf;
+    --neutral-rand: #786548;
+  }
+  [data-farben="kontrast"] {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #000000;
+    --card: #ffffff;
+    --card-foreground: #000000;
+    --popover: #ffffff;
+    --popover-foreground: #000000;
+    --primary: #00452c;
+    --primary-foreground: #ffffff;
+    --secondary: #e6e6e6;
+    --secondary-foreground: #000000;
+    --muted: #f0f0f0;
+    --muted-foreground: #262626;
+    --accent: #d9efe3;
+    --accent-foreground: #00301f;
+    --destructive: #990000;
+    --destructive-foreground: #ffffff;
+    --border: #000000;
+    --input: #000000;
+    --ring: #00452c;
+    --leiste: #ffffff;
+    --baumflaeche: #ffffff;
+    --baumlinie: #000000;
+    --mann: #dff1f7;
+    --mann-rand: #00465c;
+    --frau: #ffe3da;
+    --frau-rand: #8a2a10;
+    --warten: #ffef9e;
+    --warten-rand: #7a5500;
+    --gefahr: #ffe0da;
+    --vaterseite: #8a5200;
+    --mutterseite: #5c1f78;
+    --neutral: #f0f0f0;
+    --neutral-rand: #333333;
+  }
 }
 
 @theme inline {
@@ -65,6 +179,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -104,6 +219,11 @@
   html {
     /* 18 px Grundschrift; in Prozent, damit die Browser-Einstellung des Nutzers weiter wirkt. */
     font-size: 112.5%;
+  }
+  @media screen {
+    html {
+      font-size: calc(112.5% * var(--groesse, 1));
+    }
   }
   body {
     @apply bg-background font-sans text-foreground;

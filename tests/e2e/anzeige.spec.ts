@@ -1,0 +1,49 @@
+import { expect, test, type Page } from "@playwright/test";
+import { pruefeLesbarkeit } from "./lesbarkeit";
+
+test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("beispiel", "1")));
+
+const SEITEN = [
+  "", "person/p_maria", "person/p_maria/bearbeiten", "baum/p_friedrich", "baum/p_friedrich?gross=1", "baum/alle", "personen", "verwandt/p_peter/p_rosa",
+  "aelteste/p_peter", "faecher/p_peter", "zeitleiste/p_friedrich", "diashow/p_friedrich", "karte", "luecken", "buch", "orte", "verlauf", "teilen", "mehr", "daten", "anzeige",
+];
+const grund = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+// Größte Schrift zugleich mit jedem Farbprofil: Kontrast, Klickflächen und kein seitliches Rollen.
+for (const farben of ["dunkel", "warm", "kontrast"]) {
+  test(`Anzeige ${farben}, sehr groß: alle Seiten lesbar`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.route("https://tile.openstreetmap.org/**", (r) => r.abort());
+    await page.addInitScript((f) => localStorage.setItem("anzeige", JSON.stringify({ farben: f, groesse: "sehrgross" })), farben);
+    for (const seite of SEITEN) {
+      await test.step(seite || "Startseite", async () => {
+        await page.goto(`./#/${seite}`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await pruefeLesbarkeit(page);
+      });
+    }
+  });
+}
+
+test("Anzeige: wählen wirkt sofort, bleibt nach dem Neuladen, Druck bleibt hell", async ({ page }) => {
+  await page.goto("./#/anzeige");
+  const schrift = () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+  expect(await schrift()).toBe(18);
+  const hell = await grund(page);
+  await page.getByRole("radio", { name: /^Groß/ }).check();
+  await page.getByRole("radio", { name: /^Dunkel/ }).check();
+  expect(await schrift()).toBeCloseTo(21.6);
+  await expect.poll(() => grund(page)).not.toBe(hell);
+  const dunkel = await grund(page);
+  await page.reload();
+  await expect(page.getByRole("radio", { name: /^Dunkel/ })).toBeChecked();
+  expect(await grund(page)).toBe(dunkel);
+  await page.emulateMedia({ media: "print" });
+  expect(await grund(page)).toBe("rgb(255, 255, 255)");
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim())).toBe("#23291f");
+  await page.emulateMedia({ media: "screen", colorScheme: "light" });
+  await page.getByRole("radio", { name: /^Wie mein Gerät/ }).check();
+  await expect.poll(() => grund(page)).toBe(hell);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(() => grund(page)).toBe(dunkel);
+});

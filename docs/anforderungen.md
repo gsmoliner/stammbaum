@@ -148,6 +148,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Ohne passenden Fotonamen schlägt die App anhand des Personennamens vor. Einzelne Fotos auch auf der Personenkarte.
   Original bleibt, zusätzlich verkleinerte Fassung (max. 1600 px) für die Anzeige. EXIF-Drehung beachten.
 
+### Anzeige
+- Seite „Anzeige“, auch für Gäste, gilt je Gerät: Größe Normal, Groß, Sehr groß (Schrift, Knöpfe und Kästchen im Baum);
+  Farben Hell (Voreinstellung), Warm, Dunkel, Hoher Kontrast oder wie das Gerät. Gedruckt wird immer hell.
+
 ### Ohne Internet
 - Je Gerät einschaltbar („Daten“, „Ohne Internet“), Voreinstellung aus. Dann öffnet die App samt Stammbaum und
   verkleinerten Fotos auch ohne Netz und lässt sich installieren. Karte und große Dokumente brauchen Internet.

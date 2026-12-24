@@ -45,7 +45,7 @@ export function Scheidungszeichen({ bild: { linien } }: { bild: Baumbild }) {
           key={schluessel}
           aria-hidden="true"
           viewBox="0 0 36 28"
-          className="pointer-events-none absolute h-7 w-9 fill-none stroke-foreground stroke-2"
+          className="pointer-events-none absolute h-[28px] w-[36px] fill-none stroke-foreground stroke-2"
           style={{ left: z.x - 18, top: z.y - 14 }}
         >
           <rect x="1" y="1" width="34" height="26" rx="13" className="fill-card stroke-baumlinie" />
@@ -117,9 +117,9 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, gewaehlt, on
         onClick={onKlick}
         onFocus={beiTastatur}
         aria-label={`${wer} hinzufügen für ${vollerName(person)}`}
-        className="absolute flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-baumlinie bg-baumflaeche leading-tight outline-none hover:bg-card focus-visible:ring-4 focus-visible:ring-ring"
+        className="absolute flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-baumlinie bg-baumflaeche text-[18px] leading-tight outline-none hover:bg-card focus-visible:ring-4 focus-visible:ring-ring"
       >
-        <Plus aria-hidden="true" className="size-5" />
+        <Plus aria-hidden="true" className="size-[22px]" />
         {wer} hinzufügen
       </button>
     );
@@ -133,8 +133,8 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, gewaehlt, on
       onFocus={beiTastatur}
       aria-pressed={gewaehlt}
       className={cn(
-        "absolute flex cursor-pointer items-center justify-center gap-1 border-2 text-center leading-tight shadow-sm outline-none hover:shadow-md focus-visible:ring-4 focus-visible:ring-ring",
-        klein ? "px-1.5" : foto ? "px-1" : "px-3",
+        "absolute flex cursor-pointer items-center justify-center gap-1 border-2 text-center text-[18px] leading-tight shadow-sm outline-none hover:shadow-md focus-visible:ring-4 focus-visible:ring-ring",
+        klein ? "px-[7px]" : foto ? "px-[4px]" : "px-[13px]",
         geschlechtsfarbe(person.geschlecht),
         person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-md",
         istMitte && "border-4 border-primary",
@@ -142,15 +142,15 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, gewaehlt, on
       )}
     >
       {seite && <span aria-hidden="true" className={cn("pointer-events-none absolute -inset-0.5 rounded-[inherit]", RAND[seite])} />}
-      {foto && <img src={foto} alt="" draggable={false} className="h-16 w-10 shrink-0 rounded-md object-cover object-[50%_25%]" />}
+      {foto && <img src={foto} alt="" draggable={false} className="h-[72px] w-[45px] shrink-0 rounded-md object-cover object-[50%_25%]" />}
       <span className="flex min-w-0 flex-col items-center">
-        <span className={cn("line-clamp-2 font-serif text-lg leading-[1.15] font-semibold", foto && "max-w-full text-base leading-[1.15] wrap-break-word hyphens-auto")}>{kurzName(person)}</span>
+        <span className={cn("line-clamp-2 font-serif text-[20.25px] leading-[1.15] font-semibold", foto && "max-w-full text-[18px] leading-[1.15] wrap-break-word hyphens-auto")}>{kurzName(person)}</span>
         <span className="mt-0.5">{lebensjahre(person)}</span>
         {seite && <span className="sr-only">, Seite {seite === "vater" ? "des Vaters" : "der Mutter"}</span>}
       </span>
       {kasten.mehr && (
-        <span className="absolute -right-2 -bottom-2 flex size-6 items-center justify-center rounded-full border border-baumlinie bg-card">
-          <Network aria-hidden="true" className="size-3.5" />
+        <span className="absolute -right-[9px] -bottom-[9px] flex size-[27px] items-center justify-center rounded-full border border-baumlinie bg-card">
+          <Network aria-hidden="true" className="size-[16px]" />
           <span className="sr-only">Weitere Angehörige nicht im Bild</span>
         </span>
       )}
@@ -208,7 +208,7 @@ export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", fr
   return (
     <aside
       aria-label={`Details zu ${vollerName(person)}`}
-      className="overflow-y-auto border-t bg-card p-5 print:hidden max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[var(--details-unten,calc(4rem+env(safe-area-inset-bottom)))] max-lg:z-10 max-lg:max-h-[48dvh] max-lg:rounded-t-2xl max-lg:shadow-[0_-6px_24px_rgb(0_0_0/0.15)] lg:w-88 lg:shrink-0 lg:border-t-0 lg:border-l"
+      className="overflow-y-auto border-t bg-card p-5 print:hidden max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[var(--details-unten,calc(4rem+env(safe-area-inset-bottom)))] max-lg:z-10 max-lg:max-h-[48dvh] max-lg:rounded-t-2xl max-lg:shadow-[0_-6px_24px_rgb(0_0_0/0.15)] lg:w-[min(22rem,28vw)] lg:shrink-0 lg:border-t-0 lg:border-l"
     >
       <div className="flex items-start gap-3">
         <Bildnis person={person} groesse="mittel" />

@@ -29,6 +29,8 @@ test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page
   await page.getByRole("switch", { name: `Geschichte von ${wer} freigeben` }).click();
   await page.getByRole("button", { name: "Link erstellen" }).click();
   await expect(page.getByText("Der Link ist fertig.")).toBeVisible({ timeout: 15_000 });
+  // Oben im Kasten und gleich unter der Meldung.
+  await expect(page.getByRole("button", { name: "Link kopieren" })).toHaveCount(2);
   await expect(page.getByRole("img", { name: "QR-Code mit dem Link" })).toBeVisible();
   await pruefeLesbarkeit(page);
   const adresse = await page.getByText(/#\/f\/d\d+$/).innerText();
@@ -101,6 +103,8 @@ test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", a
   await page.goto("./#/teilen");
   await page.getByRole("button", { name: "Link erstellen" }).click();
   await expect(page.getByText("Der Link ist fertig.")).toBeVisible({ timeout: 15_000 });
+  // Oben im Kasten und gleich unter der Meldung.
+  await expect(page.getByRole("button", { name: "Link kopieren" })).toHaveCount(2);
 
   await page.getByPlaceholder("Zweig ab …").fill("Peter Mus");
   await page.getByRole("option", { name: /^Peter Muster/ }).first().click();
@@ -117,6 +121,8 @@ test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", a
   await expect(page.getByRole("button", { name: "Person ausnehmen" })).toBeVisible();
   await page.getByRole("button", { name: "Link erstellen" }).click();
   await expect(page.getByText("Der Link ist fertig.")).toBeVisible({ timeout: 15_000 });
+  // Oben im Kasten und gleich unter der Meldung.
+  await expect(page.getByRole("button", { name: "Link kopieren" })).toHaveCount(2);
   await pruefeLesbarkeit(page);
   expect(google.finde(/^familien-link.*bin$/)).toHaveLength(2);
 

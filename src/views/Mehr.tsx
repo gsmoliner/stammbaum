@@ -1,4 +1,4 @@
-import { BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, Inbox, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
+import { ALargeSmall, BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, Inbox, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
@@ -104,6 +104,12 @@ export function Mehr() {
           </Link>
         </Button>
       )}
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/anzeige">
+          <ALargeSmall aria-hidden="true" />
+          Anzeige: Größe und Farben
+        </Link>
+      </Button>
       <Speicherstatus />
       {neu && <PersonHinzufuegen onZu={() => setzeNeu(false)} onFertig={(p) => void navigiere(`/person/${p.id}`)} />}
     </div>

@@ -34,10 +34,17 @@ test("Ergänzung: bitten, ohne Anmeldung ausfüllen, prüfen, übernehmen", asyn
 
   await oeffnePerson(page, "Peter Muster");
   await page.getByRole("link", { name: "Um Ergänzung bitten" }).click();
-  await page.getByLabel("Code").fill("falscher-code-0123456789");
+  await page.getByLabel("Code des Briefkastens").fill("zu-kurz");
+  await page.getByRole("button", { name: "Code anzeigen" }).click();
+  await expect(page.getByLabel("Code des Briefkastens")).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Verbinden" }).click();
+  await expect(page.getByRole("alert")).toContainText("mindestens 20 Zeichen, eingegeben sind 7");
+  await page.getByText("Code vergessen?").click();
+  await pruefeLesbarkeit(page);
+  await page.getByLabel("Code des Briefkastens").fill("falscher-code-0123456789");
   await page.getByRole("button", { name: "Verbinden" }).click();
   await expect(page.getByRole("alert")).toContainText("passt nicht");
-  await page.getByLabel("Code").fill(CODE);
+  await page.getByLabel("Code des Briefkastens").fill(CODE);
   await page.getByRole("button", { name: "Verbinden" }).click();
   await expect(page.getByRole("heading", { name: "Was gefragt wird" })).toBeVisible();
   await pruefeLesbarkeit(page);
@@ -118,7 +125,7 @@ test("Ergänzung: zurückziehen, und ohne Briefkasten eine klare Meldung", async
   await beginne(page, google);
   await oeffnePerson(page, "Peter Muster");
   await page.getByRole("link", { name: "Um Ergänzung bitten" }).click();
-  await page.getByLabel("Code").fill(CODE);
+  await page.getByLabel("Code des Briefkastens").fill(CODE);
   await page.getByRole("button", { name: "Verbinden" }).click();
   await expect(page.getByRole("alert")).toContainText("noch keinen Briefkasten");
 
