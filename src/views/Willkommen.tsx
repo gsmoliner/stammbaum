@@ -1,11 +1,13 @@
-import { Cloud, Eye, FileInput, Plus } from "lucide-react";
+import { ArchiveRestore, Cloud, Eye, FileInput, Plus } from "lucide-react";
 import { useState } from "react";
 import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { Button } from "@/components/ui/button";
 import type { Hinweis } from "@/gedcom/import";
 import { leererStammbaum } from "@/model/leer";
 import type { Stammbaum } from "@/model/typen";
+import type { Fotos } from "@/speicher/fotos";
 import { Einlesen } from "@/views/Einlesen";
+import { SicherungZurueckspielen } from "@/views/SicherungZurueckspielen";
 
 interface Props {
   onBeginn: (baum: Stammbaum, hinweise: Hinweis[]) => void;
@@ -16,14 +18,18 @@ interface Props {
   /** Angemeldetes Konto, in dessen Google Drive noch kein Stammbaum liegt. */
   email?: string;
   fehler?: string;
+  fotos: Fotos;
 }
 
 /** Erste Seite, solange es noch keinen eigenen Stammbaum gibt. */
-export function Willkommen({ onBeginn, onBeispiel, onAnmelden, wartet, email, fehler }: Props) {
-  const [einlesen, setzeEinlesen] = useState(false);
+export function Willkommen({ onBeginn, onBeispiel, onAnmelden, wartet, email, fehler, fotos }: Props) {
+  const [einlesen, setzeEinlesen] = useState<"winahnen" | "sicherung">();
   const meldung = fehler && <p role="alert" className="mx-auto max-w-3xl p-4 font-medium text-destructive">{fehler}</p>;
-  if (einlesen) {
-    return <main>{meldung}<Einlesen onFertig={onBeginn} onAbbrechen={() => setzeEinlesen(false)} /></main>;
+  if (einlesen === "winahnen") {
+    return <main>{meldung}<Einlesen onFertig={onBeginn} onAbbrechen={() => setzeEinlesen(undefined)} /></main>;
+  }
+  if (einlesen === "sicherung") {
+    return <main>{meldung}<SicherungZurueckspielen fotos={fotos} onFertig={(baum) => onBeginn(baum, [])} onAbbrechen={() => setzeEinlesen(undefined)} /></main>;
   }
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-8 lg:py-20">
@@ -42,9 +48,13 @@ export function Willkommen({ onBeginn, onBeispiel, onAnmelden, wartet, email, fe
             {wartet ? "Bitte warten …" : "Mit Google anmelden"}
           </Button>
         )}
-        <Button size="lg" variant={email ? "default" : "outline"} className={email ? undefined : "border-input bg-card"} onClick={() => setzeEinlesen(true)}>
+        <Button size="lg" variant={email ? "default" : "outline"} className={email ? undefined : "border-input bg-card"} onClick={() => setzeEinlesen("winahnen")}>
           <FileInput aria-hidden="true" />
           Aus WinAhnen einlesen
+        </Button>
+        <Button size="lg" variant="outline" className="border-input bg-card" onClick={() => setzeEinlesen("sicherung")}>
+          <ArchiveRestore aria-hidden="true" />
+          Sicherung zurückspielen
         </Button>
         <Button
           size="lg"

@@ -73,9 +73,9 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
   const ersetze = useCallback<Stand["ersetze"]>((text, baum, hinweise) => {
     const wer = urheber();
     setzeStand((s) => ({
-      // Nach dem Einlesen haben alle Personen neue Kennungen: Der alte Verlauf passt nicht mehr dazu.
+      // Hier haben alle Personen andere Kennungen: Der bisherige Verlauf passt nicht dazu, nur der mitgebrachte.
       baum: hinweise
-        ? { ...baum, verlauf: [{ ...wer, text, personen: [] }] }
+        ? { ...baum, verlauf: [...baum.verlauf, { ...wer, text, personen: [] }] }
         : protokolliere(s.baum, { ...baum, verlauf: s.baum.verlauf }, wer, text),
       hinweise: hinweise ?? s.hinweise,
       vorher: { baum: s.baum, hinweise: s.hinweise },

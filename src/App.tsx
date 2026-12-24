@@ -43,6 +43,7 @@ import { Bearbeiter } from "@/views/Bearbeiter";
 import { Mitarbeit } from "@/views/Mitarbeit";
 import { Einzug, Umzugsleiste, Weiterleitung } from "@/views/Umzug";
 import { Zeitleiste } from "@/views/Zeitleiste";
+import { SicherungZurueckspielen } from "@/views/SicherungZurueckspielen";
 import { Willkommen } from "@/views/Willkommen";
 import muster from "../tests/fixtures/familie-muster.json";
 
@@ -206,6 +207,7 @@ function Eigener({ onBeispiel, onGast }: { onBeispiel: () => void; onGast: (date
           wartet={!!sitzung.wartet}
           email={sitzung.email}
           fehler={sitzung.fehler}
+          fotos={eigeneFotos}
         />
       );
     case "fehler":
@@ -292,6 +294,7 @@ function Ansichten() {
             </>
           )}
           {!beispiel && !gast && <Route path="/einlesen" element={<NeuEinlesen />} />}
+          {!beispiel && !gast && <Route path="/zurueckspielen" element={<Zurueckspielen />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
@@ -308,6 +311,26 @@ function NeuEinlesen() {
       onAbbrechen={() => void navigiere("/daten")}
       onFertig={(neu, hinweise) => {
         ersetze("Stammbaum eingelesen", behalteFotos(neu, baum), hinweise);
+        void navigiere("/");
+      }}
+    />
+  );
+}
+
+function Zurueckspielen() {
+  const { baum, ersetze, fotos, drive } = useStand();
+  const navigiere = useNavigate();
+  const verbunden = !!drive && ["gespeichert", "speichert"].includes(drive.stand);
+  if (drive?.geteiltVon) return <Navigate to="/daten" replace />;
+  return (
+    <SicherungZurueckspielen
+      bisher={baum}
+      fotos={fotos}
+      sichereVorher={verbunden ? drive.sichereJetzt : undefined}
+      onAbbrechen={() => void navigiere("/daten")}
+      onFertig={(neu) => {
+        const derselbe = Object.keys(neu.personen).some((id) => id in baum.personen);
+        ersetze("Sicherung zurückgespielt", neu, derselbe ? undefined : []);
         void navigiere("/");
       }}
     />

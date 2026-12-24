@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.27.0 | 2026-12-24 | „Sicherung zurückspielen“: die ZIP-Datei aus „Alles herunterladen“ bringt Stammbaum, Fotos, Dokumente und Verlauf zurück, auch in ein anderes Google-Konto |
 | 0.26.0 | 2026-12-24 | Sechs neue Farbprofile: Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Nacht; Auswahl mit kleiner Vorschau |
 | 0.25.0 | 2026-12-24 | Seite zum Datenschutz, von der Startseite und allen Links aus erreichbar |
 | 0.24.0 | 2026-12-24 | Verwandte schlagen im Ergänzungslink fehlende Personen vor; je Person einstellbar, ob Gäste sie sehen; vertrauliche Notiz |
