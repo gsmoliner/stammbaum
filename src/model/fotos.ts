@@ -23,20 +23,16 @@ export interface NeuesFoto {
 export function fuegeFotosHinzu(baum: Stammbaum, neue: NeuesFoto[], urheber: Urheber): Stammbaum {
   const personen = { ...baum.personen };
   const medien = { ...baum.medien };
-  const verlauf = [...baum.verlauf];
-  const eintrag = { zeit: urheber.zeit, von: urheber.von };
   for (const { id, dateiname, personId } of neue) {
     const person = personen[personId];
     if (!person) continue;
     if (!medien[id]) {
       medien[id] = { id, dateiname, rev: 1, geaendert: urheber.zeit, geaendertVon: urheber.von };
-      verlauf.push({ ...eintrag, art: "neu", id });
     }
     if (person.medienIds.includes(id)) continue;
     personen[personId] = { ...angefasst(person, urheber), medienIds: [...person.medienIds, id] };
-    verlauf.push({ ...eintrag, art: "geaendert", id: personId, felder: ["medienIds"] });
   }
-  return { ...baum, meta: { ...baum.meta, geaendert: urheber.zeit }, personen, medien, verlauf };
+  return { ...baum, meta: { ...baum.meta, geaendert: urheber.zeit }, personen, medien };
 }
 
 export interface Fotoangaben {
@@ -69,7 +65,6 @@ export function aendereFoto(baum: Stammbaum, id: string, neu: Fotoangaben, urheb
     meta: { ...baum.meta, geaendert: urheber.zeit },
     medien: { ...baum.medien, [id]: medium },
     personen,
-    verlauf: [...baum.verlauf, { zeit: urheber.zeit, von: urheber.von, art: "geaendert", id }],
   };
 }
 
@@ -93,7 +88,6 @@ export function loescheFoto(baum: Stammbaum, id: string, urheber: Urheber): Stam
     ...ohne,
     medien,
     papierkorb: [...baum.papierkorb, { geloescht: urheber.zeit, von: urheber.von, art: "medium", daten }],
-    verlauf: [...baum.verlauf, { zeit: urheber.zeit, von: urheber.von, art: "geloescht", id }],
   };
 }
 

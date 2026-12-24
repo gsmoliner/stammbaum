@@ -13,25 +13,36 @@ export interface Sicherung {
   zeit: string;
 }
 
-async function dateien(ordner: string): Promise<{ unterordner?: string; dateien: Datei[] }> {
+async function dateien(ordner: string): Promise<Datei[]> {
   const [unterordner] = await suche({ name: "Sicherungen", ordner, art: ORDNER });
-  if (!unterordner) return { dateien: [] };
+  if (!unterordner) return [];
   const alle = await suche({ ordner: unterordner.id });
   // Der Name beginnt mit dem Zeitpunkt und sortiert damit richtig, auch wenn jemand eine Datei anfasst.
-  const eigene = alle.filter((d) => NAME.test(d.name)).sort((a, b) => b.name.localeCompare(a.name));
-  return { unterordner: unterordner.id, dateien: eigene };
+  return alle.filter((d) => NAME.test(d.name)).sort((a, b) => b.name.localeCompare(a.name));
 }
 
 /** Vorhandene Sicherungen, neueste zuerst. */
 export async function sicherungen(ordner: string): Promise<Sicherung[]> {
-  return (await dateien(ordner)).dateien
+  return (await dateien(ordner))
     .filter((d) => d.name.endsWith(".json"))
     .map((d) => ({ id: d.id, zeit: d.createdTime! }));
 }
 
+/** Ordner „Sicherungen“; wird bei Bedarf angelegt. */
+async function sicherungsordner(ordner: string): Promise<string> {
+  const [vorhanden] = await suche({ name: "Sicherungen", ordner, art: ORDNER });
+  return (vorhanden ?? (await legeOrdnerAn("Sicherungen", ordner))).id;
+}
+
+/** Hebt die Datei auf, bevor sie in einem neueren Aufbau gespeichert wird. Zählt nicht zu den 12 und bleibt liegen. */
+export async function hebeAuf(ordner: string, roh: string): Promise<void> {
+  const name = `stammbaum-vor-umstellung-${new Date().toISOString().slice(0, 10)}.json`;
+  await ladeHoch({ name, parents: [await sicherungsordner(ordner)] }, roh, JSON_ART);
+}
+
 export async function sichere(ordner: string, baum: Stammbaum): Promise<void> {
-  const { unterordner, dateien: alte } = await dateien(ordner);
-  const ziel = unterordner ?? (await legeOrdnerAn("Sicherungen", ordner)).id;
+  const alte = await dateien(ordner);
+  const ziel = await sicherungsordner(ordner);
   const jetzt = new Date();
   const z = (n: number) => String(n).padStart(2, "0");
   const name = `stammbaum-${jetzt.getFullYear()}-${z(jetzt.getMonth() + 1)}-${z(jetzt.getDate())}-${z(jetzt.getHours())}${z(jetzt.getMinutes())}`;

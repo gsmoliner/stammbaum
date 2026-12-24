@@ -44,10 +44,6 @@ export function speicherePerson(baum: Stammbaum, person: Person, urheber: Urhebe
     ...baum,
     meta: { ...baum.meta, geaendert: urheber.zeit },
     personen: { ...baum.personen, [person.id]: neu },
-    verlauf: [
-      ...baum.verlauf,
-      { zeit: urheber.zeit, von: urheber.von, art: vorhanden ? "geaendert" : "neu", id: person.id },
-    ],
   };
 }
 
@@ -217,10 +213,6 @@ export function aendereFamilie(baum: Stammbaum, familieId: string, neu: Familien
     papierkorb: entfaellt
       ? [...baum.papierkorb, { geloescht: urheber.zeit, von: urheber.von, art: "familie", daten: alt }]
       : baum.papierkorb,
-    verlauf: [
-      ...baum.verlauf,
-      { zeit: urheber.zeit, von: urheber.von, art: entfaellt ? "geloescht" : "geaendert", id: familieId },
-    ],
   };
 }
 
@@ -252,6 +244,5 @@ export function loeschePerson(baum: Stammbaum, personId: string, urheber: Urhebe
         daten: { person, familien: betroffen.map((id) => baum.familien[id]) },
       },
     ],
-    verlauf: [...baum.verlauf, { zeit: urheber.zeit, von: urheber.von, art: "geloescht", id: personId }],
   };
 }

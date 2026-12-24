@@ -406,6 +406,22 @@ test("Karte: Orte suchen, prüfen, übernehmen und den Rest selbst zuordnen", as
   await expect(page.getByRole("heading", { level: 1, name: "Wo liegt „Hinterskizze“?" })).toBeVisible();
 });
 
+test("Änderungen je Person mit altem und neuem Wert", async ({ page }) => {
+  await page.goto("./#/person/p_andreas/bearbeiten");
+  await page.getByLabel("Beruf").fill("Tischler");
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("link", { name: "Änderungen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Änderungen bei Andreas/ })).toBeVisible();
+  await expect(page.getByText("Beruf: leer → Tischler")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Geburt", { exact: true })).toBeHidden();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("link", { name: "Alle Änderungen zeigen" }).click();
+  await page.getByRole("button", { name: "Zurück zum Stand davor" }).click();
+  await page.getByRole("button", { name: "Zurücksetzen" }).click();
+  await page.goto("./#/person/p_andreas");
+  await expect(page.getByText("Tischler")).toBeHidden();
+});
+
 test("Diashow: weiter mit Taste und Knopf, anhalten, beenden führt zurück", async ({ page }) => {
   await page.goto("./#/person/p_friedrich");
   await page.getByRole("link", { name: "Diashow" }).last().click();

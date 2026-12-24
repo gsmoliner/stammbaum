@@ -41,7 +41,7 @@ const familie: Stammbaum = {
   medien: { m1: medium("m1"), m2: medium("m2"), m3: medium("m3") },
   orte: { "alt-ort": { name: "x", lat: 1, lon: 1, quelle: "hand" }, "lebend-ort": { name: GEHEIM, lat: 2, lon: 2, quelle: "hand" } },
   papierkorb: [{ geloescht: "", von: "", art: "person", daten: GEHEIM }],
-  verlauf: [{ zeit: "", von: GEHEIM, art: "neu", id: "alt" }],
+  verlauf: [{ zeit: "", von: GEHEIM, text: GEHEIM, details: [GEHEIM], personen: ["alt"], zurueck: { personen: { alt: { notiz: GEHEIM } } } }],
   ignorierteHinweise: [GEHEIM],
 };
 

@@ -90,7 +90,9 @@ async function ergaenze(id: string, offen: Fotoeintrag[], baum: Stammbaum): Prom
   );
   // Unmittelbar davor lesen, damit das Zeitfenster für gleichzeitiges Hochladen klein bleibt.
   const sammlung = await liesSammlung(id);
-  const geloescht = new Set(baum.verlauf.filter((v) => v.art === "geloescht").map((v) => v.id));
+  const geloescht = new Set(baum.verlauf.flatMap((v) => v.geloescht ?? []));
+  // Solange der Verlauf oder der Papierkorb sie zurückholen kann, bleiben die Bilder.
+  for (const v of baum.verlauf) Object.keys(v.zurueck?.medien ?? {}).forEach((m) => geloescht.delete(m));
   for (const e of baum.papierkorb) {
     if (e.art === "medium") geloescht.delete((e.daten as { medium: { id: string } }).medium.id);
   }

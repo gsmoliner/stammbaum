@@ -33,6 +33,7 @@ import { Mehr } from "@/views/Mehr";
 import { Orte } from "@/views/Orte";
 import { Personenkarte } from "@/views/Personenkarte";
 import { Pruefliste } from "@/views/Pruefliste";
+import { Verlauf } from "@/views/Verlauf";
 import { Verwandt } from "@/views/Verwandt";
 import { Startseite } from "@/views/Startseite";
 import { Zeitleiste } from "@/views/Zeitleiste";
@@ -252,6 +253,7 @@ function Ansichten() {
               <Route path="/bitten/:id" element={<Bitten />} />
               <Route path="/ergaenzungen" element={<Ergaenzungen />} />
               <Route path="/ergaenzungen/:geheim" element={<AntwortPruefen />} />
+              <Route path="/verlauf" element={<Verlauf />} />
               <Route path="/orte" element={<Orte />} />
               <Route path="/orte/:schluessel" element={<OrtZuordnen />} />
               <Route path="/daten" element={<Daten />} />
