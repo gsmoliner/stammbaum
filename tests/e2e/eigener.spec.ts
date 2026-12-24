@@ -7,7 +7,7 @@ test.beforeEach(({ context }) => context.route(/google/, (anfrage) => anfrage.ab
 
 const DATEI = "tests/fixtures/familie-muster.ged";
 const titel = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
-const gespeichert = (page: Page) => expect(page.getByText("Nur in diesem Browser gespeichert.").filter({ visible: true }).first()).toBeVisible();
+const gespeichert = (page: Page) => expect(page.getByText("Nur in diesem Browser").filter({ visible: true }).first()).toBeVisible();
 
 /** Gespeicherte Punkte der Prüfliste; dafür gibt es bewusst keine Anzeige „Gespeichert“. */
 const offenePunkte = (page: Page) =>

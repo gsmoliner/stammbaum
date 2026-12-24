@@ -7,6 +7,7 @@ import { auszug } from "@/model/auszug";
 import { leseDatum } from "@/model/datum";
 import { anriss, diashow } from "@/model/diashow";
 import type { Ereignis, Medium, Person, Stammbaum } from "@/model/typen";
+import { bitteLesen } from "@/model/lesevorsicht";
 import { imZweig, schneideZu } from "@/model/zweig";
 import { baum } from "./muster";
 
@@ -104,6 +105,49 @@ test("Auszug: Dokumente nur mit Einzelfreigabe und nie, wenn jemand Lebender daz
   expect(gezeigt.personen.lebend!.dokumentIds).toBeUndefined();
   expect(gezeigt.medien.frei).toMatchObject({ titel: "frei-titel", dateiname: "" });
   expect(JSON.stringify(gezeigt)).not.toContain(GEHEIM);
+});
+
+test("Auszug: mehr von Lebenden nur auf Wunsch, nie für Ausgenommene, nie Adressen oder Krankheiten", () => {
+  const mitHeirat: Stammbaum = {
+    ...familie,
+    familien: { f: { ...familie.familien.f!, ereignisse: [{ id: "h", art: "heirat", datum: leseDatum("1950"), ort: "Kirche", adresse: `${GEHEIM}-weg`, notiz: GEHEIM }, { id: "s", art: "scheidung", datum: leseDatum("1970"), ort: GEHEIM }] } },
+    orte: {},
+  };
+  const geschichten = new Set(["lebend", "ohne"]);
+  const daten = auszug(mitHeirat, geschichten, JAHR, { lebende: "daten" });
+  expect(daten.personen.lebend).toEqual({
+    id: "lebend", rev: 1, geaendert: "", geaendertVon: "", vorname: "lebend", nachname: "Muster", geschlecht: "u", familienIds: ["f"], beruf: "lebend-beruf",
+    ereignisse: [{ id: "lebend1", art: "geburt", datum: leseDatum("1.2.1960"), ort: "lebend-ort" }], medienIds: ["m3"], hauptfotoId: "m3",
+  });
+  expect(daten.familien.f!.ereignisse).toEqual([{ id: "h", art: "heirat", datum: leseDatum("1950"), ort: "Kirche" }]);
+  expect(JSON.stringify(daten)).not.toContain(GEHEIM);
+
+  const alles = auszug(mitHeirat, geschichten, JAHR, { lebende: "alles", ausgenommen: ["lebend"] });
+  expect(alles.personen.ohne!.notiz).toBe("ohne-geschichte");
+  expect(alles.personen.lebend).toEqual(auszug(mitHeirat, new Set(), JAHR).personen.lebend);
+  expect(alles.familien.f!.ereignisse).toEqual([]);
+  expect(JSON.stringify(alles)).not.toContain(GEHEIM);
+});
+
+test("Bitte erst lesen: nahe Verwandte beim Vornamen, andere beim vollen Namen, dazu verdächtige Muster", () => {
+  const oma = (notiz: string) => {
+    const p = { ...baum.personen.p_maria!, notiz };
+    const stand = { ...baum, personen: { ...baum.personen, p_maria: p } };
+    return bitteLesen(stand, [p], (x) => ["p_peter", "p_brigitte"].includes(x.id)).get("p_maria");
+  };
+  expect(baum.personen.p_peter!.nachname).toBe("Muster");
+  // Peter ist ein Enkel.
+  expect(oma("Mit Peters Geburt begann ein neues Leben.")).toBe("nennt vielleicht Peter Muster");
+  expect(oma("Der Petersdom gefiel ihr.")).toBeUndefined();
+  expect(oma("Sie nähte gern und sang im Chor.")).toBeUndefined();
+  expect(oma("Erreichbar unter maria@example.org")).toMatch(/E-Mail/);
+  expect(oma("Telefon 0664 123 45 67")).toMatch(/Telefon/);
+  expect(oma("Von 1914 bis 1918 war er im Krieg.")).toBeUndefined();
+  expect(oma("Sie wohnte in der Lindengasse 4.")).toMatch(/Adresse/);
+  expect(oma("Später wurde sie schwer krank.")).toMatch(/Krankheit/);
+  const johann = { ...baum.personen.p_ignaz!, notiz: "Ein Peter kam oft zu Besuch." };
+  const fern = (notiz: string) => bitteLesen(baum, [{ ...johann, notiz }], (x) => x.id === "p_peter").size;
+  expect([fern(johann.notiz), fern("Er kannte Muster Peter gut."), fern("Peter Musters Hof")]).toEqual([0, 1, 1]);
 });
 
 test("Zweig: Person, Partner und Nachkommen, auf Wunsch gerade Vorfahren, sonst keine Spur", () => {

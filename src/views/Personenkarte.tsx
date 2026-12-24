@@ -44,7 +44,7 @@ export function Personenkarte() {
                 const zeile = lebenszeile(person, art);
                 return zeile && <p key={art}>{zeile}</p>;
               })}
-              <p className="text-muted-foreground">{person.lebt ? "Von Lebenden zeigt dieser Link nur Name, Foto und Verwandtschaft." : alterText(person)}</p>
+              <p className="text-muted-foreground">{person.lebt ? "Hier zeigt der Link nur Name, Foto und Verwandtschaft." : alterText(person)}</p>
             </div>
           </div>
         </div>

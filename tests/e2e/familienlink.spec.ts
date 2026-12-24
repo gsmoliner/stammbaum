@@ -18,6 +18,15 @@ test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page
   const schalter = page.getByRole("switch", { name: /^Geschichte von/ }).first();
   const wer = (await schalter.getAttribute("aria-label"))!.replace(/^Geschichte von | freigeben$/g, "");
   await schalter.click();
+  // Alle übrigen auf einmal, die heiklen nur einzeln.
+  await page.getByRole("button", { name: "Alle auswählen" }).click();
+  await expect(page.getByRole("alertdialog", { name: /Geschichten? freigeben\?/ })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Auswählen", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Alle auswählen" })).toBeDisabled();
+  await page.getByRole("button", { name: "Alle abwählen" }).click();
+  await expect(page.getByText(/Freigegeben: 0 von/)).toBeVisible();
+  await page.getByRole("switch", { name: `Geschichte von ${wer} freigeben` }).click();
   await page.getByRole("button", { name: "Link erstellen" }).click();
   await expect(page.getByText("Der Link ist fertig.")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("img", { name: "QR-Code mit dem Link" })).toBeVisible();
@@ -104,6 +113,8 @@ test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", a
   await schalter.click();
   await expect(zahl).toHaveText(vorher);
   await page.getByLabel(/^Mindestens/).fill("Zweig-Baum-Wiese-34");
+  await page.getByRole("radio", { name: /^Auch Lebensdaten/ }).check();
+  await expect(page.getByRole("button", { name: "Person ausnehmen" })).toBeVisible();
   await page.getByRole("button", { name: "Link erstellen" }).click();
   await expect(page.getByText("Der Link ist fertig.")).toBeVisible({ timeout: 15_000 });
   await pruefeLesbarkeit(page);
@@ -122,6 +133,9 @@ test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", a
   await suche.fill("Peter Mus");
   await gast.getByRole("option", { name: /^Peter Muster/ }).first().click();
   await expect(gast).toHaveURL(/#\/baum\//);
+  // Peter lebt; seine Lebensdaten zeigt nur dieser Link.
+  await gast.goto(gast.url().replace("/baum/", "/person/"));
+  await expect(gast.getByText("* 28. Juni 1960", { exact: false }).first()).toBeVisible();
   await fremdes.close();
 
   // Abschalten trifft nur den Zweig.

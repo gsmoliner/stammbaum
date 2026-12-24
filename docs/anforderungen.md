@@ -37,7 +37,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Stammperson“. Beim Zurückgehen sind Ausschnitt, Zoom, Suchtext und Rollposition unverändert. Stellt man jemanden in
   die Mitte, gleitet der Baum dorthin, die vorige Person bleibt kurz markiert.
 - **Rückgängig** für die letzte Änderung, sichtbar nach jedem Speichern („Gespeichert · Rückgängig“).
-- **Speicherstatus** immer sichtbar: „Gespeichert“, „Wird gespeichert …“, „Google Drive nicht erreichbar. Wird später gespeichert.“.
+- **Speicher-Ampel** immer sichtbar (am PC oben in der Seitenleiste, am Handy als Zeichen neben der Suche, bei Rot samt
+  Text): grün „In Google Drive gesichert“ mit Uhrzeit, gelb „Wird gespeichert …“, rot „Noch nicht in Google Drive“ mit
+  Zahl der offenen Änderungen und Knopf „Jetzt sichern“. Beim Schließen fragt der Browser nach, solange etwas offen ist.
 
 ## Funktionen erste Version (Phasen siehe Roadmap in CLAUDE.md)
 
@@ -115,8 +117,14 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Gäste brauchen kein Google-Konto und können nichts ändern.
 - Begrüßung mit Namenssuche, danach beginnt alles beim eigenen Platz: Stammbaum, „Wie sind wir verwandt?“, Diashow.
 - **Lebende:** nur Name, ein Foto, Verwandtschaft. **Verstorbene:** alles außer Krankheiten (Todesursachen, dazu
-  Telefonnummern und Notizen zu Ereignissen). **Lebensgeschichten** nur nach Freigabe je Person. Ohne Sterbedatum im
+  Telefonnummern und Notizen zu Ereignissen). **Lebensgeschichten** nur nach Freigabe. Ohne Sterbedatum im
   Zweifel lebend, außer das Geburtsjahr schließt es aus.
+- **Mehr von Lebenden** auf Wunsch, je Link getrennt: Voreinstellung wie oben; „Auch Lebensdaten“ (Geburtstag, Geburtsort,
+  Hochzeit, Beruf); „Alles Freigegebene“ (dazu Lebensgeschichten). Einzelne Personen lassen sich ausnehmen, eine Hochzeit
+  zeigt der Link dann auch beim Partner nicht. Adressen und Telefonnummern Lebender nie. Dokumente bleiben ausgenommen.
+- **Geschichten auswählen:** einzeln, oder „Alle auswählen“ (bei einer Suche nur die Treffer) nach Rückfrage. Nennt eine
+  Geschichte vielleicht geschützte Lebende, eine Krankheit, Adresse, Telefonnummer oder E-Mail, steht sie unter „Bitte erst
+  lesen“ und lässt sich nur einzeln freigeben.
 - **Zweig teilen** („Zweig teilen“ auf der Personenkarte oder unter „Familien-Link“): eigener Link mit eigenem Passwort,
   der nur eine Person, ihre Partner und alle Nachkommen samt deren Partnern zeigt, auf Wunsch auch die geraden
   Vorfahren. Mehrere Zweige gleichzeitig möglich, jeder einzeln abschaltbar. Es gelten dieselben Schutzregeln.

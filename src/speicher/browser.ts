@@ -84,6 +84,8 @@ export interface Verbindung {
   fern: string;
   /** Fassung in diesem Browser, die ihr entspricht. Weicht die aktuelle ab, gibt es noch Ungesichertes. */
   lokal: string;
+  /** Wann zuletzt alles in der Ferne lag, und der jüngste Eintrag im Verlauf darin. Fehlt bei älteren. */
+  gesichert?: { zeit: string; bis: string };
 }
 
 export const verbindung = {

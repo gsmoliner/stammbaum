@@ -82,4 +82,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-24 | Tondateien ablegen ja, aufnehmen nein | Vom Nutzer gewünscht; Handys können schon aufnehmen. |
 | 2026-12-24 | Zweig teilen: eigene Datei je Zweig, zugeschnitten erst nach dem Schutz der Lebenden | Ob ein Foto auch Lebende zeigt, lässt sich nur am ganzen Stammbaum erkennen. Der Rest steht gar nicht in der Datei, ist also nicht nur ausgeblendet. |
 | 2026-12-24 | Vater- und Mutterseite als farbiger Rand, die Fläche zeigt weiter das Geschlecht | Beide Angaben bleiben lesbar, und durch links und rechts auch ohne Farbensehen. |
+| 2026-12-24 | Ampel statt Statuszeile; die Zahl offener Änderungen kommt aus dem Verlauf | Vom Nutzer gewünscht: Auf einen Blick sehen, dass nichts verloren geht. Der Verlauf zählt ohnehin schon jede Änderung. |
+| 2026-12-24 | Mehr Angaben zu Lebenden nur je Link und mit Warnung, Voreinstellung unverändert | Vom Verwalter gewünscht. Ein enger Kreis kann mehr sehen als entfernte Verwandte; bestehende Links ändern sich nicht. |
+| 2026-12-24 | „Bitte erst lesen“ prüft bei nahen Verwandten schon den Vornamen, bei anderen nur Vor- und Nachname nebeneinander | Geschichten nennen Kinder und Enkel meist nur beim Vornamen; bei allen anderen träfe das fast jede Geschichte. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

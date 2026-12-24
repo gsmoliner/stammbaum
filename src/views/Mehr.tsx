@@ -2,6 +2,7 @@ import { BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, Inbox, ListC
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
+import { Speicherampel } from "@/components/Speicherampel";
 import { Speicherstatus } from "@/components/Rahmen";
 import { Button } from "@/components/ui/button";
 import { useStand } from "@/stand/kontext";
@@ -14,6 +15,7 @@ export function Mehr() {
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-8">
       <h1 className="text-3xl font-semibold">Mehr</h1>
+      <Speicherampel />
       {!gast && (
         <Button size="lg" onClick={() => setzeNeu(true)}>
           <UserPlus aria-hidden="true" />

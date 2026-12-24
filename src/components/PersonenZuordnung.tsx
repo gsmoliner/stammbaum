@@ -11,11 +11,14 @@ interface Props {
   onPersonIds: (ids: string[]) => void;
   /** Vorgelesener Text zum Entfernen, etwa „ist nicht zu sehen“. */
   entfernen: string;
+  /** Wen man hinzufügen kann; sonst alle. */
+  auswahl?: Person[];
+  hinzufuegen?: string;
   zusatz?: (person: Person) => ReactNode;
 }
 
 /** Zu welchen Personen ein Foto oder Dokument gehört. */
-export function PersonenZuordnung({ personIds, onPersonIds, entfernen, zusatz }: Props) {
+export function PersonenZuordnung({ personIds, onPersonIds, entfernen, auswahl, hinzufuegen = "Weitere Person", zusatz }: Props) {
   const { baum } = useStand();
   const [suche, setzeSuche] = useState(false);
   return (
@@ -32,7 +35,7 @@ export function PersonenZuordnung({ personIds, onPersonIds, entfernen, zusatz }:
       {suche ? (
         <PersonenSuche
           autoFocus
-          auswahl={Object.values(baum.personen).filter((p) => !personIds.includes(p.id))}
+          auswahl={(auswahl ?? Object.values(baum.personen)).filter((p) => !personIds.includes(p.id))}
           onWahl={(p) => {
             onPersonIds([...personIds, p.id]);
             setzeSuche(false);
@@ -41,7 +44,7 @@ export function PersonenZuordnung({ personIds, onPersonIds, entfernen, zusatz }:
       ) : (
         <Button type="button" variant="outline" className="mt-2 border-dashed border-input bg-card" onClick={() => setzeSuche(true)}>
           <UserPlus aria-hidden="true" />
-          Weitere Person
+          {hinzufuegen}
         </Button>
       )}
     </>

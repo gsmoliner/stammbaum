@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.20.0 | 2026-12-24 | Speicher-Ampel mit „Jetzt sichern“ und Warnung beim Schließen; Familien-Link: alle Geschichten auf einmal auswählen, auf Wunsch mehr von Lebenden |
 | 0.19.1 | 2026-12-24 | Briefkasten sagt, was in der Einrichtung noch fehlt |
 | 0.19.0 | 2026-12-24 | Zweig teilen: eigener Familien-Link ab einer Person, nur mit deren Nachkommen; zwei Farben im Baum für die Seite des Vaters und der Mutter |
 | 0.18.0 | 2026-12-24 | Dokumente bei der Person: Urkunden, Briefe, Sterbebilder, Tonaufnahmen, für Gäste nur nach Einzelfreigabe |

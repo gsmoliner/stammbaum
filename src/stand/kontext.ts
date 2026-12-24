@@ -1,7 +1,7 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
 import type { Fernzustand } from "@/drive/abgleich";
 import type { Ergaenzungen, Anfrage, NeueAnfrage, OffeneAntwort } from "@/drive/ergaenzungen";
-import type { Familienlink } from "@/drive/familienlink";
+import type { Familienlink, Linkangaben } from "@/drive/familienlink";
 import type { Sicherung } from "@/drive/sicherung";
 import type { Hinweis } from "@/gedcom/import";
 import type { Urheber } from "@/model/bearbeiten";
@@ -24,7 +24,7 @@ export interface DriveZugang extends Fernzustand {
     lade: (zweig?: string) => Promise<Familienlink | undefined>;
     /** Der Link für alles und die Links für einzelne Zweige. */
     alle: () => Promise<Familienlink[]>;
-    speichere: (angaben: Pick<Familienlink, "passwort" | "geschichten" | "zweig">) => Promise<Familienlink>;
+    speichere: (angaben: Linkangaben) => Promise<Familienlink>;
     schalteAb: (zweig?: string) => Promise<void>;
     /** Nur der Eigentümer der Daten darf teilen. */
     darf: () => Promise<boolean>;
