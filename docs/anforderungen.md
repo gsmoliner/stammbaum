@@ -75,6 +75,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Am Handy** beginnt der Stammbaum als Familienansicht: Eltern nebeneinander, die Person groß in der Mitte, darunter
   Partner und Kinder; Geschwister und weitere Ehen zum Aufklappen. Antippen stellt in die Mitte. Der große Baum öffnet
   sich im Vollbild mit Knöpfen am Rand, auch im Querformat.
+- Seite des Vaters mit ockerfarbenem Rand links, Seite der Mutter mit violettem Rand rechts, von der Person in der Mitte
+  aus; mit Legende. Ohne Rand bleiben Angeheiratete und wer über beide Seiten verwandt ist. Im ganzen Stammbaum auch
+  im Überblick.
 - Geschiedene Paare: gepunktete Linie mit dem Zeichen für Scheidung (zwei getrennte Ringe), Datum auf der Karte.
 - **Ganzer Stammbaum:** alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
   Hinspringen. Nur am PC angeboten; am Handy gibt es dafür „Alle Personen“.
@@ -114,6 +117,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Lebende:** nur Name, ein Foto, Verwandtschaft. **Verstorbene:** alles außer Krankheiten (Todesursachen, dazu
   Telefonnummern und Notizen zu Ereignissen). **Lebensgeschichten** nur nach Freigabe je Person. Ohne Sterbedatum im
   Zweifel lebend, außer das Geburtsjahr schließt es aus.
+- **Zweig teilen** („Zweig teilen“ auf der Personenkarte oder unter „Familien-Link“): eigener Link mit eigenem Passwort,
+  der nur eine Person, ihre Partner und alle Nachkommen samt deren Partnern zeigt, auf Wunsch auch die geraden
+  Vorfahren. Mehrere Zweige gleichzeitig möglich, jeder einzeln abschaltbar. Es gelten dieselben Schutzregeln.
 - Aktualisiert sich bei Änderungen höchstens einmal am Tag, sobald der Eigentümer mit Google verbunden ist, oder auf Klick.
 
 ### Ergänzungen von Verwandten

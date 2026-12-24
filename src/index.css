@@ -34,6 +34,8 @@
   --mann-rand: #4e7480;
   --frau: #fbebe6;
   --frau-rand: #a4604f;
+  --vaterseite: #a06c0c;
+  --mutterseite: #7a4b8c;
   --neutral: #f5f1e8;
   --neutral-rand: #7a735f;
 }
@@ -66,6 +68,8 @@
   --color-leiste: var(--leiste);
   --color-baumflaeche: var(--baumflaeche);
   --color-baumlinie: var(--baumlinie);
+  --color-vaterseite: var(--vaterseite);
+  --color-mutterseite: var(--mutterseite);
   --color-mann: var(--mann);
   --color-mann-rand: var(--mann-rand);
   --color-frau: var(--frau);

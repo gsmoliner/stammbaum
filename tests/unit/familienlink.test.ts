@@ -7,6 +7,7 @@ import { auszug } from "@/model/auszug";
 import { leseDatum } from "@/model/datum";
 import { anriss, diashow } from "@/model/diashow";
 import type { Ereignis, Medium, Person, Stammbaum } from "@/model/typen";
+import { imZweig, schneideZu } from "@/model/zweig";
 import { baum } from "./muster";
 
 const GEHEIM = "GEHEIM";
@@ -103,6 +104,41 @@ test("Auszug: Dokumente nur mit Einzelfreigabe und nie, wenn jemand Lebender daz
   expect(gezeigt.personen.lebend!.dokumentIds).toBeUndefined();
   expect(gezeigt.medien.frei).toMatchObject({ titel: "frei-titel", dateiname: "" });
   expect(JSON.stringify(gezeigt)).not.toContain(GEHEIM);
+});
+
+test("Zweig: Person, Partner und Nachkommen, auf Wunsch gerade Vorfahren, sonst keine Spur", () => {
+  const p = (id: string, familienIds: string[], elternFamilieId?: string) => person(id, { familienIds, elternFamilieId, ereignisse: volleEreignisse(id, "1800", "1870") });
+  const f = (id: string, partner1Id: string, partner2Id: string, kinderIds: string[]) => ({ ...spur, id, partner1Id, partner2Id, kinderIds, ereignisse: [] });
+  const alle = [
+    p("opa", ["f0"]), p("oma", ["f0", "f9"]), p("halb", [], "f9"), p("onkel", [], "f0"),
+    p("ich", ["f1", "f2"], "f0"), p("frau1", ["f1", "f8"], "f7"), p("frau2", ["f2"]), p("schwager", [], "f7"),
+    p("kind", ["f3"], "f1"), p("braut", ["f3"]), p("enkel", [], "f3"), p("stiefkind", [], "f8"),
+  ];
+  const familien = [
+    f("f0", "opa", "oma", ["onkel", "ich"]), f("f9", "", "oma", ["halb"]), f("f7", "", "", ["frau1", "schwager"]), f("f8", "", "frau1", ["stiefkind"]),
+    f("f1", "ich", "frau1", ["kind"]), f("f2", "ich", "frau2", []), f("f3", "kind", "braut", ["enkel"]),
+  ].map((x) => ({ ...x, partner1Id: x.partner1Id || undefined, partner2Id: x.partner2Id || undefined }));
+  const ganz: Stammbaum = {
+    ...familie,
+    personen: Object.fromEntries(alle.map((x) => [x.id, x])),
+    familien: Object.fromEntries(familien.map((x) => [x.id, x])),
+    medien: {},
+    orte: { "ich-ort": { name: "x", quelle: "hand" }, "onkel-ort": { name: "y", quelle: "hand" } },
+  };
+  const unten = ["braut", "enkel", "frau1", "frau2", "ich", "kind"];
+  expect([...imZweig(ganz, { personId: "ich" }).personen].sort()).toEqual(unten);
+  expect([...imZweig(ganz, { personId: "ich", vorfahren: true }).personen].sort()).toEqual([...unten, "oma", "opa"].sort());
+  expect(imZweig(ganz, { personId: "weg", vorfahren: true }).personen.size).toBe(0);
+
+  const nur = schneideZu(ganz, { personId: "ich" });
+  expect(nur.personen.ich!.elternFamilieId).toBeUndefined();
+  expect(nur.personen.frau1).toMatchObject({ familienIds: ["f1"] });
+  expect(nur.meta).toMatchObject({ stammpersonId: "ich", titel: "Zweig ich Muster" });
+  const mit = schneideZu(ganz, { personId: "ich", vorfahren: true });
+  expect(mit.familien.f0!.kinderIds).toEqual(["ich"]);
+  expect(mit.personen.oma!.familienIds).toEqual(["f0"]);
+  expect(Object.keys(mit.orte)).toEqual(["ich-ort"]);
+  expect(JSON.stringify([mit.personen, mit.familien, mit.orte])).not.toMatch(/onkel|halb|schwager|stiefkind|f7|f8|f9/);
 });
 
 test("Tresor: nur mit Passwort, Schreibweise egal, verändert heißt ungültig", async () => {

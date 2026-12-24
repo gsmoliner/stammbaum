@@ -1,3 +1,5 @@
+import { elternVon, geschwisterVon } from "@/model/abfragen";
+import { elternseiten } from "@/model/seiten";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { sucheOrt } from "@/lib/ortssuche";
 import { berechneFaecher } from "@/model/faecher";
@@ -97,4 +99,20 @@ test("Ortssuche: höchstens eine Anfrage je Sekunde, zweiter Versuch ohne Gemein
   expect(await fund).toEqual({ lat: 46.5, lon: 13.8, anzeige: "Musterdorf" });
   expect(fragen).toEqual(["Musterdorf - Gemeinde, Land", "Musterdorf, Land"]);
   expect(zeiten[1]! - zeiten[0]!).toBeGreaterThanOrEqual(1000);
+});
+
+test("Seiten: Vater, Mutter, Halbgeschwister; ohne Angeheiratete, Geschwister und Nachkommen", () => {
+  const vonPeter = elternseiten(baum, "p_peter");
+  expect(["p_friedrich", "p_johann", "p_josef"].map((id) => vonPeter.get(id))).toEqual(["vater", "vater", "vater"]);
+  expect(vonPeter.get(elternVon(baum, baum.personen.p_peter!).find((e) => e.geschlecht === "w")!.id)).toBe("mutter");
+  expect(vonPeter.has("p_peter")).toBe(false);
+  const halb = geschwisterVon(baum, baum.personen.p_peter!).filter((g) => g.halb);
+  expect(halb.length).toBeGreaterThan(0);
+  expect(halb.every((g) => vonPeter.get(g.person.id) === "vater")).toBe(true);
+
+  const vonKarl = elternseiten(baum, "p_karl");
+  // Vollgeschwister gehören zu beiden Seiten, eigene Kinder zu keiner.
+  expect(["p_josef", "p_friedrich", "p_maria"].filter((id) => vonKarl.has(id))).toEqual([]);
+  expect([vonKarl.get("p_johann"), vonKarl.get("p_theresia")]).toEqual(["vater", "mutter"]);
+  expect(elternseiten(baum, "p_johann").size).toBe(0);
 });

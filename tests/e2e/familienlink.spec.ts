@@ -79,3 +79,54 @@ test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page
   await expect(gast.getByRole("alert")).toContainText("gilt nicht mehr");
   await fremdes.close();
 });
+
+test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", async ({ page, context, browser }) => {
+  const google = new FalschesGoogle();
+  await google.richteEin(context);
+  await page.goto("./");
+  await page.getByRole("button", { name: "Mit Google anmelden" }).click();
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles("tests/fixtures/familie-muster.ged");
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
+  await page.goto("./#/teilen");
+  await page.getByRole("button", { name: "Link erstellen" }).click();
+  await expect(page.getByText("Der Link ist fertig.")).toBeVisible({ timeout: 15_000 });
+
+  await page.getByPlaceholder("Zweig ab …").fill("Peter Mus");
+  await page.getByRole("option", { name: /^Peter Muster/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Zweig Peter Muster teilen" })).toBeVisible();
+  const zahl = page.getByText(/^Der Link zeigt \d+ Person/);
+  const vorher = await zahl.innerText();
+  const schalter = page.getByRole("switch", { name: /Eltern, Großeltern/ });
+  await schalter.click();
+  await expect(zahl).not.toHaveText(vorher);
+  await schalter.click();
+  await expect(zahl).toHaveText(vorher);
+  await page.getByLabel(/^Mindestens/).fill("Zweig-Baum-Wiese-34");
+  await page.getByRole("button", { name: "Link erstellen" }).click();
+  await expect(page.getByText("Der Link ist fertig.")).toBeVisible({ timeout: 15_000 });
+  await pruefeLesbarkeit(page);
+  expect(google.finde(/^familien-link.*bin$/)).toHaveLength(2);
+
+  const fremdes = await browser.newContext(test.info().project.use);
+  await google.richteEin(fremdes);
+  const gast = await fremdes.newPage();
+  await gast.goto(await page.getByText(/#\/f\/d\d+$/).innerText());
+  await gast.getByLabel("Passwort").fill("zweig baum wiese 34");
+  await gast.getByRole("button", { name: "Stammbaum öffnen" }).click();
+  await expect(gast.getByRole("heading", { name: "Wer bist du?" })).toBeVisible({ timeout: 15_000 });
+  const suche = gast.getByRole("main").getByRole("combobox");
+  await suche.fill("Johann Muster");
+  await expect(gast.getByRole("option", { name: /^Johann Muster/ })).toHaveCount(0);
+  await suche.fill("Peter Mus");
+  await gast.getByRole("option", { name: /^Peter Muster/ }).first().click();
+  await expect(gast).toHaveURL(/#\/baum\//);
+  await fremdes.close();
+
+  // Abschalten trifft nur den Zweig.
+  await page.getByRole("button", { name: "Link abschalten" }).click();
+  await page.getByRole("button", { name: "Abschalten", exact: true }).click();
+  await expect(page.getByText("Der Link ist abgeschaltet.")).toBeVisible();
+  expect(google.finde(/^familien-link/).map((d) => d.name).sort()).toEqual(["familien-link.bin", "familien-link.json"]);
+});

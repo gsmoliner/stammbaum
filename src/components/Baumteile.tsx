@@ -10,6 +10,7 @@ import { alterText, kurzName, lebensjahre, lebenszeile, vollerName } from "@/mod
 import { KASTEN, type Baumbild, type Kasten } from "@/model/baumlayout";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { hauptfoto } from "@/model/fotos";
+import type { Elternseite } from "@/model/seiten";
 import type { Person } from "@/model/typen";
 import { useFoto, useStand } from "@/stand/kontext";
 
@@ -70,9 +71,29 @@ export function Zoomleiste({ vergroessere, passeEin }: Pick<ReturnType<typeof us
   );
 }
 
+/** Ocker am linken Rand für die Seite des Vaters, Violett am rechten für die der Mutter: auch ohne Farben zu unterscheiden. */
+const RAND = { vater: "border-l-8 border-vaterseite", mutter: "border-r-8 border-mutterseite" };
+
+/** Erklärt die beiden Farben, sobald sie im Bild vorkommen. */
+export function Seitenlegende({ seiten, className }: { seiten: ReadonlyMap<string, Elternseite>; className?: string }) {
+  const da = new Set(seiten.values());
+  if (!da.size) return null;
+  return (
+    <ul aria-label="Farben" className={cn("flex flex-wrap gap-x-4 gap-y-1 leading-tight", className)}>
+      {(["vater", "mutter"] as const).filter((s) => da.has(s)).map((s) => (
+        <li key={s} className="flex items-center gap-2">
+          <span aria-hidden="true" className={cn("h-5 w-8 rounded-md border border-baumlinie bg-card", RAND[s])} />
+          {s === "vater" ? "Seite des Vaters" : "Seite der Mutter"}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 interface KaestchenProps {
   kasten: Kasten;
   person: Person;
+  seite?: Elternseite;
   istMitte: boolean;
   /** Für das Gesamtbild, in dem Hunderte Kästchen stehen. */
   klein?: boolean;
@@ -81,7 +102,7 @@ interface KaestchenProps {
   onFokus: () => void;
 }
 
-export function Kaestchen({ kasten, person, istMitte, klein, gewaehlt, onKlick, onFokus }: KaestchenProps) {
+export function Kaestchen({ kasten, person, seite, istMitte, klein, gewaehlt, onKlick, onFokus }: KaestchenProps) {
   const { breite, hoehe } = klein ? KLEINER_KASTEN : KASTEN;
   const lage = { left: kasten.x - breite / 2, top: kasten.y - hoehe / 2, width: breite, height: hoehe };
   // Im Gesamtbild wären die Fotos zu klein, um jemanden zu erkennen.
@@ -120,10 +141,12 @@ export function Kaestchen({ kasten, person, istMitte, klein, gewaehlt, onKlick, 
         gewaehlt && "ring-4 ring-primary/45",
       )}
     >
+      {seite && <span aria-hidden="true" className={cn("pointer-events-none absolute -inset-0.5 rounded-[inherit]", RAND[seite])} />}
       {foto && <img src={foto} alt="" draggable={false} className="h-16 w-10 shrink-0 rounded-md object-cover object-[50%_25%]" />}
       <span className="flex min-w-0 flex-col items-center">
         <span className={cn("line-clamp-2 font-serif text-lg leading-[1.15] font-semibold", foto && "max-w-full text-base leading-[1.15] wrap-break-word hyphens-auto")}>{kurzName(person)}</span>
         <span className="mt-0.5">{lebensjahre(person)}</span>
+        {seite && <span className="sr-only">, Seite {seite === "vater" ? "des Vaters" : "der Mutter"}</span>}
       </span>
       {kasten.mehr && (
         <span className="absolute -right-2 -bottom-2 flex size-6 items-center justify-center rounded-full border border-baumlinie bg-card">
