@@ -3,7 +3,7 @@ import type { Urheber } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
 import { dokumentName, DOKUMENTARTEN } from "@/model/dokumente";
 import { namenstext } from "@/model/namen";
-import type { Basis, Datum, Dokument, Ereignis, EreignisArt, Familie, Medium, Namensaenderung, PapierkorbEintrag, Person, Stammbaum, VerlaufEintrag } from "@/model/typen";
+import type { Basis, Datum, Frage, Dokument, Ereignis, EreignisArt, Familie, Medium, Namensaenderung, PapierkorbEintrag, Person, Stammbaum, VerlaufEintrag } from "@/model/typen";
 import { FELDER, gleich, NUR_NAME, protokolliere, VERWALTUNG } from "@/model/verlauf";
 
 /** Hier und in Google Drive verschieden geändert. */
@@ -175,6 +175,9 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
     papierkorb: papierkorb(basis, hier, dort).filter((e) => !(kennung(e) in { person: personen, familie: familien, medium: medien }[e.art])),
     ignorierteHinweise: mische(basis.ignorierteHinweise, hier.ignorierteHinweise, dort.ignorierteHinweise)!,
   };
+  const fragen = mischeFragen(basis.fragen, hier.fragen, dort.fragen);
+  if (fragen.length) baum.fragen = fragen;
+  else delete baum.fragen;
   return { baum: vermerke(baum, hier, dort, wer), streit };
 }
 
@@ -200,6 +203,15 @@ function mische(alt: string[] = [], h: string[] | undefined, d: string[] | undef
   if (gleich(d ?? [], alt)) return h;
   const [lh, ld] = [h ?? [], d ?? []];
   return [...ld.filter((x) => lh.includes(x) || !alt.includes(x)), ...lh.filter((x) => !ld.includes(x) && !alt.includes(x))];
+}
+
+/** Eine Frage lässt sich nur stellen oder abhaken; wer das getan hat, setzt sich durch. */
+function mischeFragen(alt: Frage[] = [], h: Frage[] = [], d: Frage[] = []): Frage[] {
+  const finde = (liste: Frage[], id: string) => liste.find((f) => f.id === id);
+  return [...new Set([...d, ...h].map((f) => f.id))].flatMap((id) => {
+    const [a, fh, fd] = [finde(alt, id), finde(h, id), finde(d, id)];
+    return (gleich(fh, a) ? fd : fh) ?? [];
+  });
 }
 
 function ereignistext(e: Ereignis | undefined): string {

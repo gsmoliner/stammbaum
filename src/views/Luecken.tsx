@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { OffeneFragen } from "@/components/OffeneFragen";
 import { HinweisListe } from "@/components/HinweisListe";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -19,6 +20,7 @@ export function Luecken() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Lücken und Fehler</h1>
+      <OffeneFragen />
       {offen.length ? (
         <>
           <p className="mt-3 mb-6 text-lg">

@@ -1,5 +1,5 @@
 import L from "leaflet";
-import { MapPin, MapPinned, X } from "lucide-react";
+import { History, MapPin, MapPinned, Pause, Play, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { OrteSuchen } from "@/components/OrteSuchen";
@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { erzeugeKarte } from "@/lib/karte";
-import { EREIGNIS_NAMEN, kurzName } from "@/model/abfragen";
+import { EREIGNIS_NAMEN, kurzName, nachkommenIds, vorfahrenIds } from "@/model/abfragen";
 import { heisst, kartenorte, setzeOrte, uebersprungen, verortet, type Kartenort } from "@/model/orte";
+import { jahresbild, lebenslaeufe, zeitraum } from "@/model/zeitregler";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt } from "@/stand/weg";
 
@@ -24,6 +25,10 @@ const ZEITRAEUME: [string, number | undefined, number | undefined][] = [
   ["ab 2000", 2000, undefined],
 ];
 const JE_SEITE = 40;
+/** Hier beginnt der Zeitregler; außerhalb der bekannten Jahre rückt er von selbst an den Rand. */
+const ANFANGSJAHR = 1900;
+/** Millisekunden je Jahr beim Abspielen. */
+const TAKT = 180;
 
 /** Wo die Familie geboren wurde, lebte und starb. */
 export function Karte() {
@@ -36,10 +41,20 @@ export function Karte() {
   const [sucheOffen, setzeSucheOffen] = useState(false);
   const navigiere = useNavigate();
   const person = personId ? baum.personen[personId] : undefined;
-  const orte = useMemo(() => {
-    const [, von, bis] = ZEITRAEUME[zeit]!;
+  /** Gewähltes Jahr; fehlt, solange der Zeitregler aus ist. */
+  const [jahr, setzeJahr] = useGemerkt<number | undefined>("jahr", undefined);
+  const mitRegler = jahr !== undefined;
+  const laeufe = useMemo(() => {
+    if (!mitRegler) return [];
+    const nur = person && new Set([person.id, ...vorfahrenIds(baum, person.id), ...nachkommenIds(baum, person.id)]);
+    return lebenslaeufe(baum).filter((l) => !nur || nur.has(l.person.id));
+  }, [baum, person, mitRegler]);
+  const damals = useMemo(() => (mitRegler ? jahresbild(baum, laeufe, jahr) : undefined), [baum, laeufe, mitRegler, jahr]);
+  const alle = useMemo(() => {
+    const [, von, bis] = ZEITRAEUME[mitRegler ? 0 : zeit]!;
     return kartenorte(baum, { personId: person?.id, von, bis });
-  }, [baum, person, zeit]);
+  }, [baum, person, zeit, mitRegler]);
+  const orte = damals?.orte ?? alle;
   const offene = useMemo(() => kartenorte(baum).filter((o) => !verortet(o) && !uebersprungen(o)), [baum]);
   const ort = orte.find((o) => heisst(o, gewaehlt));
 
@@ -47,10 +62,23 @@ export function Karte() {
     <div className="flex flex-1 flex-col gap-3 p-3 lg:h-[calc(100dvh-3.5rem-1px)] lg:flex-none lg:p-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="mr-auto text-xl font-semibold sm:text-3xl">Karte der Orte</h1>
-        <Label htmlFor={feld} className="sr-only">Zeitraum</Label>
-        <NativeSelect id={feld} value={zeit} onChange={(e) => setzeZeit(Number(e.target.value))}>
-          {ZEITRAEUME.map(([name], i) => <NativeSelectOption key={name} value={i}>{name}</NativeSelectOption>)}
-        </NativeSelect>
+        {!mitRegler && (
+          <>
+            <Label htmlFor={feld} className="sr-only">Zeitraum</Label>
+            <NativeSelect id={feld} value={zeit} onChange={(e) => setzeZeit(Number(e.target.value))}>
+              {ZEITRAEUME.map(([name], i) => <NativeSelectOption key={name} value={i}>{name}</NativeSelectOption>)}
+            </NativeSelect>
+          </>
+        )}
+        <Button
+          variant={mitRegler ? "default" : "outline"}
+          className={mitRegler ? undefined : "border-input bg-card"}
+          aria-pressed={mitRegler}
+          onClick={() => setzeJahr(mitRegler ? undefined : ANFANGSJAHR)}
+        >
+          <History aria-hidden="true" />
+          Zeitregler
+        </Button>
         {person ? (
           <Button variant="outline" className="border-input bg-card" onClick={() => setzePersonId(undefined)}>
             Familie von {kurzName(person)}
@@ -68,14 +96,23 @@ export function Karte() {
           <Button asChild variant="outline" className="border-input bg-card"><Link to="/orte">Selbst zuordnen</Link></Button>
         </div>
       )}
+      {mitRegler && <Zeitregler key={person?.id ?? ""} spanne={zeitraum(laeufe)} jahr={jahr} onJahr={setzeJahr} />}
       <div className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
-        <Kartenbild orte={orte} gewaehlt={ort?.schluessel} onWahl={setzeGewaehlt} />
+        <Kartenbild orte={orte} rahmen={alle} gewaehlt={ort?.schluessel} onWahl={setzeGewaehlt} />
         <div className="rounded-xl border bg-card p-3 lg:w-96 lg:shrink-0 lg:overflow-y-auto">
           {ort ? (
             <Ortsdetails ort={ort} onZu={() => setzeGewaehlt(undefined)} aenderbar={!gast} />
           ) : (
             <>
-              <h2 className="px-2 text-xl font-semibold">{orte.length === 1 ? "1 Ort" : `${orte.length} Orte`}</h2>
+              <h2 className="px-2 text-xl font-semibold">
+                {damals ? `${jahr}: ${damals.anzahl === 1 ? "1 Person lebte" : `${damals.anzahl} Personen lebten`}` : orte.length === 1 ? "1 Ort" : `${orte.length} Orte`}
+              </h2>
+              {damals && (
+                <p className="px-2 leading-snug text-muted-foreground">
+                  Jede steht beim letzten Ort, zu dem ein Jahr eingetragen ist. Ohne Sterbejahr zählt nur der Zeitraum, der bekannt ist.
+                  {damals.ohneOrt.length > 0 && ` Ohne solchen Ort: ${damals.ohneOrt.length}.`}
+                </p>
+              )}
               <ul className="mt-1">
                 {orte.slice(0, mehr * JE_SEITE).map((o) => (
                   <li key={o.schluessel}>
@@ -92,7 +129,7 @@ export function Karte() {
                 ))}
               </ul>
               {orte.length > mehr * JE_SEITE && <Button variant="outline" className="mt-2 w-full" onClick={() => setzeMehr(mehr + 1)}>Weitere Orte</Button>}
-              {!orte.length && <p className="p-2 text-muted-foreground">Hier sind keine Orte eingetragen.</p>}
+              {!orte.length && !damals && <p className="p-2 text-muted-foreground">Hier sind keine Orte eingetragen.</p>}
             </>
           )}
         </div>
@@ -109,6 +146,55 @@ export function Karte() {
           }}
         />
       )}
+    </div>
+  );
+}
+
+/** Schieber über alle Jahre mit Abspielen. */
+function Zeitregler({ spanne, jahr, onJahr }: { spanne?: [number, number]; jahr: number; onJahr: (jahr: number) => void }) {
+  const [spielt, setzeSpielt] = useState(false);
+  const [von, bis] = spanne ?? [jahr, jahr];
+  const jetzt = Math.min(Math.max(jahr, von), bis);
+  const melde = useRef(onJahr);
+  useEffect(() => {
+    melde.current = onJahr;
+  });
+  useEffect(() => {
+    if (jetzt !== jahr) melde.current(jetzt);
+  }, [jetzt, jahr]);
+  const laeuft = spielt && jetzt < bis;
+  useEffect(() => {
+    if (!laeuft) return;
+    const uhr = setTimeout(() => melde.current(jetzt + 1), TAKT);
+    return () => clearTimeout(uhr);
+  }, [laeuft, jetzt]);
+  if (!spanne) return <p className="rounded-xl border bg-card px-4 py-3">Hier ist noch kein Jahr eingetragen.</p>;
+  return (
+    <div className="flex items-center gap-3 rounded-xl border bg-card px-3 py-2 sm:gap-4 sm:px-4">
+      <Button
+        size="icon"
+        className="shrink-0 rounded-full"
+        aria-label={laeuft ? "Anhalten" : "Abspielen"}
+        onClick={() => {
+          if (!laeuft && jetzt >= bis) onJahr(von);
+          setzeSpielt(!laeuft);
+        }}
+      >
+        {laeuft ? <Pause /> : <Play />}
+      </Button>
+      <input
+        type="range"
+        aria-label="Jahr"
+        min={von}
+        max={bis}
+        value={jetzt}
+        onChange={(e) => {
+          setzeSpielt(false);
+          onJahr(Number(e.target.value));
+        }}
+        className="h-11 min-w-0 flex-1 cursor-pointer accent-primary"
+      />
+      <output className="w-14 shrink-0 text-right font-serif text-2xl font-semibold tabular-nums">{jetzt}</output>
     </div>
   );
 }
@@ -144,11 +230,13 @@ function Ortsdetails({ ort, onZu, aenderbar }: { ort: Kartenort; onZu: () => voi
 
 interface BildProps {
   orte: Kartenort[];
+  /** Diese Orte bestimmen den Ausschnitt; er bleibt stehen, während der Zeitregler läuft. */
+  rahmen: Kartenort[];
   gewaehlt?: string;
   onWahl: (schluessel: string) => void;
 }
 
-function Kartenbild({ orte, gewaehlt, onWahl }: BildProps) {
+function Kartenbild({ orte, rahmen, gewaehlt, onWahl }: BildProps) {
   const feld = useRef<HTMLDivElement>(null);
   const karte = useRef<L.Map>(undefined);
   const punkte = useRef<L.LayerGroup>(undefined);
@@ -165,18 +253,19 @@ function Kartenbild({ orte, gewaehlt, onWahl }: BildProps) {
   }, []);
 
   const sichtbare = useMemo(() => orte.filter(verortet), [orte]);
+  const imRahmen = useMemo(() => rahmen.filter(verortet), [rahmen]);
   useEffect(() => {
-    if (!sichtbare.length) return;
+    if (!imRahmen.length) return;
     // Einzelne weit entfernte Orte sollen nicht den ganzen Erdball zeigen: auf die mittleren neun Zehntel zoomen.
     const mitte = (werte: number[]) => {
       const s = werte.sort((a, b) => a - b);
       const rand = Math.floor(s.length * 0.1);
       return [s[rand]!, s[s.length - 1 - rand]!] as const;
     };
-    const [s, n] = mitte(sichtbare.map((o) => o.ort.lat));
-    const [w, o] = mitte(sichtbare.map((x) => x.ort.lon));
+    const [s, n] = mitte(imRahmen.map((o) => o.ort.lat));
+    const [w, o] = mitte(imRahmen.map((x) => x.ort.lon));
     karte.current!.fitBounds([[s, w], [n, o]], { padding: [40, 40], maxZoom: 12, animate: false });
-  }, [sichtbare]);
+  }, [imRahmen]);
 
   useEffect(() => {
     const ebene = punkte.current!;

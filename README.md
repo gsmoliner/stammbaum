@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.46.0 | 2026-12-25 | Karte der Orte mit Zeitregler zum Abspielen; beim Fächer wählbar: Ring, Leiter und Stern; „Offene Fragen“ zum Abhaken unter „Lücken und Fehler“ |
 | 0.45.0 | 2026-12-24 | Nach „Verbindung trennen“ und neuem Verbinden führt die App beide Stände zusammen; eine nicht gewählte Fassung liegt immer bei den Sicherungen; geänderte Lebensgeschichten zeigt der Familien-Link erst nach neuer Freigabe; neue Versionen gehen erst nach vollständig bestandener Prüfung online |
 | 0.44.0 | 2026-12-24 | Eigene Farbe für Verwandte über beide Seiten der Familie, im Stammbaum und im Überblick; die Zeichenerklärung sagt auch, was Grau bedeutet; Pfeile am Kästchen zeigen, wo noch Eltern, Kinder oder Partner eingetragen sind |
 | 0.43.0 | 2026-12-24 | Familien-Link aktualisiert sich etwa 5 Minuten nach der letzten Änderung von selbst, auch mit den Änderungen anderer Bearbeiter; Gäste sehen den Stand mit Uhrzeit |

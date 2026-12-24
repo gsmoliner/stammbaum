@@ -9,7 +9,7 @@ export function Personenwahl({ onWahl, text = "Andere Person" }: { onWahl: (p: P
   const [offen, setzeOffen] = useState(false);
   return (
     <>
-      <Button variant="outline" className="border-input bg-card print:hidden" onClick={() => setzeOffen(true)}>
+      <Button type="button" variant="outline" className="border-input bg-card print:hidden" onClick={() => setzeOffen(true)}>
         <UserRound aria-hidden="true" />
         {text}
       </Button>
