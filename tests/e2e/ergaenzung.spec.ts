@@ -225,3 +225,74 @@ test("Ergänzung: fehlende Verwandte vorschlagen, prüfen, vor Gästen verbergen
   await expect(page.getByText("Bitte nicht weitersagen")).toBeVisible();
   await expect(page.getByText("Gäste sehen diese Person nicht.")).toHaveCount(0);
 });
+
+test("Ergänzung: Name nach der Heirat, bei neuer und bei eingetragener Hochzeit", async ({ page, context, browser }) => {
+  const google = new FalschesGoogle();
+  const kasten = new Briefkasten();
+  await google.richteEin(context);
+  await kasten.richteEin(context);
+  await beginne(page, google);
+  const fremdes = await browser.newContext(test.info().project.use);
+  await kasten.richteEin(fremdes);
+  const gast = await fremdes.newPage();
+  const bitte = async (name: string, code = false) => {
+    await oeffnePerson(page, name);
+    await page.getByRole("link", { name: "Um Ergänzung bitten" }).click();
+    if (code) {
+      await page.getByLabel("Code des Briefkastens").fill(CODE);
+      await page.getByRole("button", { name: "Verbinden" }).click();
+    }
+    await page.getByRole("button", { name: "Link erstellen" }).click();
+    await gast.goto(await page.getByText(/#\/e\/[\w-]{22}$/).innerText());
+  };
+  const schickeUndPruefe = async (name: string) => {
+    await pruefeLesbarkeit(gast);
+    await gast.getByRole("button", { name: "Abschicken" }).click();
+    await expect(gast.getByRole("heading", { level: 1, name: "Vielen Dank!" })).toBeVisible();
+    await page.goto("./#/ergaenzungen");
+    await page.getByRole("link", { name: `Antwort zu ${name} ansehen` }).click();
+  };
+  const namen = () => Object.values((JSON.parse(google.finde("stammbaum.json")[0]!.inhalt) as { personen: Record<string, { vorname: string; namen?: { name: string; anlass: string; datum?: { text: string } }[] }> }).personen);
+
+  // Hochzeit steht schon da: eine eigene Frage, die nichts darüber verrät.
+  await bitte("Edith Beispiel", true);
+  const frage = gast.getByLabel("Dein Nachname nach der Heirat", { exact: true });
+  await expect(frage).toHaveValue("");
+  await expect(frage.locator("option:checked")).toHaveText("Weiß ich nicht");
+  await expect(gast.getByRole("button", { name: "Hochzeit eintragen" })).toHaveCount(0);
+  await frage.selectOption({ label: "Neuer Name" });
+  const frei = gast.getByLabel("Dein Nachname nach der Heirat: neuer Name");
+  await frei.fill("Neuname");
+  await gast.reload();
+  await expect(frei).toHaveValue("Neuname");
+  await schickeUndPruefe("Edith Beispiel");
+  await expect(page.getByRole("checkbox", { name: /Nachname nach der Heirat.*Neuname/ })).toBeChecked();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "1 Angabe übernehmen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Edith Neuname, geb\.\s/ })).toBeVisible();
+  await expect.poll(() => namen().find((p) => p.vorname === "Edith")?.namen).toMatchObject([{ name: "Neuname", anlass: "heirat" }]);
+
+  // Neue Hochzeit: Frage für beide, der Name des anderen steht zur Wahl.
+  await bitte("Rosa Muster");
+  await expect(gast.getByLabel(/nach der Heirat/)).toHaveCount(0);
+  await gast.getByRole("button", { name: "Hochzeit eintragen" }).click();
+  const hochzeit = gast.getByRole("group", { name: "Partnerin oder Partner" });
+  await hochzeit.getByLabel("Vorname").fill("Emil");
+  await hochzeit.getByLabel("Nachname", { exact: true }).fill("Probe");
+  await hochzeit.getByLabel("Datum der Hochzeit").fill("1958");
+  await hochzeit.getByLabel("Dein Nachname danach").selectOption("Probe");
+  await hochzeit.getByLabel("Nachname von Emil danach").selectOption("Probe-Muster");
+  await schickeUndPruefe("Rosa Muster");
+  const [paar, emil] = [page.getByRole("checkbox", { name: /Hochzeit.*Emil Probe/ }), page.getByRole("checkbox", { name: /Heirat, Emil.*Probe-Muster/ })];
+  await expect(emil).toBeChecked();
+  await paar.uncheck();
+  await expect(emil).not.toBeChecked();
+  await expect(emil).toBeDisabled();
+  await expect(page.getByText("Geht nur zusammen mit der Hochzeit darüber.")).toBeVisible();
+  await paar.check();
+  await expect(emil).toBeChecked();
+  await page.getByRole("button", { name: "3 Angaben übernehmen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Rosa Probe, geb\.\s/ })).toBeVisible();
+  await expect.poll(() => ["Rosa", "Emil"].map((v) => namen().find((p) => p.vorname === v)?.namen?.map((n) => [n.name, n.datum?.text]))).toEqual([[["Probe", "1958"]], [["Probe-Muster", "1958"]]]);
+  await fremdes.close();
+});

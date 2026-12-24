@@ -6,7 +6,7 @@ import { entsiegle, istGeheimnis, kennungAus, neuesGeheimnis, neuesPaar, oeffneB
 import { hashMitPruefliste, liesPruefliste } from "@/lib/umzug";
 import { ereignis, kinderVon, partnerIn } from "@/model/abfragen";
 import { leseDatum } from "@/model/datum";
-import { fragenAn, jetzigerWert, liesAntwort, mitAusfuellbare, uebernimm, vorschlaege, type Antwort, type Auswahl, type Personenantwort } from "@/model/ergaenzung";
+import { fragenAn, jetzigerWert, liesAntwort, mitAusfuellbare, NAME_BLIEB, uebernimm, vorschlaege, type Antwort, type Auswahl, type Personenantwort } from "@/model/ergaenzung";
 import type { Ereignis, Familie, Person, Stammbaum } from "@/model/typen";
 import { baum as muster } from "./muster";
 
@@ -108,7 +108,7 @@ test("Briefkasten: Grenzen für Größe und Anzahl, nicht eingerichtet", async (
 
 test("Formular: nur Lücken, nichts Vorhandenes, keine Krankheiten", () => {
   const f = fragenAn(stand, eva);
-  expect(f).toEqual({ name: "Eva Muster", verstorben: false, felder: ["geburtsname", "geburtsort", "wohnort", "ausbildung", "geschichte"], ehen: true, kinder: true, nochJemand: true });
+  expect(f).toEqual({ name: "Eva Muster", nachname: "Muster", verstorben: false, felder: ["geburtsname", "geburtsort", "wohnort", "ausbildung", "geschichte"], ehen: true, kinder: true, nochJemand: true });
   expect(JSON.stringify(f)).not.toMatch(/Tom|Lea|1980|Lehrerin/);
   expect(fragenAn(stand, stand.personen.Karl!, "Vater").felder).not.toContain("geburtsname");
   expect(fragenAn(stand, stand.personen.Karl!, "Vater").felder).toContain("sterbeort");
@@ -150,6 +150,83 @@ test("Neue Ehe mit Kind bei jemandem ohne Familie landet in derselben Familie", 
   expect(uli.familienIds).toHaveLength(1);
   const f = neu.familien[uli.familienIds[0]!]!;
   expect([partnerIn(neu, f, uli)?.vorname, kinderVon(neu, f).map((k) => k.vorname)]).toEqual(["Rosa", ["Ida"]]);
+});
+
+const verheiratet = (mehr: Partial<Person> = {}): Stammbaum => ({
+  ...stand,
+  personen: { ...stand.personen, Eva: { ...eva, ...mehr } },
+  familien: { ...stand.familien, f2: { ...stand.familien.f2!, ereignisse: [wann("heirat", "3.6.2005", "Musterstadt")] } },
+});
+const wie = (liste: ReturnType<typeof vorschlaege>, ziel?: string) => liste.map((v): Auswahl => ({ vorschlag: v, ziel: ziel ?? (v.art === "feld" ? undefined : v.ziele[0]?.wert) }));
+
+test("Name nach der Heirat: eigens gefragt nur, wenn die Hochzeit dasteht und der Name fehlt", () => {
+  const fragt = (b: Stammbaum, id = "Eva") => fragenAn(b, b.personen[id]!).nameDanach;
+  expect(fragt(verheiratet())).toBe(true);
+  expect(fragenAn(verheiratet(), eva).ehen).toBe(false);
+  expect(fragt(stand)).toBeUndefined();
+  expect(fragt(verheiratet(), "Tom")).toBeUndefined();
+  expect(fragt(verheiratet({ namen: [{ id: "n1", name: "Beispiel", anlass: "heirat" }] }))).toBeUndefined();
+  // „Muster, geb. Vorlage“: Muster ist schon der spätere Name.
+  expect(fragt(verheiratet({ weitereNamen: ["geb. Vorlage"] }))).toBeUndefined();
+  expect(fragt(verheiratet({ weitereNamen: ["geb. Muster"] }))).toBe(true);
+  expect(JSON.stringify(fragenAn(verheiratet(), eva))).not.toMatch(/Tom|2005|Musterstadt/);
+});
+
+test("Name nach einer eingetragenen Hochzeit: Datum der Hochzeit, Geburtsname bleibt, nichts doppelt", () => {
+  const da = verheiratet();
+  const p = da.personen.Eva!;
+  const liste = vorschlaege(da, p, { ...leer, nameDanach: "Beispiel" });
+  expect(liste).toMatchObject([{ id: "nameDanach", art: "name", wessen: "person", ziele: [{ wert: "f2" }] }]);
+  expect(jetzigerWert(da, p, wie(liste)[0]!)).toBeUndefined();
+  const neu = uebernimm(da, "Eva", wie(liste), wer);
+  expect(neu.personen.Eva).toMatchObject({ nachname: "Muster", namen: [{ name: "Beispiel", anlass: "heirat", datum: { text: "3.6.2005" } }] });
+  expect(neu.familien).toEqual(da.familien);
+  expect(jetzigerWert(neu, neu.personen.Eva!, wie(liste)[0]!)).toMatch(/^Beispiel \(Heirat/);
+  expect(uebernimm(neu, "Eva", wie(liste), wer)).toBe(neu);
+  for (const n of [NAME_BLIEB, "", undefined, "muster"]) expect(vorschlaege(da, p, { ...leer, nameDanach: n })).toEqual([]);
+  expect(vorschlaege(neu, neu.personen.Eva!, { ...leer, nameDanach: "Beispiel" })).toEqual([]);
+});
+
+test("Name nach mehreren Hochzeiten: der Eigentümer wählt die passende", () => {
+  const da = verheiratet({ familienIds: ["f2", "f3"] });
+  da.personen.Udo = person("Udo", { familienIds: ["f3"] });
+  da.familien.f3 = familie("f3", { partner1Id: "Udo", partner2Id: "Eva", ereignisse: [wann("heirat", "2015")] });
+  const liste = vorschlaege(da, da.personen.Eva!, { ...leer, nameDanach: "Beispiel" });
+  expect(liste[0]).toMatchObject({ ziele: [{ wert: "f2" }, { wert: "f3" }] });
+  expect(uebernimm(da, "Eva", wie(liste, "f3"), wer).personen.Eva!.namen).toMatchObject([{ datum: { text: "2015" } }]);
+});
+
+test("Neue Hochzeit mit Namen für beide", () => {
+  const allein = { ...stand, personen: { ...stand.personen, Uli: person("Uli") } };
+  const antwort = { ...leer, ehen: [zeile({ vorname: "Rosa", nachname: "Beispiel", geschlecht: "w", datum: "1950", nameDanach: NAME_BLIEB, partnerDanach: "Muster" })] };
+  const liste = vorschlaege(allein, allein.personen.Uli!, antwort);
+  expect(liste.map((v) => v.id)).toEqual(["ehe0", "ehe0-partner"]);
+  const neu = uebernimm(allein, "Uli", wie(liste), wer);
+  const uli = neu.personen.Uli!;
+  const rosa = partnerIn(neu, neu.familien[uli.familienIds[0]!]!, uli)!;
+  expect(rosa).toMatchObject({ nachname: "Beispiel", namen: [{ name: "Muster", anlass: "heirat", datum: { text: "1950" } }] });
+  expect(uli.namen).toBeUndefined();
+  // Ohne die Hochzeit gibt es niemanden, dem der Name gehört.
+  expect(uebernimm(allein, "Uli", wie(liste).slice(1), wer)).toBe(allein);
+
+  const beide = vorschlaege(stand, eva, { ...leer, ehen: [zeile({ vorname: "Tom", datum: "2005", nameDanach: "Probe", partnerDanach: "Probe" })] });
+  const mit = uebernimm(stand, "Eva", wie(beide), wer);
+  expect([mit.personen.Eva!.namen?.[0]?.name, mit.personen.Tom!.namen?.[0]?.name, mit.personen.Eva!.nachname]).toEqual(["Probe", "Probe", "Muster"]);
+  expect(Object.keys(mit.personen)).toHaveLength(5);
+});
+
+test("Nur der Name ohne weitere Angaben zur Hochzeit geht nicht verloren", () => {
+  const roh = { schemaVersion: 1, personen: [{ ehen: [{ nameDanach: " Probe ", partnerDanach: 7 }, { nameDanach: "" }], nameDanach: "y".repeat(999), kinder: [{ nameDanach: "Probe" }] }] };
+  const [a] = liesAntwort(roh).personen;
+  expect(a!.ehen).toEqual([zeile({ nameDanach: "Probe" })]);
+  expect([a!.nameDanach!.length, a!.kinder]).toEqual([200, []]);
+  // Antworten aus früheren Fassungen kennen die Frage nicht.
+  expect(liesAntwort({ schemaVersion: 1, personen: [{ ehen: [{ vorname: "Tom" }] }] }).personen[0]).toEqual({ ...leer, ehen: [zeile({ vorname: "Tom" })] });
+  const liste = vorschlaege(stand, eva, { ...leer, ehen: a!.ehen });
+  expect(liste.map((v) => v.id)).toEqual(["ehe0-name"]);
+  expect(uebernimm(stand, "Eva", wie(liste), wer).personen.Eva!.namen).toMatchObject([{ name: "Probe", anlass: "heirat" }]);
+  const allein = { ...stand, personen: { ...stand.personen, Uli: person("Uli") } };
+  expect(uebernimm(allein, "Uli", wie(vorschlaege(allein, allein.personen.Uli!, { ...leer, nameDanach: "Probe" })), wer).personen.Uli!.namen).toMatchObject([{ name: "Probe" }]);
 });
 
 test("Gleiche Angaben sind kein Vorschlag, eine Geschichte wird angehängt", () => {

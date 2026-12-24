@@ -19,6 +19,7 @@ const zeile = (z: Ehe) => [[z.vorname, z.nachname].filter(Boolean).join(" "), da
 
 function beschreibe(v: Vorschlag): { titel: string; neu: string } {
   if (v.art === "ehe") return { titel: "Hochzeit", neu: zeile(v.ehe) };
+  if (v.art === "name") return { titel: v.wessen === "person" ? "Nachname nach der Heirat" : `Nachname nach der Heirat, ${v.von ?? "Partnerin oder Partner"}`, neu: v.name };
   if (v.art === "kind") return { titel: "Kind", neu: zeile(v.kind) };
   if (v.art === "nochJemand") {
     const { rolle, vorname, nachname, geburt, tod, andere } = v.wer;
@@ -101,14 +102,14 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
     [anfang, anfrage, antwort],
   );
   const [ziele, setzeZiele] = useState<Record<string, string>>({});
-  const zielVon = (personId: string, v: Vorschlag) => (v.art === "feld" ? undefined : (ziele[`${personId} ${v.id}`] ?? v.ziele[0]?.wert));
+  const zielVon = (personId: string, v: Vorschlag) => (v.art === "feld" ? undefined : (ziele[`${personId} ${(v.art === "name" && v.zu) || v.id}`] ?? v.ziele[0]?.wert));
   // Vorgewählt ist nur, was eine Lücke füllt. Ein neues Kind neben vorhandenen könnte doppelt sein.
   const [an, setzeAn] = useState<ReadonlySet<string>>(
     () =>
       new Set(
         teile.flatMap(({ person, inhalt, liste }) => [
           ...liste
-            .filter((v) => v.art !== "nochJemand" && !jetzigerWert(anfang, person, { vorschlag: v, ziel: v.art === "feld" ? undefined : v.ziele[0]!.wert }) && !(v.art !== "feld" && v.ziele.length > 1 && v.ziele[0]!.wert.startsWith("neu")))
+            .filter((v) => v.art !== "nochJemand" && !(v.art !== "feld" && !v.ziele.length) && !jetzigerWert(anfang, person, { vorschlag: v, ziel: v.art === "feld" ? undefined : v.ziele[0]!.wert }) && !(v.art !== "feld" && v.ziele.length > 1 && v.ziele[0]!.wert.startsWith("neu")) && !(v.art === "name" && !v.zu && v.ziele.length > 1))
             .map((v) => `${person.id} ${v.id}`),
           ...inhalt.fotos.map((f) => `${person.id} ${f}`),
         ]),
@@ -124,9 +125,13 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
     if (!neu.delete(schluessel)) neu.add(schluessel);
     setzeAn(neu);
   };
+  // Wen es noch nicht gibt, der bekommt auch keinen Namen: nur zusammen mit der Hochzeit.
+  const brauchtHochzeit = (personId: string, v: Vorschlag) =>
+    v.art === "name" && v.wessen === "partner" && !!v.zu && zielVon(personId, v) === "neu" && !an.has(`${personId} ${v.zu}`);
+  const gewaehlteVon = (personId: string, liste: Vorschlag[]) => liste.filter((v) => an.has(`${personId} ${v.id}`) && !brauchtHochzeit(personId, v));
   const bilderVon = (inhalt: Personenantwort) => bilder.filter((b) => inhalt.fotos.includes(b.id));
   const anzahl = teile.reduce(
-    (n, { person, inhalt, liste }) => n + [...liste, ...bilderVon(inhalt)].filter((x) => an.has(`${person.id} ${x.id}`)).length,
+    (n, { person, inhalt, liste }) => n + gewaehlteVon(person.id, liste).length + bilderVon(inhalt).filter((b) => an.has(`${person.id} ${b.id}`)).length,
     0,
   );
   const erste = anfang.personen[anfrage.personIds[0]!];
@@ -134,8 +139,7 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
   const fertig = async (uebernehmen: boolean) => {
     const trageAlleEin = (stand: Stammbaum, wer: Urheber) =>
       teile.reduce((s, { person, liste }) => {
-        const gewaehlt = liste.filter((v) => an.has(`${person.id} ${v.id}`));
-        return uebernimm(s, person.id, gewaehlt.map((v) => ({ vorschlag: v, ziel: zielVon(person.id, v), verborgen: !siehtMan(`${person.id} ${v.id}`, v) })), wer);
+        return uebernimm(s, person.id, gewaehlteVon(person.id, liste).map((v) => ({ vorschlag: v, ziel: zielVon(person.id, v), verborgen: !siehtMan(`${person.id} ${v.id}`, v) })), wer);
       }, stand);
     if (uebernehmen) {
       try {
@@ -194,7 +198,8 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
                   key={v.id}
                   vorschlag={v}
                   person={person}
-                  an={an.has(schluessel)}
+                  an={an.has(schluessel) && !brauchtHochzeit(person.id, v)}
+                  brauchtHochzeit={brauchtHochzeit(person.id, v)}
                   ziel={zielVon(person.id, v)}
                   onAn={() => schalte(schluessel)}
                   onZiel={(z) => setzeZiele({ ...ziele, [schluessel]: z })}
@@ -241,6 +246,8 @@ interface ZeileProps {
   vorschlag: Vorschlag;
   person: Person;
   an: boolean;
+  /** Partnerin oder Partner kommt erst mit der Hochzeit dazu. */
+  brauchtHochzeit: boolean;
   ziel?: string;
   onAn: () => void;
   onZiel: (ziel: string) => void;
@@ -249,7 +256,7 @@ interface ZeileProps {
   onSichtbar: (sichtbar: boolean) => void;
 }
 
-function Zeile({ vorschlag, person, an, ziel, onAn, onZiel, sichtbar, onSichtbar }: ZeileProps) {
+function Zeile({ vorschlag, person, an, brauchtHochzeit, ziel, onAn, onZiel, sichtbar, onSichtbar }: ZeileProps) {
   const { baum } = useStand();
   const { titel, neu } = beschreibe(vorschlag);
   const alt = jetzigerWert(baum, baum.personen[person.id] ?? person, { vorschlag, ziel });
@@ -258,7 +265,7 @@ function Zeile({ vorschlag, person, an, ziel, onAn, onZiel, sichtbar, onSichtbar
   return (
     <li className="py-3">
       <label className="flex cursor-pointer items-start gap-3">
-        <input type="checkbox" className="mt-1 size-5 shrink-0 accent-primary" checked={an} disabled={unmoeglich} onChange={onAn} />
+        <input type="checkbox" className="mt-1 size-5 shrink-0 accent-primary" checked={an} disabled={unmoeglich || brauchtHochzeit} onChange={onAn} />
         <span className="min-w-0 leading-snug">
           <span className="block text-muted-foreground">{titel}</span>
           <span className="block font-semibold whitespace-pre-line wrap-break-word">{neu}</span>
@@ -266,8 +273,9 @@ function Zeile({ vorschlag, person, an, ziel, onAn, onZiel, sichtbar, onSichtbar
         </span>
       </label>
       {vorschlag.art === "nochJemand" && <Dazu wer={vorschlag.wer} aehnliche={vorschlag.aehnliche} />}
-      {unmoeglich && <p className="mt-2 ml-8 font-medium">Es sind schon zwei Eltern eingetragen. Übernehmen lässt sich das so nicht.</p>}
-      {vorschlag.art !== "feld" && vorschlag.ziele.length > 1 && (
+      {unmoeglich && <p className="mt-2 ml-8 font-medium">{vorschlag.art === "name" ? "Dazu ist keine Hochzeit eingetragen." : "Es sind schon zwei Eltern eingetragen."} Übernehmen lässt sich das so nicht.</p>}
+      {brauchtHochzeit && <p className="mt-1 ml-8 text-muted-foreground">Geht nur zusammen mit der Hochzeit darüber.</p>}
+      {vorschlag.art !== "feld" && !(vorschlag.art === "name" && vorschlag.zu) && vorschlag.ziele.length > 1 && (
         <div className="mt-2 ml-8">
           <NativeSelect aria-label={`${titel} ${neu} eintragen bei`} value={ziel} onChange={(e) => onZiel(e.target.value)}>
             {vorschlag.ziele.map((z) => <NativeSelectOption key={z.wert} value={z.wert}>{z.name}</NativeSelectOption>)}

@@ -47,6 +47,8 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
 - Briefkasten (`functions/api/briefkasten/[[weg]].ts`, Cloudflare KV): `bitte:<Kennung>` und `antwort:<Kennung>`, beide
   verfallen nach 30 Tagen. Schreiben ohne Code geht nur zu einer offenen Bitte, höchstens 20 Mal und 8 MB.
 - Abholen: erst in Drive ablegen, dann im Briefkasten löschen. Damit gilt auch der Link nicht mehr.
+- Namen nach der Heirat stehen in der Antwort als `nameDanach` und `partnerDanach`; `=` heißt „Wie bisher“. Beide Felder
+  und `nameDanach` im Formular sind freiwillig, daher bleibt es bei `schemaVersion` 1 und alte Links gelten weiter.
 - Antworten kommen von außen: `liesAntwort` übernimmt nur bekannte Felder, Bilder werden neu gezeichnet.
 
 Die App merkt sich Konto, Datei-ID und zuletzt abgeglichene Fassung lokal (IndexedDB). Fehlen sie, sucht sie per
