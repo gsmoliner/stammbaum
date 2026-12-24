@@ -169,6 +169,15 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Haben zwei Geräte geändert, führt die App beides zusammen, auch bei derselben Person. Nur bei derselben Angabe zeigt
   sie beide Fassungen und fragt.
 
+### Bei WikiTree suchen
+- Auf der Personenkarte Verstorbener. Die Seite zeigt vorher, was an WikiTree geht (Vorname, Nachname, ein Jahr), gesucht
+  wird erst auf Knopfdruck. Ohne ungefähres Geburts- oder Sterbejahr gibt es keine Suche.
+- „Könnte passen“ nur, wenn Name und Daten zusammenpassen; andere Schreibweisen (Joseph, Matthias) zählen mit. Ein gleiches
+  Datum bei anderem Namen zählt nicht. „Passt nicht“ blendet einen Treffer dauerhaft aus.
+- „Verwandte zeigen“ nennt Eltern, Geschwister, Partner und Kinder und ob sie wohl schon im Stammbaum stehen. Übernommen
+  wird nichts: Was stimmt, trägt man selbst ein. „Link merken“ schreibt die Adresse in die vertrauliche Notiz.
+- Geht nur an der Hauptadresse und mit Internet, nicht für Gäste.
+
 ### Sicherung
 - Beim Start prüfen: letzte Sicherung älter als 7 Tage → neue Sicherung (`Sicherungen/` in Drive, GEDCOM +
   JSON, die letzten 12 behalten). Zusätzlich „Jetzt sichern“ und „Sicherung wiederherstellen“.

@@ -90,6 +90,9 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-24 | „Alles herunterladen“ als unverdichtete ZIP-Datei, selbst geschrieben | Jeder Computer öffnet sie. Fotos, PDF und Ton sind schon verdichtet, ein Paket brächte nichts. |
 | 2026-12-24 | Die ZIP-Datei nennt in `dateien.json`, welche Datei zu welchem Medium gehört; bei älteren wird nur ein eindeutiger Name zugeordnet | Gleichnamige Fotos ließen sich sonst vertauschen. Lieber fehlt ein Bild sichtbar, als dass das falsche dasteht. |
 | 2026-12-24 | Zurückgespielte Originale lädt die App nur hoch, wenn in Drive keines mit derselben Kennung liegt | Im selben Konto lägen sonst alle Fotos doppelt. |
+| 2026-12-24 | WikiTree-Treffer nur anzeigen, höchstens den Link behalten | WikiTrees Regeln für Apps: Daten nicht über die Sitzung hinaus speichern (https://www.wikitree.com/wiki/Help:App_Policies). |
+| 2026-12-24 | Suche bei WikiTree über eine Pages Function (`functions/api/wikitree`), die nichts speichert | WikiTree antwortet Browsern fremder Seiten nicht (kein `Access-Control-Allow-Origin`). Per POST, damit Namen in keiner Adresse stehen; nur für die eigene Seite; Lebende werden schon dort ausgesiebt. |
+| 2026-12-24 | Nur Verstorbene bei WikiTree suchen | Name und Jahr gehen an eine fremde Seite; das sollen Lebende selbst entscheiden. |
 | 2026-12-24 | Farbprofile und Größe je Gerät im Browser, nicht im Stammbaum | Jeder sieht anders gut; niemand soll dem anderen die Anzeige verstellen. |
 | 2026-12-24 | Schrift in den Kästchen des Baums in festen Maßen, „Groß“ vergrößert dort das ganze Bild | Die Kästchen haben feste Größen; größere Schrift allein würde abgeschnitten. |
 | 2026-12-24 | Hauptadresse ist `alois-ahnenbuch.pages.dev`; `gsmoliner.github.io/stammbaum` leitet weiter | Kürzere Adresse, und nur dort läuft der Briefkasten. |

@@ -9,7 +9,8 @@ Hauptnutzer zu umständlich und überladen.
 - **Hauptnutzer:** älterer Herr, langjähriger WinAhnen-Nutzer, arbeitet am **PC**. Er ist der Eigentümer der Daten.
 - **Weitere Bearbeiter:** Familienmitglieder, die er freigibt. Sie ergänzen gelegentlich, oft **am Handy**.
 - **Daten:** liegen im **Google Drive des Hauptnutzers** (JSON plus Fotos). Kein eigener Server; einzige Ausnahme ist
-  der Briefkasten für Ergänzungen bei Cloudflare, in dem nur Verschlüsseltes liegt.
+  der Briefkasten für Ergänzungen bei Cloudflare, in dem nur Verschlüsseltes liegt. Suchen bei WikiTree reicht
+  Cloudflare nur durch, ohne etwas zu speichern.
 - **Bestand:** knapp 500 Personen und gut 150 Familien aus WinAhnen, viele lange Lebensbeschreibungen, einige Fotos.
 - **Design:** angelehnt an familyremnants.com (ruhig, warm, Serifen-Überschriften, Seitenleiste, Baum in der
   Mitte, Details rechts). Nur Anmutung, kein Nachbau: keine Texte, Namen, Logos oder Grafiken von dort übernehmen.
@@ -49,8 +50,8 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
   `src/config.ts`. Der API-Schlüssel ist in Google Cloud auf die Pages-Adresse, die Picker-API und die
   Drive-API (Lesen über den Familien-Link) beschränkt.
 - Kein Tracking, keine Analyse-Dienste, keine Schriften oder Skripte von fremden Servern zur Laufzeit
-  (Schriften selbst ausliefern). Einzige Ausnahmen: Google-Anmeldung/Drive/Picker, die Kartenkacheln und der Briefkasten
-  (eigene Adresse, `functions/`).
+  (Schriften selbst ausliefern). Einzige Ausnahmen: Google-Anmeldung/Drive/Picker, die Kartenkacheln, der Briefkasten
+  und die Suche bei WikiTree (beide eigene Adresse, `functions/`).
 
 ## Daten-Sicherheit (verbindlich)
 - **Nichts still übernehmen:** Unsicheres (Import, Zusammenführen, Foto-Zuordnung) kommt auf eine Prüfliste, die
@@ -103,7 +104,7 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 | `src/drive/` | Anmeldung, Laden, Speichern, Zusammenführen, Fotos, Sicherung |
 | `src/views/` | Startseite, Personenkarte, Bearbeiten, Baum, Fächer, Zeitleiste, Karte, Prüfen, Buch, Präsentation |
 | `offline/` | Service Worker für „Ohne Internet“, Dateiliste setzt `vite.config.ts` ein |
-| `functions/` | Briefkasten für Ergänzungen, läuft bei Cloudflare Pages |
+| `functions/` | Briefkasten für Ergänzungen und Umweg zu WikiTree, laufen bei Cloudflare Pages |
 | `src/components/ui/` | shadcn/ui-Komponenten |
 | `tests/fixtures/` | Familie Muster (GEDCOM + JSON) |
 | `docs/` | Anforderungen, Datenmodell, Import, Entscheidungen, Einrichtung |
@@ -118,6 +119,7 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 - **Unscharfe Daten** („um 1900“, „1852“, „vor 1750“, Freitext) sind normal und dürfen nie verloren gehen.
 - **Kartenkacheln und Ortssuche:** OpenStreetMap-Nutzungsregeln einhalten (Quellenangabe, Nominatim höchstens
   1 Anfrage/s, Koordinaten in den Daten speichern statt neu suchen).
+- **WikiTree** erlaubt Apps nicht, Daten über die Sitzung hinaus zu behalten: nur anzeigen, höchstens den Link merken.
 - **GitHub Pages:** Vite `base` auf den Repo-Namen setzen.
 
 ## Roadmap

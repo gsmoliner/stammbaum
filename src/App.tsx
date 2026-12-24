@@ -49,6 +49,7 @@ import muster from "../tests/fixtures/familie-muster.json";
 
 // Formular und Zeichenbibliotheken erst laden, wenn sie gebraucht werden.
 const Bearbeiten = lazy(async () => ({ default: (await import("@/views/Bearbeiten")).Bearbeiten }));
+const Wikitree = lazy(async () => ({ default: (await import("@/views/Wikitree")).Wikitree }));
 const Diashow = lazy(async () => ({ default: (await import("@/views/Diashow")).Diashow }));
 const Familienbuch = lazy(async () => ({ default: (await import("@/views/Familienbuch")).Familienbuch }));
 const OrtZuordnen = lazy(async () => ({ default: (await import("@/views/OrtZuordnen")).OrtZuordnen }));
@@ -285,6 +286,7 @@ function Ansichten() {
               <Route path="/bitten/:id" element={<Bitten />} />
               <Route path="/ergaenzungen" element={<Ergaenzungen />} />
               <Route path="/ergaenzungen/:geheim" element={<AntwortPruefen />} />
+              <Route path="/wikitree/:id" element={<Wikitree />} />
               <Route path="/verlauf" element={<Verlauf />} />
               <Route path="/orte" element={<Orte />} />
               <Route path="/orte/:schluessel" element={<OrtZuordnen />} />
