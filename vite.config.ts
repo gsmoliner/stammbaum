@@ -14,7 +14,8 @@ function offline(): Plugin {
     name: "offline",
     apply: "build",
     generateBundle(_, bundle) {
-      const statisch = readdirSync(pfad("public"));
+      // Eigene Seiten öffnen nur mit Internet; Cloudflare leitet sie außerdem auf eine Adresse ohne Endung um.
+      const statisch = readdirSync(pfad("public")).filter((d) => !d.endsWith(".html"));
       // Schriftzeichen, die hier niemand braucht, holt der Browser bei Bedarf aus dem Netz.
       const gebaut = Object.keys(bundle).filter((d) => d.startsWith("assets/") && !/-(greek|cyrillic|vietnamese)/.test(d));
       const fassung = createHash("sha256").update(gebaut.join());

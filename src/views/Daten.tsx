@@ -8,6 +8,7 @@ import { Papierkorb } from "@/components/Papierkorb";
 import { Sicherungen } from "@/components/Sicherungen";
 import { Speicherampel } from "@/components/Speicherampel";
 import { Button } from "@/components/ui/button";
+import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { ladeAlsDatei } from "@/lib/ausgabe";
 import { ohneVertrauliches } from "@/model/verborgen";
 import { offlineMoeglich } from "@/lib/offline";
@@ -120,6 +121,7 @@ export function Daten() {
           </Abschnitt>
         </>
       )}
+      <DatenschutzLink />
     </div>
   );
 }

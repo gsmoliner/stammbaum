@@ -47,3 +47,20 @@ test("Anzeige: wählen wirkt sofort, bleibt nach dem Neuladen, Druck bleibt hell
   await page.emulateMedia({ colorScheme: "dark" });
   await expect.poll(() => grund(page)).toBe(dunkel);
 });
+
+test("Datenschutz: ohne Anmeldung lesbar und verlinkt", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.removeItem("beispiel"));
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Was ist das?" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  const fremde: string[] = [];
+  page.on("request", (r) => {
+    if (!r.url().startsWith("http://localhost")) fremde.push(r.url());
+  });
+  await page.getByRole("link", { name: "Datenschutz" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Datenschutz" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  expect(fremde).toEqual([]);
+  await page.getByRole("link", { name: /Zur App/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Willkommen" })).toBeVisible();
+});

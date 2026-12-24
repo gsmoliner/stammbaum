@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.25.0 | 2026-12-24 | Seite zum Datenschutz, von der Startseite und allen Links aus erreichbar |
 | 0.24.0 | 2026-12-24 | Verwandte schlagen im Ergänzungslink fehlende Personen vor; je Person einstellbar, ob Gäste sie sehen; vertrauliche Notiz |
 | 0.23.0 | 2026-12-24 | Gemeinsam bearbeiten: Bearbeiter einladen und zwischen eigenem und geteiltem Stammbaum wechseln; „Von diesem Gerät entfernen“ |
 | 0.22.1 | 2026-12-24 | Umzug auf die neue Adresse: Die alte leitet weiter, sobald alles in Google Drive liegt |
