@@ -158,7 +158,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 
 ### Anzeige
 - Seite „Anzeige“, auch für Gäste, gilt je Gerät: Größe Normal, Groß, Sehr groß (Schrift, Knöpfe und Kästchen im Baum);
-  Farben Hell (Voreinstellung), Warm, Dunkel, Hoher Kontrast oder wie das Gerät. Gedruckt wird immer hell.
+  Farben Hell (Voreinstellung), Warm, Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Dunkel, Nacht, Hoher Kontrast oder wie
+  das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.
 
 ### Ohne Internet
 - Je Gerät einschaltbar („Daten“, „Ohne Internet“), Voreinstellung aus. Dann öffnet die App samt Stammbaum und

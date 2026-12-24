@@ -7,6 +7,11 @@ import { richteAnzeigeEin } from "@/lib/anzeige";
 
 richteAnzeigeEin();
 
+// Cloudflare zeigt die App auch unter „/*“ und anderen falsch kopierten Namen; Ordner und der Teil nach „#“ bleiben.
+const { pathname, search, hash } = window.location;
+const ordner = pathname.replace(/[^/]+$/, "");
+if (ordner !== pathname) window.history.replaceState(null, "", `${ordner}${search}${hash}`);
+
 // Daten-Router statt <HashRouter>: Nur damit lässt sich das Verlassen eines ungespeicherten Formulars aufhalten.
 const router = createHashRouter([{ path: "*", element: <App /> }]);
 

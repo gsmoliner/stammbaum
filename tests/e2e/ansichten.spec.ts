@@ -230,6 +230,8 @@ test("Baum: Ausschnitt und Auswahl sind beim Zurückgehen unverändert", async (
 
 test("nach dem Speichern führt Zurück nicht wieder ins Formular", async ({ page }) => {
   await page.goto("./#/baum/p_friedrich");
+  // Den Weg merkt sich die App erst, wenn die Seite steht.
+  await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Friedrich Muster" })).toBeVisible();
   await page.goto("./#/person/p_andreas");
   await page.getByRole("link", { name: "Bearbeiten" }).click();
   await page.getByLabel("Beruf").fill("Tischler");

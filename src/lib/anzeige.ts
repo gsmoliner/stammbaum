@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from "react";
 
 /** Farben und Größe für dieses Gerät. Sie gehören nicht zum Stammbaum: Jeder stellt sie sich selbst ein. */
-export type Farben = "hell" | "dunkel" | "warm" | "kontrast" | "geraet";
+/** Zu jedem Profil gehört ein Satz Farben in index.css. */
+export const PROFILE = ["hell", "warm", "wald", "alpenblau", "weinrot", "lavendel", "foto", "dunkel", "nacht", "kontrast"] as const;
+export type Farben = (typeof PROFILE)[number] | "geraet";
 export type Groesse = "normal" | "gross" | "sehrgross";
 export interface Anzeige {
   farben: Farben;
@@ -10,7 +12,7 @@ export interface Anzeige {
 
 const SCHLUESSEL = "anzeige";
 export const FAKTOR: Record<Groesse, number> = { normal: 1, gross: 1.2, sehrgross: 1.4 };
-const FARBEN: Farben[] = ["hell", "dunkel", "warm", "kontrast", "geraet"];
+const FARBEN: Farben[] = [...PROFILE, "geraet"];
 
 const lies = (): Anzeige => {
   try {

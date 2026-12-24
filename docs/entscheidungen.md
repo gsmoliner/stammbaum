@@ -105,4 +105,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-24 | `schemaVersion` 4, obwohl nur Felder dazukamen | Eine ältere, noch offene Fassung der App würde ausgeblendete Personen sonst in den Familien-Link schreiben. |
 | 2026-12-24 | Sicherungen enthalten Vertrauliches (`RESN confidential`, `_VERTRAULICH`), die Datei für andere Programme nur den Vermerk, keine Notiz | Eine Sicherung muss alles wiederherstellen, die andere Datei gibt man weiter. |
 | 2026-12-24 | Datenschutz als eigene HTML-Seite neben der App, nicht als Ansicht darin | Google verlangt eine Adresse, die sich von der Startseite unterscheidet und ohne Anmeldung lesbar ist; ein Teil nach `#` zählt nicht als eigene Adresse. |
+| 2026-12-24 | Zehn feste Farbprofile, keine frei gemischten Farben | Vom Verwalter gewählt. Bei festen Farben prüft ein Test, dass Schrift und Linien überall gut lesbar sind. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |
