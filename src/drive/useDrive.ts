@@ -4,7 +4,7 @@ import { DriveAblage } from "@/drive/ablage";
 import { ladeGoogle, zugang } from "@/drive/anmeldung";
 import * as ergaenzungen from "@/drive/ergaenzungen";
 import { aktualisiereWennNoetig, darfTeilen, ladeLink, schalteLinkAb, speichereLink } from "@/drive/familienlink";
-import { gleicheFotosAb } from "@/drive/fotos";
+import { gleicheFotosAb, holeDatei } from "@/drive/fotos";
 import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
 import type { Stammbaum } from "@/model/typen";
 import { fotostand, verbindung } from "@/speicher/browser";
@@ -92,7 +92,7 @@ export function useDrive(
         await gleicheFotosAb(dateiId, fotos, () => aktuell.current, fotostand);
         // Nach den Fotos, damit auch neue dabei sind.
         const ablage = await ordner();
-        await aktualisiereWennNoetig(ablage, aktuell.current, fotos);
+        await aktualisiereWennNoetig(ablage, aktuell.current, fotos, holeDatei);
         if (Date.now() - zuletztGeholt.current < NACHSEHEN) return;
         zuletztGeholt.current = Date.now();
         zaehle(await ergaenzungen.hole(ablage));
@@ -125,9 +125,10 @@ export function useDrive(
         sicherungen: async () => sicherungen(await ordner()),
         sichereJetzt: async () => sichere(await ordner(), baum),
         stelleWiederHer,
+        holeDatei,
         familienlink: {
           lade: async () => ladeLink(await ordner()),
-          speichere: async (angaben) => speichereLink(await ordner(), aktuell.current, fotos, angaben),
+          speichere: async (angaben) => speichereLink(await ordner(), aktuell.current, fotos, holeDatei, angaben),
           schalteAb: async () => schalteLinkAb(await ordner()),
           darf: async () => {
             const dateiId = (await verbindung.lade())?.dateiId;

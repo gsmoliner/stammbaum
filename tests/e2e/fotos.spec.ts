@@ -105,3 +105,78 @@ test("Foto auf der Personenkarte: hinzufügen, beschriften, löschen und zurück
   await page.goto("./#/person/p_peter");
   await expect(page.getByRole("button", { name: "Vor dem Hof ansehen" })).toBeVisible();
 });
+
+test("Dokumente: ablegen, freigeben, auf dem zweiten Gerät und als Gast öffnen", async ({ page, google, browser }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Mit Google anmelden" }).click();
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles("tests/fixtures/familie-muster.ged");
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
+  const oeffne = async (seite: Page) => {
+    await seite.getByRole("main").getByRole("combobox").fill("Johann Mus");
+    await seite.getByRole("option", { name: /^Johann Muster/ }).first().click();
+    await expect(seite.getByRole("heading", { level: 1, name: "Johann Muster" })).toBeVisible();
+  };
+  await oeffne(page);
+
+  const feld = page.getByLabel("Dokument hinzufügen");
+  await feld.setInputFiles({ name: "film.mp4", mimeType: "video/mp4", buffer: Buffer.from("x") });
+  await expect(page.getByText("Diese Datei kennt die App nicht.")).toBeVisible();
+  await feld.setInputFiles({ name: "scan0001.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 Taufschein".padEnd(2_100_000)) });
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Titel").fill("Taufschein");
+  await dialog.getByRole("switch").click();
+  await pruefeLesbarkeit(page);
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+
+  await feld.setInputFiles(await bild(page, "brief.jpg", "#a75", 600, 900));
+  await dialog.getByLabel("Titel").fill("Brief an Theresia");
+  await dialog.getByLabel("Art").selectOption("Brief");
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("button", { name: /^Brief an Theresia/ })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: /^Brief an Theresia/ }).click();
+  await expect(dialog.getByText("Gäste sehen es nicht.")).toBeVisible();
+  await expect(dialog.getByRole("img", { name: "Brief an Theresia" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await expect.poll(() => google.finde("scan0001.pdf").length + google.finde("brief.jpg").length, { timeout: 15_000 }).toBe(2);
+  const ordner = google.finde("Dokumente");
+  expect(ordner).toHaveLength(1);
+  expect(google.finde("scan0001.pdf")[0]!.parents).toEqual([ordner[0]!.id]);
+  // Große PDF bleiben aus den Sammeldateien heraus, die jedes Gerät ganz lädt.
+  expect(sammlungen(google)).toHaveLength(1);
+  await expect.poll(() => google.finde("stammbaum.json")[0]!.inhalt).toContain("Brief an Theresia");
+
+  // Das zweite Gerät lädt das PDF erst beim Öffnen.
+  const zweites = await browser.newContext(test.info().project.use);
+  await google.richteEin(zweites);
+  const handy = await zweites.newPage();
+  await handy.goto("http://localhost:4173/stammbaum/");
+  await handy.getByRole("button", { name: "Mit Google anmelden" }).click();
+  await oeffne(handy);
+  await handy.getByRole("button", { name: /^Taufschein/ }).click();
+  const pdf = handy.getByRole("link", { name: "PDF öffnen" });
+  await expect(pdf).toBeVisible({ timeout: 10_000 });
+  expect(await pdf.evaluate(async (a: HTMLAnchorElement) => { const b = await (await fetch(a.href)).blob(); return [b.type, (await b.text()).trimEnd()]; })).toEqual(["application/pdf", "%PDF-1.4 Taufschein"]);
+
+  await page.goto("./#/teilen");
+  await page.getByLabel(/^Mindestens/).fill("Haus-Baum-Wiese-12");
+  await page.getByRole("button", { name: "Link erstellen" }).click();
+  await expect(page.getByText("Der Link ist fertig.")).toBeVisible({ timeout: 15_000 });
+  const gast = await zweites.newPage();
+  await gast.goto(await page.getByText(/#\/f\/d\d+$/).innerText());
+  await gast.getByLabel("Passwort").fill("haus baum wiese 12");
+  await gast.getByRole("button", { name: "Stammbaum öffnen" }).click();
+  await expect(gast.getByRole("heading", { name: "Wer bist du?" })).toBeVisible({ timeout: 15_000 });
+  await gast.goto("http://localhost:4173/stammbaum/#/personen");
+  await gast.getByRole("main").getByRole("link", { name: /^Johann Muster/ }).first().click();
+  await expect(gast.getByRole("button", { name: /^Taufschein/ })).toBeVisible();
+  await expect(gast.getByRole("button", { name: /^Brief/ })).toHaveCount(0);
+  await expect(gast.getByText("Dokument hinzufügen")).toHaveCount(0);
+  await gast.getByRole("button", { name: /^Taufschein/ }).click();
+  await expect(gast.getByRole("link", { name: "PDF öffnen" })).toBeVisible();
+  await expect(gast.getByRole("button", { name: "Angaben und Freigabe" })).toHaveCount(0);
+  await zweites.close();
+});

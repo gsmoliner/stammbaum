@@ -128,4 +128,4 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 4. Ansichten: Fächer, Zeitleiste, Karte der Orte.
 5. „Lücken und Fehler“, Familienbuch/Druck, Präsentationsmodus.
 6. Bearbeiter freigeben, Zusammenführen bei gleichzeitigen Änderungen, Änderungsverlauf.
-Nicht geplant: Sprachaufnahmen, Rezepte, DNA, Online-Abgleich mit fremden Stammbäumen.
+Nicht geplant: Tonaufnahme in der App (Dateien ablegen geht), Rezepte, DNA, Online-Abgleich mit fremden Stammbäumen.

@@ -1,4 +1,5 @@
-import { angaben, inhalt, JSON_ART, ladeHoch, legeOrdnerAn, ORDNER, suche, type Datei } from "@/drive/dateien";
+import { angaben, inhalt, inhaltRoh, JSON_ART, ladeHoch, legeOrdnerAn, ORDNER, suche, type Datei } from "@/drive/dateien";
+import { erstBeimOeffnen } from "@/model/dokumente";
 import type { Stammbaum } from "@/model/typen";
 import type { Fotoeintrag, Fotos } from "@/speicher/fotos";
 
@@ -62,7 +63,7 @@ export async function gleicheFotosAb(
     await fotos.lege(offen.map((e) => ({ ...fotos.eintrag(e.id)!, offen: false })));
     await stand.speichere(bekannt);
   }
-  await legeOriginaleAb(ordner, fotos);
+  await legeOriginaleAb(ordner, fotos, baum());
 }
 
 async function liesSammlung(id: string): Promise<Sammlung> {
@@ -78,7 +79,7 @@ async function uebernimm({ fotos: ferne }: Sammlung, nr: number, fotos: Fotos, b
   // Haben zwei gleichzeitig hochgeladen, kann ein Foto in Drive fehlen. Wer es noch hat, lädt es wieder hoch.
   const verloren = fotos
     .alle()
-    .filter((e) => !e.offen && sammlungVon(e.id) === nr && !(e.id in ferne) && e.id in baum.medien)
+    .filter((e) => !e.offen && sammlungVon(e.id) === nr && !(e.id in ferne) && e.id in baum.medien && !erstBeimOeffnen(baum.medien[e.id]!))
     .map((e) => ({ ...e, offen: true }));
   await fotos.lege([...neue, ...verloren]);
 }
@@ -101,15 +102,25 @@ async function ergaenze(id: string, offen: Fotoeintrag[], baum: Stammbaum): Prom
   return (await ladeHoch({}, daten, JSON_ART, id)).headRevisionId!;
 }
 
-/** Originale sind gewöhnliche Dateien im Ordner „Fotos“, zum Ansehen und Herunterladen in Google Drive. */
-async function legeOriginaleAb(ordner: string, fotos: Fotos) {
+/** Original eines Dokuments. Fehlt es oder hat es ein anderer angelegt, sieht die App es nicht. */
+export async function holeDatei(medienId: string): Promise<Blob | undefined> {
+  const [datei] = await suche({ medium: medienId });
+  return datei && new Blob([await inhaltRoh(datei.id)], { type: datei.mimeType });
+}
+
+/** Originale sind gewöhnliche Dateien in „Fotos“ und „Dokumente“, zum Ansehen und Herunterladen in Google Drive. */
+async function legeOriginaleAb(ordner: string, fotos: Fotos, baum: Stammbaum) {
   const offen = fotos.alle().filter((e) => e.original);
   if (!offen.length) return;
-  const [vorhanden] = await suche({ name: "Fotos", ordner, art: ORDNER });
-  const ziel = (vorhanden ?? (await legeOrdnerAn("Fotos", ordner))).id;
+  const ziele = new Map<string, string>();
   for (const e of offen) {
+    const ablage = baum.medien[e.id]?.dokument ? "Dokumente" : "Fotos";
+    if (!ziele.has(ablage)) {
+      const [vorhanden] = await suche({ name: ablage, ordner, art: ORDNER });
+      ziele.set(ablage, (vorhanden ?? (await legeOrdnerAn(ablage, ordner))).id);
+    }
     const { daten, name } = e.original!;
-    await ladeHoch({ name, parents: [ziel], appProperties: { medium: e.id } }, daten, daten.type || "application/octet-stream");
+    await ladeHoch({ name, parents: [ziele.get(ablage)!], appProperties: { medium: e.id } }, daten, daten.type || "application/octet-stream");
     const ohne = { ...fotos.eintrag(e.id)! };
     delete ohne.original;
     await fotos.lege([ohne]);

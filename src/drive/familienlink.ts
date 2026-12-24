@@ -16,6 +16,8 @@ const LINK = "familien-link.bin";
 const ANGABEN = "familien-link.json";
 /** Kleiner als in der App: Der Link wird meist am Handy unterwegs geöffnet. */
 const LAENGSTE_SEITE = 1000;
+/** Bei Urkunden muss die Schrift lesbar bleiben. */
+const SCHRIFTSTUECK = 1800;
 
 export interface Familienlink {
   dateiId: string;
@@ -41,6 +43,7 @@ export async function speichereLink(
   ordner: string,
   baum: Stammbaum,
   fotos: Fotos,
+  holeDatei: (medienId: string) => Promise<Blob | undefined>,
   { passwort, geschichten }: Pick<Familienlink, "passwort" | "geschichten">,
 ): Promise<Familienlink> {
   await fotos.oeffne();
@@ -48,7 +51,12 @@ export async function speichereLink(
   const bilder = new Map<string, Blob>();
   for (const id of Object.keys(gezeigt.medien)) {
     const e = fotos.eintrag(id);
-    if (e) bilder.set(id, await verkleinere(e.klein, LAENGSTE_SEITE));
+    const { dokument } = gezeigt.medien[id]!;
+    if (dokument && dokument.format !== "bild") {
+      const datei = e?.klein ?? (await holeDatei(id));
+      if (datei) bilder.set(id, datei);
+    }
+    else if (e) bilder.set(id, await verkleinere(e.klein, dokument ? SCHRIFTSTUECK : LAENGSTE_SEITE));
   }
   const zeit = new Date().toISOString();
   const tresor = await verschliesse(await packe({ baum: gezeigt, zeit, fotos: bilder }), passwort);
@@ -68,10 +76,10 @@ export async function speichereLink(
 const TAG = 24 * 60 * 60 * 1000;
 
 /** Hält einen bestehenden Link höchstens einmal am Tag von selbst aktuell, etwa wenn jemand gestorben ist. */
-export async function aktualisiereWennNoetig(ordner: string, baum: Stammbaum, fotos: Fotos): Promise<void> {
+export async function aktualisiereWennNoetig(ordner: string, baum: Stammbaum, fotos: Fotos, holeDatei: (medienId: string) => Promise<Blob | undefined>): Promise<void> {
   const link = await ladeLink(ordner);
   if (!link || Date.now() - Date.parse(link.zeit) < TAG || baum.meta.geaendert <= link.zeit) return;
-  await speichereLink(ordner, baum, fotos, link);
+  await speichereLink(ordner, baum, fotos, holeDatei, link);
 }
 
 /** Der Link führt danach ins Leere, auch für alle, die ihn schon haben. */

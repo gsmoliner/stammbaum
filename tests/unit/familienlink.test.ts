@@ -81,6 +81,30 @@ test("Auszug: nichts Privates bleibt irgendwo stehen", () => {
   expect(text).not.toContain("1960");
 });
 
+test("Auszug: Dokumente nur mit Einzelfreigabe und nie, wenn jemand Lebender dazugehört", () => {
+  const dokument = (frei: boolean, groesse = 1): Medium["dokument"] => ({ art: "urkunde", format: "pdf", groesse, ...(frei && { frei: true as const }) });
+  const mit: Stammbaum = {
+    ...familie,
+    personen: {
+      ...familie.personen,
+      alt: { ...familie.personen.alt!, dokumentIds: ["frei", "zu", "beide", "gross"] },
+      lebend: { ...familie.personen.lebend!, dokumentIds: ["beide"] },
+    },
+    medien: {
+      ...familie.medien,
+      frei: { ...medium("frei"), dokument: dokument(true) },
+      zu: { ...medium("zu"), titel: GEHEIM, dokument: dokument(false) },
+      beide: { ...medium("beide"), titel: GEHEIM, dokument: dokument(true) },
+      gross: { ...medium("gross"), titel: GEHEIM, dokument: dokument(true, 20_000_000) },
+    },
+  };
+  const gezeigt = auszug(mit, new Set(), JAHR);
+  expect(gezeigt.personen.alt!.dokumentIds).toEqual(["frei"]);
+  expect(gezeigt.personen.lebend!.dokumentIds).toBeUndefined();
+  expect(gezeigt.medien.frei).toMatchObject({ titel: "frei-titel", dateiname: "" });
+  expect(JSON.stringify(gezeigt)).not.toContain(GEHEIM);
+});
+
 test("Tresor: nur mit Passwort, Schreibweise egal, verändert heißt ungültig", async () => {
   const inhalt = new TextEncoder().encode("Familie Muster");
   const zu = await verschliesse(inhalt, "Haus-Baum-Wiese-12");

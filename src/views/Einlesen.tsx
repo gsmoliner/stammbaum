@@ -59,6 +59,8 @@ export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
     feld.value = "";
   };
 
+  const dokumente = Object.values(bisher?.medien ?? {}).filter((m) => m.dokument).length;
+
   const uebernimm = () => {
     if (!ergebnis) return;
     const { baum, hinweise } = ergebnis;
@@ -116,6 +118,7 @@ export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
               <AlertDialogDescription>
                 „{bisher.meta.titel}“ mit {Object.keys(bisher.personen).length} Personen wird durch die eingelesene Datei
                 ersetzt. Bis zur nächsten Änderung kannst du das rückgängig machen.
+                {dokumente > 0 && ` Abgelegte Dokumente (${dokumente}) kennt die Datei nicht, sie stehen danach bei niemandem mehr.`}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

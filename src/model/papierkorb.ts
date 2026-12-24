@@ -34,7 +34,7 @@ export function eintragName(baum: Stammbaum, { art, daten }: PapierkorbEintrag):
     return `Verbindung ${namen.join(" und ") || "ohne Personen"}`;
   }
   const { medium } = daten as GeloeschtesFoto;
-  return `Foto ${medium.titel ?? medium.dateiname}`;
+  return `${medium.dokument ? "Dokument" : "Foto"} ${medium.titel ?? medium.dateiname}`;
 }
 
 /** Holt eine Person samt ihren Verknüpfungen oder eine gelöste Familie zurück. */

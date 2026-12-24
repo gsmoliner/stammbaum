@@ -9,9 +9,22 @@ interface EintragV1 {
 }
 
 type StammbaumV1 = Omit<Stammbaum, "schemaVersion" | "verlauf"> & { schemaVersion: 1; verlauf?: EintragV1[] };
+type StammbaumV2 = Omit<Stammbaum, "schemaVersion"> & { schemaVersion: 2 };
 
 /** Hebt ältere Daten auf den heutigen Aufbau. Gleiche Daten ergeben immer dasselbe Ergebnis. */
-export function migriere(alt: StammbaumV1): Stammbaum {
+export function migriere(alt: StammbaumV1 | StammbaumV2 | Stammbaum): Stammbaum {
+  switch (alt.schemaVersion) {
+    case 1:
+      return migriere({ ...alt, schemaVersion: 2, verlauf: hebeVerlauf(alt) });
+    case 2:
+      // Dokumente kamen dazu; Vorhandenes bleibt, wie es ist.
+      return { ...alt, schemaVersion: 3 };
+    default:
+      return alt;
+  }
+}
+
+function hebeVerlauf(alt: StammbaumV1): VerlaufEintrag[] {
   const verlauf: VerlaufEintrag[] = [];
   for (const { zeit, von, art, id } of alt.verlauf ?? []) {
     let eintrag = verlauf.at(-1);
@@ -19,5 +32,5 @@ export function migriere(alt: StammbaumV1): Stammbaum {
     if (id in alt.personen && !eintrag.personen.includes(id)) eintrag.personen.push(id);
     if (art === "geloescht") eintrag.geloescht = [...(eintrag.geloescht ?? []), id];
   }
-  return { ...alt, schemaVersion: 2, verlauf };
+  return verlauf;
 }

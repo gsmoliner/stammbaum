@@ -76,4 +76,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-24 | Rückwege zusammen höchstens 400.000 Zeichen, die ältesten fallen zuerst weg | Der Verlauf wird bei jedem Speichern mit hochgeladen. Weiter zurück helfen die Sicherungen. |
 | 2026-12-24 | Mitgeschrieben wird an einer Stelle durch Vergleich zweier Stände, nicht in jeder Funktion | Neue Funktionen stehen so von selbst im Verlauf. |
 | 2026-12-24 | Beim Heben auf `schemaVersion` 2 bleibt die alte Datei in „Sicherungen“ liegen | Vor jeder Umstellung eine Sicherung (`docs/datenmodell.md`). |
+| 2026-12-24 | Dokumente stehen in einer eigenen Liste je Person, nicht bei den Fotos | Diashow, Familienbuch, GEDCOM und Gäste zeigen sie so nie versehentlich. |
+| 2026-12-24 | `schemaVersion` 3, obwohl nur Felder dazukamen | Eine ältere, noch offene Fassung der App würde Dokumente sonst als Fotos behandeln. |
+| 2026-12-24 | PDF und Ton bis 2 MB in die Sammeldateien, größere nur in den Ordner „Dokumente“ | Kleine sieht so jeder Bearbeiter. Große würde sonst jedes Gerät ganz laden; dafür öffnet sie in der App nur, wer sie abgelegt hat. |
+| 2026-12-24 | Tondateien ablegen ja, aufnehmen nein | Vom Nutzer gewünscht; Handys können schon aufnehmen. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

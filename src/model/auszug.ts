@@ -1,4 +1,5 @@
 import { lebtVielleicht, partnerIds } from "@/model/abfragen";
+import { hindernisFuerGaeste } from "@/model/dokumente";
 import { hauptfoto } from "@/model/fotos";
 import { leererStammbaum } from "@/model/leer";
 import { ortsschluessel } from "@/model/orte";
@@ -26,6 +27,11 @@ function ohneLeere<T extends object>(d: T): T {
  */
 export function auszug(baum: Stammbaum, geschichten: ReadonlySet<string>, jahr?: number): Stammbaum {
   const lebend = new Set(Object.values(baum.personen).filter((p) => lebtVielleicht(p, jahr)).map((p) => p.id));
+  // Nur einzeln freigegebene, und nie eines, das auch zu jemand Lebendem gehört.
+  const freie = (ids: string[] = []) => {
+    const frei = ids.filter((id) => baum.medien[id]?.dokument?.frei && !hindernisFuerGaeste(baum, baum.medien[id], jahr));
+    return frei.length ? frei : undefined;
+  };
   const personen: Record<string, Person> = {};
   for (const p of Object.values(baum.personen)) {
     const name = {
@@ -51,6 +57,7 @@ export function auszug(baum: Stammbaum, geschichten: ReadonlySet<string>, jahr?:
             ereignisse: ereignisse(p.ereignisse),
             medienIds: p.medienIds,
             hauptfotoId: p.hauptfotoId,
+            dokumentIds: freie(p.dokumentIds),
             notiz: geschichten.has(p.id) ? p.notiz : undefined,
           },
     );
@@ -69,13 +76,13 @@ export function auszug(baum: Stammbaum, geschichten: ReadonlySet<string>, jahr?:
     }),
   );
 
-  const gezeigt = Object.values(personen).flatMap((p) => p.medienIds);
+  const gezeigt = Object.values(personen).flatMap((p) => [...p.medienIds, ...(p.dokumentIds ?? [])]);
   const mitLebenden = new Set(Object.values(baum.personen).filter((p) => lebend.has(p.id)).flatMap((p) => p.medienIds));
   const medien: Record<string, Medium> = {};
   for (const id of gezeigt) {
     const m = baum.medien[id];
     // Dateiname und Titel können Namen und Anlässe von Lebenden nennen.
-    if (m) medien[id] = ohneLeere({ ...basis(m), dateiname: "", ...(!mitLebenden.has(id) && { titel: m.titel, datum: m.datum }) });
+    if (m) medien[id] = ohneLeere({ ...basis(m), dateiname: "", ...(m.dokument && { dokument: m.dokument }), ...(!mitLebenden.has(id) && { titel: m.titel, datum: m.datum }) });
   }
 
   const alle = [...Object.values(personen), ...Object.values(familien)].flatMap((d) => d.ereignisse);
