@@ -1,5 +1,7 @@
 import { Copy, KeyRound, Printer, RefreshCw, Share2, Unlink } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+import { PersonenSuche } from "@/components/PersonenSuche";
 import { QrBild } from "@/components/QrBild";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -12,6 +14,8 @@ import type { Familienlink } from "@/drive/familienlink";
 import { passwortVorschlag } from "@/lib/passwort";
 import { kurzName, lebensjahre, lebtVielleicht } from "@/model/abfragen";
 import { hindernisFuerGaeste } from "@/model/dokumente";
+import { imZweig } from "@/model/zweig";
+import type { Person } from "@/model/typen";
 import type { DriveZugang } from "@/stand/kontext";
 import { useStand } from "@/stand/kontext";
 
@@ -21,19 +25,21 @@ const adresseVon = (link: Familienlink) => `${window.location.origin}${import.me
 
 /** Stammbaum zum Lesen teilen: Link und QR-Code ohne Google-Anmeldung, mit Passwort und jederzeit abschaltbar. */
 export function FamilienLink() {
-  const { drive, beispiel } = useStand();
+  const { drive, beispiel, baum } = useStand();
+  const { id } = useParams();
+  const person = id ? baum.personen[id] : undefined;
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
     <div className="linkblatt mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 print:p-0">
       <div className="print:hidden">
-        <h1 className="text-3xl font-semibold sm:text-4xl">Familien-Link</h1>
+        <h1 className="text-3xl font-semibold sm:text-4xl">{id ? `Zweig ${person ? kurzName(person) : "einer gelöschten Person"} teilen` : "Familien-Link"}</h1>
         <p className="mt-2 text-lg">
-          Zeig den Stammbaum der ganzen Familie. Wer den Link und das Passwort hat, kann ihn ansehen, aber nichts ändern. Ein
+          {id ? "Zeig nur diesen Teil des Stammbaums: die Person, ihre Partner und alle Nachkommen samt deren Partnern." : "Zeig den Stammbaum der ganzen Familie."} Wer den Link und das Passwort hat, kann ihn ansehen, aber nichts ändern. Ein
           Google-Konto braucht dafür niemand.
         </p>
       </div>
       {drive && verbunden ? (
-        <Verwaltung link={drive.familienlink} />
+        <Verwaltung key={id ?? ""} link={drive.familienlink} zweigId={id} />
       ) : (
         <Kasten titel="Zuerst mit Google verbinden">
           <p>{beispiel ? "Das Beispiel lässt sich nicht teilen." : "Der Link liegt verschlüsselt in deinem Google Drive."}</p>
@@ -46,8 +52,9 @@ export function FamilienLink() {
 
 type Lage = "laedt" | "fremd" | "fehler" | "bereit";
 
-function Verwaltung({ link: zugang }: { link: DriveZugang["familienlink"] }) {
+function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink"]; zweigId?: string }) {
   const { baum } = useStand();
+  const [vorfahren, setzeVorfahren] = useState(false);
   const [lage, setzeLage] = useState<Lage>("laedt");
   const [link, setzeLink] = useState<Familienlink>();
   const [passwort, setzePasswort] = useState(passwortVorschlag);
@@ -62,25 +69,32 @@ function Verwaltung({ link: zugang }: { link: DriveZugang["familienlink"] }) {
     void (async () => {
       try {
         if (!(await anfang.darf())) return setzeLage("fremd");
-        const da = await anfang.lade();
+        const da = await anfang.lade(zweigId);
         if (da) {
           setzeLink(da);
           setzePasswort(da.passwort);
           setzeGeschichten(new Set(da.geschichten));
+          setzeVorfahren(!!da.zweig?.vorfahren);
         }
         setzeLage("bereit");
       } catch {
         setzeLage("fehler");
       }
     })();
-  }, [anfang]);
+  }, [anfang, zweigId]);
+  const personen = useMemo(() => {
+    if (!zweigId) return Object.values(baum.personen);
+    return [...imZweig(baum, { personId: zweigId, vorfahren }).personen].flatMap((id) => baum.personen[id] ?? []);
+  }, [baum, zweigId, vorfahren]);
 
   if (lage === "laedt") return <p role="status" className="mt-8 text-muted-foreground">Wird geladen …</p>;
   if (lage === "fremd") return <Kasten titel="Nur der Eigentümer kann teilen"><p>Dieser Stammbaum liegt in einem anderen Google Drive. Bitte frag dort nach dem Familien-Link.</p></Kasten>;
   if (lage === "fehler") return <Kasten titel="Google Drive ist gerade nicht erreichbar"><p>Bitte öffne diese Seite später noch einmal.</p></Kasten>;
 
   const kurz = passwort.replace(/[\s-]/g, "").length < KUERZESTES;
-  const veraendert = !!link && (passwort !== link.passwort || geschichten.size !== link.geschichten.length || link.geschichten.some((g) => !geschichten.has(g)));
+  const fehlt = !!zweigId && !(zweigId in baum.personen);
+  const zeigtDokumente = new Set(personen.flatMap((p) => p.dokumentIds ?? []));
+  const veraendert = !!link && (passwort !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || geschichten.size !== link.geschichten.length || link.geschichten.some((g) => !geschichten.has(g)));
   const tu = async (arbeit: () => Promise<string>) => {
     setzeWartet(true);
     setzeMeldung("");
@@ -93,24 +107,43 @@ function Verwaltung({ link: zugang }: { link: DriveZugang["familienlink"] }) {
   };
   const speichere = () =>
     tu(async () => {
-      setzeLink(await zugang.speichere({ passwort: passwort.trim(), geschichten: [...geschichten].filter((id) => id in baum.personen) }));
+      const zweig = zweigId ? { personId: zweigId, ...(vorfahren && { vorfahren }) } : undefined;
+      const da = new Set(personen.map((p) => p.id));
+      const frei = [...geschichten].filter((id) => da.has(id));
+      setzeLink(await zugang.speichere({ passwort: passwort.trim(), geschichten: frei, zweig }));
+      setzeGeschichten(new Set(frei));
       setzePasswort(passwort.trim());
       return link ? "Der Link zeigt jetzt den neuesten Stand." : "Der Link ist fertig.";
     });
 
   return (
     <>
-      {link && <Teilen link={link} titel={baum.meta.titel} />}
+      {link && !fehlt && <Teilen link={link} titel={zweigId ? `Zweig ${kurzName(baum.personen[zweigId]!)}` : baum.meta.titel} />}
       <div className="print:hidden">
+        {fehlt ? (
+          <Kasten titel="Diese Person gibt es nicht mehr">
+            <p>{link ? "Der Link zeigt noch den letzten Stand. Du kannst ihn hier abschalten." : "Dazu gibt es auch keinen Link."}</p>
+          </Kasten>
+        ) : (<>
+        {!zweigId && <Zweige alle={zugang.alle} />}
+        {zweigId && (
+          <Kasten titel="Wer gezeigt wird">
+            <div className="flex min-h-11 items-center gap-3">
+              <Switch id="mit-vorfahren" checked={vorfahren} onCheckedChange={setzeVorfahren} />
+              <Label htmlFor="mit-vorfahren" className="flex min-h-11 items-center text-base">Auch Eltern, Großeltern und weiter zurück</Label>
+            </div>
+            <p>Der Link zeigt {personen.length === 1 ? "1 Person" : `${personen.length} Personen`}. Geschwister und andere Verwandte fehlen darin.</p>
+          </Kasten>
+        )}
         <Kasten titel="Was der Link zeigt">
           <ul className="list-disc space-y-1 pl-5">
-            <li><strong>Von Lebenden</strong> nur Name, ein Foto und die Verwandtschaft. Derzeit sind das {Object.values(baum.personen).filter((p) => lebtVielleicht(p)).length} Personen. Ohne Sterbedatum gilt jemand im Zweifel als lebend.</li>
+            <li><strong>Von Lebenden</strong> nur Name, ein Foto und die Verwandtschaft. Derzeit sind das {personen.filter((p) => lebtVielleicht(p)).length} Personen. Ohne Sterbedatum gilt jemand im Zweifel als lebend.</li>
             <li><strong>Von Verstorbenen</strong> Lebensdaten, Orte, Beruf und Fotos. Todesursachen, Telefonnummern und Notizen zu einzelnen Ereignissen fehlen, weil darin Krankheiten stehen können.</li>
             <li><strong>Lebensgeschichten</strong> nur, wenn du sie unten einzeln freigibst.</li>
-            <li><strong>Dokumente</strong> nur, wenn du sie auf der Personenkarte einzeln freigibst. Derzeit: {Object.values(baum.medien).filter((m) => m.dokument?.frei && !hindernisFuerGaeste(baum, m)).length}.</li>
+            <li><strong>Dokumente</strong> nur, wenn du sie auf der Personenkarte einzeln freigibst. Derzeit: {Object.values(baum.medien).filter((m) => m.dokument?.frei && zeigtDokumente.has(m.id) && !hindernisFuerGaeste(baum, m)).length}.</li>
           </ul>
         </Kasten>
-        <Geschichten frei={geschichten} onFrei={setzeGeschichten} />
+        <Geschichten auswahl={personen} frei={geschichten} onFrei={setzeGeschichten} />
         <Kasten titel="Passwort">
           <Label htmlFor="link-passwort" className="text-base">Mindestens {KUERZESTES} Zeichen</Label>
           <div className="mt-1.5 flex flex-wrap gap-2">
@@ -119,11 +152,12 @@ function Verwaltung({ link: zugang }: { link: DriveZugang["familienlink"] }) {
           </div>
           <p className="mt-2 text-muted-foreground">Sag das Passwort am besten persönlich oder am Telefon weiter, getrennt vom Link.</p>
         </Kasten>
+        </>)}
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Button size="lg" onClick={() => void speichere()} disabled={wartet || kurz}>
+          {!fehlt && <Button size="lg" onClick={() => void speichere()} disabled={wartet || kurz}>
             {link ? <RefreshCw aria-hidden="true" /> : <Share2 aria-hidden="true" />}
             {wartet ? "Bitte warten …" : link ? (veraendert ? "Änderungen übernehmen" : "Jetzt aktualisieren") : "Link erstellen"}
-          </Button>
+          </Button>}
           {link && <Button size="lg" variant="outline" disabled={wartet} onClick={() => setzeAbschalten(true)}><Unlink aria-hidden="true" />Link abschalten</Button>}
         </div>
         <p role="status" className="mt-3 font-medium">{meldung}</p>
@@ -141,7 +175,7 @@ function Verwaltung({ link: zugang }: { link: DriveZugang["familienlink"] }) {
               variant="destructive"
               onClick={() =>
                 void tu(async () => {
-                  await zugang.schalteAb();
+                  await zugang.schalteAb(zweigId);
                   setzeLink(undefined);
                   setzePasswort(passwortVorschlag());
                   return "Der Link ist abgeschaltet.";
@@ -189,16 +223,47 @@ function Teilen({ link, titel }: { link: Familienlink; titel: string }) {
   );
 }
 
-function Geschichten({ frei, onFrei }: { frei: ReadonlySet<string>; onFrei: (frei: ReadonlySet<string>) => void }) {
+/** Bestehende Zweig-Links und der Weg zu einem neuen. */
+function Zweige({ alle }: { alle: DriveZugang["familienlink"]["alle"] }) {
   const { baum } = useStand();
+  const navigiere = useNavigate();
+  const [ids, setzeIds] = useState<string[]>([]);
+  const [laden] = useState(() => alle);
+  useEffect(() => {
+    // Ohne die Liste geht alles andere weiter; jeder Zweig ist auch über seine Person erreichbar.
+    laden().then((links) => setzeIds(links.flatMap((l) => l.zweig?.personId ?? []))).catch(() => {});
+  }, [laden]);
+  return (
+    <Kasten titel="Nur einen Zweig teilen">
+      <p className="mb-3">Such eine Person. Ihr eigener Link zeigt nur sie und ihre Nachkommen, mit eigenem Passwort.</p>
+      <PersonenSuche onWahl={(p) => void navigiere(`/teilen/${p.id}`)} platzhalter="Zweig ab …" />
+      {ids.length > 0 && (
+        <>
+          <h3 className="mt-4 font-semibold">Schon geteilt</h3>
+          <ul>
+            {ids.map((id) => (
+              <li key={id}>
+                <Link to={`/teilen/${id}`} className="flex min-h-11 items-center text-primary underline underline-offset-4">
+                  {baum.personen[id] ? kurzName(baum.personen[id]) : "Gelöschte Person"}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Kasten>
+  );
+}
+
+function Geschichten({ auswahl, frei, onFrei }: { auswahl: Person[]; frei: ReadonlySet<string>; onFrei: (frei: ReadonlySet<string>) => void }) {
   const [suche, setzeSuche] = useState("");
   const [mehr, setzeMehr] = useState(1);
   const personen = useMemo(
     () =>
-      Object.values(baum.personen)
+      auswahl
         .filter((p) => p.notiz && !lebtVielleicht(p))
         .sort((a, b) => a.nachname.localeCompare(b.nachname, "de") || a.vorname.localeCompare(b.vorname, "de")),
-    [baum],
+    [auswahl],
   );
   const treffer = personen.filter((p) => kurzName(p).toLowerCase().includes(suche.trim().toLowerCase()));
   if (!personen.length) return null;

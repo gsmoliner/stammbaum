@@ -7,6 +7,7 @@ Stammbaum/                      ← von der App angelegt; dieser Ordner wird fü
 ├── fotos-1.json … fotos-8.json ← alle Anzeigefassungen, gesammelt
 ├── familien-link.bin           ← verschlüsselter Auszug für Gäste, für alle mit Adresse lesbar
 ├── familien-link.json          ← Passwort, freigegebene Geschichten, Zeitpunkt; nur für den Eigentümer
+├── familien-link-<Person>.*    ← dasselbe je geteiltem Zweig, zusätzlich `zweig: { personId, vorfahren? }`
 ├── ergaenzungen.json           ← Bitten an Verwandte, private Schlüssel, Code des Briefkastens; nur für den Eigentümer
 ├── ergaenzung-….bin            ← abgeholte Antworten, verschlüsselt; bis 30 Tage nach dem Bearbeiten
 ├── Fotos/                      ← Originale in voller Größe unter ihrem Dateinamen

@@ -1,12 +1,14 @@
 import type { ZoomTransform } from "d3";
 import { useMemo, useRef, type PointerEvent } from "react";
 import { Navigate, useSearchParams } from "react-router";
-import { Details, Kaestchen, Linien, Scheidungszeichen, Zoomleiste } from "@/components/Baumteile";
+import { Details, Kaestchen, Linien, Scheidungszeichen, Seitenlegende, Zoomleiste } from "@/components/Baumteile";
 import { useAusschnitt, type Ausschnitt } from "@/lib/ausschnitt";
 import type { Baumbild } from "@/model/baumlayout";
 import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
+import { elternseiten, type Elternseite } from "@/model/seiten";
 import type { Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
+import { kurzName } from "@/model/abfragen";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt, useMerkzettel } from "@/stand/weg";
 
@@ -23,6 +25,7 @@ function Gesamt({ baum, mitteId }: { baum: Stammbaum; mitteId: string }) {
   const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", undefined);
   const gemerkt = useMerkzettel<ZoomTransform>("ausschnitt");
   const bild = useMemo(() => berechneGesamtbild(baum, mitteId), [baum, mitteId]);
+  const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
   const sichtbar = useRef<SVGRectElement>(null);
   const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, {
     kleinster: 0.05,
@@ -37,8 +40,14 @@ function Gesamt({ baum, mitteId }: { baum: Stammbaum; mitteId: string }) {
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <h1 className="text-xl font-semibold sm:text-3xl">Ganzer Stammbaum</h1>
           <p className="text-muted-foreground">{bild.kaesten.length} Personen, die ältesten Generationen oben</p>
+          {seiten.size > 0 && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <p>Von {kurzName(baum.personen[mitteId]!)} aus:</p>
+              <Seitenlegende seiten={seiten} />
+            </div>
+          )}
         </div>
-        <Ueberblick bild={bild} baum={baum} sichtbar={sichtbar} onZeige={zeige} />
+        <Ueberblick bild={bild} seiten={seiten} sichtbar={sichtbar} onZeige={zeige} />
         <div
           ref={flaeche}
           role="group"
@@ -55,6 +64,7 @@ function Gesamt({ baum, mitteId }: { baum: Stammbaum; mitteId: string }) {
                 klein
                 kasten={k}
                 person={baum.personen[k.personId]!}
+                seite={seiten.get(k.personId)}
                 istMitte={k.personId === mitteId}
                 gewaehlt={k.personId === gewaehltId}
                 onKlick={() => setzeGewaehltId(k.personId)}
@@ -87,13 +97,13 @@ function zeichneRahmen(rahmen: SVGRectElement | null, { x, y, breite, hoehe }: A
 
 interface UeberblickProps {
   bild: Baumbild;
-  baum: Stammbaum;
+  seiten: ReadonlyMap<string, Elternseite>;
   sichtbar: React.RefObject<SVGRectElement | null>;
   onZeige: (stelle: { x: number; y: number }) => void;
 }
 
 /** Kleines Bild des Ganzen; ein Klick springt an die Stelle. Für die Tastatur reicht das große Bild darunter. */
-function Ueberblick({ bild: { kaesten, rahmen }, baum, sichtbar, onZeige }: UeberblickProps) {
+function Ueberblick({ bild: { kaesten, rahmen }, seiten, sichtbar, onZeige }: UeberblickProps) {
   const springe = (e: PointerEvent<SVGSVGElement>) => {
     if (e.type === "pointermove" && !e.buttons) return;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse());
@@ -117,7 +127,7 @@ function Ueberblick({ bild: { kaesten, rahmen }, baum, sichtbar, onZeige }: Uebe
           y={k.y - KLEINER_KASTEN.hoehe / 2}
           width={KLEINER_KASTEN.breite}
           height={KLEINER_KASTEN.hoehe}
-          className={{ m: "fill-mann-rand", w: "fill-frau-rand", u: "fill-neutral-rand" }[baum.personen[k.personId]!.geschlecht]}
+          className={{ vater: "fill-vaterseite", mutter: "fill-mutterseite", keine: "fill-baumlinie/60" }[seiten.get(k.personId) ?? "keine"]}
         />
       ))}
       <rect ref={sichtbar} className="fill-primary/15 stroke-primary" strokeWidth={3} vectorEffect="non-scaling-stroke" />

@@ -80,4 +80,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-24 | `schemaVersion` 3, obwohl nur Felder dazukamen | Eine ältere, noch offene Fassung der App würde Dokumente sonst als Fotos behandeln. |
 | 2026-12-24 | PDF und Ton bis 2 MB in die Sammeldateien, größere nur in den Ordner „Dokumente“ | Kleine sieht so jeder Bearbeiter. Große würde sonst jedes Gerät ganz laden; dafür öffnet sie in der App nur, wer sie abgelegt hat. |
 | 2026-12-24 | Tondateien ablegen ja, aufnehmen nein | Vom Nutzer gewünscht; Handys können schon aufnehmen. |
+| 2026-12-24 | Zweig teilen: eigene Datei je Zweig, zugeschnitten erst nach dem Schutz der Lebenden | Ob ein Foto auch Lebende zeigt, lässt sich nur am ganzen Stammbaum erkennen. Der Rest steht gar nicht in der Datei, ist also nicht nur ausgeblendet. |
+| 2026-12-24 | Vater- und Mutterseite als farbiger Rand, die Fläche zeigt weiter das Geschlecht | Beide Angaben bleiben lesbar, und durch links und rechts auch ohne Farbensehen. |
 | 2026-12-23 | Familie Muster bleibt als „Beispiel ansehen“ erreichbar | Zum Ausprobieren ohne Anmeldung und ohne Risiko; dient zugleich den Tests. |

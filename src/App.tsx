@@ -249,7 +249,7 @@ function Ansichten() {
             <>
               <Route path="/person/:id/bearbeiten" element={<Bearbeiten />} />
               <Route path="/luecken" element={<Luecken />} />
-              <Route path="/teilen" element={<FamilienLink />} />
+              <Route path="/teilen/:id?" element={<FamilienLink />} />
               <Route path="/bitten/:id" element={<Bitten />} />
               <Route path="/ergaenzungen" element={<Ergaenzungen />} />
               <Route path="/ergaenzungen/:geheim" element={<AntwortPruefen />} />

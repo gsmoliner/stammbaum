@@ -1,4 +1,4 @@
-import { FileClock, GalleryHorizontalEnd, History, Network, Pencil, Printer, Send, Waypoints } from "lucide-react";
+import { FileClock, GalleryHorizontalEnd, History, Network, Pencil, Printer, Send, Share2, Waypoints } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -89,6 +89,11 @@ export function Personenkarte() {
           {drive && (
             <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
               <Link to={`/bitten/${id}`}><Send aria-hidden="true" />Um Ergänzung bitten</Link>
+            </Button>
+          )}
+          {drive && (
+            <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+              <Link to={`/teilen/${id}`}><Share2 aria-hidden="true" />Zweig teilen</Link>
             </Button>
           )}
         </Abschnitt>

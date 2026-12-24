@@ -20,10 +20,12 @@ export interface DriveZugang extends Fernzustand {
   /** PDF oder Ton zu einem Dokument, das noch nicht in diesem Browser liegt. */
   holeDatei: (medienId: string) => Promise<Blob | undefined>;
   familienlink: {
-    /** `undefined`, solange es keinen gibt. */
-    lade: () => Promise<Familienlink | undefined>;
-    speichere: (angaben: Pick<Familienlink, "passwort" | "geschichten">) => Promise<Familienlink>;
-    schalteAb: () => Promise<void>;
+    /** `undefined`, solange es keinen gibt. Mit Person: der Link für ihren Zweig. */
+    lade: (zweig?: string) => Promise<Familienlink | undefined>;
+    /** Der Link für alles und die Links für einzelne Zweige. */
+    alle: () => Promise<Familienlink[]>;
+    speichere: (angaben: Pick<Familienlink, "passwort" | "geschichten" | "zweig">) => Promise<Familienlink>;
+    schalteAb: (zweig?: string) => Promise<void>;
     /** Nur der Eigentümer der Daten darf teilen. */
     darf: () => Promise<boolean>;
   };

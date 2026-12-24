@@ -6,24 +6,28 @@ import { packe } from "@/lib/paket";
 import { verschliesse } from "@/lib/tresor";
 import { auszug } from "@/model/auszug";
 import type { Stammbaum } from "@/model/typen";
+import { schneideZu, type Zweig } from "@/model/zweig";
 import type { Fotos } from "@/speicher/fotos";
 
-const LINK = "familien-link.bin";
-/**
- * Passwort und Freigaben, damit der Eigentümer sie auf jedem Gerät wieder sieht. Die Datei liegt neben dem Stammbaum;
- * wer den Ordner öffnen darf, sieht dort ohnehin schon mehr, als der Link zeigt.
- */
-const ANGABEN = "familien-link.json";
+/** Ein Link für alles und je einer für jeden geteilten Zweig, erkennbar an der Kennung der Person. */
+const name = (endung: "bin" | "json", zweig?: string) => `familien-link${zweig ? `-${zweig}` : ""}.${endung}`;
+const ANGABEN = /^familien-link(-.+)?\.json$/;
 /** Kleiner als in der App: Der Link wird meist am Handy unterwegs geöffnet. */
 const LAENGSTE_SEITE = 1000;
 /** Bei Urkunden muss die Schrift lesbar bleiben. */
 const SCHRIFTSTUECK = 1800;
 
+/**
+ * Passwort und Freigaben, damit der Eigentümer sie auf jedem Gerät wieder sieht. Die Datei liegt neben dem Stammbaum;
+ * wer den Ordner öffnen darf, sieht dort ohnehin schon mehr, als der Link zeigt.
+ */
 export interface Familienlink {
   dateiId: string;
   passwort: string;
   /** Personen, deren Lebensgeschichte der Link zeigt. */
   geschichten: string[];
+  /** Zeigt nur diesen Teil; fehlt beim Link für alles. */
+  zweig?: Zweig;
   /** Letzte Aktualisierung. */
   zeit: string;
 }
@@ -33,9 +37,14 @@ export async function darfTeilen(stammbaumDatei: string): Promise<boolean> {
   return !!(await angaben(stammbaumDatei)).ownedByMe;
 }
 
-export async function ladeLink(ordner: string): Promise<Familienlink | undefined> {
-  const [datei] = await suche({ name: ANGABEN, ordner });
+export async function ladeLink(ordner: string, zweig?: string): Promise<Familienlink | undefined> {
+  const [datei] = await suche({ name: name("json", zweig), ordner });
   return datei && (JSON.parse(await inhalt(datei.id)) as Familienlink);
+}
+
+export async function ladeAlleLinks(ordner: string): Promise<Familienlink[]> {
+  const dateien = (await suche({ ordner })).filter((d) => ANGABEN.test(d.name));
+  return Promise.all(dateien.map(async (d) => JSON.parse(await inhalt(d.id)) as Familienlink));
 }
 
 /** Erstellt den Link oder bringt einen vorhandenen auf den neuesten Stand; die Adresse bleibt dabei gleich. */
@@ -44,10 +53,12 @@ export async function speichereLink(
   baum: Stammbaum,
   fotos: Fotos,
   holeDatei: (medienId: string) => Promise<Blob | undefined>,
-  { passwort, geschichten }: Pick<Familienlink, "passwort" | "geschichten">,
+  { passwort, geschichten, zweig }: Pick<Familienlink, "passwort" | "geschichten" | "zweig">,
 ): Promise<Familienlink> {
   await fotos.oeffne();
-  const gezeigt = auszug(baum, new Set(geschichten));
+  const alles = auszug(baum, new Set(geschichten));
+  // Erst danach zuschneiden: Ob ein Foto oder Dokument auch Lebende betrifft, entscheidet der ganze Stammbaum.
+  const gezeigt = zweig ? schneideZu(alles, zweig) : alles;
   const bilder = new Map<string, Blob>();
   for (const id of Object.keys(gezeigt.medien)) {
     const e = fotos.eintrag(id);
@@ -61,13 +72,13 @@ export async function speichereLink(
   const zeit = new Date().toISOString();
   const tresor = await verschliesse(await packe({ baum: gezeigt, zeit, fotos: bilder }), passwort);
 
-  const alt = await ladeLink(ordner);
+  const alt = await ladeLink(ordner, zweig?.personId);
   const daten = new Blob([tresor], { type: "application/octet-stream" });
-  const datei = await ladeHoch(alt ? {} : { name: LINK, parents: [ordner] }, daten, daten.type, alt?.dateiId);
-  const link: Familienlink = { dateiId: datei.id, passwort, geschichten, zeit };
-  const [vorhanden] = await suche({ name: ANGABEN, ordner });
+  const datei = await ladeHoch(alt ? {} : { name: name("bin", zweig?.personId), parents: [ordner] }, daten, daten.type, alt?.dateiId);
+  const link: Familienlink = { dateiId: datei.id, passwort, geschichten, ...(zweig && { zweig }), zeit };
+  const [vorhanden] = await suche({ name: name("json", zweig?.personId), ordner });
   // Erst merken, dann freigeben: Sonst könnte eine öffentliche Datei zurückbleiben, von der die App nichts weiß.
-  await ladeHoch(vorhanden ? {} : { name: ANGABEN, parents: [ordner] }, JSON.stringify(link), JSON_ART, vorhanden?.id);
+  await ladeHoch(vorhanden ? {} : { name: name("json", zweig?.personId), parents: [ordner] }, JSON.stringify(link), JSON_ART, vorhanden?.id);
   // Auch beim Aktualisieren: Vielleicht scheiterte die Freigabe beim ersten Mal.
   await gibOeffentlichFrei(datei.id);
   return link;
@@ -75,16 +86,19 @@ export async function speichereLink(
 
 const TAG = 24 * 60 * 60 * 1000;
 
-/** Hält einen bestehenden Link höchstens einmal am Tag von selbst aktuell, etwa wenn jemand gestorben ist. */
+/** Hält bestehende Links höchstens einmal am Tag von selbst aktuell, etwa wenn jemand gestorben ist. */
 export async function aktualisiereWennNoetig(ordner: string, baum: Stammbaum, fotos: Fotos, holeDatei: (medienId: string) => Promise<Blob | undefined>): Promise<void> {
-  const link = await ladeLink(ordner);
-  if (!link || Date.now() - Date.parse(link.zeit) < TAG || baum.meta.geaendert <= link.zeit) return;
-  await speichereLink(ordner, baum, fotos, holeDatei, link);
+  for (const link of await ladeAlleLinks(ordner)) {
+    if (Date.now() - Date.parse(link.zeit) < TAG || baum.meta.geaendert <= link.zeit) continue;
+    // Ohne die Person gibt es keinen Zweig mehr; der Link bleibt, wie er war, bis ihn jemand abschaltet.
+    if (link.zweig && !(link.zweig.personId in baum.personen)) continue;
+    await speichereLink(ordner, baum, fotos, holeDatei, link);
+  }
 }
 
 /** Der Link führt danach ins Leere, auch für alle, die ihn schon haben. */
-export async function schalteLinkAb(ordner: string): Promise<void> {
-  const link = await ladeLink(ordner);
+export async function schalteLinkAb(ordner: string, zweig?: string): Promise<void> {
+  const link = await ladeLink(ordner, zweig);
   // Im Papierkorb von Drive bliebe die Datei über den Link lesbar, daher endgültig löschen.
   if (link) {
     try {
@@ -93,7 +107,7 @@ export async function schalteLinkAb(ordner: string): Promise<void> {
       if (!(e instanceof DriveFehler && e.status === 404)) throw e;
     }
   }
-  for (const d of await suche({ name: ANGABEN, ordner })) await inDenPapierkorb(d.id);
+  for (const d of await suche({ name: name("json", zweig), ordner })) await inDenPapierkorb(d.id);
 }
 
 export class LinkUngueltig extends Error {

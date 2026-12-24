@@ -3,7 +3,7 @@ import type { Abgleich, Fernzustand } from "@/drive/abgleich";
 import { DriveAblage } from "@/drive/ablage";
 import { ladeGoogle, zugang } from "@/drive/anmeldung";
 import * as ergaenzungen from "@/drive/ergaenzungen";
-import { aktualisiereWennNoetig, darfTeilen, ladeLink, schalteLinkAb, speichereLink } from "@/drive/familienlink";
+import { aktualisiereWennNoetig, darfTeilen, ladeAlleLinks, ladeLink, schalteLinkAb, speichereLink } from "@/drive/familienlink";
 import { gleicheFotosAb, holeDatei } from "@/drive/fotos";
 import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
 import type { Stammbaum } from "@/model/typen";
@@ -127,9 +127,10 @@ export function useDrive(
         stelleWiederHer,
         holeDatei,
         familienlink: {
-          lade: async () => ladeLink(await ordner()),
+          lade: async (zweig) => ladeLink(await ordner(), zweig),
+          alle: async () => ladeAlleLinks(await ordner()),
           speichere: async (angaben) => speichereLink(await ordner(), aktuell.current, fotos, holeDatei, angaben),
-          schalteAb: async () => schalteLinkAb(await ordner()),
+          schalteAb: async (zweig) => schalteLinkAb(await ordner(), zweig),
           darf: async () => {
             const dateiId = (await verbindung.lade())?.dateiId;
             return !!dateiId && darfTeilen(dateiId);

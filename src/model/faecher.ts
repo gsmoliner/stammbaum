@@ -1,4 +1,4 @@
-import { elternVon } from "@/model/abfragen";
+import { vaterUndMutter } from "@/model/seiten";
 import type { Person, Stammbaum } from "@/model/typen";
 
 export interface Segment {
@@ -15,10 +15,7 @@ export function berechneFaecher(baum: Stammbaum, start: Person, generationen: nu
   const segmente: Segment[] = [{ schluessel: "0-0", person: start, generation: 0, platz: 0 }];
   for (const s of segmente) {
     if (s.generation === generationen || !s.person) continue;
-    const eltern = elternVon(baum, s.person);
-    // Ohne bekanntes Geschlecht kommt es auf die Reihenfolge an.
-    const mutter = eltern.find((e) => e.geschlecht === "w") ?? eltern[1];
-    const vater = eltern.find((e) => e !== mutter);
+    const { vater, mutter } = vaterUndMutter(baum, s.person);
     for (const [i, person] of [vater, mutter].entries()) {
       const platz = s.platz * 2 + i;
       segmente.push({ schluessel: `${s.generation + 1}-${platz}`, person, generation: s.generation + 1, platz });

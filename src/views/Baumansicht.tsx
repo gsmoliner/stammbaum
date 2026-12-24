@@ -2,7 +2,7 @@ import type { ZoomTransform } from "d3";
 import { Expand, Printer } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { Details, Kaestchen, Linien, Randknoepfe, Scheidungszeichen, Zoomleiste } from "@/components/Baumteile";
+import { Details, Kaestchen, Linien, Randknoepfe, Scheidungszeichen, Seitenlegende, Zoomleiste } from "@/components/Baumteile";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import { kurzName } from "@/model/abfragen";
 import { berechneBaum } from "@/model/baumlayout";
+import { elternseiten } from "@/model/seiten";
 import type { Person } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
@@ -47,6 +48,7 @@ function Baum({ mitteId, vollbild }: { mitteId: string; vollbild: boolean }) {
   const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", vollbild ? undefined : mitteId);
   const [neu, setzeNeu] = useState<{ person: Person; art: "vater" | "mutter" }>();
   const bild = useMemo(() => berechneBaum(baum, mitteId, { mitPartnern, nurLesen: !!gast }), [baum, mitteId, mitPartnern, gast]);
+  const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
   const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, unten: 16 } : { gemerkt });
   useGleiten(bild, mitteId, flaeche, ebene);
   const gewaehlt = gewaehltId ? baum.personen[gewaehltId] : undefined;
@@ -76,6 +78,7 @@ function Baum({ mitteId, vollbild }: { mitteId: string; vollbild: boolean }) {
           )}
         </div>
 
+        {!vollbild && <Seitenlegende seiten={seiten} />}
         <div
           ref={flaeche}
           role="group"
@@ -94,6 +97,7 @@ function Baum({ mitteId, vollbild }: { mitteId: string; vollbild: boolean }) {
                 key={k.schluessel}
                 kasten={k}
                 person={baum.personen[k.personId]!}
+                seite={seiten.get(k.personId)}
                 istMitte={!k.fehlt && k.personId === mitteId}
                 gewaehlt={!k.fehlt && k.personId === gewaehltId}
                 onKlick={() =>
@@ -106,6 +110,7 @@ function Baum({ mitteId, vollbild }: { mitteId: string; vollbild: boolean }) {
             ))}
             <Scheidungszeichen bild={bild} />
           </div>
+          {vollbild && <Seitenlegende seiten={seiten} className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 flex-col rounded-xl border border-input bg-card/90 px-3 py-2" />}
           {vollbild ? (
             <Randknoepfe vergroessere={vergroessere} passeEin={passeEin} mitPartnern={mitPartnern} onPartner={setzeMitPartnern} onZurueck={zurFamilie} />
           ) : (
