@@ -2,11 +2,12 @@ import type { ZoomTransform } from "d3";
 import { Printer, Settings2 } from "lucide-react";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
-import { Details, Ergaenzen, Kaestchen, Legende, Linien, Paare, Zoomleiste } from "@/components/Baumteile";
+import { Anfangshinweis, Details, Ergaenzen, Kaestchen, Legende, Linien, Mittenknoepfe, Paare, Zoomleiste } from "@/components/Baumteile";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { useAusschnitt, type Ausschnitt } from "@/lib/ausschnitt";
+import { hinweisErledigt } from "@/lib/hinweis";
 import { useRichtung } from "@/lib/richtung";
 import { useSchmal } from "@/lib/schmal";
 import type { Baumbild } from "@/model/baumlayout";
@@ -98,13 +99,18 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
                   seite={seiten.get(k.personId)}
                   istMitte={k.personId === mitteId}
                   gewaehlt={k.personId === gewaehltId}
-                  onKlick={() => setzeGewaehltId(k.personId)}
+                  onKlick={() => {
+                    setzeGewaehltId(k.personId);
+                    hinweisErledigt();
+                  }}
                   onFokus={() => zeige(k)}
                 />
               ))}
               <Paare bild={bild} onFokus={zeige} />
+              <Mittenknoepfe kaesten={bild.kaesten} mass={KLEINER_KASTEN} name="Zweig zeigen" onFokus={zeige} />
               {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KLEINER_KASTEN} onNeu={setzeNeu} />}
             </div>
+            <Anfangshinweis schmal={schmal} />
             <Zoomleiste schmal={schmal && liegend} vergroessere={vergroessere} passeEin={passeEin} />
           </div>
         </div>

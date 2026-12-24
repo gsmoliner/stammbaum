@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { alterText, geschwisterVon, lebensjahre } from "@/model/abfragen";
+import { alterText, elternVon, geschwisterVon, lebensjahre } from "@/model/abfragen";
 import { abstaende, berechneBaum, KASTEN } from "@/model/baumlayout";
 import { fehlendeEltern, loeschePerson, moeglicheVerwandte, neuePerson, verknuepfe } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
@@ -127,6 +127,22 @@ describe("Baum", () => {
     const x = (id: string) => kaesten.find((k) => k.personId === id && !k.fehlt)!.x;
     expect(Math.abs(x("p_gertrude") - x("p_friedrich"))).toBe(abstaende("runter").quer);
     expect(Math.abs(x("p_ingrid") - x("p_friedrich"))).toBe(abstaende("runter").quer);
+  });
+
+  test("„weitere Vorfahren“ steht genau dort, wo eingetragene Eltern fehlen, und klappt sie auf", () => {
+    const eltern = (id: string) => elternVon(baum, baum.personen[id]!).map((e) => e.id);
+    for (const id of Object.keys(baum.personen)) {
+      const bild = berechneBaum(baum, id, { mitPartnern: true, vorfahren: 1 });
+      const da = new Set(bild.kaesten.map((k) => k.personId));
+      for (const k of bild.kaesten.filter((k) => k.weiter)) {
+        expect(eltern(k.personId).length).toBeGreaterThan(0);
+        const danach = berechneBaum(baum, id, { mitPartnern: true, vorfahren: 1, aufgeklappt: [k.personId] });
+        const jetzt = new Set(danach.kaesten.map((x) => x.personId));
+        expect([...da, ...eltern(k.personId)].filter((p) => !jetzt.has(p))).toEqual([]);
+        expect(danach.kaesten.find((x) => x.personId === k.personId)?.weiter).toBeUndefined();
+      }
+      for (const e of eltern(id)) expect(!!bild.kaesten.find((k) => k.personId === e)?.weiter).toBe(eltern(e).length > 0);
+    }
   });
 
   test("fehlende Eltern erscheinen als leere Felder", () => {

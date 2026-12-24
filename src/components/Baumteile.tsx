@@ -1,4 +1,4 @@
-import { ArrowLeft, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, UsersRound, X } from "lucide-react";
+import { ArrowLeft, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, UsersRound, X } from "lucide-react";
 import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -9,9 +9,11 @@ import type { Bezug } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
 import type { useAusschnitt } from "@/lib/ausschnitt";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
+import { hinweisErledigt, useHinweisOffen } from "@/lib/hinweis";
 import { cn } from "@/lib/utils";
 import { alterText, familienVon, istVerstorben, kastenzeile, kurzName, lebensjahre, lebenszeile, paarname, partnerIn, vollerName } from "@/model/abfragen";
 import { KASTEN, type Baumbild, type Kasten, type Linie } from "@/model/baumlayout";
+import { fehlendeEltern } from "@/model/bearbeiten";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { aufsBild, istLiegend, type Richtung } from "@/model/richtung";
 import { hauptfoto } from "@/model/fotos";
@@ -111,7 +113,28 @@ interface ErgaenzenProps {
   onNeu: (bezug: Bezug) => void;
 }
 
-/** „+“ auf der Seite der Nachkommen, nur bei der gewählten Person: je Partnerschaft ein Kind, ohne Partner auch diesen. */
+const HUELLE = "absolute flex -translate-x-1/2 -translate-y-1/2 gap-2 print:hidden";
+
+/** Stelle vor einem Kästchen: mit `tief` über null auf der Seite der Nachkommen, darunter auf der der Vorfahren. */
+function ab(richtung: Richtung, von: { x: number; y: number }, tief: number) {
+  const v = aufsBild(richtung, [0, tief]);
+  return { left: von.x + v.x, top: von.y + v.y };
+}
+
+function Bildknopf({ className, ...props }: React.ComponentProps<"button">) {
+  return (
+    <button
+      type="button"
+      className={cn("flex h-11 cursor-pointer items-center gap-1 rounded-full border-2 border-primary bg-card px-3 text-[18px] whitespace-nowrap shadow-sm outline-none hover:bg-accent focus-visible:ring-4 focus-visible:ring-ring", className)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * „+“ bei der gewählten Person, für alle nach derselben Regel: fehlende Eltern auf der Seite der Vorfahren, auf der
+ * anderen je Partnerschaft ein Kind, ohne Partner auch diesen.
+ */
 export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProps) {
   const { baum, gast } = useStand();
   const kasten = bild.kaesten.find((k) => k.personId === person.id && !k.fehlt);
@@ -121,36 +144,105 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
     bild.linien.flatMap(({ zeichen: z }) => (z && person.familienIds.includes(z.familieId) ? [[z.familieId, z] as const] : [])),
   );
   const paare = familienVon(baum, person).filter((f) => partnerIn(baum, f, person));
-  // Liegend ist zwischen den Partnern Platz, sonst steht der Knopf vor den beiden Kästchen.
-  const ab = (von: { x: number; y: number }, tief: number) => {
-    const v = aufsBild(richtung, [0, tief]);
-    return { left: von.x + v.x, top: von.y + v.y };
-  };
+  // Nahe der Mitte steht dafür schon ein leeres Feld.
+  const eltern = bild.kaesten.some((k) => k.fehlt && k.personId === person.id) ? [] : fehlendeEltern(baum, person);
   const knopf = (bezug: Bezug, text: string, name: string) => (
-    <button
-      key={text}
-      type="button"
-      aria-label={name}
-      onClick={() => onNeu(bezug)}
-      className="flex h-11 cursor-pointer items-center gap-1 rounded-full border-2 border-dashed border-primary bg-card px-3 text-[18px] whitespace-nowrap shadow-sm outline-none hover:bg-accent focus-visible:ring-4 focus-visible:ring-ring"
-    >
+    <Bildknopf key={text} className="border-dashed" aria-label={name} onClick={() => onNeu(bezug)}>
       <Plus aria-hidden="true" className="size-[18px]" />
       {text}
-    </button>
+    </Bildknopf>
   );
-  const huelle = "absolute flex -translate-x-1/2 -translate-y-1/2 gap-2 print:hidden";
-  if (eigene.size) {
-    return [...eigene].map(([familieId, z]) => (
-      <div key={familieId} className={huelle} style={ab(z, liegend ? 66 : mass.hoehe / 2 + 25)}>
-        {knopf({ person, art: "kind", familieId }, "Kind", `Kind hinzufügen für ${paarname(baum, familieId)}`)}
-      </div>
-    ));
-  }
+  const rand = liegend ? mass.breite / 2 : mass.hoehe / 2;
+  // „weitere Vorfahren“ steht näher am Kästchen.
+  const weiter = kasten.weiter ? (liegend ? 215 : 50) : 0;
   return (
-    <div className={cn(huelle, liegend && "flex-col")} style={ab(kasten, liegend ? mass.breite / 2 + (paare.length ? 52 : 78) : mass.hoehe / 2 + 25)}>
-      {knopf({ person, art: "kind" }, "Kind", `Kind hinzufügen für ${kurzName(person)}`)}
-      {!paare.length && knopf({ person, art: "partner" }, "Partner/in", `Partner/in hinzufügen für ${kurzName(person)}`)}
+    <>
+      {eltern.length > 0 && (
+        <div className={cn(HUELLE, liegend && "flex-col")} style={ab(richtung, kasten, -(rand + (liegend ? 62 : 25) + weiter))}>
+          {eltern.map((art) => {
+            const wer = art === "vater" ? "Vater" : "Mutter";
+            return knopf({ person, art }, wer, `${wer} hinzufügen für ${kurzName(person)}`);
+          })}
+        </div>
+      )}
+      {/* Liegend ist zwischen den Partnern Platz, sonst steht der Knopf vor den beiden Kästchen, unter dem Zeichen in der Ecke. */}
+      {[...eigene].map(([familieId, z]) => (
+        <div key={familieId} className={HUELLE} style={ab(richtung, z, liegend ? 66 : rand + 32)}>
+          {knopf({ person, art: "kind", familieId }, "Kind", `Kind hinzufügen für ${paarname(baum, familieId)}`)}
+        </div>
+      ))}
+      {!eigene.size && (
+        <div className={cn(HUELLE, liegend && "flex-col")} style={ab(richtung, kasten, rand + (liegend ? (paare.length ? 52 : 78) : 32))}>
+          {knopf({ person, art: "kind" }, "Kind", `Kind hinzufügen für ${kurzName(person)}`)}
+          {!paare.length && knopf({ person, art: "partner" }, "Partner/in", `Partner/in hinzufügen für ${kurzName(person)}`)}
+        </div>
+      )}
+    </>
+  );
+}
+
+const ZU_DEN_VORFAHREN = { runter: ChevronsUp, hoch: ChevronsDown, rechts: ChevronsLeft, links: ChevronsRight };
+
+/** Am Rand des Bildes, wo die Eltern eingetragen, aber nicht mehr gezeichnet sind. */
+export function WeitereVorfahren({ bild, richtung, onAufklappen, onFokus }: { bild: Baumbild; richtung: Richtung; onAufklappen: (k: Kasten) => void; onFokus: (k: Kasten) => void }) {
+  const { baum } = useStand();
+  const Pfeil = ZU_DEN_VORFAHREN[richtung];
+  return bild.kaesten.filter((k) => k.weiter).map((k) => (
+    <div key={k.schluessel} className={HUELLE} style={ab(richtung, k, -(istLiegend(richtung) ? KASTEN.breite / 2 + 112 : KASTEN.hoehe / 2 + 25))}>
+      <Bildknopf
+        aria-label={`Weitere Vorfahren von ${kurzName(baum.personen[k.personId]!)}`}
+        onClick={() => onAufklappen(k)}
+        onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFokus(k)}
+      >
+        <Pfeil aria-hidden="true" className="size-[20px]" />
+        weitere Vorfahren
+      </Bildknopf>
     </div>
+  ));
+}
+
+interface MittenknoepfeProps {
+  kaesten: Kasten[];
+  mass: { breite: number; hoehe: number };
+  /** Was der Knopf in diesem Bild bewirkt, für Vorlesen und Hinweis. */
+  name: "In die Mitte" | "Zweig zeigen";
+  /** Zusatz zur Adresse. */
+  frage?: string;
+  onFokus: (k: Kasten) => void;
+}
+
+/** Das kleine Zeichen unten rechts am Kästchen. Eigener Knopf, denn das Kästchen selbst wählt nur aus. */
+export function Mittenknoepfe({ kaesten, mass, name, frage = "", onFokus }: MittenknoepfeProps) {
+  const { baum } = useStand();
+  const navigiere = useNavigate();
+  return kaesten.map((k) => (
+    <button
+      key={k.schluessel}
+      type="button"
+      data-blende
+      title={name === "In die Mitte" ? "In die Mitte stellen und mehr Verwandte zeigen" : "Nur den Zweig dieser Person zeigen"}
+      aria-label={`${name}: ${kurzName(baum.personen[k.personId]!)}`}
+      style={{ left: k.x + mass.breite / 2 - 26, top: k.y + mass.hoehe / 2 - 26 }}
+      className="group absolute flex size-[44px] cursor-pointer items-center justify-center outline-none print:hidden"
+      onClick={() => void navigiere(`/baum/${k.personId}${frage}`)}
+      onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFokus(k)}
+    >
+      <span className="flex size-[30px] items-center justify-center rounded-full border-2 border-primary bg-card shadow-sm group-hover:bg-primary group-hover:text-primary-foreground group-focus-visible:ring-4 group-focus-visible:ring-ring">
+        <Network aria-hidden="true" className="size-[17px]" />
+      </span>
+    </button>
+  ));
+}
+
+/** Einmal je Gerät, bis jemand eine Person anklickt oder den Hinweis schließt. */
+export function Anfangshinweis({ schmal, className }: { schmal: boolean; className?: string }) {
+  const { gast } = useStand();
+  if (!useHinweisOffen() || gast) return null;
+  return (
+    <p className={cn("pointer-events-none absolute top-3 left-1/2 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 rounded-xl border border-input bg-card py-1 pl-4 shadow-md print:hidden", className)}>
+      Person {schmal ? "antippen" : "anklicken"}, um Verwandte hinzuzufügen
+      <Button variant="ghost" size="icon" className="pointer-events-auto shrink-0" aria-label="Hinweis schließen" onClick={hinweisErledigt}><X /></Button>
+    </p>
   );
 }
 
@@ -286,12 +378,6 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort,
         )}
         {seite && <span className="sr-only">, Seite {seite === "vater" ? "des Vaters" : "der Mutter"}</span>}
       </span>
-      {kasten.mehr && (
-        <span className="absolute -right-[9px] -bottom-[9px] flex size-[27px] items-center justify-center rounded-full border border-baumlinie bg-card">
-          <Network aria-hidden="true" className="size-[16px]" />
-          <span className="sr-only">Weitere Angehörige nicht im Bild</span>
-        </span>
-      )}
     </button>
   );
 }
@@ -406,6 +492,9 @@ export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", fr
         </div>
         {!gast && (
           <div className="flex flex-wrap gap-2 *:flex-1 lg:hidden">
+            {fehlendeEltern(baum, person).map((art) => (
+              <Button key={art} variant="outline" className="border-input bg-card" onClick={() => onNeu({ person, art })}><Plus aria-hidden="true" />{art === "vater" ? "Vater" : "Mutter"}</Button>
+            ))}
             <Button variant="outline" className="border-input bg-card" onClick={() => onNeu({ person, art: "kind" })}><Plus aria-hidden="true" />Kind</Button>
             {!familienVon(baum, person).some((f) => partnerIn(baum, f, person)) && (
               <Button variant="outline" className="border-input bg-card" onClick={() => onNeu({ person, art: "partner" })}><Plus aria-hidden="true" />Partner/in</Button>
