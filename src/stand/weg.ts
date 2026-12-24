@@ -56,6 +56,7 @@ const SEITEN: Record<string, string> = {
   "/teilen": "Zurück zum Familien-Link",
   "/buch": "Zurück zum Familienbuch",
   "/karte": "Zurück zur Karte",
+  "/orte": "Zurück zu „Orte zuordnen“",
   "/faecher": "Zurück zum Fächer",
   "/zeitleiste": "Zurück zur Zeitleiste",
 };

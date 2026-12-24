@@ -47,6 +47,7 @@ export function OrteSuchen({ offene, onFertig, onZu }: Props) {
 
   const gefunden = ergebnisse.filter((e) => e.fund);
   const passend = gefunden.filter((e) => e.passt);
+  const fehlende = ergebnisse.filter((e) => !e.fund);
   const minuten = Math.ceil((offene.length * 1.2) / 60);
   return (
     <Dialog open onOpenChange={(offen) => !offen && onZu()}>
@@ -76,9 +77,18 @@ export function OrteSuchen({ offene, onFertig, onZu }: Props) {
           <>
             <p>
               {gefunden.length} von {ergebnisse.length} gefunden. Bitte schau durch, ob alles stimmt, und nimm das Häkchen
-              weg, wo der Fund nicht passt. Fehlende Orte setzt du später selbst auf die Karte.
+              weg, wo der Fund nicht passt. Den Rest ordnest du danach selbst zu.
             </p>
-            <ul className="divide-y rounded-xl border bg-card px-3">
+            {fehlende.length > 0 && (
+              <section>
+                <h3 className="text-xl font-semibold">Nicht gefunden ({fehlende.length})</h3>
+                <ul className="mt-1 list-disc pl-6">
+                  {fehlende.map(({ ort }) => <li key={ort.schluessel}>{ort.name}</li>)}
+                </ul>
+              </section>
+            )}
+            {gefunden.length > 0 && <h3 className="text-xl font-semibold">Gefunden ({gefunden.length})</h3>}
+            <ul className="divide-y rounded-xl border bg-card px-3 empty:hidden">
               {gefunden.map(({ ort, fund, passt }) => (
                 <li key={ort.schluessel}>
                   <label className="flex min-h-14 cursor-pointer items-center gap-3 py-2">
@@ -99,12 +109,11 @@ export function OrteSuchen({ offene, onFertig, onZu }: Props) {
             <div className="sticky -bottom-6 -mx-1 flex flex-wrap gap-2 bg-background px-1 py-3">
               <Button
                 size="lg"
-                disabled={!passend.length}
                 onClick={() =>
                   onFertig(Object.fromEntries(passend.map(({ ort, fund }) => [ort.schluessel, { name: ort.name, lat: fund!.lat, lon: fund!.lon, quelle: "nominatim" }])))
                 }
               >
-                {passend.length === 1 ? "1 Ort übernehmen" : `${passend.length} Orte übernehmen`}
+                {!passend.length ? "Weiter zum Zuordnen" : passend.length === 1 ? "1 Ort übernehmen" : `${passend.length} Orte übernehmen`}
               </Button>
               {ergebnisse.length < offene.length && <Button size="lg" variant="outline" onClick={() => void suche()}>Weitersuchen</Button>}
             </div>

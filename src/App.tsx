@@ -30,6 +30,7 @@ import { Gast } from "@/views/Gast";
 import { Gastseite } from "@/views/Gastseite";
 import { Luecken } from "@/views/Luecken";
 import { Mehr } from "@/views/Mehr";
+import { Orte } from "@/views/Orte";
 import { Personenkarte } from "@/views/Personenkarte";
 import { Pruefliste } from "@/views/Pruefliste";
 import { Verwandt } from "@/views/Verwandt";
@@ -42,6 +43,7 @@ import muster from "../tests/fixtures/familie-muster.json";
 const Bearbeiten = lazy(async () => ({ default: (await import("@/views/Bearbeiten")).Bearbeiten }));
 const Diashow = lazy(async () => ({ default: (await import("@/views/Diashow")).Diashow }));
 const Familienbuch = lazy(async () => ({ default: (await import("@/views/Familienbuch")).Familienbuch }));
+const OrtZuordnen = lazy(async () => ({ default: (await import("@/views/OrtZuordnen")).OrtZuordnen }));
 const Karte = lazy(async () => ({ default: (await import("@/views/Karte")).Karte }));
 const Faecher = lazy(async () => ({ default: (await import("@/views/Faecher")).Faecher }));
 const Gesamtansicht = lazy(async () => ({ default: (await import("@/views/Gesamtansicht")).Gesamtansicht }));
@@ -250,6 +252,8 @@ function Ansichten() {
               <Route path="/bitten/:id" element={<Bitten />} />
               <Route path="/ergaenzungen" element={<Ergaenzungen />} />
               <Route path="/ergaenzungen/:geheim" element={<AntwortPruefen />} />
+              <Route path="/orte" element={<Orte />} />
+              <Route path="/orte/:schluessel" element={<OrtZuordnen />} />
               <Route path="/daten" element={<Daten />} />
               <Route path="/fotos" element={<FotosEinlesen />} />
               <Route path="/pruefliste" element={<Pruefliste />} />

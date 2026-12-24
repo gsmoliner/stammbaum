@@ -335,35 +335,75 @@ test("Fächer: Antippen stellt den Vorfahren in die Mitte, gedruckt eine Seite",
   expect(await seiten()).toBe(1);
 });
 
-test("Karte: Orte suchen, prüfen, übernehmen und von Hand setzen", async ({ page }) => {
+test("Karte: Orte suchen, prüfen, übernehmen und den Rest selbst zuordnen", async ({ page }) => {
   const gefragt: string[] = [];
   await page.route("https://tile.openstreetmap.org/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg'/>" }));
   await page.route("https://nominatim.openstreetmap.org/**", (r) => {
     const q = new URL(r.request().url()).searchParams.get("q")!;
     gefragt.push(q);
-    return r.fulfill({ json: gefragt.length === 2 ? [] : [{ lat: String(47 + gefragt.length / 20), lon: String(14 + gefragt.length / 20), display_name: `${q}, Musterland` }] });
+    const fehlt = ["Oberprob", "Hinterskizz", "Galizien"].includes(q);
+    return r.fulfill({ json: fehlt ? [] : [{ lat: String(47 + gefragt.length / 20), lon: String(14 + gefragt.length / 20), display_name: `${q}, Musterland` }] });
   });
   await page.goto("./#/karte");
-  await expect(page.getByText(/Orte fehlen noch auf der Karte/)).toBeVisible();
+  await expect(page.getByText(/6 Orte fehlen noch auf der Karte/)).toBeVisible();
   await pruefeLesbarkeit(page);
   await page.getByRole("button", { name: "Orte finden" }).click();
   await page.getByRole("button", { name: "Orte suchen" }).click();
-  await expect.poll(() => gefragt.length, { timeout: 15_000 }).toBeGreaterThanOrEqual(5);
-  await page.getByRole("button", { name: "Anhalten" }).click();
-  await expect(page.getByText(/gefunden\. Bitte schau durch/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nicht gefunden (3)" })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("checkbox").first().uncheck();
   await pruefeLesbarkeit(page);
-  await page.getByRole("button", { name: /Orte? übernehmen$/ }).click();
-  const punkte = page.locator("path.leaflet-interactive");
-  await expect.poll(() => punkte.count()).toBeGreaterThanOrEqual(2);
-  const vorher = await punkte.count();
+  await page.getByRole("button", { name: "2 Orte übernehmen" }).click();
   expect(gefragt.every((q) => !/\d/.test(q))).toBe(true);
 
-  await page.getByRole("button", { name: /noch nicht auf der Karte/ }).first().click();
-  await page.getByRole("button", { name: "Auf die Karte setzen" }).click();
-  await page.locator(".leaflet-container").click({ position: { x: 40, y: 60 } });
-  await expect(page.getByRole("button", { name: "Liegt woanders" })).toBeVisible();
-  await expect(punkte).toHaveCount(vorher + 1);
+  await expect(page.getByRole("heading", { level: 1, name: "Orte zuordnen" })).toBeVisible();
+  await expect(page.getByText(/^4 Orte liegen noch nicht/)).toBeVisible();
+  await pruefeLesbarkeit(page);
+  const haupt = page.getByRole("main");
+
+  // Anders suchen und einen Treffer wählen.
+  await haupt.getByRole("link", { name: /Hinterskizz/ }).click();
+  const hier = page.getByRole("button", { name: "Hier liegt der Ort" });
+  await expect(hier).toBeDisabled();
+  await page.getByRole("textbox").fill("Skizzing");
+  await page.getByRole("button", { name: "Suchen", exact: true }).last().click();
+  await page.getByRole("button", { name: "Skizzing, Musterland" }).click();
+  await expect(page.locator(".leaflet-marker-icon")).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await hier.click();
+  await expect(page.getByText(/^3 Orte liegen noch nicht/)).toBeVisible();
+
+  // Wie ein bekannter Ort.
+  await haupt.getByRole("link", { name: /Oberprob/ }).click();
+  await page.getByRole("textbox").fill("Skizz");
+  await page.getByRole("group", { name: "Derselbe Ort wie einer auf deiner Karte?" }).getByRole("button", { name: "Hinterskizz" }).click();
+  await hier.click();
+
+  // Kein Ort.
+  await haupt.getByRole("link", { name: /Galizien/ }).click();
+  await page.getByRole("button", { name: "Das ist kein Ort" }).click();
+  await expect(page.getByText(/^1 Ort liegt noch nicht/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Kein Ort (1)" })).toBeVisible();
+
+  // Mit der Nadel, ohne Suche.
+  await haupt.getByRole("list").first().getByRole("link").click();
+  await page.locator(".leaflet-container").click({ position: { x: 90, y: 90 } });
+  await hier.click();
+  await expect(page.getByText("Alle Orte sind zugeordnet.")).toBeVisible();
+
+  // Auf der Karte: zusammengefasst, wieder trennen, Schreibweise ausbessern.
+  await page.getByRole("link", { name: "Zur Karte der Orte" }).click();
+  await expect(page.locator("path.leaflet-interactive")).toHaveCount(4);
+  await page.getByRole("button", { name: /^Oberprob/ }).click();
+  await expect(page.getByText("auch: Hinterskizz")).toBeVisible();
+  await page.getByRole("link", { name: "Ort berichtigen" }).click();
+  await page.getByRole("button", { name: "Hinterskizz liegt woanders" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Wo liegt „Hinterskizz“?" })).toBeVisible();
+  await page.getByRole("button", { name: "Schreibweise überall korrigieren" }).click();
+  await page.getByLabel("Richtig heißt es").fill("Hinterskizze");
+  await expect(page.getByText(/^Hinterskizz.* → Hinterskizze/)).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Überall ändern" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Wo liegt „Hinterskizze“?" })).toBeVisible();
 });
 
 test("Diashow: weiter mit Taste und Knopf, anhalten, beenden führt zurück", async ({ page }) => {
