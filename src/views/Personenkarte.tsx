@@ -1,4 +1,4 @@
-import { EyeOff, FileClock, GalleryHorizontalEnd, History, Network, Pencil, Printer, Send, Share2, Waypoints } from "lucide-react";
+import { EyeOff, FileClock, GalleryHorizontalEnd, History, Network, Pencil, Printer, SearchCheck, Send, Share2, Waypoints } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -8,7 +8,7 @@ import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { Vorlesen } from "@/components/Vorlesen";
 import { Button } from "@/components/ui/button";
-import { alterText, EREIGNIS_NAMEN, lebenszeile, nachZeit, vollerName } from "@/model/abfragen";
+import { alterText, EREIGNIS_NAMEN, lebenszeile, lebtVielleicht, nachZeit, vollerName } from "@/model/abfragen";
 import { zeigeDatum } from "@/model/datum";
 import type { Ereignis, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
@@ -97,6 +97,11 @@ export function Personenkarte() {
           {!gast && (
             <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
               <Link to={`/verlauf?person=${id}`}><FileClock aria-hidden="true" />Änderungen</Link>
+            </Button>
+          )}
+          {!gast && !lebtVielleicht(person) && (
+            <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+              <Link to={`/wikitree/${id}`}><SearchCheck aria-hidden="true" />Bei WikiTree suchen</Link>
             </Button>
           )}
           {drive && !drive.geteiltVon && (
