@@ -30,7 +30,8 @@ test("WikiTree: suchen, vergleichen, ablehnen, Link merken, Verwandte selbst ein
   await page.goto("./#/person/p_johann");
   await page.getByRole("link", { name: "Bei WikiTree suchen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Bei WikiTree suchen" })).toBeVisible();
-  await expect(page.getByText(/^An WikiTree gehen nur: Johann Muster, /)).toBeVisible();
+  await expect(page.getByLabel("Vorname")).toHaveValue("Johann");
+  await expect(page.getByLabel("Nachname")).toHaveValue("Muster");
   // Vor dem Knopfdruck geht nichts hinaus.
   expect(fragen).toEqual([]);
 
@@ -39,9 +40,15 @@ test("WikiTree: suchen, vergleichen, ablehnen, Link merken, Verwandte selbst ein
   await expect(page.getByRole("alert")).toHaveText(/gerade nicht erreichbar/);
   status = 200;
   await page.getByRole("button", { name: "Jetzt suchen" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "2 Personen könnten passen. Eine weitere heißt ähnlich" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "2 Personen könnten passen." })).toBeVisible();
   expect(Object.keys(fragen[1] as object).sort()).toEqual(["geburt", "nachname", "spielraum", "vorname"]);
   await pruefeLesbarkeit(page);
+
+  await page.getByRole("button", { name: "2 weitere Ergebnisse zeigen" }).click();
+  await expect(page.getByRole("heading", { name: "Xaver Muster" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Noch einmal suchen" }).click();
+  await expect(page.getByRole("heading", { name: "Xaver Muster" })).toBeHidden();
 
   await page.getByRole("button", { name: "Passt nicht" }).first().click();
   await expect(page.getByRole("status").filter({ hasText: "1 Person könnte passen." })).toContainText("1 hast du schon abgelehnt.");
@@ -71,4 +78,29 @@ test("WikiTree: nicht bei Lebenden, und eine klare Meldung ohne Umweg", async ({
   await page.goto("./#/wikitree/p_johann");
   await page.getByRole("button", { name: "Jetzt suchen" }).click();
   await expect(page.getByRole("alert")).toHaveText(/nur unter alois-ahnenbuch\.pages\.dev/);
+});
+
+test("WikiTree: mit eigenen Angaben suchen, ohne Person", async ({ page }) => {
+  const fragen: unknown[] = [];
+  await page.route("**/api/wikitree/suche", (r) => {
+    fragen.push(r.request().postDataJSON());
+    return r.fulfill({ headers: kopf, json: { treffer: [wiki(1, { vorname: "Anna", geschlecht: "w", spaeter: "Beispiel", geburt: "1822-00-00", geburtsort: "Musterdorf" }), wiki(2, {})] } });
+  });
+  await page.route("**/api/wikitree/verwandte", (r) => r.fulfill({ headers: kopf, json: { eltern: [wiki(11, { vorname: "Kaspar" })], geschwister: [], partner: [], kinder: [] } }));
+  await page.goto("./#/mehr");
+  await page.getByRole("link", { name: "WikiTree-Suche" }).filter({ visible: true }).first().click();
+  await expect(page.getByText(/Bitte nicht nach Lebenden suchen/)).toBeVisible();
+  await page.getByRole("button", { name: "Jetzt suchen" }).click();
+  await expect(page.getByRole("alert")).toHaveText(/zumindest einen Vornamen oder Nachnamen/);
+  expect(fragen).toEqual([]);
+  await page.getByLabel("Nachname").fill("Muster");
+  await page.getByLabel("Geburtsort").fill("Musterdorf");
+  await page.getByLabel("Geburtsort").press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: "2 gefunden." })).toBeVisible();
+  expect(fragen).toEqual([{ vorname: "", nachname: "Muster", ort: "Musterdorf", spielraum: 5 }]);
+  await expect(page.getByText("später Beispiel")).toBeVisible();
+  await page.getByRole("button", { name: "Verwandte zeigen" }).first().click();
+  await expect(page.getByText("Kaspar Muster")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Link merken|Passt nicht|selbst eintragen/ })).toHaveCount(0);
+  await pruefeLesbarkeit(page);
 });

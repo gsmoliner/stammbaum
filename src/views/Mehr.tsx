@@ -1,4 +1,4 @@
-import { ALargeSmall, BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, Inbox, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
+import { ALargeSmall, BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, Globe, Inbox, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { DatenschutzLink } from "@/components/DatenschutzLink";
@@ -59,6 +59,14 @@ export function Mehr() {
           <Link to="/luecken">
             <SearchCheck aria-hidden="true" />
             Lücken und Fehler
+          </Link>
+        </Button>
+      )}
+      {!gast && (
+        <Button asChild size="lg" variant="outline" className="border-input bg-card">
+          <Link to="/wikitree">
+            <Globe aria-hidden="true" />
+            WikiTree-Suche
           </Link>
         </Button>
       )}

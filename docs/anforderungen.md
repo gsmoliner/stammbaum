@@ -170,8 +170,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   sie beide Fassungen und fragt.
 
 ### Bei WikiTree suchen
-- Auf der Personenkarte Verstorbener. Die Seite zeigt vorher, was an WikiTree geht (Vorname, Nachname, ein Jahr), gesucht
-  wird erst auf Knopfdruck. Ohne ungefähres Geburts- oder Sterbejahr gibt es keine Suche.
+- Auf der Personenkarte Verstorbener, vorausgefüllt mit Vorname, Nachname und einem Jahr, oder über das Menü
+  („WikiTree-Suche“) frei ohne Person. Alle Felder (auch Sterbejahr, Geburtsort) sind änderbar, ein Name genügt. Hinaus geht
+  nur, was in den Feldern steht, und erst auf Knopfdruck. Hinweis: nicht nach Lebenden suchen. Stichwörter kann WikiTree nicht.
+- Von der Person aus zeigt „Weitere Ergebnisse“ auf Wunsch auch, was kaum übereinstimmt. Die freie Suche vergleicht nicht
+  und merkt keinen Link.
 - „Könnte passen“ nur, wenn Name und Daten zusammenpassen; andere Schreibweisen (Joseph, Matthias) zählen mit. Ein gleiches
   Datum bei anderem Namen zählt nicht. „Passt nicht“ blendet einen Treffer dauerhaft aus.
 - „Verwandte zeigen“ nennt Eltern, Geschwister, Partner und Kinder und ob sie wohl schon im Stammbaum stehen. Übernommen

@@ -61,17 +61,18 @@ async function rufe(angaben: Record<string, string>): Promise<Objekt> {
 }
 
 async function suche(frage: Objekt): Promise<Response> {
-  const [vorname, nachname] = [text(frage.vorname), text(frage.nachname)];
+  const [vorname, nachname, ort] = [text(frage.vorname), text(frage.nachname), text(frage.ort)];
   const [geburt, tod] = [zahl(frage.geburt, 1000, 2100), zahl(frage.tod, 1000, 2100)];
-  const jahr = geburt ?? tod;
-  if (!vorname || !nachname || jahr === undefined) return antworte(400);
+  // Ein Jahr allein träfe Tausende.
+  if (!vorname && !nachname) return antworte(400);
   const inhalt = await rufe({
     action: "searchPerson",
-    FirstName: vorname,
-    LastName: nachname,
-    [geburt === undefined ? "DeathDate" : "BirthDate"]: String(jahr),
-    dateSpread: String(zahl(frage.spielraum, 1, 20) ?? 5),
-    dateInclude: "both",
+    ...(vorname && { FirstName: vorname }),
+    ...(nachname && { LastName: nachname }),
+    ...(geburt !== undefined && { BirthDate: String(geburt) }),
+    ...(tod !== undefined && { DeathDate: String(tod) }),
+    ...((geburt ?? tod) !== undefined && { dateSpread: String(zahl(frage.spielraum, 1, 20) ?? 5), dateInclude: "both" }),
+    ...(ort && { BirthLocation: ort }),
     limit: "100",
   });
   const treffer = Array.isArray(inhalt.matches) ? inhalt.matches : [];

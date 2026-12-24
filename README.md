@@ -10,6 +10,7 @@ speichert nichts auf fremden Servern.
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.29.0 | 2026-12-24 | WikiTree-Suche mit eigenen Angaben (Name, Jahre, Geburtsort), von der Person aus oder frei über das Menü |
 | 0.28.0 | 2026-12-24 | Verstorbene bei WikiTree suchen: Treffer mit den eigenen Angaben vergleichen, Verwandte ansehen, Link merken |
 | 0.27.0 | 2026-12-24 | „Sicherung zurückspielen“: die ZIP-Datei aus „Alles herunterladen“ bringt Stammbaum, Fotos, Dokumente und Verlauf zurück, auch in ein anderes Google-Konto |
 | 0.26.0 | 2026-12-24 | Sechs neue Farbprofile: Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Nacht; Auswahl mit kleiner Vorschau |

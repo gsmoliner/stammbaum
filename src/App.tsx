@@ -286,7 +286,7 @@ function Ansichten() {
               <Route path="/bitten/:id" element={<Bitten />} />
               <Route path="/ergaenzungen" element={<Ergaenzungen />} />
               <Route path="/ergaenzungen/:geheim" element={<AntwortPruefen />} />
-              <Route path="/wikitree/:id" element={<Wikitree />} />
+              <Route path="/wikitree/:id?" element={<Wikitree />} />
               <Route path="/verlauf" element={<Verlauf />} />
               <Route path="/orte" element={<Orte />} />
               <Route path="/orte/:schluessel" element={<OrtZuordnen />} />

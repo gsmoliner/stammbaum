@@ -37,6 +37,8 @@ export interface Suchangaben {
   nachname: string;
   geburt?: number;
   tod?: number;
+  /** Geburtsort; nur, wenn der Nutzer ihn selbst eintippt, weil Orte dort oft anders geschrieben sind. */
+  ort?: string;
   /** Jahre davor und danach. */
   spielraum: number;
 }
@@ -60,14 +62,34 @@ function spielraum(d: Datum): number {
   return d.art === "um" ? 5 : 10;
 }
 
-/** `undefined`, wenn für eine sinnvolle Suche zu wenig bekannt ist: Namen allein gibt es hundertfach. */
-export function suchangaben(p: Person): Suchangaben | undefined {
+/** Vorschlag für die Suche nach dieser Person. */
+export function suchangaben(p: Person): Suchangaben {
   const vorname = p.vorname.trim().split(/[\s,(]+/)[0] ?? "";
   const nachname = ohneZusatz(geburtsname(p) ?? p.nachname);
   const [geburt, tod] = [wann(p, "geburt"), wann(p, "tod")];
   const datum = geburt ?? tod;
-  if (!vorname || !nachname || !datum) return undefined;
-  return { vorname, nachname, ...(geburt ? { geburt: jahrVon(geburt) } : { tod: jahrVon(tod) }), spielraum: spielraum(datum) };
+  return { vorname, nachname, ...(geburt ? { geburt: jahrVon(geburt) } : tod && { tod: jahrVon(tod) }), spielraum: datum ? spielraum(datum) : SPIELRAUM };
+}
+
+/** Bei selbst eingetippten Jahren. */
+const SPIELRAUM = 5;
+
+/** Die Felder der Suche, so wie sie am Bildschirm stehen. */
+export type Suchfelder = Record<"vorname" | "nachname" | "geburt" | "tod" | "ort", string>;
+
+export const alsFelder = (a?: Suchangaben): Suchfelder => ({
+  vorname: a?.vorname ?? "", nachname: a?.nachname ?? "", geburt: String(a?.geburt ?? ""), tod: String(a?.tod ?? ""), ort: a?.ort ?? "",
+});
+
+/** Was hinausgeht, oder woran es noch fehlt. */
+export function ausFeldern(f: Suchfelder, vorschlag?: Suchangaben): Suchangaben | string {
+  const [vorname, nachname, ort] = [f.vorname.trim(), f.nachname.trim(), f.ort.trim()];
+  if (!vorname && !nachname) return "Bitte zumindest einen Vornamen oder Nachnamen eingeben.";
+  const jahre = [f.geburt.trim(), f.tod.trim()];
+  if (jahre.some((j) => j && !/^1\d{3}$|^20\d\d$/.test(j))) return "Bitte das Jahr mit vier Ziffern eingeben, zum Beispiel 1822.";
+  const [geburt, tod] = jahre.map((j) => (j ? Number(j) : undefined));
+  const wieVorgeschlagen = vorschlag && geburt === vorschlag.geburt && tod === vorschlag.tod;
+  return { vorname, nachname, ...(geburt && { geburt }), ...(tod && { tod }), ...(ort && { ort }), spielraum: wieVorgeschlagen ? vorschlag.spielraum : SPIELRAUM };
 }
 
 /** Gleicht deutsche, lateinische und slowenische Schreibweisen an: Joseph, Josephus, Josef; Matthias, Mathias. */
@@ -140,16 +162,17 @@ export interface Treffer extends Bewertung {
 
 export const schluesselFuer = (personId: string, id: number) => `wikitree:${personId}:${id}`;
 
-/** Was passen könnte, das Wahrscheinlichste zuerst; `schwach` zählt Gleichnamige ohne weitere Übereinstimmung. */
-export function ordne(baum: Stammbaum, person: Person, gefunden: WikiPerson[]): { treffer: Treffer[]; schwach: number; abgelehnt: number } {
+/** Was passen könnte, das Wahrscheinlichste zuerst; `rest` ist, wo zu wenig übereinstimmt. */
+export function ordne(baum: Stammbaum, person: Person, gefunden: WikiPerson[]): { treffer: Treffer[]; rest: WikiPerson[]; abgelehnt: number } {
   const nein = new Set(baum.ignorierteHinweise);
-  const alle = gefunden.flatMap((wer) => {
-    const b = bewerte(person, wer);
-    return b ? [{ wer, ...b }] : [];
-  });
-  const gut = alle.filter((t) => t.punkte >= GENUG).sort((a, b) => b.punkte - a.punkte);
-  const treffer = gut.filter((t) => !nein.has(schluesselFuer(person.id, t.wer.id)));
-  return { treffer, schwach: alle.length - gut.length, abgelehnt: gut.length - treffer.length };
+  const offen = gefunden.filter((wer) => !nein.has(schluesselFuer(person.id, wer.id)));
+  const treffer = offen
+    .flatMap((wer) => {
+      const b = bewerte(person, wer);
+      return b && b.punkte >= GENUG ? [{ wer, ...b }] : [];
+    })
+    .sort((a, b) => b.punkte - a.punkte);
+  return { treffer, rest: offen.filter((wer) => !treffer.some((t) => t.wer === wer)), abgelehnt: gefunden.length - offen.length };
 }
 
 /** Wer von den nächsten Verwandten im Stammbaum dieselbe Person sein dürfte. */
