@@ -21,7 +21,7 @@ export function Wegleiste() {
   const spur = weg.spur.flatMap((id) => baum.personen[id] ?? []);
 
   return (
-    <nav aria-label="Weg" className="flex h-14 kompakt:h-12 items-center gap-2 px-1 lg:px-5">
+    <nav aria-label="Weg" className="flex h-14 lg:h-12 kompakt:h-12 items-center gap-2 px-1 lg:px-5">
       {zurueck && (
         <Button variant="ghost" className="min-w-0 shrink justify-start px-2 text-primary lg:max-w-[45%]" aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
           <ArrowLeft aria-hidden="true" />

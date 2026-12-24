@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { gastImFenster, merkeIch } from "@/lib/gast";
 import { kurzName } from "@/model/abfragen";
 import { zeigeDatum, heute } from "@/model/datum";
+import { titelVon } from "@/model/titel";
 import { useStand } from "@/stand/kontext";
 
 /** Startseite für Gäste: zuerst fragen, wer sie sind, dann führen alle Wege von ihrem Platz aus. */
@@ -20,9 +21,9 @@ export function Gastseite() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
-      <h1 className="text-4xl font-semibold sm:text-5xl">{person ? `Hallo ${person.rufname ?? person.vorname}!` : baum.meta.titel}</h1>
+      <h1 className="text-4xl font-semibold sm:text-5xl">{person ? `Hallo ${person.rufname ?? person.vorname}!` : titelVon(baum)}</h1>
       <p className="mt-2 text-lg text-muted-foreground">
-        {person && `${baum.meta.titel} · `}{Object.keys(baum.personen).length} Personen
+        {person && `${titelVon(baum)} · `}{Object.keys(baum.personen).length} Personen
         {gast && ` · Stand ${zeigeDatum(heute(new Date(gast.zeit)))}`}
       </p>
 

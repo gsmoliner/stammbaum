@@ -197,3 +197,22 @@ test("Altes Foto tönt die Bildnisse, und eine falsch kopierte Adresse wird aufg
   });
   expect(filter).toBe("sepia(0.55)");
 });
+
+test("Startseite am Laptop: ohne Rollen bis zu den Gedenktagen, nur ein Suchfeld, Titel änderbar", async ({ page, isMobile }) => {
+  test.skip(isMobile, "nur am PC");
+  await page.setViewportSize({ width: 1257, height: 650 });
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Heute in der Familie" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Zuletzt angesehen" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Schnellsuche/ })).toHaveCount(0);
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("dialog").getByRole("combobox")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.goto("./#/daten");
+  await expect(page.getByRole("button", { name: /Schnellsuche/ })).toBeVisible();
+  await page.getByLabel("Titel", { exact: true }).fill("Musters Ahnen");
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.getByRole("complementary").getByText("Musters Ahnen", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).click();
+  await expect(page.getByLabel("Titel", { exact: true })).toHaveValue("Familie Muster");
+});

@@ -41,7 +41,7 @@ test("viele Fotos: Vorschlag, bestätigen, in Drive samt Original, auf dem zweit
   await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
   await page.getByLabel("Datei").setInputFiles({ name: "muster.ged", mimeType: "text/plain", buffer: Buffer.from(ged) });
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Unser Stammbaum" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Alois’ Ahnenbuch" })).toBeVisible();
 
   await page.goto("./#/daten");
   await page.getByRole("link", { name: "Fotos hinzufügen" }).click();

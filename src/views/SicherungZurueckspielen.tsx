@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { KeineSicherung, legeDateienAb, liesSicherung, type Sicherungsinhalt } from "@/lib/zurueckspielen";
+import { titelVon } from "@/model/titel";
 import type { Medium, Stammbaum } from "@/model/typen";
 import { Unlesbar } from "@/speicher/ablage";
 import type { Fotos } from "@/speicher/fotos";
@@ -125,7 +126,7 @@ export function SicherungZurueckspielen({ bisher, fotos, sichereVorher, onFertig
             <AlertDialogHeader>
               <AlertDialogTitle>Bisherigen Stammbaum ersetzen?</AlertDialogTitle>
               <AlertDialogDescription>
-                „{bisher.meta.titel}“ mit {Object.keys(bisher.personen).length} Personen wird durch die Sicherung ersetzt. Was
+                „{titelVon(bisher)}“ mit {Object.keys(bisher.personen).length} Personen wird durch die Sicherung ersetzt. Was
                 du seither geändert hast, ist dann nicht mehr dabei.{" "}
                 {sichereVorher ? "Der jetzige Stand wird vorher in Google Drive gesichert." : "Bis zur nächsten Änderung kannst du das rückgängig machen."}
               </AlertDialogDescription>
@@ -150,7 +151,7 @@ function Vorschau({ inhalt: { baum, dateien, fehlt } }: { inhalt: Sicherungsinha
   };
   return (
     <section aria-labelledby="vorschau" className="mt-8">
-      <h2 id="vorschau" className="text-2xl font-semibold">{baum.meta.titel}</h2>
+      <h2 id="vorschau" className="text-2xl font-semibold">{titelVon(baum)}</h2>
       <p className="mt-1 text-muted-foreground">
         Stand vom {new Date(baum.meta.geaendert).toLocaleDateString("de-AT", { day: "numeric", month: "long", year: "numeric" })}
       </p>

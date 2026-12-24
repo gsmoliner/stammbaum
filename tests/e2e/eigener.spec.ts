@@ -69,7 +69,7 @@ test("beim Einlesen die Stammperson wählen", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(wahl.getByRole("radio", { name: /Ignaz/ })).toBeChecked();
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
-  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
   await page.goto("./#/baum");
   await expect(page.getByRole("heading", { level: 1, name: /^Stammbaum von Ignaz/ })).toBeVisible();
 });
@@ -84,9 +84,9 @@ test("falsche Datei wird freundlich abgelehnt", async ({ page }) => {
 test("leer beginnen, Person anlegen, neu laden", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Leer beginnen" }).click();
-  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
   await page.goto("./#/baum");
-  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Person hinzufügen" }).click();
   await page.getByLabel("Vorname").fill("Lena");
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
@@ -101,7 +101,7 @@ test("leer beginnen, Person anlegen, neu laden", async ({ page }) => {
 test("ersetzen fragt nach und lässt sich rückgängig machen", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Leer beginnen" }).click();
-  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
   await page.goto("./#/daten");
   await page.getByRole("link", { name: "Datei einlesen" }).click();
   await page.getByLabel("Datei").setInputFiles(DATEI);
@@ -129,7 +129,7 @@ test("heruntergeladene Datei entspricht der eingelesenen", async ({ page }) => {
 test("zwei Fenster überschreiben einander nicht", async ({ page, context }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Leer beginnen" }).click();
-  await expect(titel(page, "Unser Stammbaum")).toBeVisible();
+  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
   const zweites = await context.newPage();
   await zweites.goto("./");
   for (const [fenster, name] of [[zweites, "Anna"], [page, "Berta"]] as const) {

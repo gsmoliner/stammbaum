@@ -45,7 +45,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ## Funktionen erste Version (Phasen siehe Roadmap in CLAUDE.md)
 
 ### Startseite
-- Große Suche (am Handy nur das Suchfeld oben), zuletzt angesehene Personen, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
+- Titel (Vorgabe „Alois’ Ahnenbuch“, änderbar unter „Daten“; „Unser Stammbaum“ gilt als nicht gewählt), flach gehalten,
+  damit am Laptop die Gedenktage ohne Rollen zu sehen sind.
+- Suchfeld (am Handy nur das oben; am Computer fehlt dafür die Schnellsuche links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
 - Wählbare Stammperson, von der aus Bäume starten. Beim Einlesen fragt die App danach und schlägt Personen mit
   vielen Angehörigen vor. Ohne Wahl beginnt der Baum bei der Person mit den meisten. Am Handy eine flache Zeile.
 - Am Handy führt der Reiter „Start“ (Haus) hierher; „Stammperson“ oben hat ein eigenes Zeichen.

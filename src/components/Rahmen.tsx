@@ -6,6 +6,7 @@ import { Speicherampel, Speicherzeichen } from "@/components/Speicherampel";
 import { Wegleiste } from "@/components/Wegleiste";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { titelVon } from "@/model/titel";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
 import { geheWeiter, stelleImVerlauf, WegKontext, type Weg } from "@/stand/weg";
@@ -14,6 +15,7 @@ import { geheWeiter, stelleImVerlauf, WegKontext, type Weg } from "@/stand/weg";
 export function Rahmen({ children }: { children: ReactNode }) {
   const [sucheOffen, setzeSucheOffen] = useState(false);
   const navigiere = useNavigate();
+  const { pathname } = useLocation();
   const { baum, zuletzt, hinweise, gast, drive } = useStand();
   const weg = useMitgeschriebenerWeg();
 
@@ -34,18 +36,21 @@ export function Rahmen({ children }: { children: ReactNode }) {
     <WegKontext value={weg}>
       <div className="min-h-dvh lg:grid print:block lg:grid-cols-[min(17rem,22vw)_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-dvh flex-col gap-3 border-r bg-leiste p-3 lg:flex print:hidden">
-          <p className="px-2 pt-1 font-serif text-2xl leading-tight font-semibold">{baum.meta.titel}</p>
+          <p className="px-2 pt-1 font-serif text-2xl leading-tight font-semibold">{titelVon(baum)}</p>
           {drive?.geteiltVon && <p className="-mt-3 px-2 leading-snug text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
           <Speicherampel className="shrink-0" />
-          <Button
-            variant="outline"
-            className="justify-start border-input bg-card px-3 font-normal"
-            onClick={() => setzeSucheOffen(true)}
-          >
-            <Search aria-hidden="true" />
-            Schnellsuche
-            <span className="ml-auto text-muted-foreground">Strg+K</span>
-          </Button>
+          {/* Die Startseite hat selbst ein Suchfeld. Strg+K geht überall. */}
+          {(gast || pathname !== "/") && (
+            <Button
+              variant="outline"
+              className="justify-start border-input bg-card px-3 font-normal"
+              onClick={() => setzeSucheOffen(true)}
+            >
+              <Search aria-hidden="true" />
+              Schnellsuche
+              <span className="ml-auto text-muted-foreground">Strg+K</span>
+            </Button>
+          )}
           <nav aria-label="Hauptmenü" className="-mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-1">
             <Menuepunkt ziel="/" symbol={<House />}>Startseite</Menuepunkt>
             <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
