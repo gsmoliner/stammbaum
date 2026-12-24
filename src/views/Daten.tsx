@@ -3,6 +3,7 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Papierkorb } from "@/components/Papierkorb";
 import { Sicherungen } from "@/components/Sicherungen";
+import { Speicherampel } from "@/components/Speicherampel";
 import { Button } from "@/components/ui/button";
 import { ladeAlsDatei } from "@/lib/ausgabe";
 import { useStand } from "@/stand/kontext";
@@ -14,6 +15,7 @@ export function Daten() {
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 sm:px-8 lg:py-14">
       <h1 className="text-4xl font-semibold">Daten</h1>
+      <Speicherampel className="lg:hidden" />
       {drive && (
         <Abschnitt
           titel="Google Drive"
@@ -31,7 +33,6 @@ export function Daten() {
             )}
             {drive.email && <Button variant="outline" onClick={drive.trenne}>Verbindung trennen</Button>}
           </div>
-          {drive.fehler && <p role="alert" className="mt-3 font-medium text-destructive">{drive.fehler}</p>}
         </Abschnitt>
       )}
       {drive && verbunden && (

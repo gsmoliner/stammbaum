@@ -1,4 +1,4 @@
-import { lebtVielleicht, partnerIds } from "@/model/abfragen";
+import { ereignis, lebtVielleicht, partnerIds } from "@/model/abfragen";
 import { hindernisFuerGaeste } from "@/model/dokumente";
 import { hauptfoto } from "@/model/fotos";
 import { leererStammbaum } from "@/model/leer";
@@ -21,11 +21,30 @@ function ohneLeere<T extends object>(d: T): T {
   return Object.fromEntries(Object.entries(d).filter(([, wert]) => wert !== undefined)) as T;
 }
 
+/** Was Gäste von Lebenden sehen: nur den Namen samt Foto, dazu Lebensdaten, oder auch Freigegebenes. */
+export type Lebende = "name" | "daten" | "alles";
+
+export interface Gastregeln {
+  /** Fehlt bei älteren Links: „name“. */
+  lebende?: Lebende;
+  /** Lebende, von denen immer nur Name, Foto und Verwandtschaft erscheinen. */
+  ausgenommen?: string[];
+}
+
+/** Bei welcher Stufe der Link diese Person zeigt; bei Verstorbenen `undefined`. */
+export function stufeFuer(person: Person, { lebende = "name", ausgenommen = [] }: Gastregeln, jahr?: number): Lebende | undefined {
+  if (!lebtVielleicht(person, jahr)) return undefined;
+  return ausgenommen.includes(person.id) ? "name" : lebende;
+}
+
+/** Nur Tag und Ort: Uhrzeit, Adresse und Paten braucht bei Lebenden niemand. */
+const nurTagUndOrt = (e: Ereignis | undefined): Ereignis[] => (e ? [ohneLeere({ id: e.id, art: e.art, datum: e.datum, ort: e.ort })] : []);
+
 /**
- * Was der Familien-Link zeigt. Von Lebenden nur Name, ein Foto und die Verwandtschaft; von Verstorbenen alles bis auf
- * Krankheiten; Lebensgeschichten nur, wenn sie in `geschichten` einzeln freigegeben sind.
+ * Was der Familien-Link zeigt. Von Lebenden nur Name, ein Foto und die Verwandtschaft, außer `regeln` erlaubt mehr; von
+ * Verstorbenen alles bis auf Krankheiten; Lebensgeschichten nur, wenn sie in `geschichten` einzeln freigegeben sind.
  */
-export function auszug(baum: Stammbaum, geschichten: ReadonlySet<string>, jahr?: number): Stammbaum {
+export function auszug(baum: Stammbaum, geschichten: ReadonlySet<string>, jahr?: number, regeln: Gastregeln = {}): Stammbaum {
   const lebend = new Set(Object.values(baum.personen).filter((p) => lebtVielleicht(p, jahr)).map((p) => p.id));
   // Nur einzeln freigegebene, und nie eines, das auch zu jemand Lebendem gehört.
   const freie = (ids: string[] = []) => {
@@ -47,7 +66,15 @@ export function auszug(baum: Stammbaum, geschichten: ReadonlySet<string>, jahr?:
     const foto = hauptfoto(p);
     personen[p.id] = ohneLeere<Person>(
       lebend.has(p.id)
-        ? { ...name, lebt: true, ereignisse: [], medienIds: foto ? [foto] : [], hauptfotoId: foto }
+        ? {
+            ...name,
+            medienIds: foto ? [foto] : [],
+            hauptfotoId: foto,
+            ...(stufeFuer(p, regeln, jahr) === "name"
+              ? { lebt: true, ereignisse: [] }
+              : { beruf: p.beruf, ereignisse: nurTagUndOrt(ereignis(p, "geburt")) }),
+            notiz: stufeFuer(p, regeln, jahr) === "alles" && geschichten.has(p.id) ? p.notiz : undefined,
+          }
         : {
             ...name,
             titel: p.titel,
@@ -71,7 +98,10 @@ export function auszug(baum: Stammbaum, geschichten: ReadonlySet<string>, jahr?:
         partner1Id: f.partner1Id,
         partner2Id: f.partner2Id,
         kinderIds: f.kinderIds,
-        ereignisse: paar.some((id) => lebend.has(id)) ? [] : ereignisse(f.ereignisse),
+        ereignisse: !paar.some((id) => lebend.has(id)) ? ereignisse(f.ereignisse)
+          // Eine Hochzeit verrät etwas über beide.
+          : paar.some((id) => baum.personen[id] && stufeFuer(baum.personen[id], regeln, jahr) === "name") ? []
+          : nurTagUndOrt(ereignis(f, "heirat")),
       })];
     }),
   );

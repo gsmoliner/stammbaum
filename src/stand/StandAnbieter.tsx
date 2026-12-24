@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { KonfliktDialog } from "@/components/KonfliktDialog";
 import type { Abgleich } from "@/drive/abgleich";
 import { useDrive } from "@/drive/useDrive";
@@ -58,13 +58,6 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
     gesichert.current = { baum: stand.baum, hinweise: stand.hinweise };
   }, [schreiber, abgleich, stand.baum, stand.hinweise]);
 
-  useEffect(() => {
-    if (speicherstand === "gespeichert") return;
-    const warne = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warne);
-    return () => window.removeEventListener("beforeunload", warne);
-  }, [speicherstand]);
-
   useEffect(() => void fotos.oeffne().catch(() => {}), [fotos]);
 
   // Eine Fassung aus der Ferne ist keine eigene Änderung und daher nicht rückgängig zu machen.
@@ -90,6 +83,16 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
   }, [urheber]);
 
   const { bereit, drive } = useDrive(abgleich, stand.baum, fotos, uebernimm, ersetze);
+
+  // Auch, wenn etwas noch nicht in Drive liegt: Der Browserspeicher allein ist keine Sicherung.
+  const offeneDateien = useSyncExternalStore(fotos.beobachte, fotos.anzahlOffen);
+  const warnen = speicherstand !== "gespeichert" || (!!drive?.email && (drive.offen || offeneDateien > 0));
+  useEffect(() => {
+    if (!warnen) return;
+    const warne = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warne);
+    return () => window.removeEventListener("beforeunload", warne);
+  }, [warnen]);
 
   const aendere = useCallback<Stand["aendere"]>((text, wandle) => {
     const wer = urheber();

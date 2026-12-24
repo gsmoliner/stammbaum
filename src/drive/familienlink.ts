@@ -4,7 +4,7 @@ import { angaben, gibOeffentlichFrei, inDenPapierkorb, inhalt, JSON_ART, ladeHoc
 import { verkleinere } from "@/lib/bild";
 import { packe } from "@/lib/paket";
 import { verschliesse } from "@/lib/tresor";
-import { auszug } from "@/model/auszug";
+import { auszug, type Gastregeln } from "@/model/auszug";
 import type { Stammbaum } from "@/model/typen";
 import { schneideZu, type Zweig } from "@/model/zweig";
 import type { Fotos } from "@/speicher/fotos";
@@ -21,7 +21,7 @@ const SCHRIFTSTUECK = 1800;
  * Passwort und Freigaben, damit der Eigentümer sie auf jedem Gerät wieder sieht. Die Datei liegt neben dem Stammbaum;
  * wer den Ordner öffnen darf, sieht dort ohnehin schon mehr, als der Link zeigt.
  */
-export interface Familienlink {
+export interface Familienlink extends Gastregeln {
   dateiId: string;
   passwort: string;
   /** Personen, deren Lebensgeschichte der Link zeigt. */
@@ -31,6 +31,9 @@ export interface Familienlink {
   /** Letzte Aktualisierung. */
   zeit: string;
 }
+
+/** Was der Eigentümer am Link einstellt. */
+export type Linkangaben = Omit<Familienlink, "dateiId" | "zeit">;
 
 /** Nur der Eigentümer darf teilen, was in seinem Google Drive liegt. */
 export async function darfTeilen(stammbaumDatei: string): Promise<boolean> {
@@ -53,10 +56,10 @@ export async function speichereLink(
   baum: Stammbaum,
   fotos: Fotos,
   holeDatei: (medienId: string) => Promise<Blob | undefined>,
-  { passwort, geschichten, zweig }: Pick<Familienlink, "passwort" | "geschichten" | "zweig">,
+  { passwort, geschichten, zweig, lebende, ausgenommen }: Linkangaben,
 ): Promise<Familienlink> {
   await fotos.oeffne();
-  const alles = auszug(baum, new Set(geschichten));
+  const alles = auszug(baum, new Set(geschichten), undefined, { lebende, ausgenommen });
   // Erst danach zuschneiden: Ob ein Foto oder Dokument auch Lebende betrifft, entscheidet der ganze Stammbaum.
   const gezeigt = zweig ? schneideZu(alles, zweig) : alles;
   const bilder = new Map<string, Blob>();
@@ -75,7 +78,7 @@ export async function speichereLink(
   const alt = await ladeLink(ordner, zweig?.personId);
   const daten = new Blob([tresor], { type: "application/octet-stream" });
   const datei = await ladeHoch(alt ? {} : { name: name("bin", zweig?.personId), parents: [ordner] }, daten, daten.type, alt?.dateiId);
-  const link: Familienlink = { dateiId: datei.id, passwort, geschichten, ...(zweig && { zweig }), zeit };
+  const link: Familienlink = { dateiId: datei.id, passwort, geschichten, ...(zweig && { zweig }), ...(lebende && { lebende }), ...(ausgenommen?.length && { ausgenommen }), zeit };
   const [vorhanden] = await suche({ name: name("json", zweig?.personId), ordner });
   // Erst merken, dann freigeben: Sonst könnte eine öffentliche Datei zurückbleiben, von der die App nichts weiß.
   await ladeHoch(vorhanden ? {} : { name: name("json", zweig?.personId), parents: [ordner] }, JSON.stringify(link), JSON_ART, vorhanden?.id);

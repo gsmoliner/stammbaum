@@ -34,6 +34,9 @@
   --mann-rand: #4e7480;
   --frau: #fbebe6;
   --frau-rand: #a4604f;
+  --warten: #fdf3d3;
+  --warten-rand: #b58a1c;
+  --gefahr: #fbe9e5;
   --vaterseite: #a06c0c;
   --mutterseite: #7a4b8c;
   --neutral: #f5f1e8;
@@ -68,6 +71,9 @@
   --color-leiste: var(--leiste);
   --color-baumflaeche: var(--baumflaeche);
   --color-baumlinie: var(--baumlinie);
+  --color-warten: var(--warten);
+  --color-warten-rand: var(--warten-rand);
+  --color-gefahr: var(--gefahr);
   --color-vaterseite: var(--vaterseite);
   --color-mutterseite: var(--mutterseite);
   --color-mann: var(--mann);

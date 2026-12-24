@@ -11,6 +11,12 @@ export interface Fernzustand {
   /** Konto, mit dem der Stammbaum verbunden ist, auch wenn die Anmeldung gerade abgelaufen ist. */
   email?: string;
   fehler?: string;
+  /** Es gibt Änderungen, die noch nicht in der Ferne liegen. */
+  offen: boolean;
+  /** Wie viele; fehlt, wenn es sich nicht sagen lässt, etwa nach „Rückgängig“. */
+  anzahl?: number;
+  /** Wann zuletzt alles in der Ferne lag. */
+  gesichert?: string;
 }
 
 export interface Fernablage extends Ablage {
@@ -39,7 +45,8 @@ class Hinderung extends Error {}
  * Was hier geändert wird, bleibt erhalten, auch ohne Internet oder Anmeldung.
  */
 export class Abgleich {
-  private zustand: Fernzustand;
+  private zustand: Pick<Fernzustand, "stand" | "email" | "fehler">;
+  private gesichert: Verbindung["gesichert"];
   private aktuell: Stammbaum;
   private fern: Geladen | undefined;
   private ablage: Fernablage | undefined;
@@ -55,10 +62,14 @@ export class Abgleich {
   ) {
     this.aktuell = lokal.baum;
     this.zustand = { stand: "getrennt", email: verbindung?.email };
+    this.gesichert = verbindung?.gesichert;
   }
 
   get jetzt(): Fernzustand {
-    return this.zustand;
+    const offen = this.fern ? this.fern.baum !== this.aktuell : this.lokal.baum !== this.aktuell || this.verbindung?.lokal !== this.lokal.version;
+    const { zeit, bis } = this.gesichert ?? {};
+    const anzahl = offen && bis !== undefined ? this.aktuell.verlauf.filter((v) => v.zeit > bis).length : 0;
+    return { ...this.zustand, offen, ...(anzahl && { anzahl }), ...(zeit && { gesichert: zeit }) };
   }
 
   /** `uebernimm` tauscht den angezeigten Stammbaum gegen eine neuere Fassung aus der Ferne. */
@@ -71,6 +82,7 @@ export class Abgleich {
     if (baum === this.aktuell) return;
     this.aktuell = baum;
     this.schreiber?.speichere(baum);
+    this.melde(this.jetzt);
   }
 
   lokalGesichert(baum: Stammbaum, version: string) {
@@ -121,8 +133,9 @@ export class Abgleich {
     schreiber.beobachte(
       (stand) => this.setze({ stand }),
       (baum, version) => {
-        this.fern = { baum, version };
+        this.bestaetige({ baum, version });
         this.merke();
+        this.melde(this.jetzt);
       },
     );
     this.zustand = { ...this.zustand, email };
@@ -130,7 +143,7 @@ export class Abgleich {
     if (konflikt) {
       this.setze({ stand: "konflikt" });
     } else if (fern && gleich) {
-      this.fern = { ...fern, baum: this.aktuell };
+      this.bestaetige({ ...fern, baum: this.aktuell });
       this.setze({ stand: "gespeichert" });
       this.merke();
     } else if (fern && fernNeu) {
@@ -178,18 +191,24 @@ export class Abgleich {
   /** Vergisst Konto und Datei. Der Stammbaum bleibt in diesem Browser und in der Ferne unverändert. */
   async trenne() {
     this.schreiber?.beende();
-    this.schreiber = this.ablage = this.fern = this.verbindung = undefined;
+    this.schreiber = this.ablage = this.fern = this.verbindung = this.gesichert = undefined;
     this.umgebung.meldeAb();
     this.zustand = { stand: "getrennt" };
-    this.melde(this.zustand);
+    this.melde(this.jetzt);
     await this.umgebung.merke(undefined);
   }
 
   private tausche(fern: Geladen) {
-    this.fern = fern;
+    this.bestaetige(fern);
     this.aktuell = fern.baum;
     this.setze({ stand: "gespeichert" });
     this.uebernimm(fern.baum);
+  }
+
+  /** Diese Fassung liegt nachweislich in der Ferne. */
+  private bestaetige(fern: Geladen) {
+    this.fern = fern;
+    this.gesichert = { zeit: new Date().toISOString(), bis: fern.baum.verlauf.at(-1)?.zeit ?? "" };
   }
 
   private merke() {
@@ -199,6 +218,7 @@ export class Abgleich {
       dateiId: this.ablage.dateiId,
       fern: this.fern.version,
       lokal: this.fern.baum === this.lokal.baum ? this.lokal.version : "",
+      ...(this.gesichert && { gesichert: this.gesichert }),
     };
     // Geht das schief, wird schlimmstenfalls beim nächsten Verbinden einmal zu viel nachgefragt.
     this.umgebung.merke(this.verbindung).catch(() => {});
@@ -210,7 +230,7 @@ export class Abgleich {
 
   private setze(neu: { stand: Fernstand; fehler?: string }) {
     this.zustand = { email: this.zustand.email, ...neu };
-    this.melde(this.zustand);
+    this.melde(this.jetzt);
   }
 }
 

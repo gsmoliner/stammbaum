@@ -1,7 +1,10 @@
 import { Copy, KeyRound, Printer, RefreshCw, Share2, Unlink } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { PersonenSuche } from "@/components/PersonenSuche";
+import { Geschichtenwahl } from "@/components/Geschichtenwahl";
+import { Kasten } from "@/components/Kasten";
+import { Lebendewahl } from "@/components/Lebendewahl";
 import { QrBild } from "@/components/QrBild";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -12,15 +15,16 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import type { Familienlink } from "@/drive/familienlink";
 import { passwortVorschlag } from "@/lib/passwort";
-import { kurzName, lebensjahre, lebtVielleicht } from "@/model/abfragen";
+import { kurzName, lebtVielleicht } from "@/model/abfragen";
+import { stufeFuer, type Lebende } from "@/model/auszug";
 import { hindernisFuerGaeste } from "@/model/dokumente";
+import { bitteLesen } from "@/model/lesevorsicht";
 import { imZweig } from "@/model/zweig";
-import type { Person } from "@/model/typen";
 import type { DriveZugang } from "@/stand/kontext";
 import { useStand } from "@/stand/kontext";
 
 const KUERZESTES = 8;
-const JE_SEITE = 20;
+const ungleich = (a: string[], b: string[]) => a.length !== b.length || a.some((x) => !b.includes(x));
 const adresseVon = (link: Familienlink) => `${window.location.origin}${import.meta.env.BASE_URL}#/f/${link.dateiId}`;
 
 /** Stammbaum zum Lesen teilen: Link und QR-Code ohne Google-Anmeldung, mit Passwort und jederzeit abschaltbar. */
@@ -59,6 +63,8 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   const [link, setzeLink] = useState<Familienlink>();
   const [passwort, setzePasswort] = useState(passwortVorschlag);
   const [geschichten, setzeGeschichten] = useState<ReadonlySet<string>>(new Set());
+  const [stufe, setzeStufe] = useState<Lebende>("name");
+  const [ausgenommen, setzeAusgenommen] = useState<string[]>([]);
   const [wartet, setzeWartet] = useState(false);
   const [meldung, setzeMeldung] = useState("");
   const [abschalten, setzeAbschalten] = useState(false);
@@ -75,6 +81,8 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
           setzePasswort(da.passwort);
           setzeGeschichten(new Set(da.geschichten));
           setzeVorfahren(!!da.zweig?.vorfahren);
+          setzeStufe(da.lebende ?? "name");
+          setzeAusgenommen(da.ausgenommen ?? []);
         }
         setzeLage("bereit");
       } catch {
@@ -86,6 +94,17 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
     if (!zweigId) return Object.values(baum.personen);
     return [...imZweig(baum, { personId: zweigId, vorfahren }).personen].flatMap((id) => baum.personen[id] ?? []);
   }, [baum, zweigId, vorfahren]);
+  const lebende = useMemo(() => personen.filter((p) => lebtVielleicht(p)), [personen]);
+  const mitGeschichte = useMemo(
+    () => personen.filter((p) => p.notiz && (stufeFuer(p, { lebende: stufe, ausgenommen }) ?? "alles") === "alles"),
+    [personen, stufe, ausgenommen],
+  );
+  // Wer selbst alles zeigen lässt, darf auch in den Geschichten anderer vorkommen.
+  const vorsicht = useMemo(
+    () => bitteLesen(baum, mitGeschichte, (p) => (stufeFuer(p, { lebende: stufe, ausgenommen }) ?? "alles") !== "alles"),
+    [baum, mitGeschichte, stufe, ausgenommen],
+  );
+  const freie = new Set(mitGeschichte.filter((p) => geschichten.has(p.id)).map((p) => p.id));
 
   if (lage === "laedt") return <p role="status" className="mt-8 text-muted-foreground">Wird geladen …</p>;
   if (lage === "fremd") return <Kasten titel="Nur der Eigentümer kann teilen"><p>Dieser Stammbaum liegt in einem anderen Google Drive. Bitte frag dort nach dem Familien-Link.</p></Kasten>;
@@ -94,7 +113,8 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   const kurz = passwort.replace(/[\s-]/g, "").length < KUERZESTES;
   const fehlt = !!zweigId && !(zweigId in baum.personen);
   const zeigtDokumente = new Set(personen.flatMap((p) => p.dokumentIds ?? []));
-  const veraendert = !!link && (passwort !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || geschichten.size !== link.geschichten.length || link.geschichten.some((g) => !geschichten.has(g)));
+  const veraendert = !!link && (passwort !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || stufe !== (link.lebende ?? "name") ||
+    ungleich(ausgenommen, link.ausgenommen ?? []) || ungleich([...freie], link.geschichten));
   const tu = async (arbeit: () => Promise<string>) => {
     setzeWartet(true);
     setzeMeldung("");
@@ -108,9 +128,8 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   const speichere = () =>
     tu(async () => {
       const zweig = zweigId ? { personId: zweigId, ...(vorfahren && { vorfahren }) } : undefined;
-      const da = new Set(personen.map((p) => p.id));
-      const frei = [...geschichten].filter((id) => da.has(id));
-      setzeLink(await zugang.speichere({ passwort: passwort.trim(), geschichten: frei, zweig }));
+      const frei = [...freie];
+      setzeLink(await zugang.speichere({ passwort: passwort.trim(), geschichten: frei, zweig, lebende: stufe, ausgenommen: ausgenommen.filter((id) => id in baum.personen) }));
       setzeGeschichten(new Set(frei));
       setzePasswort(passwort.trim());
       return link ? "Der Link zeigt jetzt den neuesten Stand." : "Der Link ist fertig.";
@@ -137,13 +156,14 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
         )}
         <Kasten titel="Was der Link zeigt">
           <ul className="list-disc space-y-1 pl-5">
-            <li><strong>Von Lebenden</strong> nur Name, ein Foto und die Verwandtschaft. Derzeit sind das {personen.filter((p) => lebtVielleicht(p)).length} Personen. Ohne Sterbedatum gilt jemand im Zweifel als lebend.</li>
+            <li><strong>Von Lebenden</strong> das, was du unten wählst.</li>
             <li><strong>Von Verstorbenen</strong> Lebensdaten, Orte, Beruf und Fotos. Todesursachen, Telefonnummern und Notizen zu einzelnen Ereignissen fehlen, weil darin Krankheiten stehen können.</li>
-            <li><strong>Lebensgeschichten</strong> nur, wenn du sie unten einzeln freigibst.</li>
+            <li><strong>Lebensgeschichten</strong> nur, wenn du sie unten auswählst.</li>
             <li><strong>Dokumente</strong> nur, wenn du sie auf der Personenkarte einzeln freigibst. Derzeit: {Object.values(baum.medien).filter((m) => m.dokument?.frei && zeigtDokumente.has(m.id) && !hindernisFuerGaeste(baum, m)).length}.</li>
           </ul>
         </Kasten>
-        <Geschichten auswahl={personen} frei={geschichten} onFrei={setzeGeschichten} />
+        <Lebendewahl lebende={lebende} stufe={stufe} onStufe={setzeStufe} ausgenommen={ausgenommen} onAusgenommen={setzeAusgenommen} />
+        <Geschichtenwahl personen={mitGeschichte} vorsicht={vorsicht} frei={freie} onFrei={setzeGeschichten} />
         <Kasten titel="Passwort">
           <Label htmlFor="link-passwort" className="text-base">Mindestens {KUERZESTES} Zeichen</Label>
           <div className="mt-1.5 flex flex-wrap gap-2">
@@ -252,58 +272,5 @@ function Zweige({ alle }: { alle: DriveZugang["familienlink"]["alle"] }) {
         </>
       )}
     </Kasten>
-  );
-}
-
-function Geschichten({ auswahl, frei, onFrei }: { auswahl: Person[]; frei: ReadonlySet<string>; onFrei: (frei: ReadonlySet<string>) => void }) {
-  const [suche, setzeSuche] = useState("");
-  const [mehr, setzeMehr] = useState(1);
-  const personen = useMemo(
-    () =>
-      auswahl
-        .filter((p) => p.notiz && !lebtVielleicht(p))
-        .sort((a, b) => a.nachname.localeCompare(b.nachname, "de") || a.vorname.localeCompare(b.vorname, "de")),
-    [auswahl],
-  );
-  const treffer = personen.filter((p) => kurzName(p).toLowerCase().includes(suche.trim().toLowerCase()));
-  if (!personen.length) return null;
-  const schalte = (id: string, an: boolean) => {
-    const neu = new Set(frei);
-    if (an) neu.add(id);
-    else neu.delete(id);
-    onFrei(neu);
-  };
-  return (
-    <Kasten titel="Lebensgeschichten">
-      <p>Bitte lies jede Geschichte, bevor du sie freigibst. Sie kann auch etwas über Lebende erzählen. Freigegeben: {personen.filter((p) => frei.has(p.id)).length} von {personen.length}.</p>
-      <Label htmlFor="geschichten-suche" className="sr-only">Name suchen</Label>
-      <Input id="geschichten-suche" className="mt-3" placeholder="Name suchen …" value={suche} onChange={(e) => { setzeSuche(e.target.value); setzeMehr(1); }} />
-      <ul className="mt-2 divide-y">
-        {treffer.slice(0, mehr * JE_SEITE).map((p) => (
-          <li key={p.id} className="flex items-start gap-3 py-1">
-            <details className="min-w-0 flex-1">
-              <summary className="min-h-11 cursor-pointer py-2.5 leading-snug outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
-                {kurzName(p)} <span className="text-muted-foreground">({lebensjahre(p)})</span>
-              </summary>
-              <p className="mb-3 font-serif leading-relaxed whitespace-pre-line wrap-break-word">{p.notiz}</p>
-            </details>
-            <span className="flex min-h-11 items-center">
-              <Switch aria-label={`Geschichte von ${kurzName(p)} freigeben`} checked={frei.has(p.id)} onCheckedChange={(an) => schalte(p.id, an)} />
-            </span>
-          </li>
-        ))}
-      </ul>
-      {treffer.length > mehr * JE_SEITE && <Button variant="outline" className="mt-2" onClick={() => setzeMehr(mehr + 1)}>Weitere anzeigen</Button>}
-      {!treffer.length && <p className="mt-2 text-muted-foreground">Niemand gefunden.</p>}
-    </Kasten>
-  );
-}
-
-function Kasten({ titel, children }: { titel: string; children: ReactNode }) {
-  return (
-    <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm">
-      <h2 className="mb-3 text-2xl font-semibold">{titel}</h2>
-      {children}
-    </section>
   );
 }

@@ -2,6 +2,7 @@ import { BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, House, Inbox
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { SuchDialog } from "@/components/PersonenSuche";
+import { Speicherampel, Speicherzeichen } from "@/components/Speicherampel";
 import { Wegleiste } from "@/components/Wegleiste";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -32,8 +33,9 @@ export function Rahmen({ children }: { children: ReactNode }) {
   return (
     <WegKontext value={weg}>
       <div className="min-h-dvh lg:grid print:block lg:grid-cols-[17rem_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r bg-leiste p-4 lg:flex print:hidden">
+        <aside className="sticky top-0 hidden h-dvh flex-col gap-4 border-r bg-leiste p-4 lg:flex print:hidden">
           <p className="px-2 pt-2 font-serif text-2xl leading-tight font-semibold">{baum.meta.titel}</p>
+          <Speicherampel className="shrink-0" />
           <Button
             variant="outline"
             className="justify-start border-input bg-card px-3 font-normal"
@@ -67,17 +69,21 @@ export function Rahmen({ children }: { children: ReactNode }) {
 
         <div className="flex min-w-0 flex-col pb-20 lg:pb-0 print:pb-0">
           <header className="sticky top-0 z-20 border-b bg-leiste px-3 py-2 lg:hidden print:hidden">
-            <Button
-              variant="outline"
-              className="w-full justify-start border-input bg-card font-normal text-muted-foreground"
-              onClick={() => setzeSucheOffen(true)}
-            >
-              <Search aria-hidden="true" />
-              Person suchen
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="min-w-0 flex-1 justify-start border-input bg-card font-normal text-muted-foreground"
+                onClick={() => setzeSucheOffen(true)}
+              >
+                <Search aria-hidden="true" />
+                Person suchen
+              </Button>
+              <Speicherzeichen />
+            </div>
             <div className="-mb-2"><Wegleiste /></div>
           </header>
           <div className="sticky top-0 z-20 border-b bg-background max-lg:hidden print:hidden"><Wegleiste /></div>
+          <Speicherampel nurRot className="m-3 mb-0 lg:hidden print:hidden" />
           <Speicherstatus nurNachAenderung className="border-b bg-accent px-4 py-1 lg:hidden print:hidden" />
           <main className="flex flex-1 flex-col">{children}</main>
         </div>
@@ -170,48 +176,12 @@ function Reiter({ ziel, aktivBei, symbol, children }: PunktProps) {
   );
 }
 
-interface Meldung {
-  text: string;
-  dringend?: boolean;
-  knopf?: { text: string; tu: () => void };
-}
-
-/** Was der Nutzer über das Speichern wissen muss: zuerst dieser Browser, dann Google Drive. */
-function useSpeichermeldung(): Meldung | undefined {
-  const { beispiel, gast, speicherstand, speichereNochmal, drive } = useStand();
-  const { pathname } = useLocation();
-  if (beispiel || gast) return undefined;
-  const nochmal = { text: "Erneut versuchen", tu: speichereNochmal };
-  if (speicherstand === "fehler") return { text: "Nicht gespeichert.", dringend: true, knopf: nochmal };
-  if (speicherstand !== "gespeichert" || drive?.stand === "speichert") return { text: "Wird gespeichert …" };
-  switch (drive?.stand) {
-    case "gespeichert":
-      return { text: "Gespeichert in Google Drive." };
-    case "verbindet":
-      return { text: "Verbinde mit Google …" };
-    case "fehler":
-      return { text: "Google Drive nicht erreichbar. Wird später gespeichert.", dringend: true, knopf: nochmal };
-    default:
-      return {
-        text: "Nur in diesem Browser gespeichert.",
-        dringend: !!drive?.email,
-        // Beim Verbinden kann eine neuere Fassung kommen; ein offenes Formular ginge dabei verloren.
-        ...(drive &&
-          !pathname.endsWith("/bearbeiten") && {
-            knopf: { text: drive.email ? "Wieder verbinden" : "In Google Drive speichern", tu: drive.verbinde },
-          }),
-      };
-  }
-}
-
+/** Rückgängig nach jeder Änderung; dazu, wo man ist, wenn nichts gespeichert wird. */
 export function Speicherstatus({ className, nurNachAenderung }: { className?: string; nurNachAenderung?: boolean }) {
-  const { letzteAenderung, rueckgaengig, beispiel, gast, wechsle, drive } = useStand();
-  const meldung = useSpeichermeldung();
-  const zeigeMeldung = meldung && (!nurNachAenderung || meldung.dringend);
-  const leer = nurNachAenderung && !letzteAenderung && !zeigeMeldung && !drive?.fehler;
+  const { letzteAenderung, rueckgaengig, beispiel, gast, wechsle } = useStand();
   return (
-    <div className={leer ? undefined : className}>
-      {/* Nur die Meldungen vorlesen, nicht die Schaltfläche darunter. */}
+    <div className={nurNachAenderung && !letzteAenderung ? undefined : className}>
+      {/* Nur die Meldung vorlesen, nicht die Schaltflächen darunter. */}
       <div role="status">
         {letzteAenderung && (
           <div className="flex flex-wrap items-center gap-x-1">
@@ -220,15 +190,6 @@ export function Speicherstatus({ className, nurNachAenderung }: { className?: st
               <Undo2 aria-hidden="true" />
               Rückgängig
             </Button>
-          </div>
-        )}
-        {drive?.fehler && <p className="py-1 leading-snug font-medium text-destructive">{drive.fehler}</p>}
-        {zeigeMeldung && (
-          <div className="flex flex-wrap items-center gap-x-2 leading-snug">
-            <span className={meldung.dringend ? "font-medium" : "text-muted-foreground"}>{meldung.text}</span>
-            {meldung.knopf && (
-              <Button variant="link" className="h-11 px-0 underline" onClick={meldung.knopf.tu}>{meldung.knopf.text}</Button>
-            )}
           </div>
         )}
       </div>

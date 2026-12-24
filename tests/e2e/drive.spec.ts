@@ -13,6 +13,9 @@ const test = basis.extend<{ google: FalschesGoogle }>({
 const DATEI = "tests/fixtures/familie-muster.ged";
 const titel = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
 const status = (page: Page, text: string | RegExp) => expect(page.getByText(text).filter({ visible: true }).first()).toBeVisible();
+/** Am PC steht der Text da, am Handy trägt ihn das Zeichen neben der Suche. */
+const pruefeAmpel = (page: Page, text: string) =>
+  expect(page.getByRole("status").filter({ hasText: text }).or(page.getByRole("link", { name: new RegExp(`^${text}`) })).filter({ visible: true }).first()).toBeVisible();
 const inDrive = (google: FalschesGoogle) => {
   const datei = google.finde("stammbaum.json")[0];
   return datei && (JSON.parse(datei.inhalt) as { meta: { titel: string }; personen: Record<string, { vorname: string }> });
@@ -68,21 +71,32 @@ test("zweites Gerät lädt den Stand, Änderungen kommen beim ersten an", async 
 
 test("abgelaufene Anmeldung: weiterarbeiten, dann wieder verbinden", async ({ page, google }) => {
   await beginneMitMuster(page, google);
+  await pruefeAmpel(page, "In Google Drive gesichert");
   google.gueltig = false;
   await neuePerson(page, "Lena");
-  await status(page, "Nur in diesem Browser gespeichert.");
+  await status(page, "Noch nicht in Google Drive");
+  await status(page, "1 Änderung offen, bisher nur auf diesem Gerät.");
+  await pruefeLesbarkeit(page);
+  // Beim Schließen fragt der Browser nach, und nach dem Neuladen ist die Änderung noch da und noch offen.
+  const frage = page.waitForEvent("dialog");
+  const geladen = page.reload();
+  expect((await frage).type()).toBe("beforeunload");
+  await (await frage).accept();
+  await geladen;
+  await status(page, "1 Änderung offen, bisher nur auf diesem Gerät.");
   expect(vornamen(google)).not.toContain("Lena");
-  await page.getByRole("button", { name: "Wieder verbinden" }).filter({ visible: true }).first().click();
+  await page.getByRole("button", { name: "Jetzt sichern" }).filter({ visible: true }).first().click();
   await expect.poll(() => vornamen(google)).toContain("Lena");
+  await pruefeAmpel(page, "In Google Drive gesichert");
 });
 
 test("ohne Internet bleibt alles erhalten und wird nachgereicht", async ({ page, google }) => {
   await beginneMitMuster(page, google);
   google.netz = false;
   await neuePerson(page, "Lena");
-  await status(page, "Google Drive nicht erreichbar.");
+  await status(page, "Noch nicht in Google Drive");
   google.netz = true;
-  await page.getByRole("button", { name: "Erneut versuchen" }).filter({ visible: true }).first().click();
+  await page.getByRole("button", { name: "Jetzt sichern" }).filter({ visible: true }).first().click();
   await expect.poll(() => vornamen(google)).toContain("Lena");
 });
 

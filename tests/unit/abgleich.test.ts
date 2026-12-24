@@ -89,7 +89,8 @@ test("erstes Verbinden legt an, danach wird jede Änderung hochgeladen", async (
   expect(titel(ferne.inhalt)).toBe("c");
   expect(ferne.nummer).toBe(2);
   expect(b.abgleich.jetzt).toMatchObject({ stand: "gespeichert", email: "eins@example.org" });
-  expect(ferne.gemerkt).toEqual({ email: "eins@example.org", dateiId: "d1", fern: "r2", lokal: "l3" });
+  expect(b.abgleich.jetzt.offen).toBe(false);
+  expect(ferne.gemerkt).toMatchObject({ email: "eins@example.org", dateiId: "d1", fern: "r2", lokal: "l3" });
   expect(ferne.begruesst).toBe(1);
 });
 
@@ -125,6 +126,7 @@ test("abgelaufene Anmeldung: Änderung bleibt und geht nach dem Verbinden hinaus
   b.aendere(fassung("b"));
   await warte();
   expect(b.abgleich.jetzt.stand).toBe("abgemeldet");
+  expect(b.abgleich.jetzt.offen).toBe(true);
   await b.abgleich.verbinde();
   await warte();
   expect(titel(ferne.inhalt)).toBe("b");
@@ -143,6 +145,26 @@ test("ohne Internet: Fehler, danach gelingt der neue Versuch", async () => {
   b.abgleich.nochmal();
   await warte();
   expect(titel(ferne.inhalt)).toBe("b");
+});
+
+test("Zählt, was noch nicht in der Ferne liegt, auch nach dem Neustart", async () => {
+  const mit = (...zeiten: string[]) => ({ ...fassung("a"), verlauf: zeiten.map((zeit) => ({ zeit, von: "x", text: "", personen: [] })) });
+  const b = browser(mit("2026-01-01"));
+  await b.abgleich.verbinde();
+  await warte();
+  const { gesichert } = b.abgleich.jetzt;
+  expect(gesichert).toBeTruthy();
+  ferne.netz = false;
+  b.aendere(mit("2026-01-01", "2026-01-02"));
+  b.aendere(mit("2026-01-01", "2026-01-02", "2026-01-03"));
+  await warte();
+  expect(b.abgleich.jetzt).toMatchObject({ stand: "fehler", offen: true, anzahl: 2, gesichert });
+  expect(b.neuGestartet().abgleich.jetzt).toMatchObject({ stand: "getrennt", offen: true, anzahl: 2, gesichert });
+  ferne.netz = true;
+  b.abgleich.nochmal();
+  await warte();
+  expect(b.abgleich.jetzt).toMatchObject({ stand: "gespeichert", offen: false });
+  expect(b.neuGestartet().abgleich.jetzt.offen).toBe(false);
 });
 
 async function beideGeaendert() {

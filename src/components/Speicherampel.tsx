@@ -1,0 +1,102 @@
+import { CloudAlert, CloudCheck, CloudUpload } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { Link, useLocation } from "react-router";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { useStand } from "@/stand/kontext";
+
+interface Ampel {
+  farbe: "gruen" | "gelb" | "rot";
+  titel: string;
+  zusatz?: string;
+  knopf?: { text: string; tu: () => void };
+}
+
+/** Was der Nutzer über das Speichern wissen muss: zuerst dieser Browser, dann Google Drive samt Fotos. */
+function useAmpel(): Ampel | undefined {
+  const { beispiel, gast, speicherstand, speichereNochmal, drive, fotos } = useStand();
+  const { pathname } = useLocation();
+  const offeneFotos = useSyncExternalStore(fotos.beobachte, fotos.anzahlOffen);
+  if (beispiel || gast) return undefined;
+  const nochmal = { text: "Jetzt sichern", tu: speichereNochmal };
+  if (speicherstand === "fehler") return { farbe: "rot", titel: "Nicht gespeichert", zusatz: "Bitte lass das Fenster offen.", knopf: nochmal };
+  if (speicherstand !== "gespeichert" || !drive || drive.stand === "speichert") return { farbe: "gelb", titel: "Wird gespeichert …" };
+  if (drive.stand === "verbindet") return { farbe: "gelb", titel: "Verbinde mit Google …" };
+
+  // Beim Verbinden kann eine neuere Fassung kommen; ein offenes Formular ginge dabei verloren.
+  const imFormular = pathname.endsWith("/bearbeiten");
+  const verbinde = (text: string) => (imFormular ? undefined : { text, tu: drive.verbinde });
+  if (!drive.email) return { farbe: "rot", titel: "Nur in diesem Browser", zusatz: "Noch nicht in Google Drive gesichert.", knopf: verbinde("In Google Drive sichern") };
+
+  const offen = [
+    drive.offen && (drive.anzahl ? (drive.anzahl === 1 ? "1 Änderung" : `${drive.anzahl} Änderungen`) : "Änderungen"),
+    offeneFotos > 0 && (offeneFotos === 1 ? "1 Datei" : `${offeneFotos} Dateien`),
+  ].filter(Boolean).join(" und ");
+  const wann = drive.gesichert && `Zuletzt ${zeigeZeit(drive.gesichert)}`;
+  if (drive.stand === "gespeichert") {
+    return offen ? { farbe: "gelb", titel: "Wird hochgeladen …", zusatz: `${offen} noch offen` } : { farbe: "gruen", titel: "In Google Drive gesichert", zusatz: wann };
+  }
+  const wieder = drive.stand === "fehler" ? nochmal : verbinde(offen ? "Jetzt sichern" : "Wieder verbinden");
+  if (!offen) return { farbe: "gruen", titel: "In Google Drive gesichert", zusatz: wann, knopf: wieder };
+  return {
+    farbe: "rot",
+    titel: "Noch nicht in Google Drive",
+    zusatz: `${offen} offen, bisher nur auf diesem Gerät.${imFormular ? " Speichere zuerst dieses Formular." : ""}`,
+    knopf: wieder,
+  };
+}
+
+function zeigeZeit(zeit: string): string {
+  const am = new Date(zeit);
+  const uhr = am.toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" });
+  return am.toDateString() === new Date().toDateString() ? `heute um ${uhr}` : `am ${am.toLocaleDateString("de-AT", { day: "numeric", month: "long" })} um ${uhr}`;
+}
+
+const SYMBOL = { gruen: CloudCheck, gelb: CloudUpload, rot: CloudAlert };
+const FARBE = {
+  gruen: "border-primary/40 bg-accent text-accent-foreground",
+  gelb: "border-warten-rand bg-warten text-foreground",
+  rot: "border-destructive bg-gefahr text-destructive",
+};
+
+/** Ganze Anzeige mit Knopf. `nurRot`: am Handy unter der Kopfzeile, wo für mehr kein Platz ist. */
+export function Speicherampel({ nurRot, className }: { nurRot?: boolean; className?: string }) {
+  const ampel = useAmpel();
+  const { drive } = useStand();
+  if (!ampel || (nurRot && ampel.farbe !== "rot" && !drive?.fehler)) return null;
+  const Symbol = SYMBOL[ampel.farbe];
+  return (
+    <div className={cn("rounded-xl border-2 p-3 leading-snug", FARBE[ampel.farbe], className)}>
+      {/* Nur die Meldung vorlesen, nicht die Schaltfläche darunter. */}
+      <div role="status" className="flex items-start gap-2.5">
+        <Symbol aria-hidden="true" className="mt-0.5 size-6 shrink-0" />
+        <div className="min-w-0">
+          <p className="font-semibold">{ampel.titel}</p>
+          {ampel.zusatz && <p className="text-foreground">{ampel.zusatz}</p>}
+          {drive?.fehler && <p className="mt-1 font-medium text-destructive">{drive.fehler}</p>}
+        </div>
+      </div>
+      {ampel.knopf && (
+        <Button variant={ampel.farbe === "rot" ? "default" : "outline"} className={cn("mt-2 w-full", ampel.farbe !== "rot" && "border-input bg-card")} onClick={ampel.knopf.tu}>
+          {ampel.knopf.text}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Nur das Zeichen, am Handy neben der Suche. */
+export function Speicherzeichen() {
+  const ampel = useAmpel();
+  if (!ampel) return null;
+  const Symbol = SYMBOL[ampel.farbe];
+  return (
+    <Link
+      to="/daten"
+      aria-label={[ampel.titel, ampel.zusatz].filter(Boolean).join(". ")}
+      className={cn("flex size-11 shrink-0 items-center justify-center rounded-lg border-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring", FARBE[ampel.farbe])}
+    >
+      <Symbol aria-hidden="true" className="size-6" />
+    </Link>
+  );
+}
