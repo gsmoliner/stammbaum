@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { holeZugang, zugang } from "@/drive/anmeldung";
-import { liesAnzeige } from "@/lib/anzeige";
+import { hatMaus, liesAnzeige } from "@/lib/anzeige";
 import type { Art, Ereignis, Geraet, Tag, Tagesprotokoll, Vorschlag } from "@/model/nutzung";
 import { version } from "../../package.json";
 
@@ -126,9 +126,8 @@ export function useAblauf(name: string, an = true): () => void {
 export function diesesGeraet(): Geraet {
   const { groesse, farben } = liesAnzeige();
   const [breite, hoehe] = [window.innerWidth, window.innerHeight];
-  const finger = window.matchMedia("(pointer: coarse)").matches;
   return {
-    art: !finger ? "Computer" : Math.min(breite, hoehe) < 600 ? "Handy" : "Tablet",
+    art: hatMaus() || !window.matchMedia("(pointer: coarse)").matches ? "Computer" : Math.min(breite, hoehe) < 600 ? "Handy" : "Tablet",
     breite,
     hoehe,
     groesse,

@@ -10,6 +10,8 @@ export interface Menueeintrag {
 
 export interface Menuegruppe {
   titel: string;
+  /** Steht neben dem Titel, wenn die Gruppe zugeklappt ist und sonst etwas Neues verborgen bliebe. */
+  neu?: string;
   punkte: Menueeintrag[];
 }
 
@@ -18,7 +20,7 @@ export function useMenuegruppen(): Menuegruppe[] {
   const { hinweise, gast, drive } = useStand();
   const eigener = !gast && !drive?.geteiltVon;
   const neue = drive?.ergaenzungen.neue ?? 0;
-  const gruppen: { titel: string; punkte: (Menueeintrag | false)[] }[] = [
+  const gruppen: { titel: string; neu?: string; punkte: (Menueeintrag | false)[] }[] = [
     {
       titel: "Entdecken",
       punkte: [
@@ -40,6 +42,7 @@ export function useMenuegruppen(): Menuegruppe[] {
     },
     {
       titel: "Ergänzen",
+      neu: eigener && neue > 0 ? `${neue} neu` : undefined,
       punkte: [
         !gast && { ziel: "/fotos", symbol: <ImagePlus aria-hidden="true" />, name: "Fotos hinzufügen" },
         !gast && { ziel: "/luecken", symbol: <SearchCheck aria-hidden="true" />, name: "Lücken und Fehler" },
@@ -49,5 +52,5 @@ export function useMenuegruppen(): Menuegruppe[] {
       ],
     },
   ];
-  return gruppen.map(({ titel, punkte }) => ({ titel, punkte: punkte.filter((p) => !!p) })).filter((g) => g.punkte.length > 0);
+  return gruppen.map(({ punkte, ...g }) => ({ ...g, punkte: punkte.filter((p) => !!p) })).filter((g) => g.punkte.length > 0);
 }

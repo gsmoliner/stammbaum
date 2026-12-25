@@ -175,3 +175,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | Personen der Recherche nie allein nach der GEDCOM-Kennung zuordnen | Der Stammbaum in Drive kann neu eingelesen sein; dieselbe Kennung gehört dann vielleicht jemand anderem. Ohne eindeutigen Treffer wählt der Nutzer. |
 | 2026-12-25 | Die Quelle eines übernommenen Funds steht in der vertraulichen Notiz | Wie bei den Ergänzungen; eine Quellenverwaltung ist bewusst nicht enthalten. |
 | 2026-12-25 | Stützt sich ein Fund nur auf WikiTree, behält die App nur den Link | Deren Regeln erlauben Apps nicht, die Daten zu speichern. |
+| 2026-12-25 | Im Menü links klappen die Gruppen zu, wenn die Höhe fehlt, statt zu rollen | Vom Verwalter gewünscht: Was man wegrollt, übersieht man. Kleinere Schrift oder engere Zeilen wären für den Hauptnutzer schlechter. |
+| 2026-12-25 | Laptop mit Touchscreen und Maus gilt als Computer | Am Laptop des Verwalters waren die Menüzeilen fingerbreit. Preis: Mit dem Finger trifft man sie dort schwerer. |
+| 2026-12-25 | „Verbesserung vorschlagen“ am Computer nur als Glühbirne | Spart eine Zeile. Ausnahme von „keine Tooltips als einzige Erklärung“; am Handy steht der Text dabei. |

@@ -11,15 +11,15 @@ import { useStand } from "@/stand/kontext";
 import { useWeg } from "@/stand/weg";
 
 /** Knopf samt Fenster für einen Vorschlag an den Verwalter. Nur, wo auch Google Drive in Frage kommt, nie für Gäste. */
-export function VerbesserungVorschlagen(props: ComponentProps<typeof Button>) {
+export function VerbesserungVorschlagen({ nurZeichen, ...props }: ComponentProps<typeof Button> & { nurZeichen?: boolean }) {
   const { drive } = useStand();
   const [offen, setzeOffen] = useState(false);
   if (!drive) return null;
   return (
     <>
-      <Button variant="outline" {...props} onClick={() => setzeOffen(true)}>
+      <Button variant="outline" title={nurZeichen ? "Verbesserung vorschlagen" : undefined} {...props} onClick={() => setzeOffen(true)}>
         <Lightbulb aria-hidden="true" />
-        Verbesserung vorschlagen
+        <span className={nurZeichen ? "sr-only" : undefined}>Verbesserung vorschlagen</span>
       </Button>
       {offen && <Fenster onZu={() => setzeOffen(false)} />}
     </>
