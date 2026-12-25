@@ -6,7 +6,7 @@ import { CODE, FalscherSpeicher } from "../kasten";
 import { GOOGLE } from "@/config";
 import { liesEinstellung, merke, schalteMitschrift, stelleEin } from "@/lib/nutzung";
 import { KNOEPFE } from "@/model/knoepfe";
-import { alsText, bekannt, seitenname, werteAus, type Ereignis, type Tag, type Vorschlag } from "@/model/nutzung";
+import { alsText, bekannt, geraetestand, seitenname, werteAus, type Ereignis, type Tag, type Vorschlag } from "@/model/nutzung";
 
 const GERAET = "abcdefghijklmnopqrstuv";
 const geraet = { art: "Computer", breite: 1440, hoehe: 900, groesse: "mittel", farben: "hell", app: true, version: "0.40.0" } as const;
@@ -144,4 +144,14 @@ test("Auswertung: Abläufe, vergebliches Tippen, gleich zurück, tätige Zeit", 
   const vorschlag: Vorschlag = { v: 1, text: "Größere Fotos", zeit: "2026-12-24T18:00:00Z", seite: "Personenkarte", geraet };
   const text = alsText([TAG], [vorschlag]);
   for (const teil of ["Größere Fotos", "1× fertig, 1× abgebrochen", "tippt vergeblich auf: Bild", "(über „Zurück“)"]) expect(text).toContain(teil);
+});
+
+test("Gerätestand: letzte Version je Gerät, verglichen mit der neuesten", () => {
+  const tag = (id: string, datum: string, z: number, version: string): Tag => ({ geraet: id, datum, inhalt: { v: 1, geraet: { ...geraet, version }, ereignisse: [{ z, a: "seite", w: "Startseite" }] } });
+  const tage = [tag("a", "2026-12-25", 300, "0.50.0"), tag("b", "2026-12-24", 200, "0.9.0"), tag("a", "2026-12-23", 100, "0.49.0")];
+  const kurz = (hier: string) => geraetestand(tage, hier).map((g) => [g.geraet, g.angaben.version, g.zuletzt, g.aktuell]);
+  expect(kurz("0.50.0")).toEqual([["a", "0.50.0", 300, true], ["b", "0.9.0", 200, false]]);
+  // Hinkt das eigene Gerät hinterher, gilt trotzdem die neueste bekannte Version.
+  expect(kurz("0.9.0")[1]![3]).toBe(false);
+  expect(kurz("0.51.0")[0]![3]).toBe(false);
 });

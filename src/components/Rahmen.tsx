@@ -1,7 +1,7 @@
 import { ALargeSmall, BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, Globe, House, Inbox, ListChecks, MapPinned, Menu, Network, Search, SearchCheck, Share2, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
-import { Aktualisieren, NeueFassung } from "@/components/Aktualisieren";
+import { Aktualisieren, NeueFassung, WurdeAktualisiert } from "@/components/Aktualisieren";
 import { Mitschrift } from "@/components/Mitschrift";
 import { NutzungHinweis } from "@/components/Nutzung";
 import { SuchDialog } from "@/components/PersonenSuche";
@@ -116,6 +116,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
           <Reiter ziel="/mehr" symbol={<Menu />}>Mehr</Reiter>
         </nav>
 
+        <WurdeAktualisiert />
         <SuchDialog
           titel="Person suchen"
           hinweis="Vorname, Nachname, Rufname oder Geburtsname. Kleine Tippfehler machen nichts."

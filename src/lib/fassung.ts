@@ -5,20 +5,27 @@ const ABSTAND = 10 * 60_000;
 
 const skript = (seite: Document) => seite.querySelector('script[type="module"][src*="assets/"]')?.getAttribute("src");
 
+const hier = typeof document === "undefined" ? undefined : skript(document);
+
 let neu = false;
-let zuletzt = Date.now();
+/** Gleich beim Öffnen das erste Mal: Bei schlechtem Netz kommt die App sonst in der alten Fassung vom Gerät. */
+let zuletzt = 0;
 const zuhoerer = new Set<() => void>();
 
-/** Der Name der Hauptdatei ändert sich mit jeder Fassung. */
+/** Ob im Netz eine andere Fassung liegt. Der Name der Hauptdatei ändert sich mit jeder. */
+async function andereImNetz(): Promise<boolean> {
+  // Der Zusatz geht am Speicher für „Ohne Internet“ vorbei, der nur die geladene Fassung kennt.
+  const antwort = await fetch(`${import.meta.env.BASE_URL}?fassung=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
+  if (!antwort.ok) return false;
+  const dort = skript(new DOMParser().parseFromString(await antwort.text(), "text/html"));
+  return !!hier && !!dort && hier !== dort;
+}
+
 async function sieh() {
   if (neu || document.visibilityState !== "visible" || Date.now() - zuletzt < ABSTAND) return;
   zuletzt = Date.now();
   try {
-    // Der Zusatz geht am Speicher für „Ohne Internet“ vorbei, der nur die geladene Fassung kennt.
-    const antwort = await fetch(`${import.meta.env.BASE_URL}?fassung=${zuletzt}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
-    if (!antwort.ok) return;
-    const [hier, dort] = [skript(document), skript(new DOMParser().parseFromString(await antwort.text(), "text/html"))];
-    neu = !!hier && !!dort && hier !== dort;
+    neu = await andereImNetz();
     if (neu) zuhoerer.forEach((ruf) => ruf());
   } catch {
     // Ohne Internet beim nächsten Mal.
@@ -28,6 +35,7 @@ async function sieh() {
 function beobachte(ruf: () => void) {
   zuhoerer.add(ruf);
   const rufe = () => void sieh();
+  rufe();
   const takt = setInterval(rufe, 60_000);
   document.addEventListener("visibilitychange", rufe);
   return () => {
@@ -38,3 +46,80 @@ function beobachte(ruf: () => void) {
 }
 
 export const useNeueFassung = () => useSyncExternalStore(beobachte, () => neu);
+
+/**
+ * So lange nichts getan, dann darf neu geladen werden. Länger als `RUHE` beim Familien-Link: Der geht 5 Minuten nach
+ * der letzten Änderung hinaus und soll nicht mittendrin abbrechen.
+ */
+const UNBEDIENT = 8 * 60_000;
+/** Kommt trotz Neuladen die alte Fassung, etwa bei schlechtem Netz vom Gerät, nicht gleich noch einmal. */
+const NOCHMAL = 60 * 60_000;
+const VERSUCH = "fassung-versuch";
+
+/** Nur Seiten zum Ansehen. Neue Seiten mit Eingaben oder längeren Vorgängen sind so von selbst ausgenommen. */
+const ANSICHT = /^#?\/?$|^#\/(person\/[^/]+|baum(\/[^/]+)?|personen|verwandt(\/.*)?|aelteste(\/.*)?|faecher(\/.*)?|zeitleiste(\/.*)?|karte|luecken|verlauf|mehr|anzeige)$/;
+export const nurAnsicht = (hash: string) => ANSICHT.test(hash.split("?")[0]!);
+
+/** 0: seit dem Öffnen nichts getan. */
+let bedient = 0;
+if (typeof window !== "undefined") {
+  const merke = (e: Event) => {
+    // Beim Öffnen bewegt sich die Maus fast immer; das allein hält nichts auf.
+    if (e.type !== "pointermove" || bedient) bedient = Date.now();
+  };
+  for (const art of ["pointerdown", "pointerup", "pointermove", "keydown", "wheel", "touchmove", "input"]) {
+    window.addEventListener(art, merke, { capture: true, passive: true });
+  }
+}
+
+function inRuhe(): boolean {
+  if (Date.now() - bedient < UNBEDIENT || !navigator.onLine || !nurAnsicht(window.location.hash)) return false;
+  if (document.fullscreenElement || document.querySelector("[role=dialog], [role=alertdialog]")) return false;
+  if (window.speechSynthesis?.speaking || [...document.querySelectorAll("audio, video")].some((m) => !(m as HTMLMediaElement).paused)) return false;
+  // Angefangenes, auch in einem Suchfeld.
+  return ![...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("textarea, input:not([type=checkbox], [type=radio], [type=range], [type=file])")].some((f) => f.value);
+}
+
+const wiederErlaubt = () => Date.now() - Number(sessionStorage.getItem(VERSUCH) ?? 0) >= NOCHMAL;
+
+/** Ruft `lade`, sobald niemand etwas tut, `gesichert` stimmt und die neue Fassung wirklich zu haben ist. */
+export function wennUngestoert(gesichert: () => boolean, lade: () => void): () => void {
+  let laeuft = false;
+  let vorbei = false;
+  const darf = () => !vorbei && inRuhe() && gesichert();
+  const versuche = async () => {
+    if (laeuft || !darf() || !wiederErlaubt()) return;
+    laeuft = true;
+    try {
+      // Der Fund kann Stunden her sein; ohne Netz käme beim Neuladen nur eine Fehlerseite.
+      if ((await andereImNetz()) && darf()) {
+        sessionStorage.setItem(VERSUCH, String(Date.now()));
+        lade();
+      }
+    } catch {
+      // Beim nächsten Mal wieder.
+    } finally {
+      laeuft = false;
+    }
+  };
+  void versuche();
+  const takt = setInterval(() => void versuche(), 10_000);
+  return () => {
+    vorbei = true;
+    clearInterval(takt);
+  };
+}
+
+/** Beim letzten Mal lief hier noch eine andere Fassung, gleich auf welchem Weg die neue kam. */
+let gewechselt = false;
+try {
+  if (hier) {
+    const vorher = localStorage.getItem("fassung");
+    gewechselt = !!vorher && vorher !== hier;
+    localStorage.setItem("fassung", hier);
+  }
+} catch {
+  // Ohne Speicher entfällt nur die Meldung.
+}
+export const wurdeAktualisiert = () => gewechselt;
+export const meldungGesehen = () => void (gewechselt = false);
