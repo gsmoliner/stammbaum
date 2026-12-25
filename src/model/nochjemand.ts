@@ -36,6 +36,8 @@ export interface NochJemand {
   vertraulich: string;
 }
 
+export const LEERE_PERSON: NochJemand = { rolle: "bruder", vorname: "", nachname: "", geburt: "", tod: "", quelle: "", andere: false, vertraulich: "" };
+
 export const LAENGSTES_VERTRAULICHES = 2000;
 
 export const nochJemandDa = (n: NochJemand) => [n.vorname, n.nachname, n.geburt, n.tod, n.quelle, n.vertraulich].some((t) => t.trim());

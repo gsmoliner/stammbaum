@@ -1,0 +1,239 @@
+import { Check, Minus, Plus } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, useParams } from "react-router";
+import { DatumFeld } from "@/components/DatumFeld";
+import { NichtGefunden } from "@/components/NichtGefunden";
+import { NochJemandFelder } from "@/components/NochJemandFelder";
+import { Textfeld } from "@/components/Textfeld";
+import { Zeilen } from "@/components/Zeilen";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { briefkasten, BriefkastenFehler } from "@/lib/briefkasten";
+import { packeAntwort } from "@/lib/ergaenzungspaket";
+import { gastImFenster } from "@/lib/gast";
+import type { Schlitz } from "@/lib/paket";
+import { neuesGeheimnis, versiegle } from "@/lib/umschlag";
+import { kurzName } from "@/model/abfragen";
+import { ausgefuellt, bisher, FELDER, leereAntwort, LEERE_ZEILE, type Feld, type Personenantwort } from "@/model/ergaenzung";
+import { LEERE_PERSON, nochJemandDa } from "@/model/nochjemand";
+import type { Person } from "@/model/typen";
+import { useStand } from "@/stand/kontext";
+
+/** Was sich genau eintragen lässt. Offen ist anfangs nichts davon, damit die Seite am Handy kurz bleibt. */
+const TEILE = {
+  name: { titel: "Name", felder: ["vorname", "nachname", "geburtsname"] },
+  geburt: { titel: "Geburt", felder: ["geburtsdatum", "geburtsort"] },
+  tod: { titel: "Tod", felder: ["sterbedatum", "sterbeort"] },
+  hochzeit: { titel: "Hochzeit", felder: [] },
+  kinder: { titel: "Kinder", felder: [] },
+  nochJemand: { titel: "Fehlende Person", felder: [] },
+  beruf: { titel: "Beruf", felder: ["beruf", "ausbildung"] },
+  wohnort: { titel: "Wohnort", felder: ["wohnort"] },
+  geschichte: { titel: "Geschichte", felder: ["geschichte"] },
+} as const satisfies Record<string, { titel: string; felder: readonly Feld[] }>;
+type Teil = keyof typeof TEILE;
+
+interface Entwurf {
+  angaben: Personenantwort;
+  offen: Teil[];
+  hinweis: string;
+  quelle: string;
+}
+
+const LAENGSTER_TEXT = 20_000;
+/** Wer zu mehreren Personen etwas weiß, schreibt den Namen nur einmal. */
+const VON = "vorschlag-von";
+
+function liesEntwurf(name: string): Entwurf {
+  const leer: Entwurf = { angaben: leereAntwort(), offen: [], hinweis: "", quelle: "" };
+  try {
+    return { ...leer, ...(JSON.parse(sessionStorage.getItem(name) ?? "null") as Entwurf | null) };
+  } catch {
+    return leer;
+  }
+}
+
+/** Gast im Familien-Link schlägt zu einer Person etwas vor. In den Stammbaum kommt es erst, wenn der Eigentümer es übernimmt. */
+export function Vorschlagen({ schlitz }: { schlitz: Schlitz }) {
+  const { id = "" } = useParams();
+  const { baum } = useStand();
+  const person = baum.personen[id];
+  return person ? <Bogen key={id} person={person} schlitz={schlitz} /> : <NichtGefunden />;
+}
+
+function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
+  const { baum } = useStand();
+  const speicher = `vorschlag-${schlitz.kennung}-${person.id}`;
+  const [entwurf, setzeEntwurf] = useState(() => liesEntwurf(speicher));
+  const ich = gastImFenster()?.ich;
+  const [von, setzeVon] = useState(() => {
+    const selbst = ich ? baum.personen[ich] : undefined;
+    return sessionStorage.getItem(VON) ?? (selbst ? kurzName(selbst) : "");
+  });
+  const [lage, setzeLage] = useState<"offen" | "sendet" | "fertig">("offen");
+  const [meldung, setzeMeldung] = useState("");
+  const kopf = useRef<HTMLHeadingElement>(null);
+  // Bleibt bei einem zweiten Versuch gleich: Kam der erste doch an, liegt der Vorschlag trotzdem nur einmal da.
+  const brief = useRef("");
+
+  useEffect(() => {
+    if (lage !== "fertig") sessionStorage.setItem(speicher, JSON.stringify(entwurf));
+  }, [speicher, entwurf, lage]);
+  useEffect(() => sessionStorage.setItem(VON, von), [von]);
+  useEffect(() => {
+    if (lage === "fertig") {
+      window.scrollTo(0, 0);
+      kopf.current?.focus();
+    }
+  }, [lage]);
+
+  const name = kurzName(person);
+  const { angaben, offen } = entwurf;
+  const aendere = (neu: Partial<Personenantwort>) => setzeEntwurf((e) => ({ ...e, angaben: { ...e.angaben, ...neu } }));
+  const teile = (Object.keys(TEILE) as Teil[]).filter((t) => t !== "tod" || person.id !== ich);
+  const schalte = (teil: Teil) =>
+    setzeEntwurf((e) => {
+      if (e.offen.includes(teil)) return { ...e, offen: e.offen.filter((t) => t !== teil) };
+      const a = e.angaben;
+      return {
+        ...e,
+        offen: [...e.offen, teil],
+        angaben: {
+          ...a,
+          ...(teil === "hochzeit" && !a.ehen.length && { ehen: [LEERE_ZEILE] }),
+          ...(teil === "kinder" && !a.kinder.length && { kinder: [LEERE_ZEILE] }),
+          ...(teil === "nochJemand" && !a.nochJemand.length && { nochJemand: [LEERE_PERSON] }),
+        },
+      };
+    });
+
+  /** Nur was zu sehen ist: Wer einen Teil wieder zuklappt, will ihn nicht schicken. */
+  const zuSchicken = (): Personenantwort => {
+    const felder = offen.flatMap((t): readonly Feld[] => TEILE[t].felder);
+    return {
+      ...leereAntwort(),
+      felder: Object.fromEntries(felder.flatMap((f) => (angaben.felder[f]?.trim() ? [[f, angaben.felder[f]]] : []))),
+      ehen: offen.includes("hochzeit") ? angaben.ehen.filter(ausgefuellt) : [],
+      kinder: offen.includes("kinder") ? angaben.kinder.filter(ausgefuellt) : [],
+      nochJemand: offen.includes("nochJemand") ? angaben.nochJemand.filter(nochJemandDa) : [],
+    };
+  };
+
+  const sende = async (e: FormEvent) => {
+    e.preventDefault();
+    const inhalt = zuSchicken();
+    const etwasDa = entwurf.hinweis.trim() || Object.keys(inhalt.felder).length || inhalt.ehen.length || inhalt.kinder.length || inhalt.nochJemand.length;
+    if (!etwasDa) return setzeMeldung("Noch ist nichts ausgefüllt.");
+    if (!von.trim()) return setzeMeldung("Bitte schreib noch deinen Namen dazu.");
+    setzeLage("sendet");
+    setzeMeldung("");
+    try {
+      brief.current ||= neuesGeheimnis();
+      const { hinweis, quelle } = entwurf;
+      const paket = await packeAntwort({ schemaVersion: 1, zeit: new Date().toISOString(), personId: person.id, von, quelle, hinweis, personen: [inhalt] }, new Map());
+      await briefkasten.schickeBrief(schlitz.kennung, brief.current, await versiegle(paket, schlitz.schluessel, schlitz.kennung));
+      brief.current = "";
+      sessionStorage.removeItem(speicher);
+      setzeLage("fertig");
+    } catch (fehler) {
+      const grund = fehler instanceof BriefkastenFehler ? fehler.grund : "netz";
+      setzeMeldung(
+        grund === "ungueltig" || grund === "fehlt" ? "Über diesen Link lässt sich gerade nichts vorschlagen. Bitte lade die Seite neu oder melde dich direkt in der Familie."
+        : grund === "gross" ? "Der Text ist zu lang. Bitte kürze ihn oder schick ihn in zwei Teilen."
+        : grund === "zuoft" ? "Heute sind schon sehr viele Vorschläge angekommen. Bitte versuche es morgen noch einmal."
+        : "Das Abschicken hat nicht geklappt. Deine Eingaben sind noch da, bitte versuche es noch einmal.",
+      );
+      setzeLage("offen");
+    }
+  };
+
+  const zurueck = <Link to={`/person/${person.id}`}>Zurück zu {name}</Link>;
+  if (lage === "fertig") {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
+        <h1 ref={kopf} tabIndex={-1} className="text-3xl font-semibold outline-none sm:text-4xl">Vielen Dank!</h1>
+        <p className="mt-3 flex items-start gap-2 text-lg"><Check aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />Dein Vorschlag ist unterwegs. Er wird noch angesehen, bevor er in den Stammbaum kommt.</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Button asChild>{zurueck}</Button>
+          <Button variant="outline" onClick={() => { setzeEntwurf(liesEntwurf(speicher)); setzeLage("offen"); }}>Noch etwas vorschlagen</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const feld = (f: Feld) => {
+    if (f === "geburtsname" && person.geschlecht === "m") return null;
+    const jetzt = bisher(person, f);
+    const setze = (w: string) => aendere({ felder: { ...angaben.felder, [f]: w } });
+    const wert = angaben.felder[f] ?? "";
+    if (f === "geschichte") {
+      return (
+        <div key={f} className="grid gap-1.5 sm:col-span-2">
+          <Label htmlFor="geschichte">Was soll man über diesen Menschen wissen?</Label>
+          <Textarea id="geschichte" rows={5} maxLength={LAENGSTER_TEXT} value={wert} onChange={(e) => setze(e.target.value)} />
+        </div>
+      );
+    }
+    if (f.endsWith("datum")) {
+      return (
+        <div key={f}>
+          <DatumFeld beschriftung={FELDER[f]} wert={wert} onWert={setze} />
+          {jetzt && <p className="text-muted-foreground">Jetzt steht da: {jetzt}</p>}
+        </div>
+      );
+    }
+    return <Textfeld key={f} beschriftung={FELDER[f]} hinweis={jetzt ? `Jetzt steht da: ${jetzt}` : f === "wohnort" ? "Nur der Ort, keine Adresse" : undefined} wert={wert} onWert={setze} />;
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
+      <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">Etwas zu {name}</h1>
+      <form onSubmit={(e) => void sende(e)} className="mt-4 grid gap-5">
+        <div className="grid gap-1.5">
+          <Label htmlFor="hinweis" className="text-base">Was fehlt oder stimmt nicht?</Label>
+          <Textarea id="hinweis" rows={3} maxLength={LAENGSTER_TEXT} value={entwurf.hinweis} onChange={(e) => setzeEntwurf({ ...entwurf, hinweis: e.target.value })} aria-describedby="hinweis-dazu" />
+          <p id="hinweis-dazu" className="text-muted-foreground">Schreib es einfach auf. Bitte nichts über Krankheiten.</p>
+        </div>
+        <fieldset>
+          <legend className="mb-2 font-medium">Oder genau eintragen</legend>
+          <div className="flex flex-wrap gap-2">
+            {teile.map((t) => (
+              <Button key={t} type="button" variant={offen.includes(t) ? "default" : "outline"} className="min-h-11" aria-expanded={offen.includes(t)} onClick={() => schalte(t)}>
+                {offen.includes(t) ? <Minus aria-hidden="true" /> : <Plus aria-hidden="true" />}{TEILE[t].titel}
+              </Button>
+            ))}
+          </div>
+        </fieldset>
+        {teile.filter((t) => offen.includes(t)).map((t) => (
+          <section key={t} aria-label={TEILE[t].titel} className="rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
+            {t === "hochzeit" ? (
+              <Zeilen titel="Hochzeit" einzeln="Partnerin oder Partner" datum="Datum der Hochzeit" ort="Ort der Hochzeit" knopf="Hochzeit eintragen" zeilen={angaben.ehen} onZeilen={(ehen) => aendere({ ehen })} />
+            ) : t === "kinder" ? (
+              <Zeilen titel="Kinder" einzeln="Kind" datum="Geburtsdatum" ort="Geburtsort" knopf="Kind eintragen" zeilen={angaben.kinder} onZeilen={(kinder) => aendere({ kinder })} />
+            ) : t === "nochJemand" ? (
+              <NochJemandFelder name={name} du={false} siehtStammbaum zeilen={angaben.nochJemand} onZeilen={(nochJemand) => aendere({ nochJemand })} />
+            ) : (
+              <>
+                <h2 className="mb-3 text-xl font-semibold">{TEILE[t].titel}</h2>
+                <div className="grid gap-4 sm:grid-cols-2">{TEILE[t].felder.map(feld)}</div>
+              </>
+            )}
+          </section>
+        ))}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Textfeld beschriftung="Dein Name" wert={von} onWert={setzeVon} />
+          <Textfeld beschriftung="Woher weißt du das? (freiwillig)" wert={entwurf.quelle} onWert={(quelle) => setzeEntwurf({ ...entwurf, quelle })} />
+        </div>
+        <div>
+          <div className="flex flex-wrap gap-3">
+            <Button type="submit" size="lg" disabled={lage === "sendet"}>{lage === "sendet" ? "Wird geschickt …" : "Abschicken"}</Button>
+            <Button asChild size="lg" variant="ghost"><Link to={`/person/${person.id}`}>Abbrechen</Link></Button>
+          </div>
+          <p role="alert" className="mt-3 font-medium text-destructive">{meldung}</p>
+          <p className="text-muted-foreground">Lesen kann das nur, wer den Stammbaum führt. Von selbst ändert sich darin nichts.</p>
+        </div>
+      </form>
+    </div>
+  );
+}

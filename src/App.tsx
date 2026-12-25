@@ -45,6 +45,7 @@ import { Mitarbeit } from "@/views/Mitarbeit";
 import { Einzug, Umzugsleiste, Weiterleitung } from "@/views/Umzug";
 import { Zeitleiste } from "@/views/Zeitleiste";
 import { SicherungZurueckspielen } from "@/views/SicherungZurueckspielen";
+import { Vorschlagen } from "@/views/Vorschlagen";
 import { Willkommen } from "@/views/Willkommen";
 import muster from "../tests/fixtures/familie-muster.json";
 
@@ -290,6 +291,7 @@ function Ansichten() {
           <Route path="/buch/:id?" element={<Familienbuch />} />
           <Route path="/anzeige" element={<Anzeigeseite />} />
           <Route path="/mehr" element={<Mehr />} />
+          {gast?.schlitz && <Route path="/vorschlagen/:id" element={<Vorschlagen schlitz={gast.schlitz} />} />}
           {!gast && (
             <>
               <Route path="/person/:id/bearbeiten" element={<Bearbeiten />} />

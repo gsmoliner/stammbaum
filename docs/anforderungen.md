@@ -193,6 +193,15 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Eigentümers: War sie zu oder kam die Änderung von einem anderen Bearbeiter, dann beim nächsten Öffnen. Gäste sehen
   auf ihrer Startseite „Stand: heute, 22:40“; wer den Link schon offen hat, lädt einmal neu.
 
+- **Vorschläge von Gästen:** Ganz unten auf jeder Personenkarte steht eine einzige Zeile „Etwas ergänzen oder berichtigen“;
+  mehr nicht, damit die Karte am Handy nicht überladen wird. Dahinter ein kurzes Formular: ein Textfeld, der eigene Name, auf
+  Wunsch die Quelle. Genaue Angaben (Name, Geburt, Tod, Hochzeit, Kinder, fehlende Person, Beruf, Wohnort, Geschichte) klappen
+  einzeln auf. Nur Text, keine Fotos, keine Frage nach Krankheiten, kein Google-Konto.
+  - Der Eigentümer findet alles unter „Ergänzungen“, neu neben bisher, und übernimmt jede Angabe einzeln.
+  - Je Link abschaltbar, Voreinstellung ein. Höchstens 50 Vorschläge je Link und Tag. Ein neues Passwort sperrt auch
+    Vorschläge von jenen aus, die nur das alte kennen.
+  - Braucht den verbundenen Briefkasten. Schon verteilte Links bekommen die Zeile danach von selbst, ohne neue Adresse.
+
 ### Ergänzungen von Verwandten
 - „Um Ergänzung bitten“ auf der Personenkarte erzeugt einen Link für eine Person, 30 Tage gültig, jederzeit
   zurückziehbar. Verschickt wird er per WhatsApp, E-Mail oder Kopieren. Nur der Eigentümer kann bitten.

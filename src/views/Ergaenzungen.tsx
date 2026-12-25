@@ -21,7 +21,7 @@ export function Ergaenzungen() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Ergänzungen</h1>
-      <p className="mt-2 text-lg">Bitte Verwandte, fehlende Angaben selbst einzutragen. Den Link dafür findest du auf jeder Personenkarte unter „Um Ergänzung bitten“.</p>
+      <p className="mt-2 text-lg">Bitte Verwandte, fehlende Angaben selbst einzutragen. Den Link dafür findest du auf jeder Personenkarte unter „Um Ergänzung bitten“. Hier landet auch, was Gäste im Familien-Link vorschlagen.</p>
       {drive && verbunden ? (
         <Uebersicht zugang={drive.ergaenzungen} />
       ) : (
@@ -93,7 +93,7 @@ function Uebersicht({ zugang }: { zugang: DriveZugang["ergaenzungen"] }) {
           <ul className="divide-y">
             {neue.map((a) => (
               <li key={a.geheim} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <span><strong>{name(a)}</strong> <span className="text-muted-foreground">· abgeholt am {tag(a.antwort!.zeit)}</span></span>
+                <span><strong>{name(a)}</strong> <span className="text-muted-foreground">{a.vorschlag && `· Vorschlag von ${a.vorschlag.von ?? "einem Gast"} `}· abgeholt am {tag(a.antwort!.zeit)}</span></span>
                 <Button asChild><Link to={`/ergaenzungen/${a.geheim}`} aria-label={`Antwort zu ${name(a)} ansehen`}><Inbox aria-hidden="true" />Ansehen</Link></Button>
               </li>
             ))}
@@ -130,7 +130,7 @@ function Uebersicht({ zugang }: { zugang: DriveZugang["ergaenzungen"] }) {
           <ul className="mt-2 divide-y">
             {erledigte.map((a) => (
               <li key={a.geheim} className="flex flex-wrap items-center justify-between gap-2 py-1">
-                <span>{name(a)} <span className="text-muted-foreground">· {tag(a.erledigt!)}</span></span>
+                <span>{name(a)} <span className="text-muted-foreground">{a.vorschlag && `· Vorschlag von ${a.vorschlag.von ?? "einem Gast"} `}· {tag(a.erledigt!)}</span></span>
                 <Button asChild variant="ghost" className="px-2 text-primary"><Link to={`/ergaenzungen/${a.geheim}`} aria-label={`Antwort zu ${name(a)} noch einmal ansehen`}>Noch einmal ansehen</Link></Button>
               </li>
             ))}

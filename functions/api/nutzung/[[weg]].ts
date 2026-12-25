@@ -6,9 +6,6 @@ import { gleich, KUERZESTER_CODE, lies, type Speicher, type Umgebung } from "../
  * Mitbenutzt werden Speicher und Code des Briefkastens. Schreiben darf nur, wer gerade mit dieser App bei Google
  * angemeldet ist; lesen nur, wer den Code hat. Abgelegt wird verschlüsselt, und nach 30 Tagen verfällt es von selbst.
  */
-export interface Protokollspeicher extends Speicher {
-  list(angaben: { prefix: string; cursor?: string }): Promise<{ keys: { name: string }[]; list_complete: boolean; cursor?: string }>;
-}
 
 const FRIST = 30 * 24 * 60 * 60;
 const GROESSTER_TAG = 400_000;
@@ -25,7 +22,7 @@ const antworte = (status: number, inhalt?: unknown) =>
 
 interface Aufruf {
   request: Request;
-  env: Omit<Umgebung, "BRIEFKASTEN"> & { BRIEFKASTEN?: Protokollspeicher };
+  env: Umgebung;
 }
 
 export async function onRequest(aufruf: Aufruf): Promise<Response> {
@@ -72,7 +69,7 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
   }
 }
 
-async function namen(kasten: Protokollspeicher, prefix: string): Promise<string[]> {
+async function namen(kasten: Speicher, prefix: string): Promise<string[]> {
   const gefunden: string[] = [];
   let cursor: string | undefined;
   do {
@@ -83,7 +80,7 @@ async function namen(kasten: Protokollspeicher, prefix: string): Promise<string[
   return gefunden;
 }
 
-async function alles(kasten: Protokollspeicher, code: string) {
+async function alles(kasten: Speicher, code: string) {
   const oeffne = async (name: string): Promise<unknown> => {
     const geheim = await kasten.get(name, "arrayBuffer");
     if (!geheim) return undefined;

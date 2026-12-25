@@ -45,7 +45,8 @@ Lesezugriffe am Tag, 1 GB Speicher.
    20 Zeichen. Nie ins Repo oder in einen Chat.
 4. Projekt neu veröffentlichen, erst dann gelten die Einstellungen.
    Die Einträge müssen für „Production“ gesetzt sein.
-5. In der App unter „Ergänzungen“ einmal denselben Code eingeben. Fehlt noch etwas, sagt die App was; ebenso der Kopf
+5. In der App unter „Ergänzungen“ oder „Familien-Link“ einmal denselben Code eingeben. Er gilt je Stammbaum, nicht je Gerät:
+   Wer den Stammbaum in einem anderen Google-Konto neu anlegt, gibt ihn dort noch einmal ein. Fehlt noch etwas, sagt die App was; ebenso der Kopf
    `X-Briefkasten-Fehlt` der Adresse `/api/briefkasten` (`speicher`, `code`, `code-zu-kurz`).
 
 ## 2b. Dauerhaft angemeldet bleiben (Google und Cloudflare)

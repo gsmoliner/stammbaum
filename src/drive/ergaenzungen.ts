@@ -2,8 +2,9 @@ import { DriveFehler } from "@/drive/anmeldung";
 import { inDenPapierkorb, inhalt, inhaltRoh, JSON_ART, ladeHoch, suche } from "@/drive/dateien";
 import { briefkasten, BriefkastenFehler } from "@/lib/briefkasten";
 import { entpackeAntwort } from "@/lib/ergaenzungspaket";
-import { entsiegle, kennungAus, neuesGeheimnis, neuesPaar, verschliesseBitte } from "@/lib/umschlag";
-import type { Antwort, Formular, Formularperson } from "@/model/ergaenzung";
+import type { Schlitz } from "@/lib/paket";
+import { entsiegle, istGeheimnis, kennungAus, neuesGeheimnis, neuesPaar, verschliesseBitte } from "@/lib/umschlag";
+import { AndereFassung, type Antwort, type Formular, type Formularperson } from "@/model/ergaenzung";
 
 /**
  * Bitten um Ergänzung samt privaten Schlüsseln, damit der Eigentümer Antworten auf jedem Gerät öffnen kann. Wer den
@@ -27,6 +28,21 @@ export interface Anfrage {
   antwort?: { dateiId: string; zeit: string; geleert?: true };
   /** Angesehen und übernommen oder verworfen. Danach noch 30 Tage nachzulesen. */
   erledigt?: string;
+  /** Vorschlag aus einem Familien-Link statt Antwort auf eine Bitte; `geheim` ist dann die Kennung des Briefs. */
+  vorschlag?: { von?: string; postfach: string };
+}
+
+/** Schlitz im Briefkasten für die Gäste eines Familien-Links. */
+export interface Postfach {
+  /** Fehlt beim Link für alles. */
+  zweig?: string;
+  kennung: string;
+  oeffentlich: string;
+  privat: JsonWebKey;
+  /** Zuletzt beim Briefkasten angelegt oder verlängert. */
+  erneuert: string;
+  /** Abgeschaltet: nimmt nichts mehr an, wird aber noch geleert. */
+  geschlossen?: string;
 }
 
 export interface Ergaenzungen {
@@ -34,6 +50,7 @@ export interface Ergaenzungen {
   /** Zugang zum Briefkasten, derselbe wie in den Einstellungen bei Cloudflare. */
   code?: string;
   anfragen: Anfrage[];
+  postfaecher?: Postfach[];
 }
 
 export interface NeueAnfrage {
@@ -113,6 +130,7 @@ export async function hole(ordner: string): Promise<Ergaenzungen> {
   const { code } = anfang;
   if (!code) return anfang;
   for (const a of anfang.anfragen) {
+    if (a.vorschlag) continue;
     // Kurz vor Ablauf kann noch eine Antwort gekommen sein, die ihrerseits 30 Tage wartet.
     if (a.erledigt || a.antwort?.geleert || Date.parse(a.endet) + FRIST < Date.now()) continue;
     const id = await kennungAus(a.geheim);
@@ -128,7 +146,80 @@ export async function hole(ordner: string): Promise<Ergaenzungen> {
       return antwort ? mitAnfrage(s, a.geheim, { antwort: { ...antwort, geleert: true } }) : s;
     });
   }
+  for (const p of anfang.postfaecher ?? []) await leere(ordner, p, code);
   return lade(ordner);
+}
+
+const offenesPostfach = (stand: Ergaenzungen, zweig?: string) => stand.postfaecher?.find((p) => p.zweig === zweig && !p.geschlossen);
+
+/**
+ * Schlitz für die Gäste eines Links. Ohne eingerichteten Briefkasten oder ohne Netz gibt es keinen, und der Link
+ * entsteht trotzdem; die App versucht es beim nächsten Aktualisieren wieder.
+ */
+export async function postfachFuer(ordner: string, zweig?: string): Promise<Schlitz | undefined> {
+  const stand = await lade(ordner);
+  const schlitz = ({ kennung, oeffentlich }: Postfach): Schlitz => ({ kennung, schluessel: oeffentlich });
+  const da = offenesPostfach(stand, zweig);
+  if (da) return schlitz(da);
+  if (!stand.code) return undefined;
+  const { oeffentlich, privat } = await neuesPaar();
+  const neu: Postfach = { ...(zweig && { zweig }), kennung: neuesGeheimnis(), oeffentlich, privat, erneuert: new Date().toISOString() };
+  try {
+    await briefkasten.oeffneSchlitz(neu.kennung, stand.code);
+  } catch {
+    return undefined;
+  }
+  // Vielleicht war ein anderes Gerät schneller.
+  const danach = await aendere(ordner, (s) => (offenesPostfach(s, zweig) ? s : { ...s, postfaecher: [...(s.postfaecher ?? []), neu] }));
+  return schlitz(offenesPostfach(danach, zweig)!);
+}
+
+/** Abgemeldet wird beim nächsten Leeren, damit das Abschalten eines Links nie am Briefkasten scheitert. */
+export async function schliessePostfach(ordner: string, zweig?: string): Promise<void> {
+  if (!offenesPostfach(await lade(ordner), zweig)) return;
+  const geschlossen = new Date().toISOString();
+  const stand = await aendere(ordner, (s) => ({ ...s, postfaecher: s.postfaecher?.map((p) => (p.zweig === zweig && !p.geschlossen ? { ...p, geschlossen } : p)) }));
+  const zu = stand.postfaecher?.filter((p) => p.geschlossen === geschlossen) ?? [];
+  // Möglichst gleich; sonst holt es `leere` nach.
+  if (stand.code) for (const p of zu) await briefkasten.schliesseSchlitz(p.kennung, stand.code).catch(() => {});
+}
+
+async function leere(ordner: string, p: Postfach, code: string): Promise<void> {
+  if (p.geschlossen) await briefkasten.schliesseSchlitz(p.kennung, code);
+  else if (Date.parse(p.erneuert) + FRIST < Date.now()) {
+    await briefkasten.oeffneSchlitz(p.kennung, code);
+    const erneuert = new Date().toISOString();
+    await aendere(ordner, (s) => ({ ...s, postfaecher: s.postfaecher?.map((x) => (x.kennung === p.kennung ? { ...x, erneuert } : x)) }));
+  }
+  for (const brief of await briefkasten.briefe(p.kennung, code)) {
+    if (!istGeheimnis(brief)) continue;
+    if (!(await lade(ordner)).anfragen.some((a) => a.geheim === brief)) {
+      const daten = await briefkasten.holeBrief(p.kennung, brief, code);
+      if (!daten) continue;
+      let antwort: Antwort | undefined;
+      try {
+        ({ antwort } = entpackeAntwort(await entsiegle(daten, p.privat, p.kennung)));
+      } catch (e) {
+        // Dafür ist nur diese App zu alt: liegen lassen. Unlesbares kommt weg.
+        if (e instanceof AndereFassung) continue;
+      }
+      if (antwort) {
+        const { personId = "", von } = antwort;
+        const datei = await ladeHoch({ name: `ergaenzung-${brief}.bin`, parents: [ordner] }, new Blob([daten], { type: "application/octet-stream" }), "");
+        const zeit = new Date().toISOString();
+        const anfrage: Anfrage = {
+          geheim: brief, personIds: [personId], erstellt: zeit, endet: zeit, privat: p.privat,
+          antwort: { dateiId: datei.id, zeit, geleert: true }, vorschlag: { ...(von && { von }), postfach: p.kennung },
+        };
+        await aendere(ordner, (s) => (s.anfragen.some((a) => a.geheim === brief) ? s : { ...s, anfragen: [...s.anfragen, anfrage] }));
+      }
+    }
+    await briefkasten.entferneBrief(p.kennung, brief, code);
+  }
+  // Einen Tag Nachlauf für Briefe, die beim Abschalten gerade unterwegs waren.
+  if (p.geschlossen && Date.parse(p.geschlossen) + TAG < Date.now()) {
+    await aendere(ordner, (s) => ({ ...s, postfaecher: s.postfaecher?.filter((x) => x.kennung !== p.kennung) }));
+  }
 }
 
 /** Erledigtes nach 30 Tagen in den Papierkorb von Drive, abgelaufene Bitten ohne Antwort aus der Liste. */
@@ -152,7 +243,7 @@ async function raeumeAuf(ordner: string): Promise<Ergaenzungen> {
 export async function oeffne(ordner: string, geheim: string): Promise<OffeneAntwort> {
   const anfrage = (await lade(ordner)).anfragen.find((a) => a.geheim === geheim);
   if (!anfrage?.antwort) throw new Error("Antwort fehlt");
-  const daten = await entsiegle(await inhaltRoh(anfrage.antwort.dateiId), anfrage.privat, await kennungAus(geheim));
+  const daten = await entsiegle(await inhaltRoh(anfrage.antwort.dateiId), anfrage.privat, anfrage.vorschlag?.postfach ?? (await kennungAus(geheim)));
   return { anfrage, ...entpackeAntwort(daten) };
 }
 

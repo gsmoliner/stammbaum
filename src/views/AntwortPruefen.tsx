@@ -159,7 +159,8 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
             .map((b, i) => ({ id: neueId("m"), blob: b.blob, personId: person.id, dateiname: `${kurzName(person)} ${i + 1}.jpg` })),
         );
         await fotos.lege(neue.map((n) => ({ id: n.id, klein: n.blob, offen: true, original: { daten: n.blob, name: n.dateiname } })));
-        aendere(`Angaben von ${erste ? kurzName(erste) : "Verwandten"} übernommen`, (stand, wer) =>
+        const wer = erste ? kurzName(erste) : "Verwandten";
+        aendere(anfrage.vorschlag ? `Vorschlag von ${antwort.von ?? "einem Gast"} zu ${wer} übernommen` : `Angaben von ${wer} übernommen`, (stand, wer) =>
           fuegeFotosHinzu(
             trageAlleEin(stand, wer),
             neue,
@@ -185,11 +186,17 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
         {erste ? <>Zu <Link to={`/person/${erste.id}`} className="font-medium text-primary underline underline-offset-4">{vollerName(erste)}</Link>. </> : "Diese Person ist inzwischen gelöscht. "}
         Übernommen wird nur, was angehakt ist.
       </p>
+      {anfrage.vorschlag && (
+        <p className="mt-2 wrap-break-word">
+          Vorgeschlagen über den Familien-Link von <strong>{antwort.von ?? "einem Gast"}</strong>. Den Namen hat der Gast selbst eingetragen.
+          {antwort.quelle && <span className="block">Woher: {antwort.quelle}</span>}
+        </p>
+      )}
       {anfrage.erledigt && <p className="mt-2 font-medium">Diese Antwort hast du schon bearbeitet.</p>}
       {teile.map(({ person, inhalt, liste }) => (
         <section key={person.id} aria-label={kurzName(person)} className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
           <h2 className="mb-2 text-2xl font-semibold">{kurzName(person)}</h2>
-          {!liste.length && !bilderVon(inhalt).length && <p className="text-muted-foreground">Nichts Neues.</p>}
+          {!liste.length && !bilderVon(inhalt).length && <p className="text-muted-foreground">{antwort.hinweis ? "Nur eine Nachricht, siehe unten." : "Nichts Neues."}</p>}
           <ul className="divide-y">
             {liste.map((v) => {
               const schluessel = `${person.id} ${v.id}`;
@@ -230,11 +237,12 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
         <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
           <h2 className="mb-2 text-2xl font-semibold">Nachricht dazu</h2>
           <p className="whitespace-pre-line wrap-break-word">{antwort.hinweis}</p>
+          {anfrage.vorschlag && erste && <Button asChild variant="outline" className="mt-3"><Link to={`/person/${erste.id}/bearbeiten`}>Selbst eintragen</Link></Button>}
         </section>
       )}
       <div className="mt-6 flex flex-wrap gap-3">
         <Button size="lg" disabled={wartet || !anzahl} onClick={() => void fertig(true)}><Check aria-hidden="true" />{anzahl === 1 ? "1 Angabe übernehmen" : `${anzahl} Angaben übernehmen`}</Button>
-        <Button size="lg" variant="outline" disabled={wartet} onClick={() => void fertig(false)}>Nichts übernehmen</Button>
+        <Button size="lg" variant="outline" disabled={wartet} onClick={() => void fertig(false)}>{anfrage.vorschlag && !anzahl ? "Erledigt" : "Nichts übernehmen"}</Button>
       </div>
       <p className="mt-2 text-muted-foreground">Die Antwort kannst du danach noch 30 Tage unter „Ergänzungen“ nachlesen.</p>
       <p role="alert" className="mt-3 font-medium text-destructive">{fehler}</p>

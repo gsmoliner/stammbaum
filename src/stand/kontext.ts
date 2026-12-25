@@ -5,6 +5,7 @@ import type { Ergaenzungen, Anfrage, NeueAnfrage, OffeneAntwort } from "@/drive/
 import type { Familienlink, GeaenderteGeschichten, Linkangaben } from "@/drive/familienlink";
 import type { Sicherung } from "@/drive/sicherung";
 import type { Hinweis } from "@/gedcom/import";
+import type { Schlitz } from "@/lib/paket";
 import type { Urheber } from "@/model/bearbeiten";
 import type { Stammbaum } from "@/model/typen";
 import type { Fotos } from "@/speicher/fotos";
@@ -73,8 +74,8 @@ export interface Stand {
   merkeAngesehen: (personId: string) => void;
   /** Erfundene Familie zum Ausprobieren; nichts davon wird gespeichert. */
   beispiel: boolean;
-  /** Gesetzt, wenn jemand über den Familien-Link nur liest; `zeit` ist der Stand der Daten. */
-  gast?: { zeit: string };
+  /** Gesetzt, wenn jemand über den Familien-Link nur liest; `zeit` ist der Stand der Daten, `schlitz` nimmt Vorschläge an. */
+  gast?: { zeit: string; schlitz?: Schlitz };
   /** Zwischen Beispiel und eigenem Stammbaum wechseln. */
   wechsle: () => void;
   speicherstand: Speicherstand;

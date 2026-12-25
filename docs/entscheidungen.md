@@ -147,3 +147,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | Der Zeitregler nutzt nur Orte mit Jahr und den gesicherten Zeitraum | Nichts raten; Wohnorte ohne Jahr würden sonst ein falsches Bild ergeben. |
 | 2026-12-25 | Am Handy beginnen Fächer, Ring und Stern ganz sichtbar statt lesbar | Vom Verwalter gewünscht: erst der Überblick, zum Lesen hineinzoomen. Die Leiter bleibt ausgenommen, sie wäre nur ein schmaler Strich. |
 | 2026-12-25 | Umschalter im Reiter „Baum“ statt eines fünften Reiters | Fünf wären am Handy eng, und „Baum“ neben „Stammbaum“ verwechselt man leicht. |
+| 2026-12-25 | Vorschläge von Gästen nur über eine Zeile ganz unten auf der Personenkarte | Vom Verwalter verlangt: Die Handy-Ansicht darf dadurch nicht überladen werden. |
+| 2026-12-25 | Vorschläge nur als Text, Durchsicht nur durch den Eigentümer | Hält den Gratis-Speicher klein; Bearbeiter haben die Schlüssel in `ergaenzungen.json` nicht. |
+| 2026-12-25 | Eigener Schlitz je Familien-Link statt der Bitten | Eine Bitte fasst nur eine Antwort, hier schreiben viele. Einwerfen kann nur, wer Link und Passwort hat, lesen nur der Eigentümer. |
+| 2026-12-25 | Schon verteilte Links bekommen die Zeile von selbst | Gedruckte QR-Codes sollen gültig bleiben. |

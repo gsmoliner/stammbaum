@@ -7,6 +7,8 @@ import { gleicherVorname, vereinfache } from "@/model/suche";
 import type { Datum, Ereignis, EreignisArt, Familie, Geschlecht, Person, Stammbaum } from "@/model/typen";
 
 export const FELDER = {
+  vorname: "Vorname",
+  nachname: "Nachname",
   geburtsname: "Geburtsname",
   geburtsdatum: "Geburtsdatum",
   geburtsort: "Geburtsort",
@@ -57,6 +59,8 @@ export interface Ehe {
   partnerDanach?: string;
 }
 
+export const LEERE_ZEILE: Ehe = { vorname: "", nachname: "", geschlecht: "u", datum: "", ort: "" };
+
 export interface Kind {
   vorname: string;
   nachname: string;
@@ -76,23 +80,31 @@ export interface Personenantwort {
   fotos: string[];
 }
 
+export const leereAntwort = (): Personenantwort => ({ felder: {}, ehen: [], kinder: [], nochJemand: [], fotos: [] });
+
 export interface Antwort {
   schemaVersion: 1;
   zeit: string;
   /** In der Reihenfolge des Formulars. */
   personen: Personenantwort[];
   hinweis: string;
+  /** Nur bei einem Vorschlag aus dem Familien-Link: zu wem, von wem und woher. */
+  personId?: string;
+  von?: string;
+  quelle?: string;
 }
 
 export const HOECHSTENS_FOTOS = 5;
 
 /** Bisheriger Wert eines Felds, so wie ihn der Eigentümer liest. */
-function bisher(p: Person, feld: Feld): string | undefined {
+export function bisher(p: Person, feld: Feld): string | undefined {
   const datum = (art: EreignisArt) => {
     const d = ereignis(p, art)?.datum;
     return d && zeigeDatum(d);
   };
   switch (feld) {
+    case "vorname": return p.vorname || undefined;
+    case "nachname": return p.nachname || undefined;
     case "geburtsname": return geburtsname(p);
     case "geburtsdatum": return datum("geburt");
     case "geburtsort": return ereignis(p, "geburt")?.ort;
@@ -118,6 +130,8 @@ export function fragenAn(baum: Stammbaum, person: Person, wer?: string): Formula
   const verstorben = !lebtVielleicht(person);
   const familien = familienVon(baum, person);
   const felder = (Object.keys(FELDER) as Feld[]).filter((feld) => {
+    // Den Namen nennt das Formular schon; berichtigen lässt er sich im Familien-Link.
+    if (feld === "vorname" || feld === "nachname") return false;
     if ((feld === "sterbedatum" || feld === "sterbeort") && !verstorben) return false;
     // Bei Männern ändert sich der Name mit der Heirat selten, die Frage würde eher verwirren.
     if (feld === "geburtsname" && person.geschlecht === "m") return false;
@@ -164,6 +178,10 @@ const LAENGE = 200;
 const GESCHICHTE = 20_000;
 const HOECHSTENS_ZEILEN = 20;
 
+export class AndereFassung extends Error {
+  override name = "AndereFassung";
+}
+
 /** Die Antwort kommt von außen: nur Bekanntes übernehmen, Längen begrenzen. */
 export function liesAntwort(roh: unknown): Antwort {
   const objekt = (w: unknown) => (typeof w === "object" && w !== null ? (w as Record<string, unknown>) : {});
@@ -186,9 +204,11 @@ export function liesAntwort(roh: unknown): Antwort {
   };
   const ehen = (w: unknown) => liste(w, HOECHSTENS_ZEILEN).map((e): Ehe => ({ ...zeile(e), ...danach(e, "nameDanach"), ...danach(e, "partnerDanach") })).filter(ausgefuellt);
   const alles = objekt(roh);
-  if (alles.schemaVersion !== 1) throw new Error("Antwort einer anderen Fassung der App");
+  if (alles.schemaVersion !== 1) throw new AndereFassung("Antwort einer anderen Fassung der App");
+  const dazu = Object.fromEntries((["personId", "von", "quelle"] as const).map((f) => [f, text(alles[f])] as const).filter(([, wert]) => wert));
   return {
     schemaVersion: 1,
+    ...dazu,
     zeit: text(alles.zeit),
     hinweis: text(alles.hinweis, GESCHICHTE),
     personen: liste(alles.personen, HOECHSTENS_ZEILEN).map((p) => {
@@ -327,6 +347,8 @@ export function trageEin(ereignisse: Ereignis[], art: EreignisArt, neu: { datum?
 function mitFeld(p: Person, feld: Feld, wert: string): Person {
   const datum = () => leseDatum(wert);
   switch (feld) {
+    case "vorname": return { ...p, vorname: wert };
+    case "nachname": return { ...p, nachname: wert };
     case "geburtsname": {
       const alt = p.weitereNamen?.find(istGeburtsname);
       return { ...p, weitereNamen: [`geb. ${wert.replace(/^geb\.?\s+/i, "")}`, ...(p.weitereNamen ?? []).filter((n) => n !== alt)] };
