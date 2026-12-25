@@ -151,3 +151,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | Vorschläge nur als Text, Durchsicht nur durch den Eigentümer | Hält den Gratis-Speicher klein; Bearbeiter haben die Schlüssel in `ergaenzungen.json` nicht. |
 | 2026-12-25 | Eigener Schlitz je Familien-Link statt der Bitten | Eine Bitte fasst nur eine Antwort, hier schreiben viele. Einwerfen kann nur, wer Link und Passwort hat, lesen nur der Eigentümer. |
 | 2026-12-25 | Schon verteilte Links bekommen die Zeile von selbst | Gedruckte QR-Codes sollen gültig bleiben. |
+| 2026-12-25 | Die App lädt eine neue Fassung in einem ruhigen Moment von selbst (ersetzt „nie von selbst“) | Der Hauptnutzer übersieht den Hinweis, und der Verwalter kann nicht aus der Ferne eingreifen. Preis: Ein Fehler kommt schneller an, und „Rückgängig“ geht dabei verloren; der Änderungsverlauf bleibt. |
+| 2026-12-25 | Nur auf aufgezählten Seiten zum Ansehen, statt Formulare auszunehmen | Eine vergessene neue Seite wartet dann nur auf den Knopf, statt Eingaben zu verlieren. |
+| 2026-12-25 | Höchstens ein Versuch pro Stunde | Bei sehr schlechtem Netz liefert das Gerät weiter die alte Fassung; die App würde sonst immer wieder neu laden. |

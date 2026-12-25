@@ -230,6 +230,29 @@ const beschreibeGeraet = (g: Geraet) =>
   `${g.art}${g.app ? ", als App" : ""}, ${g.breite} × ${g.hoehe}, Größe „${g.groesse}“, Farben „${g.farben}“, Version ${g.version}`;
 export { beschreibeGeraet };
 
+export interface Geraetestand {
+  geraet: string;
+  angaben: Geraet;
+  /** Zeitpunkt der letzten Aufzeichnung in Millisekunden. */
+  zuletzt: number;
+  aktuell: boolean;
+}
+
+const vergleiche = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true });
+
+/** Welche Version zuletzt auf jedem Gerät lief, das zuletzt benutzte zuerst. `hier` ist die Version dieser App. */
+export function geraetestand(tage: Tag[], hier: string): Geraetestand[] {
+  const stand = new Map<string, Omit<Geraetestand, "aktuell">>();
+  for (const { geraet, inhalt } of tage) {
+    const zuletzt = Math.max(0, ...inhalt.ereignisse.map((e) => e.z));
+    if (zuletzt >= (stand.get(geraet)?.zuletzt ?? 0)) stand.set(geraet, { geraet, angaben: inhalt.geraet, zuletzt });
+  }
+  const alle = [...stand.values()].sort((a, b) => b.zuletzt - a.zuletzt);
+  // Auch dieses Gerät kann hinterherhinken; dann zählt die neueste Version, die irgendwo lief.
+  const neueste = alle.reduce((n, { angaben }) => (vergleiche(angaben.version, n) > 0 ? angaben.version : n), hier);
+  return alle.map((g) => ({ ...g, aktuell: g.angaben.version === neueste }));
+}
+
 /** Alles zum Weitergeben an jemanden, der die App verbessert. */
 export function alsText(tage: Tag[], vorschlaege: Vorschlag[]): string {
   const a = werteAus(tage);

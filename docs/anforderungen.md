@@ -51,8 +51,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Wählbare Stammperson, von der aus Bäume starten. Beim Einlesen fragt die App danach und schlägt Personen mit
   vielen Angehörigen vor. Ohne Wahl beginnt der Baum bei der Person mit den meisten. Am Handy eine flache Zeile.
 - **Aktualisieren:** Knopf im Menü (am Handy unter „Mehr“) lädt neueste Fassung und neuesten Stand, denn der installierten
-  App fehlt der Knopf des Browsers. Offenes wird zuerst gesichert, sonst fragt die App. „Neue Version da“ erscheint von selbst,
-  neu geladen wird nie von selbst.
+  App fehlt der Knopf des Browsers. Offenes wird zuerst gesichert, sonst fragt die App.
+- **Von selbst aktualisieren:** „Neue Version da“ erscheint von selbst. Neu geladen wird ohne Zutun, wenn seit dem Öffnen
+  nichts oder seit 8 Minuten nichts getan wurde, alles gespeichert ist (auch in Google Drive, soweit verbunden) und nur eine
+  Seite zum Ansehen offen ist: kein Formular, kein Fenster, kein angefangener Text, keine Tonwiedergabe. Sonst wartet der
+  Hinweis auf den Knopf. Danach steht kurz „Die App wurde aktualisiert“, nicht bei Gästen.
 - Am Handy führt der Reiter „Start“ (Haus) hierher; „Stammperson“ oben hat ein eigenes Zeichen.
 
 ### Alle Personen
@@ -263,7 +266,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Gerät. Namen kommen nur aus festen Listen im Code; Unbekanntes heißt „anderer Knopf“.
 - „Verbesserung vorschlagen“: am Computer fest unten links, am Handy oben unter „Mehr“; mitgeschickt wird die Seite davor.
   Ohne Verbindung bleibt der Vorschlag liegen und geht später von selbst hinaus.
-- „Auswertung“ (unter „Daten“) mit dem Code des Briefkastens: Vorschläge, Abläufe, wo es hakt, Schritt für Schritt je Tag,
+- „Auswertung“ (unter „Daten“) mit dem Code des Briefkastens: je Gerät Version (aktuell/veraltet) und zuletzt offen, Vorschläge, Abläufe, wo es hakt, Schritt für Schritt je Tag,
   alles als Text kopierbar.
 
 ### Bei WikiTree suchen

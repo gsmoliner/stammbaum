@@ -97,6 +97,7 @@ test("Bedienung aufzeichnen: Hinweis, nichts aus dem Stammbaum, Vorschlag, Auswe
   await page.getByRole("button", { name: "Verbinden" }).click();
   await expect(page.getByText("Schrift im Baum größer")).toBeVisible();
   await expect(page.getByText("Suche ohne Treffer (Startseite)")).toBeVisible();
+  await expect(page.getByText(/^Version \d+\.\d+\.\d+ · aktuell · zuletzt offen heute, \d\d:\d\d$/)).toBeVisible();
   await pruefeLesbarkeit(page);
   await page.locator("summary").first().click();
   await expect(page.getByText(/tippt vergeblich auf: Überschrift/)).toBeVisible();

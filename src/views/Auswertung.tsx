@@ -6,12 +6,22 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { briefkasten } from "@/lib/briefkasten";
 import { erledigeVorschlag, hole, liesEinstellung, NutzungFehler, type Protokolle } from "@/lib/nutzung";
-import { alsText, beschreibeGeraet, schritte, werteAus, type Zaehlung } from "@/model/nutzung";
+import { alsText, beschreibeGeraet, geraetestand, schritte, werteAus, type Zaehlung } from "@/model/nutzung";
 import { useStand } from "@/stand/kontext";
+import { version } from "../../package.json";
 
 /** Der Code gilt hier nur, bis das Fenster zugeht; im eigenen Google Drive ist er schon gemerkt. */
 const CODE = "nutzung-code";
 const tag = (zeit: string) => new Date(zeit).toLocaleDateString("de-AT", { day: "numeric", month: "long" });
+
+function wann(z: number) {
+  const zeit = new Date(z);
+  const gestern = new Date();
+  gestern.setDate(gestern.getDate() - 1);
+  const am = zeit.toDateString();
+  const wort = am === new Date().toDateString() ? "heute" : am === gestern.toDateString() ? "gestern" : zeit.toLocaleDateString("de-AT", { day: "numeric", month: "long" });
+  return `${wort}, ${zeit.toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })}`;
+}
 
 /** Wie die App benutzt wird, für den Verwalter. */
 export function Auswertung() {
@@ -68,7 +78,7 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
   const a = useMemo(() => werteAus(tage), [tage]);
   if (!daten) return <p role={meldung ? "alert" : "status"} className="mt-6">{meldung || "Wird geladen …"}</p>;
 
-  const geraete = [...new Map(daten.tage.map((t) => [t.geraet, t.inhalt.geraet]))];
+  const geraete = geraetestand(daten.tage, version);
   const meines = liesEinstellung()?.geraet;
   return (
     <>
@@ -78,7 +88,7 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
             <Label htmlFor="geraet" className="text-base">Gerät</Label>
             <NativeSelect id="geraet" value={geraet} onChange={(e) => setzeGeraet(e.target.value)}>
               <NativeSelectOption value="">Alle Geräte</NativeSelectOption>
-              {geraete.map(([id, g], i) => (
+              {geraete.map(({ geraet: id, angaben: g }, i) => (
                 <NativeSelectOption key={id} value={id}>{i + 1}. {g.art}, {g.breite} × {g.hoehe}{id === meines && " (dieses Gerät)"}</NativeSelectOption>
               ))}
             </NativeSelect>
@@ -98,6 +108,19 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
         </Button>
       </div>
       <p role="alert" className="mt-2 font-medium text-destructive empty:hidden">{meldung}</p>
+
+      {geraete.length > 0 && (
+        <Teil titel="Geräte">
+          <ul className="grid gap-3">
+            {geraete.map(({ geraet: id, angaben: g, zuletzt, aktuell }, i) => (
+              <li key={id} className="border-t pt-3 first:border-0 first:pt-0">
+                <p className="text-lg font-medium">{i + 1}. {g.art}{g.app && ", als App"}, {g.breite} × {g.hoehe}{id === meines && " (dieses Gerät)"}</p>
+                <p>Version {g.version} · <strong className={aktuell ? "text-primary" : "text-destructive"}>{aktuell ? "aktuell" : "veraltet"}</strong> · zuletzt offen {wann(zuletzt)}</p>
+              </li>
+            ))}
+          </ul>
+        </Teil>
+      )}
 
       <Teil titel="Verbesserungsvorschläge">
         {daten.vorschlaege.length ? (
