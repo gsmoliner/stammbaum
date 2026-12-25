@@ -1,4 +1,4 @@
-import { ALargeSmall, BookOpen, ChartGantt, Database, Expand, Fan, GalleryHorizontalEnd, Globe, Inbox, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
+import { ALargeSmall, BookOpen, ChartGantt, Clapperboard, Database, Expand, Fan, GalleryHorizontalEnd, Globe, Handshake, Inbox, ListChecks, MapPinned, SearchCheck, Share2, UserPlus, UsersRound, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Aktualisieren } from "@/components/Aktualisieren";
@@ -90,6 +90,18 @@ export function Mehr() {
         <Link to="/diashow">
           <GalleryHorizontalEnd aria-hidden="true" />
           Diashow
+        </Link>
+      </Button>
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/film">
+          <Clapperboard aria-hidden="true" />
+          Familienfilm
+        </Link>
+      </Button>
+      <Button asChild size="lg" variant="outline" className="border-input bg-card">
+        <Link to="/kette">
+          <Handshake aria-hidden="true" />
+          Händedruck-Kette
         </Link>
       </Button>
       {!gast && !drive?.geteiltVon && (

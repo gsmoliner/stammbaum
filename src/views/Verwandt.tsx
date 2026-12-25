@@ -1,4 +1,4 @@
-import { ArrowLeftRight, UserRound } from "lucide-react";
+import { ArrowLeftRight, CircleHelp, UserRound } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Verwandtschaftsbild } from "@/components/Verwandtschaftsbild";
 import { kurzName } from "@/model/abfragen";
 import type { Person } from "@/model/typen";
-import { erklaerung, mitArtikel, verwandtschaft, type Verwandtschaft } from "@/model/verwandtschaft";
+import { begriff, erklaerung, mitArtikel, verwandtschaft, type Verwandtschaft } from "@/model/verwandtschaft";
 import { useStand } from "@/stand/kontext";
 
 const NIEMAND = "-";
@@ -78,6 +78,7 @@ function Ergebnis({ a, b }: { a: Person; b: Person }) {
       {v && (
         <>
           {erklaerung(v) && <p className="mt-2 text-lg">{erklaerung(v)}</p>}
+          <Begriff text={begriff(v, a, b)} name={v.name} />
           {v.weitere?.map(({ vorfahren, name }) => (
             <p key={vorfahren[0]!.id} className="mt-2 text-muted-foreground">
               Außerdem auf einem zweiten Weg verwandt, über {vorfahren.map(kurzName).join(" und ")}: {name}.
@@ -87,6 +88,20 @@ function Ergebnis({ a, b }: { a: Person; b: Person }) {
         </>
       )}
     </section>
+  );
+}
+
+/** Bezeichnungen wie „Onkel 2. Grades“ versteht nicht jeder gleich. */
+function Begriff({ name, text }: { name?: string; text?: string }) {
+  if (!text) return null;
+  return (
+    <details className="mt-1">
+      <summary className="flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-md text-primary underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
+        <CircleHelp aria-hidden="true" className="size-5" />
+        Was heißt das?
+      </summary>
+      <p className="mt-1 max-w-prose rounded-lg bg-muted px-4 py-3 text-lg"><strong className="font-semibold">{name}:</strong> {text}</p>
+    </details>
   );
 }
 

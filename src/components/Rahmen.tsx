@@ -1,4 +1,4 @@
-import { ALargeSmall, BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd, Globe, House, Inbox, ListChecks, MapPinned, Menu, Network, Search, SearchCheck, Share2, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
+import { ALargeSmall, BookOpen, ChartGantt, Clapperboard, Database, Fan, GalleryHorizontalEnd, Globe, Handshake, House, Inbox, ListChecks, MapPinned, Menu, Network, Search, SearchCheck, Share2, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { Aktualisieren, NeueFassung, WurdeAktualisiert } from "@/components/Aktualisieren";
@@ -73,6 +73,8 @@ export function Rahmen({ children }: { children: ReactNode }) {
             {!gast && <Menuepunkt ziel="/wikitree" symbol={<Globe />}>WikiTree-Suche</Menuepunkt>}
             <Menuepunkt ziel="/buch" symbol={<BookOpen />}>Familienbuch</Menuepunkt>
             <Menuepunkt ziel="/diashow" symbol={<GalleryHorizontalEnd />}>Diashow</Menuepunkt>
+            <Menuepunkt ziel="/film" symbol={<Clapperboard />}>Familienfilm</Menuepunkt>
+            <Menuepunkt ziel="/kette" symbol={<Handshake />}>Händedruck-Kette</Menuepunkt>
             {!gast && !drive?.geteiltVon && <Menuepunkt ziel="/teilen" symbol={<Share2 />}>Familien-Link</Menuepunkt>}
             {drive && !drive.geteiltVon && <Menuepunkt ziel="/ergaenzungen" symbol={<Inbox />}>Ergänzungen{drive.ergaenzungen.neue > 0 && ` (${drive.ergaenzungen.neue} neu)`}</Menuepunkt>}
             {hinweise.length > 0 && (
