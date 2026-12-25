@@ -68,6 +68,8 @@ const SEITEN: [muster: string, name: string][] = [
   ["/karte", "Karte der Orte"],
   ["/buch/:id?", "Familienbuch"],
   ["/diashow/:id?", "Diashow"],
+  ["/film/:id?", "Familienfilm"],
+  ["/kette/:id?/:ziel?", "Händedruck-Kette"],
   ["/anzeige", "Anzeige"],
   ["/mehr", "Mehr"],
   ["/luecken", "Lücken und Fehler"],

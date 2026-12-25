@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.51.0 | 2026-12-25 | Familienfilm: Der Stammbaum wächst Jahr für Jahr im Vollbild, am Ende steht eine Person mit all ihren Vorfahren; Händedruck-Kette: über wie wenige Menschen, die einander gekannt haben könnten, die Familie in die Vergangenheit reicht; „Was heißt das?“ erklärt bei „Wie sind wir verwandt?“ die Bezeichnung |
 | 0.50.0 | 2026-12-25 | Die App aktualisiert sich von selbst: beim Öffnen, sonst sobald alles gespeichert ist und 8 Minuten niemand etwas getan hat; danach steht kurz „Die App wurde aktualisiert“. Die Auswertung zeigt je Gerät, welche Version läuft und wann es zuletzt offen war |
 | 0.49.0 | 2026-12-25 | Gäste im Familien-Link können zu jeder Person etwas ergänzen oder berichtigen, ohne Google-Konto; die Vorschläge landen verschlüsselt unter „Ergänzungen“ und werden einzeln übernommen; je Link abschaltbar |
 | 0.48.0 | 2026-12-25 | Am Handy im Reiter „Baum“ umschalten zwischen „Familie“ und „Ganzer Stammbaum“, die App merkt sich die letzte Ansicht; durch die Familie wandern: Pfeile zeigen, wo es weitergeht, der Weg steht oben zum Zurückspringen, „Ganz zurück“ und „Ganz nach vorn“ führen ans Ende des Zweigs |

@@ -169,6 +169,22 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Vollbild für den Fernseher: Personen mit Foto, Lebensdaten und Auszug der Geschichte als Diashow,
   Weiterschalten per Pfeiltaste/Fernbedienung, Start bei einer Person, dann die nächsten Verwandten.
 
+### Familienfilm
+- Vollbild für den Fernseher, unter „Mehr“ und im Menü links: Der Stammbaum wächst von den ältesten Vorfahren herauf, die
+  Jahre laufen mit. Jeder Mensch leuchtet bei der Geburt auf und verblasst nach dem Tod, eine Hochzeit mit Jahr leuchtet kurz.
+  Wo viele geboren werden, läuft die Zeit langsamer. Bei rund 500 Personen dauert er etwa zwei Minuten, bei wenigen kürzer.
+- Am Ende leuchtet der Weg aller Vorfahren bis zur gewählten Person (voreingestellt die Stammperson), dann noch einmal alle.
+- **Ohne Geburtsjahr** erscheint ein Ring ohne Jahreszahl, nach den Verwandten ungefähr bei seiner Generation eingereiht. Ohne
+  Sterbejahr verblasst jemand langsam, spätestens mit 110 Jahren.
+- Anhalten, Springen mit dem Schieber oder den Pfeiltasten. Namen erscheinen nur, soweit Platz ist: zuerst Vorfahren und
+  Personen mit Foto. Wer am Gerät weniger Bewegung eingestellt hat, sieht ihn ohne Kamerafahrt.
+
+### Händedruck-Kette
+- Von einer Person aus die kürzeste Kette zurück, so weit wie möglich, in ein bestimmtes Jahrhundert oder bis zu einer
+  bestimmten Person. Je Glied: Verwandtschaft, gemeinsame Jahre und das Leben als Balken auf einer gemeinsamen Zeitachse.
+- Zwei Glieder nebeneinander sind höchstens drei Schritte verwandt (Eltern, Kinder, Geschwister, Partner) und haben laut
+  Einträgen mindestens 5 Jahre gleichzeitig gelebt. Die App sagt nur „könnte sich gekannt haben“.
+
 ### Familien-Link
 - Der Eigentümer teilt den Stammbaum zum Lesen: Link und QR-Code (druckbar), Passwort, jederzeit abschaltbar.
   Gäste brauchen kein Google-Konto und können nichts ändern.

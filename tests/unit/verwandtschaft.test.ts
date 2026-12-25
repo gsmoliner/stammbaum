@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { inStuecke } from "@/lib/vorlesen";
 import { gedenktage, gedenktext } from "@/model/gedenktage";
 import type { Geschlecht, Person, Stammbaum } from "@/model/typen";
-import { aeltesteVorfahren, ahnenname, blutsname, erklaerung, fuerBeide, paarname, verwandtschaft } from "@/model/verwandtschaft";
+import { aeltesteVorfahren, ahnenname, begriff, blutsname, erklaerung, fuerBeide, paarname, verwandtschaft } from "@/model/verwandtschaft";
 import { baum } from "./muster";
 
 const p = (id: string) => baum.personen[id]!;
@@ -173,4 +173,24 @@ test("Vorlesen: Abkürzungen ausgeschrieben, Datumspunkte trennen keinen Satz", 
     "Ende",
   ]);
   expect(inStuecke("wort ".repeat(200)).every((s) => s.length <= 200)).toBe(true);
+});
+
+test("„Was heißt das?“ erklärt nur, was man nachzählen muss", () => {
+  const b = familie({
+    Karl: "Urban + Ursula", Berta: "Urban + Ursula",
+    Paul: "Karl + Klara", Rosa: "Berta + Bruno",
+    Emma: "Paul + Pia", Otto: "Rosa + Rolf", Lisa: "Emma + Emil",
+  });
+  const sage = (a: string, z: string) => {
+    const v = verwandtschaft(b, b.personen[a]!, b.personen[z]!)!;
+    return [v.name, begriff(v, b.personen[a]!, b.personen[z]!)];
+  };
+  expect(sage("Paul", "Rosa")).toEqual(["Cousine", "Beide haben dieselben Großeltern."]);
+  expect(sage("Emma", "Otto")).toEqual(["Cousin 2. Grades", "Beide haben dieselben Urgroßeltern."]);
+  expect(sage("Emma", "Rosa")).toEqual(["Tante 2. Grades", "Rosa ist eine Cousine von Paul, und Paul ist der Vater von Emma."]);
+  expect(sage("Rosa", "Emma")).toEqual(["Nichte 2. Grades", "Paul ist ein Cousin von Rosa, und Emma ist die Tochter von Paul."]);
+  expect(sage("Emma", "Berta")).toEqual(["Großtante", "Berta ist eine Schwester von Karl, und Karl ist der Großvater von Emma."]);
+  expect(sage("Lisa", "Karl")).toEqual(["Urgroßvater", "Karl steht 3 Generationen über Lisa."]);
+  expect(sage("Karl", "Lisa")).toEqual(["Urenkelin", "Lisa steht 3 Generationen unter Karl."]);
+  for (const [a, z] of [["Paul", "Karl"], ["Paul", "Urban"], ["Karl", "Berta"], ["Paul", "Berta"], ["Berta", "Paul"], ["Karl", "Klara"], ["Klara", "Berta"]] as const) expect(sage(a, z)[1], `${a} ${z}`).toBeUndefined();
 });

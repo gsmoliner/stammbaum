@@ -308,3 +308,34 @@ export function aeltesteVorfahren(
   const ganzHinten = nachGeburt.filter((x) => x.generationen === weit);
   return { fruehester, weitester: ganzHinten[0], gleichWeit: Math.max(0, ganzHinten.length - 1) };
 }
+
+/** Was die Bezeichnung selbst bedeutet, an den beiden erklärt. Fehlt, wenn das Wort alltäglich ist oder die Erklärung schon alles sagt. */
+export function begriff(v: Verwandtschaft, a: Person, b: Person): string | undefined {
+  if (!v.name || v.ehe) return undefined;
+  const ein = (w: Wort, p: Person) => (p.geschlecht === "u" ? "" : p.geschlecht === "w" ? "eine " : "ein ") + w[p.geschlecht];
+  if (!v.ueber) {
+    const weit = v.weg.length - 1;
+    // Erst ab den Urgroßeltern bzw. Urenkeln muss man nachzählen.
+    if (weit < 3) return undefined;
+    const vorfahr = v.name === blutsname(weit, 0)[b.geschlecht];
+    return `${rufnamen(b)} steht ${weit} Generationen ${vorfahr ? "über" : "unter"} ${rufnamen(a)}.`;
+  }
+  const [zuA, zuB] = [v.ueber.zuA.length, v.ueber.zuB.length];
+  if (zuA === zuB) {
+    if (zuA < 2) return undefined;
+    const mehrere = v.ueber.vorfahren.length > 1;
+    const vorfahr = v.ueber.vorfahren[0]!;
+    const gemeinsam = mehrere ? "dieselben" : { m: "denselben", w: "dieselbe", u: "einen gemeinsamen" }[vorfahr.geschlecht];
+    return `Beide haben ${gemeinsam} ${ahnenname(v.ueber.vorfahren, zuA)}.`;
+  }
+  const versetzt = Math.abs(zuA - zuB);
+  // Onkel und Neffe kennt jeder.
+  if (Math.min(zuA, zuB) === 1 && versetzt === 1) return undefined;
+  // Wer in derselben Generation steht wie der andere.
+  if (zuA > zuB) {
+    const gleich = v.weg[versetzt]!.person;
+    return `${rufnamen(b)} ist ${ein(blutsname(zuB, zuB), b)} von ${rufnamen(gleich)}, und ${rufnamen(gleich)} ist ${mitArtikel(blutsname(versetzt, 0)[gleich.geschlecht], gleich.geschlecht)} von ${rufnamen(a)}.`;
+  }
+  const gleich = v.weg.at(-1 - versetzt)!.person;
+  return `${rufnamen(gleich)} ist ${ein(blutsname(zuA, zuA), gleich)} von ${rufnamen(a)}, und ${rufnamen(b)} ist ${mitArtikel(blutsname(0, versetzt)[b.geschlecht], b.geschlecht)} von ${rufnamen(gleich)}.`;
+}

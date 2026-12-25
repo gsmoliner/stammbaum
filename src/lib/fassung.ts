@@ -57,7 +57,7 @@ const NOCHMAL = 60 * 60_000;
 const VERSUCH = "fassung-versuch";
 
 /** Nur Seiten zum Ansehen. Neue Seiten mit Eingaben oder längeren Vorgängen sind so von selbst ausgenommen. */
-const ANSICHT = /^#?\/?$|^#\/(person\/[^/]+|baum(\/[^/]+)?|personen|verwandt(\/.*)?|aelteste(\/.*)?|faecher(\/.*)?|zeitleiste(\/.*)?|karte|luecken|verlauf|mehr|anzeige)$/;
+const ANSICHT = /^#?\/?$|^#\/(person\/[^/]+|baum(\/[^/]+)?|personen|verwandt(\/.*)?|kette(\/.*)?|aelteste(\/.*)?|faecher(\/.*)?|zeitleiste(\/.*)?|karte|luecken|verlauf|mehr|anzeige)$/;
 export const nurAnsicht = (hash: string) => ANSICHT.test(hash.split("?")[0]!);
 
 /** 0: seit dem Öffnen nichts getan. */

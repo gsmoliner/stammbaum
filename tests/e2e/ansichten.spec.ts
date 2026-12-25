@@ -26,6 +26,8 @@ const SEITEN = {
   Stern: "./#/faecher/p_friedrich?art=stern",
   Zeitleiste: "./#/zeitleiste/p_friedrich",
   Diashow: "./#/diashow/p_friedrich",
+  Familienfilm: "./#/film/p_peter",
+  "Händedruck-Kette": "./#/kette/p_peter",
   "Familien-Link": "./#/teilen",
   Mehr: "./#/mehr",
   Daten: "./#/daten",
@@ -626,6 +628,56 @@ test("Diashow: weiter mit Taste und Knopf, anhalten, beenden führt zurück", as
   await expect(page.getByText(/^1 von \d+$/)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("heading", { level: 1, name: "Friedrich Muster" })).toBeVisible();
+});
+
+test("Familienfilm: abspielen, anhalten, springen, am Ende die Person, dann noch einmal", async ({ page }) => {
+  await page.goto("./#/mehr");
+  await page.getByRole("main").getByRole("link", { name: "Familienfilm" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Familienfilm" })).toBeVisible();
+  const regler = page.getByRole("slider", { name: "Stelle im Film" });
+  await expect(regler).toBeHidden();
+  await page.getByRole("button", { name: "Abspielen" }).click();
+  await expect.poll(async () => Number(await regler.inputValue())).toBeGreaterThan(1);
+  await page.mouse.move(100, 100);
+  await page.getByRole("button", { name: "Anhalten" }).click();
+  const steht = await regler.inputValue();
+  await page.waitForTimeout(300);
+  expect(await regler.inputValue()).toBe(steht);
+  await pruefeLesbarkeit(page);
+
+  const dauer = Number(await regler.getAttribute("max"));
+  await regler.fill(String(Math.floor(dauer - 10)));
+  await expect(page.getByRole("heading", { level: 2 })).toBeVisible();
+  await expect(page.getByText(/bekannte Vorfahren in \d+ Generationen/)).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await regler.press("End");
+  await expect(page.getByRole("heading", { level: 2, name: "Familie Muster" })).toBeVisible();
+  await page.getByRole("button", { name: "Noch einmal" }).click();
+  await expect.poll(async () => Number(await regler.inputValue())).toBeLessThan(5);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { level: 1, name: "Mehr" })).toBeVisible();
+});
+
+test("Händedruck-Kette: weit zurück, zu einer bestimmten Person, ehrlich ohne Verbindung", async ({ page }) => {
+  await page.goto("./#/kette/p_peter");
+  const ergebnis = page.getByRole("region", { name: "Ergebnis" });
+  await expect(ergebnis.getByRole("status")).toHaveText(/^\d+Händedr[uü]cke? von Peter Muster/);
+  await expect(ergebnis.getByText("könnte sich gekannt haben")).toBeVisible();
+  const glieder = await ergebnis.getByRole("listitem").count();
+  expect(glieder).toBeGreaterThan(1);
+  await expect(ergebnis.getByText(/gemeinsame Jahre/)).toHaveCount(glieder - 1);
+  await page.goto("./#/kette/p_peter/p_ignaz");
+  await expect(ergebnis.getByText(/lässt sich keine Kette bilden/)).toBeVisible();
+  await pruefeLesbarkeit(page);
+});
+
+test("„Was heißt das?“ erklärt die Bezeichnung erst auf Klick", async ({ page }) => {
+  await page.goto("./#/verwandt/p_johann/p_peter");
+  const satz = page.getByRole("region", { name: "Ergebnis" }).locator("details p");
+  await expect(satz).toBeHidden();
+  await page.getByText("Was heißt das?").click();
+  await expect(satz).toBeVisible();
+  await pruefeLesbarkeit(page);
 });
 
 test("Lücken und Fehler: „Passt so“ blendet aus, lässt sich zurückholen", async ({ page }) => {
