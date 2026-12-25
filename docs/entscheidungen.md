@@ -166,3 +166,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | Lebenslauf links, wenn die Geschichte kürzer als 1500 Zeichen ist | Darunter blieb die linke Spalte leer, während rechts alles lang nach unten lief. Entschieden wird beim Öffnen, damit nichts springt. |
 | 2026-12-25 | Am Computer drei Ansichten im Stammbaum, „Baum“ und „Familie“ unter derselben Adresse | Alle Links zu einer Person führen so in die gewählte Ansicht. Preis: „Zurück“ macht das Umschalten zwischen beiden nicht rückgängig. |
 | 2026-12-25 | „Heute in der Familie“ nur an Gedenktagen hervorgehoben, ohne Symbole | Eine immer getönte Karte übersieht man bald. Kuchen oder Kerzen passen nicht, weil Geburtstage und Todestage nebeneinander stehen. |
+| 2026-12-25 | „Partner zeigen“ nur am Computer | Am Handy verstand man das Zeichen nicht, und meist fehlt dadurch nur ein Kästchen. |
+| 2026-12-25 | Eigene Suche im Baum neben der Schnellsuche | Die Schnellsuche führt zur Personenkarte und damit aus dem Baum hinaus; so bleibt sie überall gleich. |

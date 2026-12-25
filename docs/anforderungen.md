@@ -91,13 +91,16 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Löschen nur mit Bestätigung, landet im Papierkorb („Einstellungen“), 30 Tage zurückholbar samt Verknüpfungen.
 
 ### Baumansichten
-- **Kästchen** (Vorfahren und Nachkommen der gewählten Person, Partner ein-/ausblendbar), zoomen, ziehen,
+- **Kästchen** (Vorfahren und Nachkommen der gewählten Person, Partner am Computer ausblendbar), zoomen, ziehen,
   „Ansicht zurücksetzen“, Klick auf Person öffnet Details rechts.
 - **Am Handy** beginnt der Stammbaum als Familienansicht: Eltern nebeneinander, die Person groß in der Mitte, darunter
   Partner und Kinder; Geschwister und weitere Ehen zum Aufklappen. Antippen stellt in die Mitte. Oben schaltet man zwischen
-  „Familie“ und „Ganzer Stammbaum“ um, die Person bleibt; der Reiter „Baum“ öffnet je Gerät die letzte der beiden Ansichten. Der große Baum öffnet
-  sich im Vollbild mit kleinen Knöpfen in einer Reihe oben und unten, auch im Querformat. Die Zeichenerklärung öffnet dort
-  „?“, sie erklärt auch die Pfeile.
+  „Baum“, „Familie“ und „Ganzer Stammbaum“ um, die Person bleibt; der Reiter „Baum“ öffnet je Gerät die letzte Ansicht. „Baum“
+  und „Ganzer Stammbaum“ sind gleich aufgebaut: bis auf die Reiter unten im Vollbild, oben eine Zeile mit Umschalter, Lupe und
+  Einstellungen (Richtung, Zeichenerklärung samt Pfeilen), Zoom rechts unten.
+- **Im Baum suchen** (Handy: Lupe, Computer: Knopf beim Umschalter): Im ganzen Stammbaum springt das Bild zur Person und
+  markiert sie, die Details bleiben zu. Im Baum einer Person rückt die gefundene in die Mitte. Die Schnellsuche führt weiter
+  zur Personenkarte.
 - **Am Computer** schaltet man über dem Bild zwischen „Baum“, „Familie“ (wie am Handy, Geschwister rechts neben der Person) und
   „Ganzer Stammbaum“ um. Voreingestellt ist „Baum“, jedes Gerät merkt sich die letzte Wahl.
 - **Durchwandern** in der Familienansicht: ↑ bei Eltern, die selbst Eltern haben, ↓ bei Kindern und Geschwistern, die Kinder
@@ -133,9 +136,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Kinder auf der der Nachkommen, Partner seitlich. Ein Klick stellt die Person in die Mitte. Im ganzen Stammbaum sind alle zu
   sehen, dort öffnet ein Zeichen in der Ecke der gewählten Person ihren Zweig.
 - Geschiedene Paare: gepunktete Linie mit dem Zeichen für Scheidung (zwei getrennte Ringe), Datum auf der Karte.
-- **Ganzer Stammbaum** (am Handy über den Umschalter im Reiter „Baum“ und unter „Mehr“, Richtung, Poster und
-  Zeichenerklärung öffnet dort ein Knopf): alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
-  Hinspringen. Am Handy bis auf die Reiter unten im Vollbild: Umschalter und Knöpfe in einer Zeile, der Überblick als schmaler Streifen, je Gerät
+- **Ganzer Stammbaum** (am Handy über den Umschalter im Reiter „Baum“ und unter „Mehr“, dort liegen auch Poster und
+  Überblick in den Einstellungen): alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
+  Hinspringen. Am Handy bis auf die Reiter unten im Vollbild, der Überblick als schmaler Streifen, je Gerät
   ausblendbar.
 - **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
   - **Ring:** Vorfahren rundherum im Vollkreis, die Person in der Mitte.

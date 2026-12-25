@@ -1,12 +1,15 @@
 import type { ZoomTransform } from "d3";
-import { Map, Printer, Settings2 } from "lucide-react";
-import { useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { Printer } from "lucide-react";
+import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { Anfangshinweis, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Legende, Linien, Paare, Zoomknoepfe, Zoomleiste, Zweigknopf } from "@/components/Baumteile";
+import { Baumkopf, Baumsuche, VOLLBILD } from "@/components/Baumkopf";
 import { Baumumschalter } from "@/components/Baumumschalter";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { useAusschnitt, type Ausschnitt } from "@/lib/ausschnitt";
 import { hinweisErledigt } from "@/lib/hinweis";
 import { useRichtung } from "@/lib/richtung";
@@ -17,7 +20,7 @@ import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { cn } from "@/lib/utils";
 import { istLiegend, RICHTUNGEN, type Richtung } from "@/model/richtung";
 import { elternseiten, type Elternseite } from "@/model/seiten";
-import type { Stammbaum } from "@/model/typen";
+import type { Person, Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 import { kurzName } from "@/model/abfragen";
 import { useStand } from "@/stand/kontext";
@@ -44,12 +47,21 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
   const bild = useMemo(() => berechneGesamtbild(baum, mitteId, !!gast, richtung), [baum, mitteId, gast, richtung]);
   const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
   const sichtbar = useRef<SVGRectElement>(null);
-  const { flaeche, ebene, passeEin, vergroessere, zeige, zeigeUeberDetails } = useAusschnitt(bild, {
+  const { flaeche, ebene, passeEin, vergroessere, zeige, springeZu, zeigeUeberDetails } = useAusschnitt(bild, {
     kleinster: 0.05,
     ...(schmal && { rand: 12, unten: KNOPFREIHE }),
     gemerkt,
     onAusschnitt: (a) => zeichneRahmen(sichtbar.current, a),
   });
+  const [gefundenId, setzeGefundenId] = useGemerkt<string | undefined>("gefunden", undefined);
+  // Die Details bleiben zu, am Handy läge sonst das halbe Bild dahinter.
+  const suche = ({ id }: Person) => {
+    const kasten = bild.kaesten.find((k) => k.personId === id);
+    if (!kasten) return;
+    setzeGewaehltId(undefined);
+    setzeGefundenId(id);
+    springeZu(kasten);
+  };
   const gewaehlt = gewaehltId ? baum.personen[gewaehltId] : undefined;
   const gewaehlterKasten = bild.kaesten.find((k) => k.personId === gewaehltId);
 
@@ -67,19 +79,23 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
   );
   const zahl = `${bild.kaesten.length} Personen, die ältesten ${RICHTUNGEN.find((r) => r.wert === richtung)!.aelteste}`;
   return (
-    // Am Handy über der ganzen Oberfläche bis auf die Reiter unten, sonst bliebe für das Bild nur ein Drittel.
-    <div className={schmal ? "fixed inset-x-0 top-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-30 flex flex-col bg-background kompakt:bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] kompakt:[--details-unten:calc(3.5rem+env(safe-area-inset-bottom))]" : "flex h-[calc(100dvh-3.5rem-1px)]"}>
+    <div className={schmal ? VOLLBILD : "flex h-[calc(100dvh-3.5rem-1px)]"}>
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", !schmal && "gap-3 p-5")}>
         {schmal ? (
-          <Kopfzeile mitteId={mitteId} ueberblick={ueberblick} onUeberblick={schalteUeberblick}>
-            <p>{zahl}</p>
+          <Baumkopf aktiv="ganz" personId={mitteId} titel="Ganzer Stammbaum" onSuche={suche}>
+            <p className="w-full">{zahl}</p>
+            <div className="flex min-h-11 items-center gap-2">
+              <Switch id="ueberblick" checked={ueberblick} onCheckedChange={schalteUeberblick} />
+              <Label htmlFor="ueberblick" className="flex min-h-11 items-center text-base">Überblick zeigen</Label>
+            </div>
             {einstellungen}
-          </Kopfzeile>
+          </Baumkopf>
         ) : (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <h1 className="text-3xl font-semibold">Ganzer Stammbaum</h1>
             <p className="text-muted-foreground">{zahl}</p>
             <Baumumschalter aktiv="ganz" personId={mitteId} className="ml-auto" />
+            <Baumsuche onWahl={suche} />
             {einstellungen}
           </div>
         )}
@@ -105,8 +121,10 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
                   seite={seiten.get(k.personId)}
                   istMitte={k.personId === mitteId}
                   gewaehlt={k.personId === gewaehltId}
+                  gefunden={k.personId === gefundenId}
                   onKlick={() => {
                     setzeGewaehltId(k.personId);
+                    setzeGefundenId(undefined);
                     hinweisErledigt();
                     if (schmal) zeigeUeberDetails(k, KLEINER_KASTEN.hoehe);
                   }}
@@ -133,30 +151,6 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
         />
       )}
       {neu && <PersonHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
-    </div>
-  );
-}
-
-interface KopfzeileProps {
-  mitteId: string;
-  ueberblick: boolean;
-  onUeberblick: () => void;
-  /** Klappt über dem Bild auf. */
-  children: ReactNode;
-}
-
-/** Am Handy: Umschalter und zwei Knöpfe in einer Zeile. */
-function Kopfzeile({ mitteId, ueberblick, onUeberblick, children }: KopfzeileProps) {
-  const [offen, setzeOffen] = useState(false);
-  return (
-    <div className="relative z-10 flex items-center gap-1 border-b bg-leiste pb-1.5 pr-1 pl-2 pt-[calc(0.375rem+env(safe-area-inset-top))]">
-      <h1 className="sr-only">Ganzer Stammbaum</h1>
-      <Baumumschalter aktiv="ganz" personId={mitteId} className="mr-auto min-w-0" />
-      <Button variant="ghost" size="icon" className="shrink-0 aria-pressed:text-primary" aria-label="Überblick" aria-pressed={ueberblick} onClick={onUeberblick}><Map /></Button>
-      <Button variant="ghost" size="icon" className="shrink-0 aria-expanded:text-primary" aria-label="Richtung, Poster, Zeichenerklärung" aria-expanded={offen} onClick={() => setzeOffen(!offen)}><Settings2 /></Button>
-      {offen && (
-        <div className="absolute inset-x-0 top-full flex max-h-[65dvh] flex-wrap items-center gap-x-4 gap-y-3 overflow-y-auto border-b bg-card p-3 shadow-md">{children}</div>
-      )}
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { suchfeld } from "./suche";
 
 test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("beispiel", "1")));
 
+const EINSTELLUNGEN = "Einstellungen und Zeichenerklärung";
+
 // Geburtstag von Johann Muster in den Musterdaten.
 const GEBURT = { j: 1868, m: 3, t: 14 };
 
@@ -330,15 +332,21 @@ test("Richtung: vier Möglichkeiten, gemerkt je Gerät, auch im ganzen Stammbaum
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   };
   const wahl = page.getByRole("combobox", { name: "Richtung" });
+  // Am Handy liegt die Wahl in den Einstellungen, die nach jedem Wechsel zugehen, damit das Bild frei ist.
+  const oeffne = async () => {
+    if (isMobile && !(await wahl.isVisible())) await page.getByRole("button", { name: EINSTELLUNGEN }).click();
+  };
+  await oeffne();
   await expect(wahl).toHaveValue("runter");
   for (const [name, achse, zeichen] of [["Oben nach unten", "y", 1], ["Unten nach oben", "y", -1], ["Links nach rechts", "x", 1], ["Rechts nach links", "x", -1]] as const) {
+    await oeffne();
     await wahl.selectOption(name);
     await expect.poll(async () => ((await mitte("p_friedrich"))[achse] - (await mitte("p_karl"))[achse]) * zeichen).toBeGreaterThan(50);
     await pruefeLesbarkeit(page);
   }
   await page.goto("./#/baum/alle");
   await page.reload();
-  if (isMobile) await page.getByRole("button", { name: "Richtung, Poster, Zeichenerklärung" }).click();
+  if (isMobile) await page.getByRole("button", { name: EINSTELLUNGEN }).click();
   await expect(wahl).toHaveValue("links");
   await expect(page.getByText("die ältesten rechts")).toBeVisible();
   await expect.poll(async () => (await mitte("p_karl")).x - (await mitte("p_friedrich")).x).toBeGreaterThan(50);
@@ -437,16 +445,18 @@ test("Handy: Familienansicht, Antippen rückt in die Mitte, großer Baum im Voll
   await page.goForward();
   await expect(page.getByRole("button", { name: /Geschwister$/ })).toHaveAttribute("aria-expanded", "true");
 
-  await page.getByRole("link", { name: "Großer Baum" }).click();
+  const ansicht = page.getByRole("navigation", { name: "Ansicht" });
+  await ansicht.getByRole("link", { name: "Baum", exact: true }).click();
   const flaeche = page.getByRole("group", { name: /^Stammbaum, mit/ });
-  expect(await flaeche.boundingBox()).toMatchObject({ x: 0, y: 0, ...page.viewportSize() });
-  await page.getByRole("button", { name: "Partner zeigen" }).click();
-  await expect(flaeche.getByRole("button", { name: /Gertrude Muster/ })).toBeHidden();
+  await expect(flaeche).toBeVisible();
+  const { width, height } = page.viewportSize()!;
+  expect((await flaeche.boundingBox())!.width).toBe(width);
+  expect((await flaeche.boundingBox())!.height).toBeGreaterThan(height * 0.8);
   await flaeche.getByRole("button", { name: /^Peter Muster/ }).click();
   await page.getByRole("button", { name: "In die Mitte stellen" }).click();
   await expect(titel("Peter Muster")).toBeVisible();
   await expect(flaeche).toBeVisible();
-  await page.getByRole("button", { name: "Familie", exact: true }).click();
+  await ansicht.getByRole("link", { name: "Familie" }).click();
   await expect(flaeche).toBeHidden();
   await expect(titel("Peter Muster")).toBeVisible();
 });
@@ -794,12 +804,14 @@ test("Handy: zum ganzen Stammbaum aus der Familie und über „Mehr“, von dort
   expect(person.y).toBeGreaterThan(flaeche.y);
   expect(person.y + person.height).toBeLessThan(flaeche.y + flaeche.height - 52);
   // Ausgeblendet bleibt der Überblick auch beim nächsten Mal weg.
-  const ueberblick = page.getByRole("button", { name: "Überblick" });
+  const einstellungen = page.getByRole("button", { name: EINSTELLUNGEN });
+  const ueberblick = page.getByRole("switch", { name: "Überblick zeigen" });
+  await einstellungen.click();
   await ueberblick.click();
   await expect.poll(async () => (await bild.boundingBox())!.height).toBeGreaterThan(flaeche.height + 20);
   await page.reload();
-  await expect(ueberblick).toHaveAttribute("aria-pressed", "false");
-  await page.getByRole("button", { name: "Richtung, Poster, Zeichenerklärung" }).click();
+  await einstellungen.click();
+  await expect(ueberblick).not.toBeChecked();
   await expect(page.getByText("verheiratet", { exact: true })).toBeVisible();
   await pruefeLesbarkeit(page);
   await page.getByRole("link", { name: "Als Poster drucken" }).click();
@@ -809,15 +821,16 @@ test("Handy: zum ganzen Stammbaum aus der Familie und über „Mehr“, von dort
   await expect(bild).toBeVisible();
 });
 
-test("Handy: Zeichenerklärung im großen Baum erst auf „?“, mit Pfeilen", async ({ page, isMobile }) => {
+test("Handy: Einstellungen im Baum einer Person mit Richtung, Zeichenerklärung und Pfeilen", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Am Computer steht sie über dem Bild");
   await page.goto("./#/baum/p_peter?gross=1");
   const liste = page.getByRole("list", { name: "Zeichenerklärung" });
-  const knopf = page.getByRole("button", { name: "Zeichenerklärung" });
+  const knopf = page.getByRole("button", { name: EINSTELLUNGEN });
   await expect(knopf).toBeVisible();
   await expect(liste).toHaveCount(0);
   await knopf.click();
   await expect(liste).toContainText("hier geht es zu den Kindern");
+  await expect(page.getByRole("combobox", { name: "Richtung" })).toBeVisible();
   await pruefeLesbarkeit(page);
   await knopf.click();
   await expect(liste).toHaveCount(0);
@@ -845,23 +858,28 @@ test("Handy: Fächer, Ring und Stern sind zu Beginn ganz zu sehen, die Leiste ve
 test("Handy: Reiter „Baum“ mit Umschalter, die letzte Ansicht bleibt gemerkt", async ({ page, isMobile }) => {
   test.skip(!isMobile, "nur am Handy");
   await page.goto("./#/baum/p_karl");
+  const reiter = page.getByRole("navigation", { name: "Hauptmenü" });
   const ansicht = page.getByRole("navigation", { name: "Ansicht" });
   await ansicht.getByRole("link", { name: "Ganzer Stammbaum" }).click();
   await expect(page.locator('[data-person="p_karl"]')).toBeInViewport();
   await pruefeLesbarkeit(page);
   await page.getByRole("link", { name: "Start", exact: true }).click();
-  await page.getByRole("link", { name: "Baum", exact: true }).click();
+  await reiter.getByRole("link", { name: "Baum", exact: true }).click();
   await expect(page.getByRole("group", { name: /^Ganzer Stammbaum/ })).toBeVisible();
   await page.goto("./#/baum/alle?person=p_karl");
   await ansicht.getByRole("link", { name: "Familie" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Karl Muster" })).toBeAttached();
   await page.getByRole("link", { name: "Start", exact: true }).click();
-  await page.getByRole("link", { name: "Baum", exact: true }).click();
+  await reiter.getByRole("link", { name: "Baum", exact: true }).click();
   await expect(ansicht.getByRole("link", { name: "Familie" })).toHaveAttribute("aria-current", "page");
+  await ansicht.getByRole("link", { name: "Baum", exact: true }).click();
+  await page.getByRole("link", { name: "Start", exact: true }).click();
+  await reiter.getByRole("link", { name: "Baum", exact: true }).click();
+  await expect(page.getByRole("group", { name: /^Stammbaum, mit/ })).toBeVisible();
 });
 
 test("PC: Stammbaum umschalten, die Form bleibt gemerkt, Geschwister stehen neben der Person", async ({ page, isMobile }) => {
-  test.skip(isMobile, "am Handy gibt es nur die Familie und alle");
+  test.skip(isMobile, "am Handy hat jede Ansicht ihre Adresse");
   await page.goto("./#/baum/p_peter");
   const ansicht = page.getByRole("navigation", { name: "Ansicht" });
   await expect(ansicht.getByRole("link", { name: "Baum", exact: true })).toHaveAttribute("aria-current", "page");
@@ -913,4 +931,34 @@ test("Handy: durch die Familie wandern, mit Pfeilen, Weg und Sprung ans Ende", a
   await expect(auswahl).toBeHidden();
   await expect(page.getByText("Ganz zurück")).toHaveCount(0);
   await expect(page.getByText("Ganz nach vorn")).toBeVisible();
+});
+
+test("Im Baum suchen: im ganzen Stammbaum springt das Bild hin, sonst rückt die Person in die Mitte", async ({ page }) => {
+  const finde = async (text: string, name: RegExp) => {
+    await page.getByRole("button", { name: "Im Baum suchen" }).click();
+    await page.getByRole("dialog").getByRole("combobox").fill(text);
+    await page.getByRole("option", { name }).first().click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+  };
+  await page.goto("./#/baum/alle?person=p_peter");
+  const bild = page.getByRole("group", { name: /^Ganzer Stammbaum/ });
+  // Ganz herausgezoomt wäre die gefundene Person nicht zu lesen.
+  for (let i = 0; i < 8; i++) await page.getByRole("button", { name: "Verkleinern" }).click();
+  await finde("Ignatz Muster", /^Ignaz Muster/);
+  const kasten = bild.locator('[data-person="p_ignaz"]');
+  await expect(kasten).toContainText("gefunden");
+  await expect(page.getByRole("complementary", { name: /^Details/ })).toHaveCount(0);
+  const [f, k] = [(await bild.boundingBox())!, (await kasten.boundingBox())!];
+  expect(Math.abs(k.x + k.width / 2 - f.x - f.width / 2)).toBeLessThan(3);
+  expect(Math.abs(k.y + k.height / 2 - f.y - f.height / 2)).toBeLessThan(3);
+  expect(k.width).toBeGreaterThan(120);
+  await pruefeLesbarkeit(page);
+  await kasten.click();
+  await expect(kasten).not.toContainText("gefunden");
+  await expect(page.getByRole("complementary", { name: "Details zu Ignaz Muster" })).toBeVisible();
+
+  await page.goto("./#/baum/p_peter?gross=1");
+  await finde("Karl Muster", /^Karl Muster/);
+  await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Karl Muster" })).toBeAttached();
+  await expect(page.getByRole("group", { name: /^Stammbaum, mit/ })).toBeVisible();
 });

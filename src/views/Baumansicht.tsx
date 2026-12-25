@@ -2,7 +2,8 @@ import type { ZoomTransform } from "d3";
 import { Printer } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { Anfangshinweis, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Linien, Legende, Paare, Pfeile, Randknoepfe, WeitereVorfahren, Zeichenhilfe, Zoomleiste } from "@/components/Baumteile";
+import { Anfangshinweis, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Linien, Legende, Paare, Pfeile, WeitereVorfahren, Zoomknoepfe, Zoomleiste } from "@/components/Baumteile";
+import { Baumkopf, Baumsuche, VOLLBILD } from "@/components/Baumkopf";
 import { Baumumschalter } from "@/components/Baumumschalter";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
@@ -22,9 +23,10 @@ import { kurzName } from "@/model/abfragen";
 import { berechneBaum, KASTEN } from "@/model/baumlayout";
 import type { Richtung } from "@/model/richtung";
 import { elternseiten } from "@/model/seiten";
+import type { Person } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
-import { useGemerkt, useMerkzettel, useWeg } from "@/stand/weg";
+import { useGemerkt, useMerkzettel } from "@/stand/weg";
 import { Familienansicht } from "@/views/Familienansicht";
 
 export function Baumansicht() {
@@ -38,6 +40,7 @@ export function Baumansicht() {
   if (!Object.keys(baum.personen).length) return <Navigate to="/" replace />;
   if (!id && !gross && letzterBaumreiter() === "ganz") return <Navigate to="/baum/alle" replace />;
   const mitteId = id ?? startpersonId(baum) ?? "";
+  if (!id && !gross && schmal && letzterBaumreiter() === "baum") return <Navigate to={`/baum/${mitteId}?gross=1`} replace />;
   if (mitten.jetzt !== mitteId) setzeMitten({ jetzt: mitteId, vorige: mitten.jetzt });
   const mitte = baum.personen[mitteId];
   if (!mitte) return <NichtGefunden />;
@@ -46,21 +49,23 @@ export function Baumansicht() {
   return <Baum key={`${mitteId} ${schmal} ${richtung}`} richtung={richtung} mitteId={mitteId} vollbild={schmal} />;
 }
 
-/** `vollbild`: am Handy, dort liegt der Baum über der ganzen Oberfläche. */
+/** `vollbild`: am Handy, dort liegt der Baum über der Oberfläche. */
 function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Richtung; vollbild: boolean }) {
   const { baum, gast } = useStand();
   const navigiere = useNavigate();
-  const { halte, stelle } = useWeg();
   const mitte = baum.personen[mitteId]!;
-  const [mitPartnern, setzeMitPartnern] = useGemerkt("partner", true);
+  const frage = vollbild ? "?gross=1" : "";
+  const [partnerAn, setzePartnerAn] = useGemerkt("partner", true);
+  // Der Schalter steht nur am PC.
+  const mitPartnern = vollbild || partnerAn;
   const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}`);
   const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", vollbild ? undefined : mitteId);
   const [neu, setzeNeu] = useState<Bezug>();
   const [aufgeklappt, setzeAufgeklappt] = useGemerkt<readonly string[]>("aufgeklappt", []);
   const bild = useMemo(() => berechneBaum(baum, mitteId, { mitPartnern, nurLesen: !!gast, richtung, aufgeklappt }), [baum, mitteId, mitPartnern, gast, richtung, aufgeklappt]);
   const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
-  // 16: „weitere Vorfahren“ steht noch vor dem äußersten Kästchen.
-  const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, oben: KNOPFREIHE + 16, unten: KNOPFREIHE + 16 } : { gemerkt });
+  // Über den Rand hinaus Platz, denn „weitere Vorfahren“ steht noch vor dem äußersten Kästchen.
+  const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, oben: 28, unten: KNOPFREIHE + 16 } : { gemerkt });
   // Nach dem Aufklappen rückt die Person in den Blick; muss vor `useGleiten` stehen, das vom neuen Ausschnitt ausgeht.
   const aufgeklappteId = useRef<string>(undefined);
   useLayoutEffect(() => {
@@ -77,29 +82,35 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   };
   const gewaehlt = gewaehltId ? baum.personen[gewaehltId] : undefined;
 
-  // Kam man von der Familienansicht, dorthin zurück statt einen neuen Schritt anzulegen.
-  const zurFamilie = () =>
-    halte[stelle - 1]?.pfad === `/baum/${mitteId}` ? void navigiere(-1) : void navigiere(`/baum/${mitteId}`, { replace: true });
+  // Hier sind nur die nächsten Verwandten zu sehen, darum rückt die gesuchte Person in die Mitte.
+  const suche = (p: Person) => (p.id === mitteId ? zuruecksetzen() : void navigiere(`/baum/${p.id}${frage}`));
 
   return (
-    <div className={vollbild ? "fixed inset-0 z-30 flex flex-col [--details-unten:0px]" : "flex h-[calc(100dvh-3.5rem-1px)]"}>
+    <div className={vollbild ? VOLLBILD : "flex h-[calc(100dvh-3.5rem-1px)]"}>
       <div className={cn("flex min-w-0 flex-1 flex-col", !vollbild && "gap-3 p-5 max-xl:gap-2 max-xl:p-4")}>
-        <div className={cn("flex flex-wrap items-center gap-x-6 gap-y-1 max-xl:gap-x-3", vollbild && "sr-only")}>
-          <h1 className="text-2xl font-semibold 2xl:text-3xl">Stammbaum von {kurzName(mitte)}</h1>
-          {!vollbild && (
-            <>
-              <Baumumschalter aktiv="baum" personId={mitteId} className="ml-auto" />
-              <Button variant="outline" className="border-input bg-card print:hidden" onClick={() => window.print()}>
-                <Printer aria-hidden="true" />Drucken
-              </Button>
-              <Richtungswahl beschriftung="max-xl:sr-only" />
-              <div className="flex min-h-11 items-center gap-2 print:hidden">
-                <Switch id="partner" checked={mitPartnern} onCheckedChange={setzeMitPartnern} />
-                <Label htmlFor="partner" className="flex min-h-11 items-center text-base">Partner zeigen</Label>
-              </div>
-            </>
-          )}
-        </div>
+        {vollbild ? (
+          <Baumkopf aktiv="baum" personId={mitteId} titel={`Stammbaum von ${kurzName(mitte)}`} onSuche={suche}>
+            <Richtungswahl />
+            <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-1">
+              {seiten.size > 0 && <p>Von {kurzName(mitte)} aus:</p>}
+              <Legende seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />
+            </div>
+          </Baumkopf>
+        ) : (
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-xl:gap-x-3">
+            <h1 className="text-2xl font-semibold 2xl:text-3xl">Stammbaum von {kurzName(mitte)}</h1>
+            <Baumumschalter aktiv="baum" personId={mitteId} className="ml-auto" />
+            <Baumsuche onWahl={suche} />
+            <Richtungswahl beschriftung="max-xl:sr-only" />
+            <Button variant="outline" className="border-input bg-card print:hidden" onClick={() => window.print()}>
+              <Printer aria-hidden="true" />Drucken
+            </Button>
+            <div className="flex min-h-11 items-center gap-2 print:hidden">
+              <Switch id="partner" checked={mitPartnern} onCheckedChange={setzePartnerAn} />
+              <Label htmlFor="partner" className="flex min-h-11 items-center text-base">Partner zeigen</Label>
+            </div>
+          </div>
+        )}
 
         {!vollbild && <Legende seiten={seiten} bild={bild} baum={baum} />}
         <div
@@ -133,7 +144,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
               />
             ))}
             <Paare bild={bild} onFokus={zeige} />
-            <Pfeile kaesten={mitPfeilen} frage={vollbild ? "?gross=1" : undefined} onFokus={zeige} />
+            <Pfeile kaesten={mitPfeilen} frage={frage} onFokus={zeige} />
             <WeitereVorfahren
               bild={bild}
               richtung={richtung}
@@ -145,10 +156,9 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
             />
             {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KASTEN} onNeu={setzeNeu} />}
           </div>
-          <Anfangshinweis schmal={vollbild} className={vollbild ? "top-[calc(max(0.5rem,env(safe-area-inset-top))+3.25rem)]" : undefined} />
-          {vollbild && <Zeichenhilfe seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />}
+          <Anfangshinweis schmal={vollbild} />
           {vollbild ? (
-            <Randknoepfe vergroessere={vergroessere} passeEin={zuruecksetzen} mitPartnern={mitPartnern} onPartner={setzeMitPartnern} onZurueck={zurFamilie} />
+            <Zoomknoepfe vergroessere={vergroessere} passeEin={zuruecksetzen} />
           ) : (
             <Zoomleiste vergroessere={vergroessere} passeEin={zuruecksetzen} />
           )}
@@ -160,7 +170,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
           person={gewaehlt}
           istMitte={gewaehlt.id === mitteId}
           onNeu={setzeNeu}
-          frage={vollbild ? "?gross=1" : undefined}
+          frage={frage}
           onZu={() => setzeGewaehltId(undefined)}
         />
       )}

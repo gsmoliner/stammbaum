@@ -92,6 +92,13 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, s
     bewegt.current = true;
     select(flaeche.current!).call(verhalten.current!.translateTo, k.x, k.y);
   };
+  /** Für die Suche: in die Mitte, und so nahe, dass man die Namen lesen kann. */
+  const springeZu = (k: { x: number; y: number }) => {
+    const el = flaeche.current!;
+    const groesse = Math.max(zoomTransform(el).k, startgroesse * faktor);
+    bewegt.current = true;
+    select(el).call(verhalten.current!.transform, zoomIdentity.translate(el.clientWidth / 2, el.clientHeight / 2).scale(groesse).translate(-k.x, -k.y));
+  };
   /** Am Handy verdecken die Details fast die untere Hälfte des Schirms: Was darunter läge, rückt darüber. */
   const zeigeUeberDetails = (k: { x: number; y: number }, kastenhoehe: number) => {
     const el = flaeche.current!;
@@ -102,7 +109,7 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, s
     bewegt.current = true;
     select(el).call(verhalten.current!.translateTo, k.x, k.y, [t.applyX(k.x), frei / 2]);
   };
-  return { flaeche, ebene, passeEin, vergroessere, zeige, zeigeUeberDetails };
+  return { flaeche, ebene, passeEin, vergroessere, zeige, springeZu, zeigeUeberDetails };
 }
 
 function begrenze(wert: number, von: number, bis: number): number {
