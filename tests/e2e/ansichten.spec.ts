@@ -484,6 +484,33 @@ test("Heute in der Familie: Gedenktage zum heutigen Datum", async ({ page }) => 
   await expect(tage.getByText("vor 100 Jahren geboren").first()).toBeVisible();
 });
 
+const flaeche = (e: Element) => getComputedStyle(e).backgroundColor;
+const DURCHSICHTIG = "rgba(0, 0, 0, 0)";
+
+test("Heute in der Familie: nur Einträge von heute sind getönt, in jedem Farbprofil lesbar", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.clock.setFixedTime(new Date(GEBURT.j + 100, GEBURT.m - 1, GEBURT.t, 12));
+  for (const farben of ["hell", "warm", "wald", "alpenblau", "weinrot", "lavendel", "foto", "dunkel", "nacht", "kontrast"]) {
+    await test.step(farben, async () => {
+      await page.goto("./");
+      await page.evaluate((f) => localStorage.setItem("anzeige", JSON.stringify({ farben: f })), farben);
+      await page.reload();
+      const tage = page.getByRole("region", { name: "Heute in der Familie" });
+      await expect(tage.getByText("14. März", { exact: true })).toBeVisible();
+      expect(await tage.getByRole("list").first().evaluate(flaeche)).not.toBe(DURCHSICHTIG);
+      await pruefeLesbarkeit(page);
+    });
+  }
+});
+
+test("Heute in der Familie: ohne Gedenktag bleibt der Bereich ruhig", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(GEBURT.j + 100, GEBURT.m - 1, GEBURT.t - 1, 12));
+  await page.goto("./");
+  const tage = page.getByRole("region", { name: "Heute in der Familie" });
+  await expect(tage.getByText("Heute ist kein Gedenktag.")).toBeVisible();
+  for (const liste of await tage.getByRole("list").all()) expect(await liste.evaluate(flaeche)).toBe(DURCHSICHTIG);
+});
+
 test("Vorlesen nur mit einer Stimme dieses Geräts", async ({ page }) => {
   await page.addInitScript(() => {
     const stimmen = [{ lang: "de-DE", localService: false, name: "Netz" }];
