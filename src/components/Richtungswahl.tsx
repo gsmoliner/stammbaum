@@ -26,8 +26,8 @@ export function RichtungRund({ className }: { className?: string }) {
   const richtung = useRichtung();
   const Pfeil = PFEIL[richtung];
   return (
-    <div className={cn("relative flex items-center justify-center border has-focus-visible:ring-[3px] has-focus-visible:ring-ring", className)}>
-      <Pfeil aria-hidden="true" className="size-5" />
+    <div className={cn("relative size-11 rounded-full p-1 has-focus-visible:ring-[3px] has-focus-visible:ring-ring", className)}>
+      <span className="flex size-full items-center justify-center rounded-full border border-input bg-card shadow-md"><Pfeil aria-hidden="true" className="size-5" /></span>
       <select
         aria-label="Richtung"
         value={richtung}

@@ -1,4 +1,4 @@
-import { select, zoom, zoomIdentity, type D3ZoomEvent, type ZoomBehavior, type ZoomTransform } from "d3";
+import { select, zoom, zoomIdentity, zoomTransform, type D3ZoomEvent, type ZoomBehavior, type ZoomTransform } from "d3";
 import { useCallback, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { FAKTOR, useAnzeige } from "@/lib/anzeige";
 import type { Baumbild } from "@/model/baumlayout";
@@ -10,8 +10,9 @@ interface Optionen {
   kleinster?: number;
   /** Kleiner beginnt die Ansicht nicht, weil die Schrift zu klein würde; dann ist nur ein Ausschnitt zu sehen. */
   startgroesse?: number;
-  /** Freier Rand, unten auch für die Bedienleiste. */
+  /** Freier Rand, oben und unten auch für die Knöpfe. */
   rand?: number;
+  oben?: number;
   unten?: number;
   /** Wo der Ausschnitt zuletzt stand; ohne Angabe beginnt die Ansicht bei der mittleren Person. */
   gemerkt?: { lies: () => ZoomTransform | undefined; schreibe: (t: ZoomTransform) => void };
@@ -20,7 +21,7 @@ interface Optionen {
 }
 
 /** Verschieben und Zoomen; `passeEin` zeigt alles oder, wenn das zu klein würde, die Umgebung der mittleren Person. */
-export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, startgroesse = 0.8, rand = 32, unten = 72, gemerkt, onAusschnitt }: Optionen = {}) {
+export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, startgroesse = 0.8, rand = 32, oben = rand, unten = 72, gemerkt, onAusschnitt }: Optionen = {}) {
   // Die Kästchen haben feste Maße; wer größer eingestellt hat, sieht sie gleich näher.
   const faktor = FAKTOR[useAnzeige().groesse];
   const flaeche = useRef<HTMLDivElement>(null);
@@ -52,7 +53,7 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, s
 
   const passeEin = useCallback(() => {
     const el = flaeche.current!;
-    const frei = { b: el.clientWidth - 2 * rand, h: el.clientHeight - rand - unten };
+    const frei = { b: el.clientWidth - 2 * rand, h: el.clientHeight - oben - unten };
     const passend = Math.min(frei.b / breite, frei.h / hoehe, faktor);
     const k = Math.max(passend, startgroesse * faktor);
     // Was nicht ganz Platz hat, wird auf die mittlere Person ausgerichtet.
@@ -60,10 +61,10 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, s
     const my = hoehe * k <= frei.h ? y + hoehe / 2 : begrenze(mitteY, y + frei.h / 2 / k, y + hoehe - frei.h / 2 / k);
     select(el).call(
       verhalten.current!.transform,
-      zoomIdentity.translate(rand + frei.b / 2 - mx * k, rand + frei.h / 2 - my * k).scale(k),
+      zoomIdentity.translate(rand + frei.b / 2 - mx * k, oben + frei.h / 2 - my * k).scale(k),
     );
     bewegt.current = false;
-  }, [x, y, breite, hoehe, mitteX, mitteY, startgroesse, faktor, rand, unten]);
+  }, [x, y, breite, hoehe, mitteX, mitteY, startgroesse, faktor, rand, oben, unten]);
 
   const begonnen = useRef(false);
   useLayoutEffect(() => {
@@ -91,7 +92,17 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, s
     bewegt.current = true;
     select(flaeche.current!).call(verhalten.current!.translateTo, k.x, k.y);
   };
-  return { flaeche, ebene, passeEin, vergroessere, zeige };
+  /** Am Handy verdecken die Details fast die untere Hälfte des Schirms: Was darunter läge, rückt darüber. */
+  const zeigeUeberDetails = (k: { x: number; y: number }, kastenhoehe: number) => {
+    const el = flaeche.current!;
+    const t = zoomTransform(el);
+    const frei = el.clientHeight - 0.48 * window.innerHeight;
+    // 22: das Zeichen an der Ecke ragt über das Kästchen hinaus.
+    if (t.applyY(k.y + kastenhoehe / 2 + 22) <= frei) return;
+    bewegt.current = true;
+    select(el).call(verhalten.current!.translateTo, k.x, k.y, [t.applyX(k.x), frei / 2]);
+  };
+  return { flaeche, ebene, passeEin, vergroessere, zeige, zeigeUeberDetails };
 }
 
 function begrenze(wert: number, von: number, bis: number): number {
