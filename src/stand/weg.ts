@@ -44,6 +44,23 @@ export function geheWeiter(weg: Weg, halt: Halt, art: "PUSH" | "REPLACE" | "POP"
   return { halte, stelle, spur };
 }
 
+/**
+ * Weg durch die Familienansicht am Handy, von der ersten Person bis zur jetzigen. Wer wieder zu jemandem auf dem Weg geht,
+ * kürzt ihn dort ab. Große Bäume dazwischen zählen nicht, jede andere Seite beginnt einen neuen Weg.
+ */
+export function wanderweg(baum: Stammbaum, { halte, stelle }: Weg): string[] {
+  let weg: string[] = [];
+  for (const { pfad } of halte.slice(0, stelle + 1)) {
+    if (!imBaum(pfad)) weg = [];
+    if (!imBaum(pfad) || pfad.includes("?") || pfad === "/baum/alle") continue;
+    const id = pfad === "/baum" ? startpersonId(baum) : personAus(pfad);
+    if (!id || !(id in baum.personen)) continue;
+    const schon = weg.indexOf(id);
+    weg = schon < 0 ? [...weg, id] : weg.slice(0, schon + 1);
+  }
+  return weg;
+}
+
 const SEITEN: Record<string, string> = {
   "/": "Zurück zur Startseite",
   "/baum/alle": "Zurück zum ganzen Stammbaum",

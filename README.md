@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.48.0 | 2026-12-25 | Am Handy im Reiter „Baum“ umschalten zwischen „Familie“ und „Ganzer Stammbaum“, die App merkt sich die letzte Ansicht; durch die Familie wandern: Pfeile zeigen, wo es weitergeht, der Weg steht oben zum Zurückspringen, „Ganz zurück“ und „Ganz nach vorn“ führen ans Ende des Zweigs |
 | 0.47.0 | 2026-12-25 | Aufgeräumt am Handy: Zeichenerklärung erst auf „?“ und mit den Pfeilen, kleinere Knöpfe am Rand; „Ganzer Stammbaum“ füllt den Schirm, der Überblick ist ein schmaler Streifen zum Ausblenden; Fächer, Ring und Stern sind gleich ganz zu sehen, die Leiste steht unter dem Bild. Überall: Im ganzen Stammbaum steht das Zeichen für den Zweig nur noch bei der gewählten Person |
 | 0.46.0 | 2026-12-25 | Karte der Orte mit Zeitregler zum Abspielen; beim Fächer wählbar: Ring, Leiter und Stern; „Offene Fragen“ zum Abhaken unter „Lücken und Fehler“ |
 | 0.45.0 | 2026-12-24 | Nach „Verbindung trennen“ und neuem Verbinden führt die App beide Stände zusammen; eine nicht gewählte Fassung liegt immer bei den Sicherungen; geänderte Lebensgeschichten zeigt der Familien-Link erst nach neuer Freigabe; neue Versionen gehen erst nach vollständig bestandener Prüfung online |

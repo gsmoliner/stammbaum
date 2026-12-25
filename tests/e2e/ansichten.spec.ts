@@ -723,3 +723,50 @@ test("Handy: Fächer, Ring und Stern sind zu Beginn ganz zu sehen, die Leiste ve
     expect(b.y + b.height).toBeLessThanOrEqual(f.y + f.height);
   }
 });
+
+test("Handy: Reiter „Baum“ mit Umschalter, die letzte Ansicht bleibt gemerkt", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "nur am Handy");
+  await page.goto("./#/baum/p_karl");
+  const ansicht = page.getByRole("navigation", { name: "Ansicht" });
+  await ansicht.getByRole("link", { name: "Ganzer Stammbaum" }).click();
+  await expect(page.locator('[data-person="p_karl"]')).toBeInViewport();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("link", { name: "Start", exact: true }).click();
+  await page.getByRole("link", { name: "Baum", exact: true }).click();
+  await expect(page.getByRole("group", { name: /^Ganzer Stammbaum/ })).toBeVisible();
+  await page.goto("./#/baum/alle?person=p_karl");
+  await ansicht.getByRole("link", { name: "Familie" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Karl Muster" })).toBeAttached();
+  await page.getByRole("link", { name: "Start", exact: true }).click();
+  await page.getByRole("link", { name: "Baum", exact: true }).click();
+  await expect(ansicht.getByRole("link", { name: "Familie" })).toHaveAttribute("aria-current", "page");
+});
+
+test("Handy: durch die Familie wandern, mit Pfeilen, Weg und Sprung ans Ende", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "nur am Handy");
+  await page.goto("./#/baum/p_peter");
+  const main = page.getByRole("main");
+  const titel = (name: string) => expect(page.getByRole("heading", { level: 1, name: `Stammbaum von ${name}` })).toBeAttached();
+  const weg = page.getByRole("navigation", { name: "Weg bis hierher" });
+  await expect(weg).toHaveCount(0);
+  // Friedrichs Eltern sind eingetragen, Gertrudes nicht.
+  await expect(main.getByRole("link", { name: /^Gertrude Muster.*(?<!Eltern eingetragen)$/ })).toBeVisible();
+  await main.getByRole("link", { name: /Friedrich Muster.*Eltern eingetragen/ }).click();
+  await titel("Friedrich Muster");
+  await main.getByRole("link", { name: /Karl Muster.*Eltern eingetragen/ }).click();
+  await titel("Karl Muster");
+  await expect(weg.getByRole("listitem").filter({ hasText: /./ })).toHaveText(["Peter", "Friedrich", "Karl"]);
+  await expect(main.getByRole("link", { name: /Friedrich Muster.*Kinder eingetragen/ })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await weg.getByRole("link", { name: "Friedrich" }).click();
+  await titel("Friedrich Muster");
+  await expect(weg.getByRole("listitem").filter({ hasText: /./ })).toHaveText(["Peter", "Friedrich"]);
+
+  await page.getByRole("button", { name: "Ganz zurück" }).click();
+  const auswahl = page.getByRole("dialog", { name: "Ganz zurück" });
+  await pruefeLesbarkeit(page);
+  await auswahl.getByRole("link").first().click();
+  await expect(auswahl).toBeHidden();
+  await expect(page.getByText("Ganz zurück")).toHaveCount(0);
+  await expect(page.getByText("Ganz nach vorn")).toBeVisible();
+});
