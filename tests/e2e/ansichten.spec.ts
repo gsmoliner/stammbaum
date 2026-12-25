@@ -227,6 +227,7 @@ test("Baum: Alter, Verstorbene und Wohnort; Partner mit einem Klick verheiratet"
   if (isMobile) {
     await page.getByRole("button", { name: "keine Heirat eingetragen" }).click();
   } else {
+    await page.getByRole("button", { name: "Zeichenerklärung" }).click();
     const legende = page.getByRole("list", { name: "Zeichenerklärung" });
     await expect(legende).toContainText("keine Heirat eingetragen");
     await expect(page.locator('[data-person^="p_karl_"]')).toContainText("† 1978, mit 81");
@@ -348,13 +349,45 @@ test("Richtung: vier Möglichkeiten, gemerkt je Gerät, auch im ganzen Stammbaum
   await page.reload();
   if (isMobile) await page.getByRole("button", { name: EINSTELLUNGEN }).click();
   await expect(wahl).toHaveValue("links");
-  await expect(page.getByText("die ältesten rechts")).toBeVisible();
+  if (isMobile) await expect(page.getByText("die ältesten rechts")).toBeVisible();
   await expect.poll(async () => (await mitte("p_karl")).x - (await mitte("p_friedrich")).x).toBeGreaterThan(50);
   await pruefeLesbarkeit(page);
   if (isMobile) return;
   // Der Überblick steht dann hochkant daneben und führt per Klick an die Stelle.
   await wahl.selectOption("Oben nach unten");
-  await expect(page.getByText("die ältesten oben")).toBeVisible();
+  await expect(wahl).toHaveValue("runter");
+});
+
+test("PC: Kopfzeile in einer Zeile, Zeichenerklärung klappt auf und bleibt gemerkt, Ausgangsperson gefüllt", async ({ page, isMobile }) => {
+  test.skip(isMobile, "am Handy steht sie in den Einstellungen");
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto("./#/baum/alle?person=p_peter");
+  const main = page.getByRole("main");
+  await expect(main.getByText("von Peter Muster aus")).toBeVisible();
+  const oben = async (art: "link" | "button", name: string) => (await main.getByRole(art, { name, exact: true }).boundingBox())!.y;
+  const knopf = main.getByRole("button", { name: "Zeichenerklärung" });
+  expect(Math.abs((await oben("link", "Ganzer Stammbaum")) - (await oben("button", "Zeichenerklärung")))).toBeLessThan(10);
+  const legende = main.getByRole("list", { name: "Zeichenerklärung" });
+  await expect(legende).toBeHidden();
+  await knopf.click();
+  await expect(legende).toContainText("alle anderen");
+  await pruefeLesbarkeit(page);
+  const grund = (id: string) => page.locator(`[data-person^="${id}"]`).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(await grund("p_peter")).not.toBe(await grund("p_friedrich"));
+  // Im Baum ist sie ebenso offen, und die Farben gehen von derselben Person aus.
+  await main.getByRole("link", { name: "Baum", exact: true }).click();
+  await expect(legende).toContainText("Von Peter Muster aus:");
+  await page.reload();
+  await expect(knopf).toHaveAttribute("aria-expanded", "true");
+  // Ist wenig Platz, bleiben von den Knöpfen Symbole; die Richtung ist weiter zu wählen.
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await main.getByLabel("Richtung").selectOption("Links nach rechts");
+  await expect(main.getByRole("button", { name: "Drucken" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await knopf.click();
+  await expect(legende).toBeHidden();
+  await page.emulateMedia({ media: "print" });
+  await expect(legende).toBeVisible();
 });
 
 test("Bearbeiten: Uhrzeit, Alter und Telefon", async ({ page }) => {

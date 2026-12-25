@@ -280,27 +280,33 @@ const SEITENTEXT: Record<Elternseite, string> = { vater: "Seite des Vaters", mut
 const PFEILTEXT = { eltern: "hier geht es zu den Eltern", kinder: "hier geht es zu den Kindern", partner: "hier geht es zum Partner" };
 const PAARTEXT = { ehe: "verheiratet", partner: "keine Heirat eingetragen", getrennt: "geschieden" };
 
+/** Von wem die Farben ausgehen, gefüllt wie das Kästchen dieser Person im Bild. */
+export function Ausgangsperson({ person, className }: { person: Person; className?: string }) {
+  return <span className={cn("rounded-md bg-primary px-2 py-0.5 font-semibold text-primary-foreground", className)}>{kurzName(person)}</span>;
+}
+
 interface LegendeProps {
+  /** Von ihr gehen die Farben aus; fehlt, wo sie schon daneben steht. */
+  person?: Person;
   seiten: ReadonlyMap<string, Elternseite>;
   bild: Baumbild;
   baum: Stammbaum;
   uebrige?: boolean;
   pfeile?: Kasten[];
-  className?: string;
 }
 
 /** Erklärt Farben, Linien und gedämpfte Kästchen, aber nur, was im Bild vorkommt. `uebrige`: auch das Grau des Überblicks, `pfeile`: auch die an diesen Kästchen. */
-export function Legende({ seiten, bild, baum, uebrige, pfeile = [], className }: LegendeProps) {
+export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: LegendeProps) {
   const da = new Set(bild.kaesten.flatMap((k) => seiten.get(k.personId) ?? []));
   const arten = new Set(bild.linien.map((l) => l.art));
   const verstorben = bild.kaesten.some((k) => !k.fehlt && istVerstorben(baum.personen[k.personId]!));
   const paare = (["ehe", "partner", "getrennt"] as const).filter((a) => arten.has(a));
   // Die Partner können links und rechts fehlen; ein Pfeil genügt zur Erklärung.
   const wohin = (["eltern", "kinder", "partner"] as const).flatMap((wer) => pfeile.flatMap((k) => k.mehr).find((m) => m.wer === wer) ?? []);
-  if (!da.size && !paare.length && !verstorben && !wohin.length) return null;
   const zeile = "flex items-center gap-2";
   return (
-    <ul aria-label="Zeichenerklärung" className={cn("flex flex-wrap gap-x-4 gap-y-1 leading-tight", className)}>
+    <ul aria-label="Zeichenerklärung" className="flex flex-wrap gap-x-4 gap-y-1.5 leading-tight">
+      {person && <li>{da.size > 0 ? <>Von <Ausgangsperson person={person} /> aus:</> : <Ausgangsperson person={person} />}</li>}
       {(["vater", "mutter", "beide"] as const).filter((s) => da.has(s)).map((s) => (
         <li key={s} className={zeile}>
           <span aria-hidden="true" className={cn("h-5 w-8 rounded-md border border-baumlinie bg-card", RAND[s])} />
@@ -310,7 +316,7 @@ export function Legende({ seiten, bild, baum, uebrige, pfeile = [], className }:
       {uebrige && da.size > 0 && (
         <li className={zeile}>
           <span aria-hidden="true" className="h-3 w-6 bg-baumlinie/60" />
-          alle anderen, auch Angeheiratete und eigene Nachkommen
+          alle anderen
         </li>
       )}
       {paare.map((art) => (
@@ -369,6 +375,7 @@ interface KaestchenProps {
   kasten: Kasten;
   person: Person;
   seite?: Elternseite;
+  /** Von ihr gehen die Farben aus: als einzige gefüllt, damit sie sofort auffällt. */
   istMitte: boolean;
   /** Für das Gesamtbild, in dem Hunderte Kästchen stehen. */
   klein?: boolean;
@@ -417,7 +424,7 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort,
         klein ? "px-[7px]" : foto ? "px-[4px]" : "px-[9px]",
         geschlechtsfarbe(person.geschlecht, istVerstorben(person)),
         person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-md",
-        istMitte && "border-4 border-primary",
+        istMitte && "border-4 border-primary bg-primary text-primary-foreground",
         gewaehlt && "ring-4 ring-primary/45",
         gefunden && "z-10 outline-[6px] outline-offset-[6px] outline-primary outline-dashed",
       )}

@@ -102,7 +102,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   markiert sie, die Details bleiben zu. Im Baum einer Person rückt die gefundene in die Mitte. Die Schnellsuche führt weiter
   zur Personenkarte.
 - **Am Computer** schaltet man über dem Bild zwischen „Baum“, „Familie“ (wie am Handy, Geschwister rechts neben der Person) und
-  „Ganzer Stammbaum“ um. Voreingestellt ist „Baum“, jedes Gerät merkt sich die letzte Wahl.
+  „Ganzer Stammbaum“ um. Voreingestellt ist „Baum“, jedes Gerät merkt sich die letzte Wahl. Alles steht in einer Zeile:
+  Umschalter, Person, Suche, Richtung, Drucken bzw. Poster, Zeichenerklärung. Bei wenig Platz werden Richtung und Drucken zu
+  Symbolen, sehr schmal wird es zweizeilig.
 - **Durchwandern** in der Familienansicht: ↑ bei Eltern, die selbst Eltern haben, ↓ bei Kindern und Geschwistern, die Kinder
   haben; ohne Pfeil endet der Zweig. Darüber der Weg mit Vornamen, ein Tipp springt zurück. „Ganz zurück“ und „Ganz nach vorn“
   führen zur entferntesten Generation und zum frühesten bzw. spätesten Geborenen; bei mehreren wählt man aus einer Liste. Kein
@@ -116,7 +118,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Verstorbene haben ein gedämpftes Kästchen. Am Computer dazu der letzte Wohnort, nur der Ort ohne Straße; am Handy steht
   er auf der Personenkarte.
 - Verheiratete Paare: doppelte Linie mit verschlungenen Ringen (⚭). Partner ohne eingetragene Heirat: gestrichelte Linie,
-  ein Klick auf das Zeichen fragt nach und trägt „Verheiratet“ ein, mit oder ohne Datum. Zeichenerklärung über dem Bild.
+  ein Klick auf das Zeichen fragt nach und trägt „Verheiratet“ ein, mit oder ohne Datum.
+- **Zeichenerklärung** am Computer auf Knopfdruck unter der Kopfzeile, zu Beginn geschlossen, je Gerät gemerkt; auf dem
+  Ausdruck steht sie immer.
+- **Die Person, von der die Farben ausgehen,** hat als einzige ein gefülltes Kästchen in der Hauptfarbe, ebenso ihr Name in
+  der Kopfzeile bzw. Zeichenerklärung; im Überblick ist sie größer gezeichnet.
 - Gäste im Familien-Link: Von Lebenden erscheinen weder Wohnort noch Alter (Alter nur, wenn der Link Lebensdaten zeigt),
   und ein Paar ohne sichtbare Heirat hat eine neutrale Linie.
 - **Richtung** wählbar: oben nach unten (voreingestellt), unten nach oben, links nach rechts, rechts nach links. Gilt für den

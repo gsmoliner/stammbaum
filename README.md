@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.56.0 | 2026-12-25 | Stammbaum am Computer mit schlanker Kopfzeile: Umschalter, Person, Suche, Richtung, Drucken in einer Zeile, die Zeichenerklärung klappt auf Knopfdruck auf; die Person, von der die Farben ausgehen, ist im Bild und im Überblick deutlich hervorgehoben |
 | 0.55.0 | 2026-12-25 | „Im Baum suchen“: Im ganzen Stammbaum springt das Bild zur gefundenen Person und markiert sie, im Baum einer Person rückt sie in die Mitte. Am Handy haben beide Bäume dieselbe Kopfzeile mit „Baum“, „Familie“, „Ganzer Stammbaum“, Lupe und Einstellungen; die Reiter unten bleiben immer sichtbar |
 | 0.54.0 | 2026-12-25 | „Heute in der Familie“: Ist heute ein Gedenktag, liegt er auf einer zart getönten Fläche, daneben steht das Datum; an anderen Tagen bleibt der Bereich wie bisher |
 | 0.53.0 | 2026-12-25 | Menü neu geordnet: Startseite, Stammbaum und „Alle Personen“ bleiben oben stehen, der Rest in drei Gruppen, am Handy unter „Mehr“ genauso; „Alle Personen“ beginnt mit „Zuletzt angesehen“ und ersetzt „Person“, auch als Reiter am Handy; „Daten“ heißt „Einstellungen“ und ist in vier Gruppen geordnet; Personenseite nutzt den Platz am Computer besser; Stammbaum am Computer umschaltbar zwischen „Baum“, „Familie“ und „Ganzer Stammbaum“ |
