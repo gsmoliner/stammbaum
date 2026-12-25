@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.57.0 | 2026-12-25 | Menü links am Computer ohne Rollen: In hohen Fenstern ist alles auf einmal zu sehen, in niedrigen ist immer nur eine Gruppe aufgeklappt; die Speicher-Ampel braucht nur noch eine Zeile, solange alles gesichert ist, „Verbesserung vorschlagen“ ist die Glühbirne neben „Einstellungen“; Laptops mit Touchscreen und Maus gelten als Computer |
 | 0.56.0 | 2026-12-25 | Stammbaum am Computer mit schlanker Kopfzeile: Umschalter, Person, Suche, Richtung, Drucken in einer Zeile, die Zeichenerklärung klappt auf Knopfdruck auf; die Person, von der die Farben ausgehen, ist im Bild und im Überblick deutlich hervorgehoben |
 | 0.55.0 | 2026-12-25 | „Im Baum suchen“: Im ganzen Stammbaum springt das Bild zur gefundenen Person und markiert sie, im Baum einer Person rückt sie in die Mitte. Am Handy haben beide Bäume dieselbe Kopfzeile mit „Baum“, „Familie“, „Ganzer Stammbaum“, Lupe und Einstellungen; die Reiter unten bleiben immer sichtbar |
 | 0.54.0 | 2026-12-25 | „Heute in der Familie“: Ist heute ein Gedenktag, liegt er auf einer zart getönten Fläche, daneben steht das Datum; an anderen Tagen bleibt der Bereich wie bisher |

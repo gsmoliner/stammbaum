@@ -11,6 +11,8 @@ interface Ampel {
   farbe: "gruen" | "gelb" | "rot";
   titel: string;
   zusatz?: string;
+  /** Für die Seitenleiste in einer Zeile. Fehlt sie, steht dort alles. */
+  kurz?: string;
   symbol?: LucideIcon;
   knopf?: { text: string; tu: () => void };
 }
@@ -39,7 +41,9 @@ function useAmpel(): Ampel | undefined {
   ].filter(Boolean).join(" und ");
   const wann = drive.gesichert && `Zuletzt ${zeigeZeit(drive.gesichert)}`;
   if (drive.stand === "gespeichert" && (offen || (angemeldet && online))) {
-    return offen ? { farbe: "gelb", titel: "Wird hochgeladen …", zusatz: `${offen} noch offen` } : { farbe: "gruen", titel: "In Google Drive gesichert", zusatz: wann };
+    return offen
+      ? { farbe: "gelb", titel: "Wird hochgeladen …", zusatz: `${offen} noch offen`, kurz: "Wird hochgeladen …" }
+      : { farbe: "gruen", titel: "In Google Drive gesichert", zusatz: wann, kurz: ["Gesichert", drive.gesichert && zeigeZeitKurz(drive.gesichert)].filter(Boolean).join(" · ") };
   }
   // Grün heißt: verbunden und alles gesichert. Darauf soll man sich verlassen können, ohne den Text zu lesen.
   const gesichert = { farbe: "gelb", titel: "Alles gesichert", symbol: CloudOff } as const;
@@ -69,6 +73,13 @@ function zeigeZeit(zeit: string): string {
   return am.toDateString() === new Date().toDateString() ? `heute um ${uhr}` : `am ${am.toLocaleDateString("de-AT", { day: "numeric", month: "long" })} um ${uhr}`;
 }
 
+function zeigeZeitKurz(zeit: string): string {
+  const am = new Date(zeit);
+  return am.toDateString() === new Date().toDateString()
+    ? am.toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })
+    : am.toLocaleDateString("de-AT", { day: "numeric", month: "short" });
+}
+
 const SYMBOL = { gruen: CloudCheck, gelb: CloudUpload, rot: CloudAlert };
 const FARBE = {
   gruen: "border-primary/40 bg-accent text-accent-foreground",
@@ -76,16 +87,29 @@ const FARBE = {
   rot: "border-destructive bg-gefahr text-destructive",
 };
 
-/** Ganze Anzeige mit Knopf. `nurRot`: am Handy unter der Kopfzeile, wo für mehr kein Platz ist. */
-export function Speicherampel({ nurRot, className }: { nurRot?: boolean; className?: string }) {
+/**
+ * Ganze Anzeige mit Knopf. `nurRot`: am Handy unter der Kopfzeile, wo für mehr kein Platz ist.
+ * `knapp`: in der Seitenleiste eine Zeile, solange nichts zu tun ist; das Menü darunter braucht die Höhe.
+ */
+export function Speicherampel({ nurRot, knapp, className }: { nurRot?: boolean; knapp?: boolean; className?: string }) {
   const ampel = useAmpel();
   const { drive } = useStand();
   // Ohne Internet sagt das schon der Text darüber.
   const fehler = useOnline() ? drive?.fehler : undefined;
   if (!ampel || (nurRot && ampel.farbe !== "rot" && !fehler)) return null;
   const Symbol = ampel.symbol ?? SYMBOL[ampel.farbe];
+  const alles = [ampel.titel, ampel.zusatz].filter(Boolean).join(". ");
+  if (knapp && ampel.kurz && !fehler) {
+    return (
+      <div role="status" title={alles} className={cn("flex items-center gap-2.5 rounded-xl border-2 px-3 py-1.5 leading-snug", FARBE[ampel.farbe], className)}>
+        <Symbol aria-hidden="true" className="size-6 shrink-0" />
+        <span aria-hidden="true" className="font-semibold">{ampel.kurz}</span>
+        <span className="sr-only">{alles}</span>
+      </div>
+    );
+  }
   return (
-    <div className={cn("rounded-xl border-2 p-3 leading-snug", FARBE[ampel.farbe], className)}>
+    <div className={cn("rounded-xl border-2 p-3 leading-snug", knapp && !ampel.zusatz && !fehler && !ampel.knopf && "py-1.5", FARBE[ampel.farbe], className)}>
       {/* Nur die Meldung vorlesen, nicht die Schaltfläche darunter. */}
       <div role="status" className="flex items-start gap-2.5">
         <Symbol aria-hidden="true" className="mt-0.5 size-6 shrink-0" />

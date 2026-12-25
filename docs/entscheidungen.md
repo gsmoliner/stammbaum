@@ -170,3 +170,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | Eigene Suche im Baum neben der Schnellsuche | Die Schnellsuche führt zur Personenkarte und damit aus dem Baum hinaus; so bleibt sie überall gleich. |
 | 2026-12-25 | Keine große Überschrift über den Bäumen am Computer, Zeichenerklärung zugeklappt | Der Umschalter sagt schon, welche Ansicht es ist; vier Zeilen Kopf nahmen dem Bild den Platz. |
 | 2026-12-25 | Ausgangsperson gefüllt statt mit grünem Rand | Der Rand fiel zwischen den farbigen Rändern nicht auf. Dafür zeigt ihr Kästchen das Geschlecht nur an der Form. |
+| 2026-12-25 | Im Menü links klappen die Gruppen zu, wenn die Höhe fehlt, statt zu rollen | Vom Verwalter gewünscht: Was man wegrollt, übersieht man. Kleinere Schrift oder engere Zeilen wären für den Hauptnutzer schlechter. |
+| 2026-12-25 | Laptop mit Touchscreen und Maus gilt als Computer | Am Laptop des Verwalters waren die Menüzeilen fingerbreit. Preis: Mit dem Finger trifft man sie dort schwerer. |
+| 2026-12-25 | „Verbesserung vorschlagen“ am Computer nur als Glühbirne | Spart eine Zeile. Ausnahme von „keine Tooltips als einzige Erklärung“; am Handy steht der Text dabei. |

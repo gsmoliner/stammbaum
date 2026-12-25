@@ -17,8 +17,11 @@ const FARBEN: Farben[] = [...PROFILE, "geraet"];
 
 /** Am Handy passt sonst zu wenig auf den Schirm. Gemessen am Gerät, nicht am Fenster: Drehen und die Tastatur ändern nichts. */
 const istHandy = () => window.matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;
-/** Laptop und PC; ein Tablet wird mit dem Finger bedient und bleibt bei „Normal“. */
-const hatMaus = () => window.matchMedia("(pointer: fine)").matches;
+/**
+ * Laptop und PC, auch mit Touchscreen: Der meldet manchmal den Finger als wichtigstes Zeigegerät, obwohl eine Maus da ist.
+ * Ein Tablet ohne Maus bleibt bei „Normal“.
+ */
+export const hatMaus = () => !istHandy() && window.matchMedia("(any-pointer: fine)").matches;
 export const voreingestellt = (): Groesse => (istHandy() ? "kompakt" : hatMaus() ? "mittel" : "normal");
 
 /** Nur Gewähltes; ohne Größe gilt die Voreinstellung des Geräts. */
