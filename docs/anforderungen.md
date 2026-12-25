@@ -85,7 +85,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   „Ansicht zurücksetzen“, Klick auf Person öffnet Details rechts.
 - **Am Handy** beginnt der Stammbaum als Familienansicht: Eltern nebeneinander, die Person groß in der Mitte, darunter
   Partner und Kinder; Geschwister und weitere Ehen zum Aufklappen. Antippen stellt in die Mitte. Der große Baum öffnet
-  sich im Vollbild mit Knöpfen am Rand, auch im Querformat.
+  sich im Vollbild mit kleinen Knöpfen in einer Reihe oben und unten, auch im Querformat. Die Zeichenerklärung öffnet dort
+  „?“, sie erklärt auch die Pfeile.
 - Seite des Vaters mit ockerfarbenem Rand links, Seite der Mutter mit violettem Rand rechts, von der Person in der Mitte
   aus; mit Legende. Wer über beide Seiten verwandt ist (Geschwister, gemeinsame Vorfahren der Eltern und deren Nachkommen),
   hat links und rechts einen petrolfarbenen Rand. Ohne Rand bleiben Angeheiratete, die Person selbst und ihre
@@ -113,16 +114,19 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   „weitere Vorfahren“; jeder Klick zeigt zwei Generationen mehr. „Ansicht zurücksetzen“ klappt wieder zu.
 - **Pfeile am Kästchen** zeigen, wo noch jemand eingetragen, aber nicht zu sehen ist: Eltern auf der Seite der Vorfahren,
   Kinder auf der der Nachkommen, Partner seitlich. Ein Klick stellt die Person in die Mitte. Im ganzen Stammbaum sind alle zu
-  sehen, dort öffnet ein Zeichen in der Ecke den Zweig der Person.
+  sehen, dort öffnet ein Zeichen in der Ecke der gewählten Person ihren Zweig.
 - Geschiedene Paare: gepunktete Linie mit dem Zeichen für Scheidung (zwei getrennte Ringe), Datum auf der Karte.
-- **Ganzer Stammbaum** (am Handy auch bei der Person in der Familienansicht und unter „Mehr“, dort sind Richtung, Poster und
-  Zeichenerklärung zugeklappt): alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
-  Hinspringen.
+- **Ganzer Stammbaum** (am Handy auch bei der Person in der Familienansicht und unter „Mehr“, Richtung, Poster und
+  Zeichenerklärung öffnet dort ein Knopf): alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
+  Hinspringen. Am Handy im Vollbild: Titel und Knöpfe in einer Zeile, der Überblick als schmaler Streifen, je Gerät
+  ausblendbar.
 - **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
   - **Ring:** Vorfahren rundherum im Vollkreis, die Person in der Mitte.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
     die väterliche Seite links und die mütterliche rechts.
   - **Stern:** Vorfahren und Nachkommen strahlenförmig nach außen, Nachkommen mit gestrichelter Linie.
+- Am Handy sind Fächer, Ring und Stern zu Beginn ganz zu sehen, die Leiter beginnt lesbar beim Paar in der Mitte. Die
+  Leiste zum Zoomen steht unter dem Bild.
 - Druckbar: „Drucken“ setzt Stammbaum und Fächer auf eine Seite A4 quer (A3 über die Skalierung im Druckdialog).
 
 ### Zeitleiste

@@ -65,14 +65,29 @@ function Bild({ person, art }: { person: Person; art: Art }) {
     return { kaesten: [], linien: [], rahmen, mitte };
   }, [rahmen, art]);
   const { flaeche, ebene, passeEin, vergroessere } = useAusschnitt(bild, {
-    gemerkt, kleinster: art === "stern" ? 0.1 : 0.2, startgroesse: art === "leiter" ? 0.6 : art === "stern" ? 0.5 : schmal ? 0.45 : 0.4, rand: schmal ? 12 : 32,
+    gemerkt,
+    ...(schmal
+      // Am Handy ist zu Beginn alles zu sehen, zum Lesen zoomt man hinein. Die Leiter wäre so nur ein schmaler Strich.
+      ? { kleinster: 0.05, startgroesse: art === "leiter" ? 0.6 : 0, rand: 8, unten: 8 }
+      : { kleinster: art === "stern" ? 0.1 : 0.2, startgroesse: art === "leiter" ? 0.6 : art === "stern" ? 0.5 : 0.4 }),
   });
+  const zahl = (
+    <div className="flex items-center gap-2 print:hidden">
+      <Label htmlFor={feld} className="text-base">Generationen</Label>
+      <NativeSelect id={feld} value={generationen} onChange={(e) => setzeGenerationen(Number(e.target.value))}>
+        {(art === "stern" || art === "leiter" ? [2, 3, 4, 5, 6] : [4, 5, 6]).map((n) => <NativeSelectOption key={n} value={n}>{n}</NativeSelectOption>)}
+      </NativeSelect>
+    </div>
+  );
   const { titel, flaeche: name } = ARTEN.find((a) => a.art === art)!;
 
   return (
-    <div className="flex min-h-[calc(100dvh-13rem)] flex-col gap-3 p-3 lg:h-[calc(100dvh-3.5rem-1px)] lg:p-5">
+    <div className="flex min-h-[calc(100dvh-11.75rem)] flex-col gap-3 p-3 lg:h-[calc(100dvh-3.5rem-1px)] lg:p-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="mr-auto text-xl font-semibold sm:text-3xl">{titel} {kurzName(person)}{art === "leiter" && partner && ` und ${kurzName(partner)}`}</h1>
+        <div className="mr-auto flex items-center gap-2 max-lg:w-full">
+          <h1 className="min-w-0 flex-1 text-xl leading-tight font-semibold wrap-break-word sm:text-3xl">{titel} {kurzName(person)}{art === "leiter" && partner && ` und ${kurzName(partner)}`}</h1>
+          {schmal && <Personenwahl nurSymbol onWahl={waehle} />}
+        </div>
         <div role="group" aria-label="Darstellung" className="flex rounded-lg border border-input bg-card p-0.5 max-sm:w-full print:hidden">
           {ARTEN.map(({ art: a, name: n, Symbol }) => (
             <button
@@ -92,13 +107,7 @@ function Bild({ person, art }: { person: Person; art: Art }) {
             {moegliche.map((p) => <NativeSelectOption key={p.id} value={p.id}>mit {kurzName(p)}</NativeSelectOption>)}
           </NativeSelect>
         )}
-        <div className="flex items-center gap-2 print:hidden">
-          <Label htmlFor={feld} className="text-base">Generationen</Label>
-          <NativeSelect id={feld} value={generationen} onChange={(e) => setzeGenerationen(Number(e.target.value))}>
-            {(art === "stern" || art === "leiter" ? [2, 3, 4, 5, 6] : [4, 5, 6]).map((n) => <NativeSelectOption key={n} value={n}>{n}</NativeSelectOption>)}
-          </NativeSelect>
-        </div>
-        <Personenwahl onWahl={waehle} />
+        {!schmal && <>{zahl}<Personenwahl onWahl={waehle} /></>}
         <Button variant="outline" className="border-input bg-card max-lg:hidden print:hidden" onClick={() => window.print()}>
           <Printer aria-hidden="true" />
           Drucken
@@ -108,7 +117,7 @@ function Bild({ person, art }: { person: Person; art: Art }) {
         ref={flaeche}
         role="group"
         aria-label={`${name}, mit der Maus oder dem Finger verschiebbar`}
-        className="druckflaeche relative min-h-[45dvh] flex-1 lg:min-h-0 cursor-grab touch-none overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche active:cursor-grabbing"
+        className="druckflaeche relative min-h-[max(38dvh,12rem)] flex-1 lg:min-h-0 cursor-grab touch-none overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche active:cursor-grabbing"
         onScroll={(e) => e.currentTarget.scrollTo(0, 0)}
       >
         <div
@@ -126,8 +135,14 @@ function Bild({ person, art }: { person: Person; art: Art }) {
             {inhalt(waehle)}
           </svg>
         </div>
-        <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />
+        {!schmal && <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />}
       </div>
+      {schmal && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {zahl}
+          <Zoomleiste unter vergroessere={vergroessere} passeEin={passeEin} />
+        </div>
+      )}
     </div>
   );
 }

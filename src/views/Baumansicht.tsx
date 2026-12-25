@@ -2,7 +2,7 @@ import type { ZoomTransform } from "d3";
 import { Expand, Printer } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { Anfangshinweis, Details, Ergaenzen, Kaestchen, Linien, Legende, Paare, Pfeile, Randknoepfe, WeitereVorfahren, Zoomleiste } from "@/components/Baumteile";
+import { Anfangshinweis, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Linien, Legende, Paare, Pfeile, Randknoepfe, WeitereVorfahren, Zeichenhilfe, Zoomleiste } from "@/components/Baumteile";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
@@ -54,7 +54,8 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   const [aufgeklappt, setzeAufgeklappt] = useGemerkt<readonly string[]>("aufgeklappt", []);
   const bild = useMemo(() => berechneBaum(baum, mitteId, { mitPartnern, nurLesen: !!gast, richtung, aufgeklappt }), [baum, mitteId, mitPartnern, gast, richtung, aufgeklappt]);
   const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
-  const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, unten: 16 } : { gemerkt });
+  // 16: „weitere Vorfahren“ steht noch vor dem äußersten Kästchen.
+  const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, oben: KNOPFREIHE + 16, unten: KNOPFREIHE + 16 } : { gemerkt });
   // Nach dem Aufklappen rückt die Person in den Blick; muss vor `useGleiten` stehen, das vom neuen Ausschnitt ausgeht.
   const aufgeklappteId = useRef<string>(undefined);
   useLayoutEffect(() => {
@@ -64,6 +65,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
     if (kasten) zeige(kasten);
   });
   useGleiten(bild, mitteId, flaeche, ebene, aufgeklappt.length);
+  const mitPfeilen = bild.kaesten.filter((k) => k.personId !== mitteId);
   const zuruecksetzen = () => {
     setzeAufgeklappt([]);
     passeEin();
@@ -128,7 +130,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
               />
             ))}
             <Paare bild={bild} onFokus={zeige} />
-            <Pfeile kaesten={bild.kaesten.filter((k) => k.personId !== mitteId)} frage={vollbild ? "?gross=1" : undefined} onFokus={zeige} />
+            <Pfeile kaesten={mitPfeilen} frage={vollbild ? "?gross=1" : undefined} onFokus={zeige} />
             <WeitereVorfahren
               bild={bild}
               richtung={richtung}
@@ -140,8 +142,8 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
             />
             {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KASTEN} onNeu={setzeNeu} />}
           </div>
-          {vollbild && <Legende seiten={seiten} bild={bild} baum={baum} className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 flex-col rounded-xl border border-input bg-card/90 px-3 py-2" />}
-          <Anfangshinweis schmal={vollbild} className={vollbild ? "top-[calc(max(0.75rem,env(safe-area-inset-top))+7.5rem)]" : undefined} />
+          <Anfangshinweis schmal={vollbild} className={vollbild ? "top-[calc(max(0.5rem,env(safe-area-inset-top))+3.25rem)]" : undefined} />
+          {vollbild && <Zeichenhilfe seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />}
           {vollbild ? (
             <Randknoepfe vergroessere={vergroessere} passeEin={zuruecksetzen} mitPartnern={mitPartnern} onPartner={setzeMitPartnern} onZurueck={zurFamilie} />
           ) : (

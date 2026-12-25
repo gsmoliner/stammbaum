@@ -44,7 +44,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Selbst eintragen", "Selbst zuordnen", "Sicherung auf diesem Gerät", "Sicherung zurückspielen", "Sicherungen",
   "So lassen", "Speichern", "Stammbaum", "Stammbaum öffnen", "Stammperson", "Stammperson wählen", "Start", "Stern",
   "Startseite", "Stattdessen neue Person eingeben", "Suche läuft …", "Suchen", "Sucht …", "Titel, Datum, Personen",
-  "Überall ändern", "Übernehmen", "Überspringen", "Um Ergänzung bitten", "Vater", "Vater hinzufügen",
+  "Überall ändern", "Überblick", "Übernehmen", "Überspringen", "Um Ergänzung bitten", "Vater", "Vater hinzufügen",
   "Verbesserung vorschlagen", "Verbinden", "Verbindung trennen", "Vergrößern", "Verheiratet", "Verkleinern",
   "Verlassen", "Verlauf ansehen", "Verschicken", "Vertraulich", "Vertrauliches und Gäste", "Verwandte zeigen",
   "Vielen Dank!", "Von diesem Gerät entfernen", "Vorher als Datei sichern", "Vorige Person", "Vorlesen",

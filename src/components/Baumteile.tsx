@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, UsersRound, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleQuestionMark, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, UsersRound, X } from "lucide-react";
 import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -238,12 +238,14 @@ function Eckknopf({ person, titel, x, y, frage = "", onFokus, children }: Eckkno
   );
 }
 
+const pfeilNach = ({ x, y }: { x: number; y: number }) => (y < 0 ? ArrowUp : y > 0 ? ArrowDown : x < 0 ? ArrowLeft : ArrowRight);
+
 /** Pfeile dorthin, wo Eltern, Kinder oder Partner eingetragen, aber nicht gezeichnet sind; sie rücken die Person in die Mitte. */
 export function Pfeile({ kaesten, frage, onFokus }: { kaesten: Kasten[]; frage?: string; onFokus: (k: Kasten) => void }) {
   const { baum } = useStand();
   return kaesten.flatMap((k) =>
     k.mehr.map(({ wer, x, y }) => {
-      const Pfeil = y < 0 ? ArrowUp : y > 0 ? ArrowDown : x < 0 ? ArrowLeft : ArrowRight;
+      const Pfeil = pfeilNach({ x, y });
       return (
         // 7: Der Knopf sitzt mehr außen als innen, damit er keinen Text verdeckt.
         <Eckknopf key={`${k.schluessel} ${wer}`} person={baum.personen[k.personId]!} titel={FEHLT[wer]} x={k.x + x * (KASTEN.breite / 2 + 7)} y={k.y + y * (KASTEN.hoehe / 2 + 7)} frage={frage} onFokus={() => onFokus(k)}>
@@ -254,14 +256,13 @@ export function Pfeile({ kaesten, frage, onFokus }: { kaesten: Kasten[]; frage?:
   );
 }
 
-/** Im ganzen Stammbaum sind alle zu sehen, dort führt ein Zeichen in der Ecke zum Zweig der Person. */
-export function Zweigknoepfe({ kaesten, onFokus }: { kaesten: Kasten[]; onFokus: (k: Kasten) => void }) {
-  const { baum } = useStand();
-  return kaesten.map((k) => (
-    <Eckknopf key={k.schluessel} person={baum.personen[k.personId]!} titel="Zweig zeigen" x={k.x + KLEINER_KASTEN.breite / 2 - 4} y={k.y + KLEINER_KASTEN.hoehe / 2 - 4} onFokus={() => onFokus(k)}>
+/** Im ganzen Stammbaum sind alle zu sehen, dort führt bei der gewählten Person ein Zeichen in der Ecke zu ihrem Zweig. */
+export function Zweigknopf({ kasten: k, person, onFokus }: { kasten: Kasten; person: Person; onFokus: (k: Kasten) => void }) {
+  return (
+    <Eckknopf person={person} titel="Zweig zeigen" x={k.x + KLEINER_KASTEN.breite / 2 - 4} y={k.y + KLEINER_KASTEN.hoehe / 2 - 4} onFokus={() => onFokus(k)}>
       <Network aria-hidden="true" className="size-[17px]" />
     </Eckknopf>
-  ));
+  );
 }
 
 /** Einmal je Gerät, bis jemand eine Person anklickt oder den Hinweis schließt. */
@@ -277,15 +278,27 @@ export function Anfangshinweis({ schmal, className }: { schmal: boolean; classNa
 }
 
 const SEITENTEXT: Record<Elternseite, string> = { vater: "Seite des Vaters", mutter: "Seite der Mutter", beide: "über beide Seiten verwandt" };
+const PFEILTEXT = { eltern: "hier geht es zu den Eltern", kinder: "hier geht es zu den Kindern", partner: "hier geht es zum Partner" };
 const PAARTEXT = { ehe: "verheiratet", partner: "keine Heirat eingetragen", getrennt: "geschieden" };
 
-/** Erklärt Farben, Linien und gedämpfte Kästchen, aber nur, was im Bild vorkommt. `uebrige`: auch das Grau des Überblicks. */
-export function Legende({ seiten, bild, baum, uebrige, className }: { seiten: ReadonlyMap<string, Elternseite>; bild: Baumbild; baum: Stammbaum; uebrige?: boolean; className?: string }) {
+interface LegendeProps {
+  seiten: ReadonlyMap<string, Elternseite>;
+  bild: Baumbild;
+  baum: Stammbaum;
+  uebrige?: boolean;
+  pfeile?: Kasten[];
+  className?: string;
+}
+
+/** Erklärt Farben, Linien und gedämpfte Kästchen, aber nur, was im Bild vorkommt. `uebrige`: auch das Grau des Überblicks, `pfeile`: auch die an diesen Kästchen. */
+export function Legende({ seiten, bild, baum, uebrige, pfeile = [], className }: LegendeProps) {
   const da = new Set(bild.kaesten.flatMap((k) => seiten.get(k.personId) ?? []));
   const arten = new Set(bild.linien.map((l) => l.art));
   const verstorben = bild.kaesten.some((k) => !k.fehlt && istVerstorben(baum.personen[k.personId]!));
   const paare = (["ehe", "partner", "getrennt"] as const).filter((a) => arten.has(a));
-  if (!da.size && !paare.length && !verstorben) return null;
+  // Die Partner können links und rechts fehlen; ein Pfeil genügt zur Erklärung.
+  const wohin = (["eltern", "kinder", "partner"] as const).flatMap((wer) => pfeile.flatMap((k) => k.mehr).find((m) => m.wer === wer) ?? []);
+  if (!da.size && !paare.length && !verstorben && !wohin.length) return null;
   const zeile = "flex items-center gap-2";
   return (
     <ul aria-label="Zeichenerklärung" className={cn("flex flex-wrap gap-x-4 gap-y-1 leading-tight", className)}>
@@ -315,6 +328,17 @@ export function Legende({ seiten, bild, baum, uebrige, className }: { seiten: Re
           verstorben
         </li>
       )}
+      {wohin.map((m) => {
+        const Pfeil = pfeilNach(m);
+        return (
+          <li key={m.wer} className={zeile}>
+            <span aria-hidden="true" className="flex w-8 justify-center">
+              <span className="flex size-6 items-center justify-center rounded-full border-2 border-primary bg-card"><Pfeil className="size-4" /></span>
+            </span>
+            {PFEILTEXT[m.wer]}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -323,15 +347,17 @@ const Musterlinie = ({ art }: { art: Zeichenart }) => (
   <svg viewBox="0 0 16 10" className="h-[10px] w-[16px] fill-none stroke-baumlinie"><Strich art={art} d="M0,5H16" grund="var(--background)" /></svg>
 );
 
-/** Größer, kleiner, zurück zum Anfang. */
-export function Zoomleiste({ vergroessere, passeEin, schmal }: Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin"> & { schmal?: boolean }) {
+type Zoom = Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin">;
+
+/** Größer, kleiner, zurück zum Anfang. `unter`: am Handy unter dem Bild statt darin, damit nichts verdeckt ist. */
+export function Zoomleiste({ vergroessere, passeEin, unter }: Zoom & { unter?: boolean }) {
   return (
-    <div className="absolute bottom-3 left-3 flex cursor-default print:hidden overflow-hidden rounded-xl border border-input bg-card shadow-sm">
+    <div className={cn(!unter && "absolute bottom-3 left-3", "flex cursor-default print:hidden overflow-hidden rounded-xl border border-input bg-card shadow-sm")}>
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Button>
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Button>
       <Button variant="ghost" className="rounded-none border-l border-border px-4" aria-label="Ansicht zurücksetzen" onClick={passeEin}>
         <RotateCcw aria-hidden="true" />
-        {!schmal && "Ansicht zurücksetzen"}
+        {!unter && "Ansicht zurücksetzen"}
       </Button>
     </div>
   );
@@ -449,37 +475,69 @@ export function Posterpaare({ linien }: { linien: Linie[] }) {
   );
 }
 
-interface RandknoepfeProps extends Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin"> {
+/** Klein zu sehen, aber mit dem Finger gut zu treffen: Rund um den Kreis zählt noch ein Rand mit. */
+function Rundknopf({ an, className, children, ...props }: React.ComponentProps<"button"> & { an?: boolean }) {
+  return (
+    <button type="button" className={cn("group size-11 shrink-0 cursor-pointer rounded-full p-1 outline-none print:hidden", className)} {...props}>
+      <span className={cn("flex size-full items-center justify-center rounded-full border border-input bg-card shadow-md group-focus-visible:ring-[3px] group-focus-visible:ring-ring [&_svg]:size-5", an && "bg-primary text-primary-foreground")}>
+        {children}
+      </span>
+    </button>
+  );
+}
+
+const UNTEN = "absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))]";
+const OBEN = "absolute top-[max(0.5rem,env(safe-area-inset-top))]";
+/** So viel bleibt zu Beginn über und unter dem Bild für die Reihen mit Knöpfen frei. */
+export const KNOPFREIHE = 60;
+
+/** Am Handy in einer Reihe am unteren Rand; daneben und darüber bleibt das Bild frei. */
+export function Zoomknoepfe({ vergroessere, passeEin }: Zoom) {
+  return (
+    <div className={cn(UNTEN, "right-2 flex")}>
+      <Rundknopf aria-label="Ansicht zurücksetzen" onClick={passeEin}><RotateCcw /></Rundknopf>
+      <Rundknopf aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Rundknopf>
+      <Rundknopf aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Rundknopf>
+    </div>
+  );
+}
+
+/** Am Handy verdeckt die Zeichenerklärung sonst Personen, daher erst auf „?“. */
+export function Zeichenhilfe(props: LegendeProps) {
+  const [offen, setzeOffen] = useState(false);
+  return (
+    <>
+      {offen && (
+        <div className="absolute bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+3rem)] left-3 max-h-[calc(100%-8rem)] max-w-[calc(100%-1.5rem)] cursor-default touch-auto overflow-y-auto rounded-xl border border-input bg-card px-3 py-2 shadow-md">
+          <Legende {...props} className="flex-col flex-nowrap" />
+        </div>
+      )}
+      <Rundknopf className={cn(UNTEN, "left-2")} aria-label="Zeichenerklärung" aria-expanded={offen} onClick={() => setzeOffen(!offen)}>
+        {offen ? <X /> : <CircleQuestionMark />}
+      </Rundknopf>
+    </>
+  );
+}
+
+interface RandknoepfeProps extends Zoom {
   mitPartnern: boolean;
   onPartner: (an: boolean) => void;
   onZurueck: () => void;
 }
 
-/** Bedienung des großen Baums am Handy: nur runde Knöpfe am Rand, damit das Bild den ganzen Schirm hat. */
-export function Randknoepfe({ vergroessere, passeEin, mitPartnern, onPartner, onZurueck }: RandknoepfeProps) {
-  const rund = "size-12 rounded-full border-input bg-card shadow-md";
+/** Bedienung des großen Baums am Handy: nur Knöpfe am Rand, damit das Bild den ganzen Schirm hat. */
+export function Randknoepfe({ mitPartnern, onPartner, onZurueck, ...zoom }: RandknoepfeProps) {
   return (
     <>
-      <Button variant="outline" className="absolute top-[max(0.75rem,env(safe-area-inset-top))] left-3 h-12 rounded-full border-input bg-card shadow-md" onClick={onZurueck}>
+      <Button variant="outline" className={cn(OBEN, "left-3 rounded-full border-input bg-card shadow-md")} onClick={onZurueck}>
         <ArrowLeft aria-hidden="true" />
         Familie
       </Button>
-      <Button
-        variant="outline"
-        size="icon"
-        className={cn(rund, "absolute top-[max(0.75rem,env(safe-area-inset-top))] right-3", mitPartnern && "bg-primary text-primary-foreground")}
-        aria-label="Partner zeigen"
-        aria-pressed={mitPartnern}
-        onClick={() => onPartner(!mitPartnern)}
-      >
-        <UsersRound />
-      </Button>
-      <RichtungRund className={cn(rund, "absolute top-[calc(max(0.75rem,env(safe-area-inset-top))+3.5rem)] right-3")} />
-      <div className="absolute right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] grid gap-2">
-        <Button variant="outline" size="icon" className={rund} aria-label="Ansicht zurücksetzen" onClick={passeEin}><RotateCcw /></Button>
-        <Button variant="outline" size="icon" className={rund} aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Button>
-        <Button variant="outline" size="icon" className={rund} aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Button>
+      <div className={cn(OBEN, "right-2 flex")}>
+        <RichtungRund />
+        <Rundknopf an={mitPartnern} aria-label="Partner zeigen" aria-pressed={mitPartnern} onClick={() => onPartner(!mitPartnern)}><UsersRound /></Rundknopf>
       </div>
+      <Zoomknoepfe {...zoom} />
     </>
   );
 }

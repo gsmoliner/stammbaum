@@ -21,7 +21,7 @@ function liesPdf(pdf: Buffer) {
 
 test("Poster: Umfang, Papier und Schrift wählen, in echter Größe gedruckt", async ({ page, isMobile }) => {
   await page.goto("./#/baum/alle");
-  if (isMobile) await page.getByText("Richtung, Poster, Zeichenerklärung").click();
+  if (isMobile) await page.getByRole("button", { name: "Richtung, Poster, Zeichenerklärung" }).click();
   await page.getByRole("link", { name: "Als Poster drucken" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Als Poster drucken" })).toBeVisible();
   const stand = page.getByRole("status").filter({ hasText: " m" });

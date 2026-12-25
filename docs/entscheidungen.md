@@ -145,3 +145,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | „Offene Fragen“ nur in „Lücken und Fehler“, ohne Änderungsverlauf | Vom Nutzer so klein wie möglich gewünscht; ein Merkzettel ist keine Angabe zur Familie. |
 | 2026-12-25 | Leiter, Ring und Stern als Auswahl beim Fächer | Das Menü soll nicht länger werden. |
 | 2026-12-25 | Der Zeitregler nutzt nur Orte mit Jahr und den gesicherten Zeitraum | Nichts raten; Wohnorte ohne Jahr würden sonst ein falsches Bild ergeben. |
+| 2026-12-25 | Am Handy beginnen Fächer, Ring und Stern ganz sichtbar statt lesbar | Vom Verwalter gewünscht: erst der Überblick, zum Lesen hineinzoomen. Die Leiter bleibt ausgenommen, sie wäre nur ein schmaler Strich. |

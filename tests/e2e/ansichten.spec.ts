@@ -272,6 +272,12 @@ test("Baum: Eltern überall ergänzen, weitere Vorfahren aufklappen, Pfeile am K
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Karl Muster" })).toBeVisible();
   await expect(bild.getByRole("button", { name: /^Josef Muster|^Friedrich Muster/ }).first()).toBeVisible();
   await page.goto("./#/baum/alle?person=p_peter");
+  // Das Zeichen für den Zweig steht nur bei der gewählten Person.
+  const zweig = page.getByRole("button", { name: /^Zweig zeigen/ });
+  await expect(page.locator('[data-person="p_peter"]')).toBeVisible();
+  await expect(zweig).toHaveCount(0);
+  await page.locator('[data-person="p_peter"]').click();
+  await expect(zweig).toHaveCount(1);
   await page.getByRole("button", { name: "Zweig zeigen: Peter Muster" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Peter Muster" })).toBeVisible();
 });
@@ -291,7 +297,7 @@ test("Richtung: vier Möglichkeiten, gemerkt je Gerät, auch im ganzen Stammbaum
   }
   await page.goto("./#/baum/alle");
   await page.reload();
-  if (isMobile) await page.getByText("Richtung, Poster, Zeichenerklärung").click();
+  if (isMobile) await page.getByRole("button", { name: "Richtung, Poster, Zeichenerklärung" }).click();
   await expect(wahl).toHaveValue("links");
   await expect(page.getByText("die ältesten rechts")).toBeVisible();
   await expect.poll(async () => (await mitte("p_karl")).x - (await mitte("p_friedrich")).x).toBeGreaterThan(50);
@@ -662,7 +668,20 @@ test("Handy: zum ganzen Stammbaum aus der Familie und über „Mehr“, von dort
   // Ohne Rollen ganz zu sehen.
   await expect(bild).toBeInViewport({ ratio: 0.95 });
   await pruefeLesbarkeit(page);
-  await page.getByText("Richtung, Poster, Zeichenerklärung").click();
+  // Fast der ganze Schirm, und die Person, von der man kommt, steht frei darin.
+  const [flaeche, person] = [(await bild.boundingBox())!, (await bild.locator('[data-person="p_friedrich"]').boundingBox())!];
+  expect(flaeche.height).toBeGreaterThan(page.viewportSize()!.height * 0.75);
+  expect(person.x).toBeGreaterThanOrEqual(0);
+  expect(person.x + person.width).toBeLessThanOrEqual(flaeche.width);
+  expect(person.y).toBeGreaterThan(flaeche.y);
+  expect(person.y + person.height).toBeLessThan(flaeche.y + flaeche.height - 52);
+  // Ausgeblendet bleibt der Überblick auch beim nächsten Mal weg.
+  const ueberblick = page.getByRole("button", { name: "Überblick" });
+  await ueberblick.click();
+  await expect.poll(async () => (await bild.boundingBox())!.height).toBeGreaterThan(flaeche.height + 20);
+  await page.reload();
+  await expect(ueberblick).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("button", { name: "Richtung, Poster, Zeichenerklärung" }).click();
   await expect(page.getByText("verheiratet", { exact: true })).toBeVisible();
   await pruefeLesbarkeit(page);
   await page.getByRole("link", { name: "Als Poster drucken" }).click();
@@ -670,4 +689,37 @@ test("Handy: zum ganzen Stammbaum aus der Familie und über „Mehr“, von dort
   await page.goto("./#/mehr");
   await page.getByRole("link", { name: "Ganzer Stammbaum" }).click();
   await expect(bild).toBeVisible();
+});
+
+test("Handy: Zeichenerklärung im großen Baum erst auf „?“, mit Pfeilen", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Am Computer steht sie über dem Bild");
+  await page.goto("./#/baum/p_peter?gross=1");
+  const liste = page.getByRole("list", { name: "Zeichenerklärung" });
+  const knopf = page.getByRole("button", { name: "Zeichenerklärung" });
+  await expect(knopf).toBeVisible();
+  await expect(liste).toHaveCount(0);
+  await knopf.click();
+  await expect(liste).toContainText("hier geht es zu den Kindern");
+  await pruefeLesbarkeit(page);
+  await knopf.click();
+  await expect(liste).toHaveCount(0);
+});
+
+test("Handy: Fächer, Ring und Stern sind zu Beginn ganz zu sehen, die Leiste verdeckt nichts", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Am Computer beginnt die Ansicht näher");
+  await page.setViewportSize({ width: 360, height: 620 });
+  for (const art of ["faecher", "ring", "leiter", "stern"]) {
+    await page.goto(`./#/faecher/p_peter?art=${art}`);
+    const flaeche = page.getByRole("group", { name: /verschiebbar$/ });
+    await expect(flaeche).toBeVisible();
+    const f = (await flaeche.boundingBox())!;
+    const leiste = (await page.getByRole("button", { name: "Ansicht zurücksetzen" }).boundingBox())!;
+    expect(leiste.y).toBeGreaterThanOrEqual(f.y + f.height);
+    if (art === "leiter") continue;
+    const b = (await flaeche.locator("svg").first().boundingBox())!;
+    expect(b.x).toBeGreaterThanOrEqual(f.x);
+    expect(b.y).toBeGreaterThanOrEqual(f.y);
+    expect(b.x + b.width).toBeLessThanOrEqual(f.x + f.width);
+    expect(b.y + b.height).toBeLessThanOrEqual(f.y + f.height);
+  }
 });
