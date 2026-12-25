@@ -62,4 +62,6 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Einstellungen", "Entdecken", "Zeigen", "Zeigen und teilen", "Personen", "Anzeige ändern", "Selten gebraucht", "Zuletzt angesehen", "Mehr zu dieser Person",
   "Aussehen", "Speichern und Sichern", "App und Gerät", "Größe und Farben", "Neuester Stand",
   "In die Mitte stellen", "Nur diesen Zweig zeigen", "Hinweis schließen",
+  "Funde aus der Recherche", "Funde ansehen", "Alle Funde", "Später", "Verwerfen", "Link merken", "Noch einmal vorlegen", "Jemand anderer ist gemeint",
+  "Weitere Funde einlesen", "Funde einlesen", "Nicht angenommen", "Wer ist das im Stammbaum?",
 ]);

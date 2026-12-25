@@ -1,0 +1,73 @@
+{
+  "format": "ahnenbuch-funde",
+  "schemaVersion": 1,
+  "recherche": "2026-12",
+  "stand": "2026-12-26",
+  "bekannte": {
+    "johann": { "gedcomId": "@I1@", "vorname": "Johann", "nachname": "Muster", "geschlecht": "m", "geburt": "14.3.1868", "tod": "2.11.1941" },
+    "theresia": { "gedcomId": "@I2@", "vorname": "Theresia", "nachname": "Muster", "geburtsname": "Probst", "geschlecht": "w", "geburt": "um 1872", "tod": "Februar 1950" }
+  },
+  "funde": [
+    {
+      "id": "johann-vater",
+      "zu": "johann",
+      "rolle": "vater",
+      "vorname": "Lorenz",
+      "nachname": "Muster",
+      "angaben": { "geburt": { "datum": "um 1835" }, "beruf": "Keuschler", "weitereNamen": ["vulgo Lindenhofer"] },
+      "sicherheit": "sicher",
+      "passt": ["Taufdatum des Sohnes stimmt auf den Tag", "Hofname ist derselbe"],
+      "abweichend": [],
+      "quellen": [
+        {
+          "titel": "Taufbuch Beispielbach 1860–1875, Seite 41, Nr. 7",
+          "link": "https://data.matricula-online.eu/de/beispiel/taufbuch-41",
+          "text": "Johann, ehelicher Sohn des Lorenz Muster, Keuschler, und der Agnes geb. Vorlage"
+        }
+      ]
+    },
+    {
+      "id": "johann-mutter",
+      "zu": "johann",
+      "rolle": "mutter",
+      "vorname": "Agnes",
+      "nachname": "Vorlage",
+      "nameNachHeirat": "Muster",
+      "angaben": { "taufe": { "datum": "2.2.1840", "ort": "Beispielbach" } },
+      "heirat": { "datum": "10.5.1862", "ort": "Beispielbach" },
+      "sicherheit": "wahrscheinlich",
+      "passt": ["Steht im Taufeintrag des Sohnes"],
+      "abweichend": ["Bei der Hochzeit wird sie zwei Jahre jünger angegeben"],
+      "anmerkung": "Die Taufe 1840 gehört nur dann zu ihr, wenn das Alter bei der Hochzeit gerundet ist.",
+      "quellen": [{ "titel": "Trauungsbuch Beispielbach 1850–1870, Seite 12", "link": "https://data.matricula-online.eu/de/beispiel/trauung-12" }]
+    },
+    {
+      "id": "lorenz-vater",
+      "zu": "johann-vater",
+      "rolle": "vater",
+      "vorname": "Matthias",
+      "nachname": "Muster",
+      "angaben": { "geburt": { "datum": "vor 1810" } },
+      "sicherheit": "unsicher",
+      "passt": ["Gleicher Hof"],
+      "abweichend": ["Vorname im Trauungsbuch schwer lesbar"],
+      "quellen": [{ "titel": "Trauungsbuch Beispielbach 1850–1870, Seite 12", "link": "https://data.matricula-online.eu/de/beispiel/trauung-12" }]
+    },
+    {
+      "id": "theresia-taufe",
+      "person": "theresia",
+      "angaben": { "geburt": { "datum": "3.10.1871", "ort": "Musterdorf" }, "taufe": { "datum": "4.10.1871", "ort": "Musterdorf", "paten": "Anna Entwurf" } },
+      "sicherheit": "sicher",
+      "passt": ["Name, Eltern und Hof stimmen"],
+      "abweichend": ["Im Stammbaum steht „um 1872“"],
+      "quellen": [{ "titel": "Taufbuch Musterdorf 1865–1880, Seite 88", "link": "https://data.matricula-online.eu/de/beispiel/taufbuch-88" }]
+    },
+    {
+      "id": "theresia-wikitree",
+      "person": "theresia",
+      "nurHinweis": true,
+      "sicherheit": "unsicher",
+      "quellen": [{ "titel": "Mögliche Seite bei WikiTree", "link": "https://www.wikitree.com/wiki/Probst-0" }]
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import type { Sicherung } from "@/drive/sicherung";
 import type { Hinweis } from "@/gedcom/import";
 import type { Schlitz } from "@/lib/paket";
 import type { Urheber } from "@/model/bearbeiten";
+import type { Fundstand } from "@/model/funde";
 import type { Stammbaum } from "@/model/typen";
 import type { Fotos } from "@/speicher/fotos";
 import type { Speicherstand } from "@/speicher/schreiber";
@@ -54,6 +55,12 @@ export interface DriveZugang extends Fernzustand {
     oeffne: (geheim: string) => Promise<OffeneAntwort>;
     erledige: (geheim: string) => Promise<void>;
     zieheZurueck: (geheim: string) => Promise<Ergaenzungen>;
+  };
+  /** Funde aus einer Recherche, noch nicht im Stammbaum. */
+  funde: {
+    /** `undefined`, wenn der Stammbaum jemand anderem gehört. */
+    lade: () => Promise<Fundstand | undefined>;
+    aendere: (wandle: (stand: Fundstand) => Fundstand) => Promise<Fundstand>;
   };
 }
 

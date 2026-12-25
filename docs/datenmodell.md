@@ -12,6 +12,7 @@ Stammbaum/                      ← von der App angelegt; dieser Ordner wird fü
 ├── familien-link-<Person>.*    ← dasselbe je geteiltem Zweig, zusätzlich `zweig: { personId, vorfahren? }`
 ├── ergaenzungen.json           ← Bitten an Verwandte, private Schlüssel, Code des Briefkastens; nur für den Eigentümer
 ├── ergaenzung-….bin            ← abgeholte Antworten, verschlüsselt; bis 30 Tage nach dem Bearbeiten
+├── funde.json                  ← Funde einer Recherche und was darüber entschieden ist; nur für den Eigentümer
 ├── Fotos/                      ← Originale in voller Größe unter ihrem Dateinamen
 ├── Dokumente/                  ← Originale der Dokumente, ebenso
 └── Sicherungen/
@@ -59,6 +60,18 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
 - Namen nach der Heirat stehen in der Antwort als `nameDanach` und `partnerDanach`; `=` heißt „Wie bisher“. Beide Felder
   und `nameDanach` im Formular sind freiwillig, daher bleibt es bei `schemaVersion` 1 und alte Links gelten weiter.
 - Antworten kommen von außen: `liesAntwort` übernimmt nur bekannte Felder, Bilder werden neu gezeichnet.
+
+### Funde
+- `funde.json`: `Fundstand` in `src/model/funde.ts` (`schemaVersion` 1) mit `bekannte`, `funde`, `entscheidungen` (je Fund `uebernommen`,
+  `spaeter` oder `verworfen`, dazu `personId`) und `zuordnung` (von Hand gewählte Person). Kennungen heißen `<recherche>:<id>`.
+- Steht ein Fund als übernommen da, die Person aber nicht im Stammbaum, ist er nach „Rückgängig“ wieder offen; liegt sie im Papierkorb, gilt er
+  als verworfen.
+- Eingelesen wird eine JSON-Datei, Beispiel `tests/fixtures/funde-muster.json`: `format: "ahnenbuch-funde"`, `schemaVersion: 1`, `recherche`,
+  `stand`, `bekannte` (Personen im Stammbaum, nur zum Wiederfinden) und `funde`. Jeder Fund ist eine Person: entweder neu mit `zu` und
+  `rolle` (Bezug ist ein Bekannter oder ein anderer Fund) oder eine Ergänzung mit `person`. Dazu `angaben`, `heirat`, `sicherheit`,
+  `passt`, `abweichend`, `anmerkung`, `quellen`; `nurHinweis` für einen bloßen Link.
+- Eine spätere Datei mit derselben `recherche` ersetzt die frühere, Entscheidungen bleiben. `liesFunde` übernimmt nur Bekanntes und nennt,
+  was es auslässt.
 
 ### Bedienprotokoll und Vorschläge
 - `functions/api/nutzung/[[weg]].ts` benutzt Speicher und Code des Briefkastens: `nutzung:<Gerät>:<Datum>` (ein Eintrag je

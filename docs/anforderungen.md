@@ -321,6 +321,18 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   wird nichts: Was stimmt, trägt man selbst ein. „Link merken“ schreibt die Adresse in die vertrauliche Notiz.
 - Geht nur an der Hauptadresse und mit Internet, nicht für Gäste.
 
+### Funde aus der Recherche
+- „Ergänzungen“ → „Funde ansehen“: eine Datei mit Funden einlesen und einzeln durchsehen. Nur für den Eigentümer, mit Google
+  verbunden. Gesucht wird außerhalb der App.
+- Je Fund eine Karte: wer es ist, wo er im Stammbaum stünde (kleine Skizze), was eingetragen würde, was passt und was abweicht,
+  Quelle mit Link, eingestuft als sicher, wahrscheinlich oder unsicher.
+- **„Übernehmen“, „Später“ oder „Verwerfen“.** Vorher kommt nichts in den Stammbaum. Vorgewählt ist nur, was eine Lücke füllt; sonst steht
+  der bisherige Wert daneben. Verworfenes kommt nicht wieder, lässt sich aber noch einmal vorlegen.
+- Ganze Ketten: Die Eltern eines Gefundenen kommen erst dran, wenn er übernommen ist, und entfallen, wenn er verworfen wird.
+- Ist nicht eindeutig, wer im Stammbaum gemeint ist, fragt die App. Mögliche Doppelte nennt sie; ist ein Vater oder eine Mutter schon
+  eingetragen, kommt kein zweiter dazu.
+- Von WikiTree nur Hinweise mit Link. Wer noch leben könnte, wird nicht angenommen.
+
 ### Sicherung
 - Beim Start prüfen: letzte Sicherung älter als 7 Tage → neue Sicherung (`Sicherungen/` in Drive, GEDCOM +
   JSON, die letzten 12 behalten). Zusätzlich „Jetzt sichern“ und „Sicherung wiederherstellen“.

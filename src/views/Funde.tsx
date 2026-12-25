@@ -1,0 +1,255 @@
+import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
+import { useEffect, useId, useMemo, useState, type ChangeEvent } from "react";
+import { Link, useParams } from "react-router";
+import { Einstufung, Fundkarte } from "@/components/Fundkarte";
+import { PersonenSuche } from "@/components/PersonenSuche";
+import { PersonenAngaben } from "@/components/PersonenZeile";
+import { Bildnis } from "@/components/Bildnis";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { kurzName, lebensjahre } from "@/model/abfragen";
+import { gruppiere, KeineFunde, liesFunde, nimmAuf, ordneZu, SICHERHEIT, type Fundgruppe, type Fundstand, type Sicherheit } from "@/model/funde";
+import { useStand } from "@/stand/kontext";
+
+type Aendere = (wandle: (stand: Fundstand) => Fundstand) => Promise<void>;
+
+const bekannterName = ({ bekannt: b, zuordnung: { person } }: Fundgruppe) => (person ? kurzName(person) : [b.vorname, b.nachname].filter(Boolean).join(" "));
+const anzahl = (g: Fundgruppe, lage: string) => g.funde.filter((f) => f.lage === lage).length;
+const zuTun = (g: Fundgruppe) => anzahl(g, "offen") + anzahl(g, "spaeter") > 0;
+
+/** Funde aus der Recherche: Liste der betroffenen Personen oder, mit Kennung in der Adresse, die Karten zu einer. */
+export function Funde() {
+  const { drive, beispiel } = useStand();
+  const { gruppe } = useParams();
+  const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
+  // Einmal geladen, bleibt die Seite stehen, auch wenn die Verbindung kurz weg ist.
+  const [war, setzeWar] = useState(verbunden);
+  if (verbunden && !war) setzeWar(true);
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
+      {drive && war ? <Inhalt gruppe={gruppe} /> : (
+        <>
+          <h1 className="text-3xl font-semibold sm:text-4xl">Funde aus der Recherche</h1>
+          <p className="mt-3 text-lg">{beispiel ? "Im Beispiel gibt es keine Funde." : "Die Funde liegen in deinem Google Drive. Bitte verbinde dich zuerst."}</p>
+          {drive && <Button className="mt-4" onClick={drive.verbinde} disabled={drive.stand === "verbindet"}>Mit Google verbinden</Button>}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Inhalt({ gruppe }: { gruppe?: string }) {
+  const { baum, drive } = useStand();
+  const [zugang] = useState(drive!.funde);
+  const [stand, setzeStand] = useState<Fundstand>();
+  const [meldung, setzeMeldung] = useState("");
+  const [versuch, setzeVersuch] = useState(0);
+  useEffect(() => {
+    let vorbei = false;
+    void (async () => {
+      try {
+        const da = await zugang.lade();
+        if (vorbei) return;
+        if (da) setzeStand(da);
+        else setzeMeldung("Dieser Stammbaum liegt in einem anderen Google Drive. Funde sichten kann nur, wem er gehört.");
+      } catch {
+        if (!vorbei) setzeMeldung("Google Drive ist gerade nicht erreichbar.");
+      }
+    })();
+    return () => void (vorbei = true);
+  }, [zugang, versuch]);
+  const aendere: Aendere = async (wandle) => setzeStand(await zugang.aendere(wandle));
+  const gruppen = useMemo(() => (stand ? gruppiere(baum, stand) : []), [baum, stand]);
+
+  if (!stand) {
+    return (
+      <>
+        <h1 className="text-3xl font-semibold sm:text-4xl">Funde aus der Recherche</h1>
+        <p role="status" className="mt-4 text-lg">{meldung || "Wird geladen …"}</p>
+        {meldung && <Button className="mt-4" variant="outline" onClick={() => { setzeMeldung(""); setzeVersuch(versuch + 1); }}>Noch einmal versuchen</Button>}
+      </>
+    );
+  }
+  const eine = gruppe ? gruppen.find((g) => g.schluessel === gruppe) : undefined;
+  return eine ? <Karten key={eine.schluessel} gruppe={eine} gruppen={gruppen} stand={stand} onAendere={aendere} /> : <Liste gruppen={gruppen} onAendere={aendere} />;
+}
+
+function Liste({ gruppen, onAendere }: { gruppen: Fundgruppe[]; onAendere: Aendere }) {
+  const [offene, fertige] = [gruppen.filter(zuTun), gruppen.filter((g) => !zuTun(g))];
+  return (
+    <>
+      <h1 className="text-3xl font-semibold sm:text-4xl">Funde aus der Recherche</h1>
+      <p className="mt-2 text-lg">In den Stammbaum kommt nur, was du übernimmst. Verworfenes wird nicht noch einmal vorgeschlagen.</p>
+      {offene.length > 0 && <Gruppenliste gruppen={offene} titel={offene.length === 1 ? "Zu 1 Person" : `Zu ${offene.length} Personen`} />}
+      {gruppen.length > 0 && !offene.length && <p className="mt-6 text-lg font-medium">Alles durchgesehen.</p>}
+      <Einlesen onAendere={onAendere} weitere={gruppen.length > 0} />
+      {fertige.length > 0 && <Gruppenliste gruppen={fertige} titel="Erledigt" />}
+    </>
+  );
+}
+
+function Gruppenliste({ gruppen, titel }: { gruppen: Fundgruppe[]; titel: string }) {
+  const stufen = Object.keys(SICHERHEIT) as Sicherheit[];
+  return (
+    <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
+      <h2 className="mb-2 text-2xl font-semibold">{titel}</h2>
+      <ul className="divide-y">
+        {gruppen.map((g) => {
+          const { person } = g.zuordnung;
+          const offen = g.funde.filter((f) => f.lage === "offen");
+          const beste = stufen.find((s) => offen.some((f) => f.fund.sicherheit === s));
+          const [wartet, spaeter] = [anzahl(g, "wartet"), anzahl(g, "spaeter")];
+          const text = [offen.length > 0 && `${offen.length} zu entscheiden`, wartet > 0 && `${wartet} danach`, spaeter > 0 && `${spaeter} für später`].filter(Boolean);
+          return (
+            <li key={g.schluessel}>
+              <Link to={`/funde/${g.schluessel}`} className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring">
+                {person && <Bildnis person={person} />}
+                <span className="min-w-0 flex-1 leading-snug">
+                  <span className="block font-serif text-lg font-semibold wrap-break-word">{bekannterName(g)}</span>
+                  <span className="block text-muted-foreground">
+                    {person ? lebensjahre(person) : "Bitte zuerst zuordnen"}{text.length > 0 && ` · ${text.join(", ")}`}
+                  </span>
+                </span>
+                {beste && <span className="max-sm:hidden"><Einstufung wert={beste} /></span>}
+                <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function Einlesen({ onAendere, weitere }: { onAendere: Aendere; weitere: boolean }) {
+  const id = useId();
+  const [ergebnis, setzeErgebnis] = useState<{ text: string; ausgelassen: { id: string; grund: string }[] }>();
+  const [fehler, setzeFehler] = useState("");
+  const [arbeitet, setzeArbeitet] = useState(false);
+  const waehle = async (e: ChangeEvent<HTMLInputElement>) => {
+    const feld = e.target;
+    const datei = feld.files?.[0];
+    if (!datei) return;
+    setzeFehler("");
+    setzeErgebnis(undefined);
+    setzeArbeitet(true);
+    try {
+      let roh: unknown;
+      try {
+        roh = JSON.parse(await datei.text());
+      } catch {
+        throw new KeineFunde("Das ist keine Datei mit Funden aus der Recherche.");
+      }
+      const gelesen = liesFunde(roh);
+      let [neu, entfernt] = [0, 0];
+      await onAendere((alt) => {
+        const auf = nimmAuf(alt, gelesen);
+        [neu, entfernt] = [auf.neu, auf.entfernt];
+        return auf.stand;
+      });
+      const teile = [neu === 1 ? "1 neuer Fund" : neu ? `${neu} neue Funde` : "Nichts Neues", entfernt > 0 && `${entfernt} nicht mehr aktuell`].filter(Boolean);
+      setzeErgebnis({ text: `Eingelesen: ${teile.join(", ")}.`, ausgelassen: gelesen.ausgelassen });
+    } catch (e) {
+      setzeFehler(e instanceof KeineFunde ? e.message : "Google Drive ist gerade nicht erreichbar. Bitte versuche es noch einmal.");
+    }
+    setzeArbeitet(false);
+    // Damit sich dieselbe Datei erneut wählen lässt.
+    feld.value = "";
+  };
+  return (
+    <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
+      <h2 className="mb-2 text-2xl font-semibold">{weitere ? "Weitere Funde einlesen" : "Funde einlesen"}</h2>
+      <Label htmlFor={`${id}-datei`}>Datei mit den Funden</Label>
+      {/* Ohne „accept“: Handys kennen die Endung nicht und würden die Datei ausgrauen. */}
+      <Input
+        id={`${id}-datei`}
+        type="file"
+        disabled={arbeitet}
+        onChange={(e) => void waehle(e)}
+        aria-describedby={fehler ? `${id}-fehler` : undefined}
+        className="mt-1.5 h-14 bg-card py-2 file:mr-3 file:h-9 file:rounded-md file:bg-secondary file:px-3 file:text-base"
+      />
+      {fehler && <p id={`${id}-fehler`} role="alert" className="mt-2 font-medium text-destructive">{fehler}</p>}
+      <p role="status" className={ergebnis || arbeitet ? "mt-2 font-medium" : undefined}>{arbeitet ? "Wird eingelesen …" : ergebnis?.text}</p>
+      {!!ergebnis?.ausgelassen.length && (
+        <details>
+          <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring">Nicht angenommen: {ergebnis.ausgelassen.length}</summary>
+          <ul className="list-disc pl-6">{ergebnis.ausgelassen.map((a, i) => <li key={i} className="wrap-break-word">{a.id}: {a.grund}</li>)}</ul>
+        </details>
+      )}
+    </section>
+  );
+}
+
+function Karten({ gruppe, gruppen, stand, onAendere }: { gruppe: Fundgruppe; gruppen: Fundgruppe[]; stand: Fundstand; onAendere: Aendere }) {
+  const { person } = gruppe.zuordnung;
+  const [anders, setzeAnders] = useState(false);
+  const naechste = gruppen.find((g) => g !== gruppe && anzahl(g, "offen") > 0);
+  const offen = anzahl(gruppe, "offen");
+  // Was auf eine Entscheidung wartet, zuerst; sonst bleibt die Reihenfolge der Kette.
+  const sortiert = [...gruppe.funde.filter((f) => f.lage === "offen"), ...gruppe.funde.filter((f) => f.lage !== "offen")];
+  return (
+    <>
+      <Button asChild variant="ghost" className="-ml-2 px-2 text-primary"><Link to="/funde"><ArrowLeft aria-hidden="true" />Alle Funde</Link></Button>
+      <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">Funde zu {bekannterName(gruppe)}</h1>
+      {person && !anders ? (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4">
+          <p className="text-lg">Im Stammbaum: <Link to={`/person/${person.id}`} className="font-medium text-primary underline underline-offset-4">{[kurzName(person), lebensjahre(person)].join(", ")}</Link></p>
+          <Button variant="ghost" className="-ml-2 px-2" onClick={() => setzeAnders(true)}>Jemand anderer ist gemeint</Button>
+        </div>
+      ) : (
+        <Zuordnen gruppe={gruppe} onAendere={onAendere} onFertig={() => setzeAnders(false)} abbrechbar={anders && !!person} />
+      )}
+      {person && !anders && (
+        <>
+          <ul className="mt-5 grid gap-4">
+            {sortiert.map(({ fund, lage }) => <Fundkarte key={fund.id} fund={fund} lage={lage} stand={stand} onAendere={onAendere} />)}
+          </ul>
+          {!offen && (
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <p className="text-lg font-medium">Hier ist gerade nichts zu entscheiden.</p>
+              {naechste && <Button asChild size="lg"><Link to={`/funde/${naechste.schluessel}`}>Weiter zu {bekannterName(naechste)}<ArrowRight aria-hidden="true" /></Link></Button>}
+            </div>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+/** Steht die Person nicht eindeutig fest, entscheidet der Nutzer, bevor etwas an ihr hängt. */
+function Zuordnen({ gruppe: { schluessel, bekannt: b, zuordnung }, onAendere, onFertig, abbrechbar }: { gruppe: Fundgruppe; onAendere: Aendere; onFertig: () => void; abbrechbar: boolean }) {
+  const [fehler, setzeFehler] = useState(false);
+  const waehle = async (personId: string) => {
+    setzeFehler(false);
+    try {
+      await onAendere((s) => ordneZu(s, schluessel, personId));
+      onFertig();
+    } catch {
+      setzeFehler(true);
+    }
+  };
+  const angaben = [b.geburtsname && `geb. ${b.geburtsname}`, b.geburt && `geboren ${b.geburt}`, b.tod && `gestorben ${b.tod}`].filter(Boolean).join(", ");
+  return (
+    <section className="mt-5 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
+      <h2 className="text-2xl font-semibold">Wer ist das im Stammbaum?</h2>
+      <p className="mt-1 text-lg">Gesucht wurde zu <strong>{[b.vorname, b.nachname].filter(Boolean).join(" ")}</strong>{angaben && `, ${angaben}`}.</p>
+      {zuordnung.kandidaten.length > 0 && (
+        <ul className="mt-3 grid gap-2">
+          {zuordnung.kandidaten.map((p) => (
+            <li key={p.id}>
+              <Button variant="outline" className="h-auto min-h-14 w-full justify-start gap-3 py-2 text-left whitespace-normal" onClick={() => void waehle(p.id)}>
+                <Bildnis person={p} /><PersonenAngaben person={p} />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="mt-4 mb-2 font-semibold">{zuordnung.kandidaten.length ? "Oder jemand anderen suchen" : "Person suchen"}</p>
+      <PersonenSuche onWahl={(p) => void waehle(p.id)} />
+      {abbrechbar && <Button variant="outline" className="mt-3" onClick={onFertig}>Abbrechen</Button>}
+      {fehler && <p role="alert" className="mt-3 font-medium text-destructive">Google Drive ist gerade nicht erreichbar. Bitte versuche es noch einmal.</p>}
+    </section>
+  );
+}
