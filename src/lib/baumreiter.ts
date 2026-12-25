@@ -1,11 +1,12 @@
-/** Was „Baum“ und „Stammbaum“ im Menü öffnen: eine Person („familie“) oder alle, je nachdem, was zuletzt offen war. Gilt je Gerät. */
-export type Baumreiter = "familie" | "ganz";
+/** Was „Baum“ und „Stammbaum“ im Menü öffnen: eine Person („familie“, am Handy auch „baum“) oder alle, je nachdem, was zuletzt offen war. Gilt je Gerät. */
+export type Baumreiter = "baum" | "familie" | "ganz";
 const SCHLUESSEL = "baumreiter";
 let jetzt: Baumreiter = lies();
 
 function lies(): Baumreiter {
   try {
-    return localStorage.getItem(SCHLUESSEL) === "ganz" ? "ganz" : "familie";
+    const wert = localStorage.getItem(SCHLUESSEL);
+    return wert === "ganz" || wert === "baum" ? wert : "familie";
   } catch {
     return "familie";
   }

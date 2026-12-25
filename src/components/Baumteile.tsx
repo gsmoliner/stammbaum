@@ -1,8 +1,7 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleQuestionMark, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, UsersRound, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, X } from "lucide-react";
 import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
-import { RichtungRund } from "@/components/Richtungswahl";
 import { Bildnis } from "@/components/Bildnis";
 import { HeiratFrage } from "@/components/HeiratFrage";
 import type { Bezug } from "@/components/PersonHinzufuegen";
@@ -376,11 +375,13 @@ interface KaestchenProps {
   /** Am Handy steht der Wohnort nur auf der Personenkarte. */
   ohneWohnort?: boolean;
   gewaehlt: boolean;
+  /** Von der Suche gefunden: deutlicher als gewählt, denn der Blick muss sie erst finden. */
+  gefunden?: boolean;
   onKlick: () => void;
   onFokus: () => void;
 }
 
-export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort, gewaehlt, onKlick, onFokus }: KaestchenProps) {
+export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort, gewaehlt, gefunden, onKlick, onFokus }: KaestchenProps) {
   const { breite, hoehe } = klein ? KLEINER_KASTEN : KASTEN;
   const lage = { left: kasten.x - breite / 2, top: kasten.y - hoehe / 2, width: breite, height: hoehe };
   // Im Gesamtbild wären die Fotos zu klein, um jemanden zu erkennen.
@@ -418,6 +419,7 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort,
         person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-md",
         istMitte && "border-4 border-primary",
         gewaehlt && "ring-4 ring-primary/45",
+        gefunden && "z-10 outline-[6px] outline-offset-[6px] outline-primary outline-dashed",
       )}
     >
       {seite && <span aria-hidden="true" className={cn("pointer-events-none absolute -inset-0.5 rounded-[inherit]", RAND[seite])} />}
@@ -440,6 +442,7 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort,
           </span>
         )}
         {seite && <span className="sr-only">, {SEITENTEXT[seite]}</span>}
+        {gefunden && <span className="sr-only">, gefunden</span>}
       </span>
     </button>
   );
@@ -476,69 +479,27 @@ export function Posterpaare({ linien }: { linien: Linie[] }) {
 }
 
 /** Klein zu sehen, aber mit dem Finger gut zu treffen: Rund um den Kreis zählt noch ein Rand mit. */
-function Rundknopf({ an, className, children, ...props }: React.ComponentProps<"button"> & { an?: boolean }) {
+function Rundknopf({ children, ...props }: React.ComponentProps<"button">) {
   return (
-    <button type="button" className={cn("group size-11 shrink-0 cursor-pointer rounded-full p-1 outline-none print:hidden", className)} {...props}>
-      <span className={cn("flex size-full items-center justify-center rounded-full border border-input bg-card shadow-md group-focus-visible:ring-[3px] group-focus-visible:ring-ring [&_svg]:size-5", an && "bg-primary text-primary-foreground")}>
+    <button type="button" className="group size-11 shrink-0 cursor-pointer rounded-full p-1 outline-none print:hidden" {...props}>
+      <span className="flex size-full items-center justify-center rounded-full border border-input bg-card shadow-md group-focus-visible:ring-[3px] group-focus-visible:ring-ring [&_svg]:size-5">
         {children}
       </span>
     </button>
   );
 }
 
-const UNTEN = "absolute bottom-[max(0.5rem,env(safe-area-inset-bottom))]";
-const OBEN = "absolute top-[max(0.5rem,env(safe-area-inset-top))]";
-/** So viel bleibt zu Beginn über und unter dem Bild für die Reihen mit Knöpfen frei. */
+/** So viel bleibt zu Beginn unter dem Bild für die Reihe mit Knöpfen frei. */
 export const KNOPFREIHE = 60;
 
 /** Am Handy in einer Reihe am unteren Rand; daneben und darüber bleibt das Bild frei. */
 export function Zoomknoepfe({ vergroessere, passeEin }: Zoom) {
   return (
-    <div className={cn(UNTEN, "right-2 flex")}>
+    <div className="absolute right-2 bottom-2 flex">
       <Rundknopf aria-label="Ansicht zurücksetzen" onClick={passeEin}><RotateCcw /></Rundknopf>
       <Rundknopf aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Rundknopf>
       <Rundknopf aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Rundknopf>
     </div>
-  );
-}
-
-/** Am Handy verdeckt die Zeichenerklärung sonst Personen, daher erst auf „?“. */
-export function Zeichenhilfe(props: LegendeProps) {
-  const [offen, setzeOffen] = useState(false);
-  return (
-    <>
-      {offen && (
-        <div className="absolute bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+3rem)] left-3 max-h-[calc(100%-8rem)] max-w-[calc(100%-1.5rem)] cursor-default touch-auto overflow-y-auto rounded-xl border border-input bg-card px-3 py-2 shadow-md">
-          <Legende {...props} className="flex-col flex-nowrap" />
-        </div>
-      )}
-      <Rundknopf className={cn(UNTEN, "left-2")} aria-label="Zeichenerklärung" aria-expanded={offen} onClick={() => setzeOffen(!offen)}>
-        {offen ? <X /> : <CircleQuestionMark />}
-      </Rundknopf>
-    </>
-  );
-}
-
-interface RandknoepfeProps extends Zoom {
-  mitPartnern: boolean;
-  onPartner: (an: boolean) => void;
-  onZurueck: () => void;
-}
-
-/** Bedienung des großen Baums am Handy: nur Knöpfe am Rand, damit das Bild den ganzen Schirm hat. */
-export function Randknoepfe({ mitPartnern, onPartner, onZurueck, ...zoom }: RandknoepfeProps) {
-  return (
-    <>
-      <Button variant="outline" className={cn(OBEN, "left-3 rounded-full border-input bg-card shadow-md")} onClick={onZurueck}>
-        <ArrowLeft aria-hidden="true" />
-        Familie
-      </Button>
-      <div className={cn(OBEN, "right-2 flex")}>
-        <RichtungRund />
-        <Rundknopf an={mitPartnern} aria-label="Partner zeigen" aria-pressed={mitPartnern} onClick={() => onPartner(!mitPartnern)}><UsersRound /></Rundknopf>
-      </div>
-      <Zoomknoepfe {...zoom} />
-    </>
   );
 }
 

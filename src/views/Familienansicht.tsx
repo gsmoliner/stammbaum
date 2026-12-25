@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, ChevronsDown, ChevronsUp, Network, Plus, UserRound } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, ChevronsDown, ChevronsUp, Plus, UserRound } from "lucide-react";
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Paarangaben } from "@/components/Angehoerige";
@@ -111,9 +111,6 @@ export function Familienansicht({ person, vorigeId }: Props) {
           </div>
           <div className="mt-3 flex flex-wrap gap-2 *:flex-1">
             <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Ganze Karte</Link></Button>
-            <Button asChild variant="outline" className="border-input bg-card lg:hidden">
-              <Link to={`/baum/${person.id}?gross=1`}><Network aria-hidden="true" />Großer Baum</Link>
-            </Button>
           </div>
           <div className="mt-2 flex flex-wrap gap-2 *:flex-1 empty:hidden">
             <Zweigsprung person={person} wohin="zurueck" />
