@@ -80,7 +80,7 @@ export function Verlauf() {
       )}
       {!person && !!verlauf.length && (
         <p className="mt-6 text-muted-foreground">
-          Noch weiter zurück geht es mit den Sicherungen unter <Link to="/daten" className="font-medium text-primary underline underline-offset-4">Daten</Link>.
+          Noch weiter zurück geht es mit den Sicherungen in den <Link to="/einstellungen" className="font-medium text-primary underline underline-offset-4">Einstellungen</Link>.
         </p>
       )}
       <AlertDialog open={!!wahl} onOpenChange={(offen) => !offen && setzeWahl(undefined)}>

@@ -11,8 +11,13 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 
 ## Bedienung und Gestaltung
 - **PC zuerst:** Seitenleiste links (Navigation), Inhalt in der Mitte, Details rechts (ein- und ausklappbar).
-- **Handy:** eine Spalte, untere Navigationsleiste mit höchstens 4 Punkten (Suchen, Person, Baum, Mehr).
+- **Handy:** eine Spalte, untere Navigationsleiste mit höchstens 4 Punkten (Start, Baum, Personen, Mehr).
   Baumansichten am Handy nur ansehen, nicht bearbeiten.
+- **Menü:** „Startseite“, „Stammbaum“, „Alle Personen“ stehen oben fest, „Einstellungen“ unten. Dazwischen rollen drei Gruppen:
+  „Entdecken“, „Zeigen und teilen“, „Ergänzen“; am Handy dieselben unter „Mehr“. Reicht die Höhe nicht, rollt alles gemeinsam.
+  „Alle Personen“ ist auch auf jeder Personenseite markiert. Gäste haben statt der Einstellungen „Anzeige“ und „Aktualisieren“.
+- **Einstellungen** (bis 0.52.0 „Daten“, die alte Adresse führt weiter hin): eine Seite mit „Aussehen“, „Speichern und Sichern“,
+  „App und Gerät“ und, zugeklappt, „Selten gebraucht“.
 - **Lesbarkeit:** Grundschrift 18 px, Klickflächen mindestens 44 px, Kontrast mindestens WCAG AA,
   nichts nur per Mauszeiger erreichbar, keine Tooltips als einzige Erklärung.
 - **Höchstens zwei Ebenen** bis zu jeder Funktion. Keine verschachtelten Menüs.
@@ -45,12 +50,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ## Funktionen erste Version (Phasen siehe Roadmap in CLAUDE.md)
 
 ### Startseite
-- Titel (Vorgabe „Alois’ Ahnenbuch“, änderbar unter „Daten“; „Unser Stammbaum“ gilt als nicht gewählt), flach gehalten,
+- Titel (Vorgabe „Alois’ Ahnenbuch“, änderbar in den „Einstellungen“; „Unser Stammbaum“ gilt als nicht gewählt), flach gehalten,
   damit am Laptop die Gedenktage ohne Rollen zu sehen sind.
 - Suchfeld (am Handy nur das oben; am Computer fehlt dafür die Schnellsuche links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
 - Wählbare Stammperson, von der aus Bäume starten. Beim Einlesen fragt die App danach und schlägt Personen mit
   vielen Angehörigen vor. Ohne Wahl beginnt der Baum bei der Person mit den meisten. Am Handy eine flache Zeile.
-- **Aktualisieren:** Knopf im Menü (am Handy unter „Mehr“) lädt neueste Fassung und neuesten Stand, denn der installierten
+- **Aktualisieren:** Knopf in den „Einstellungen“ (für Gäste im Menü, am Handy unter „Mehr“) lädt neueste Fassung und neuesten Stand, denn der installierten
   App fehlt der Knopf des Browsers. Offenes wird zuerst gesichert, sonst fragt die App.
 - **Von selbst aktualisieren:** „Neue Version da“ erscheint von selbst. Neu geladen wird ohne Zutun, wenn seit dem Öffnen
   nichts oder seit 8 Minuten nichts getan wurde, alles gespeichert ist (auch in Google Drive, soweit verbunden) und nur eine
@@ -59,6 +64,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Am Handy führt der Reiter „Start“ (Haus) hierher; „Stammperson“ oben hat ein eigenes Zeichen.
 
 ### Alle Personen
+- Oben „Zuletzt angesehen“ (bis zu sechs, seit dem Laden der App), außer beim Filtern nach einem Nachnamen.
 - Liste von A bis Z nach Nachnamen, Filter nach einem Nachnamen, Sprung zum Buchstaben.
 
 ### Personenkarte
@@ -81,7 +87,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Orte mit Vorschlägen aus bereits verwendeten Orten.
 - Familie: Heirat, Scheidung und Notiz, Kinder umreihen, falsche Verknüpfungen lösen (die Person bleibt).
 - Selten gebrauchte Angaben (Uhrzeit, Alter, Telefon, Anmerkung) erst nach „Mehr Angaben“.
-- Löschen nur mit Bestätigung, landet im Papierkorb („Daten“), 30 Tage zurückholbar samt Verknüpfungen.
+- Löschen nur mit Bestätigung, landet im Papierkorb („Einstellungen“), 30 Tage zurückholbar samt Verknüpfungen.
 
 ### Baumansichten
 - **Kästchen** (Vorfahren und Nachkommen der gewählten Person, Partner ein-/ausblendbar), zoomen, ziehen,
@@ -91,6 +97,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   „Familie“ und „Ganzer Stammbaum“ um, die Person bleibt; der Reiter „Baum“ öffnet je Gerät die letzte der beiden Ansichten. Der große Baum öffnet
   sich im Vollbild mit kleinen Knöpfen in einer Reihe oben und unten, auch im Querformat. Die Zeichenerklärung öffnet dort
   „?“, sie erklärt auch die Pfeile.
+- **Am Computer** schaltet man über dem Bild zwischen „Baum“, „Familie“ (wie am Handy, Geschwister rechts neben der Person) und
+  „Ganzer Stammbaum“ um. Voreingestellt ist „Baum“, jedes Gerät merkt sich die letzte Wahl.
 - **Durchwandern** in der Familienansicht: ↑ bei Eltern, die selbst Eltern haben, ↓ bei Kindern und Geschwistern, die Kinder
   haben; ohne Pfeil endet der Zweig. Darüber der Weg mit Vornamen, ein Tipp springt zurück. „Ganz zurück“ und „Ganz nach vorn“
   führen zur entferntesten Generation und zum frühesten bzw. spätesten Geborenen; bei mehreren wählt man aus einer Liste. Kein
@@ -254,7 +262,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.
 
 ### Ohne Internet
-- Je Gerät einschaltbar („Daten“, „Ohne Internet“), Voreinstellung aus. Dann öffnet die App samt Stammbaum und
+- Je Gerät einschaltbar („Einstellungen“, „Ohne Internet“), Voreinstellung aus. Dann öffnet die App samt Stammbaum und
   verkleinerten Fotos auch ohne Netz und lässt sich installieren. Karte und große Dokumente brauchen Internet.
 - Änderungen gehen von selbst nach Google Drive, sobald das Netz zurück ist. Ist die Anmeldung inzwischen abgelaufen
   oder war die App geschlossen, genügt „Jetzt sichern“.
@@ -277,12 +285,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 
 ### Bedienung aufzeichnen und Verbesserungen vorschlagen
 - Von Anfang an ein, aber nur im eigenen Stammbaum mit Google Drive; nie bei eingeladenen Bearbeitern, Gästen oder im
-  Beispiel. Ein Hinweis steht auf jeder Seite, bis man „Verstanden“ oder „Ausschalten“ tippt; Schalter unter „Daten“.
+  Beispiel. Ein Hinweis steht auf jeder Seite, bis man „Verstanden“ oder „Ausschalten“ tippt; Schalter in den „Einstellungen“.
 - Aufgezeichnet: Seiten, Knöpfe, Dauer, begonnene und abgebrochene Abläufe, vergebliches Tippen, Suchen ohne Treffer, Fehler,
   Gerät. Namen kommen nur aus festen Listen im Code; Unbekanntes heißt „anderer Knopf“.
 - „Verbesserung vorschlagen“: am Computer fest unten links, am Handy oben unter „Mehr“; mitgeschickt wird die Seite davor.
   Ohne Verbindung bleibt der Vorschlag liegen und geht später von selbst hinaus.
-- „Auswertung“ (unter „Daten“) mit dem Code des Briefkastens: je Gerät Version (aktuell/veraltet) und zuletzt offen, Vorschläge, Abläufe, wo es hakt, Schritt für Schritt je Tag,
+- „Auswertung“ (in den „Einstellungen“) mit dem Code des Briefkastens: je Gerät Version (aktuell/veraltet) und zuletzt offen, Vorschläge, Abläufe, wo es hakt, Schritt für Schritt je Tag,
   alles als Text kopierbar.
 
 ### Bei WikiTree suchen
@@ -306,22 +314,22 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Muss zwischen zwei ganzen Fassungen gewählt werden, kommt die nicht gewählte vorher zu den Sicherungen.
 - **Sicherung auf diesem Gerät:** „Alles herunterladen“ packt Stammbaum (GEDCOM und JSON), Fotos und Dokumente in eine
   ZIP-Datei und nennt, was fehlt. Alle 30 Tage erinnert die Startseite daran, je Gerät abschaltbar.
-- **„Sicherung zurückspielen“** („Daten“ und Willkommensseite) liest diese ZIP-Datei wieder ein: Stammbaum, Verlauf, Fotos und
+- **„Sicherung zurückspielen“** („Einstellungen“ und Willkommensseite) liest diese ZIP-Datei wieder ein: Stammbaum, Verlauf, Fotos und
   Dokumente, auch in ein anderes Google-Konto. Zuerst eine Vorschau samt fehlender Dateien, dann die Rückfrage; mit Google
   verbunden wird der jetzige Stand vorher gesichert. Nicht dabei sind Bilder aus dem Papierkorb, Prüfliste, Bearbeiter,
   Familien-Links und offene Ergänzungen.
 - Drive-Versionsverlauf ist eine zusätzliche, keine alleinige Sicherung.
 
 ### Gemeinsam bearbeiten
-- „Daten“ → „Bearbeiter einladen“: Der Eigentümer gibt die E-Mail-Adresse eines Google-Kontos ein und verschickt danach
+- „Einstellungen“ → „Bearbeiter einladen“: Der Eigentümer gibt die E-Mail-Adresse eines Google-Kontos ein und verschickt danach
   den Link. Eingeladene sehen und ändern alles. „Ausladen“ sperrt weitere Änderungen.
 - Eingeladene öffnen den Link, melden sich an und wählen die angezeigten 9 Dateien einmal in der Dateiauswahl von Google.
-- Auf einem Gerät liegen der eigene und ein geteilter Stammbaum getrennt nebeneinander, gewechselt wird unter „Daten“.
+- Auf einem Gerät liegen der eigene und ein geteilter Stammbaum getrennt nebeneinander, gewechselt wird in den „Einstellungen“.
 - Einlesen, Sicherungen, Familien-Link, Ergänzungen und Einladen bleiben dem Eigentümer vorbehalten.
 - Fotos in voller Größe legt die App beim Bearbeiter in dessen eigenes Drive. PDF und Ton gehen dort nur bis 2 MB.
 - **„Von diesem Gerät entfernen“** löscht den geöffneten Stammbaum aus dem Browser, aber nur, wenn alles davon in
   Google Drive liegt.
-- Änderungsverlauf („Daten“, je Person auf der Personenkarte): wer hat wann was geändert, mit altem und neuem Wert.
+- Änderungsverlauf („Einstellungen“, je Person auf der Personenkarte): wer hat wann was geändert, mit altem und neuem Wert.
   „Zurück zu diesem Stand“ nimmt alles Spätere zurück; auch das steht im Verlauf und ist umkehrbar. Seither
   Hinzugefügtes kommt in den Papierkorb.
 

@@ -48,7 +48,7 @@ test("anmelden, einlesen, ändern: alles liegt in Drive samt erster Sicherung", 
   expect(google.finde("Stammbaum")).toHaveLength(1);
   expect(google.finde("stammbaum.json")).toHaveLength(1);
   await expect.poll(() => google.finde(/^stammbaum-.*\.(json|ged)$/).length).toBe(2);
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await status(page, "Verbunden mit opa@example.org");
   await expect(page.getByRole("button", { name: /^Sicherung vom .* wiederherstellen$/ })).toBeVisible();
   await pruefeLesbarkeit(page);
@@ -125,7 +125,7 @@ test("App schließen und neu öffnen: noch angemeldet, nach dem Trennen nicht me
   await pruefeAmpel(neu, "In Google Drive gesichert");
   await neuePerson(neu, "Lena");
   await expect.poll(() => vornamen(google)).toContain("Lena");
-  await neu.goto("./#/daten");
+  await neu.goto("./#/einstellungen");
   await neu.getByRole("button", { name: /trennen/i }).first().click();
   await expect.poll(() => neu.evaluate(() => localStorage.getItem("google-zugang") ?? sessionStorage.getItem("google-zugang"))).toBeNull();
 });
@@ -181,7 +181,7 @@ test("zwei Geräte ändern zugleich: Verschiedenes kommt zusammen, bei Widerspru
 test("Verbindung trennen und neu verbinden: beide Änderungen kommen zusammen", async ({ page, google }) => {
   await beginneMitMuster(page, google);
   await pruefeAmpel(page, "In Google Drive gesichert");
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await page.getByRole("button", { name: "Verbindung trennen" }).click();
   const datei = google.finde("stammbaum.json")[0]!;
   const fremd = JSON.parse(datei.inhalt) as { meta: { titel: string } };
@@ -189,7 +189,7 @@ test("Verbindung trennen und neu verbinden: beide Änderungen kommen zusammen", 
   google.aendere(datei.id, JSON.stringify(fremd));
   await neuePerson(page, "Lena");
   await page.reload();
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await page.getByRole("button", { name: "Mit Google verbinden" }).filter({ visible: true }).first().click();
   await expect.poll(() => vornamen(google)).toContain("Lena");
   expect(inDrive(google)?.meta.titel).toBe("Von anderswo");
@@ -199,7 +199,7 @@ test("Verbindung trennen und neu verbinden: beide Änderungen kommen zusammen", 
 test("fremder Stammbaum schon in Drive: die nicht gewählte Fassung liegt danach bei den Sicherungen", async ({ page, google }) => {
   await beginneMitMuster(page, google);
   await pruefeAmpel(page, "In Google Drive gesichert");
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await page.getByRole("button", { name: "Verbindung trennen" }).click();
   // Das Trennen schreibt noch; erst danach löschen, sonst käme der gemeinsame Stand wieder.
   await expect
@@ -231,7 +231,7 @@ test("fremder Stammbaum schon in Drive: die nicht gewählte Fassung liegt danach
   await neuePerson(page, "Lena");
   const datei = google.finde("stammbaum.json")[0]!;
   google.aendere(datei.id, datei.inhalt.replace(/"titel":"[^"]*"/, '"titel":"Von anderswo"'));
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await page.getByRole("button", { name: "Mit Google verbinden" }).filter({ visible: true }).first().click();
   const frage = page.getByRole("alertdialog", { name: "In Google Drive liegt eine andere Fassung" });
   await expect(frage).toBeVisible();
@@ -247,7 +247,7 @@ test("fremder Stammbaum schon in Drive: die nicht gewählte Fassung liegt danach
 test("ohne Internet öffnen, weiterarbeiten, von selbst nachreichen; wieder ausschaltbar", async ({ page, google, context }) => {
   await beginneMitMuster(page, google);
   await pruefeAmpel(page, "In Google Drive gesichert");
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   const schalter = page.getByRole("switch", { name: "Auf diesem Gerät ohne Internet öffnen" });
   await expect(schalter).not.toBeChecked();
   expect(await page.evaluate(() => navigator.serviceWorker.getRegistrations().then((r) => r.length))).toBe(0);
@@ -270,7 +270,7 @@ test("ohne Internet öffnen, weiterarbeiten, von selbst nachreichen; wieder auss
   await expect.poll(() => vornamen(google), { timeout: 10_000 }).toContain("Lena");
   await pruefeAmpel(page, "In Google Drive gesichert");
 
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await expect(schalter).toBeChecked();
   await schalter.click();
   await expect(schalter).not.toBeChecked();
@@ -300,7 +300,7 @@ test("Sicherung wiederherstellen, der jetzige Stand wird vorher gesichert", asyn
   await expect.poll(() => google.finde(/^stammbaum-.*\.json$/).length).toBe(1);
   await neuePerson(page, "Lena");
   await expect.poll(() => vornamen(google)).toContain("Lena");
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await page.getByRole("button", { name: /^Sicherung vom .* wiederherstellen$/ }).click();
   await page.getByRole("button", { name: "Wiederherstellen", exact: true }).click();
   await expect.poll(() => vornamen(google)).not.toContain("Lena");
@@ -335,7 +335,7 @@ test("Verlauf: zurück zu einem früheren Stand, ältere Datei wird vorher aufge
   expect(alte).toHaveLength(1);
   expect((JSON.parse(alte[0]!.inhalt) as { schemaVersion: number }).schemaVersion).toBe(1);
 
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await page.getByRole("link", { name: "Verlauf ansehen" }).click();
   await expect(titel(page, "Änderungsverlauf")).toBeVisible();
   await expect(page.getByText(/ Uhr · du$/)).toHaveCount(2);

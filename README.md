@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.53.0 | 2026-12-25 | Menü neu geordnet: Startseite, Stammbaum und „Alle Personen“ bleiben oben stehen, der Rest in drei Gruppen, am Handy unter „Mehr“ genauso; „Alle Personen“ beginnt mit „Zuletzt angesehen“ und ersetzt „Person“, auch als Reiter am Handy; „Daten“ heißt „Einstellungen“ und ist in vier Gruppen geordnet; Personenseite nutzt den Platz am Computer besser; Stammbaum am Computer umschaltbar zwischen „Baum“, „Familie“ und „Ganzer Stammbaum“ |
 | 0.52.0 | 2026-12-25 | Eigenes Logo, das „A“ als Baum: als Symbol am Handy und Computer, im Browser-Tab, neben dem Titel des Stammbaums und auf der ersten Seite des Familien-Links |
 | 0.51.0 | 2026-12-25 | Familienfilm: Der Stammbaum wächst Jahr für Jahr im Vollbild, am Ende steht eine Person mit all ihren Vorfahren; Händedruck-Kette: über wie wenige Menschen, die einander gekannt haben könnten, die Familie in die Vergangenheit reicht; „Was heißt das?“ erklärt bei „Wie sind wir verwandt?“ die Bezeichnung |
 | 0.50.0 | 2026-12-25 | Die App aktualisiert sich von selbst: beim Öffnen, sonst sobald alles gespeichert ist und 8 Minuten niemand etwas getan hat; danach steht kurz „Die App wurde aktualisiert“. Die Auswertung zeigt je Gerät, welche Version läuft und wann es zuletzt offen war |

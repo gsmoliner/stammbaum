@@ -102,7 +102,21 @@ test("Menü links passt am üblichen Laptop ohne Rollen auf den Schirm", async (
   await page.goto("./");
   const menue = page.getByRole("complementary").getByRole("navigation", { name: "Hauptmenü" });
   await expect(menue).toBeVisible();
-  expect(await menue.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+  const ueberstand = () => menue.evaluate((el) => Math.max(...[el, ...el.querySelectorAll("*")].filter((e) => getComputedStyle(e).overflowY === "auto").map((e) => e.scrollHeight - e.clientHeight)));
+  expect(await ueberstand()).toBeLessThanOrEqual(0);
+
+  // Niedriger bleiben die wichtigsten Punkte und die Einstellungen stehen, während die Mitte rollt.
+  await page.setViewportSize({ width: 1257, height: 650 });
+  expect(await ueberstand()).toBeGreaterThan(0);
+  await menue.getByRole("link", { name: "WikiTree-Suche" }).scrollIntoViewIfNeeded();
+  for (const name of ["Startseite", "Stammbaum", "Alle Personen", "WikiTree-Suche", "Einstellungen"]) {
+    await expect(menue.getByRole("link", { name, exact: true })).toBeInViewport({ ratio: 1 });
+  }
+  // Ganz niedrig bliebe der Mitte zu wenig Platz: Dann rollt alles gemeinsam.
+  await page.setViewportSize({ width: 1257, height: 480 });
+  await menue.getByRole("link", { name: "Einstellungen" }).scrollIntoViewIfNeeded();
+  await expect(menue.getByRole("link", { name: "Einstellungen" })).toBeInViewport({ ratio: 1 });
+  await expect(menue.getByRole("link", { name: "Startseite" })).not.toBeInViewport();
 });
 
 test("Startseite am Handy: ein Suchfeld, flache Stammperson, kurze Gedenktage, Reiter „Start“", async ({ page, isMobile }) => {
@@ -127,15 +141,20 @@ test("Startseite am Handy: ein Suchfeld, flache Stammperson, kurze Gedenktage, R
   await expect(page.getByRole("dialog", { name: "Stammperson wählen" })).toBeVisible();
 });
 
-test("Personenkarte: leere Kästen unten, Zeitleiste ohne „mit 0 Jahren“", async ({ page }) => {
+test("Personenkarte: leere Kästen unten, Zeitleiste ohne „mit 0 Jahren“", async ({ page, isMobile }) => {
   await page.goto("./#/person/p_maria");
   const titel = () => page.getByRole("main").getByRole("heading", { level: 2 }).allTextContents();
+  const y = async (name: string) => (await page.getByRole("main").getByRole("heading", { level: 2, name, exact: true }).boundingBox())!.y;
+  const nachDerGeschichte = async () => {
+    const orte = [await y("Familie"), await y("Lebensgeschichte"), ...(isMobile ? [await y("Lebenslauf")] : []), await y("Fotos"), ...(isMobile ? [await y("Dokumente"), await y("Mehr zu dieser Person")] : [])];
+    expect(orte).toEqual([...orte].sort((a, b) => a - b));
+  };
   await expect(page.getByRole("heading", { name: "Fotos" })).toBeVisible();
-  expect((await titel()).slice(-2)).toEqual(["Fotos", "Dokumente"]);
+  await nachDerGeschichte();
   // Das erste Foto bleibt, wo es hinzugefügt wurde; beim nächsten Öffnen steht es oben.
   await page.getByLabel("Foto hinzufügen").setInputFiles({ name: "bild.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") });
   await expect(page.getByRole("status").filter({ hasText: "Foto hinzugefügt" }).first()).toBeAttached();
-  expect((await titel()).slice(-2)).toEqual(["Fotos", "Dokumente"]);
+  await nachDerGeschichte();
   await page.goto("./#/zeitleiste/p_friedrich");
   await expect(page.getByText("Getauft")).toBeVisible();
   await expect(page.getByText(/mit (etwa )?0 Jahren/)).toHaveCount(0);
@@ -208,7 +227,7 @@ test("Startseite am Laptop: ohne Rollen bis zu den Gedenktagen, nur ein Suchfeld
   await page.keyboard.press("Control+k");
   await expect(page.getByRole("dialog").getByRole("combobox")).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await expect(page.getByRole("button", { name: /Schnellsuche/ })).toBeVisible();
   await page.getByLabel("Titel", { exact: true }).fill("Musters Ahnen");
   await page.getByRole("button", { name: "Speichern", exact: true }).click();

@@ -1,4 +1,4 @@
-/** Was der Reiter „Baum“ am Handy öffnet: die zuletzt gezeigte Ansicht. Gilt je Gerät. */
+/** Was „Baum“ und „Stammbaum“ im Menü öffnen: eine Person („familie“) oder alle, je nachdem, was zuletzt offen war. Gilt je Gerät. */
 export type Baumreiter = "familie" | "ganz";
 const SCHLUESSEL = "baumreiter";
 let jetzt: Baumreiter = lies();

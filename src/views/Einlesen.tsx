@@ -154,7 +154,7 @@ function Vorschau({ ergebnis: { baum, hinweise } }: { ergebnis: Importergebnis }
         ))}
       </dl>
       {zahlen.Fotoverweise > 0 && (
-        <p className="mt-3 text-muted-foreground">Die Datei nennt nur die Namen der Fotos. Die Bilder selbst fügst du danach unter „Daten“ hinzu.</p>
+        <p className="mt-3 text-muted-foreground">Die Datei nennt nur die Namen der Fotos. Die Bilder selbst fügst du danach im Menü unter „Fotos hinzufügen“ hinzu.</p>
       )}
       {hinweise.length ? (
         <>

@@ -37,7 +37,7 @@ export function KonfliktDialog({ offen, drive, fehler, baum, onAndere, onEigene 
             Überschrieben wurde nichts.
             Welche Fassung soll gelten?{" "}
             {drive
-              ? "Die andere hebt die App vorher auf. Du findest sie unter „Daten“ bei den Sicherungen."
+              ? "Die andere hebt die App vorher auf. Du findest sie in den „Einstellungen“ bei den Sicherungen."
               : "Die jeweils andere geht verloren. Deine kannst du vorher als Datei sichern."}
           </AlertDialogDescription>
           {fehler && <p role="alert" className="font-medium text-destructive">{fehler}</p>}

@@ -1,14 +1,16 @@
 import type { ZoomTransform } from "d3";
-import { Expand, Printer } from "lucide-react";
+import { Printer } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router";
+import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { Anfangshinweis, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Linien, Legende, Paare, Pfeile, Randknoepfe, WeitereVorfahren, Zeichenhilfe, Zoomleiste } from "@/components/Baumteile";
+import { Baumumschalter } from "@/components/Baumumschalter";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useBaumform } from "@/lib/baumansicht";
 import { letzterBaumreiter } from "@/lib/baumreiter";
 import { useGleiten } from "@/lib/gleiten";
 import { hinweisErledigt } from "@/lib/hinweis";
@@ -30,16 +32,17 @@ export function Baumansicht() {
   const { baum } = useStand();
   const schmal = useSchmal();
   const richtung = useRichtung();
+  const form = useBaumform();
   const gross = useSearchParams()[0].has("gross");
   const [mitten, setzeMitten] = useState<{ jetzt?: string; vorige?: string }>({});
   if (!Object.keys(baum.personen).length) return <Navigate to="/" replace />;
-  if (schmal && !id && !gross && letzterBaumreiter() === "ganz") return <Navigate to="/baum/alle" replace />;
+  if (!id && !gross && letzterBaumreiter() === "ganz") return <Navigate to="/baum/alle" replace />;
   const mitteId = id ?? startpersonId(baum) ?? "";
   if (mitten.jetzt !== mitteId) setzeMitten({ jetzt: mitteId, vorige: mitten.jetzt });
   const mitte = baum.personen[mitteId];
   if (!mitte) return <NichtGefunden />;
   // key: Mit einer neuen Mitte beginnt die Ansicht frisch, samt Ausschnitt und Auswahl.
-  if (schmal && !gross) return <Familienansicht key={mitteId} person={mitte} vorigeId={mitten.vorige} />;
+  if (!gross && (schmal || form === "familie")) return <Familienansicht key={mitteId} person={mitte} vorigeId={mitten.vorige} />;
   return <Baum key={`${mitteId} ${schmal} ${richtung}`} richtung={richtung} mitteId={mitteId} vollbild={schmal} />;
 }
 
@@ -85,11 +88,9 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
           <h1 className="text-2xl font-semibold 2xl:text-3xl">Stammbaum von {kurzName(mitte)}</h1>
           {!vollbild && (
             <>
-              <Button variant="outline" className="ml-auto border-input bg-card print:hidden" onClick={() => window.print()}>
+              <Baumumschalter aktiv="baum" personId={mitteId} className="ml-auto" />
+              <Button variant="outline" className="border-input bg-card print:hidden" onClick={() => window.print()}>
                 <Printer aria-hidden="true" />Drucken
-              </Button>
-              <Button asChild variant="outline" className="border-input print:hidden bg-card">
-                <Link to={`/baum/alle?person=${mitteId}`}><Expand aria-hidden="true" />Ganzer Stammbaum</Link>
               </Button>
               <Richtungswahl beschriftung="max-xl:sr-only" />
               <div className="flex min-h-11 items-center gap-2 print:hidden">

@@ -42,7 +42,7 @@ test("Komplette Sicherung: in ein leeres Konto und über den eigenen Stammbaum z
   await expect.poll(() => opa.finde("Hof.png").length + opa.finde("scan.pdf").length, { timeout: 15_000 }).toBe(2);
   await expect.poll(() => inhalt(opa)).toContain("Taufschein");
 
-  await page.goto(`${BASIS}#/daten`);
+  await page.goto(`${BASIS}#/einstellungen`);
   const laden = page.waitForEvent("download");
   await page.getByRole("button", { name: "Alles herunterladen" }).click();
   const zip = await (await laden).path();
@@ -80,7 +80,7 @@ test("Komplette Sicherung: in ein leeres Konto und über den eigenen Stammbaum z
   await page.getByLabel("Vorname").fill("Lena");
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect.poll(() => inhalt(opa)).toContain("Lena");
-  await page.goto(`${BASIS}#/daten`);
+  await page.goto(`${BASIS}#/einstellungen`);
   await page.getByRole("link", { name: "Sicherung zurückspielen" }).click();
   await page.getByLabel("Datei").setInputFiles(zip);
   await page.getByRole("button", { name: "31 Personen zurückspielen" }).click();
@@ -90,7 +90,7 @@ test("Komplette Sicherung: in ein leeres Konto und über den eigenen Stammbaum z
   await expect(page.getByText("31 Personen · 10 Familien").filter({ visible: true }).first()).toBeVisible();
   await expect.poll(() => Object.keys(daten(opa).personen as object).length).toBe(31);
   expect(opa.finde(/^stammbaum-.*\.json$/).some((d) => d.inhalt.includes("Lena"))).toBe(true);
-  await page.goto(`${BASIS}#/daten`);
+  await page.goto(`${BASIS}#/einstellungen`);
   await expect(page.getByText(/noch nicht in Google Drive/)).toBeHidden({ timeout: 15_000 });
   expect([opa.finde("Hof.png").length, opa.finde("scan.pdf").length]).toEqual([1, 1]);
   await page.getByRole("link", { name: "Verlauf ansehen" }).click();

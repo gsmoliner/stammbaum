@@ -1,4 +1,4 @@
-import { useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { Button } from "@/components/ui/button";
@@ -6,11 +6,17 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { nachAnfangsbuchstaben, nachnamen } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
+import { useMerkzettel } from "@/stand/weg";
 
 /** Alle Personen von A bis Z, auf Wunsch nur ein Nachname. */
 export function AllePersonen() {
   const id = useId();
-  const { baum } = useStand();
+  const { baum, zuletzt } = useStand();
+  // Beim Zurückgehen dieselben wie vorher, sonst verschöbe sich die Liste und man stünde an einer anderen Stelle.
+  const { lies, schreibe } = useMerkzettel<string[]>("zuletzt");
+  const [gemerkt] = useState(() => lies() ?? zuletzt);
+  useEffect(() => schreibe(gemerkt));
+  const angesehen = gemerkt.flatMap((p) => baum.personen[p] ?? []);
   // In der Adresse, damit der Filter beim Zurückgehen von einer Person noch gesetzt ist.
   const [suche, setzeSuche] = useSearchParams();
   const personen = useMemo(() => Object.values(baum.personen), [baum.personen]);
@@ -26,6 +32,16 @@ export function AllePersonen() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-4xl font-semibold">Alle Personen</h1>
+      {!name && angesehen.length > 0 && (
+        <section aria-labelledby={`${id}-zuletzt`} className="mt-5 rounded-xl border bg-card p-4 shadow-sm kompakt:mt-4 kompakt:p-3">
+          <h2 id={`${id}-zuletzt`} className="text-xl font-semibold">Zuletzt angesehen</h2>
+          <ul className="-mx-2 mt-1 grid sm:grid-cols-2">
+            {angesehen.map((p) => (
+              <li key={p.id} className="min-w-0"><PersonenZeile person={p} /></li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3">
         <div className="grid w-full gap-1.5 sm:w-80">
           <Label htmlFor={`${id}-name`}>Nachname</Label>

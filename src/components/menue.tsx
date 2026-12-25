@@ -1,0 +1,53 @@
+import { BookOpen, ChartGantt, Clapperboard, Fan, GalleryHorizontalEnd, Globe, Handshake, ImagePlus, Inbox, ListChecks, MapPinned, SearchCheck, Share2, Waypoints } from "lucide-react";
+import type { ReactNode } from "react";
+import { useStand } from "@/stand/kontext";
+
+export interface Menueeintrag {
+  ziel: string;
+  symbol: ReactNode;
+  name: string;
+}
+
+export interface Menuegruppe {
+  titel: string;
+  punkte: Menueeintrag[];
+}
+
+/** Die Gruppen des Menüs, gleich am PC links und am Handy unter „Mehr“. Gäste sehen nur, was sie dürfen. */
+export function useMenuegruppen(): Menuegruppe[] {
+  const { hinweise, gast, drive } = useStand();
+  const eigener = !gast && !drive?.geteiltVon;
+  const neue = drive?.ergaenzungen.neue ?? 0;
+  const gruppen: { titel: string; punkte: (Menueeintrag | false)[] }[] = [
+    {
+      titel: "Entdecken",
+      punkte: [
+        { ziel: "/verwandt", symbol: <Waypoints aria-hidden="true" />, name: "Wie verwandt?" },
+        { ziel: "/faecher", symbol: <Fan aria-hidden="true" />, name: "Fächer" },
+        { ziel: "/zeitleiste", symbol: <ChartGantt aria-hidden="true" />, name: "Zeitleiste" },
+        { ziel: "/karte", symbol: <MapPinned aria-hidden="true" />, name: "Karte der Orte" },
+        { ziel: "/kette", symbol: <Handshake aria-hidden="true" />, name: "Händedruck-Kette" },
+      ],
+    },
+    {
+      titel: eigener ? "Zeigen und teilen" : "Zeigen",
+      punkte: [
+        { ziel: "/buch", symbol: <BookOpen aria-hidden="true" />, name: "Familienbuch" },
+        { ziel: "/diashow", symbol: <GalleryHorizontalEnd aria-hidden="true" />, name: "Diashow" },
+        { ziel: "/film", symbol: <Clapperboard aria-hidden="true" />, name: "Familienfilm" },
+        eigener && { ziel: "/teilen", symbol: <Share2 aria-hidden="true" />, name: "Familien-Link" },
+      ],
+    },
+    {
+      titel: "Ergänzen",
+      punkte: [
+        !gast && { ziel: "/fotos", symbol: <ImagePlus aria-hidden="true" />, name: "Fotos hinzufügen" },
+        !gast && { ziel: "/luecken", symbol: <SearchCheck aria-hidden="true" />, name: "Lücken und Fehler" },
+        !gast && hinweise.length > 0 && { ziel: "/pruefliste", symbol: <ListChecks aria-hidden="true" />, name: `Prüfliste (${hinweise.length})` },
+        eigener && !!drive && { ziel: "/ergaenzungen", symbol: <Inbox aria-hidden="true" />, name: `Ergänzungen${neue > 0 ? ` (${neue} neu)` : ""}` },
+        !gast && { ziel: "/wikitree", symbol: <Globe aria-hidden="true" />, name: "WikiTree-Suche" },
+      ],
+    },
+  ];
+  return gruppen.map(({ titel, punkte }) => ({ titel, punkte: punkte.filter((p) => !!p) })).filter((g) => g.punkte.length > 0);
+}

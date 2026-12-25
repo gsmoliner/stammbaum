@@ -14,6 +14,9 @@
   }
 }
 
+/* Zu wenig Höhe für ein geteiltes Menü; gemessen am Menü selbst, damit jede Schriftgröße stimmt. */
+@custom-variant niedrig (@container (height < 19rem));
+
 /* Alle Farben laufen über diese Variablen; je Farbprofil ein Satz (src/lib/anzeige.ts). Gedruckt wird immer hell. */
 :root,
 [data-farben="hell"] {

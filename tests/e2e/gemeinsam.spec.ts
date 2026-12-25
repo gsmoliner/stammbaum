@@ -35,7 +35,7 @@ test("Einladen, mitbearbeiten, wechseln, ausladen und vom Gerät entfernen", asy
   const opa = new FalschesGoogle();
   await opa.richteEin(context);
   await beginne(page, opa);
-  await page.goto(`${BASIS}#/daten`);
+  await page.goto(`${BASIS}#/einstellungen`);
   await page.getByRole("link", { name: "Bearbeiter einladen" }).click();
   await page.getByLabel("E-Mail-Adresse des Google-Kontos").fill("enkel");
   await page.getByRole("button", { name: "Einladen" }).click();
@@ -88,7 +88,7 @@ test("Einladen, mitbearbeiten, wechseln, ausladen und vom Gerät entfernen", asy
   await neuePerson(seite, "Noch jemand");
   await expect.poll(() => ["Neuling", "Vom Opa", "Noch jemand"].filter((n) => inhalt(opa).includes(n)).length, { timeout: 15_000 }).toBe(3);
 
-  await seite.goto(`${BASIS}#/daten`);
+  await seite.goto(`${BASIS}#/einstellungen`);
   await expect(seite.getByText("Geöffnet ist der gemeinsame Stammbaum von opa.")).toBeVisible();
   await expect(seite.getByRole("button", { name: "Verbindung trennen" })).toHaveCount(0);
   await pruefeLesbarkeit(seite);
@@ -110,7 +110,7 @@ test("Einladen, mitbearbeiten, wechseln, ausladen und vom Gerät entfernen", asy
 
   // Entfernen führt zurück zum eigenen, danach ist auf dem Gerät nichts mehr.
   for (const danach of ["32 Personen · 10 Familien", "Willkommen"]) {
-    await seite.goto(`${BASIS}#/daten`);
+    await seite.goto(`${BASIS}#/einstellungen`);
     await seite.getByRole("button", { name: "Von diesem Gerät entfernen" }).click();
     await pruefeLesbarkeit(seite);
     await seite.getByRole("button", { name: "Entfernen", exact: true }).click();
@@ -126,12 +126,12 @@ test("Entfernen geht nur, wenn alles in Google Drive liegt", async ({ page, cont
   const google = new FalschesGoogle();
   await google.richteEin(context);
   await beginne(page, google);
-  await page.goto(`${BASIS}#/daten`);
+  await page.goto(`${BASIS}#/einstellungen`);
   const knopf = page.getByRole("button", { name: "Von diesem Gerät entfernen" });
   await expect(knopf).toBeEnabled({ timeout: 15_000 });
   google.netz = false;
   await neuePerson(page, "Ungesichert");
-  await page.goto(`${BASIS}#/daten`);
+  await page.goto(`${BASIS}#/einstellungen`);
   await expect(knopf).toBeDisabled();
   await expect(page.getByText("Das geht erst, wenn alles in Google Drive gesichert ist.")).toBeVisible();
 });

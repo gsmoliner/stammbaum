@@ -161,3 +161,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | Beim Film lädt die App nie von selbst eine neue Fassung | Er soll nicht mittendrin abbrechen. |
 | 2026-12-25 | Logo „A“ als Baum, im Browser-Tab vereinfacht (`favicon.svg`), sonst mit allen Blättern (`logo.svg`) | Vom Verwalter aus vier Entwürfen gewählt. In 16 Pixeln verschwimmen feine Blätter und Wurzeln. |
 | 2026-12-25 | Das Logo nicht im Anmeldefenster von Google hinterlegen | Ein Logo löst dort eine Prüfung der App durch Google aus. |
+| 2026-12-25 | Kein Menüpunkt „Person“ mehr, dafür „Zuletzt angesehen“ in „Alle Personen“ | Vom Verwalter gewünscht: Es war nicht erkennbar, welche Person er öffnet und warum. |
+| 2026-12-25 | „Daten“ heißt „Einstellungen“, „Fotos hinzufügen“ steht im Menü | Die Seite hatte 14 Kästen ohne Ordnung; Fotos hinzufügen ist keine Einstellung. |
+| 2026-12-25 | Lebenslauf links, wenn die Geschichte kürzer als 1500 Zeichen ist | Darunter blieb die linke Spalte leer, während rechts alles lang nach unten lief. Entschieden wird beim Öffnen, damit nichts springt. |
+| 2026-12-25 | Am Computer drei Ansichten im Stammbaum, „Baum“ und „Familie“ unter derselben Adresse | Alle Links zu einer Person führen so in die gewählte Ansicht. Preis: „Zurück“ macht das Umschalten zwischen beiden nicht rückgängig. |

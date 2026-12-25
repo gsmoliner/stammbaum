@@ -9,6 +9,7 @@ import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
+import { useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import {
   alterText,
@@ -38,9 +39,10 @@ interface Props {
   vorigeId?: string;
 }
 
-/** Stammbaum am Handy: Eltern oben, die Person in der Mitte, darunter Partner und Kinder. Antippen rückt in die Mitte. */
+/** Stammbaum am Handy, am PC wählbar: Eltern oben, die Person in der Mitte, darunter Partner und Kinder. Antippen rückt in die Mitte. */
 export function Familienansicht({ person, vorigeId }: Props) {
   const { baum, gast } = useStand();
+  const schmal = useSchmal();
   const [neu, setzeNeu] = useState<Bezug>();
   const eltern = elternVon(baum, person);
   const geschwister = geschwisterVon(baum, person);
@@ -48,6 +50,9 @@ export function Familienansicht({ person, vorigeId }: Props) {
   // Die jetzige oder letzte Ehe offen, die anderen zum Aufklappen.
   const offen = familien.findLast((f) => !ereignis(f, "scheidung")) ?? familien.at(-1);
   const weitere = familien.filter((f) => f !== offen);
+
+  const geschwistertitel = geschwister.length === 1 ? "1 Geschwister" : `${geschwister.length} Geschwister`;
+  const geschwisterliste = <Personenliste personen={geschwister.map((g) => g.person)} vorigeId={vorigeId} />;
 
   const plaetze: ReactNode[] = [
     ...eltern.map((p) => <Elternkarte key={p.id} person={p} markiert={p.id === vorigeId} />),
@@ -67,23 +72,33 @@ export function Familienansicht({ person, vorigeId }: Props) {
   if (eltern.length === 1 && eltern[0]!.geschlecht === "w") plaetze.reverse();
 
   return (
-    <div className="flex-1 bg-baumflaeche p-3 pb-6 sm:px-[max(0.75rem,calc(50%-18rem))]">
-      <h1 className="sr-only">Stammbaum von {kurzName(person)}</h1>
-      <Baumumschalter aktiv="familie" personId={person.id} className="mb-3" />
+    <div className="flex-1 bg-baumflaeche p-3 pb-6 sm:max-lg:px-[max(0.75rem,calc(50%-18rem))] lg:px-5">
+      <div className="lg:mb-5 lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6 lg:gap-y-1">
+        <h1 className="text-2xl font-semibold max-lg:sr-only 2xl:text-3xl">Stammbaum von {kurzName(person)}</h1>
+        <Baumumschalter aktiv="familie" personId={person.id} className="max-lg:mb-3" />
+      </div>
       <Wegzeile />
-      <div className="animate-in duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
-        <h2 className="sr-only">Eltern</h2>
-        <ul className="grid grid-cols-2 gap-3">{plaetze.map((p, i) => <li key={i}>{p}</li>)}</ul>
-        {plaetze.length > 0 && (
-          <>
-            <div aria-hidden="true" className="mx-[25%] h-3 rounded-b-md border-x-2 border-b-2 border-baumlinie" />
-            <Strich />
-          </>
+      {/* Am PC stehen die Geschwister rechts neben der Person. Die letzte Zeile nimmt auf, was dort länger ist. */}
+      <div
+        className={cn(
+          "animate-in duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none lg:grid lg:grid-rows-[auto_auto_1fr] lg:justify-center lg:gap-x-8",
+          geschwister.length > 0 ? "lg:grid-cols-[minmax(0,36rem)_minmax(0,18rem)]" : "lg:grid-cols-[minmax(0,36rem)]",
         )}
+      >
+        <div className="lg:col-start-1 lg:row-start-1">
+          <h2 className="sr-only">Eltern</h2>
+          <ul className="grid grid-cols-2 gap-3">{plaetze.map((p, i) => <li key={i}>{p}</li>)}</ul>
+          {plaetze.length > 0 && (
+            <>
+              <div aria-hidden="true" className="mx-[25%] h-3 rounded-b-md border-x-2 border-b-2 border-baumlinie" />
+              <Strich />
+            </>
+          )}
+        </div>
 
         <section
           aria-label={vollerName(person)}
-          className={cn("border-4 border-primary bg-card p-3 shadow-sm", person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-xl")}
+          className={cn("border-4 border-primary bg-card p-3 shadow-sm lg:col-start-1 lg:row-start-2", person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-xl")}
         >
           <div className="flex items-center gap-3">
             <Bildnis person={person} groesse="mittel" />
@@ -96,7 +111,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
           </div>
           <div className="mt-3 flex flex-wrap gap-2 *:flex-1">
             <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Ganze Karte</Link></Button>
-            <Button asChild variant="outline" className="border-input bg-card">
+            <Button asChild variant="outline" className="border-input bg-card lg:hidden">
               <Link to={`/baum/${person.id}?gross=1`}><Network aria-hidden="true" />Großer Baum</Link>
             </Button>
           </div>
@@ -107,40 +122,49 @@ export function Familienansicht({ person, vorigeId }: Props) {
         </section>
 
         {geschwister.length > 0 && (
-          <Klappe name="geschwister" titel={geschwister.length === 1 ? "1 Geschwister" : `${geschwister.length} Geschwister`}>
-            <Personenliste personen={geschwister.map((g) => g.person)} vorigeId={vorigeId} />
-          </Klappe>
+          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-2">
+            {schmal ? (
+              <Klappe name="geschwister" titel={geschwistertitel}>{geschwisterliste}</Klappe>
+            ) : (
+              <>
+                <h2 className="mb-1 px-1 font-sans font-semibold">{geschwistertitel}</h2>
+                {geschwisterliste}
+              </>
+            )}
+          </div>
         )}
-        {offen && (
-          <>
-            <Strich art={partnerIn(baum, offen, person) && paarart(baum, offen, !!gast)} />
-            <Familienblock familie={offen} person={person} vorigeId={vorigeId} onNeu={setzeNeu} />
-          </>
-        )}
-        {!offen && !gast && (
-          <>
-            <Strich />
-            <div className="grid grid-cols-2 gap-3">
-              <Ergaenzen art="partner" onKlick={() => setzeNeu({ person, art: "partner" })} />
-              <Ergaenzen art="kind" onKlick={() => setzeNeu({ person, art: "kind" })} />
-            </div>
-          </>
-        )}
-        {weitere.map((f) => {
-          const partner = partnerIn(baum, f, person);
-          return (
-            <Klappe key={f.id} name={f.id} titel={partner ? `${paarart(baum, f, !!gast) === "partner" ? "Weitere Partnerschaft" : "Weitere Ehe"} mit ${kurzName(partner)}` : "Weitere Kinder"}>
-              <Familienblock familie={f} person={person} vorigeId={vorigeId} onNeu={setzeNeu} />
-            </Klappe>
-          );
-        })}
+        <div className="lg:col-start-1 lg:row-start-3">
+          {offen && (
+            <>
+              <Strich art={partnerIn(baum, offen, person) && paarart(baum, offen, !!gast)} />
+              <Familienblock familie={offen} person={person} vorigeId={vorigeId} onNeu={setzeNeu} />
+            </>
+          )}
+          {!offen && !gast && (
+            <>
+              <Strich />
+              <div className="grid grid-cols-2 gap-3">
+                <Ergaenzen art="partner" onKlick={() => setzeNeu({ person, art: "partner" })} />
+                <Ergaenzen art="kind" onKlick={() => setzeNeu({ person, art: "kind" })} />
+              </div>
+            </>
+          )}
+          {weitere.map((f) => {
+            const partner = partnerIn(baum, f, person);
+            return (
+              <Klappe key={f.id} name={f.id} titel={partner ? `${paarart(baum, f, !!gast) === "partner" ? "Weitere Partnerschaft" : "Weitere Ehe"} mit ${kurzName(partner)}` : "Weitere Kinder"}>
+                <Familienblock familie={f} person={person} vorigeId={vorigeId} onNeu={setzeNeu} />
+              </Klappe>
+            );
+          })}
+        </div>
       </div>
       {neu && <PersonHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
     </div>
   );
 }
 
-/** Der Weg bis hierher; ein Tipp springt zurück. */
+/** Der Weg bis hierher; ein Tipp springt zurück. Am PC steht er schon oben in der Leiste. */
 function Wegzeile() {
   const { baum } = useStand();
   const weg = wanderweg(baum, useWeg());
@@ -151,7 +175,7 @@ function Wegzeile() {
   });
   if (weg.length < 2) return null;
   return (
-    <nav aria-label="Weg bis hierher" className="-mt-2 mb-1">
+    <nav aria-label="Weg bis hierher" className="-mt-2 mb-1 lg:hidden">
       <ol ref={zeile} className="flex items-center overflow-x-auto">
         {weg.map((id, i) => {
           const p = baum.personen[id]!;

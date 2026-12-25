@@ -135,7 +135,7 @@ export function useDrive(
     if (!gespeichert) return;
     let uhr: ReturnType<typeof setTimeout> | undefined;
     let vorbei = false;
-    // Hintereinander, sonst würden zwei Durchgänge dieselbe Datei anlegen. Fehler zeigt „Daten“ als offene Fotos.
+    // Hintereinander, sonst würden zwei Durchgänge dieselbe Datei anlegen. Fehler zeigen die „Einstellungen“ als offene Fotos.
     laeuft.current = laeuft.current
       .then(async () => {
         // Auch hier warten: „Gespeichert“ kann einen Augenblick vor der gemerkten Verbindung kommen.

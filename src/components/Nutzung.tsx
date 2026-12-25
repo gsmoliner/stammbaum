@@ -26,7 +26,7 @@ export function NutzungHinweis() {
   );
 }
 
-/** Ein und aus unter „Daten“. */
+/** Ein und aus unter „Einstellungen“. */
 export function NutzungSchalter() {
   const id = useId();
   const an = !!useEinstellung()?.an;

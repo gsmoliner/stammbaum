@@ -71,6 +71,6 @@ Wird der Schlüssel ersetzt, müssen sich alle einmal neu anmelden. Einzelne Zug
 
 ## 4. Bearbeiter hinzufügen
 1. Betreuer: Solange die App bei Google im Status „Testen“ ist, die Adresse in Google Cloud als Testnutzer eintragen.
-2. Hauptnutzer: „Daten“ → „Bearbeiter einladen“ → E-Mail-Adresse eingeben → den angezeigten Link verschicken.
+2. Hauptnutzer: „Einstellungen“ → „Bearbeiter einladen“ → E-Mail-Adresse eingeben → den angezeigten Link verschicken.
 3. Bearbeiter: Link öffnen → mit dem eingeladenen Google-Konto anmelden → „Dateien auswählen“ → alle 9 Dateien markieren
    → bestätigen. Das ist je Gerät einmal nötig.

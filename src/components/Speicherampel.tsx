@@ -111,7 +111,7 @@ export function Speicherzeichen() {
   const Symbol = ampel.symbol ?? SYMBOL[ampel.farbe];
   return (
     <Link
-      to="/daten"
+      to="/einstellungen"
       aria-label={[ampel.titel, ampel.zusatz].filter(Boolean).join(". ")}
       className={cn("flex size-11 shrink-0 items-center justify-center rounded-lg border-2 outline-none focus-visible:ring-[3px] focus-visible:ring-ring", FARBE[ampel.farbe])}
     >
