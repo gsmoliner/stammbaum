@@ -55,7 +55,8 @@ function Vorfuehrung({ baum, heldId }: { baum: Stammbaum; heldId: string }) {
   const { leinwand, springe, zeit } = useLeinwand(baum, film, laeuft, zeige);
 
   const spiele = useCallback(() => {
-    if (zeit() >= film.dauer) springe(0);
+    // Der Schieber rundet und erreicht das genaue Ende nicht immer.
+    if (abschnittBei(film, zeit()) === "ende") springe(0);
     setzeBegonnen(true);
     setzeLaeuft(true);
   }, [film, springe, zeit]);
