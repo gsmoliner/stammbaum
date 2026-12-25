@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, ChevronsDown, ChevronsUp
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Paarangaben } from "@/components/Angehoerige";
+import { Baumleiste, Baumtitel } from "@/components/Baumkopf";
 import { Baumumschalter } from "@/components/Baumumschalter";
 import { Bildnis } from "@/components/Bildnis";
 import { PersonenZeile } from "@/components/PersonenZeile";
@@ -72,11 +73,15 @@ export function Familienansicht({ person, vorigeId }: Props) {
   if (eltern.length === 1 && eltern[0]!.geschlecht === "w") plaetze.reverse();
 
   return (
-    <div className="flex-1 bg-baumflaeche p-3 pb-6 sm:max-lg:px-[max(0.75rem,calc(50%-18rem))] lg:px-5">
-      <div className="lg:mb-5 lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6 lg:gap-y-1">
-        <h1 className="text-2xl font-semibold max-lg:sr-only 2xl:text-3xl">Stammbaum von {kurzName(person)}</h1>
-        <Baumumschalter aktiv="familie" personId={person.id} className="max-lg:mb-3" />
-      </div>
+    <div className="flex-1 bg-baumflaeche p-3 pb-6 sm:max-lg:px-[max(0.75rem,calc(50%-18rem))] lg:px-4 lg:pt-4 xl:px-5 xl:pt-5">
+      {schmal ? (
+        <>
+          <h1 className="sr-only">Stammbaum von {kurzName(person)}</h1>
+          <Baumumschalter aktiv="familie" personId={person.id} className="mb-3" />
+        </>
+      ) : (
+        <div className="mb-5"><Baumleiste aktiv="familie" personId={person.id} titel={<Baumtitel person={person} />} /></div>
+      )}
       <Wegzeile />
       {/* Am PC stehen die Geschwister rechts neben der Person. Die letzte Zeile nimmt auf, was dort länger ist. */}
       <div

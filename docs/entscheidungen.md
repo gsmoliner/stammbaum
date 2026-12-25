@@ -168,3 +168,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | „Heute in der Familie“ nur an Gedenktagen hervorgehoben, ohne Symbole | Eine immer getönte Karte übersieht man bald. Kuchen oder Kerzen passen nicht, weil Geburtstage und Todestage nebeneinander stehen. |
 | 2026-12-25 | „Partner zeigen“ nur am Computer | Am Handy verstand man das Zeichen nicht, und meist fehlt dadurch nur ein Kästchen. |
 | 2026-12-25 | Eigene Suche im Baum neben der Schnellsuche | Die Schnellsuche führt zur Personenkarte und damit aus dem Baum hinaus; so bleibt sie überall gleich. |
+| 2026-12-25 | Keine große Überschrift über den Bäumen am Computer, Zeichenerklärung zugeklappt | Der Umschalter sagt schon, welche Ansicht es ist; vier Zeilen Kopf nahmen dem Bild den Platz. |
+| 2026-12-25 | Ausgangsperson gefüllt statt mit grünem Rand | Der Rand fiel zwischen den farbigen Rändern nicht auf. Dafür zeigt ihr Kästchen das Geschlecht nur an der Form. |

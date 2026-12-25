@@ -2,27 +2,26 @@ import type { ZoomTransform } from "d3";
 import { Printer } from "lucide-react";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
-import { Anfangshinweis, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Legende, Linien, Paare, Zoomknoepfe, Zoomleiste, Zweigknopf } from "@/components/Baumteile";
-import { Baumkopf, Baumsuche, VOLLBILD } from "@/components/Baumkopf";
-import { Baumumschalter } from "@/components/Baumumschalter";
+import { Anfangshinweis, Ausgangsperson, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Legende, Linien, Paare, Zoomknoepfe, Zoomleiste, Zweigknopf } from "@/components/Baumteile";
+import { Baumkopf, Baumleiste, Baumsuche, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useAusschnitt, type Ausschnitt } from "@/lib/ausschnitt";
+import { schalteUeberblick, useUeberblick } from "@/lib/geraeteschalter";
 import { hinweisErledigt } from "@/lib/hinweis";
 import { useRichtung } from "@/lib/richtung";
 import { useSchmal } from "@/lib/schmal";
-import { schalteUeberblick, useUeberblick } from "@/lib/ueberblick";
 import type { Baumbild } from "@/model/baumlayout";
 import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { cn } from "@/lib/utils";
 import { istLiegend, RICHTUNGEN, type Richtung } from "@/model/richtung";
 import { elternseiten, type Elternseite } from "@/model/seiten";
 import type { Person, Stammbaum } from "@/model/typen";
-import { startpersonId } from "@/model/uebersicht";
 import { kurzName } from "@/model/abfragen";
+import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt, useMerkzettel } from "@/stand/weg";
 
@@ -65,42 +64,49 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
   const gewaehlt = gewaehltId ? baum.personen[gewaehltId] : undefined;
   const gewaehlterKasten = bild.kaesten.find((k) => k.personId === gewaehltId);
 
-  const einstellungen = (
-    <>
-      <Richtungswahl />
-      <Button asChild variant="outline" className="border-input bg-card">
-        <Link to="/poster"><Printer aria-hidden="true" />Als Poster drucken</Link>
-      </Button>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        {seiten.size > 0 && <p>Von {kurzName(baum.personen[mitteId]!)} aus:</p>}
-        <Legende seiten={seiten} bild={bild} baum={baum} uebrige />
-      </div>
-    </>
-  );
-  const zahl = `${bild.kaesten.length} Personen, die ältesten ${RICHTUNGEN.find((r) => r.wert === richtung)!.aelteste}`;
+  const mitte = baum.personen[mitteId]!;
+  const legende = { seiten, bild, baum, uebrige: true };
+  const zahl = `${bild.kaesten.length} Personen`;
   return (
     <div className={schmal ? VOLLBILD : "flex h-[calc(100dvh-3.5rem-1px)]"}>
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", !schmal && "gap-3 p-5")}>
         {schmal ? (
           <Baumkopf aktiv="ganz" personId={mitteId} titel="Ganzer Stammbaum" onSuche={suche}>
-            <p className="w-full">{zahl}</p>
+            <p className="w-full">{zahl}, die ältesten {RICHTUNGEN.find((r) => r.wert === richtung)!.aelteste}</p>
             <div className="flex min-h-11 items-center gap-2">
               <Switch id="ueberblick" checked={ueberblick} onCheckedChange={schalteUeberblick} />
               <Label htmlFor="ueberblick" className="flex min-h-11 items-center text-base">Überblick zeigen</Label>
             </div>
-            {einstellungen}
+            <Richtungswahl />
+            <Button asChild variant="outline" className="border-input bg-card">
+              <Link to="/poster"><Printer aria-hidden="true" />Als Poster drucken</Link>
+            </Button>
+            <Legende person={mitte} {...legende} />
           </Baumkopf>
         ) : (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <h1 className="text-3xl font-semibold">Ganzer Stammbaum</h1>
-            <p className="text-muted-foreground">{zahl}</p>
-            <Baumumschalter aktiv="ganz" personId={mitteId} className="ml-auto" />
+          <Baumleiste
+            aktiv="ganz"
+            personId={mitteId}
+            titel={
+              <>
+                <h1 className="sr-only">Ganzer Stammbaum</h1>
+                <p className="flex items-center gap-1.5 whitespace-nowrap" title={`${zahl}, von ${kurzName(mitte)} aus`}>
+                  <span className="@max-7xl:sr-only">{zahl},</span>
+                  von <Ausgangsperson person={mitte} className="min-w-0 truncate" /> aus
+                </p>
+              </>
+            }
+            erklaerung={<Legende {...legende} />}
+          >
             <Baumsuche onWahl={suche} />
-            {einstellungen}
-          </div>
+            <Richtungswahl leiste />
+            <Button asChild variant="outline" className={LEISTENKNOPF}>
+              <Link to="/poster" aria-label="Als Poster drucken" title="Als Poster drucken"><Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Poster</span></Link>
+            </Button>
+          </Baumleiste>
         )}
         <div className={cn("flex min-h-0 flex-1", !schmal && "gap-3", !liegend && "flex-col")}>
-          {(ueberblick || !schmal) && <Ueberblick schmal={schmal} liegend={liegend} bild={bild} seiten={seiten} sichtbar={sichtbar} onZeige={zeige} />}
+          {(ueberblick || !schmal) && <Ueberblick mitteId={mitteId} schmal={schmal} liegend={liegend} bild={bild} seiten={seiten} sichtbar={sichtbar} onZeige={zeige} />}
           <div
             ref={flaeche}
             role="group"
@@ -162,6 +168,7 @@ function zeichneRahmen(rahmen: SVGRectElement | null, { x, y, breite, hoehe }: A
 }
 
 interface UeberblickProps {
+  mitteId: string;
   /** Am Handy ein schmaler Streifen, so flach, wie der Stammbaum breit ist. */
   schmal: boolean;
   /** Dann ist das Bild hoch statt breit und steht links daneben. */
@@ -173,7 +180,7 @@ interface UeberblickProps {
 }
 
 /** Kleines Bild des Ganzen; ein Klick springt an die Stelle. Für die Tastatur reicht das große Bild darunter. */
-function Ueberblick({ schmal, liegend, bild: { kaesten, rahmen }, seiten, sichtbar, onZeige }: UeberblickProps) {
+function Ueberblick({ mitteId, schmal, liegend, bild: { kaesten, rahmen }, seiten, sichtbar, onZeige }: UeberblickProps) {
   const springe = (e: PointerEvent<SVGSVGElement>) => {
     if (e.type === "pointermove" && !e.buttons) return;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse());
@@ -205,6 +212,19 @@ function Ueberblick({ schmal, liegend, bild: { kaesten, rahmen }, seiten, sichtb
         />
       ))}
       <rect ref={sichtbar} className="fill-primary/15 stroke-primary" strokeWidth={3} vectorEffect="non-scaling-stroke" />
+      {/* Größer als die übrigen und mit hellem Rand, sonst ginge sie unter Hunderten verloren. */}
+      {kaesten.filter((k) => k.personId === mitteId).map((k) => (
+        <rect
+          key={k.schluessel}
+          x={k.x - KLEINER_KASTEN.breite}
+          y={k.y - KLEINER_KASTEN.hoehe}
+          width={KLEINER_KASTEN.breite * 2}
+          height={KLEINER_KASTEN.hoehe * 2}
+          className="fill-primary stroke-card"
+          strokeWidth={2}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
     </svg>
   );
 }

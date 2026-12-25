@@ -3,8 +3,7 @@ import { Printer } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { Anfangshinweis, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Linien, Legende, Paare, Pfeile, WeitereVorfahren, Zoomknoepfe, Zoomleiste } from "@/components/Baumteile";
-import { Baumkopf, Baumsuche, VOLLBILD } from "@/components/Baumkopf";
-import { Baumumschalter } from "@/components/Baumumschalter";
+import { Baumkopf, Baumleiste, Baumsuche, Baumtitel, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
@@ -91,28 +90,27 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
         {vollbild ? (
           <Baumkopf aktiv="baum" personId={mitteId} titel={`Stammbaum von ${kurzName(mitte)}`} onSuche={suche}>
             <Richtungswahl />
-            <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-1">
-              {seiten.size > 0 && <p>Von {kurzName(mitte)} aus:</p>}
-              <Legende seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />
-            </div>
+            <Legende person={mitte} seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />
           </Baumkopf>
         ) : (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-1 max-xl:gap-x-3">
-            <h1 className="text-2xl font-semibold 2xl:text-3xl">Stammbaum von {kurzName(mitte)}</h1>
-            <Baumumschalter aktiv="baum" personId={mitteId} className="ml-auto" />
+          <Baumleiste
+            aktiv="baum"
+            personId={mitteId}
+            titel={<Baumtitel person={mitte} />}
+            erklaerung={<Legende person={mitte} seiten={seiten} bild={bild} baum={baum} />}
+          >
             <Baumsuche onWahl={suche} />
-            <Richtungswahl beschriftung="max-xl:sr-only" />
-            <Button variant="outline" className="border-input bg-card print:hidden" onClick={() => window.print()}>
-              <Printer aria-hidden="true" />Drucken
+            <Richtungswahl leiste />
+            <Button variant="outline" className={LEISTENKNOPF} title="Drucken" onClick={() => window.print()}>
+              <Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Drucken</span>
             </Button>
             <div className="flex min-h-11 items-center gap-2 print:hidden">
               <Switch id="partner" checked={mitPartnern} onCheckedChange={setzePartnerAn} />
               <Label htmlFor="partner" className="flex min-h-11 items-center text-base">Partner zeigen</Label>
             </div>
-          </div>
+          </Baumleiste>
         )}
 
-        {!vollbild && <Legende seiten={seiten} bild={bild} baum={baum} />}
         <div
           ref={flaeche}
           role="group"
