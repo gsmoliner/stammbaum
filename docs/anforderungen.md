@@ -30,6 +30,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Tippfehlern und alten Schreibweisen (ß/ss, ä/ae, Vulgonamen).
 - **Heute in der Familie** (Startseite): Geburts-, Hochzeits- und Todestage von heute und den nächsten sieben Tagen,
   nur aus vollständigen, genauen Daten; Hochzeitstage geschiedener Paare nicht. Am Handy zuerst drei Einträge.
+  Nur Einträge von heute sind zart getönt, mit Streifen links und dem Datum neben der Überschrift.
 - **Wie sind wir verwandt?** Zwei Personen wählen: Bezeichnung in einem Satz („Cousine 2. Grades“), darunter der Weg
   über die gemeinsamen Vorfahren, sonst über Ehen („verheiratet mit“). Je Generation steht dabei, was die beiden
   füreinander sind („Brüder“, „Cousinen“), dazu ein Satz in Alltagssprache („Ihre Großväter … waren Brüder“).

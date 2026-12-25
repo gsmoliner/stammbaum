@@ -27,8 +27,11 @@ export function Gedenktage() {
   const zeile = (t: Gedenktag, stelle: number, unter: number): Zeile => ({ tag: t, klasse: cn(amHandyWeg(stelle) && "max-md:hidden", amPcWeg(unter) && "md:hidden") });
   return (
     <section aria-labelledby="gedenktage" className="mt-6 lg:mt-4 kompakt:mt-4 rounded-xl border bg-card p-5 shadow-sm lg:p-4 kompakt:p-4">
-      <h2 id="gedenktage" className="text-2xl font-semibold">Heute in der Familie</h2>
-      {heute.length ? <Liste zeilen={heute.map((t, i) => zeile(t, i, 0))} /> : <p className="mt-2 text-muted-foreground">Heute ist kein Gedenktag.</p>}
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h2 id="gedenktage" className="text-2xl font-semibold">Heute in der Familie</h2>
+        {heute[0] && <p className="text-muted-foreground">{tagUndMonat(heute[0].tag)}</p>}
+      </div>
+      {heute.length ? <Liste hervor zeilen={heute.map((t, i) => zeile(t, i, 0))} /> : <p className="mt-2 text-muted-foreground">Heute ist kein Gedenktag.</p>}
       {spaeter.length > 0 && (
         <div className={cn(amHandyWeg(heute.length) && "max-md:hidden")}>
           <h3 className="mt-5 font-sans font-semibold text-muted-foreground kompakt:mt-3">In den nächsten Tagen</h3>
@@ -57,14 +60,19 @@ interface Zeile {
 const namen = ({ personen }: Gedenktag) =>
   personen.length > 1 ? personen.map((p) => kurzName({ ...p, nachname: ohneZusatz(p.nachname) })).join(" und ") : personen.map(kurzName).join("");
 
-function Liste({ zeilen }: { zeilen: Zeile[] }) {
+/** `hervor` tönt die Einträge von heute. Bewusst ohne Symbol, weil auch Todestage dabei sind. */
+function Liste({ zeilen, hervor = false }: { zeilen: Zeile[]; hervor?: boolean }) {
   return (
-    <ul className="-mx-2 mt-1 grid gap-x-6 md:grid-cols-2">
+    <ul className={cn("-mx-2 mt-1 grid gap-x-6 md:grid-cols-2", hervor && "mt-2 rounded-r-lg border-l-4 border-primary bg-accent")}>
       {zeilen.map(({ tag: t, klasse }) => (
         <li key={t.id} className={klasse}>
           <Link
             to={`/person/${t.personen[0]!.id}`}
-            className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-1.5 kompakt:min-h-12 kompakt:py-1 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
+            className={cn(
+              "flex min-h-14 items-center gap-3 rounded-lg px-2 py-1.5 kompakt:min-h-12 kompakt:py-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+              // Auf der getönten Fläche wäre die übliche Tönung beim Darüberfahren nicht zu sehen.
+              hervor ? "hover:bg-card" : "hover:bg-accent",
+            )}
           >
             <span className="flex shrink-0 -space-x-4">{t.personen.map((p) => <Bildnis key={p.id} person={p} />)}</span>
             <span className="min-w-0">
@@ -78,7 +86,9 @@ function Liste({ zeilen }: { zeilen: Zeile[] }) {
   );
 }
 
+const tagUndMonat = (tag: Date) => `${tag.getUTCDate()}. ${MONATE[tag.getUTCMonth()]}`;
+
 function wann({ inTagen, tag }: Gedenktag): string {
   if (inTagen === 0) return "";
-  return inTagen === 1 ? "morgen" : `${tag.getUTCDate()}. ${MONATE[tag.getUTCMonth()]}`;
+  return inTagen === 1 ? "morgen" : tagUndMonat(tag);
 }
