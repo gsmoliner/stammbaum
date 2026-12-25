@@ -1,0 +1,202 @@
+import { expect, test } from "vitest";
+import datei from "../fixtures/funde-muster.json";
+import { elternVon, ereignis, familienVon, kinderVon } from "@/model/abfragen";
+import { loeschePerson, neuePerson, speicherePerson } from "@/model/bearbeiten";
+import {
+  entscheide, findeBekannten, gruppiere, KeineFunde, lageVon, LEERER_FUNDSTAND, liesFunde, nimmAuf, ordneZu, personNach, personZu, skizze,
+  uebernimmFund, zeilenZu, zieleVon, type Fundstand,
+} from "@/model/funde";
+import type { Stammbaum } from "@/model/typen";
+import { baum, urheber, verknuepfungsfehler } from "./muster";
+
+/** Wie frisch aus der Datei eingelesen: Dort hat jede Person ihre Kennung. */
+const muster: Stammbaum = { ...baum, personen: Object.fromEntries(Object.entries(baum.personen).map(([k, p], i) => [k, { ...p, gedcomId: `@I${i + 1}@` }])) };
+const einlesen = (roh: unknown = datei, alt = LEERER_FUNDSTAND) => nimmAuf(alt, liesFunde(roh)).stand;
+const id = (kurz: string) => `2026-12:${kurz}`;
+const fund = (s: Fundstand, kurz: string) => s.funde.find((f) => f.id === id(kurz))!;
+const wer = (b: Stammbaum, gedcomId: string) => Object.values(b.personen).find((p) => p.gedcomId === gedcomId)!;
+const zeit = urheber.zeit;
+
+/** Wie ein Klick auf „Übernehmen“ mit allem, was angeboten wird. */
+function nimm(b: Stammbaum, s: Fundstand, kurz: string, { ziel, zeilen }: { ziel?: string; zeilen?: string[] } = {}): [Stammbaum, Fundstand, string] {
+  const f = fund(s, kurz);
+  const wahl = { ziel: ziel ?? zieleVon(b, s, f).ziele[0]!.wert, neueId: `p_${kurz}` , zeilen: new Set<string>() };
+  wahl.zeilen = new Set(zeilen ?? zeilenZu(b, s, f, wahl.ziel).map((z) => z.id));
+  const neu = uebernimmFund(b, s, f, wahl, urheber);
+  expect(verknuepfungsfehler(neu)).toEqual([]);
+  return [neu, entscheide(s, f.id, { art: "uebernommen", zeit, personId: personNach(wahl) }), personNach(wahl)];
+}
+const mit = (funde: object[], bekannte: object = datei.bekannte) => ({ ...datei, bekannte, funde });
+const vater = (mehr: object = {}) => ({ ...datei.funde[0], ...mehr });
+
+test("Einlesen: Beispiel vollständig, WikiTree nur als Link", () => {
+  const gelesen = liesFunde(datei);
+  expect(gelesen.ausgelassen).toEqual([]);
+  expect(gelesen.funde.map((f) => f.id)).toEqual(datei.funde.map((f) => id(f.id)));
+  // Aus der Taufe geschätzt, damit im Baum ein Jahr steht.
+  expect(gelesen.funde[1]!.angaben.geburt).toEqual({ datum: "um 1840" });
+  const heimlich = liesFunde(mit([vater({ quellen: [{ titel: "Seite", link: "https://www.wikitree.com/wiki/Muster-1", text: "Daten" }] })])).funde[0]!;
+  expect(heimlich).toMatchObject({ nurHinweis: true, vorname: "", angaben: {}, passt: [], person: id("johann") });
+  expect(JSON.stringify(heimlich)).not.toMatch(/Lorenz|1835|Daten/);
+});
+
+test("Einlesen: Unbrauchbares wird genannt, nicht geraten", () => {
+  for (const roh of [null, [], "x", {}, { ...datei, format: "x" }]) expect(() => liesFunde(roh)).toThrow(KeineFunde);
+  expect(() => liesFunde({ ...datei, schemaVersion: 2 })).toThrow(/neuere Fassung/);
+  const { funde, ausgelassen } = liesFunde(mit([
+    vater({ id: "a b" }), vater({ id: "o1", quellen: [] }), vater({ id: "o2", sicherheit: "ja" }), vater({ id: "o3", rolle: "onkel" }),
+    vater({ id: "o4", vorname: "", nachname: "" }), vater({ id: "o5", person: "johann" }), vater({ id: "o6", zu: "niemand" }),
+    // Zwei, die nur aneinander hängen.
+    vater({ id: "k1", zu: "k2" }), vater({ id: "k2", zu: "k1" }),
+    vater({ id: "gut", quellen: [{ titel: "Buch", link: "javascript:alert(1)" }] }), vater({ id: "gut" }),
+  ]));
+  expect(funde.map((f) => f.id)).toEqual([id("gut")]);
+  expect(funde[0]!.quellen).toEqual([{ titel: "Buch" }]);
+  expect(ausgelassen).toHaveLength(10);
+});
+
+test("Einlesen: Wer noch leben könnte, bleibt draußen", () => {
+  const ohne = { angaben: {} };
+  const bekannte = { ...datei.bekannte, jung: { vorname: "Eva", nachname: "Muster", geburt: "1950", tod: "2001" }, offen: { vorname: "Max", nachname: "Muster" } };
+  const { funde, ausgelassen } = liesFunde(mit([
+    // Der Vater von jemandem aus 1868 ist sicher tot, auch ohne Daten.
+    vater({ id: "alt", ...ohne }), vater({ id: "uralt", zu: "alt", ...ohne }),
+    vater({ id: "vaterjung", zu: "jung", ...ohne }), vater({ id: "unklar", zu: "offen", ...ohne }),
+    vater({ id: "bruder", zu: "jung", rolle: "bruder", angaben: { geburt: { datum: "1948" } } }),
+    vater({ id: "toter", zu: "jung", rolle: "bruder", angaben: { geburt: { datum: "1948" }, tod: { datum: "1999" } } }),
+    vater({ id: "nach", zu: "offen", angaben: { geburt: { datum: "nach 1800" } } }),
+  ], bekannte));
+  expect(funde.map((f) => f.id)).toEqual(["alt", "uralt", "toter"].map(id));
+  expect(ausgelassen.map((a) => a.id)).toEqual(["vaterjung", "unklar", "bruder", "nach"]);
+});
+
+test("Zuordnen: auch bei anderen Kennungen, im Zweifel fragen", () => {
+  const s = einlesen();
+  const johann = s.bekannte[id("johann")]!;
+  expect(findeBekannten(muster, johann).person).toBe(wer(muster, "@I1@"));
+  expect(findeBekannten(muster, s.bekannte[id("theresia")]!).person).toBe(wer(muster, "@I2@"));
+  // Neu eingelesen: dieselbe Kennung gehört jemand anderem.
+  const vertauscht: Stammbaum = { ...muster, personen: Object.fromEntries(Object.entries(muster.personen).map(([k, p], i) => [k, { ...p, gedcomId: `@I${i + 5}@` }])) };
+  expect(findeBekannten(vertauscht, johann).person?.vorname).toBe("Johann");
+  // Dieselbe Kennung, aber ein anderes Geburtsjahr.
+  expect(findeBekannten(muster, { ...johann, geburt: "1801" }).person).toBeUndefined();
+  // Zwei Gleichnamige mit denselben Daten: nicht raten.
+  const doppelt = speicherePerson(vertauscht, { ...neuePerson(wer(muster, "@I1@"), urheber), elternFamilieId: undefined, familienIds: [], gedcomId: undefined }, urheber);
+  const zweifel = findeBekannten(doppelt, johann);
+  expect(zweifel.person).toBeUndefined();
+  expect(zweifel.kandidaten).toHaveLength(2);
+  const gewaehlt = ordneZu(s, id("johann"), zweifel.kandidaten[1]!.id);
+  expect(personZu(doppelt, gewaehlt, id("johann")).person).toBe(zweifel.kandidaten[1]);
+});
+
+test("Kette: Eltern, dann deren Eltern, mit Hochzeit und Quelle", () => {
+  let s = einlesen();
+  let b: Stammbaum = muster;
+  const lagen = () => Object.fromEntries(s.funde.map((f) => [f.id.split(":")[1], lageVon(b, s, f)]));
+  expect(lagen()).toEqual({ "johann-vater": "offen", "johann-mutter": "offen", "lorenz-vater": "wartet", "theresia-taufe": "offen", "theresia-wikitree": "offen" });
+  const [erste] = gruppiere(b, s);
+  expect(erste!.funde.map((f) => [f.fund.id, f.stufe])).toEqual([[id("johann-vater"), 0], [id("lorenz-vater"), 1], [id("johann-mutter"), 0]]);
+  expect(skizze(b, s, fund(s, "johann-mutter"))!.oben.map((k) => k.art)).toEqual(["fund", "neu"]);
+
+  [b, s] = nimm(b, s, "johann-vater");
+  expect(lagen()["lorenz-vater"]).toBe("offen");
+  [b, s] = nimm(b, s, "johann-mutter");
+  [b, s] = nimm(b, s, "lorenz-vater");
+  const [lorenz, agnes] = elternVon(b, wer(b, "@I1@"));
+  expect(lorenz).toMatchObject({ vorname: "Lorenz", geschlecht: "m", beruf: "Keuschler", weitereNamen: ["vulgo Lindenhofer"] });
+  expect(lorenz!.vertraulich).toBe("Quelle (Recherche, sicher): Taufbuch Beispielbach 1860–1875, Seite 41, Nr. 7, https://data.matricula-online.eu/de/beispiel/taufbuch-41");
+  expect(agnes).toMatchObject({ vorname: "Agnes", nachname: "Vorlage", namen: [{ name: "Muster", anlass: "heirat" }] });
+  expect(ereignis(agnes!, "taufe")).toMatchObject({ ort: "Beispielbach", datum: { von: { j: 1840, m: 2, t: 2 } } });
+  // Beide in einer Familie, dort steht auch die Hochzeit.
+  expect(lorenz!.familienIds).toEqual(agnes!.familienIds);
+  expect(ereignis(familienVon(b, agnes!)[0]!, "heirat")).toMatchObject({ ort: "Beispielbach", datum: { von: { j: 1862 } } });
+  expect(elternVon(b, lorenz!).map((p) => p.vorname)).toEqual(["Matthias"]);
+
+  // „Rückgängig“ bringt den Fund wieder, Löschen von Hand nicht.
+  expect(lageVon(muster, s, fund(s, "johann-vater"))).toBe("offen");
+  expect(lageVon(loeschePerson(b, lorenz!.id, urheber), s, fund(s, "johann-vater"))).toBe("verworfen");
+});
+
+test("Verworfen: Was daran hängt, entfällt; später wartet", () => {
+  const s = einlesen();
+  const e = (art: "verworfen" | "spaeter") => entscheide(s, id("johann-vater"), { art, zeit });
+  const lage = (x: Fundstand) => ["johann-vater", "lorenz-vater"].map((k) => lageVon(muster, x, fund(x, k)));
+  expect(lage(e("verworfen"))).toEqual(["verworfen", "entfallen"]);
+  expect(lage(e("spaeter"))).toEqual(["spaeter", "wartet"]);
+  expect(lage(entscheide(e("verworfen"), id("johann-vater"), undefined))).toEqual(["offen", "wartet"]);
+});
+
+test("Ergänzung: nur Gewähltes, Bisheriges ist zu sehen, Gleiches fehlt", () => {
+  const s = einlesen();
+  const f = fund(s, "theresia-taufe");
+  const { wert } = zieleVon(muster, s, f).ziele[0]!;
+  const zeilen = zeilenZu(muster, s, f, wert);
+  expect(zeilen.find((z) => z.id === "geburt.datum")).toEqual({ id: "geburt.datum", titel: "Geburtsdatum", neu: "3. Oktober 1871", bisher: "um 1872" });
+  const [b, danach] = nimm(muster, s, "theresia-taufe", { zeilen: ["taufe.datum", "taufe.paten"] });
+  const t = wer(b, "@I2@");
+  expect(ereignis(t, "geburt")).toEqual(ereignis(wer(muster, "@I2@"), "geburt"));
+  expect(ereignis(t, "taufe")).toMatchObject({ paten: "Anna Entwurf", datum: { text: "4.10.1871" } });
+  expect(zeilenZu(b, danach, f, wert).map((z) => z.id)).not.toContain("taufe.datum");
+  // Zweimal übernommen steht die Quelle nur einmal da.
+  const [nochmal] = nimm(b, danach, "theresia-taufe");
+  expect(wer(nochmal, "@I2@").vertraulich!.match(/Quelle/g)).toHaveLength(1);
+  const [link] = nimm(muster, s, "theresia-wikitree");
+  expect(wer(link, "@I2@")).toMatchObject({ vertraulich: expect.stringContaining("noch zu prüfen: Mögliche Seite bei WikiTree, https://www.wikitree.com/wiki/Probst-0") });
+});
+
+test("Doppelte: schon eingetragene Eltern werden erkannt und nie verdoppelt", () => {
+  // Karl (I7) hat Johann und Theresia als Eltern.
+  const karl = { karl: { gedcomId: "@I7@", vorname: "Karl", nachname: "Muster", geschlecht: "m", geburt: "21.6.1897", tod: "1978" } };
+  const s = einlesen(mit([vater({ id: "da", zu: "karl", vorname: "Johann", angaben: { geburt: { datum: "1868" } } }), vater({ id: "falsch", zu: "karl", vorname: "Xaver", nachname: "Anders" })], karl));
+  const vorher = Object.keys(muster.personen).length;
+  expect(zieleVon(muster, s, fund(s, "da")).ziele.map((z) => z.wert)).toEqual([`da:${wer(muster, "@I1@").id}`]);
+  const [b, danach, personId] = nimm(muster, s, "da", { zeilen: [] });
+  expect(personId).toBe(wer(muster, "@I1@").id);
+  expect(Object.keys(b.personen)).toHaveLength(vorher);
+  expect(lageVon(b, danach, fund(s, "da"))).toBe("uebernommen");
+  // Gleicher Name, aber jünger als das Kind: kommt als Vater nicht in Frage.
+  const jung = speicherePerson(muster, { ...wer(muster, "@I7@"), id: "p_x", vorname: "Lorenz", elternFamilieId: undefined, familienIds: [] }, urheber);
+  expect(zieleVon(jung, einlesen(), fund(einlesen(), "johann-vater"))).toEqual({ ziele: [{ wert: "neu", name: "Neu eintragen" }], aehnliche: [] });
+  expect(zieleVon(muster, s, fund(s, "falsch"))).toEqual({ ziele: [], aehnliche: [], besetzt: wer(muster, "@I1@") });
+});
+
+test("Gefundene Eltern sind schon ein Paar: Das Kind kommt in deren Familie", () => {
+  const anna = { ...neuePerson({ vorname: "Anna", nachname: "Muster", geschlecht: "w" }, urheber), id: "p_neu", gedcomId: "@X@" };
+  const b = speicherePerson(muster, anna, urheber);
+  const s = einlesen(mit([vater({ id: "v", zu: "anna", vorname: "Johann", angaben: { geburt: { datum: "14.3.1868" } } })], { anna: { gedcomId: "@X@", vorname: "Anna", nachname: "Muster", geschlecht: "w", geburt: "1899" } }));
+  const johann = wer(b, "@I1@");
+  const ziel = zieleVon(b, s, fund(s, "v")).ziele.map((z) => z.wert).find((w) => w.split(":").length === 3)!;
+  expect(ziel).toBe(`da:${johann.id}:${johann.familienIds[0]}`);
+  const [neu] = nimm(b, s, "v", { ziel, zeilen: [] });
+  expect(elternVon(neu, neu.personen.p_neu!).map((p) => p.vorname)).toEqual(["Johann", "Theresia"]);
+  expect(Object.keys(neu.familien)).toHaveLength(Object.keys(muster.familien).length);
+});
+
+test("Geschwister, Kind und Partnerin samt Hochzeit", () => {
+  const s = einlesen(mit([
+    vater({ id: "schwester", rolle: "schwester", vorname: "Cäcilia" }),
+    vater({ id: "sohn", rolle: "sohn", vorname: "Vinzenz", angaben: { geburt: { datum: "1899" }, tod: { datum: "1900" } } }),
+    vater({ id: "frau", rolle: "partnerin", vorname: "Barbara", nachname: "Entwurf", heirat: { datum: "1920" } }),
+  ]));
+  let [b, t] = [muster as Stammbaum, s];
+  for (const k of ["schwester", "sohn", "frau"]) [b, t] = nimm(b, t, k);
+  const johann = wer(b, "@I1@");
+  expect(b.personen.p_schwester!.elternFamilieId).toBe(johann.elternFamilieId);
+  expect(kinderVon(b, familienVon(b, johann)[0]!).map((k) => k.vorname)).toContain("Vinzenz");
+  expect(ereignis(familienVon(b, b.personen.p_frau!)[0]!, "heirat")?.datum?.text).toBe("1920");
+  expect(johann.familienIds).toHaveLength(2);
+});
+
+test("Spätere Fassung und andere Recherche: Entschiedenes bleibt entschieden", () => {
+  const s = entscheide(einlesen(), id("johann-vater"), { art: "verworfen", zeit });
+  const zweite = nimmAuf(s, liesFunde({ ...datei, funde: [{ ...datei.funde[1], anmerkung: "Neu gelesen" }, vater({ id: "mehr", rolle: "bruder", vorname: "Alois" })] }));
+  expect([zweite.neu, zweite.entfernt]).toEqual([1, 3]);
+  expect(zweite.stand.funde.map((f) => f.id)).toEqual(["johann-vater", "johann-mutter", "mehr"].map(id));
+  expect(fund(zweite.stand, "johann-mutter").anmerkung).toBe("Neu gelesen");
+  expect(lageVon(muster, zweite.stand, fund(zweite.stand, "johann-vater"))).toBe("verworfen");
+  const andere = nimmAuf(s, liesFunde({ ...datei, recherche: "2027", funde: [vater({ id: "x" }), vater({ id: "y", vorname: "Lukas" })] })).stand;
+  expect(andere.entscheidungen["2027:x"]?.art).toBe("verworfen");
+  expect(andere.entscheidungen["2027:y"]).toBeUndefined();
+  // Beide Recherchen führen zu derselben Person, also gibt es nur eine Gruppe.
+  expect(gruppiere(muster, andere).filter((g) => g.bekannt.vorname === "Johann")).toHaveLength(1);
+});

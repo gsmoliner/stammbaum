@@ -78,6 +78,8 @@ const SEITEN: [muster: string, name: string][] = [
   ["/bitten/:id", "Um Ergänzung bitten"],
   ["/ergaenzungen", "Ergänzungen"],
   ["/ergaenzungen/:geheim", "Antwort prüfen"],
+  ["/funde", "Funde aus der Recherche"],
+  ["/funde/:gruppe", "Funde zu einer Person"],
   ["/wikitree/:id?", "WikiTree-Suche"],
   ["/verlauf", "Änderungsverlauf"],
   ["/orte", "Orte"],

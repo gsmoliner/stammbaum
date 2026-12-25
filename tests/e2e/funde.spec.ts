@@ -1,0 +1,101 @@
+import { expect, test } from "@playwright/test";
+import funde from "../fixtures/funde-muster.json" with { type: "json" };
+import { FalschesGoogle } from "./google";
+import { pruefeLesbarkeit } from "./lesbarkeit";
+
+interface Baum { personen: Record<string, { vorname: string; nachname: string; vertraulich?: string }> }
+
+test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  const google = new FalschesGoogle();
+  await google.richteEin(context);
+  await page.goto("./");
+  await page.getByRole("button", { name: "Mit Google anmelden" }).click();
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles("tests/fixtures/familie-muster.ged");
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
+  const namen = () => Object.values((JSON.parse(google.finde("stammbaum.json")[0]!.inhalt) as Baum).personen).map((p) => `${p.vorname} ${p.nachname}`);
+
+  await page.goto("./#/ergaenzungen");
+  await page.getByRole("link", { name: "Funde ansehen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Funde aus der Recherche" })).toBeVisible();
+  const datei = page.getByLabel("Datei mit den Funden");
+  const lies = (inhalt: object | string) => datei.setInputFiles({ name: "funde.json", mimeType: "application/json", buffer: Buffer.from(typeof inhalt === "string" ? inhalt : JSON.stringify(inhalt)) });
+  await lies("0 HEAD");
+  await expect(page.getByRole("alert")).toContainText("keine Datei mit Funden");
+  // Dazu jemand, den der Stammbaum so nicht kennt, und ein Eintrag ohne Quelle.
+  const mehr = {
+    ...funde,
+    bekannte: { ...funde.bekannte, fremd: { vorname: "Franzl", nachname: "Beispil", geschlecht: "m", geburt: "1800" } },
+    funde: [...funde.funde, { ...funde.funde[0], id: "franz-vater", zu: "fremd", vorname: "Urban", nachname: "Beispiel" }, { id: "ohne", zu: "johann", rolle: "vater", vorname: "X", sicherheit: "sicher" }],
+  };
+  await lies(mehr);
+  await expect(page.getByText("Eingelesen: 6 neue Funde.")).toBeVisible();
+  await page.getByText("Nicht angenommen: 1").click();
+  await expect(page.getByText("ohne: Quelle fehlt")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Johann Muster.*2 zu entscheiden, 1 danach/ })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  // Bis hierher steht nichts davon im Stammbaum.
+  expect(namen()).toHaveLength(31);
+
+  await page.getByRole("link", { name: /^J?.*Johann Muster/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Funde zu Johann Muster" })).toBeVisible();
+  const lorenz = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Lorenz Muster" }) });
+  await expect(lorenz).toContainText("Vater von Johann Muster");
+  await expect(lorenz.getByRole("link", { name: /Taufbuch Beispielbach/ })).toHaveAttribute("href", /^https:\/\/data\.matricula-online\.eu/);
+  await expect(page.getByText("Zu entscheiden, sobald Lorenz Muster übernommen ist.")).toBeHidden();
+  await pruefeLesbarkeit(page);
+  await lorenz.getByRole("checkbox", { name: /Beruf/ }).uncheck();
+  await lorenz.getByRole("button", { name: "Übernehmen" }).click();
+  // Damit kommt der Großvater an die Reihe.
+  const matthias = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Matthias Muster" }) });
+  await expect(matthias).toContainText("Unsicher");
+  await expect.poll(() => namen()).toContain("Lorenz Muster");
+  const gespeichert = () => google.finde("stammbaum.json")[0]!.inhalt;
+  expect(gespeichert()).toContain("Quelle (Recherche, sicher): Taufbuch Beispielbach");
+  expect(gespeichert()).not.toContain("Keuschler");
+  await matthias.getByRole("button", { name: "Verwerfen" }).click();
+  await expect(page.getByText(/Matthias Muster.*Verworfen/)).toBeVisible();
+  const agnes = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Agnes Vorlage" }) });
+  await agnes.getByRole("button", { name: "Später" }).click();
+  await expect(page.getByText(/Agnes Vorlage.*Später/)).toBeVisible();
+  await page.getByText(/Agnes Vorlage.*Später/).click();
+  await pruefeLesbarkeit(page);
+
+  // Rückgängig: Der Fund steht wieder zur Wahl.
+  await page.getByRole("button", { name: "Rückgängig" }).click();
+  await expect(lorenz.getByRole("button", { name: "Übernehmen" })).toBeVisible();
+  await lorenz.getByRole("button", { name: "Übernehmen" }).click();
+  await expect(page.getByText(/Lorenz Muster.*Übernommen/)).toBeVisible();
+
+  // Entscheidungen gelten auf jedem Gerät und überstehen ein neues Einlesen.
+  await page.reload();
+  await expect(page.getByText(/Matthias Muster.*Verworfen/)).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("link", { name: "Weiter zu Theresia Muster" }).click();
+  const bisher = page.getByRole("checkbox", { name: /Geburtsdatum/ });
+  await expect(bisher).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /Taufdatum/ })).toBeChecked();
+  await page.getByRole("button", { name: "Link merken" }).click();
+  await expect(page.getByText(/Hinweis zu Theresia.*Übernommen/)).toBeVisible();
+  await page.getByRole("link", { name: "Alle Funde" }).click();
+  await lies(mehr);
+  await expect(page.getByText("Eingelesen: Nichts Neues.")).toBeVisible();
+
+  await page.getByRole("link", { name: /Franzl Beispil/ }).click();
+  await expect(page.getByRole("heading", { name: "Wer ist das im Stammbaum?" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Übernehmen" })).toHaveCount(0);
+  await pruefeLesbarkeit(page);
+  await page.getByRole("combobox", { name: "Person suchen" }).or(page.getByPlaceholder("Name eingeben …")).last().fill("Franz Beispiel");
+  await page.getByRole("option", { name: /Franz Beispiel/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Funde zu Franz Beispiel" })).toBeVisible();
+  await page.getByRole("button", { name: "Übernehmen" }).click();
+  await expect.poll(() => namen()).toContain("Urban Beispiel");
+  await pruefeLesbarkeit(page);
+  // Ohne Netz ändert sich nichts.
+  await page.goto("./#/funde");
+  await page.getByRole("link", { name: /Theresia Muster/ }).click();
+  google.netz = false;
+  await page.getByRole("button", { name: "Übernehmen" }).click();
+  await expect(page.getByRole("alert")).toContainText("Es hat sich nichts geändert", { timeout: 30_000 });
+});

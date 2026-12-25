@@ -1,4 +1,4 @@
-import { Inbox, RefreshCw } from "lucide-react";
+import { Inbox, RefreshCw, Search } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { BitteTeilen } from "@/components/BitteTeilen";
@@ -23,7 +23,13 @@ export function Ergaenzungen() {
       <h1 className="text-3xl font-semibold sm:text-4xl">Ergänzungen</h1>
       <p className="mt-2 text-lg">Bitte Verwandte, fehlende Angaben selbst einzutragen. Den Link dafür findest du auf jeder Personenkarte unter „Um Ergänzung bitten“. Hier landet auch, was Gäste im Familien-Link vorschlagen.</p>
       {drive && verbunden ? (
-        <Uebersicht zugang={drive.ergaenzungen} />
+        <>
+          <Uebersicht zugang={drive.ergaenzungen} />
+          <Kasten titel="Funde aus der Recherche">
+            <p>Was bei der Suche nach Vorfahren herausgekommen ist, siehst du hier einzeln durch, mit Quelle.</p>
+            <Button asChild variant="outline" className="mt-3"><Link to="/funde"><Search aria-hidden="true" />Funde ansehen</Link></Button>
+          </Kasten>
+        </>
       ) : (
         <Kasten titel="Zuerst mit Google verbinden">
           <p>{beispiel ? "Im Beispiel lassen sich keine Links verschicken." : "Die Antworten liegen in deinem Google Drive."}</p>

@@ -6,6 +6,7 @@ import { DriveAblage } from "@/drive/ablage";
 import { erneuere, kannErneuern, kommtVonAnmeldung, ladeGoogle, zugang } from "@/drive/anmeldung";
 import * as ergaenzungen from "@/drive/ergaenzungen";
 import { aktualisiereWennNoetig, darfTeilen, ladeAlleLinks, ladeLink, geaenderteGeschichten, ruheNoch, schalteLinkAb, speichereLink, type GeaenderteGeschichten } from "@/drive/familienlink";
+import { aendereFunde, ladeFunde } from "@/drive/funde";
 import { gleicheFotosAb, holeDatei } from "@/drive/fotos";
 import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
 import type { Urheber } from "@/model/bearbeiten";
@@ -223,6 +224,13 @@ export function useDrive(
           oeffne: async (geheim) => ergaenzungen.oeffne(await ordner(), geheim),
           erledige: async (geheim) => void zaehle(await ergaenzungen.erledige(await ordner(), geheim)),
           zieheZurueck: async (geheim) => zaehle(await ergaenzungen.zieheZurueck(await ordner(), geheim)),
+        },
+        funde: {
+          lade: async () => {
+            const dateiId = await dateiInDrive();
+            return dateiId && (await darfTeilen(dateiId)) ? ladeFunde(await ordner()) : undefined;
+          },
+          aendere: async (wandle) => aendereFunde(await ordner(), wandle),
         },
       },
     [abgleich, zustand, baum, fotos, stelleWiederHer, neueAntworten, geaenderte, zaehle],

@@ -170,3 +170,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | Eigene Suche im Baum neben der Schnellsuche | Die Schnellsuche führt zur Personenkarte und damit aus dem Baum hinaus; so bleibt sie überall gleich. |
 | 2026-12-25 | Keine große Überschrift über den Bäumen am Computer, Zeichenerklärung zugeklappt | Der Umschalter sagt schon, welche Ansicht es ist; vier Zeilen Kopf nahmen dem Bild den Platz. |
 | 2026-12-25 | Ausgangsperson gefüllt statt mit grünem Rand | Der Rand fiel zwischen den farbigen Rändern nicht auf. Dafür zeigt ihr Kästchen das Geschlecht nur an der Form. |
+| 2026-12-25 | Funde einer Recherche als eigene Datei (JSON) statt als GEDCOM | In einer GEDCOM-Datei stünde nicht, wer schon im Stammbaum ist, wie sicher ein Fund ist und was dagegen spricht. |
+| 2026-12-25 | Funde und Entscheidungen in `funde.json` neben `stammbaum.json` | Im Stammbaum steht nur Geprüftes, und das Format dort bleibt unverändert. |
+| 2026-12-25 | Personen der Recherche nie allein nach der GEDCOM-Kennung zuordnen | Der Stammbaum in Drive kann neu eingelesen sein; dieselbe Kennung gehört dann vielleicht jemand anderem. Ohne eindeutigen Treffer wählt der Nutzer. |
+| 2026-12-25 | Die Quelle eines übernommenen Funds steht in der vertraulichen Notiz | Wie bei den Ergänzungen; eine Quellenverwaltung ist bewusst nicht enthalten. |
+| 2026-12-25 | Stützt sich ein Fund nur auf WikiTree, behält die App nur den Link | Deren Regeln erlauben Apps nicht, die Daten zu speichern. |
