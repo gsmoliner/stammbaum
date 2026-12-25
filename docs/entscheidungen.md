@@ -154,3 +154,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | Die App lädt eine neue Fassung in einem ruhigen Moment von selbst (ersetzt „nie von selbst“) | Der Hauptnutzer übersieht den Hinweis, und der Verwalter kann nicht aus der Ferne eingreifen. Preis: Ein Fehler kommt schneller an, und „Rückgängig“ geht dabei verloren; der Änderungsverlauf bleibt. |
 | 2026-12-25 | Nur auf aufgezählten Seiten zum Ansehen, statt Formulare auszunehmen | Eine vergessene neue Seite wartet dann nur auf den Knopf, statt Eingaben zu verlieren. |
 | 2026-12-25 | Höchstens ein Versuch pro Stunde | Bei sehr schlechtem Netz liefert das Gerät weiter die alte Fassung; die App würde sonst immer wieder neu laden. |
+| 2026-12-25 | Familienfilm auf einer Zeichenfläche (Canvas) ohne neue Bibliothek, jedes Bild hängt nur vom Zeitpunkt ab | Mit rund 500 Personen flüssig auch auf älteren Geräten; Springen und Anhalten brauchen nichts Eigenes. |
+| 2026-12-25 | Im Film ist die Höhe die Zeit, nicht die Generation | Der Stammbaum wächst dann wirklich nach oben, und die Jahreslinien stimmen für alle. |
+| 2026-12-25 | Fehlende Geburtsjahre werden im Film nur zum Einreihen geschätzt und nie angezeigt | Sonst fehlten Menschen im Film; der Ring macht kenntlich, dass das Jahr nicht eingetragen ist. |
+| 2026-12-25 | Händedruck-Kette nur zwischen nahen Verwandten mit mindestens 5 belegten gemeinsamen Jahren | Entfernte Verwandte haben sich oft nie getroffen, und wer beim Tod des anderen ein Säugling war, erinnert sich nicht. |
+| 2026-12-25 | Beim Film lädt die App nie von selbst eine neue Fassung | Er soll nicht mittendrin abbrechen. |

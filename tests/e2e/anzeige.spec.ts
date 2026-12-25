@@ -5,7 +5,7 @@ test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("b
 
 const SEITEN = [
   "", "person/p_maria", "person/p_maria/bearbeiten", "baum/p_friedrich", "baum/p_friedrich?gross=1", "baum/alle", "personen", "verwandt/p_peter/p_rosa",
-  "aelteste/p_peter", "faecher/p_peter", "zeitleiste/p_friedrich", "diashow/p_friedrich", "karte", "luecken", "buch", "orte", "verlauf", "teilen", "mehr", "daten", "anzeige",
+  "aelteste/p_peter", "faecher/p_peter", "zeitleiste/p_friedrich", "diashow/p_friedrich", "film/p_peter", "kette/p_peter", "karte", "luecken", "buch", "orte", "verlauf", "teilen", "mehr", "daten", "anzeige",
 ];
 const schriftgroesse = (page: Page) => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
 const grund = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);

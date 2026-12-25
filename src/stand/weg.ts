@@ -89,7 +89,12 @@ function beschreibe(baum: Stammbaum, adresse: string): string | undefined {
   if (wer) return `Zurück ${{ faecher: "zum Fächer", zeitleiste: "zur Zeitleiste", buch: "zum Familienbuch", aelteste: "zu den ältesten Vorfahren" }[ansicht as "buch"]} von ${kurzName(wer)}`;
   // Formulare überspringen: Dorthin will niemand zurück.
   if (person && matchPath("/person/:id", pfad)) return `Zurück zu ${kurzName(person)}`;
-  return SEITEN[pfad] ?? (pfad.startsWith("/verwandt") ? "Zurück zu „Wie sind wir verwandt?“" : undefined);
+  return SEITEN[pfad] ?? (
+    pfad.startsWith("/verwandt") ? "Zurück zu „Wie sind wir verwandt?“"
+    : pfad.startsWith("/kette") ? "Zurück zur Händedruck-Kette"
+    : pfad.startsWith("/film") ? "Zurück zum Familienfilm"
+    : undefined
+  );
 }
 
 /** Wohin „Zurück“ führt: `schritte` im Browser-Verlauf. Gelöschte Personen und Formulare werden übersprungen. */

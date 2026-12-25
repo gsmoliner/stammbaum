@@ -53,6 +53,8 @@ import muster from "../tests/fixtures/familie-muster.json";
 const Bearbeiten = lazy(async () => ({ default: (await import("@/views/Bearbeiten")).Bearbeiten }));
 const Wikitree = lazy(async () => ({ default: (await import("@/views/Wikitree")).Wikitree }));
 const Diashow = lazy(async () => ({ default: (await import("@/views/Diashow")).Diashow }));
+const Film = lazy(async () => ({ default: (await import("@/views/Film")).Film }));
+const Kette = lazy(async () => ({ default: (await import("@/views/Kette")).Kette }));
 const Familienbuch = lazy(async () => ({ default: (await import("@/views/Familienbuch")).Familienbuch }));
 const OrtZuordnen = lazy(async () => ({ default: (await import("@/views/OrtZuordnen")).OrtZuordnen }));
 const Karte = lazy(async () => ({ default: (await import("@/views/Karte")).Karte }));
@@ -278,6 +280,8 @@ function Ansichten() {
           <Route path="/" element={gast ? <Gastseite /> : <Startseite />} />
           <Route path="/person/:id" element={<Personenkarte />} />
           <Route path="/diashow/:id?" element={<Diashow />} />
+          <Route path="/film/:id?" element={<Film />} />
+          <Route path="/kette/:id?/:ziel?" element={<Kette />} />
           <Route path="/bearbeiter" element={<Bearbeiter />} />
           <Route path="/baum/alle" element={<Gesamtansicht />} />
           <Route path="/poster" element={<Posterdruck />} />
