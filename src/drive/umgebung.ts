@@ -27,7 +27,7 @@ export const driveUmgebung: Umgebung = {
       const ordner = await (ablage as DriveAblage).ordner();
       if (ordner) await sichereWennFaellig(ordner, baum);
     };
-    // Ein Fehler hier ist nicht dringend: Beim nächsten Verbinden wird es wieder versucht, „Daten“ zeigt den Stand.
+    // Ein Fehler hier ist nicht dringend: Beim nächsten Verbinden wird es wieder versucht, „Einstellungen“ zeigt den Stand.
     sichere().catch(() => {});
   },
 };

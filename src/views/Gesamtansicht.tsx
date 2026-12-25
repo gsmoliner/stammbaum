@@ -55,7 +55,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
 
   const einstellungen = (
     <>
-      <Richtungswahl className="lg:ml-auto" />
+      <Richtungswahl />
       <Button asChild variant="outline" className="border-input bg-card">
         <Link to="/poster"><Printer aria-hidden="true" />Als Poster drucken</Link>
       </Button>
@@ -76,9 +76,10 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
             {einstellungen}
           </Kopfzeile>
         ) : (
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <h1 className="text-3xl font-semibold">Ganzer Stammbaum</h1>
             <p className="text-muted-foreground">{zahl}</p>
+            <Baumumschalter aktiv="ganz" personId={mitteId} className="ml-auto" />
             {einstellungen}
           </div>
         )}

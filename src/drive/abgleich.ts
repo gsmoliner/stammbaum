@@ -127,7 +127,7 @@ export class Abgleich {
         // Die Anmeldung stammt aus einem anderen Fenster dieses Geräts, hier hat niemand etwas falsch gemacht.
         if (schonAngemeldet) return this.setze({ stand: "getrennt" });
         throw new Hinderung(
-          `Dieser Stammbaum gehört zum Konto ${this.verbindung.email}. Angemeldet hast du dich mit ${email}. Zum Wechseln trenne zuerst unter „Daten“ die Verbindung.`,
+          `Dieser Stammbaum gehört zum Konto ${this.verbindung.email}. Angemeldet hast du dich mit ${email}. Zum Wechseln trenne zuerst in den „Einstellungen“ die Verbindung.`,
         );
       }
       if (!darfTauschen()) return this.setze({ stand: "getrennt" });
@@ -348,7 +348,7 @@ function fehlertext(e: unknown): string {
   if (e instanceof Hinderung || (e instanceof Error && e.name === "AnmeldungFehlt")) return e.message;
   if (e instanceof Unlesbar) return "Die Datei in Google Drive kann diese Fassung der App nicht lesen. Es wurde nichts verändert.";
   if (e instanceof Unerreichbar) {
-    return "Der Stammbaum liegt nicht mehr in Google Drive. Schau dort im Papierkorb nach und hole ihn zurück, oder trenne unter „Daten“ die Verbindung.";
+    return "Der Stammbaum liegt nicht mehr in Google Drive. Schau dort im Papierkorb nach und hole ihn zurück, oder trenne in den „Einstellungen“ die Verbindung.";
   }
   if (e instanceof Abgemeldet) return "Die Anmeldung ist abgelaufen. Bitte verbinde dich noch einmal.";
   return "Google Drive ist gerade nicht erreichbar. Deine Änderungen sind in diesem Browser gespeichert.";

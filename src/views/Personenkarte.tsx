@@ -8,11 +8,15 @@ import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { Vorlesen } from "@/components/Vorlesen";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { alterText, EREIGNIS_NAMEN, lebenszeile, lebtVielleicht, nachZeit } from "@/model/abfragen";
 import { zeigeDatum } from "@/model/datum";
 import { beinamen, nameMitGeburtsname, namensfolge } from "@/model/namen";
 import type { Ereignis, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
+
+/** Bis zu dieser Länge ist die Geschichte niedriger als „Familie“ daneben; dann füllt der Lebenslauf den Platz darunter. */
+const KURZ = 1500;
 
 export function Personenkarte() {
   const { id = "" } = useParams();
@@ -23,7 +27,7 @@ export function Personenkarte() {
     if (gibtEs) merkeAngesehen(id);
   }, [id, gibtEs, merkeAngesehen]);
   // Beim Öffnen entschieden: Spränge der Kasten beim ersten Foto nach oben, ginge ein offenes Fenster darin zu.
-  const lage = () => ({ id, gibtEs, fotos: !!person?.medienIds.length, dokumente: !!person?.dokumentIds?.length });
+  const lage = () => ({ id, gibtEs, fotos: !!person?.medienIds.length, dokumente: !!person?.dokumentIds?.length, kurz: (person?.notiz?.length ?? 0) < KURZ });
   const [voll, setzeVoll] = useState(lage);
   if (voll.id !== id || voll.gibtEs !== gibtEs) setzeVoll(lage());
 
@@ -38,6 +42,57 @@ export function Personenkarte() {
   const folge = namensfolge(person);
   const fotos = (!gast || person.medienIds.length > 0) && <Abschnitt titel="Fotos"><Fotoleiste person={person} /></Abschnitt>;
   const dokumente = (!gast || !!person.dokumentIds?.length) && <Abschnitt titel="Dokumente"><Dokumente person={person} /></Abschnitt>;
+
+  const geschichte = (!gast || person.notiz) && (
+    <Abschnitt titel="Lebensgeschichte" className="lg:p-8">
+      {person.notiz ? (
+        <div className="max-w-[62ch] font-serif text-[1.1rem] leading-[1.75]">
+          <Vorlesen text={person.notiz} />
+          {person.notiz.split(/\n\s*\n/).map((absatz, i) => (
+            <p key={i} className="mb-5 whitespace-pre-line last:mb-0">{absatz}</p>
+          ))}
+        </div>
+      ) : (
+        <p className="text-muted-foreground">
+          Noch nichts aufgeschrieben.{" "}
+          <Link to={`/person/${id}/bearbeiten?abschnitt=geschichte`} className="font-medium text-primary underline underline-offset-4">
+            Geschichte erzählen
+          </Link>
+        </p>
+      )}
+    </Abschnitt>
+  );
+  const lebenslauf = !person.lebt && (
+    <Abschnitt titel="Lebenslauf">
+      {(angaben.length > 0 || folge.length > 0) && (
+        <dl className={cn("mb-5 grid gap-3", voll.kurz && "sm:grid-cols-2")}>
+          {folge.length > 0 && (
+            <div>
+              <dt className="text-muted-foreground">Namen</dt>
+              {folge.map((n) => (
+                <dd key={n.id} className="leading-snug">{n.name}{n.dazu && <span className="text-muted-foreground"> · {n.dazu}</span>}</dd>
+              ))}
+            </div>
+          )}
+          {angaben.map(([name, wert]) => (
+            <div key={name}>
+              <dt className="text-muted-foreground">{name}</dt>
+              <dd className="leading-snug whitespace-pre-line">{wert}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <Ereignisliste ereignisse={person.ereignisse} />
+    </Abschnitt>
+  );
+  const leere = !gast && (!voll.fotos || !voll.dokumente) && (
+    // Am Handy erst nach dem Lebenslauf, auch wenn der bei langer Geschichte in der rechten Spalte steht.
+    <div className="grid items-start gap-6 max-lg:order-1 kompakt:gap-4 md:grid-cols-2">
+      {!voll.fotos && fotos}
+      {!voll.dokumente && dokumente}
+    </div>
+  );
+  const links = !!geschichte || (voll.kurz && !!lebenslauf);
 
   return (
     <article className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-10">
@@ -84,92 +139,59 @@ export function Personenkarte() {
       {voll.fotos && <div className="mt-8 kompakt:mt-5">{fotos}</div>}
       {voll.dokumente && <div className="mt-6 kompakt:mt-4">{dokumente}</div>}
 
-      {/* Im Handy untereinander; am PC steht die Lebensgeschichte links über die volle Höhe. */}
-      <div className="mt-6 grid items-start gap-6 kompakt:mt-4 kompakt:gap-4 lg:grid-cols-[minmax(0,1fr)_23rem] lg:grid-rows-[auto_1fr]">
-        <Abschnitt titel="Familie" className="lg:col-start-2">
+      {/* Am Handy untereinander. Am PC links die Geschichte und leere Kästen zum Hinzufügen, bei kurzer Geschichte auch der
+          Lebenslauf. Die letzte Zeile nimmt auf, was links länger ist. */}
+      <div className={cn("mt-6 grid items-start gap-6 kompakt:mt-4 kompakt:gap-4 lg:grid-cols-[minmax(0,1fr)_23rem]", voll.kurz ? "lg:grid-rows-[auto_1fr]" : "lg:grid-rows-[auto_auto_1fr]")}>
+        <Abschnitt titel="Familie" className={links ? "lg:col-start-2" : undefined}>
           <Angehoerige person={person} />
-          <Button asChild variant="ghost" className="mt-4 -ml-2 px-2 text-primary">
-            <Link to={`/verwandt/-/${id}`}><Waypoints aria-hidden="true" />Wie sind wir verwandt?</Link>
-          </Button>
-          {person.elternFamilieId && (
-            <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-              <Link to={`/aelteste/${id}`}><History aria-hidden="true" />Älteste Vorfahren</Link>
-            </Button>
-          )}
-          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-            <Link to={`/diashow/${id}`}><GalleryHorizontalEnd aria-hidden="true" />Diashow</Link>
-          </Button>
-          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-            <Link to={`/buch/${id}?umfang=person`}><Printer aria-hidden="true" />Drucken</Link>
-          </Button>
-          {!gast && (
-            <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-              <Link to={`/verlauf?person=${id}`}><FileClock aria-hidden="true" />Änderungen</Link>
-            </Button>
-          )}
-          {!gast && !lebtVielleicht(person) && (
-            <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-              <Link to={`/wikitree/${id}`}><SearchCheck aria-hidden="true" />Bei WikiTree suchen</Link>
-            </Button>
-          )}
-          {drive && !drive.geteiltVon && (
-            <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-              <Link to={`/bitten/${id}`}><Send aria-hidden="true" />Um Ergänzung bitten</Link>
-            </Button>
-          )}
-          {drive && !drive.geteiltVon && (
-            <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-              <Link to={`/teilen/${id}`}><Share2 aria-hidden="true" />Zweig teilen</Link>
-            </Button>
-          )}
         </Abschnitt>
-        {(!gast || person.notiz) && <Abschnitt titel="Lebensgeschichte" className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:p-8">
-          {person.notiz ? (
-            <div className="max-w-[62ch] font-serif text-[1.1rem] leading-[1.75]">
-              <Vorlesen text={person.notiz} />
-              {person.notiz.split(/\n\s*\n/).map((absatz, i) => (
-                <p key={i} className="mb-5 whitespace-pre-line last:mb-0">{absatz}</p>
-              ))}
-            </div>
-          ) : (
-            <p className="text-muted-foreground">
-              Noch nichts aufgeschrieben.{" "}
-              <Link to={`/person/${id}/bearbeiten?abschnitt=geschichte`} className="font-medium text-primary underline underline-offset-4">
-                Geschichte erzählen
-              </Link>
-            </p>
-          )}
-        </Abschnitt>}
-        {!person.lebt && <Abschnitt titel="Lebenslauf" className="lg:col-start-2">
-          {(angaben.length > 0 || folge.length > 0) && (
-            <dl className="mb-5 grid gap-3">
-              {folge.length > 0 && (
-                <div>
-                  <dt className="text-muted-foreground">Namen</dt>
-                  {folge.map((n) => (
-                    <dd key={n.id} className="leading-snug">{n.name}{n.dazu && <span className="text-muted-foreground"> · {n.dazu}</span>}</dd>
-                  ))}
-                </div>
-              )}
-              {angaben.map(([name, wert]) => (
-                <div key={name}>
-                  <dt className="text-muted-foreground">{name}</dt>
-                  <dd className="leading-snug whitespace-pre-line">{wert}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <Ereignisliste ereignisse={person.ereignisse} />
-        </Abschnitt>}
+        {links && (
+          <div className={cn("grid min-w-0 grid-cols-1 gap-6 kompakt:gap-4 max-lg:contents lg:col-start-1 lg:row-start-1", voll.kurz ? "lg:row-span-2" : "lg:row-span-3")}>
+            {geschichte}
+            {voll.kurz && lebenslauf}
+            {leere}
+          </div>
+        )}
+        {!voll.kurz && lebenslauf && <div className="min-w-0 lg:col-start-2">{lebenslauf}</div>}
+        <Abschnitt titel="Mehr zu dieser Person" className="max-lg:order-2 print:hidden lg:col-start-2">
+          <div className="-my-2 grid justify-items-start">
+        <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+          <Link to={`/verwandt/-/${id}`}><Waypoints aria-hidden="true" />Wie sind wir verwandt?</Link>
+        </Button>
+        {person.elternFamilieId && (
+          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+            <Link to={`/aelteste/${id}`}><History aria-hidden="true" />Älteste Vorfahren</Link>
+          </Button>
+        )}
+        <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+          <Link to={`/diashow/${id}`}><GalleryHorizontalEnd aria-hidden="true" />Diashow</Link>
+        </Button>
+        <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+          <Link to={`/buch/${id}?umfang=person`}><Printer aria-hidden="true" />Drucken</Link>
+        </Button>
+        {!gast && (
+          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+            <Link to={`/verlauf?person=${id}`}><FileClock aria-hidden="true" />Änderungen</Link>
+          </Button>
+        )}
+        {!gast && !lebtVielleicht(person) && (
+          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+            <Link to={`/wikitree/${id}`}><SearchCheck aria-hidden="true" />Bei WikiTree suchen</Link>
+          </Button>
+        )}
+        {drive && !drive.geteiltVon && (
+          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+            <Link to={`/bitten/${id}`}><Send aria-hidden="true" />Um Ergänzung bitten</Link>
+          </Button>
+        )}
+        {drive && !drive.geteiltVon && (
+          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+            <Link to={`/teilen/${id}`}><Share2 aria-hidden="true" />Zweig teilen</Link>
+          </Button>
+        )}
+          </div>
+        </Abschnitt>
       </div>
-
-      {/* Leere Kästen zum Hinzufügen stehen erst hier, damit Familie und Geschichte zuerst kommen. */}
-      {!gast && (!voll.fotos || !voll.dokumente) && (
-        <div className="mt-6 grid items-start gap-6 kompakt:mt-4 kompakt:gap-4 md:grid-cols-2">
-          {!voll.fotos && fotos}
-          {!voll.dokumente && dokumente}
-        </div>
-      )}
 
       {/* Bewusst nur eine Zeile ganz unten: Die Karte ist am Handy zum Lesen da. */}
       {gast?.schlitz && (

@@ -56,7 +56,7 @@ export async function sichereAlles(
   const hinweis = [
     "Sicherung des Stammbaums",
     "",
-    "Alles zurückspielen: In der App unter „Daten“ auf „Sicherung zurückspielen“ tippen und diese ZIP-Datei wählen, ohne sie vorher zu entpacken.",
+    "Alles zurückspielen: In der App unter „Einstellungen“ auf „Sicherung zurückspielen“ tippen und diese ZIP-Datei wählen, ohne sie vorher zu entpacken.",
     "",
     "stammbaum.ged: alle Personen und Notizen. Diese Datei liest fast jedes Ahnenprogramm.",
     "stammbaum.json: der vollständige Stand der App samt Verlauf und Papierkorb.",

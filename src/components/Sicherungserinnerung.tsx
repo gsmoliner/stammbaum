@@ -22,7 +22,7 @@ export function Sicherungserinnerung() {
           : "Auf diesem Gerät gibt es noch keine Sicherung. Einmal im Monat ist eine gute Gewohnheit."}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Button asChild><Link to="/daten">Zur Sicherung</Link></Button>
+        <Button asChild><Link to="/einstellungen">Zur Sicherung</Link></Button>
         <Button variant="outline" onClick={() => setze(spaeter(stand))}>In einer Woche</Button>
         <Button variant="outline" onClick={() => setze({ ...stand, aus: true })}>Hier nicht mehr erinnern</Button>
       </div>

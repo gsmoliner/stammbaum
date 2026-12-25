@@ -58,7 +58,7 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
           <img src={adresse} alt={name} className="mx-auto max-h-[62dvh] rounded-lg object-contain" />
         ) : (
           <p>
-            Von diesem Foto ist nur der Name „{medium.dateiname}“ bekannt. Füge die Bilddatei unter „Daten“, „Fotos
+            Von diesem Foto ist nur der Name „{medium.dateiname}“ bekannt. Füge die Bilddatei im Menü unter „Fotos
             hinzufügen“ dazu.
           </p>
         )}

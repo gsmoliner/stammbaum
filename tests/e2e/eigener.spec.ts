@@ -102,7 +102,8 @@ test("ersetzen fragt nach und lässt sich rückgängig machen", async ({ page })
   await page.goto("./");
   await page.getByRole("button", { name: "Leer beginnen" }).click();
   await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
+  await page.getByRole("button", { name: "Selten gebraucht" }).click();
   await page.getByRole("link", { name: "Datei einlesen" }).click();
   await page.getByLabel("Datei").setInputFiles(DATEI);
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
@@ -117,8 +118,9 @@ test("heruntergeladene Datei entspricht der eingelesenen", async ({ page }) => {
   await page.getByLabel("Name des Stammbaums").fill("Familie Muster");
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
   await expect(titel(page, "Familie Muster")).toBeVisible();
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   const laden = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Selten gebraucht" }).click();
   await page.getByRole("button", { name: "Datei herunterladen" }).click();
   const datei = await laden;
   expect(datei.suggestedFilename()).toMatch(/^stammbaum-\d{4}-\d\d-\d\d\.ged$/);

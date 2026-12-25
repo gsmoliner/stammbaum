@@ -77,7 +77,7 @@ export function FotosEinlesen() {
     aendere(neue.length === 1 ? "Foto hinzugefügt" : `${neue.length} Fotos hinzugefügt`, (stand, wer) =>
       fuegeFotosHinzu(stand, neue.flatMap((z) => z.personIds.map((personId) => ({ id: z.id, dateiname: z.datei.name, personId }))), wer),
     );
-    void navigiere("/daten");
+    void navigiere("/");
   };
 
   const ziehe = (e: DragEvent, an: boolean) => {
@@ -148,7 +148,7 @@ export function FotosEinlesen() {
             {gewaehlt.length === 1 ? "1 Foto übernehmen" : `${gewaehlt.length} Fotos übernehmen`}
           </Button>
         )}
-        <Button size="lg" variant="outline" onClick={() => void navigiere("/daten")}>Abbrechen</Button>
+        <Button size="lg" variant="outline" onClick={() => void navigiere("/")}>Abbrechen</Button>
       </div>
       <SuchDialog
         titel="Wer ist auf dem Foto?"

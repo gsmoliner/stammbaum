@@ -92,7 +92,7 @@ export function Mitarbeit({ ids }: { ids: string[] }) {
   if (lage === "anderer") {
     return (
       <Seite titel="Hier liegt schon ein geteilter Stammbaum">
-        <p>Auf einem Gerät geht nur ein geteilter Stammbaum. Öffne den bisherigen, entferne ihn unter „Daten“ von diesem Gerät und öffne den Link dann noch einmal.</p>
+        <p>Auf einem Gerät geht nur ein geteilter Stammbaum. Öffne den bisherigen, entferne ihn in den „Einstellungen“ von diesem Gerät und öffne den Link dann noch einmal.</p>
         <Button className="mt-4" onClick={() => oeffneBestand("geteilt")}>Bisherigen öffnen</Button>
       </Seite>
     );

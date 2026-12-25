@@ -88,9 +88,9 @@ test("Bedienung aufzeichnen: Hinweis, nichts aus dem Stammbaum, Vorschlag, Auswe
   await page.reload();
   await expect.poll(() => [...kasten.speicher.daten.keys()].some((k) => k.startsWith("nutzung:"))).toBe(true);
 
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   // Nach dem Neuladen steht dort zuerst „Wird geladen …“.
-  await expect(page.getByRole("heading", { level: 1, name: "Daten" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Einstellungen" })).toBeVisible();
   await pruefeLesbarkeit(page);
   await page.getByRole("link", { name: "Auswertung ansehen" }).click();
   await page.getByLabel("Code des Briefkastens").fill(CODE);
@@ -104,7 +104,7 @@ test("Bedienung aufzeichnen: Hinweis, nichts aus dem Stammbaum, Vorschlag, Auswe
   await page.getByRole("button", { name: "Erledigt, löschen" }).click();
   await expect(page.getByText("Noch keine.")).toBeVisible();
 
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await page.getByRole("switch", { name: "Bedienung wird aufgezeichnet" }).click();
   await expect.poll(() => kasten.speicher.daten.size).toBe(0);
   await page.goto("./#/personen");

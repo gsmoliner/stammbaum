@@ -15,7 +15,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Beispiel beenden", "Betroffene Angaben", "Bild der Kamera", "Bisherigen öffnen", "Bitte warten …",
   "Blatt drucken", "Code anzeigen", "Code vergessen?", "Das bin ich nicht", "Das hat nicht geklappt",
   "Das ist dein eigener Stammbaum", "Das ist kein Ort", "Datei einlesen", "Datei herunterladen", "Dateien auswählen",
-  "Daten", "Deckblatt", "Derselbe Ort wie einer auf deiner Karte?", "Details schließen", "Diashow",
+  "Deckblatt", "Derselbe Ort wie einer auf deiner Karte?", "Details schließen", "Diashow",
   "Diese Person gibt es nicht mehr", "Dieser Link gilt nicht mehr", "Dokument hinzufügen", "Dokument löschen",
   "Dokumente", "Drucken", "Drucken oder als PDF", "Du arbeitest hier schon mit", "Durchsehen", "E-Mail", "Einen Moment …",
   "Einladen", "Eltern", "Eltern hinzufügen", "Entfernen", "Ergänzungen", "Erledigt", "Ersetzen", "Erste Person",
@@ -59,5 +59,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Zur Startseite", "Zurück zu allen Orten", "Zurück zu diesem Stand", "Zurück zum Stand davor", "Zurücksetzen",
   "Zurückziehen", "Zweig teilen", "Zweite Person",
   "Auswertung ansehen", "Richtung, Poster, Zeichenerklärung", "Ausschalten", "Verstanden",
+  "Einstellungen", "Personen", "Anzeige ändern", "Selten gebraucht", "Zuletzt angesehen", "Mehr zu dieser Person",
+  "Aussehen", "Speichern und Sichern", "App und Gerät", "Größe und Farben", "Neuester Stand",
   "In die Mitte stellen", "Nur diesen Zweig zeigen", "Hinweis schließen",
 ]);

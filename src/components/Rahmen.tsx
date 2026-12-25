@@ -1,8 +1,9 @@
-import { ALargeSmall, BookOpen, ChartGantt, Clapperboard, Database, Fan, GalleryHorizontalEnd, Globe, Handshake, House, Inbox, ListChecks, MapPinned, Menu, Network, Search, SearchCheck, Share2, Undo2, UserRound, UsersRound, Waypoints } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
-import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
+import { ALargeSmall, House, Menu, Network, Search, Settings, Undo2, UsersRound } from "lucide-react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { Link, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { Aktualisieren, NeueFassung, WurdeAktualisiert } from "@/components/Aktualisieren";
 import { Logo } from "@/components/Logo";
+import { useMenuegruppen } from "@/components/menue";
 import { Mitschrift } from "@/components/Mitschrift";
 import { NutzungHinweis } from "@/components/Nutzung";
 import { SuchDialog } from "@/components/PersonenSuche";
@@ -12,7 +13,6 @@ import { Wegleiste } from "@/components/Wegleiste";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { titelVon } from "@/model/titel";
-import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
 import { geheWeiter, stelleImVerlauf, WegKontext, type Weg } from "@/stand/weg";
 
@@ -21,7 +21,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
   const [sucheOffen, setzeSucheOffen] = useState(false);
   const navigiere = useNavigate();
   const { pathname } = useLocation();
-  const { baum, zuletzt, hinweise, gast, drive } = useStand();
+  const { baum, gast, drive } = useStand();
   const weg = useMitgeschriebenerWeg();
 
   useEffect(() => {
@@ -34,8 +34,6 @@ export function Rahmen({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", taste);
     return () => window.removeEventListener("keydown", taste);
   }, []);
-
-  const person = zuletzt[0] ?? startpersonId(baum);
 
   return (
     <WegKontext value={weg}>
@@ -60,30 +58,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
               <span className="ml-auto text-muted-foreground">Strg+K</span>
             </Button>
           )}
-          <nav aria-label="Hauptmenü" className="-mx-1 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-1 pointer-fine:gap-0">
-            <Menuepunkt ziel="/" symbol={<House />}>Startseite</Menuepunkt>
-            <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
-            {person && <Menuepunkt ziel={`/person/${person}`} aktivBei="/person" symbol={<UserRound />}>Person</Menuepunkt>}
-            <Menuepunkt ziel="/personen" symbol={<UsersRound />}>Alle Personen</Menuepunkt>
-            <Menuepunkt ziel="/verwandt" symbol={<Waypoints />}>Wie verwandt?</Menuepunkt>
-            <Menuepunkt ziel="/faecher" symbol={<Fan />}>Fächer</Menuepunkt>
-            <Menuepunkt ziel="/zeitleiste" symbol={<ChartGantt />}>Zeitleiste</Menuepunkt>
-            <Menuepunkt ziel="/karte" symbol={<MapPinned />}>Karte der Orte</Menuepunkt>
-            {!gast && <Menuepunkt ziel="/luecken" symbol={<SearchCheck />}>Lücken und Fehler</Menuepunkt>}
-            {!gast && <Menuepunkt ziel="/wikitree" symbol={<Globe />}>WikiTree-Suche</Menuepunkt>}
-            <Menuepunkt ziel="/buch" symbol={<BookOpen />}>Familienbuch</Menuepunkt>
-            <Menuepunkt ziel="/diashow" symbol={<GalleryHorizontalEnd />}>Diashow</Menuepunkt>
-            <Menuepunkt ziel="/film" symbol={<Clapperboard />}>Familienfilm</Menuepunkt>
-            <Menuepunkt ziel="/kette" symbol={<Handshake />}>Händedruck-Kette</Menuepunkt>
-            {!gast && !drive?.geteiltVon && <Menuepunkt ziel="/teilen" symbol={<Share2 />}>Familien-Link</Menuepunkt>}
-            {drive && !drive.geteiltVon && <Menuepunkt ziel="/ergaenzungen" symbol={<Inbox />}>Ergänzungen{drive.ergaenzungen.neue > 0 && ` (${drive.ergaenzungen.neue} neu)`}</Menuepunkt>}
-            {hinweise.length > 0 && (
-              <Menuepunkt ziel="/pruefliste" symbol={<ListChecks />}>Prüfliste ({hinweise.length})</Menuepunkt>
-            )}
-            {!gast && <Menuepunkt ziel="/daten" symbol={<Database />}>Daten</Menuepunkt>}
-            <Menuepunkt ziel="/anzeige" symbol={<ALargeSmall />}>Anzeige</Menuepunkt>
-            <Aktualisieren variant="ghost" className="h-auto max-h-12 min-h-11 w-full flex-1 justify-start gap-3 rounded-lg px-3 has-[>svg]:px-3 text-base pointer-fine:min-h-8 [&_svg]:size-5" />
-          </nav>
+          <Seitenmenue />
           <Speicherstatus className="shrink-0 px-2" />
           {/* Außerhalb des rollenden Menüs, damit er immer zu sehen ist. */}
           <VerbesserungVorschlagen className="shrink-0 border-input bg-card px-3" />
@@ -117,8 +92,8 @@ export function Rahmen({ children }: { children: ReactNode }) {
           className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t bg-leiste pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
         >
           <Reiter ziel="/" symbol={<House />}>Start</Reiter>
-          <Reiter ziel={person ? `/person/${person}` : "/"} aktivBei="/person" symbol={<UserRound />}>Person</Reiter>
           <Reiter ziel="/baum" symbol={<Network />}>Baum</Reiter>
+          <Reiter ziel="/personen" aktivBei={PERSONEN} symbol={<UsersRound />}>Personen</Reiter>
           <Reiter ziel="/mehr" symbol={<Menu />}>Mehr</Reiter>
         </nav>
 
@@ -134,6 +109,47 @@ export function Rahmen({ children }: { children: ReactNode }) {
         <ScrollRestoration getKey={stelleImVerlauf} />
       </div>
     </WegKontext>
+  );
+}
+
+// Seiten, die zu einem Menüpunkt gehören, auch wenn sie anders heißen.
+const PERSONEN = ["/personen", "/person"];
+const EINSTELLUNGEN = ["/einstellungen", "/anzeige", "/verlauf", "/bearbeiter", "/einlesen", "/zurueckspielen", "/auswertung"];
+
+/** Am PC: Die wichtigsten Punkte stehen oben fest, die Einstellungen unten, dazwischen rollen die Gruppen. */
+function Seitenmenue() {
+  const id = useId();
+  const { gast } = useStand();
+  const gruppen = useMenuegruppen();
+  return (
+    // Als Maß für `niedrig`: Bleibt zu wenig Höhe, rollt das ganze Menü statt nur der Mitte.
+    <nav aria-label="Hauptmenü" className="@container-[size] -mx-1 min-h-0 flex-1">
+      <div className="flex h-full flex-col niedrig:overflow-y-auto">
+        <div className="shrink-0 border-b px-1 py-1">
+          <Menuepunkt ziel="/" symbol={<House />}>Startseite</Menuepunkt>
+          <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
+          <Menuepunkt ziel="/personen" aktivBei={PERSONEN} symbol={<UsersRound />}>Alle Personen</Menuepunkt>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-1 niedrig:flex-none niedrig:overflow-visible">
+          {gruppen.map(({ titel, punkte }, i) => (
+            <div key={titel} role="group" aria-labelledby={`${id}-${i}`}>
+              <p id={`${id}-${i}`} className="px-3 pt-1 leading-tight font-semibold text-muted-foreground">{titel}</p>
+              {punkte.map((p) => <Menuepunkt key={p.ziel} ziel={p.ziel} symbol={p.symbol}>{p.name}</Menuepunkt>)}
+            </div>
+          ))}
+        </div>
+        <div className="shrink-0 border-t px-1 py-1">
+          {gast ? (
+            <>
+              <Menuepunkt ziel="/anzeige" symbol={<ALargeSmall />}>Anzeige</Menuepunkt>
+              <Aktualisieren variant="ghost" className="h-auto min-h-11 w-full justify-start gap-3 rounded-lg px-3 text-base has-[>svg]:px-3 pointer-fine:min-h-8 [&_svg]:size-5" />
+            </>
+          ) : (
+            <Menuepunkt ziel="/einstellungen" aktivBei={EINSTELLUNGEN} symbol={<Settings />}>Einstellungen</Menuepunkt>
+          )}
+        </div>
+      </div>
+    </nav>
   );
 }
 
@@ -156,39 +172,39 @@ function useMitgeschriebenerWeg(): Weg {
 
 interface PunktProps {
   ziel: string;
-  /** Pfadanfang, bei dem der Punkt hervorgehoben ist, falls er vom Ziel abweicht. */
-  aktivBei?: string;
+  /** Pfadanfänge, bei denen der Punkt hervorgehoben ist, falls sie vom Ziel abweichen. */
+  aktivBei?: readonly string[];
   symbol: ReactNode;
   children: ReactNode;
 }
 
-function useAktiv(ziel: string, aktivBei = ziel): boolean {
+function useAktiv(ziel: string, aktivBei: readonly string[] = [ziel]): boolean {
   const { pathname } = useLocation();
-  return aktivBei === "/" ? pathname === "/" : pathname === aktivBei || pathname.startsWith(`${aktivBei}/`);
+  return aktivBei.some((anfang) => pathname === anfang || (anfang !== "/" && pathname.startsWith(`${anfang}/`)));
 }
 
 function Menuepunkt({ ziel, aktivBei, symbol, children }: PunktProps) {
   const aktiv = useAktiv(ziel, aktivBei);
   return (
-    <NavLink
+    <Link
       to={ziel}
       aria-current={aktiv ? "page" : undefined}
       className={cn(
-        // Bei wenig Höhe rücken die Punkte zusammen; mit dem Finger bedient bleiben sie 44 px hoch.
-        "flex max-h-12 min-h-11 flex-1 items-center gap-3 rounded-lg px-3 pointer-fine:min-h-8 font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5",
+        // Mit der Maus genügen 32 px; mit dem Finger bedient bleiben es 44 px.
+        "flex min-h-11 items-center gap-3 rounded-lg px-3 pointer-fine:min-h-[max(32px,1.9rem)] font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5",
         aktiv && "bg-primary text-primary-foreground hover:bg-primary",
       )}
     >
       {symbol}
       {children}
-    </NavLink>
+    </Link>
   );
 }
 
 function Reiter({ ziel, aktivBei, symbol, children }: PunktProps) {
   const aktiv = useAktiv(ziel, aktivBei);
   return (
-    <NavLink
+    <Link
       to={ziel}
       aria-current={aktiv ? "page" : undefined}
       className={cn(
@@ -198,7 +214,7 @@ function Reiter({ ziel, aktivBei, symbol, children }: PunktProps) {
     >
       {symbol}
       {children}
-    </NavLink>
+    </Link>
   );
 }
 

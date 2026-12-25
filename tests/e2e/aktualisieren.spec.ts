@@ -71,7 +71,7 @@ test("Nie mitten in einer Eingabe: Text, Fenster und Formular halten das Neulade
   expect(await alteSeite(page)).toBe(true);
   await page.keyboard.press("Escape");
 
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await warte();
   expect(await alteSeite(page)).toBe(true);
   // Zurück auf einer Seite zum Ansehen und in Ruhe klappt es.
@@ -91,7 +91,7 @@ test("Mit ungesicherten Änderungen wartet die App, bis Google Drive sie hat", a
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
   await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
   google.netz = false;
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await page.getByLabel("Titel", { exact: true }).fill("Musters Ahnen");
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await page.goto("./#/personen");
@@ -135,21 +135,21 @@ test("Aktualisieren holt den neuesten Stand und fragt, wenn etwas nicht gesicher
   await page.getByLabel("Datei").setInputFiles("tests/fixtures/familie-muster.ged");
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
   await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
-  await page.goto("./#/mehr");
+  await page.goto("./#/einstellungen");
   const knopf = page.getByRole("button", { name: "Aktualisieren" }).filter({ visible: true }).first();
   await Promise.all([page.waitForEvent("load"), knopf.click()]);
 
   google.netz = false;
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await page.getByLabel("Titel", { exact: true }).fill("Musters Ahnen");
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
-  await page.goto("./#/mehr");
+  await page.goto("./#/einstellungen");
   await knopf.click();
   const frage = page.getByRole("alertdialog");
   await expect(frage).toContainText("noch nicht in Google Drive", { timeout: 15_000 });
   // Der Browser fragt nicht noch einmal, und die Änderung ist noch da.
   page.on("dialog", () => { throw new Error("Doppelte Nachfrage"); });
   await Promise.all([page.waitForEvent("load"), frage.getByRole("button", { name: "Aktualisieren" }).click()]);
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await expect(page.getByLabel("Titel", { exact: true })).toHaveValue("Musters Ahnen");
 });

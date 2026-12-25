@@ -89,7 +89,7 @@ test("dauerhaft: einmal anmelden, danach nach Stunden und nach dem Schließen we
   expect(dauer.anmeldungen).toBe(1);
 
   // Trennen meldet auch dauerhaft ab.
-  await neu.goto("./#/daten");
+  await neu.goto("./#/einstellungen");
   await neu.getByRole("button", { name: "Verbindung trennen" }).click();
   await expect.poll(async () => (await context.cookies("https://localhost:4173/")).filter((c) => c.name === "__Host-dauer").length).toBe(0);
 });

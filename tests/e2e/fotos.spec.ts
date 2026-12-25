@@ -43,8 +43,7 @@ test("viele Fotos: Vorschlag, bestätigen, in Drive samt Original, auf dem zweit
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Alois’ Ahnenbuch" })).toBeVisible();
 
-  await page.goto("./#/daten");
-  await page.getByRole("link", { name: "Fotos hinzufügen" }).click();
+  await page.goto("./#/fotos");
   await page.getByLabel(/^Fotos auswählen/).setInputFiles([
     await bild(page, "fritz am hof.JPG", "#7a5"),
     await bild(page, "Thomas Muster 1.jpg", "#57a"),
@@ -101,7 +100,7 @@ test("Foto auf der Personenkarte: hinzufügen, beschriften, löschen und zurück
   await page.getByRole("button", { name: "Foto löschen" }).click();
   await page.getByRole("button", { name: "Löschen", exact: true }).click();
   await expect(page.getByRole("button", { name: "Vor dem Hof ansehen" })).toBeHidden();
-  await page.goto("./#/daten");
+  await page.goto("./#/einstellungen");
   await page.getByRole("button", { name: /Foto Vor dem Hof/ }).click();
   await page.goto("./#/person/p_peter");
   await expect(page.getByRole("button", { name: "Vor dem Hof ansehen" })).toBeVisible();

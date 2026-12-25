@@ -24,11 +24,11 @@ import { Aelteste } from "@/views/Aelteste";
 import { AllePersonen } from "@/views/AllePersonen";
 import { Auswertung } from "@/views/Auswertung";
 import { Bitten } from "@/views/Bitten";
-import { Daten } from "@/views/Daten";
 import { Einlesen } from "@/views/Einlesen";
 import { Ergaenzen } from "@/views/Ergaenzen";
 import { Ergaenzungen } from "@/views/Ergaenzungen";
 import { FamilienLink } from "@/views/FamilienLink";
+import { Einstellungen } from "@/views/Einstellungen";
 import { FotosEinlesen } from "@/views/FotosEinlesen";
 import { Gast } from "@/views/Gast";
 import { Gastseite } from "@/views/Gastseite";
@@ -309,7 +309,9 @@ function Ansichten() {
               <Route path="/verlauf" element={<Verlauf />} />
               <Route path="/orte" element={<Orte />} />
               <Route path="/orte/:schluessel" element={<OrtZuordnen />} />
-              <Route path="/daten" element={<Daten />} />
+              <Route path="/einstellungen" element={<Einstellungen />} />
+              {/* Hieß bis 0.52.0 so; alte Lesezeichen sollen weiter passen. */}
+              <Route path="/daten" element={<Navigate to="/einstellungen" replace />} />
               <Route path="/fotos" element={<FotosEinlesen />} />
               <Route path="/pruefliste" element={<Pruefliste />} />
             </>
@@ -329,7 +331,7 @@ function NeuEinlesen() {
   return (
     <Einlesen
       bisher={baum}
-      onAbbrechen={() => void navigiere("/daten")}
+      onAbbrechen={() => void navigiere("/einstellungen")}
       onFertig={(neu, hinweise) => {
         ersetze("Stammbaum eingelesen", behalteFotos(neu, baum), hinweise);
         void navigiere("/");
@@ -342,13 +344,13 @@ function Zurueckspielen() {
   const { baum, ersetze, fotos, drive } = useStand();
   const navigiere = useNavigate();
   const verbunden = !!drive && ["gespeichert", "speichert"].includes(drive.stand);
-  if (drive?.geteiltVon) return <Navigate to="/daten" replace />;
+  if (drive?.geteiltVon) return <Navigate to="/einstellungen" replace />;
   return (
     <SicherungZurueckspielen
       bisher={baum}
       fotos={fotos}
       sichereVorher={verbunden ? drive.sichereJetzt : undefined}
-      onAbbrechen={() => void navigiere("/daten")}
+      onAbbrechen={() => void navigiere("/einstellungen")}
       onFertig={(neu) => {
         const derselbe = Object.keys(neu.personen).some((id) => id in baum.personen);
         ersetze("Sicherung zurückgespielt", neu, derselbe ? undefined : []);
