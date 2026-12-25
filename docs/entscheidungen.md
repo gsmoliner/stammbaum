@@ -154,3 +154,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | Die App lädt eine neue Fassung in einem ruhigen Moment von selbst (ersetzt „nie von selbst“) | Der Hauptnutzer übersieht den Hinweis, und der Verwalter kann nicht aus der Ferne eingreifen. Preis: Ein Fehler kommt schneller an, und „Rückgängig“ geht dabei verloren; der Änderungsverlauf bleibt. |
 | 2026-12-25 | Nur auf aufgezählten Seiten zum Ansehen, statt Formulare auszunehmen | Eine vergessene neue Seite wartet dann nur auf den Knopf, statt Eingaben zu verlieren. |
 | 2026-12-25 | Höchstens ein Versuch pro Stunde | Bei sehr schlechtem Netz liefert das Gerät weiter die alte Fassung; die App würde sonst immer wieder neu laden. |
+| 2026-12-25 | Logo „A“ als Baum, im Browser-Tab vereinfacht (`favicon.svg`), sonst mit allen Blättern (`logo.svg`) | Vom Verwalter aus vier Entwürfen gewählt. In 16 Pixeln verschwimmen feine Blätter und Wurzeln. |
+| 2026-12-25 | Das Logo nicht im Anmeldefenster von Google hinterlegen | Ein Logo löst dort eine Prüfung der App durch Google aus. |

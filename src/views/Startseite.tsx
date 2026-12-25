@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
 import { AeltesteKarte } from "@/components/AeltesteKarte";
 import { Gedenktage } from "@/components/Gedenktage";
+import { Logo } from "@/components/Logo";
 import { PersonenSuche, SuchDialog } from "@/components/PersonenSuche";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
@@ -26,7 +27,11 @@ export function Startseite() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-6 kompakt:py-5">
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
-        <h1 className="text-4xl font-semibold sm:max-lg:text-5xl">{titelVon(baum)}</h1>
+        <div className="flex min-w-0 items-center gap-3">
+          {/* Am PC steht es schon in der Seitenleiste. */}
+          <Logo className="size-12 lg:hidden" />
+          <h1 className="min-w-0 text-4xl font-semibold sm:max-lg:text-5xl">{titelVon(baum)}</h1>
+        </div>
         <p className="text-lg text-muted-foreground">
           {Object.keys(baum.personen).length} Personen · {Object.keys(baum.familien).length} Familien
         </p>

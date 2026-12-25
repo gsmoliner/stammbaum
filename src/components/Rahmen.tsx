@@ -2,6 +2,7 @@ import { ALargeSmall, BookOpen, ChartGantt, Database, Fan, GalleryHorizontalEnd,
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { Aktualisieren, NeueFassung, WurdeAktualisiert } from "@/components/Aktualisieren";
+import { Logo } from "@/components/Logo";
 import { Mitschrift } from "@/components/Mitschrift";
 import { NutzungHinweis } from "@/components/Nutzung";
 import { SuchDialog } from "@/components/PersonenSuche";
@@ -41,7 +42,10 @@ export function Rahmen({ children }: { children: ReactNode }) {
       <Mitschrift />
       <div className="min-h-dvh lg:grid print:block lg:grid-cols-[min(17rem,22vw)_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-dvh flex-col gap-2 border-r bg-leiste p-3 lg:flex print:hidden">
-          <p className="px-2 pt-1 font-serif text-2xl leading-tight font-semibold">{titelVon(baum)}</p>
+          <div className="flex items-center gap-2.5 px-2 pt-1">
+            <Logo />
+            <p className="min-w-0 font-serif text-2xl leading-tight font-semibold wrap-break-word">{titelVon(baum)}</p>
+          </div>
           {drive?.geteiltVon && <p className="-mt-2 px-2 leading-snug text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
           <Speicherampel className="shrink-0" />
           {/* Die Startseite hat selbst ein Suchfeld. Strg+K geht überall. */}
