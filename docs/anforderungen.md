@@ -13,8 +13,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **PC zuerst:** Seitenleiste links (Navigation), Inhalt in der Mitte, Details rechts (ein- und ausklappbar).
 - **Handy:** eine Spalte, untere Navigationsleiste mit höchstens 4 Punkten (Start, Baum, Personen, Mehr).
   Baumansichten am Handy nur ansehen, nicht bearbeiten.
-- **Menü:** „Startseite“, „Stammbaum“, „Alle Personen“ stehen oben fest, „Einstellungen“ unten. Dazwischen rollen drei Gruppen:
-  „Entdecken“, „Zeigen und teilen“, „Ergänzen“; am Handy dieselben unter „Mehr“. Reicht die Höhe nicht, rollt alles gemeinsam.
+- **Menü:** „Startseite“, „Stammbaum“, „Alle Personen“ stehen oben fest, „Einstellungen“ unten. Dazwischen stehen drei Gruppen:
+  „Entdecken“, „Zeigen und teilen“, „Ergänzen“; am Handy dieselben unter „Mehr“. Reicht die Höhe
+  am Computer nicht für alle, ist immer nur eine Gruppe offen: die der geöffneten Seite, sonst die zuletzt gewählte. Bei „Mittel“ ist ab
+  rund 860 px Fensterhöhe alles offen, gerollt wird erst unter rund 580 px.
   „Alle Personen“ ist auch auf jeder Personenseite markiert. Gäste haben statt der Einstellungen „Anzeige“ und „Aktualisieren“.
 - **Einstellungen** (bis 0.52.0 „Daten“, die alte Adresse führt weiter hin): eine Seite mit „Aussehen“, „Speichern und Sichern“,
   „App und Gerät“ und, zugeklappt, „Selten gebraucht“.
@@ -44,7 +46,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   die Mitte, gleitet der Baum dorthin, die vorige Person bleibt kurz markiert.
 - **Rückgängig** für die letzte Änderung, sichtbar nach jedem Speichern („Gespeichert · Rückgängig“).
 - **Speicher-Ampel** immer sichtbar (am PC oben in der Seitenleiste, am Handy als Zeichen neben der Suche, bei Rot samt
-  Text): grün „In Google Drive gesichert“ mit Uhrzeit, gelb „Wird gespeichert …“ oder „Alles gesichert“,
+  Text): grün „In Google Drive gesichert“ mit Uhrzeit (in der Seitenleiste kurz „Gesichert · 14:30“), gelb „Wird gespeichert …“ oder „Alles gesichert“,
   wenn die Anmeldung abgelaufen, das Internet weg oder Drive gestört ist (mit „Wieder verbinden“), rot „Noch nicht in Google Drive“ mit
   Zahl der offenen Änderungen und Knopf „Jetzt sichern“. Beim Schließen fragt der Browser nach, solange etwas offen ist.
 
@@ -267,7 +269,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Anzeige
 - Seite „Anzeige“, auch für Gäste, gilt je Gerät: Größe Kompakt, Klein, Mittel, Normal, Groß, Sehr groß (Schrift, Knöpfe und Kästchen im Baum).
   Voreingestellt ist am Handy Kompakt (Schrift 16 px, weniger Abstand, Tippflächen mindestens 44 px), am Computer
-  Mittel (17 px), am Tablet Normal (18 px). Das Menü links rückt am Computer bei wenig Höhe zusammen (Zeilen ab 32 px);
+  Mittel (17 px), am Tablet Normal (18 px). Ein Laptop mit Touchscreen und Maus gilt als Computer. Im Menü links
+  sind die Zeilen am Computer rund 32 px hoch, die Schnellsuche rund 36 px;
   Farben Hell (Voreinstellung), Warm, Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Dunkel, Nacht, Hoher Kontrast oder wie
   das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.
 
@@ -298,7 +301,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Beispiel. Ein Hinweis steht auf jeder Seite, bis man „Verstanden“ oder „Ausschalten“ tippt; Schalter in den „Einstellungen“.
 - Aufgezeichnet: Seiten, Knöpfe, Dauer, begonnene und abgebrochene Abläufe, vergebliches Tippen, Suchen ohne Treffer, Fehler,
   Gerät. Namen kommen nur aus festen Listen im Code; Unbekanntes heißt „anderer Knopf“.
-- „Verbesserung vorschlagen“: am Computer fest unten links, am Handy oben unter „Mehr“; mitgeschickt wird die Seite davor.
+- „Verbesserung vorschlagen“: am Computer als Glühbirne neben „Einstellungen“, am Handy oben unter „Mehr“; mitgeschickt wird die Seite davor.
   Ohne Verbindung bleibt der Vorschlag liegen und geht später von selbst hinaus.
 - „Auswertung“ (in den „Einstellungen“) mit dem Code des Briefkastens: je Gerät Version (aktuell/veraltet) und zuletzt offen, Vorschläge, Abläufe, wo es hakt, Schritt für Schritt je Tag,
   alles als Text kopierbar.

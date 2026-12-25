@@ -1,9 +1,9 @@
-import { ALargeSmall, House, Menu, Network, Search, Settings, Undo2, UsersRound } from "lucide-react";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { ALargeSmall, ChevronDown, House, Menu, Network, Search, Settings, Undo2, UsersRound } from "lucide-react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { Aktualisieren, NeueFassung, WurdeAktualisiert } from "@/components/Aktualisieren";
 import { Logo } from "@/components/Logo";
-import { useMenuegruppen } from "@/components/menue";
+import { useMenuegruppen, type Menuegruppe } from "@/components/menue";
 import { Mitschrift } from "@/components/Mitschrift";
 import { NutzungHinweis } from "@/components/Nutzung";
 import { SuchDialog } from "@/components/PersonenSuche";
@@ -42,15 +42,15 @@ export function Rahmen({ children }: { children: ReactNode }) {
         <aside className="sticky top-0 hidden h-dvh flex-col gap-2 border-r bg-leiste p-3 lg:flex print:hidden">
           <div className="flex items-center gap-2.5 px-2 pt-1">
             <Logo />
-            <p className="min-w-0 font-serif text-2xl leading-tight font-semibold wrap-break-word">{titelVon(baum)}</p>
+            <p className="min-w-0 font-serif text-xl leading-tight font-semibold wrap-break-word">{titelVon(baum)}</p>
           </div>
           {drive?.geteiltVon && <p className="-mt-2 px-2 leading-snug text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
-          <Speicherampel className="shrink-0" />
+          <Speicherampel knapp className="shrink-0" />
           {/* Die Startseite hat selbst ein Suchfeld. Strg+K geht überall. */}
           {(gast || pathname !== "/") && (
             <Button
               variant="outline"
-              className="justify-start border-input bg-card px-3 font-normal"
+              className="justify-start border-input bg-card px-3 font-normal any-pointer-fine:h-9"
               onClick={() => setzeSucheOffen(true)}
             >
               <Search aria-hidden="true" />
@@ -60,8 +60,6 @@ export function Rahmen({ children }: { children: ReactNode }) {
           )}
           <Seitenmenue />
           <Speicherstatus className="shrink-0 px-2" />
-          {/* Außerhalb des rollenden Menüs, damit er immer zu sehen ist. */}
-          <VerbesserungVorschlagen className="shrink-0 border-input bg-card px-3" />
         </aside>
 
         <div className="flex min-w-0 flex-col pb-20 lg:pb-0 print:pb-0">
@@ -116,42 +114,107 @@ export function Rahmen({ children }: { children: ReactNode }) {
 const PERSONEN = ["/personen", "/person"];
 const EINSTELLUNGEN = ["/einstellungen", "/anzeige", "/verlauf", "/bearbeiter", "/einlesen", "/zurueckspielen", "/auswertung"];
 
-/** Am PC: Die wichtigsten Punkte stehen oben fest, die Einstellungen unten, dazwischen rollen die Gruppen. */
+/** Am PC: Die wichtigsten Punkte stehen oben fest, die Einstellungen unten, dazwischen die Gruppen. */
 function Seitenmenue() {
   const id = useId();
+  const { pathname } = useLocation();
   const { gast } = useStand();
   const gruppen = useMenuegruppen();
+  const { menue, oben, unten, eng } = useEng(gruppen);
+
+  // Ist es eng, steht immer nur eine Gruppe offen: die der geöffneten Seite, sonst die zuletzt benutzte.
+  const hier = gruppen.find((g) => g.punkte.some((p) => gehoertZu(pathname, [p.ziel])))?.titel;
+  const [offen, setzeOffen] = useState(hier ?? gruppen[0]?.titel);
+  const [zuletztHier, setzeZuletztHier] = useState(hier);
+  if (hier !== zuletztHier) {
+    setzeZuletztHier(hier);
+    if (hier) setzeOffen(hier);
+  }
+
   return (
     // Als Maß für `niedrig`: Bleibt zu wenig Höhe, rollt das ganze Menü statt nur der Mitte.
-    <nav aria-label="Hauptmenü" className="@container-[size] -mx-1 min-h-0 flex-1">
+    <nav ref={menue} aria-label="Hauptmenü" className="@container-[size] -mx-1 min-h-0 flex-1">
       <div className="flex h-full flex-col niedrig:overflow-y-auto">
-        <div className="shrink-0 border-b px-1 py-1">
+        <div ref={oben} className="shrink-0 border-b px-1 py-1">
           <Menuepunkt ziel="/" symbol={<House />}>Startseite</Menuepunkt>
           <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
           <Menuepunkt ziel="/personen" aktivBei={PERSONEN} symbol={<UsersRound />}>Alle Personen</Menuepunkt>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-1 niedrig:flex-none niedrig:overflow-visible">
-          {gruppen.map(({ titel, punkte }, i) => (
-            <div key={titel} role="group" aria-labelledby={`${id}-${i}`}>
-              <p id={`${id}-${i}`} className="px-3 pt-1 leading-tight font-semibold text-muted-foreground">{titel}</p>
-              {punkte.map((p) => <Menuepunkt key={p.ziel} ziel={p.ziel} symbol={p.symbol}>{p.name}</Menuepunkt>)}
-            </div>
-          ))}
+        <div className="min-h-0 flex-1 overflow-y-auto px-1 niedrig:flex-none niedrig:overflow-visible">
+          {gruppen.map(({ titel, neu, punkte }, i) => {
+            const auf = !eng || offen === titel;
+            return (
+              <div key={titel} role="group" aria-labelledby={`${id}-${i}`}>
+                {eng ? (
+                  <button
+                    type="button"
+                    id={`${id}-${i}`}
+                    aria-expanded={auf}
+                    onClick={() => setzeOffen(auf ? undefined : titel)}
+                    className={cn(ZEILE, "w-full justify-between text-left font-semibold text-muted-foreground")}
+                  >
+                    <span>
+                      {titel}
+                      {neu && !auf && <span className="text-foreground"> · {neu}</span>}
+                    </span>
+                    <ChevronDown aria-hidden="true" className={cn("shrink-0", auf && "rotate-180")} />
+                  </button>
+                ) : (
+                  <p id={`${id}-${i}`} className="flex h-6 items-end px-3 leading-tight font-semibold text-muted-foreground">{titel}</p>
+                )}
+                {auf && punkte.map((p) => <Menuepunkt key={p.ziel} ziel={p.ziel} symbol={p.symbol}>{p.name}</Menuepunkt>)}
+              </div>
+            );
+          })}
         </div>
-        <div className="shrink-0 border-t px-1 py-1">
+        <div ref={unten} className="shrink-0 border-t px-1 py-1">
           {gast ? (
             <>
               <Menuepunkt ziel="/anzeige" symbol={<ALargeSmall />}>Anzeige</Menuepunkt>
-              <Aktualisieren variant="ghost" className="h-auto min-h-11 w-full justify-start gap-3 rounded-lg px-3 text-base has-[>svg]:px-3 pointer-fine:min-h-8 [&_svg]:size-5" />
+              <Aktualisieren variant="ghost" className="h-auto min-h-11 w-full justify-start gap-3 rounded-lg px-3 text-base has-[>svg]:px-3 any-pointer-fine:min-h-8 [&_svg]:size-5" />
             </>
           ) : (
-            <Menuepunkt ziel="/einstellungen" aktivBei={EINSTELLUNGEN} symbol={<Settings />}>Einstellungen</Menuepunkt>
+            <div className="flex items-stretch gap-1 *:first:flex-1">
+              <Menuepunkt ziel="/einstellungen" aktivBei={EINSTELLUNGEN} symbol={<Settings />}>Einstellungen</Menuepunkt>
+              <VerbesserungVorschlagen nurZeichen className="h-auto border-input bg-card px-3 has-[>svg]:px-3" />
+            </div>
           )}
         </div>
       </div>
     </nav>
   );
 }
+
+/**
+ * Hat das Menü mit allen Gruppen offen nicht Platz? Gerechnet statt am Überstand gemessen: Der verschwindet, sobald
+ * zugeklappt ist, und das Menü spränge hin und her.
+ */
+function useEng(gruppen: Menuegruppe[]) {
+  const menue = useRef<HTMLElement>(null);
+  const oben = useRef<HTMLDivElement>(null);
+  const unten = useRef<HTMLDivElement>(null);
+  const [eng, setzeEng] = useState(false);
+  const zeilen = gruppen.reduce((summe, g) => summe + g.punkte.length, 0);
+  const titel = gruppen.length;
+  useLayoutEffect(() => {
+    const miss = () => {
+      const zeile = oben.current!.querySelector("a")!.getBoundingClientRect().height;
+      const hoch = parseFloat(getComputedStyle(document.documentElement).fontSize) * GRUPPENTITEL;
+      const noetig = oben.current!.offsetHeight + unten.current!.offsetHeight + zeilen * zeile + titel * hoch;
+      // Unter `lg` ist die Leiste ausgeblendet und hat keine Höhe.
+      if (menue.current!.clientHeight > 0) setzeEng(Math.ceil(noetig) > menue.current!.clientHeight);
+    };
+    miss();
+    const waechter = new ResizeObserver(miss);
+    // Oben ändert sich die Höhe mit der Schriftgröße, unten mit der Glühbirne.
+    for (const teil of [menue, oben, unten]) waechter.observe(teil.current!);
+    return () => waechter.disconnect();
+  }, [zeilen, titel]);
+  return { menue, oben, unten, eng };
+}
+
+/** Höhe eines Gruppentitels in rem, gleich `h-6`. */
+const GRUPPENTITEL = 1.5;
 
 const WEG = "weg";
 
@@ -180,8 +243,15 @@ interface PunktProps {
 
 function useAktiv(ziel: string, aktivBei: readonly string[] = [ziel]): boolean {
   const { pathname } = useLocation();
-  return aktivBei.some((anfang) => pathname === anfang || (anfang !== "/" && pathname.startsWith(`${anfang}/`)));
+  return gehoertZu(pathname, aktivBei);
 }
+
+const gehoertZu = (pathname: string, anfaenge: readonly string[]) =>
+  anfaenge.some((anfang) => pathname === anfang || (anfang !== "/" && pathname.startsWith(`${anfang}/`)));
+
+// Mit der Maus genügen 32 px; nur mit dem Finger bedient bleiben es 44 px.
+const ZEILE =
+  "flex min-h-11 items-center gap-3 rounded-lg px-3 any-pointer-fine:min-h-[max(32px,1.9rem)] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5";
 
 function Menuepunkt({ ziel, aktivBei, symbol, children }: PunktProps) {
   const aktiv = useAktiv(ziel, aktivBei);
@@ -190,8 +260,8 @@ function Menuepunkt({ ziel, aktivBei, symbol, children }: PunktProps) {
       to={ziel}
       aria-current={aktiv ? "page" : undefined}
       className={cn(
-        // Mit der Maus genügen 32 px; mit dem Finger bedient bleiben es 44 px.
-        "flex min-h-11 items-center gap-3 rounded-lg px-3 pointer-fine:min-h-[max(32px,1.9rem)] font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5",
+        ZEILE,
+        "font-medium",
         aktiv && "bg-primary text-primary-foreground hover:bg-primary",
       )}
     >

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { chromium, expect, test, type Page } from "@playwright/test";
 import { pruefeLesbarkeit } from "./lesbarkeit";
 
 test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("beispiel", "1")));
@@ -96,27 +96,60 @@ for (const groesse of ["kompakt", "klein", "mittel"]) {
   });
 }
 
-test("Menü links passt am üblichen Laptop ohne Rollen auf den Schirm", async ({ page, isMobile }) => {
+const menueLinks = (page: Page) => page.getByRole("complementary").getByRole("navigation", { name: "Hauptmenü" });
+/** So viele Punkte müsste man im Menü rollen. */
+const zuRollen = (page: Page) =>
+  menueLinks(page).evaluate((el) => Math.max(...[...el.querySelectorAll("*")].filter((e) => getComputedStyle(e).overflowY === "auto").map((e) => e.scrollHeight - e.clientHeight)));
+
+test("Menü links kommt ohne Rollen aus: hoch ganz offen, niedrig mit einer offenen Gruppe", async ({ page, isMobile }) => {
   test.skip(isMobile, "nur am PC");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("./");
-  const menue = page.getByRole("complementary").getByRole("navigation", { name: "Hauptmenü" });
-  await expect(menue).toBeVisible();
-  const ueberstand = () => menue.evaluate((el) => Math.max(...[el, ...el.querySelectorAll("*")].filter((e) => getComputedStyle(e).overflowY === "auto").map((e) => e.scrollHeight - e.clientHeight)));
-  expect(await ueberstand()).toBeLessThanOrEqual(0);
+  const menue = menueLinks(page);
+  const punkt = (name: string) => menue.getByRole("link", { name, exact: true });
+  await expect(punkt("Startseite")).toBeVisible();
+  expect(await zuRollen(page)).toBeLessThanOrEqual(0);
+  await expect(menue.getByRole("button", { name: "Entdecken" })).toHaveCount(0);
+  await expect(punkt("Zeitleiste")).toBeVisible();
+  await expect(punkt("WikiTree-Suche")).toBeVisible();
 
-  // Niedriger bleiben die wichtigsten Punkte und die Einstellungen stehen, während die Mitte rollt.
   await page.setViewportSize({ width: 1257, height: 650 });
-  expect(await ueberstand()).toBeGreaterThan(0);
-  await menue.getByRole("link", { name: "WikiTree-Suche" }).scrollIntoViewIfNeeded();
-  for (const name of ["Startseite", "Stammbaum", "Alle Personen", "WikiTree-Suche", "Einstellungen"]) {
-    await expect(menue.getByRole("link", { name, exact: true })).toBeInViewport({ ratio: 1 });
-  }
+  const entdecken = menue.getByRole("button", { name: "Entdecken" });
+  const ergaenzen = menue.getByRole("button", { name: "Ergänzen" });
+  await expect(entdecken).toHaveAttribute("aria-expanded", "true");
+  await expect(ergaenzen).toHaveAttribute("aria-expanded", "false");
+  await ergaenzen.click();
+  await expect(punkt("Zeitleiste")).toHaveCount(0);
+  expect(await zuRollen(page)).toBeLessThanOrEqual(0);
+  for (const name of ["Startseite", "Stammbaum", "Alle Personen", "WikiTree-Suche", "Einstellungen"]) await expect(punkt(name)).toBeInViewport({ ratio: 1 });
+  await pruefeLesbarkeit(page);
+  // Die Gruppe der geöffneten Seite geht von selbst auf, und zugeklappt bleibt sie, bis man sie braucht.
+  await page.goto("./#/zeitleiste");
+  await expect(punkt("Zeitleiste")).toHaveAttribute("aria-current", "page");
+  await entdecken.click();
+  await expect(punkt("Zeitleiste")).toHaveCount(0);
+
   // Ganz niedrig bliebe der Mitte zu wenig Platz: Dann rollt alles gemeinsam.
-  await page.setViewportSize({ width: 1257, height: 480 });
-  await menue.getByRole("link", { name: "Einstellungen" }).scrollIntoViewIfNeeded();
-  await expect(menue.getByRole("link", { name: "Einstellungen" })).toBeInViewport({ ratio: 1 });
-  await expect(menue.getByRole("link", { name: "Startseite" })).not.toBeInViewport();
+  await page.setViewportSize({ width: 1257, height: 400 });
+  await punkt("Einstellungen").scrollIntoViewIfNeeded();
+  await expect(punkt("Einstellungen")).toBeInViewport({ ratio: 1 });
+  await expect(punkt("Startseite")).not.toBeInViewport();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(entdecken).toHaveCount(0);
+  await expect(punkt("Zeitleiste")).toBeVisible();
+});
+
+test("Laptop mit Touchscreen und Maus gilt als Computer", async ({ isMobile, baseURL }) => {
+  test.skip(isMobile, "nur am PC");
+  // Hauptzeigegerät Finger, dazu eine Maus: Das lässt sich nur beim Start des Browsers einstellen.
+  const browser = await chromium.launch({ args: ["--blink-settings=primaryPointerType=2,availablePointerTypes=6"] });
+  const page = await browser.newPage({ baseURL, viewport: { width: 1550, height: 910 } });
+  await page.addInitScript(() => sessionStorage.setItem("beispiel", "1"));
+  await page.goto("./");
+  expect(await page.evaluate(() => [matchMedia("(pointer: coarse)").matches, matchMedia("(any-pointer: fine)").matches])).toEqual([true, true]);
+  expect(await schriftgroesse(page)).toBeCloseTo(17);
+  expect((await menueLinks(page).getByRole("link", { name: "Startseite" }).boundingBox())!.height).toBeLessThan(34);
+  await browser.close();
 });
 
 test("Startseite am Handy: ein Suchfeld, flache Stammperson, kurze Gedenktage, Reiter „Start“", async ({ page, isMobile }) => {
