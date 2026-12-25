@@ -20,7 +20,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Dokumente", "Drucken", "Drucken oder als PDF", "Du arbeitest hier schon mit", "Durchsehen", "E-Mail", "Einen Moment …",
   "Einladen", "Eltern", "Eltern hinzufügen", "Entfernen", "Ergänzungen", "Erledigt", "Ersetzen", "Erste Person",
   "Fächer", "Familie", "Familien-Link", "Familienbuch", "Farben", "Foto aufnehmen", "Foto dazugeben",
-  "Foto hinzufügen", "Foto löschen", "Fotos", "Fotos hinzufügen", "Für andere Ahnenprogramme", "Ganze Karte",
+  "Foto hinzufügen", "Foto löschen", "Fotos", "Fotos hinzufügen", "Für andere Ahnenprogramme", "Ganz nach vorn", "Ganz zurück", "Ganze Karte",
   "Ganzer Bildschirm", "Ganzer Stammbaum", "Geänderte Lebensgeschichten", "Gäste sehen diese Person", "Gäste sehen diese Person nicht",
   "Gemeinsam am Stammbaum", "Gemeinsam bearbeiten", "Geschichte", "Geschwister", "Google Drive",
   "Google Drive ist gerade nicht erreichbar", "Größe", "Großer Baum", "Hauptfoto", "Herunterladen",

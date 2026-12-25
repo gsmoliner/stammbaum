@@ -9,6 +9,7 @@ import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { letzterBaumreiter } from "@/lib/baumreiter";
 import { useGleiten } from "@/lib/gleiten";
 import { hinweisErledigt } from "@/lib/hinweis";
 import { druckmass, useAusschnitt } from "@/lib/ausschnitt";
@@ -32,6 +33,7 @@ export function Baumansicht() {
   const gross = useSearchParams()[0].has("gross");
   const [mitten, setzeMitten] = useState<{ jetzt?: string; vorige?: string }>({});
   if (!Object.keys(baum.personen).length) return <Navigate to="/" replace />;
+  if (schmal && !id && !gross && letzterBaumreiter() === "ganz") return <Navigate to="/baum/alle" replace />;
   const mitteId = id ?? startpersonId(baum) ?? "";
   if (mitten.jetzt !== mitteId) setzeMitten({ jetzt: mitteId, vorige: mitten.jetzt });
   const mitte = baum.personen[mitteId];

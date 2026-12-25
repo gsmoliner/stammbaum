@@ -4,8 +4,8 @@ import { Bildnis } from "@/components/Bildnis";
 import { kurzName, lebensjahre } from "@/model/abfragen";
 import type { Person } from "@/model/typen";
 
-/** Antippbare Zeile mit Bild, Name und Lebensjahren. */
-export function PersonenZeile({ person, zusatz, ziel }: { person: Person; zusatz?: ReactNode; ziel?: string }) {
+/** Antippbare Zeile mit Bild, Name und Lebensjahren, `ende` steht ganz rechts. */
+export function PersonenZeile({ person, zusatz, ziel, ende }: { person: Person; zusatz?: ReactNode; ziel?: string; ende?: ReactNode }) {
   return (
     <Link
       to={ziel ?? `/person/${person.id}`}
@@ -13,6 +13,7 @@ export function PersonenZeile({ person, zusatz, ziel }: { person: Person; zusatz
     >
       <Bildnis person={person} />
       <PersonenAngaben person={person} zusatz={zusatz} />
+      {ende}
     </Link>
   );
 }

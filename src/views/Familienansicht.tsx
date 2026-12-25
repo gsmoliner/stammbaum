@@ -1,11 +1,13 @@
-import { ChevronDown, Expand, Network, Plus, UserRound } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, ChevronsDown, ChevronsUp, Network, Plus, UserRound } from "lucide-react";
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Paarangaben } from "@/components/Angehoerige";
+import { Baumumschalter } from "@/components/Baumumschalter";
 import { Bildnis } from "@/components/Bildnis";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
 import { cn } from "@/lib/utils";
 import {
@@ -26,8 +28,9 @@ import {
 } from "@/model/abfragen";
 import { fehlendeEltern } from "@/model/bearbeiten";
 import type { Familie, Person } from "@/model/typen";
+import { nachkommen, zweigenden } from "@/model/wandern";
 import { useStand } from "@/stand/kontext";
-import { useGemerkt } from "@/stand/weg";
+import { useGemerkt, useWeg, wanderweg } from "@/stand/weg";
 
 interface Props {
   person: Person;
@@ -66,6 +69,8 @@ export function Familienansicht({ person, vorigeId }: Props) {
   return (
     <div className="flex-1 bg-baumflaeche p-3 pb-6 sm:px-[max(0.75rem,calc(50%-18rem))]">
       <h1 className="sr-only">Stammbaum von {kurzName(person)}</h1>
+      <Baumumschalter aktiv="familie" personId={person.id} className="mb-3" />
+      <Wegzeile />
       <div className="animate-in duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
         <h2 className="sr-only">Eltern</h2>
         <ul className="grid grid-cols-2 gap-3">{plaetze.map((p, i) => <li key={i}>{p}</li>)}</ul>
@@ -94,9 +99,10 @@ export function Familienansicht({ person, vorigeId }: Props) {
             <Button asChild variant="outline" className="border-input bg-card">
               <Link to={`/baum/${person.id}?gross=1`}><Network aria-hidden="true" />Großer Baum</Link>
             </Button>
-            <Button asChild variant="outline" className="border-input bg-card">
-              <Link to={`/baum/alle?person=${person.id}`}><Expand aria-hidden="true" />Ganzer Stammbaum</Link>
-            </Button>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2 *:flex-1 empty:hidden">
+            <Zweigsprung person={person} wohin="zurueck" />
+            <Zweigsprung person={person} wohin="vor" />
           </div>
         </section>
 
@@ -134,6 +140,85 @@ export function Familienansicht({ person, vorigeId }: Props) {
   );
 }
 
+/** Der Weg bis hierher; ein Tipp springt zurück. */
+function Wegzeile() {
+  const { baum } = useStand();
+  const weg = wanderweg(baum, useWeg());
+  const zeile = useRef<HTMLOListElement>(null);
+  // Bei einem langen Weg ist das Ende zu sehen.
+  useLayoutEffect(() => {
+    if (zeile.current) zeile.current.scrollLeft = zeile.current.scrollWidth;
+  });
+  if (weg.length < 2) return null;
+  return (
+    <nav aria-label="Weg bis hierher" className="-mt-2 mb-1">
+      <ol ref={zeile} className="flex items-center overflow-x-auto">
+        {weg.map((id, i) => {
+          const p = baum.personen[id]!;
+          const hier = i === weg.length - 1;
+          const name = p.vorname || kurzName(p);
+          return (
+            <Fragment key={id}>
+              {i > 0 && <li aria-hidden="true"><ChevronRight className="size-4 text-muted-foreground" /></li>}
+              <li className="shrink-0">
+                {hier ? (
+                  <span aria-current="true" className="flex min-h-11 items-center px-1.5 font-semibold">{name}</span>
+                ) : (
+                  <Link to={`/baum/${id}`} className="flex min-h-11 min-w-11 items-center justify-center rounded-md px-1.5 text-primary underline underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset">{name}</Link>
+                )}
+              </li>
+            </Fragment>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+const SPRUNG = {
+  zurueck: { name: "Ganz zurück", Symbol: ChevronsUp, frage: "Zu welchem der ältesten Vorfahren?", wie: "zurück" },
+  vor: { name: "Ganz nach vorn", Symbol: ChevronsDown, frage: "Zu wem von den jüngsten Nachkommen?", wie: "nach vorn" },
+};
+
+/** Springt an den Anfang oder das Ende des Zweigs; gibt es dort mehrere, wählt man aus. */
+function Zweigsprung({ person, wohin }: { person: Person; wohin: "zurueck" | "vor" }) {
+  const { baum } = useStand();
+  const [offen, setzeOffen] = useState(false);
+  const enden = useMemo(() => zweigenden(baum, person, wohin), [baum, person, wohin]);
+  const { name, Symbol, frage, wie } = SPRUNG[wohin];
+  if (!enden.length) return null;
+  const inhalt = <><Symbol aria-hidden="true" />{name}</>;
+  if (enden.length === 1) {
+    return <Button asChild variant="outline" className="border-input bg-card"><Link to={`/baum/${enden[0]!.person.id}`}>{inhalt}</Link></Button>;
+  }
+  return (
+    <>
+      <Button variant="outline" className="border-input bg-card" onClick={() => setzeOffen(true)}>{inhalt}</Button>
+      <Dialog open={offen} onOpenChange={setzeOffen}>
+        <DialogContent>
+          <DialogTitle>{name}</DialogTitle>
+          <DialogDescription>{frage}</DialogDescription>
+          <ul className="grid gap-1">
+            {enden.map(({ person: p, generationen }) => (
+              <li key={p.id}>
+                <PersonenZeile person={p} ziel={`/baum/${p.id}`} zusatz={`${generationen === 1 ? "1 Generation" : `${generationen} Generationen`} ${wie}`} />
+              </li>
+            ))}
+          </ul>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/** Wie am Kästchen im großen Baum: Hier geht es weiter. Ohne Pfeil endet der Zweig. */
+const Weiter = ({ hoch, className }: { hoch?: boolean; className?: string }) => (
+  <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-primary bg-card text-foreground", className)}>
+    {hoch ? <ArrowUp aria-hidden="true" className="size-4" /> : <ArrowDown aria-hidden="true" className="size-4" />}
+    <span className="sr-only">{hoch ? "Eltern eingetragen" : "Kinder eingetragen"}</span>
+  </span>
+);
+
 /** Doppelt zur Ehefrau oder zum Ehemann, gestrichelt ohne Heirat, wie im großen Baum. */
 const Strich = ({ art }: { art?: Paarart }) => (
   <div
@@ -146,11 +231,12 @@ const Strich = ({ art }: { art?: Paarart }) => (
 );
 
 function Elternkarte({ person, markiert }: { person: Person; markiert: boolean }) {
+  const { baum } = useStand();
   return (
     <Link
       to={`/baum/${person.id}`}
       className={cn(
-        "flex size-full min-h-32 flex-col items-center gap-1 border-2 p-2 text-center shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+        "relative flex size-full min-h-32 flex-col items-center gap-1 border-2 p-2 text-center shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
         geschlechtsfarbe(person.geschlecht, istVerstorben(person)),
         person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-xl",
         markiert && "animate-woher",
@@ -159,6 +245,7 @@ function Elternkarte({ person, markiert }: { person: Person; markiert: boolean }
       <Bildnis person={person} />
       <span className="max-w-full font-serif text-lg leading-tight font-semibold wrap-break-word hyphens-auto">{kurzName(person)}</span>
       <span className="leading-tight">{kastenzeile(person)}</span>
+      {elternVon(baum, person).length > 0 && <Weiter hoch className="absolute top-2 right-2" />}
     </Link>
   );
 }
@@ -215,11 +302,12 @@ function Familienblock({ familie, person, vorigeId, onNeu }: FamilienblockProps)
 }
 
 function Personenliste({ personen, vorigeId }: { personen: Person[]; vorigeId?: string }) {
+  const { baum } = useStand();
   return (
     <ul className="ml-3 grid gap-2 border-l-2 border-baumlinie pl-3">
       {personen.map((p) => (
         <li key={p.id} className={cn("rounded-xl border bg-card shadow-sm", p.id === vorigeId && "animate-woher")}>
-          <PersonenZeile person={p} ziel={`/baum/${p.id}`} />
+          <PersonenZeile person={p} ziel={`/baum/${p.id}`} ende={nachkommen(baum, p).length > 0 && <Weiter className="ml-auto" />} />
         </li>
       ))}
     </ul>
