@@ -62,4 +62,22 @@ export const briefkasten = {
       throw e;
     }
   },
+  /** Schlitz eines Familien-Links: anlegen oder verlängern. */
+  oeffneSchlitz: async (id: string, code: string) => void (await rufe(`/familie/${id}`, { method: "PUT", code })),
+  /** Danach nimmt der Schlitz nichts mehr an; Briefe darin bleiben. */
+  schliesseSchlitz: async (id: string, code: string) => void (await rufe(`/familie/${id}`, { method: "DELETE", code })),
+  /** Kennungen der wartenden Briefe. */
+  briefe: async (id: string, code: string) => (await (await rufe(`/familie/${id}`, { code })).json()) as string[],
+  /** `undefined`, wenn er schon weg ist: Die Liste hinkt bei Cloudflare bis zu einer Minute nach. */
+  async holeBrief(id: string, brief: string, code: string): Promise<Uint8Array<ArrayBuffer> | undefined> {
+    try {
+      return await bytes(await rufe(`/familie/${id}/${brief}`, { code }));
+    } catch (e) {
+      if (e instanceof BriefkastenFehler && e.grund === "ungueltig") return undefined;
+      throw e;
+    }
+  },
+  entferneBrief: async (id: string, brief: string, code: string) => void (await rufe(`/familie/${id}/${brief}`, { method: "DELETE", code })),
+  schickeBrief: async (id: string, brief: string, inhalt: Uint8Array<ArrayBuffer>) =>
+    void (await rufe(`/familie/${id}/${brief}`, { method: "PUT", body: inhalt })),
 };

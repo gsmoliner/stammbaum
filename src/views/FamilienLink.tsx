@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { PersonenSuche } from "@/components/PersonenSuche";
 import { GeaenderteWahl, Geschichtenwahl } from "@/components/Geschichtenwahl";
+import { BriefkastenCode } from "@/components/BriefkastenCode";
 import { Kasten } from "@/components/Kasten";
 import { Lebendewahl } from "@/components/Lebendewahl";
 import { QrBild } from "@/components/QrBild";
@@ -60,7 +61,7 @@ export function FamilienLink() {
 type Lage = "laedt" | "fremd" | "fehler" | "bereit";
 
 function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink"]; zweigId?: string }) {
-  const { baum: ganzer } = useStand();
+  const { baum: ganzer, drive } = useStand();
   const baum = useMemo(() => ohneVerborgene(ganzer), [ganzer]);
   const verborgene = Object.values(ganzer.personen).filter((p) => p.verborgen).length;
   const [vorfahren, setzeVorfahren] = useState(false);
@@ -72,6 +73,9 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   const [bestaetigt, setzeBestaetigt] = useState<ReadonlySet<string>>(new Set());
   const [stufe, setzeStufe] = useState<Lebende>("name");
   const [ausgenommen, setzeAusgenommen] = useState<string[]>([]);
+  const [vorschlaege, setzeVorschlaege] = useState(true);
+  /** Ob der Briefkasten verbunden ist; `undefined`, solange das nicht bekannt ist. */
+  const [briefkasten, setzeBriefkasten] = useState<boolean>();
   const [wartet, setzeWartet] = useState(false);
   const [meldung, setzeMeldung] = useState("");
   const [abschalten, setzeAbschalten] = useState(false);
@@ -80,6 +84,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
 
   // Nur einmal laden; `zugang` ist bei jeder Änderung am Stammbaum ein neues Objekt.
   const [anfang] = useState(zugang);
+  const [ergaenzungen] = useState(drive?.ergaenzungen);
   useEffect(() => {
     void (async () => {
       try {
@@ -92,13 +97,16 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
           setzeVorfahren(!!da.zweig?.vorfahren);
           setzeStufe(da.lebende ?? "name");
           setzeAusgenommen(da.ausgenommen ?? []);
+          setzeVorschlaege(da.vorschlaege !== false);
         }
         setzeLage("bereit");
+        // Erst danach: Teilen geht auch ohne Briefkasten.
+        ergaenzungen?.lade().then((e) => setzeBriefkasten(!!e?.code)).catch(() => {});
       } catch {
         setzeLage("fehler");
       }
     })();
-  }, [anfang, zweigId]);
+  }, [anfang, ergaenzungen, zweigId]);
   const personen = useMemo(() => {
     if (!zweigId) return Object.values(baum.personen);
     return [...imZweig(baum, { personId: zweigId, vorfahren }).personen].flatMap((id) => baum.personen[id] ?? []);
@@ -126,7 +134,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   const fehlt = !!zweigId && !(zweigId in baum.personen);
   const versteckt = !!zweigId && !!ganzer.personen[zweigId]?.verborgen;
   const zeigtDokumente = new Set(personen.flatMap((p) => p.dokumentIds ?? []));
-  const veraendert = !!link && (passwort !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || stufe !== (link.lebende ?? "name") ||
+  const veraendert = !!link && (passwort !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || stufe !== (link.lebende ?? "name") || vorschlaege !== (link.vorschlaege !== false) ||
     ungleich(ausgenommen, link.ausgenommen ?? []) || ungleich([...freie], link.geschichten) || neueFassung.length > 0);
   const tu = async (arbeit: () => Promise<string>) => {
     setzeWartet(true);
@@ -145,7 +153,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
       const frei = [...freie];
       // Ohne neue Freigabe bleibt es bei der bisherigen Fassung. Alles andere gilt so, wie es jetzt dasteht.
       const texte = Object.fromEntries(geaenderte.filter((p) => !bestaetigt.has(p.id)).map((p) => [p.id, link!.texte![p.id]!]));
-      setzeLink(await zugang.speichere({ passwort: passwort.trim(), geschichten: frei, texte, zweig, lebende: stufe, ausgenommen: ausgenommen.filter((id) => id in baum.personen) }));
+      setzeLink(await zugang.speichere({ passwort: passwort.trim(), geschichten: frei, texte, zweig, lebende: stufe, ausgenommen: ausgenommen.filter((id) => id in baum.personen), ...(!vorschlaege && { vorschlaege }) }));
       setzeGeschichten(new Set(frei));
       setzeBestaetigt(new Set());
       setzePasswort(passwort.trim());
@@ -186,6 +194,20 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
         </Kasten>
         <Lebendewahl lebende={lebende} stufe={stufe} onStufe={setzeStufe} ausgenommen={ausgenommen} onAusgenommen={setzeAusgenommen} />
         <Geschichtenwahl personen={mitGeschichte} vorsicht={vorsicht} frei={freie} onFrei={setzeGeschichten} />
+        <Kasten titel="Vorschläge von Gästen">
+          <div className="flex min-h-11 items-center gap-3">
+            <Switch id="vorschlaege" checked={vorschlaege} onCheckedChange={setzeVorschlaege} />
+            <Label htmlFor="vorschlaege" className="flex min-h-11 items-center text-base">Gäste können Ergänzungen vorschlagen</Label>
+          </div>
+          <p>Ganz unten auf jeder Personenkarte steht dann „Etwas ergänzen oder berichtigen“. Was Gäste schicken, kommt zu dir unter „Ergänzungen“. In den Stammbaum kommt nur, was du dort übernimmst.</p>
+          {link && vorschlaege && briefkasten && !link.schlitz && <p className="mt-2 font-medium">Der Link hat die Zeile noch nicht. Tippe unten auf „{veraendert ? "Änderungen übernehmen" : "Jetzt aktualisieren"}“.</p>}
+        </Kasten>
+        {vorschlaege && briefkasten === false && ergaenzungen && (
+          <BriefkastenCode
+            text="Vorschläge kommen verschlüsselt in einem Briefkasten an. Dafür fragt die App einmal nach dem Code und danach nicht mehr. Ohne ihn geht der Link auch, nur ohne Vorschläge."
+            onCode={async (code) => { await ergaenzungen.verbinde(code); setzeBriefkasten(true); }}
+          />
+        )}
         <Kasten titel="Passwort">
           <Label htmlFor="link-passwort" className="text-base">Mindestens {KUERZESTES} Zeichen</Label>
           <div className="mt-1.5 flex flex-wrap gap-2">

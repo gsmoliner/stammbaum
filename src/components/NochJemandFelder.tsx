@@ -6,27 +6,27 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { LAENGSTES_VERTRAULICHES, ROLLEN, type NochJemand, type Rolle } from "@/model/nochjemand";
-
-const leer: NochJemand = { rolle: "bruder", vorname: "", nachname: "", geburt: "", tod: "", quelle: "", andere: false, vertraulich: "" };
+import { LAENGSTES_VERTRAULICHES, LEERE_PERSON, ROLLEN, type NochJemand, type Rolle } from "@/model/nochjemand";
 
 interface Props {
   /** Zu wem die fehlenden Personen gehören; „du“, wenn das Formular an diese Person selbst geht. */
   name: string;
   du: boolean;
+  /** Im Familien-Link steht der Stammbaum daneben, im Ergänzungslink nicht. */
+  siehtStammbaum?: boolean;
   zeilen: NochJemand[];
   onZeilen: (zeilen: NochJemand[]) => void;
 }
 
 /** „Ah, der hatte ja noch einen Bruder“: fehlende nächste Verwandte vorschlagen. */
-export function NochJemandFelder({ name, du, zeilen, onZeilen }: Props) {
+export function NochJemandFelder({ name, du, siehtStammbaum, zeilen, onZeilen }: Props) {
   const id = useId();
   const setze = (nr: number, neu: Partial<NochJemand>) => onZeilen(zeilen.map((z, i) => (i === nr ? { ...z, ...neu } : z)));
   return (
     <div>
       <h3 className="mb-1 text-xl font-semibold">Da fehlt noch jemand?</h3>
       <p className="mb-3 text-muted-foreground">
-        {du ? "Geschwister, Kinder, Partner oder Eltern von dir" : `Geschwister, Kinder, Partner oder Eltern von ${name}`}, die im Stammbaum fehlen könnten. Was dort schon steht, zeigt dieses Formular nicht.
+        {du ? "Geschwister, Kinder, Partner oder Eltern von dir" : `Geschwister, Kinder, Partner oder Eltern von ${name}`}, die im Stammbaum fehlen könnten.{!siehtStammbaum && " Was dort schon steht, zeigt dieses Formular nicht."}
       </p>
       {zeilen.map((z, nr) => {
         const { art, name: rolle } = ROLLEN[z.rolle];
@@ -59,7 +59,7 @@ export function NochJemandFelder({ name, du, zeilen, onZeilen }: Props) {
           </fieldset>
         );
       })}
-      <Button type="button" variant="outline" onClick={() => onZeilen([...zeilen, leer])}><Plus aria-hidden="true" />Person vorschlagen</Button>
+      <Button type="button" variant="outline" onClick={() => onZeilen([...zeilen, LEERE_PERSON])}><Plus aria-hidden="true" />Person vorschlagen</Button>
     </div>
   );
 }

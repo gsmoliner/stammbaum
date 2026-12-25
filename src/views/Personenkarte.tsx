@@ -170,6 +170,13 @@ export function Personenkarte() {
           {!voll.dokumente && dokumente}
         </div>
       )}
+
+      {/* Bewusst nur eine Zeile ganz unten: Die Karte ist am Handy zum Lesen da. */}
+      {gast?.schlitz && (
+        <p className="mt-4 text-center print:hidden">
+          <Link to={`/vorschlagen/${id}`} className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-4">Etwas ergänzen oder berichtigen</Link>
+        </p>
+      )}
     </article>
   );
 }

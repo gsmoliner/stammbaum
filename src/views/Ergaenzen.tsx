@@ -1,4 +1,4 @@
-import { Check, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { Check, ImagePlus, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { DatumFeld } from "@/components/DatumFeld";
@@ -6,22 +6,19 @@ import { FotoAufnehmen } from "@/components/FotoAufnehmen";
 import { HeiratsnameFeld } from "@/components/HeiratsnameFeld";
 import { NochJemandFelder } from "@/components/NochJemandFelder";
 import { Textfeld } from "@/components/Textfeld";
+import { Zeilen } from "@/components/Zeilen";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { verkleinere } from "@/lib/bild";
 import { briefkasten, BriefkastenFehler } from "@/lib/briefkasten";
 import { packeAntwort } from "@/lib/ergaenzungspaket";
 import { istGeheimnis, kennungAus, oeffneBitte, versiegle } from "@/lib/umschlag";
-import { ausgefuellt, FELDER, HOECHSTENS_FOTOS, type Ehe, type Feld, type Formular, type Formularperson, type Personenantwort } from "@/model/ergaenzung";
+import { ausgefuellt, FELDER, HOECHSTENS_FOTOS, leereAntwort, type Feld, type Formular, type Formularperson, type Personenantwort } from "@/model/ergaenzung";
 import { nochJemandDa } from "@/model/nochjemand";
-import type { Geschlecht } from "@/model/typen";
 
 type Bilder = Record<string, { blob: Blob; adresse: string }>;
 
-const leereZeile: Ehe = { vorname: "", nachname: "", geschlecht: "u", datum: "", ort: "" };
-const leer = (): Personenantwort => ({ felder: {}, ehen: [], kinder: [], nochJemand: [], fotos: [] });
 
 /** Seite für Verwandte: fehlende Angaben eintragen und zurückschicken. Ohne Anmeldung und ohne Einblick in den Stammbaum. */
 export function Ergaenzen({ geheim }: { geheim: string }) {
@@ -68,11 +65,11 @@ interface Entwurf {
 function liesEntwurf(name: string, anzahl: number): Entwurf {
   try {
     const e = JSON.parse(sessionStorage.getItem(name) ?? "null") as Entwurf | null;
-    if (e?.personen.length === anzahl) return { ...e, personen: e.personen.map((p) => ({ ...leer(), ...p, fotos: [] })) };
+    if (e?.personen.length === anzahl) return { ...e, personen: e.personen.map((p) => ({ ...leereAntwort(), ...p, fotos: [] })) };
   } catch {
     // Unlesbar: neu beginnen.
   }
-  return { personen: Array.from({ length: anzahl }, leer), hinweis: "" };
+  return { personen: Array.from({ length: anzahl }, leereAntwort), hinweis: "" };
 }
 
 function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
@@ -214,48 +211,6 @@ function Abschnitt({ person, erste, einzige, wert, onWert, bilder, onBilder }: A
 }
 
 const HINWEISE: Partial<Record<Feld, string>> = { wohnort: "Nur der Ort, keine Adresse", geburtsname: "Der Name vor der ersten Heirat" };
-
-interface ZeilenProps {
-  titel: string;
-  einzeln: string;
-  datum: string;
-  ort: string;
-  knopf: string;
-  zeilen: Ehe[];
-  onZeilen: (zeilen: Ehe[]) => void;
-  /** Weitere Felder je Zeile. */
-  danach?: (zeile: Ehe, setze: (neu: Partial<Ehe>) => void) => ReactNode;
-}
-
-function Zeilen({ titel, einzeln, datum, ort, knopf, zeilen, onZeilen, danach }: ZeilenProps) {
-  const id = useId();
-  const setze = (nr: number, neu: Partial<Ehe>) => onZeilen(zeilen.map((z, i) => (i === nr ? { ...z, ...neu } : z)));
-  return (
-    <div>
-      <h3 className="mb-2 text-xl font-semibold">{titel}</h3>
-      {zeilen.map((z, nr) => (
-        <fieldset key={nr} className="mb-4 grid gap-4 rounded-lg border p-4 sm:grid-cols-2">
-          <legend className="px-1 font-medium">{zeilen.length > 1 ? `${einzeln} ${nr + 1}` : einzeln}</legend>
-          <Textfeld beschriftung="Vorname" wert={z.vorname} onWert={(vorname) => setze(nr, { vorname })} />
-          <Textfeld beschriftung="Nachname" wert={z.nachname} onWert={(nachname) => setze(nr, { nachname })} />
-          <DatumFeld beschriftung={datum} wert={z.datum} onWert={(d) => setze(nr, { datum: d })} />
-          <Textfeld beschriftung={ort} wert={z.ort} onWert={(o) => setze(nr, { ort: o })} />
-          <div className="grid content-start gap-1.5">
-            <Label htmlFor={`${id}-${nr}`}>Geschlecht</Label>
-            <NativeSelect id={`${id}-${nr}`} value={z.geschlecht} onChange={(e) => setze(nr, { geschlecht: e.target.value as Geschlecht })}>
-              <NativeSelectOption value="u">Keine Angabe</NativeSelectOption>
-              <NativeSelectOption value="w">Weiblich</NativeSelectOption>
-              <NativeSelectOption value="m">Männlich</NativeSelectOption>
-            </NativeSelect>
-          </div>
-          {danach?.(z, (neu) => setze(nr, neu))}
-          <Button type="button" variant="ghost" className="justify-self-start self-end px-2" onClick={() => onZeilen(zeilen.filter((_, i) => i !== nr))}><Trash2 aria-hidden="true" />Entfernen</Button>
-        </fieldset>
-      ))}
-      <Button type="button" variant="outline" onClick={() => onZeilen([...zeilen, leereZeile])}><Plus aria-hidden="true" />{knopf}</Button>
-    </div>
-  );
-}
 
 function Fotowahl({ name, fotos, onFotos, bilder, onBilder }: { name: string; fotos: string[]; onFotos: (fotos: string[]) => void; bilder: Bilder; onBilder: AbschnittProps["onBilder"] }) {
   const id = useId();

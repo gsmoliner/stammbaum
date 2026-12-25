@@ -1,12 +1,12 @@
 import { expect, test } from "vitest";
-import { onRequest } from "../../functions/api/briefkasten/[[weg]]";
+import { BRIEFE_AM_TAG, onRequest } from "../../functions/api/briefkasten/[[weg]]";
 import { CODE, FalscherSpeicher } from "../kasten";
 import { entpackeAntwort, packeAntwort } from "@/lib/ergaenzungspaket";
 import { entsiegle, istGeheimnis, kennungAus, neuesGeheimnis, neuesPaar, oeffneBitte, UmschlagDefekt, verschliesseBitte, versiegle } from "@/lib/umschlag";
 import { hashMitPruefliste, liesPruefliste } from "@/lib/umzug";
 import { ereignis, kinderVon, partnerIn } from "@/model/abfragen";
 import { leseDatum } from "@/model/datum";
-import { fragenAn, jetzigerWert, liesAntwort, mitAusfuellbare, NAME_BLIEB, uebernimm, vorschlaege, type Antwort, type Auswahl, type Personenantwort } from "@/model/ergaenzung";
+import { AndereFassung, fragenAn, jetzigerWert, liesAntwort, mitAusfuellbare, NAME_BLIEB, uebernimm, vorschlaege, type Antwort, type Auswahl, type Personenantwort } from "@/model/ergaenzung";
 import type { Ereignis, Familie, Person, Stammbaum } from "@/model/typen";
 import { baum as muster } from "./muster";
 
@@ -104,6 +104,47 @@ test("Briefkasten: Grenzen für Größe und Anzahl, nicht eingerichtet", async (
   }
   const genau = "x".repeat(20);
   expect((await kasten({ BRIEFKASTEN_CODE: genau }).rufe("GET", "", { code: genau })).status).toBe(204);
+});
+
+test("Schlitz eines Familien-Links: viele werfen ein, nur der Eigentümer holt ab", async () => {
+  const { speicher, rufe } = kasten();
+  const status = async (...a: Parameters<typeof rufe>) => (await rufe(...a)).status;
+  const brief = (nr: number) => String(nr).padStart(22, "0");
+  const schlitz = `/familie/${ID}`;
+  expect(await status("PUT", schlitz)).toBe(401);
+  expect(await status("PUT", `${schlitz}/${brief(1)}`, { inhalt: "x" })).toBe(404);
+  expect(await status("PUT", schlitz, { code: CODE })).toBe(204);
+  expect(await status("PUT", `${schlitz}/${brief(1)}`, { inhalt: "eins" })).toBe(204);
+  expect(await status("PUT", `${schlitz}/${brief(2)}`, { inhalt: "zwei" })).toBe(204);
+  expect(await status("PUT", `${schlitz}/${brief(3)}`, { inhalt: "x".repeat(100_001) })).toBe(413);
+  for (const weg of [schlitz, `${schlitz}/${brief(1)}`]) for (const methode of ["GET", "DELETE"]) expect(await status(methode, weg)).toBe(401);
+  expect(await (await rufe("GET", schlitz, { code: CODE })).json()).toEqual([brief(1), brief(2)]);
+  expect(await (await rufe("GET", `${schlitz}/${brief(1)}`, { code: CODE })).text()).toBe("eins");
+  expect(speicher.daten.get(`brief:${ID}:${brief(1)}`)?.ttl).toBe(2592000);
+  expect(await status("DELETE", `${schlitz}/${brief(1)}`, { code: CODE })).toBe(204);
+  // Abgeholtes zählt für die Tagesgrenze weiter.
+  const mal = [];
+  for (let i = 3; i <= BRIEFE_AM_TAG + 1; i++) mal.push(await status("PUT", `${schlitz}/${brief(i)}`, { inhalt: "x" }));
+  expect([mal.filter((s) => s === 204).length, mal.at(-1)]).toEqual([BRIEFE_AM_TAG - 2, 429]);
+  // Abgeschaltet: Neues geht nicht mehr, Wartendes lässt sich noch holen.
+  expect(await status("DELETE", schlitz, { code: CODE })).toBe(204);
+  expect(await status("PUT", `${schlitz}/${brief(99)}`, { inhalt: "x" })).toBe(404);
+  expect(await status("GET", `${schlitz}/${brief(2)}`, { code: CODE })).toBe(200);
+});
+
+test("Vorschlag aus dem Familien-Link: Namen berichtigen, Absender und Quelle, nichts Fremdes", () => {
+  const roh = { schemaVersion: 1, zeit: "z", personId: "Eva", von: " Tom ", quelle: "x".repeat(300), hinweis: "", unbekannt: 1, personen: [{ felder: { vorname: "Ewa", nachname: "Muster" } }] };
+  const a = liesAntwort(roh);
+  expect(a).toMatchObject({ personId: "Eva", von: "Tom", quelle: "x".repeat(200) });
+  expect(a).not.toHaveProperty("unbekannt");
+  expect(() => liesAntwort({ ...roh, schemaVersion: 2 })).toThrow(AndereFassung);
+  // Der Nachname steht schon so da.
+  const liste = vorschlaege(stand, eva, a.personen[0]!);
+  expect(liste).toEqual([{ id: "vorname", art: "feld", feld: "vorname", neu: "Ewa" }]);
+  expect(jetzigerWert(stand, eva, { vorschlag: liste[0]! })).toBe("Eva");
+  expect(uebernimm(stand, "Eva", [{ vorschlag: liste[0]! }], wer).personen.Eva).toMatchObject({ vorname: "Ewa", nachname: "Muster" });
+  // Der Ergänzungslink fragt nie nach dem Namen, auch wenn er fehlt.
+  expect(fragenAn(stand, person("x", { vorname: "", nachname: "" })).felder).not.toContain("vorname");
 });
 
 test("Formular: nur Lücken, nichts Vorhandenes, keine Krankheiten", () => {

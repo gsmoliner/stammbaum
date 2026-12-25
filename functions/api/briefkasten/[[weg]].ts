@@ -1,7 +1,7 @@
 /**
  * Briefkasten für Ergänzungen von Verwandten, läuft bei Cloudflare Pages unter /api/briefkasten (docs/datenmodell.md).
- * Hier liegt nur Verschlüsseltes, und alles verfällt von selbst. Schreiben kann nur, wer eine offene Bitte kennt;
- * Bitten anlegen, Antworten holen und löschen nur, wer den Code des Eigentümers hat.
+ * Hier liegt nur Verschlüsseltes, und alles verfällt von selbst. Schreiben kann nur, wer eine offene Bitte kennt oder den
+ * Schlitz aus einem Familien-Link; beides anlegen, Post holen und löschen nur, wer den Code des Eigentümers hat.
  */
 
 /** Teil von Cloudflare KV, den der Briefkasten braucht. */
@@ -10,6 +10,7 @@ export interface Speicher {
   getWithMetadata(schluessel: string, art: "stream"): Promise<{ value: ReadableStream | null; metadata: unknown }>;
   put(schluessel: string, wert: ArrayBuffer, angaben: { expirationTtl: number; metadata?: unknown }): Promise<void>;
   delete(schluessel: string): Promise<void>;
+  list(angaben: { prefix: string; cursor?: string }): Promise<{ keys: { name: string }[]; list_complete: boolean; cursor?: string }>;
 }
 
 export interface Umgebung {
@@ -22,6 +23,13 @@ const GROESSTE_BITTE = 50_000;
 const GROESSTE_ANTWORT = 8_000_000;
 /** Wer den Link hat, darf sich verbessern, aber nicht den Speicher eines Tages verbrauchen. */
 const HOECHSTENS = 20;
+/** Vorschläge aus dem Familien-Link sind nur Text. */
+const GROESSTER_BRIEF = 100_000;
+/** Je Link und Tag, damit niemand mit dem Passwort das Tageslimit des Speichers aufbraucht. */
+export const BRIEFE_AM_TAG = 50;
+const TAG = 24 * 60 * 60;
+/** Die App des Eigentümers erneuert den Schlitz monatlich; hier ist nur die Grenze, falls sie nie mehr aufgeht. */
+const SCHLITZ = 365 * TAG;
 export const KUERZESTER_CODE = 20;
 
 const antworte = (status: number, inhalt: ArrayBuffer | null = null) =>
@@ -68,6 +76,9 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
   const eigentuemer = () => gleich(request.headers.get("X-Code") ?? "", code);
   if (!weg) return antworte((await eigentuemer()) ? 204 : 401);
 
+  const schlitz = /^familie\/([\w-]{22})(?:\/([\w-]{22}))?$/.exec(weg);
+  if (schlitz) return familie(request, kasten, eigentuemer, schlitz[1]!, schlitz[2]);
+
   const [, art, id] = /^(bitte|antwort)\/([\w-]{22})$/.exec(weg) ?? [];
   if (!id) return antworte(404);
   const [bitte, antwort] = [`bitte:${id}`, `antwort:${id}`];
@@ -104,6 +115,53 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
       const inhalt = await kasten.get(antwort, "arrayBuffer");
       return inhalt ? antworte(200, inhalt) : antworte(404);
     }
+    default:
+      return antworte(405);
+  }
+}
+
+/** Schlitz eines Familien-Links: Viele werfen ein, jeder Brief liegt für sich. */
+async function familie(request: Request, kasten: Speicher, eigentuemer: () => Promise<boolean>, id: string, brief?: string): Promise<Response> {
+  const schlitz = `familie:${id}`;
+  if (request.method === "PUT" && brief) {
+    if (!(await kasten.get(schlitz, "arrayBuffer"))) return antworte(404);
+    // Eigener Zähler: Abgeholte Briefe sind weg und zählten sonst nicht mehr.
+    const zahl = `zahl:${id}:${new Date().toISOString().slice(0, 10)}`;
+    const bisher = await kasten.getWithMetadata(zahl, "stream");
+    await bisher.value?.cancel();
+    const mal = ((bisher.metadata as { mal?: number } | null)?.mal ?? 0) + 1;
+    if (mal > BRIEFE_AM_TAG) return antworte(429);
+    const inhalt = await lies(request, GROESSTER_BRIEF);
+    if (!inhalt) return antworte(413);
+    await kasten.put(`brief:${id}:${brief}`, inhalt, { expirationTtl: FRIST });
+    try {
+      await kasten.put(zahl, new ArrayBuffer(1), { expirationTtl: 2 * TAG, metadata: { mal } });
+    } catch {
+      // Zwei zugleich: Der Brief liegt schon da, nur gezählt ist er nicht.
+    }
+    return antworte(204);
+  }
+  if (!(await eigentuemer())) return antworte(401);
+  switch (`${request.method} ${brief ? "brief" : "schlitz"}`) {
+    case "PUT schlitz":
+      await kasten.put(schlitz, new ArrayBuffer(1), { expirationTtl: SCHLITZ });
+      return antworte(204);
+    case "DELETE schlitz":
+      await kasten.delete(schlitz);
+      return antworte(204);
+    case "GET schlitz": {
+      const prefix = `brief:${id}:`;
+      // Eine Seite fasst 1.000; was darüber liegt, kommt beim nächsten Abholen.
+      const { keys } = await kasten.list({ prefix });
+      return antworte(200, new TextEncoder().encode(JSON.stringify(keys.map((k) => k.name.slice(prefix.length)))).buffer as ArrayBuffer);
+    }
+    case "GET brief": {
+      const inhalt = await kasten.get(`brief:${id}:${brief}`, "arrayBuffer");
+      return inhalt ? antworte(200, inhalt) : antworte(404);
+    }
+    case "DELETE brief":
+      await kasten.delete(`brief:${id}:${brief}`);
+      return antworte(204);
     default:
       return antworte(405);
   }

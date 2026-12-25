@@ -48,7 +48,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Verbesserung vorschlagen", "Verbinden", "Verbindung trennen", "Vergrößern", "Verheiratet", "Verkleinern",
   "Verlassen", "Verlauf ansehen", "Verschicken", "Vertraulich", "Vertrauliches und Gäste", "Verwandte zeigen",
   "Vielen Dank!", "Von diesem Gerät entfernen", "Vorher als Datei sichern", "Vorige Person", "Vorlesen",
-  "Vorlesen beenden", "Vorschau des Posters", "Warten auf Antwort", "Was der Link zeigt",
+  "Vorlesen beenden", "Vorschläge von Gästen", "Vorschau des Posters", "Warten auf Antwort", "Was der Link zeigt",
   "Was sehen Gäste von Lebenden?", "Weg dorthin zeigen", "Weiter zum Zuordnen", "Weitere anzeigen", "Weitere Kinder",
   "Weitere Orte", "Weiteres Ereignis", "Weiterlaufen", "Weitersuchen", "Welche Seite der Familie",
   "Wer gezeigt wird", "Wer ist auf dem Foto?", "Wer mitarbeitet", "WhatsApp", "Wie bin ich verwandt mit …?",
