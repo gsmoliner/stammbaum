@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { DatenschutzLink } from "@/components/DatenschutzLink";
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -71,6 +72,7 @@ export function Gast({ dateiId, onVerlassen, children }: Props) {
   };
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-12 sm:px-8 lg:py-20">
+      <Logo className="mb-5 size-20" />
       <h1 className="text-4xl font-semibold sm:text-5xl">Willkommen in der Familie</h1>
       <p className="mt-3 text-lg">Jemand teilt einen Stammbaum mit dir. Gib das Passwort ein, das du dazu bekommen hast.</p>
       <form onSubmit={sende} className="mt-8 grid gap-4 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">

@@ -159,3 +159,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | Fehlende Geburtsjahre werden im Film nur zum Einreihen geschätzt und nie angezeigt | Sonst fehlten Menschen im Film; der Ring macht kenntlich, dass das Jahr nicht eingetragen ist. |
 | 2026-12-25 | Händedruck-Kette nur zwischen nahen Verwandten mit mindestens 5 belegten gemeinsamen Jahren | Entfernte Verwandte haben sich oft nie getroffen, und wer beim Tod des anderen ein Säugling war, erinnert sich nicht. |
 | 2026-12-25 | Beim Film lädt die App nie von selbst eine neue Fassung | Er soll nicht mittendrin abbrechen. |
+| 2026-12-25 | Logo „A“ als Baum, im Browser-Tab vereinfacht (`favicon.svg`), sonst mit allen Blättern (`logo.svg`) | Vom Verwalter aus vier Entwürfen gewählt. In 16 Pixeln verschwimmen feine Blätter und Wurzeln. |
+| 2026-12-25 | Das Logo nicht im Anmeldefenster von Google hinterlegen | Ein Logo löst dort eine Prüfung der App durch Google aus. |

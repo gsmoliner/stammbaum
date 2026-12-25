@@ -1,6 +1,7 @@
 import { ArchiveRestore, Cloud, Eye, FileInput, Plus } from "lucide-react";
 import { useState } from "react";
 import { DatenschutzLink } from "@/components/DatenschutzLink";
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import type { Hinweis } from "@/gedcom/import";
 import { leererStammbaum } from "@/model/leer";
@@ -34,6 +35,7 @@ export function Willkommen({ onBeginn, onBeispiel, onAnmelden, wartet, email, fe
   }
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-8 lg:py-20">
+      <Logo className="mb-5 size-20" />
       <h1 className="text-4xl font-semibold sm:text-5xl">Willkommen</h1>
       <p className="mt-3 text-lg">{email ? "Womit soll euer Stammbaum beginnen?" : "Hier entsteht euer Stammbaum. Wie möchtest du beginnen?"}</p>
       {email && (

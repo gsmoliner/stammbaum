@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
 import { Gedenktage } from "@/components/Gedenktage";
+import { Logo } from "@/components/Logo";
 import { PersonenSuche } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
 import { gastImFenster, merkeIch } from "@/lib/gast";
@@ -21,7 +22,10 @@ export function Gastseite() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
-      <h1 className="text-4xl font-semibold sm:text-5xl">{person ? `Hallo ${person.rufname ?? person.vorname}!` : titelVon(baum)}</h1>
+      <div className="flex items-center gap-3">
+        <Logo className="size-12 lg:hidden" />
+        <h1 className="min-w-0 text-4xl font-semibold sm:text-5xl">{person ? `Hallo ${person.rufname ?? person.vorname}!` : titelVon(baum)}</h1>
+      </div>
       <p className="mt-2 text-lg text-muted-foreground">
         {person && `${titelVon(baum)} · `}{Object.keys(baum.personen).length} Personen
         {gast && ` · Stand: ${zeigeZeitpunkt(gast.zeit)}`}
