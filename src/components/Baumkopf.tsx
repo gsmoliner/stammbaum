@@ -82,7 +82,7 @@ export function Baumleiste({ aktiv, person, zahl, children, erklaerung }: Leiste
  * „von [Name]“, je nach Platz mit Anzahl, nur mit Namen oder nur mit erstem Vornamen. Vorgelesen und gedruckt wird immer
  * der ganze Name.
  */
-function Titel({ person, zahl, ganz }: { person: Person; zahl?: string; ganz: boolean }) {
+export function Titel({ person, zahl, ganz, vor = "Stammbaum", className }: { person: Person; zahl?: string; ganz?: boolean; vor?: string; className?: string }) {
   const name = kurzName(person);
   const kurz = kurzName({ ...person, vorname: person.vorname.split(" ")[0]! });
   const platz = useRef<HTMLDivElement>(null);
@@ -109,7 +109,7 @@ function Titel({ person, zahl, ganz }: { person: Person; zahl?: string; ganz: bo
   );
   const zeile = "flex items-center gap-1.5 whitespace-nowrap";
   return (
-    <div ref={platz} className="relative min-w-0 flex-[1_1_10rem]">
+    <div ref={platz} className={cn("relative min-w-0 flex-[1_1_10rem]", className)}>
       {ganz ? (
         <>
           <h1 className="sr-only">Ganzer Stammbaum</h1>
@@ -120,7 +120,7 @@ function Titel({ person, zahl, ganz }: { person: Person; zahl?: string; ganz: bo
         </>
       ) : (
         <h1 className={cn(zeile, "font-sans text-base font-normal print:text-2xl")} title={name}>
-          <span className="sr-only print:not-sr-only">Stammbaum </span>{sichtbar}
+          <span className="sr-only print:not-sr-only">{vor} </span>{sichtbar}
         </h1>
       )}
       {/* Unsichtbar zum Messen: So breit wären die längeren Fassungen. */}
@@ -136,7 +136,7 @@ export const LEISTENKNOPF = "border-input bg-card schlank:h-9 print:hidden eng:p
 /** Ist wenig Platz, bleibt vom Knopf das Symbol, der Name erscheint beim Darüberfahren. */
 export const BESCHRIFTUNG = "eng:sr-only";
 
-/** Bleibt im Stammbaum, anders als die Schnellsuche, die zur Personenkarte führt. */
+/** Bleibt im Stammbaum, anders als „Person suchen“, das zur Personenkarte führt. */
 export function Baumsuche({ onWahl, nurSymbol, ohne }: { onWahl: (p: Person) => void; nurSymbol?: boolean; ohne?: readonly string[] }) {
   const [offen, setzeOffen] = useState(false);
   return (

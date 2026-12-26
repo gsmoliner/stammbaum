@@ -4,7 +4,7 @@ import { elternVon, ereignis, familienVon, kinderVon } from "@/model/abfragen";
 import { loeschePerson, neuePerson, speicherePerson } from "@/model/bearbeiten";
 import {
   artVon, entscheide, findeBekannten, gruppiere, KeineFunde, lageVon, LEERER_FUNDSTAND, liesFunde, nimmAuf, ordneZu, personNach, personZu, skizze,
-  uebernimmFund, zaehltext, zeilenZu, zieleVon, type Fundstand,
+  uebernimmFund, vorschlaegeAnLuecken, zaehltext, zeilenZu, zieleVon, type Fundstand,
 } from "@/model/funde";
 import type { Stammbaum } from "@/model/typen";
 import { baum, urheber, verknuepfungsfehler } from "./muster";
@@ -242,4 +242,23 @@ test("Art eines Funds: neue Person, Ergänzung, Abweichung, Hinweis", () => {
   // Der Vater steht inzwischen selbst im Stammbaum.
   const [mitVater] = nimm(muster, s, "johann-vater");
   expect(art("johann-vater", mitVater)).toBe("ergaenzung");
+});
+
+test("An der Lücke: nur, was jetzt zu entscheiden ist, und nur bei fehlenden Eltern", () => {
+  const johann = wer(muster, "@I1@").id;
+  const dort = (b: Stammbaum, s: Fundstand, wo = johann) => Object.entries(vorschlaegeAnLuecken(b, s).get(wo) ?? {}).map(([rolle, liste]) => `${rolle}: ${liste.map((v) => `${v.fund.vorname} +${v.dahinter}`).join(", ")}`);
+  const s = einlesen();
+  expect(dort(muster, s)).toEqual(["vater: Lorenz +1", "mutter: Agnes +0"]);
+  expect([...vorschlaegeAnLuecken(muster, s).keys()]).toEqual([johann]);
+  for (const art of ["spaeter", "verworfen"] as const) expect(dort(muster, entscheide(s, id("johann-vater"), { art, zeit }))).toEqual(["mutter: Agnes +0"]);
+
+  // Der übernommene Vater bringt seinen eigenen Vorschlag mit.
+  const [b, danach, lorenz] = nimm(muster, s, "johann-vater");
+  expect(dort(b, danach)).toEqual(["mutter: Agnes +0"]);
+  expect(dort(b, danach, lorenz)).toEqual(["vater: Matthias +0"]);
+
+  // Zwei Kandidaten für dieselbe Stelle: der bessere zuerst. Wer schon eingetragene Eltern hat, bekommt keine vorgeschlagen.
+  const zwei = einlesen(mit([vater(), vater({ id: "zweiter", vorname: "Lukas" })]));
+  expect(dort(muster, zwei)).toEqual(["vater: Lorenz +0, Lukas +0"]);
+  expect(vorschlaegeAnLuecken(b, zwei).size).toBe(0);
 });

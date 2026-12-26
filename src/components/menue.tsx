@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, ChartColumn, ChartGantt, Clapperboard, Fan, GalleryHorizontalEnd, Globe, Handshake, House, ImagePlus, Images, Inbox, ListChecks, MapPinned, SearchCheck, Share2, Waypoints } from "lucide-react";
+import { BookOpen, CalendarDays, ChartColumn, ChartGantt, Clapperboard, Fan, GalleryHorizontalEnd, Handshake, House, ImagePlus, Images, Inbox, ListChecks, MapPinned, SearchCheck, Share2, Waypoints } from "lucide-react";
 import type { ReactNode } from "react";
 import { useStand } from "@/stand/kontext";
 
@@ -54,14 +54,13 @@ export function useMenuegruppen(): Menuegruppe[] {
     },
     {
       titel: "Ergänzen",
-      inhalt: hinweise.length > 0 ? "Fotos, Lücken, Prüfliste …" : "Fotos, Lücken, WikiTree …",
+      inhalt: hinweise.length > 0 ? "Fotos, Lücken, Prüfliste …" : "Fotos, Lücken …",
       neu: eigener && neue > 0 ? `${neue} neu` : undefined,
       punkte: [
         !gast && { ziel: "/fotos", symbol: <ImagePlus aria-hidden="true" />, name: "Fotos hinzufügen" },
         !gast && { ziel: "/luecken", symbol: <SearchCheck aria-hidden="true" />, name: "Lücken und Fehler" },
         !gast && hinweise.length > 0 && { ziel: "/pruefliste", symbol: <ListChecks aria-hidden="true" />, name: `Prüfliste (${hinweise.length})` },
         eigener && !!drive && { ziel: "/ergaenzungen", symbol: <Inbox aria-hidden="true" />, name: `Ergänzungen${neue > 0 ? ` (${neue} neu)` : ""}` },
-        !gast && { ziel: "/wikitree", symbol: <Globe aria-hidden="true" />, name: "WikiTree-Suche" },
       ],
     },
   ];

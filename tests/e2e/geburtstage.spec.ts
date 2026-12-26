@@ -40,6 +40,8 @@ test("Geburtstagskalender: auswählen, Kalenderdatei laden, zwölf Blätter druc
     expect(seiten).toHaveLength(12);
     for (const [, b, h] of seiten) expect(Number(b)).toBeGreaterThan(Number(h));
   }
+  await page.getByLabel("Aufteilung").selectOption("Ganzes Jahr auf einen Blick");
+  if (!isMobile) expect((await page.pdf({ preferCSSPageSize: true })).toString("latin1").match(/\/MediaBox/g)).toHaveLength(1);
   await page.getByRole("button", { name: "Alle abwählen" }).click();
   await expect(page.getByRole("button", { name: "Drucken oder als PDF" })).toBeDisabled();
 });
@@ -71,4 +73,28 @@ test("Geburtstagskalender ansehen: am PC Monate blättern, am Handy der nächste
   await page.getByRole("button", { name: "Zum Kalender" }).click();
   await expect(page.getByText("1 abgewählt")).toBeVisible();
   await expect(main.getByRole("link", { name: /Thomas Muster/ })).toHaveCount(0);
+});
+
+test("Geburtstagskalender: Jahr auf einen Blick, von dort zum Monat und zur Person", async ({ page, isMobile }) => {
+  await page.goto("./#/geburtstage");
+  const main = page.getByRole("main");
+  await main.getByRole("button", { name: "Jahr", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "2026" })).toBeVisible();
+  await expect(main.getByRole("region", { name: "Dezember" })).toHaveAttribute("aria-current", "date");
+  await page.getByRole("button", { name: "Nächstes Jahr" }).click();
+  await expect(main.getByRole("region", { name: "Dezember" })).not.toHaveAttribute("aria-current");
+  await expect(main.getByRole("region", { name: "Jänner" }).getByRole("link")).toHaveText(["7.Thomas Muster (58)"]);
+  await pruefeLesbarkeit(page);
+  await main.getByRole("link", { name: /Peter Muster/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Peter Muster" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 2, name: "2027" })).toBeVisible();
+  if (isMobile) {
+    await main.getByRole("button", { name: "Als Nächstes" }).click();
+    await expect(main.getByRole("listitem").first()).toContainText("Thomas Muster");
+  } else {
+    await main.getByRole("button", { name: "Juni" }).click();
+    await expect(page.getByRole("table", { name: "Juni 2027" }).getByRole("link", { name: "Peter Muster wird 67" })).toBeVisible();
+    await expect(main.getByRole("button", { name: "Monat", exact: true })).toHaveAttribute("aria-pressed", "true");
+  }
 });
