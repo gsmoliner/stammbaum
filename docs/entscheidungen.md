@@ -198,3 +198,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Höchstens 5 Lesungen am Tag, vom Dienst gezählt | Das Kontingent des Vorlesers soll nicht leer werden, auch wenn dort etwas schiefgeht. |
 | 2026-12-26 | Bestätigen je Angabe statt Häkchen und „Übernehmen“ | Für den Hauptnutzer zwei Knöpfe und sonst nichts. Eltern sind nur dann ein Tippen, wenn es keine Verwechslung geben kann. |
 | 2026-12-26 | Das Bild des Eintrags wird nicht im Stammbaum gespeichert | Ob Matricula das erlaubt, ist ungeklärt. Der Link bleibt. |
+| 2026-12-26 | Die Kästen der Menügruppen auch bei ganz offenem Menü | Vom Verwalter gewünscht: Die Rubriken heben sich so überall gleich ab. |

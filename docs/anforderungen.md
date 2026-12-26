@@ -14,10 +14,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Handy:** eine Spalte, untere Navigationsleiste mit höchstens 4 Punkten (Start, Baum, Personen, Mehr).
   Baumansichten am Handy nur ansehen, nicht bearbeiten.
 - **Menü:** „Startseite“, „Stammbaum“, „Alle Personen“ stehen oben fest, „Einstellungen“ unten. Dazwischen stehen drei Gruppen:
-  „Entdecken“, „Zeigen und teilen“, „Ergänzen“; am Handy dieselben unter „Mehr“. Reicht die Höhe
-  am Computer nicht für alle, ist immer nur eine Gruppe offen: die der geöffneten Seite, sonst die zuletzt gewählte. Jede Gruppe ist
-  dann ein eigener Kasten mit getöntem Balken und Pfeil im Kreis; zugeklappt steht darunter, was darin steckt, solange dafür Platz ist.
-  Bei „Mittel“ ist ab rund 860 px Fensterhöhe alles offen, gerollt wird erst unter rund 600 px.
+  „Entdecken“, „Zeigen und teilen“, „Ergänzen“; am Handy dieselben unter „Mehr“. Jede ist am Computer
+  ein eigener Kasten mit getöntem Balken. Reicht die Höhe nicht für alle, rücken die Kästen zuerst zusammen, dann ist immer nur eine Gruppe
+  offen: die der geöffneten Seite, sonst die zuletzt gewählte. Der Balken hat dann einen Pfeil im Kreis; zugeklappt steht darunter, was darin
+  steckt, solange dafür Platz ist. Bei „Mittel“ ist ab rund 860 px Fensterhöhe alles offen (mit Prüfliste 895), gerollt wird erst unter
+  rund 600 px.
   „Alle Personen“ ist auch auf jeder Personenseite markiert. Gäste haben statt der Einstellungen „Anzeige“ und „Aktualisieren“.
 - **Einstellungen** (bis 0.52.0 „Daten“, die alte Adresse führt weiter hin): eine Seite mit „Aussehen“, „Speichern und Sichern“,
   „App und Gerät“ und, zugeklappt, „Selten gebraucht“.
