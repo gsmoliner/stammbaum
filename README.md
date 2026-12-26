@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.64.1 | 2026-12-26 | Menü links: Die Rubriken stehen immer in eigenen Kästen mit getöntem Balken, auch wenn das ganze Menü offen ist; in schmalen Fenstern passt auch „Geburtstagskalender“ in die Zeile |
 | 0.64.0 | 2026-12-26 | Geburtstagskalender zum Ansehen: am Computer ein Monatsblatt zum Blättern mit Foto, Name und Alter, am Handy eine Liste ab dem nächsten Geburtstag; runde Geburtstage sind hervorgehoben, Datei und Ausdruck liegen unter „Exportieren und drucken“ |
 | 0.63.0 | 2026-12-26 | Geburtstagskalender unter „Zeigen und teilen“: Geburtstage der nahen Verwandtschaft oder aller Lebenden als Datei für Google, Apple und Outlook, auf Wunsch mit Hochzeits- und Todestagen und einer Erinnerung am Vortag; dazu ein Jahreskalender zum Drucken, ein Blatt je Monat |
 | 0.62.1 | 2026-12-26 | Menü links: Gruppen zum Aufklappen sind deutliche Kästen mit Balken und Pfeil, zugeklappt steht dabei, was darin steckt; der Hinweis „Person anklicken, um Verwandte hinzuzufügen“ verdeckt „Vater hinzufügen“ und „Mutter hinzufügen“ nicht mehr |

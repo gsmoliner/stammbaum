@@ -78,10 +78,12 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
   // Rückgängig: Der Fund steht wieder zur Wahl.
   await page.getByRole("button", { name: "Rückgängig" }).click();
   await expect(lorenz.getByRole("button", { name: "Übernehmen" })).toBeVisible();
+  await expect.poll(() => namen()).not.toContain("Lorenz Muster");
   await lorenz.getByRole("button", { name: "Übernehmen" }).click();
   await expect(page.getByText(/Lorenz Muster.*Übernommen/)).toBeVisible();
 
-  // Entscheidungen gelten auf jedem Gerät und überstehen ein neues Einlesen.
+  // Entscheidungen gelten auf jedem Gerät und überstehen ein neues Einlesen. Erst neu laden, wenn alles gesichert ist.
+  await expect.poll(() => namen()).toContain("Lorenz Muster");
   await page.reload();
   await expect(page.getByText(/Matthias Muster.*Verworfen/)).toBeVisible({ timeout: 15_000 });
   await page.getByRole("link", { name: "Weiter zu Theresia Muster" }).click();

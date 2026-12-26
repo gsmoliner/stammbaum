@@ -103,13 +103,15 @@ const zuRollen = (page: Page) =>
 
 test("Menü links kommt ohne Rollen aus: hoch ganz offen, niedrig mit einer offenen Gruppe", async ({ page, isMobile }) => {
   test.skip(isMobile, "nur am PC");
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1440, height: 940 });
   await page.goto("./");
   const menue = menueLinks(page);
   const punkt = (name: string) => menue.getByRole("link", { name, exact: true });
   await expect(punkt("Startseite")).toBeVisible();
   expect(await zuRollen(page)).toBeLessThanOrEqual(0);
   await expect(menue.getByRole("button", { name: "Entdecken" })).toHaveCount(0);
+  // Auch ohne Aufklappen heben sich die Rubriken ab.
+  await expect(menue.getByRole("group", { name: "Entdecken" })).toHaveCSS("border-top-width", "1px");
   await expect(punkt("Zeitleiste")).toBeVisible();
   await expect(punkt("WikiTree-Suche")).toBeVisible();
 
@@ -139,7 +141,7 @@ test("Menü links kommt ohne Rollen aus: hoch ganz offen, niedrig mit einer offe
   await punkt("Einstellungen").scrollIntoViewIfNeeded();
   await expect(punkt("Einstellungen")).toBeInViewport({ ratio: 1 });
   await expect(punkt("Startseite")).not.toBeInViewport();
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1440, height: 940 });
   await expect(entdecken).toHaveCount(0);
   await expect(punkt("Zeitleiste")).toBeVisible();
 });
