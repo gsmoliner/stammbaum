@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { useAusschnitt } from "@/lib/ausschnitt";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
 import { hinweisErledigt, useHinweisOffen } from "@/lib/hinweis";
+import { useRichtung } from "@/lib/richtung";
 import { cn } from "@/lib/utils";
 import { alterText, familienVon, istVerstorben, kastenzeile, kurzName, lebensjahre, lebenszeile, paarname, partnerIn, vollerName } from "@/model/abfragen";
 import { KASTEN, type Baumbild, type Kasten, type Linie } from "@/model/baumlayout";
@@ -264,12 +265,22 @@ export function Zweigknopf({ kasten: k, person, onFokus }: { kasten: Kasten; per
   );
 }
 
-/** Einmal je Gerät, bis jemand eine Person anklickt oder den Hinweis schließt. */
+/**
+ * Einmal je Gerät, bis jemand eine Person anklickt oder den Hinweis schließt. Am PC unten rechts neben der Zoomleiste, am
+ * Handy an der Seite der Jüngsten: Bei den Ältesten stehen „Vater hinzufügen“ und „Mutter hinzufügen“.
+ */
 export function Anfangshinweis({ schmal, className }: { schmal: boolean; className?: string }) {
   const { gast } = useStand();
+  const richtung = useRichtung();
   if (!useHinweisOffen() || gast) return null;
   return (
-    <p className={cn("pointer-events-none absolute top-3 left-1/2 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 rounded-xl border border-input bg-card py-1 pl-4 shadow-md print:hidden", className)}>
+    <p className={cn(
+      "pointer-events-none absolute flex w-max items-center gap-1 rounded-xl border border-input bg-card py-1 pl-4 shadow-md print:hidden",
+      schmal
+        ? ["left-1/2 max-w-[calc(100%-1.5rem)] -translate-x-1/2", richtung === "hoch" ? "top-3" : "bottom-15"]
+        : "right-3 bottom-3 max-w-[calc(100%-20.5rem)] leading-snug max-xl:bottom-17 max-xl:max-w-[calc(100%-1.5rem)]",
+      className,
+    )}>
       Person {schmal ? "antippen" : "anklicken"}, um Verwandte hinzuzufügen
       <Button variant="ghost" size="icon" className="pointer-events-auto shrink-0" aria-label="Hinweis schließen" onClick={hinweisErledigt}><X /></Button>
     </p>

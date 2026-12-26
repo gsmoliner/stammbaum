@@ -390,6 +390,26 @@ test("PC: Kopfzeile in einer Zeile, Zeichenerklärung klappt auf und bleibt geme
   await expect(legende).toBeVisible();
 });
 
+test("Der Hinweis zum Hinzufügen verdeckt weder „Vater hinzufügen“ noch die Knöpfe daneben", async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 1422, height: 680 });
+  await page.goto(`./#/baum/p_ignaz${isMobile ? "?gross=1" : ""}`);
+  const hinweis = page.getByText(/um Verwandte hinzuzufügen/);
+  const frei = async () => {
+    await expect(hinweis).toBeInViewport({ ratio: 1 });
+    const h = (await hinweis.boundingBox())!;
+    for (const name of [/^Vater hinzufügen/, /^Mutter hinzufügen/, "Vergrößern", "Ansicht zurücksetzen"]) {
+      const k = (await page.getByRole("button", { name }).boundingBox())!;
+      const getrennt = k.x + k.width <= h.x || h.x + h.width <= k.x || k.y + k.height <= h.y || h.y + h.height <= k.y;
+      expect(getrennt, String(name)).toBe(true);
+    }
+  };
+  await frei();
+  // Stehen die Eltern unten, weicht er am Handy nach oben aus.
+  await page.evaluate(() => localStorage.setItem("richtung", "hoch"));
+  await page.reload();
+  await frei();
+});
+
 test("PC: Der grüne Name steht in allen drei Ansichten an derselben Stelle, wird es eng, mit einem Vornamen", async ({ page, isMobile }) => {
   test.skip(isMobile, "nur am PC");
   await page.setViewportSize({ width: 1912, height: 905 });

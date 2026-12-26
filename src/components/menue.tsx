@@ -12,6 +12,8 @@ export interface Menuegruppe {
   titel: string;
   /** Steht neben dem Titel, wenn die Gruppe zugeklappt ist und sonst etwas Neues verborgen bliebe. */
   neu?: string;
+  /** Kurz, was darin steckt, für die zugeklappte Gruppe. */
+  inhalt: string;
   punkte: Menueeintrag[];
 }
 
@@ -20,9 +22,10 @@ export function useMenuegruppen(): Menuegruppe[] {
   const { hinweise, gast, drive } = useStand();
   const eigener = !gast && !drive?.geteiltVon;
   const neue = drive?.ergaenzungen.neue ?? 0;
-  const gruppen: { titel: string; neu?: string; punkte: (Menueeintrag | false)[] }[] = [
+  const gruppen: { titel: string; neu?: string; inhalt: string; punkte: (Menueeintrag | false)[] }[] = [
     {
       titel: "Entdecken",
+      inhalt: "Fächer, Zeitleiste, Karte …",
       punkte: [
         { ziel: "/verwandt", symbol: <Waypoints aria-hidden="true" />, name: "Wie verwandt?" },
         { ziel: "/faecher", symbol: <Fan aria-hidden="true" />, name: "Fächer" },
@@ -33,6 +36,7 @@ export function useMenuegruppen(): Menuegruppe[] {
     },
     {
       titel: eigener ? "Zeigen und teilen" : "Zeigen",
+      inhalt: "Familienbuch, Diashow …",
       punkte: [
         { ziel: "/buch", symbol: <BookOpen aria-hidden="true" />, name: "Familienbuch" },
         { ziel: "/diashow", symbol: <GalleryHorizontalEnd aria-hidden="true" />, name: "Diashow" },
@@ -42,6 +46,7 @@ export function useMenuegruppen(): Menuegruppe[] {
     },
     {
       titel: "Ergänzen",
+      inhalt: hinweise.length > 0 ? "Fotos, Lücken, Prüfliste …" : "Fotos, Lücken, WikiTree …",
       neu: eigener && neue > 0 ? `${neue} neu` : undefined,
       punkte: [
         !gast && { ziel: "/fotos", symbol: <ImagePlus aria-hidden="true" />, name: "Fotos hinzufügen" },

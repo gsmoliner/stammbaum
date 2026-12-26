@@ -120,7 +120,7 @@ function Seitenmenue() {
   const { pathname } = useLocation();
   const { gast } = useStand();
   const gruppen = useMenuegruppen();
-  const { menue, oben, unten, eng } = useEng(gruppen);
+  const { menue, oben, unten, eng, mitInhalt } = useEng(gruppen);
 
   // Ist es eng, steht immer nur eine Gruppe offen: die der geöffneten Seite, sonst die zuletzt benutzte.
   const hier = gruppen.find((g) => g.punkte.some((p) => gehoertZu(pathname, [p.ziel])))?.titel;
@@ -141,28 +141,41 @@ function Seitenmenue() {
           <Menuepunkt ziel="/personen" aktivBei={PERSONEN} symbol={<UsersRound />}>Alle Personen</Menuepunkt>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-1 niedrig:flex-none niedrig:overflow-visible">
-          {gruppen.map(({ titel, neu, punkte }, i) => {
+          {gruppen.map(({ titel, neu, inhalt, punkte }, i) => {
             const auf = !eng || offen === titel;
-            return (
-              <div key={titel} role="group" aria-labelledby={`${id}-${i}`}>
-                {eng ? (
-                  <button
-                    type="button"
-                    id={`${id}-${i}`}
-                    aria-expanded={auf}
-                    onClick={() => setzeOffen(auf ? undefined : titel)}
-                    className={cn(ZEILE, "w-full justify-between text-left font-semibold text-muted-foreground")}
-                  >
-                    <span>
-                      {titel}
-                      {neu && !auf && <span className="text-foreground"> · {neu}</span>}
-                    </span>
-                    <ChevronDown aria-hidden="true" className={cn("shrink-0", auf && "rotate-180")} />
-                  </button>
-                ) : (
+            const zeilen = punkte.map((p) => <Menuepunkt key={p.ziel} ziel={p.ziel} symbol={p.symbol}>{p.name}</Menuepunkt>);
+            if (!eng) {
+              return (
+                <div key={titel} role="group" aria-labelledby={`${id}-${i}`}>
                   <p id={`${id}-${i}`} className="flex h-6 items-end px-3 leading-tight font-semibold text-muted-foreground">{titel}</p>
-                )}
-                {auf && punkte.map((p) => <Menuepunkt key={p.ziel} ziel={p.ziel} symbol={p.symbol}>{p.name}</Menuepunkt>)}
+                  {zeilen}
+                </div>
+              );
+            }
+            // Ein Kasten um Balken und Punkte: So sieht man, was zusammengehört und was sich aufklappen lässt.
+            return (
+              <div key={titel} role="group" aria-labelledby={`${id}-${i}`} className={cn("border border-input bg-card", mitInhalt ? "mt-1.5 rounded-lg" : "-mt-px first:mt-1.5 first:rounded-t-lg last:rounded-b-lg")}>
+                <button
+                  type="button"
+                  aria-expanded={auf}
+                  onClick={() => setzeOffen(auf ? undefined : titel)}
+                  className={cn(
+                    ZEILE, "w-full justify-between rounded-[inherit] bg-accent pr-2 text-left text-accent-foreground hover:bg-primary/25 focus-visible:ring-inset",
+                    auf && "rounded-b-none border-b border-input",
+                  )}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className={cn("block leading-tight font-semibold", mitInhalt && !auf && "mt-1")}>
+                      <span id={`${id}-${i}`}>{titel}</span>
+                      {neu && !auf && ` · ${neu}`}
+                    </span>
+                    {mitInhalt && !auf && <span aria-hidden="true" className="-mt-0.5 mb-1 block h-5 truncate leading-5">{inhalt}</span>}
+                  </span>
+                  <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full border border-primary bg-card text-primary">
+                    <ChevronDown strokeWidth={2.5} className={cn(auf && "rotate-180")} />
+                  </span>
+                </button>
+                {auf && <div className="pl-2">{zeilen}</div>}
               </div>
             );
           })}
@@ -186,7 +199,8 @@ function Seitenmenue() {
 }
 
 /**
- * Hat das Menü mit allen Gruppen offen nicht Platz? Gerechnet statt am Überstand gemessen: Der verschwindet, sobald
+ * Hat das Menü mit allen Gruppen offen nicht Platz? Und wenn nicht, wenigstens mit einer Zeile Inhalt je zugeklappter
+ * Gruppe, egal welche offen ist? Gerechnet statt am Überstand gemessen: Der verschwindet, sobald
  * zugeklappt ist, und das Menü spränge hin und her.
  */
 function useEng(gruppen: Menuegruppe[]) {
@@ -194,27 +208,37 @@ function useEng(gruppen: Menuegruppe[]) {
   const oben = useRef<HTMLDivElement>(null);
   const unten = useRef<HTMLDivElement>(null);
   const [eng, setzeEng] = useState(false);
+  const [mitInhalt, setzeMitInhalt] = useState(false);
   const zeilen = gruppen.reduce((summe, g) => summe + g.punkte.length, 0);
   const titel = gruppen.length;
+  const groesste = Math.max(...gruppen.map((g) => g.punkte.length));
   useLayoutEffect(() => {
     const miss = () => {
       const zeile = oben.current!.querySelector("a")!.getBoundingClientRect().height;
-      const hoch = parseFloat(getComputedStyle(document.documentElement).fontSize) * GRUPPENTITEL;
-      const noetig = oben.current!.offsetHeight + unten.current!.offsetHeight + zeilen * zeile + titel * hoch;
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const fest = oben.current!.offsetHeight + unten.current!.offsetHeight;
+      const noetig = fest + zeilen * zeile + titel * GRUPPENTITEL * rem;
       // Unter `lg` ist die Leiste ausgeblendet und hat keine Höhe.
-      if (menue.current!.clientHeight > 0) setzeEng(Math.ceil(noetig) > menue.current!.clientHeight);
+      const da = menue.current!.clientHeight;
+      if (da === 0) return;
+      setzeEng(Math.ceil(noetig) > da);
+      setzeMitInhalt(Math.ceil(fest + titel * (zeile + BALKEN * rem + 3) + groesste * zeile + (titel - 1) * INHALT * rem) <= da);
     };
     miss();
     const waechter = new ResizeObserver(miss);
     // Oben ändert sich die Höhe mit der Schriftgröße, unten mit der Glühbirne.
     for (const teil of [menue, oben, unten]) waechter.observe(teil.current!);
     return () => waechter.disconnect();
-  }, [zeilen, titel]);
-  return { menue, oben, unten, eng };
+  }, [zeilen, titel, groesste]);
+  return { menue, oben, unten, eng, mitInhalt };
 }
 
 /** Höhe eines Gruppentitels in rem, gleich `h-6`. */
 const GRUPPENTITEL = 1.5;
+/** Abstand über einem Balken in rem, gleich `mt-1.5`; seine Rahmen kommen in px dazu. */
+const BALKEN = 0.375;
+/** Um so viel rem wird ein Balken mit Inhalt höchstens höher als eine Zeile. */
+const INHALT = 1;
 
 const WEG = "weg";
 
