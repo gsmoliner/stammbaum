@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, ChartGantt, Clapperboard, Fan, GalleryHorizontalEnd, Globe, Handshake, House, ImagePlus, Inbox, ListChecks, MapPinned, SearchCheck, Share2, Waypoints } from "lucide-react";
+import { BookOpen, CalendarDays, ChartColumn, ChartGantt, Clapperboard, Fan, GalleryHorizontalEnd, Globe, Handshake, House, ImagePlus, Images, Inbox, ListChecks, MapPinned, SearchCheck, Share2, Waypoints } from "lucide-react";
 import type { ReactNode } from "react";
 import { useStand } from "@/stand/kontext";
 
@@ -6,6 +6,8 @@ export interface Menueeintrag {
   ziel: string;
   symbol: ReactNode;
   name: string;
+  /** Fehlt im Menü links, weil es dort sonst früher zuklappt; am PC führt die Startseite hin. */
+  nurMehr?: true;
 }
 
 export interface Menuegruppe {
@@ -34,6 +36,7 @@ export function useMenuegruppen(): Menuegruppe[] {
         // Gäste sehen keine Höfe: Dort können Angaben über Besitz und Lebende stehen.
         !gast && { ziel: "/hoefe", symbol: <House aria-hidden="true" />, name: "Höfe" },
         { ziel: "/kette", symbol: <Handshake aria-hidden="true" />, name: "Händedruck-Kette" },
+        { ziel: "/zahlen", symbol: <ChartColumn aria-hidden="true" />, name: "Familie in Zahlen", nurMehr: !gast || undefined },
       ],
     },
     {
@@ -41,6 +44,7 @@ export function useMenuegruppen(): Menuegruppe[] {
       inhalt: "Familienbuch, Diashow …",
       punkte: [
         { ziel: "/buch", symbol: <BookOpen aria-hidden="true" />, name: "Familienbuch" },
+        { ziel: "/fotowand", symbol: <Images aria-hidden="true" />, name: "Fotowand", nurMehr: !gast || undefined },
         { ziel: "/diashow", symbol: <GalleryHorizontalEnd aria-hidden="true" />, name: "Diashow" },
         { ziel: "/film", symbol: <Clapperboard aria-hidden="true" />, name: "Familienfilm" },
         // Gäste sehen von Lebenden keine Geburtsdaten.
