@@ -76,6 +76,7 @@ const SEITEN: Record<string, string> = {
   "/geburtstage": "Zurück zum Geburtstagskalender",
   "/karte": "Zurück zur Karte",
   "/verlauf": "Zurück zum Änderungsverlauf",
+  "/vulgonamen": "Zurück zu den Vulgonamen",
   "/orte": "Zurück zu „Orte zuordnen“",
   "/faecher": "Zurück zum Fächer",
   "/zeitleiste": "Zurück zur Zeitleiste",

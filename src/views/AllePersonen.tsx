@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { nachAnfangsbuchstaben, nachnamen } from "@/model/uebersicht";
+import { vulgonamen } from "@/model/vulgo";
 import { useStand } from "@/stand/kontext";
 import { useMerkzettel } from "@/stand/weg";
 
-/** Alle Personen von A bis Z, auf Wunsch nur ein Nachname. */
+/** Alle Personen von A bis Z, auf Wunsch nur ein Nachname oder ein Hof. */
 export function AllePersonen() {
   const id = useId();
   const { baum, zuletzt } = useStand();
@@ -23,16 +24,21 @@ export function AllePersonen() {
   const namen = useMemo(() => nachnamen(personen), [personen]);
   const gesucht = suche.get("name") ?? "";
   const name = namen.some((n) => n.name === gesucht) ? gesucht : "";
+  const hoefe = useMemo(() => vulgonamen(personen), [personen]);
+  const gesuchterHof = suche.get("hof") ?? "";
+  const hof = hoefe.some((h) => h.name === gesuchterHof) ? gesuchterHof : "";
   const abschnitte = useMemo(
-    () => nachAnfangsbuchstaben(name ? personen.filter((p) => p.nachname === name) : personen),
-    [personen, name],
+    () => nachAnfangsbuchstaben(personen.filter((p) => (!name || p.nachname === name) && (!hof || p.vulgoname === hof))),
+    [personen, name, hof],
   );
+  // Immer nur eines von beiden: Beides zugleich ergäbe meist eine leere Liste.
+  const filtere = (feld: "name" | "hof", wert: string) => setzeSuche(wert ? { [feld]: wert } : {}, { replace: true, preventScrollReset: true });
   const anzahl = abschnitte.reduce((n, a) => n + a.personen.length, 0);
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
       <h1 className="text-4xl font-semibold">Alle Personen</h1>
-      {!name && angesehen.length > 0 && (
+      {!name && !hof && angesehen.length > 0 && (
         <section aria-labelledby={`${id}-zuletzt`} className="mt-5 rounded-xl border bg-card p-4 shadow-sm kompakt:mt-4 kompakt:p-3">
           <h2 id={`${id}-zuletzt`} className="text-xl font-semibold">Zuletzt angesehen</h2>
           <ul className="-mx-2 mt-1 grid sm:grid-cols-2">
@@ -48,7 +54,7 @@ export function AllePersonen() {
           <NativeSelect
             id={`${id}-name`}
             value={name}
-            onChange={(e) => setzeSuche(e.target.value ? { name: e.target.value } : {}, { replace: true, preventScrollReset: true })}
+            onChange={(e) => filtere("name", e.target.value)}
           >
             <NativeSelectOption value="">Alle Nachnamen</NativeSelectOption>
             {namen.map((n) => (
@@ -56,6 +62,17 @@ export function AllePersonen() {
             ))}
           </NativeSelect>
         </div>
+        {hoefe.length > 0 && (
+          <div className="grid w-full gap-1.5 sm:w-80">
+            <Label htmlFor={`${id}-hof`}>Vulgoname (Hof)</Label>
+            <NativeSelect id={`${id}-hof`} value={hof} onChange={(e) => filtere("hof", e.target.value)}>
+              <NativeSelectOption value="">Alle Höfe</NativeSelectOption>
+              {hoefe.map((h) => (
+                <NativeSelectOption key={h.name} value={h.name}>{h.name} ({h.anzahl})</NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+        )}
         <p role="status" className="pb-2 text-muted-foreground">{anzahl === 1 ? "1 Person" : `${anzahl} Personen`}</p>
       </div>
 

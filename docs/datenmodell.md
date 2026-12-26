@@ -115,7 +115,7 @@ Picker gewählt).
 ## stammbaum.json
 ```ts
 interface Stammbaum {
-  schemaVersion: 7;                         // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen · 6 seit 0.46.0: offene Fragen · 7 seit 0.61.0: Kirchenbuch
+  schemaVersion: 8;                         // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen · 6 seit 0.46.0: offene Fragen · 7 seit 0.61.0: Kirchenbuch · 8 seit 0.71.0: Vulgoname
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -139,7 +139,8 @@ interface Basis {                           // jeder Datensatz
 
 interface Person extends Basis {
   vorname: string; nachname: string;
-  rufname?: string; weitereNamen?: string[];   // frei: „geb. …“, Vulgoname
+  vulgoname?: string;                           // Hofname ohne „vlg.“ (`src/model/vulgo.ts`)
+  rufname?: string; weitereNamen?: string[];   // frei: „geb. …“
   // Spätere Nachnamen der Reihe nach (`src/model/namen.ts`); `nachname` bleibt der Name im Baum. Ohne anlass: nicht bekannt.
   namen?: { id: string; name: string; anlass?: "heirat" | "scheidung" | "adoption" | "amtlich" | "schreibweise"; datum?: Datum }[];
   geschlecht: "m" | "w" | "u";
@@ -237,6 +238,8 @@ Umgesetzt in `src/drive/abgleich.ts` und `src/model/zusammenfuehren.ts`. Als Ver
 ## Migration
 - `schemaVersion` steigt bei jeder inkompatiblen Änderung. Migrationen in `src/model/migration.ts`,
   je Version eine Funktion, getestet mit Musterdaten.
+- Auf 8: Aus „Muster vlg. Hofbauer“ im Nachnamen wird `vulgoname`. Was geändert wurde, steht als ein Eintrag im Verlauf (Zeit aus den
+  Daten, damit jedes Gerät dasselbe errechnet); daraus entsteht die Liste unter `#/vulgonamen`.
 - Vor einer Migration legt die App automatisch eine Sicherung an.
 
 ## Abbildung GEDCOM ↔ Modell (Kurzfassung)
@@ -244,6 +247,8 @@ Umgesetzt in `src/drive/abgleich.ts` und `src/model/zusammenfuehren.ts`. Als Ver
 |---|---|
 | `INDI` / `NAME Vorname /Nachname/`, `GIVN`, `SURN` | `Person.vorname`, `nachname` |
 | `NAME … 2 _RUFNAME` | `rufname` |
+| `NAME … 2 _VULGO`, dazu ein weiteres `NAME vlg. …` für andere Programme | `vulgoname` |
+| `NAME Vorname /Nachname vlg. Hof/` (WinAhnen) | `nachname` und `vulgoname`, als eigener Eintrag im Verlauf |
 | weiteres `NAME`, `TYPE`, `SURN`, `_ANLASS`, `_DATE` | `namen[]`; ohne `_ANLASS` (fremde Dateien) wie bisher `weitereNamen` |
 | `SEX M/F` | `geschlecht` |
 | `RESN confidential` | `verborgen` |

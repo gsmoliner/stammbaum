@@ -58,7 +58,7 @@ interface Zeile {
 
 /** Bei Paaren ohne Hofnamen, damit beide Namen in zwei Zeilen passen. */
 const namen = ({ personen }: Gedenktag) =>
-  personen.length > 1 ? personen.map((p) => kurzName({ ...p, nachname: ohneZusatz(p.nachname) })).join(" und ") : personen.map(kurzName).join("");
+  personen.length > 1 ? personen.map((p) => kurzName({ ...p, nachname: ohneZusatz(p.nachname), vulgoname: undefined })).join(" und ") : personen.map(kurzName).join("");
 
 /** `hervor` tönt die Einträge von heute. Bewusst ohne Symbol, weil auch Todestage dabei sind. */
 function Liste({ zeilen, hervor = false }: { zeilen: Zeile[]; hervor?: boolean }) {

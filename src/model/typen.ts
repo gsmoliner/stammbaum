@@ -1,6 +1,6 @@
 /** Aufbau von stammbaum.json, siehe docs/datenmodell.md. */
 export interface Stammbaum {
-  schemaVersion: 7;
+  schemaVersion: 8;
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -52,8 +52,10 @@ export interface Kirchenbucheintrag {
 export interface Person extends Basis {
   vorname: string;
   nachname: string;
+  /** Hofname ohne „vlg.“, so wie ihn die Familie schreibt. */
+  vulgoname?: string;
   rufname?: string;
-  /** Geburtsname, Vulgoname, andere Schreibweisen – so wie eingegeben, z. B. „geb. Probst“. */
+  /** Geburtsname, andere Schreibweisen – so wie eingegeben, z. B. „geb. Probst“. */
   weitereNamen?: string[];
   /** Spätere Nachnamen, siehe src/model/namen.ts. */
   namen?: Namensaenderung[];
