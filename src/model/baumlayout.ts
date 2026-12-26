@@ -19,12 +19,17 @@ export interface Kasten {
   mehr: { wer: "eltern" | "kinder" | "partner"; x: number; y: number }[];
   /** Hier endet das Bild, obwohl die Eltern eingetragen sind. */
   weiter?: boolean;
+  /** Steht im ganzen Stammbaum zweimal da: bei wem hier, und der Schlüssel des anderen Kästchens. */
+  doppelt?: { hier: "eltern" | "partner"; andere: string };
 }
 
 export interface Linie {
   schluessel: string;
   pfad: string;
   art: Paarart | "kind" | "offen";
+  /** Nur im ganzen Stammbaum: zu welcher Familie sie gehört, und zu welchem Kind sie führt. */
+  familieId?: string;
+  kindId?: string;
   /** Stelle für das Zeichen des Paares, in der Lücke neben einem der beiden. */
   zeichen?: { x: number; y: number; familieId: string };
 }

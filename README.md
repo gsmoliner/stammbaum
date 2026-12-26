@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.67.0 | 2026-12-26 | „Ganzer Stammbaum“ übersichtlicher: Geschwister stehen samt Familien als Block beisammen, Linien kreuzen sich nur noch selten und dann mit einem kleinen Bogen; ein Klick auf eine Person hebt ihre Linien zu Eltern, Partnern und Kindern hervor. Neuer Schalter „Nach Familien getrennt“: Jede Familie steht für sich, Eingeheiratete stehen mit „2×“ an beiden Stellen, ein Klick darauf springt hin; auch fürs Poster |
 | 0.66.0 | 2026-12-26 | „Eintrag vorlesen lassen“ auf der Personenkarte Verstorbener: Foto eines Eintrags aus dem Kirchenbuch einfügen, einen halben Tag später steht der Text groß neben dem Bild; jede Angabe wird einzeln mit „Stimmt“ oder „Stimmt nicht“ entschieden, erst dann kommt sie in den Stammbaum |
 | 0.64.1 | 2026-12-26 | Menü links: Die Rubriken stehen immer in eigenen Kästen mit getöntem Balken, auch wenn das ganze Menü offen ist; in schmalen Fenstern passt auch „Geburtstagskalender“ in die Zeile |
 | 0.64.0 | 2026-12-26 | Geburtstagskalender zum Ansehen: am Computer ein Monatsblatt zum Blättern mit Foto, Name und Alter, am Handy eine Liste ab dem nächsten Geburtstag; runde Geburtstage sind hervorgehoben, Datei und Ausdruck liegen unter „Exportieren und drucken“ |

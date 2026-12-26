@@ -2,11 +2,13 @@ import { Printer } from "lucide-react";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { Navigate } from "react-router";
 import { Linien, Posterkasten, Posterpaare } from "@/components/Baumteile";
+import { Getrenntwahl } from "@/components/Getrenntwahl";
 import { Personenwahl } from "@/components/Personenwahl";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useGetrennt } from "@/lib/geraeteschalter";
 import { useRichtung } from "@/lib/richtung";
 import { kurzName } from "@/model/abfragen";
 import type { Baumbild } from "@/model/baumlayout";
@@ -38,6 +40,7 @@ export function Posterdruck() {
   const { baum: ganzer, gast } = useStand();
   const baum = useMemo(() => ohneVerborgene(ganzer), [ganzer]);
   const richtung = useRichtung();
+  const getrennt = useGetrennt();
   const [umfang, setzeUmfang] = useGemerkt<Umfang>("umfang", "alle");
   const [gewaehlt, setzeGewaehlt] = useGemerkt("person", startpersonId(baum) ?? "");
   const [format, setzeFormat] = useGemerkt<Papier | "rolle">("format", "a4");
@@ -46,11 +49,12 @@ export function Posterdruck() {
   const person = baum.personen[personId];
 
   const zweig = useMemo(() => waehleAus(baum, umfang, personId), [baum, umfang, personId]);
-  const bild = useMemo(() => berechneGesamtbild(zweig, personId, !!gast, richtung), [zweig, personId, gast, richtung]);
+  const bild = useMemo(() => berechneGesamtbild(zweig, personId, !!gast, richtung, getrennt), [zweig, personId, gast, richtung, getrennt]);
   const poster = useMemo(() => (format === "rolle" ? alsEinBlatt(bild, punkt) : teileAuf(bild, punkt, format)), [bild, punkt, format]);
   if (!person) return <Navigate to="/" replace />;
 
   const anzahl = poster.blaetter.length;
+  const personen = Object.keys(zweig.personen).length;
   const zuLang = format === "rolle" && Math.max(poster.seite.breite, poster.seite.hoehe) > LAENGSTE_SEITE;
   const { breite, hoehe } = poster.seite;
   return (
@@ -82,6 +86,7 @@ export function Posterdruck() {
             </NativeSelect>
           </Feld>
           <Richtungswahl className="grid justify-items-start" />
+          <Getrenntwahl />
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border bg-card p-4">
@@ -90,7 +95,7 @@ export function Posterdruck() {
               {format === "rolle" ? "1 großes Blatt" : `${anzahl === 1 ? "1 Blatt" : `${anzahl} Blätter`} ${format.toUpperCase()}${anzahl > 1 ? " und ein Plan" : ""}`}
               {" · "}{meter(poster.breite)} × {meter(poster.hoehe)} m
             </p>
-            <p className="text-muted-foreground">{bild.kaesten.length === 1 ? "1 Person" : `${bild.kaesten.length} Personen`}</p>
+            <p className="text-muted-foreground">{personen === 1 ? "1 Person" : `${personen} Personen`}</p>
           </div>
           <Button size="lg" disabled={zuLang} onClick={() => window.print()}><Printer aria-hidden="true" />Drucken oder als PDF</Button>
         </div>

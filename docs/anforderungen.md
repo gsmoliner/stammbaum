@@ -165,6 +165,13 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Überblick in den Einstellungen): alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
   Hinspringen. Am Handy bis auf die Reiter unten im Vollbild, der Überblick als schmaler Streifen, je Gerät
   ausblendbar.
+  - Geschwister stehen samt Partnern und Kindern als Block beisammen, zur nächsten Familie ist mehr Abstand. Linien kreuzen
+    sich so selten wie möglich; wo doch, springt eine im Bogen über die andere. Querlinien liegen nie aufeinander.
+  - Klick auf eine Person: Ihre Linien zu Eltern, Partnern und Kindern werden kräftig, alle anderen blass.
+  - Schalter **„Nach Familien getrennt“** (am Computer bei wenig Platz „Getrennt“), zu Beginn aus, je Gerät gemerkt: Jede
+    Familie steht für sich, nichts kreuzt sich. Wer eingeheiratet hat und selbst Eltern im Stammbaum hat, steht zweimal da
+    und trägt „2×“; ein Klick darauf springt zur anderen Stelle. Beim Paar bleibt die Familie des Mannes verbunden. Gezählt
+    wird jeder einmal, „Im Baum suchen“ führt zur Stelle bei den Eltern. Das Poster druckt die gewählte Ansicht.
 - **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
   - **Ring:** Vorfahren rundherum im Vollkreis, die Person in der Mitte.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner

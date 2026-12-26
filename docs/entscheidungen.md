@@ -192,6 +192,10 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | 29. Februar in der Kalenderdatei als vier Reihen im Abstand von vier Jahren | „Jedes Jahr am 29. Februar“ zeigen Kalender nur in Schaltjahren, und seltene Regeln versteht vielleicht nicht jedes Programm. |
 | 2026-12-26 | Im Geburtstagskalender steht der Name nach der Heirat | So nennt man die Person heute; im Baum bleibt der Geburtsname. |
 | 2026-12-26 | Geburtstagskalender am Handy als Liste statt als Monatsblatt | Ein Siebtel der Breite reicht dort nicht für Foto, Name und Alter. |
+| 2026-12-26 | Ganzer Stammbaum aus Blöcken je Familie (`src/model/familienbloecke.ts`) statt Ebene für Ebene sortiert | Vom Verwalter gewünscht: Linien sollen sich nicht kreuzen und leicht zu verfolgen sein. Am echten Bestand 7 statt 100 Kreuzungen. Preis: fast doppelt so breit, das Poster braucht mehr Blätter. |
+| 2026-12-26 | Schließt sich Verwandtschaft im Kreis, wird die ungünstigste Linie quer gezeichnet, welche, wird ausprobiert | Ohne Kreuzung geht es dort nicht; auf die Wahl der Linie kommt es am meisten an. |
+| 2026-12-26 | Die Anordnung wird nur neu berechnet, wenn sich jemandes Verwandtschaft ändert | Bei 1.000 Personen dauert sie gut eine halbe Sekunde; nach jedem Speichern wäre das zu spüren. |
+| 2026-12-26 | „Nach Familien getrennt“ nur als Schalter, die Familie des Mannes bleibt verbunden | Doppelte Personen verwirren leicht. Eine feste Regel ist besser zu verstehen als eine, die nach Platz entscheidet. |
 | 2026-12-26 | „Eintrag vorlesen lassen“ zweimal am Tag statt sofort | Entscheidung des Verwalters: kostet nichts. Preis: bis zu einem halben Tag warten; eine schnelle Stufe ließe sich ohne Änderung der Bedienung davorsetzen. |
 | 2026-12-26 | Eigener Code für den Vorleser, der nur Leseaufträge öffnet | Mit dem Code des Briefkastens läge auch offen, was Verwandte geschrieben haben. |
 | 2026-12-26 | Cloudflare entschlüsselt Leseaufträge beim Abholen, anders als Ergänzungen | Der Vorleser hat keinen Schlüssel, nur den Zugang. Gespeichert ist trotzdem nur Verschlüsseltes. |

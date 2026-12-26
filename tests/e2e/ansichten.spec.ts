@@ -188,6 +188,33 @@ test("Ganzer Stammbaum: alle sind da, von dort zum Zweig einer Person", async ({
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Johann Muster" })).toBeVisible();
 });
 
+test("Ganzer Stammbaum: Linien verfolgen, nach Familien getrennt mit Sprung zur zweiten Stelle", async ({ page, isMobile }) => {
+  await page.goto("./#/baum/alle?person=p_johann");
+  const bild = page.getByRole("group", { name: /^Ganzer Stammbaum/ });
+  await expect(bild.locator("[data-verfolgt]")).toHaveCount(0);
+  await bild.getByRole("button", { name: /^Johann Muster/ }).click();
+  await expect(bild.locator("[data-verfolgt] path").first()).toBeAttached();
+  await page.getByRole("button", { name: "Details schließen" }).click();
+  await expect(bild.locator("[data-verfolgt]")).toHaveCount(0);
+
+  if (isMobile) await page.getByRole("button", { name: EINSTELLUNGEN }).click();
+  await page.getByRole("switch", { name: "Nach Familien getrennt" }).click();
+  await expect(page.getByText(/31 Personen/).first()).toBeAttached();
+  await pruefeLesbarkeit(page);
+  if (isMobile) await page.getByRole("button", { name: EINSTELLUNGEN }).click();
+  const zeichen = bild.getByRole("button", { name: /^2× im Bild, zur Stelle bei den Eltern/ }).first();
+  const person = (await zeichen.getAttribute("data-doppelt"))!;
+  await zeichen.focus();
+  await page.keyboard.press("Enter");
+  const andere = bild.locator(`[data-person="${person} bei den Eltern"]`);
+  await expect(andere).toContainText("gefunden");
+  await expect(andere).toBeInViewport({ ratio: 0.99 });
+  await pruefeLesbarkeit(page);
+  // Je Gerät gemerkt.
+  await page.reload();
+  await expect(bild.locator("[data-doppelt]").first()).toBeAttached();
+});
+
 test("Heirat eintragen, dann die Verbindung lösen und aus dem Papierkorb zurückholen", async ({ page }) => {
   await page.goto("./#/person/p_monika");
   await page.getByRole("button", { name: "Partner/in", exact: true }).click();

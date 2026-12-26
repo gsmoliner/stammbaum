@@ -99,7 +99,7 @@ const SEITEN: [muster: string, name: string][] = [
 export const seitenname = (pfad: string) => SEITEN.find(([muster]) => matchPath(muster, pfad))?.[1] ?? "Andere Seite";
 
 const MIT_NAMEN = [
-  "Vater hinzufügen", "Mutter hinzufügen", "Kind hinzufügen", "Partner/in hinzufügen",
+  "2× im Bild,", "Vater hinzufügen", "Mutter hinzufügen", "Kind hinzufügen", "Partner/in hinzufügen",
   "Eltern anzeigen", "Alle Kinder anzeigen", "Partner anzeigen", "Zweig zeigen", "Weitere Vorfahren",
 ];
 

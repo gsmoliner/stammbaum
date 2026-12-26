@@ -60,7 +60,7 @@ export function Baumleiste({ aktiv, person, zahl, children, erklaerung }: Leiste
   const offen = useErklaerung();
   const id = useId();
   return (
-    <div data-baumleiste="" className="@container">
+    <div data-baumleiste="" data-voll={aktiv === "ganz" ? "" : undefined} className="@container">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Baumumschalter aktiv={aktiv} personId={person.id} />
         <Titel person={person} zahl={zahl} ganz={aktiv === "ganz"} />
@@ -131,9 +131,9 @@ function Titel({ person, zahl, ganz }: { person: Person; zahl?: string; ganz: bo
   );
 }
 
-export const LEISTENKNOPF = "border-input bg-card schlank:h-9 print:hidden @max-6xl:px-3";
+export const LEISTENKNOPF = "border-input bg-card schlank:h-9 print:hidden eng:px-3";
 /** Ist wenig Platz, bleibt vom Knopf das Symbol, der Name erscheint beim Darüberfahren. */
-export const BESCHRIFTUNG = "@max-6xl:sr-only";
+export const BESCHRIFTUNG = "eng:sr-only";
 
 /** Bleibt im Stammbaum, anders als die Schnellsuche, die zur Personenkarte führt. */
 export function Baumsuche({ onWahl, nurSymbol }: { onWahl: (p: Person) => void; nurSymbol?: boolean }) {
