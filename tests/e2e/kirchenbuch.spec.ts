@@ -18,9 +18,9 @@ test("Kirchenbuch: Links eintragen, ansehen, entfernen", async ({ page }) => {
   // Ohne brauchbaren Link wird nichts still verworfen.
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("alert")).toContainText("Internetadresse");
-  await erster.getByLabel("Link").fill("data.matricula-online.eu/de/beispiel/taufbuch-41/?pg=7");
+  await erster.getByLabel("Link", { exact: true }).fill("data.matricula-online.eu/de/beispiel/taufbuch-41/?pg=7");
   await page.getByRole("button", { name: "Link hinzufügen" }).click();
-  await page.getByRole("group", { name: "Kirchenbuch 2" }).getByLabel("Link").fill("https://data.matricula-online.eu/de/beispiel/sterbebuch-3/");
+  await page.getByRole("group", { name: "Kirchenbuch 2" }).getByLabel("Link", { exact: true }).fill("https://data.matricula-online.eu/de/beispiel/sterbebuch-3/");
   await page.getByRole("button", { name: "Speichern" }).click();
 
   await expect(knopf).toHaveCount(2);
