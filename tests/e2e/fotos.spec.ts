@@ -180,3 +180,37 @@ test("Dokumente: ablegen, freigeben, auf dem zweiten Gerät und als Gast öffnen
   await expect(gast.getByRole("button", { name: "Angaben und Freigabe" })).toHaveCount(0);
   await zweites.close();
 });
+
+test("Fotowand: ein Klick führt zur Person, bei mehreren fragt ein Fenster", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Beispiel ansehen" }).click();
+  for (const [id, name, farbe, breite] of [["p_peter", "a.jpg", "#7a5", 900], ["p_johann", "b.jpg", "#57a", 450]] as const) {
+    await page.goto(`./#/person/${id}`);
+    await page.getByLabel("Foto hinzufügen").setInputFiles(await bild(page, name, farbe, breite, 600));
+    await expect(page.getByRole("button", { name: /^Foto von .* ansehen$/ })).toBeVisible();
+  }
+  // Peters Foto zeigt auch seinen Vater.
+  await page.goto("./#/person/p_peter");
+  await page.getByRole("button", { name: "Foto von Peter Muster ansehen" }).click();
+  await page.getByRole("button", { name: "Titel, Datum, Personen" }).click();
+  await page.getByLabel("Titel").fill("Im Garten");
+  await page.getByRole("button", { name: "Weitere Person" }).click();
+  await page.getByRole("combobox").last().fill("Friedrich Mus");
+  await page.getByRole("option", { name: /Friedrich Muster/ }).click();
+  await page.getByRole("button", { name: "Speichern" }).click();
+
+  await page.goto("./#/fotowand");
+  const fotos = page.getByRole("list", { name: "Fotos" });
+  await expect(page.getByText(/^2 Fotos/)).toBeVisible();
+  await expect(fotos.getByRole("listitem").first()).toContainText("Johann Muster");
+  await pruefeLesbarkeit(page);
+  await fotos.getByRole("button", { name: /Friedrich Muster und Peter Muster/ }).click();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Im Garten" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("dialog").getByRole("link", { name: /Peter Muster/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Peter Muster" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.getByRole("button", { name: /Zurück zur Fotowand/ }).click();
+  await fotos.getByRole("link", { name: "Johann Muster" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Johann Muster" })).toBeVisible();
+});
