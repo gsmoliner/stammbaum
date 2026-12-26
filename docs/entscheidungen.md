@@ -223,6 +223,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Schaubilder ohne Überschrift, dafür in jedem dieselbe Kopfzeile mit gleich breiten Teilen | Unterschiedlich lange Überschriften und Knöpfe, die nur manche Ansichten hatten, ließen beim Wechseln alles springen. |
 | 2026-12-26 | Im gleichen Alter: Aussagen nur aus eingetragenen Daten, sonst fehlt die Zeile | Ein fehlendes Hochzeitsdatum heißt nicht „ledig“. Der Regler zählt ganze Lebensjahre, weil oft nur das Jahr bekannt ist. |
 | 2026-12-26 | Am Familientisch sitzen nur die nächsten Verwandten, gezählt über Eltern, Kinder und Ehen | Mehr als 32 Stühle sind nicht mehr lesbar. |
+| 2026-12-26 | „Namenserbe“ als weiteres Schaubild, Schreibweisen über eine feste Liste zusammengefasst | Vom Verwalter nach einer Probe so gewünscht. Nur eindeutige Formen; ähnliche, aber eigene Namen wie Johanna oder Matthias und Matthäus bleiben getrennt. |
+| 2026-12-26 | Namenserbe sagt „heißt wie“, nicht „benannt nach“ | Belegt ist nur der gleiche Name, nicht die Absicht der Eltern. |
 | 2026-12-26 | Hofgeschichte wird beim Anzeigen geschätzt und erst nach „Stimmt so“ oder „Ändern“ gespeichert | Nichts still übernehmen. Ändern sich Lebensdaten, ziehen die Schätzungen mit; Bestätigtes bleibt. |
 | 2026-12-26 | Ein Hof hängt am Namen, nicht an einer Kennung in der Person | Der Vulgoname ist schon da. Beim Umbenennen ändert die App beides zusammen; gleichnamige Höfe lassen sich nicht unterscheiden. |
 | 2026-12-26 | Kennung eines Hofs aus seinem Namen | Zwei Geräte ohne Verbindung legen so denselben Hof nicht doppelt an. |
