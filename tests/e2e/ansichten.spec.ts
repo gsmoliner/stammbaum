@@ -363,7 +363,7 @@ test("PC: Kopfzeile in einer Zeile, Zeichenerklärung klappt auf und bleibt geme
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto("./#/baum/alle?person=p_peter");
   const main = page.getByRole("main");
-  await expect(main.getByText("von Peter Muster aus")).toBeVisible();
+  await expect(main.getByTitle(/^von Peter Muster aus/)).toBeVisible();
   const oben = async (art: "link" | "button", name: string) => (await main.getByRole(art, { name, exact: true }).boundingBox())!.y;
   const knopf = main.getByRole("button", { name: "Zeichenerklärung" });
   expect(Math.abs((await oben("link", "Ganzer Stammbaum")) - (await oben("button", "Zeichenerklärung")))).toBeLessThan(10);
@@ -388,6 +388,28 @@ test("PC: Kopfzeile in einer Zeile, Zeichenerklärung klappt auf und bleibt geme
   await expect(legende).toBeHidden();
   await page.emulateMedia({ media: "print" });
   await expect(legende).toBeVisible();
+});
+
+test("PC: Der grüne Name steht in allen drei Ansichten an derselben Stelle, wird es eng, mit einem Vornamen", async ({ page, isMobile }) => {
+  test.skip(isMobile, "nur am PC");
+  await page.setViewportSize({ width: 1912, height: 905 });
+  await page.goto("./#/baum/p_peter");
+  const main = page.getByRole("main");
+  const ansicht = page.getByRole("navigation", { name: "Ansicht" });
+  const feld = main.locator("[data-baumleiste] span.bg-primary", { hasText: "Peter Muster" }).filter({ visible: true }).first();
+  const links: number[] = [];
+  for (const name of ["Baum", "Familie", "Ganzer Stammbaum"]) {
+    await ansicht.getByRole("link", { name, exact: true }).click();
+    await expect(ansicht.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
+    links.push((await feld.boundingBox())!.x);
+    // Mit der Maus und „Mittel“ sind die Knöpfe schmal, bei „Normal“ so hoch wie überall.
+    expect((await ansicht.boundingBox())!.height).toBeLessThan(40);
+  }
+  expect(Math.max(...links) - Math.min(...links)).toBeLessThan(1);
+  await expect(main.getByTitle("von Peter Muster aus · 31 Personen")).toContainText("31 Personen");
+  await page.evaluate(() => localStorage.setItem("anzeige", JSON.stringify({ groesse: "normal", fassung: 2 })));
+  await page.reload();
+  expect((await ansicht.boundingBox())!.height).toBeGreaterThan(44);
 });
 
 test("Bearbeiten: Uhrzeit, Alter und Telefon", async ({ page }) => {

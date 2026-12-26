@@ -82,7 +82,7 @@ function Bild({ person, art }: { person: Person; art: Art }) {
   const { titel, flaeche: name } = ARTEN.find((a) => a.art === art)!;
 
   return (
-    <div className="flex min-h-[calc(100dvh-11.75rem)] flex-col gap-3 p-3 lg:h-[calc(100dvh-3.5rem-1px)] lg:p-5">
+    <div className="flex min-h-[calc(100dvh-11.75rem)] flex-col gap-3 p-3 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="mr-auto flex items-center gap-2 max-lg:w-full">
           <h1 className="min-w-0 flex-1 text-xl leading-tight font-semibold wrap-break-word sm:text-3xl">{titel} {kurzName(person)}{art === "leiter" && partner && ` und ${kurzName(partner)}`}</h1>

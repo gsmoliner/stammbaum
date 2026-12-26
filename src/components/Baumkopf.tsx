@@ -1,5 +1,6 @@
 import { CircleQuestionMark, Search, Settings2 } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Ausgangsperson } from "@/components/Baumteile";
 import { Baumumschalter } from "@/components/Baumumschalter";
 import { SuchDialog } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
@@ -46,26 +47,27 @@ export function Baumkopf({ aktiv, personId, titel, onSuche, children }: KopfProp
 
 interface LeisteProps {
   aktiv: Baumform | "ganz";
-  personId: string;
-  /** Klein neben dem Umschalter; wird gekürzt, bevor die Knöpfe umbrechen. */
-  titel: ReactNode;
+  /** Von wem die Ansicht ausgeht, steht in jeder an derselben Stelle neben dem Umschalter. */
+  person: Person;
+  /** Anzahl der Personen, nur im ganzen Stammbaum. */
+  zahl?: string;
   children?: ReactNode;
   erklaerung?: ReactNode;
 }
 
-/** Am Computer über allen drei Ansichten: alles in einer Zeile, die Zeichenerklärung nur auf Wunsch. Ihr Knopf bleibt am längsten beschriftet, weil ein Fragezeichen allein wenig sagt. */
-export function Baumleiste({ aktiv, personId, titel, children, erklaerung }: LeisteProps) {
+/** Am Computer über allen drei Ansichten: alles in einer Zeile, die Zeichenerklärung nur auf Wunsch. */
+export function Baumleiste({ aktiv, person, zahl, children, erklaerung }: LeisteProps) {
   const offen = useErklaerung();
   const id = useId();
   return (
-    <div className="@container">
+    <div data-baumleiste="" className="@container">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Baumumschalter aktiv={aktiv} personId={personId} />
-        <div className="min-w-0 flex-[1_1_7rem]">{titel}</div>
+        <Baumumschalter aktiv={aktiv} personId={person.id} />
+        <Titel person={person} zahl={zahl} ganz={aktiv === "ganz"} />
         {children}
         {erklaerung && (
           <Button variant="outline" className={cn(LEISTENKNOPF, "aria-expanded:border-primary aria-expanded:bg-accent")} title="Zeichenerklärung" aria-expanded={offen} aria-controls={id} onClick={schalteErklaerung}>
-            <CircleQuestionMark aria-hidden="true" /><span className="@max-[67rem]:sr-only">Zeichenerklärung</span>
+            <CircleQuestionMark aria-hidden="true" /><span className={BESCHRIFTUNG}>Zeichenerklärung</span>
           </Button>
         )}
       </div>
@@ -75,13 +77,61 @@ export function Baumleiste({ aktiv, personId, titel, children, erklaerung }: Lei
   );
 }
 
-/** Am Computer reicht der Name, dass es ein Stammbaum ist, sagt der Umschalter; auf dem Ausdruck steht alles. */
-export function Baumtitel({ person }: { person: Person }) {
+/**
+ * „von [Name]“, je nach Platz mit Anzahl, nur mit Namen oder nur mit erstem Vornamen. Vorgelesen und gedruckt wird immer
+ * der ganze Name.
+ */
+function Titel({ person, zahl, ganz }: { person: Person; zahl?: string; ganz: boolean }) {
   const name = kurzName(person);
-  return <h1 className="truncate text-xl font-semibold print:text-2xl" title={name}><span className="sr-only print:not-sr-only">Stammbaum von </span>{name}</h1>;
+  const kurz = kurzName({ ...person, vorname: person.vorname.split(" ")[0]! });
+  const platz = useRef<HTMLDivElement>(null);
+  const mitZahl = useRef<HTMLSpanElement>(null);
+  const ohneZahl = useRef<HTMLSpanElement>(null);
+  const [stufe, setzeStufe] = useState<"zahl" | "name" | "kurz">("name");
+  useLayoutEffect(() => {
+    const miss = () => {
+      const breite = platz.current!.clientWidth;
+      setzeStufe(mitZahl.current && mitZahl.current.offsetWidth <= breite ? "zahl" : ohneZahl.current!.offsetWidth <= breite ? "name" : "kurz");
+    };
+    miss();
+    const waechter = new ResizeObserver(miss);
+    // Auch die Schrift kann später kommen und breiter sein.
+    for (const teil of [platz, ohneZahl]) waechter.observe(teil.current!);
+    return () => waechter.disconnect();
+  }, [name, zahl]);
+
+  const aus = ganz && " aus";
+  const sichtbar = (
+    <>
+      von <Ausgangsperson person={person} text={stufe === "kurz" ? kurz : undefined} className="min-w-0 truncate print:bg-transparent print:p-0 print:text-foreground" />{aus}
+    </>
+  );
+  const zeile = "flex items-center gap-1.5 whitespace-nowrap";
+  return (
+    <div ref={platz} className="relative min-w-0 flex-[1_1_10rem]">
+      {ganz ? (
+        <>
+          <h1 className="sr-only">Ganzer Stammbaum</h1>
+          <p className={zeile} title={`von ${name} aus${zahl ? ` · ${zahl}` : ""}`}>
+            {sichtbar}
+            {zahl && <span className={stufe === "zahl" ? undefined : "sr-only"}>· {zahl}</span>}
+          </p>
+        </>
+      ) : (
+        <h1 className={cn(zeile, "font-sans text-base font-normal print:text-2xl")} title={name}>
+          <span className="sr-only print:not-sr-only">Stammbaum </span>{sichtbar}
+        </h1>
+      )}
+      {/* Unsichtbar zum Messen: So breit wären die längeren Fassungen. */}
+      <div aria-hidden="true" className="invisible absolute inset-0 overflow-hidden print:hidden">
+        <span ref={ohneZahl} className={cn(zeile, "absolute")}>von <Ausgangsperson person={person} />{aus}</span>
+        {zahl && <span ref={mitZahl} className={cn(zeile, "absolute")}>von <Ausgangsperson person={person} />{aus} <span>· {zahl}</span></span>}
+      </div>
+    </div>
+  );
 }
 
-export const LEISTENKNOPF = "border-input bg-card print:hidden @max-6xl:px-3";
+export const LEISTENKNOPF = "border-input bg-card schlank:h-9 print:hidden @max-6xl:px-3";
 /** Ist wenig Platz, bleibt vom Knopf das Symbol, der Name erscheint beim Darüberfahren. */
 export const BESCHRIFTUNG = "@max-6xl:sr-only";
 
@@ -94,7 +144,7 @@ export function Baumsuche({ onWahl, nurSymbol }: { onWahl: (p: Person) => void; 
         variant={nurSymbol ? "ghost" : "outline"}
         size={nurSymbol ? "icon" : "default"}
         aria-label={nurSymbol ? "Im Baum suchen" : undefined}
-        className={nurSymbol ? "shrink-0" : "border-input bg-card print:hidden"}
+        className={nurSymbol ? "shrink-0" : "border-input bg-card schlank:h-9 print:hidden"}
         onClick={() => setzeOffen(true)}
       >
         <Search aria-hidden="true" />

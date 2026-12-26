@@ -106,7 +106,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   zur Personenkarte.
 - **Am Computer** schaltet man über dem Bild zwischen „Baum“, „Familie“ (wie am Handy, Geschwister rechts neben der Person) und
   „Ganzer Stammbaum“ um. Voreingestellt ist „Baum“, jedes Gerät merkt sich die letzte Wahl. Alles steht in einer Zeile:
-  Umschalter, Person, Suche, Richtung, Drucken bzw. Poster, Zeichenerklärung. Bei wenig Platz werden Richtung und Drucken zu
+  Umschalter, „von [Name]“ (grün hinterlegt, in allen drei Ansichten an derselben Stelle; im ganzen Stammbaum dahinter die Anzahl der
+  Personen; wird es eng, nur der erste Vorname), Suche, Richtung, Drucken bzw. Poster, Zeichenerklärung. Bei wenig Platz werden Richtung, Drucken und Zeichenerklärung zu
   Symbolen, sehr schmal wird es zweizeilig.
 - **Durchwandern** in der Familienansicht: ↑ bei Eltern, die selbst Eltern haben, ↓ bei Kindern und Geschwistern, die Kinder
   haben; ohne Pfeil endet der Zweig. Darüber der Weg mit Vornamen, ein Tipp springt zurück. „Ganz zurück“ und „Ganz nach vorn“
@@ -275,7 +276,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Voreingestellt ist am Handy Kompakt (Schrift 16 px, weniger Abstand, Tippflächen mindestens 44 px), am Computer
   Mittel (17 px), am Tablet Normal (18 px). Ein Laptop mit Touchscreen und Maus gilt als Computer, spätestens
   sobald sich die Maus einmal bewegt hat. Im Menü links
-  sind die Zeilen am Computer rund 32 px hoch, die Schnellsuche rund 36 px;
+  sind die Zeilen am Computer rund 32 px hoch, die Schnellsuche rund 36 px; bis „Mittel“ sind dort auch die Leisten über den Bäumen rund 38 px hoch, ab „Normal“ 44 px und mehr;
   Farben Hell (Voreinstellung), Warm, Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Dunkel, Nacht, Hoher Kontrast oder wie
   das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.
 

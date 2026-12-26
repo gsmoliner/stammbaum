@@ -280,9 +280,13 @@ const SEITENTEXT: Record<Elternseite, string> = { vater: "Seite des Vaters", mut
 const PFEILTEXT = { eltern: "hier geht es zu den Eltern", kinder: "hier geht es zu den Kindern", partner: "hier geht es zum Partner" };
 const PAARTEXT = { ehe: "verheiratet", partner: "keine Heirat eingetragen", getrennt: "geschieden" };
 
-/** Von wem die Farben ausgehen, gefüllt wie das Kästchen dieser Person im Bild. */
-export function Ausgangsperson({ person, className }: { person: Person; className?: string }) {
-  return <span className={cn("rounded-md bg-primary px-2 py-0.5 font-semibold text-primary-foreground", className)}>{kurzName(person)}</span>;
+/** Von wem die Farben ausgehen, gefüllt wie das Kästchen dieser Person im Bild. `text`: kürzer, wo es eng ist. */
+export function Ausgangsperson({ person, text, className }: { person: Person; text?: string; className?: string }) {
+  return (
+    <span className={cn("rounded-md bg-primary px-2 py-0.5 font-semibold text-primary-foreground", className)}>
+      {text ? <><span aria-hidden="true" className="print:hidden">{text}</span><span className="sr-only print:not-sr-only">{kurzName(person)}</span></> : kurzName(person)}
+    </span>
+  );
 }
 
 interface LegendeProps {

@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, ChevronsDown, ChevronsUp
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Paarangaben } from "@/components/Angehoerige";
-import { Baumleiste, Baumtitel } from "@/components/Baumkopf";
+import { Baumleiste } from "@/components/Baumkopf";
 import { Baumumschalter } from "@/components/Baumumschalter";
 import { Bildnis } from "@/components/Bildnis";
 import { PersonenZeile } from "@/components/PersonenZeile";
@@ -80,7 +80,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
           <Baumumschalter aktiv="familie" personId={person.id} className="mb-3" />
         </>
       ) : (
-        <div className="mb-5"><Baumleiste aktiv="familie" personId={person.id} titel={<Baumtitel person={person} />} /></div>
+        <div className="mb-5"><Baumleiste aktiv="familie" person={person} /></div>
       )}
       <Wegzeile />
       {/* Am PC stehen die Geschwister rechts neben der Person. Die letzte Zeile nimmt auf, was dort länger ist. */}

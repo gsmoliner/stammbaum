@@ -92,22 +92,22 @@ export function Startseite() {
               </div>
               {/* Allein in einer Zeile; neben „Zuletzt angesehen“ rutschen die Knöpfe darunter. */}
               <div className="flex flex-wrap items-center gap-4 max-md:hidden">
-                <div className="flex min-w-72 flex-1 items-center gap-4">
+                <Link to={`/person/${stammperson.id}`} className="-mx-2 -my-1 flex min-w-72 flex-1 items-center gap-4 rounded-lg px-2 py-1 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring">
                   <Bildnis person={stammperson} groesse="mittel" />
-                  <div className="min-w-0">
+                  <span className="min-w-0">
                     <Kennzeichen />
-                    <p className="font-serif text-xl leading-snug font-semibold">{vollerName(stammperson)}</p>
-                    <p className="text-muted-foreground">{lebenszeile(stammperson, "geburt")}</p>
-                  </div>
-                </div>
+                    <span className="block font-serif text-xl leading-snug font-semibold">{vollerName(stammperson)}</span>
+                    <span className="block text-muted-foreground">{lebenszeile(stammperson, "geburt")}</span>
+                  </span>
+                </Link>
                 <div className="flex flex-wrap gap-2">
-                  <Button asChild>
+                  <Button asChild className="has-[>svg]:px-3">
                     <Link to={`/baum/${stammperson.id}`}>
                       <Network aria-hidden="true" />
                       Stammbaum öffnen
                     </Link>
                   </Button>
-                  <Button variant="outline" onClick={() => setzeWahl(true)}>Stammperson ändern</Button>
+                  <Button variant="outline" className="px-3" onClick={() => setzeWahl(true)}>Stammperson ändern</Button>
                 </div>
               </div>
             </>

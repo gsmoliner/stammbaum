@@ -177,7 +177,18 @@ test("Startseite am Handy: ein Suchfeld, flache Stammperson, kurze Gedenktage, R
     await tage.getByRole("button", { name: `Alle ${alle} anzeigen` }).click();
   }
   if (isMobile) await expect(eintraege).toHaveCount(alle);
-  if (!isMobile) return;
+  if (!isMobile) {
+    // Bild und Name führen zur Person, wie bei „Zuletzt angesehen“ daneben; dann ist es am engsten.
+    await haupt.getByRole("link", { name: /^\S*\s*Stammperson Friedrich Muster/ }).click();
+    await expect(page).toHaveURL(/person\/p_friedrich$/);
+    await page.goto("./#/person/p_maria");
+    await expect(haupt.getByRole("heading", { level: 1, name: /Maria/ })).toBeVisible();
+    await menueLinks(page).getByRole("link", { name: "Startseite" }).click();
+    await expect(haupt.getByRole("heading", { name: "Zuletzt angesehen" })).toBeVisible();
+    const oben = async (art: "link" | "button", name: string) => (await haupt.getByRole(art, { name }).filter({ visible: true }).boundingBox())!.y;
+    expect(await oben("link", "Stammbaum öffnen")).toBeCloseTo(await oben("button", "Stammperson ändern"), 0);
+    return;
+  }
   await page.goto("./#/person/p_maria");
   await page.getByRole("link", { name: "Start", exact: true }).click();
   await expect(haupt.getByRole("heading", { name: "Zuletzt angesehen" })).toBeVisible();

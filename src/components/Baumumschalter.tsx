@@ -25,7 +25,7 @@ export function Baumumschalter({ aktiv, personId, className }: { aktiv: Baumform
           aria-current={ansicht === aktiv ? "page" : undefined}
           // Am Handy hat jede Ansicht ihre Adresse; dort soll die Wahl vom PC nichts ändern und umgekehrt.
           onClick={() => !schmal && ansicht !== "ganz" && waehleBaumform(ansicht)}
-          className="flex min-h-11 flex-auto items-center justify-center rounded-md px-1 min-[22.5rem]:px-1.5 sm:px-2 text-center leading-tight font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring aria-[current]:bg-primary aria-[current]:text-primary-foreground lg:px-3"
+          className="flex min-h-11 schlank:min-h-[max(32px,2rem-2px)] flex-auto items-center justify-center rounded-md px-1 min-[22.5rem]:px-1.5 sm:px-2 text-center leading-tight font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring aria-[current]:bg-primary aria-[current]:text-primary-foreground lg:px-3"
         >
           {name}
         </Link>
