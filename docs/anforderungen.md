@@ -189,7 +189,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   über Browser „Als PDF speichern“. Auch Einzelperson drucken.
 
 ### Geburtstagskalender
-- Unter „Zeigen und teilen“, nicht für Gäste. Auswahl: nahe Verwandtschaft einer Person (bis zu Cousins und Cousinen, mit
+- Unter „Zeigen und teilen“, nicht für Gäste. Zuerst der Kalender zum Nachschauen: am PC ein Monatsblatt zum Blättern mit
+  Foto, Name und Alter, am Handy eine Liste ab dem nächsten Eintrag. Ein Klick führt zur Person. Runde Geburtstage und
+  Hochzeitstage (Zehner, 25, ab 75 auch die halben) sind hervorgehoben.
+- Datei, Ausdruck und Auswahl liegen unter „Exportieren und drucken“; die Auswahl gilt auch für die Ansicht. Auswahl: nahe Verwandtschaft einer Person (bis zu Cousins und Cousinen, mit
   Partnern, dazu Eltern, Geschwister und Kinder des eigenen Partners) oder alle Lebenden, einzeln abwählbar.
 - Nur vollständige Geburtstage; wo er fehlt, nennt die Seite die Person. Auf Wunsch Hochzeitstage (beide leben, nicht
   geschieden) und Todestage. Für Gäste ausgeblendete Personen fehlen wie im Familienbuch.

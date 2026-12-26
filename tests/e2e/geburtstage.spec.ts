@@ -11,6 +11,7 @@ test("Geburtstagskalender: auswählen, Kalenderdatei laden, zwölf Blätter druc
   await page.goto("./#/mehr");
   await page.getByRole("main").getByRole("link", { name: "Geburtstagskalender" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Geburtstagskalender" })).toBeVisible();
+  await page.getByRole("button", { name: "Exportieren und drucken" }).click();
   await page.getByLabel("Auswahl").selectOption("Alle Lebenden");
   await page.getByLabel("Auch Hochzeitstage").check();
   const peter = page.getByRole("checkbox", { name: /Peter Muster/ });
@@ -41,4 +42,33 @@ test("Geburtstagskalender: auswählen, Kalenderdatei laden, zwölf Blätter druc
   }
   await page.getByRole("button", { name: "Alle abwählen" }).click();
   await expect(page.getByRole("button", { name: "Drucken oder als PDF" })).toBeDisabled();
+});
+
+test("Geburtstagskalender ansehen: am PC Monate blättern, am Handy der nächste zuerst", async ({ page, isMobile }) => {
+  await page.goto("./#/geburtstage");
+  const main = page.getByRole("main");
+  if (isMobile) {
+    const erster = main.getByRole("listitem").first();
+    await expect(erster).toContainText("Thomas Muster");
+    await expect(erster).toContainText("wird 58 · in 12 Tagen");
+    await expect(erster).toContainText("Donnerstag, 7. Jänner");
+  } else {
+    await expect(page.getByRole("heading", { name: "Dezember 2026" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Heute" })).toBeDisabled();
+    await expect(main.locator("td[aria-current=date]")).toHaveText("26");
+    await page.getByRole("button", { name: "Nächster Monat" }).click();
+    await expect(page.getByRole("table", { name: "Jänner 2027" }).getByRole("link", { name: "Thomas Muster wird 58" })).toBeVisible();
+  }
+  await pruefeLesbarkeit(page);
+  await main.getByRole("link", { name: /Thomas Muster/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Thomas Muster" })).toBeVisible();
+  await page.goBack();
+  if (!isMobile) await expect(page.getByRole("heading", { name: "Jänner 2027" })).toBeVisible();
+
+  // Wer abgewählt ist, fehlt auch hier.
+  await page.getByRole("button", { name: "Exportieren und drucken" }).click();
+  await page.getByRole("checkbox", { name: /Thomas Muster/ }).uncheck();
+  await page.getByRole("button", { name: "Zum Kalender" }).click();
+  await expect(page.getByText("1 abgewählt")).toBeVisible();
+  await expect(main.getByRole("link", { name: /Thomas Muster/ })).toHaveCount(0);
 });
