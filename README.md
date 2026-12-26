@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.79.0 | 2026-12-27 | Neuer Kopf der Personenseite: großes Bild, Name mit Hofname und der Lebensweg auf einer Linie, von der Geburt über die Partner bis zum Tod mit Alter oder bis heute. Ein Schildchen wie „Urgroßvater von Friedrich“ sagt, was jemand für die Stammperson ist, und führt zum genauen Weg |
 | 0.78.0 | 2026-12-27 | Vorschläge direkt an der Lücke: Fehlt ein Elternteil und gibt es einen Fund aus der Recherche dazu, steht im Baum, unter „Familie“ und auf der Personenseite ein gestricheltes Feld mit Name, Jahren und „Prüfen“; ein Fenster zeigt Begründung und Quelle zum Übernehmen, Aufheben für später oder Verwerfen. Danach kommen die Eltern des Neuen an die Reihe. Gäste sehen nichts davon |
 | 0.77.1 | 2026-12-27 | Menü links am Computer: „Person suchen“ statt „Schnellsuche“, der Hinweis auf die Taste „Strg+K“ entfällt, die Taste geht weiter |
 | 0.77.0 | 2026-12-27 | Geburtstagskalender mit Jahresansicht: Umschalter „Monat · Jahr“, alle zwölf Monate auf einen Blick mit Tag, Name und Alter, runde Geburtstage hervorgehoben; am Handy untereinander. Gedruckt passt das ganze Jahr auf ein Blatt A4 quer, bei vielen Einträgen werden es mehrere. |

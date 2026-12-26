@@ -229,6 +229,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Nur drei Familienfarben bei den Höfen, der Rest neutral | Mehr Farben sind bei Farbfehlsichtigkeit nicht mehr sicher zu unterscheiden. |
 | 2026-12-26 | Gäste sehen keine Höfe | Besitz und Vermögen gehen nur die Familie an; Teile freizugeben braucht eigene Regeln. |
 | 2026-12-26 | `schemaVersion` 9 für Höfe, obwohl nur Felder dazukamen | Eine ältere, noch offene Fassung der App würde sie beim Zusammenführen sonst verlieren und das Vermögen Gästen zeigen. |
+| 2026-12-26 | Kopf der Personenseite als Lebensweg auf einer Linie | Das Wichtigste auf einen Blick, in eigener Gestaltung statt der bei anderen Programmen üblichen dunklen Balken mit vielen Schildchen. |
+| 2026-12-26 | Das Schildchen nennt die Verwandtschaft zur Stammperson | Die App weiß nicht, wer gerade davor sitzt; die Stammperson ist überall derselbe Bezugspunkt. |
 | 2026-12-26 | Vorschläge an der Lücke zeigen nur, was sofort zu entscheiden ist | Ganze Ketten von Ungeprüftem sähen im Baum aus wie Vorfahren. Was dahinter wartet, steht als Zahl im Fenster. |
 | 2026-12-26 | „Später“ blendet den Vorschlag im Baum aus | Sonst täte der Knopf dort scheinbar nichts; in der Liste der Funde bleibt er stehen. |
 | 2026-12-26 | Funde nach dem Öffnen im Hintergrund laden, höchstens alle 10 Minuten | Der Baum soll nicht darauf warten. Entscheidungen lesen die Datei ohnehin vorher neu. |

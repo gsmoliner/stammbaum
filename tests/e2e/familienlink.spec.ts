@@ -218,7 +218,7 @@ test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", a
   await expect(gast).toHaveURL(/#\/baum\//);
   // Peter lebt; seine Lebensdaten zeigt nur dieser Link.
   await gast.goto(gast.url().replace("/baum/", "/person/"));
-  await expect(gast.getByText("* 28. Juni 1960", { exact: false }).first()).toBeVisible();
+  await expect(gast.getByText("28. Juni 1960", { exact: false }).first()).toBeVisible();
   await fremdes.close();
 
   // Abschalten trifft nur den Zweig.

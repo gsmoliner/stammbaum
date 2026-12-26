@@ -80,9 +80,10 @@ test("Bearbeiten: Datum wird gedeutet, gespeichert und lässt sich rückgängig 
   await datum.fill("um 1961");
   await expect(page.getByText("Verstanden als „um 1961“")).toBeVisible();
   await page.getByRole("button", { name: "Speichern" }).click();
-  await expect(page.getByText("* um 1961 · Beispielbach")).toBeVisible();
+  const weg = page.getByRole("list", { name: "Lebensweg" });
+  await expect(weg.getByText("um 1961", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).click();
-  await expect(page.getByText("* 1962 · Beispielbach")).toBeVisible();
+  await expect(weg.getByText("1962", { exact: true })).toBeVisible();
 });
 
 test("ungespeicherte Änderungen gehen nicht unbemerkt verloren", async ({ page }) => {
@@ -167,6 +168,22 @@ test("Alle Personen: zuletzt angesehene oben, beim Zurückgehen steht man an der
   await menue.getByRole("link", { name: /^Start/ }).click();
   await punkt.click();
   await expect(zuletzt.getByRole("listitem")).toHaveCount(2);
+});
+
+test("Kopf der Person: Schildchen führt zum Weg, Partnerin zur nächsten Person", async ({ page }) => {
+  await page.goto("./#/person/p_johann");
+  const kopf = page.locator("article > header");
+  await expect(kopf.getByRole("list", { name: "Lebensweg" }).getByRole("listitem")).toHaveText([/Geboren14. März 1868/, /Verheiratet mitTheresia Muster/, /Gestorben2. November 1941.*wurde 73 Jahre alt/]);
+  await kopf.getByRole("link", { name: "Großvater von Friedrich" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Wie sind wir verwandt?" })).toBeVisible();
+  await page.goBack();
+  await kopf.getByRole("link", { name: "Theresia Muster" }).click();
+  await expect(kopf.getByRole("link", { name: "Großmutter von Friedrich" })).toBeVisible();
+  // Die Stammperson ist mit sich selbst nicht verwandt.
+  await page.goto("./#/person/p_friedrich");
+  await expect(kopf.getByText("Stammperson", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(kopf.getByRole("link", { name: "Stammperson" })).toHaveCount(0);
+  await expect(kopf.getByText("Heute", { exact: true })).toBeVisible();
 });
 
 test("Personenkarte am PC: ohne lange Geschichte steht der Lebenslauf links neben der Familie", async ({ page, isMobile }) => {
