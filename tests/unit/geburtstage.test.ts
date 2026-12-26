@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { eintragstext, istRund, kalenderblaetter, kalenderdatei, kalendername, kalendertage, naechste, naheVerwandte, ohneGeburtstag, type Kalenderart } from "@/model/geburtstage";
+import { jahresblaetter } from "@/model/kalendersatz";
+import { eintragstext, istRund, jahrestext, jahresuebersicht, kalenderblaetter, kalenderdatei, kalendername, kalendertage, naechste, naheVerwandte, ohneGeburtstag, type Kalenderart } from "@/model/geburtstage";
 import type { Stammbaum } from "@/model/typen";
 import { baum } from "./muster";
 
@@ -99,4 +100,25 @@ test("Rund sind Zehner, 25 und ab 75 die halben, Todestage nie", () => {
   expect([5, 10, 25, 35, 65, 70, 75, 84, 85, 100].filter((n) => istRund(tag, 2000 + n))).toEqual([10, 25, 70, 75, 85, 100]);
   expect(istRund({ ...tag, art: "tod" }, 2010)).toBe(false);
   expect(istRund(tag, 2000)).toBe(false);
+});
+
+test("Jahresansicht: je Monat eine Liste nach Tagen, der 29. Februar rückt mit", () => {
+  const tage = kalendertage(baum, new Set<Kalenderart>(["geburt", "heirat"]));
+  const zeilen = (jahr: number, monat: number) => jahresuebersicht(tage, jahr)[monat - 1]!.eintraege.map(({ t, tag }) => `${t}. ${jahrestext(tag, jahr)}`);
+  expect(jahresuebersicht(tage, 2027)).toHaveLength(12);
+  expect(zeilen(2027, 3)).toEqual(["1. Edith Beispiel (91)", "2. Brigitte Modell (72)"]);
+  expect(zeilen(2028, 2)).toEqual(["29. Edith Beispiel (92)"]);
+  expect(zeilen(2027, 6)).toEqual(["5. Friedrich und Ingrid Muster (62.\u00A0Hochzeitstag)", "28. Peter Muster (67)"]);
+  expect(zeilen(2027, 8)).toEqual([]);
+});
+
+test("Druck des Jahres: ein Blatt, bei vielen Einträgen zwei statt winziger Schrift", () => {
+  const tage = kalendertage(baum, geburt);
+  expect(jahresblaetter(tage, 2027)).toMatchObject([{ spalten: 4, punkt: 11 }]);
+  const viele = Array.from({ length: 220 }, (_, i) => ({ ...tage[0]!, id: `t${i}`, m: (i % 12) + 1, t: (i % 28) + 1 }));
+  const zwei = jahresblaetter(viele, 2027);
+  expect(zwei.map((b) => b.monate.map((m) => m.monat))).toEqual([[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12]]);
+  expect(zwei[0]!.punkt).toBe(zwei[1]!.punkt);
+  expect(zwei[0]!.punkt).toBeGreaterThanOrEqual(8);
+  expect(jahresblaetter([...viele, ...viele], 2027).flatMap((b) => b.monate)).toHaveLength(12);
 });
