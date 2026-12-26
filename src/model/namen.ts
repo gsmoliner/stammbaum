@@ -1,9 +1,11 @@
+import { vulgozusatz } from "@/model/abfragen";
 import { zeigeDatum, sortierwert } from "@/model/datum";
 import type { Familie, Namensaenderung, NamensAnlass, Person } from "@/model/typen";
 
 /**
  * Namen im Lauf des Lebens. `nachname` bleibt, was im Stammbaum groß steht, in der Regel der Geburtsname. Was später
- * dazukam, steht in `namen`; Freies wie „vulgo Lindenhofer“ weiterhin in `weitereNamen`.
+ * dazukam, steht in `namen`; Freies wie „geb. Beispiel“ weiterhin in
+ * `weitereNamen`, der Hofname in `vulgoname`.
  */
 export const ANLAESSE: Record<NamensAnlass, string> = {
   heirat: "Heirat",
@@ -43,7 +45,7 @@ export function geburtsname(p: Person): string | undefined {
 export function nameMitGeburtsname(p: Person): string {
   const spaeter = spaetererName(p);
   const geboren = geburtsname(p);
-  const name = [p.titel, p.vorname, spaeter ?? p.nachname].filter(Boolean).join(" ") || "Ohne Namen";
+  const name = [p.titel, p.vorname, spaeter ?? p.nachname, vulgozusatz(p)].filter(Boolean).join(" ") || "Ohne Namen";
   return spaeter && geboren && geboren !== spaeter ? `${name}, geb.\u00A0${geboren}` : name;
 }
 
@@ -62,7 +64,7 @@ export function andereNamen(p: Person): string[] {
 }
 
 /** Alle Namen für Suche und Vergleich. */
-export const alleNachnamen = (p: Person): string[] => [p.nachname, ...(p.namen ?? []).map((n) => n.name), ...(p.weitereNamen ?? [])];
+export const alleNachnamen = (p: Person): string[] => [p.nachname, ...(p.namen ?? []).map((n) => n.name), ...(p.weitereNamen ?? []), ...(p.vulgoname ? [p.vulgoname] : [])];
 
 /** „Heirat 1948“; leer, wenn nichts davon bekannt ist. */
 export const anlassText = (n: Namensaenderung): string => [n.anlass && ANLAESSE[n.anlass], n.datum && zeigeDatum(n.datum)].filter(Boolean).join(" · ");

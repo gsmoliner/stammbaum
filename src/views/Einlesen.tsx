@@ -19,6 +19,7 @@ import { dekodiere } from "@/gedcom/zeilen";
 import { STANDARDTITEL, titelVon } from "@/model/titel";
 import type { Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
+import { vulgoUebernahmen } from "@/model/vulgo";
 
 interface Props {
   /** Bestehender Stammbaum, der dabei ersetzt würde. */
@@ -136,6 +137,7 @@ export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
 function Vorschau({ ergebnis: { baum, hinweise } }: { ergebnis: Importergebnis }) {
   const personen = Object.values(baum.personen);
   const familien = Object.values(baum.familien);
+  const vulgo = vulgoUebernahmen(baum).liste;
   const zahlen = {
     Personen: personen.length,
     Familien: familien.length,
@@ -155,6 +157,12 @@ function Vorschau({ ergebnis: { baum, hinweise } }: { ergebnis: Importergebnis }
       </dl>
       {zahlen.Fotoverweise > 0 && (
         <p className="mt-3 text-muted-foreground">Die Datei nennt nur die Namen der Fotos. Die Bilder selbst fügst du danach im Menü unter „Fotos hinzufügen“ hinzu.</p>
+      )}
+      {vulgo.length > 0 && (
+        <p className="mt-3">
+          {vulgo.length === 1 ? "Ein Vulgoname steht" : `${vulgo.length} Vulgonamen stehen`} in der Datei im Nachnamen, zum Beispiel „{vulgo[0]!.vorher}“. Sie kommen in ein eigenes Feld; danach siehst du eine
+          Liste und kannst jeden zurücknehmen.
+        </p>
       )}
       {hinweise.length ? (
         <>

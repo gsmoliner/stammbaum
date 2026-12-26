@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { kurzName } from "@/model/abfragen";
 import type { VerlaufEintrag } from "@/model/typen";
 import { erreichbar, zurueckZu } from "@/model/verlauf";
+import { VULGO_TEXT } from "@/model/vulgo";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt } from "@/stand/weg";
 
@@ -58,6 +59,9 @@ export function Verlauf() {
               <li key={stelle} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                 <div className="min-w-0 flex-1 basis-72 leading-snug wrap-break-word">
                   <Eintragstext eintrag={eintrag} />
+                  {eintrag.text === VULGO_TEXT && eintrag.zurueck && (
+                    <Link to="/vulgonamen" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">Liste ansehen</Link>
+                  )}
                   {eintrag.details?.map((d) => <p key={d}>{d}</p>)}
                   <p className="text-muted-foreground">{uhr(eintrag.zeit)} Uhr{wer(eintrag)}</p>
                 </div>

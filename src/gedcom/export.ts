@@ -70,6 +70,12 @@ export function exportiereGedcom(baum: Stammbaum, version: string): string {
     feld(2, "GIVN", p.vorname);
     feld(2, "SURN", p.nachname);
     feld(2, "_RUFNAME", p.rufname);
+    if (p.vulgoname) {
+      z(2, "_VULGO", p.vulgoname);
+      // Noch einmal als weiterer Name, damit er auch in anderen Programmen erscheint.
+      z(1, "NAME", `vlg. ${p.vulgoname}`);
+      z(2, "TYPE", "aka");
+    }
     for (const name of p.weitereNamen ?? []) {
       z(1, "NAME", name);
       z(2, "TYPE", "aka");
