@@ -21,9 +21,9 @@ export function Wegleiste() {
   const spur = weg.spur.flatMap((id) => baum.personen[id] ?? []);
 
   return (
-    <nav aria-label="Weg" className="flex h-14 lg:h-12 kompakt:h-12 items-center gap-2 px-1 lg:px-5">
+    <nav aria-label="Weg" className="flex h-(--wegleiste) items-center gap-2 px-1 lg:px-5">
       {zurueck && (
-        <Button variant="ghost" className="min-w-0 shrink justify-start px-2 text-primary lg:max-w-[45%]" aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
+        <Button variant="ghost" className="min-w-0 shrink justify-start px-2 text-primary schlank:h-9 lg:max-w-[45%]" aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
           <ArrowLeft aria-hidden="true" />
           <span className="truncate max-lg:hidden">{zurueck.text}</span>
           {/* Am Handy ist nur Platz für den Namen, und der ist das Wichtige. */}
@@ -38,7 +38,7 @@ export function Wegleiste() {
               <Link
                 to={ziel(p.id)}
                 aria-current={p.id === hier ? "true" : undefined}
-                className="flex min-h-11 min-w-0 items-center rounded-md px-1.5 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset aria-[current]:font-semibold"
+                className="flex min-h-11 schlank:min-h-9 min-w-0 items-center rounded-md px-1.5 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset aria-[current]:font-semibold"
               >
                 <span className="truncate">{kurzName(p)}</span>
               </Link>
@@ -46,7 +46,7 @@ export function Wegleiste() {
           ))}
         </ol>
       )}
-      <Button asChild variant="outline" className="ml-auto border-input bg-card max-lg:px-3">
+      <Button asChild variant="outline" className="ml-auto border-input bg-card schlank:h-9 max-lg:px-3">
         <Link to={ziel(start)} aria-label={`Zur Stammperson ${kurzName(baum.personen[start]!)}`}>
           <UserStar aria-hidden="true" />
           <span className="max-lg:hidden">Zur Stammperson</span>

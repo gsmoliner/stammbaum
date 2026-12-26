@@ -59,7 +59,7 @@ export function Karte() {
   const ort = orte.find((o) => heisst(o, gewaehlt));
 
   return (
-    <div className="flex flex-1 flex-col gap-3 p-3 lg:h-[calc(100dvh-3.5rem-1px)] lg:flex-none lg:p-5">
+    <div className="flex flex-1 flex-col gap-3 p-3 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:flex-none lg:p-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="mr-auto text-xl font-semibold sm:text-3xl">Karte der Orte</h1>
         {!mitRegler && (

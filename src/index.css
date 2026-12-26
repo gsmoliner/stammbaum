@@ -17,6 +17,23 @@
 /* Mit Maus bedient, auch am Laptop mit Touchscreen (src/lib/anzeige.ts). Dort genügen kleinere Klickflächen. */
 @custom-variant maus (&:where([data-maus] *));
 
+/* Zusätzlich bei einer kleineren Größe: schmale Knöpfe über den Bäumen. Wer größer stellt, soll auch größere Knöpfe haben. */
+@custom-variant schlank (&:where([data-maus]:where([data-groesse="kompakt"], [data-groesse="klein"], [data-groesse="mittel"]) *));
+
+/* Höhe der Leiste „Zurück zu …“; Ansichten, die den Schirm füllen, rechnen damit. */
+:root {
+  --wegleiste: 3.5rem;
+  &:where([data-groesse="kompakt"], [data-groesse="klein"]) {
+    --wegleiste: 3rem;
+  }
+  @media (width >= 64rem) {
+    --wegleiste: 3rem;
+    &:where([data-maus]:where([data-groesse="kompakt"], [data-groesse="klein"], [data-groesse="mittel"])) {
+      --wegleiste: 2.5rem;
+    }
+  }
+}
+
 /* Zu wenig Höhe für ein geteiltes Menü; gemessen am Menü selbst, damit jede Schriftgröße stimmt. */
 @custom-variant niedrig (@container (height < 19rem));
 

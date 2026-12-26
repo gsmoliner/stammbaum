@@ -2,7 +2,7 @@ import type { ZoomTransform } from "d3";
 import { Printer } from "lucide-react";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
-import { Anfangshinweis, Ausgangsperson, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Legende, Linien, Paare, Zoomknoepfe, Zoomleiste, Zweigknopf } from "@/components/Baumteile";
+import { Anfangshinweis, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Legende, Linien, Paare, Zoomknoepfe, Zoomleiste, Zweigknopf } from "@/components/Baumteile";
 import { Baumkopf, Baumleiste, Baumsuche, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
@@ -20,7 +20,6 @@ import { cn } from "@/lib/utils";
 import { istLiegend, RICHTUNGEN, type Richtung } from "@/model/richtung";
 import { elternseiten, type Elternseite } from "@/model/seiten";
 import type { Person, Stammbaum } from "@/model/typen";
-import { kurzName } from "@/model/abfragen";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt, useMerkzettel } from "@/stand/weg";
@@ -68,7 +67,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
   const legende = { seiten, bild, baum, uebrige: true };
   const zahl = `${bild.kaesten.length} Personen`;
   return (
-    <div className={schmal ? VOLLBILD : "flex h-[calc(100dvh-3.5rem-1px)]"}>
+    <div className={schmal ? VOLLBILD : "flex h-[calc(100dvh-var(--wegleiste)-1px)]"}>
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", !schmal && "gap-3 p-5")}>
         {schmal ? (
           <Baumkopf aktiv="ganz" personId={mitteId} titel="Ganzer Stammbaum" onSuche={suche}>
@@ -86,16 +85,8 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
         ) : (
           <Baumleiste
             aktiv="ganz"
-            personId={mitteId}
-            titel={
-              <>
-                <h1 className="sr-only">Ganzer Stammbaum</h1>
-                <p className="flex items-center gap-1.5 whitespace-nowrap" title={`${zahl}, von ${kurzName(mitte)} aus`}>
-                  <span className="@max-7xl:sr-only">{zahl},</span>
-                  von <Ausgangsperson person={mitte} className="min-w-0 truncate" /> aus
-                </p>
-              </>
-            }
+            person={mitte}
+            zahl={zahl}
             erklaerung={<Legende {...legende} />}
           >
             <Baumsuche onWahl={suche} />

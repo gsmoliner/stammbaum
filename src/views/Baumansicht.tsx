@@ -3,7 +3,7 @@ import { Printer } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { Anfangshinweis, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Linien, Legende, Paare, Pfeile, WeitereVorfahren, Zoomknoepfe, Zoomleiste } from "@/components/Baumteile";
-import { Baumkopf, Baumleiste, Baumsuche, Baumtitel, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
+import { Baumkopf, Baumleiste, Baumsuche, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
@@ -85,7 +85,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   const suche = (p: Person) => (p.id === mitteId ? zuruecksetzen() : void navigiere(`/baum/${p.id}${frage}`));
 
   return (
-    <div className={vollbild ? VOLLBILD : "flex h-[calc(100dvh-3.5rem-1px)]"}>
+    <div className={vollbild ? VOLLBILD : "flex h-[calc(100dvh-var(--wegleiste)-1px)]"}>
       <div className={cn("flex min-w-0 flex-1 flex-col", !vollbild && "gap-3 p-5 max-xl:gap-2 max-xl:p-4")}>
         {vollbild ? (
           <Baumkopf aktiv="baum" personId={mitteId} titel={`Stammbaum von ${kurzName(mitte)}`} onSuche={suche}>
@@ -95,8 +95,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
         ) : (
           <Baumleiste
             aktiv="baum"
-            personId={mitteId}
-            titel={<Baumtitel person={mitte} />}
+            person={mitte}
             erklaerung={<Legende person={mitte} seiten={seiten} bild={bild} baum={baum} />}
           >
             <Baumsuche onWahl={suche} />
@@ -104,9 +103,9 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
             <Button variant="outline" className={LEISTENKNOPF} title="Drucken" onClick={() => window.print()}>
               <Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Drucken</span>
             </Button>
-            <div className="flex min-h-11 items-center gap-2 print:hidden">
+            <div className="flex min-h-11 schlank:min-h-9 items-center gap-2 print:hidden">
               <Switch id="partner" checked={mitPartnern} onCheckedChange={setzePartnerAn} />
-              <Label htmlFor="partner" className="flex min-h-11 items-center text-base">Partner zeigen</Label>
+              <Label htmlFor="partner" className="flex min-h-11 schlank:min-h-9 items-center text-base">Partner zeigen</Label>
             </div>
           </Baumleiste>
         )}
