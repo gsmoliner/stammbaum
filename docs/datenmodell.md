@@ -70,6 +70,8 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
   `stand`, `bekannte` (Personen im Stammbaum, nur zum Wiederfinden) und `funde`. Jeder Fund ist eine Person: entweder neu mit `zu` und
   `rolle` (Bezug ist ein Bekannter oder ein anderer Fund) oder eine Ergänzung mit `person`. Dazu `angaben`, `heirat`, `sicherheit`,
   `passt`, `abweichend`, `anmerkung`, `quellen`; `nurHinweis` für einen bloßen Link.
+- „Abweichung“ in der Übersicht wird berechnet (`weichtAb`): Datum oder Ort einer Ergänzung widerspricht dem Stammbaum, oder es gibt einen
+  Hinweis mit Anmerkung. Gibt es zur Person selbst nichts, zählt bei den Eltern der Wortlaut „im Stammbaum steht …“ oder „im Stammbaum der <Datum>“ in `abweichend`.
 - Eine spätere Datei mit derselben `recherche` ersetzt die frühere, Entscheidungen bleiben. `liesFunde` übernimmt nur Bekanntes und nennt,
   was es auslässt.
 

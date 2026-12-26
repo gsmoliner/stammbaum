@@ -86,14 +86,15 @@ test("Nichts aus dem Stammbaum: Adressen und Beschriftungen nur aus festen Liste
   expect(bekannt("Anna Muster")).toBeUndefined();
   expect(bekannt("Vater hinzufügen für Anna Muster")).toBe("Vater hinzufügen");
   expect(bekannt("Ergänzungen (2 neu)")).toBe("Ergänzungen");
+  expect(bekannt("Alle 40 anzeigen")).toBe("Alle anzeigen");
 });
 
 test("Jede Beschriftung der Liste steht wirklich im Code", () => {
   const quellen = (ordner: string): string =>
     readdirSync(ordner, { withFileTypes: true }).map((d) => (d.isDirectory() ? quellen(join(ordner, d.name)) : /\.tsx$/.test(d.name) ? readFileSync(join(ordner, d.name), "utf8") : "")).join("\n");
   const alles = quellen("src").replace(/\s+/g, " ");
-  // „Vater hinzufügen“ und Ähnliches setzt der Code zusammen.
-  expect([...KNOEPFE].filter((k) => !alles.includes(k) && !k.endsWith(" hinzufügen"))).toEqual([]);
+  // „Vater hinzufügen“ und Ähnliches setzt der Code zusammen, ebenso „Alle 40 anzeigen“.
+  expect([...KNOEPFE].filter((k) => !alles.includes(k) && !k.endsWith(" hinzufügen") && k !== "Alle anzeigen")).toEqual([]);
 });
 
 test("Mitschrift nur im eigenen Stammbaum und bis zum Ausschalten", () => {

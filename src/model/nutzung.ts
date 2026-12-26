@@ -103,7 +103,7 @@ const MIT_NAMEN = [
 
 /** Beschriftung, wenn sie wörtlich im Code steht. */
 export function bekannt(text: string): string | undefined {
-  const rein = text.replace(/\s+/g, " ").replace(/\s*\(\d+[^)]*\)$/, "").trim();
+  const rein = text.replace(/\s+/g, " ").replace(/\s*\(\d+[^)]*\)$/, "").replace(/^Alle \d+ /, "Alle ").trim();
   return KNOEPFE.has(rein) ? rein : MIT_NAMEN.find((h) => rein.startsWith(`${h} `) || rein.startsWith(`${h}: `));
 }
 
