@@ -39,7 +39,7 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
   return (
     <div data-baumleiste="" className="@container/kopf">
       <div data-voll="" className="@container">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
           <div role="group" aria-label="Darstellung" className="flex flex-wrap rounded-lg border border-input bg-card p-0.5 max-sm:grid max-sm:w-full max-sm:grid-cols-6 print:hidden">
             {SCHAUBILDER.map(({ art: a, name, Symbol }) => (
               <button
@@ -77,7 +77,7 @@ export function Zahlwahl({ name, kurz, wahl, wert, onWert, imKopf }: Zahl & { im
   return (
     <div className="flex shrink-0 items-center gap-2 print:hidden">
       <Label htmlFor={feld} className={cn("text-base", imKopf && "sr-only")}>{name}</Label>
-      <NativeSelect id={feld} title={name} className={cn(imKopf && "w-[6.25rem] schlank:h-9")} value={wert} onChange={(e) => onWert(Number(e.target.value))}>
+      <NativeSelect id={feld} title={name} className={cn(imKopf && "w-[5.75rem] schlank:h-9")} value={wert} onChange={(e) => onWert(Number(e.target.value))}>
         {wahl.map((n) => <NativeSelectOption key={n} value={n}>{n}{imKopf && ` ${kurz}`}</NativeSelectOption>)}
       </NativeSelect>
     </div>

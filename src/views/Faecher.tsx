@@ -40,7 +40,7 @@ export function Faecher() {
   const [suche] = useSearchParams();
   // Bis 0.71.0 gab es statt des Doppelfächers den Stern; alte Lesezeichen sollen weiter passen.
   const gewuenscht = suche.get("art") === "stern" ? "doppel" : suche.get("art");
-  // Auch „ring“ und „ringe“ gibt es seit 0.74.0 nicht mehr, dafür kommt der Fächer.
+  // Auch „ring“ und „ringe“ gibt es seit 0.75.0 nicht mehr, dafür kommt der Fächer.
   const art = SCHAUBILDER.find((a) => a.art === gewuenscht)?.art ?? "faecher";
   // Hier gemerkt, damit Alter und Jahr bleiben, wenn jemand anderer in die Mitte kommt.
   const [alter, setzeAlter] = useGemerkt("alter", 30);

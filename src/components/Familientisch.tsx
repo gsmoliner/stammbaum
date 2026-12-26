@@ -84,13 +84,14 @@ function Stuhl({ gast: g, platz: { x, y, seite }, selbst, wie, neben, onWahl }: 
     >
       <button
         type="button"
-        aria-label={`${kurzName(g.person)}${g.alter === undefined ? "" : `, ${g.alter} Jahre`}${wie ? `, ${wie}` : ""}${g.leer ? ", in diesem Jahr gestorben" : ""}`}
         onClick={() => onWahl(g.person)}
         // Auch ein kleiner Stuhl lässt sich gut antippen.
         style={{ width: `max(44px, ${rem(46)})`, height: `max(44px, ${rem(46)})` }}
         className="group absolute flex -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center outline-none"
       >
+        <span className="sr-only">{`${kurzName(g.person)}${g.alter === undefined ? "" : `, ${g.alter} Jahre`}${wie ? `, ${wie}` : ""}${g.leer ? ", in diesem Jahr gestorben" : ""}`}</span>
         <span
+          aria-hidden="true"
           className={cn(
             "flex items-center justify-center rounded-full border-[3px] font-serif text-lg font-semibold tabular-nums shadow-sm transition-[width,height] duration-500 group-hover:ring-[3px] group-hover:ring-ring group-focus-visible:ring-[3px] group-focus-visible:ring-ring",
             geschlechtsfarbe(g.person.geschlecht),
@@ -104,6 +105,7 @@ function Stuhl({ gast: g, platz: { x, y, seite }, selbst, wie, neben, onWahl }: 
           {g.leer ? "†" : (g.alter ?? "?")}
         </span>
         <span
+          aria-hidden="true"
           className={cn(
             "absolute block leading-tight",
             seite === "oben" && "bottom-full left-1/2 mb-2.5 -translate-x-1/2 text-center",
