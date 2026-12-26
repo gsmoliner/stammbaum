@@ -25,10 +25,10 @@ export function useMenuegruppen(): Menuegruppe[] {
   const gruppen: { titel: string; neu?: string; inhalt: string; punkte: (Menueeintrag | false)[] }[] = [
     {
       titel: "Entdecken",
-      inhalt: "Fächer, Zeitleiste, Karte …",
+      inhalt: "Schaubilder, Zeitleiste …",
       punkte: [
         { ziel: "/verwandt", symbol: <Waypoints aria-hidden="true" />, name: "Wie verwandt?" },
-        { ziel: "/faecher", symbol: <Fan aria-hidden="true" />, name: "Fächer" },
+        { ziel: "/faecher", symbol: <Fan aria-hidden="true" />, name: "Schaubilder" },
         { ziel: "/zeitleiste", symbol: <ChartGantt aria-hidden="true" />, name: "Zeitleiste" },
         { ziel: "/karte", symbol: <MapPinned aria-hidden="true" />, name: "Karte der Orte" },
         { ziel: "/kette", symbol: <Handshake aria-hidden="true" />, name: "Händedruck-Kette" },

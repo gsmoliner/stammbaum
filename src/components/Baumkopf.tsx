@@ -32,6 +32,7 @@ export function Baumkopf({ aktiv, personId, titel, onSuche, children }: KopfProp
       <Baumumschalter aktiv={aktiv} personId={personId} className="mr-auto min-w-0" />
       <Baumsuche
         nurSymbol
+        ohne={[personId]}
         onWahl={(p) => {
           setzeOffen(false);
           onSuche(p);
@@ -136,7 +137,7 @@ export const LEISTENKNOPF = "border-input bg-card schlank:h-9 print:hidden eng:p
 export const BESCHRIFTUNG = "eng:sr-only";
 
 /** Bleibt im Stammbaum, anders als die Schnellsuche, die zur Personenkarte führt. */
-export function Baumsuche({ onWahl, nurSymbol }: { onWahl: (p: Person) => void; nurSymbol?: boolean }) {
+export function Baumsuche({ onWahl, nurSymbol, ohne }: { onWahl: (p: Person) => void; nurSymbol?: boolean; ohne?: readonly string[] }) {
   const [offen, setzeOffen] = useState(false);
   return (
     <>
@@ -150,7 +151,7 @@ export function Baumsuche({ onWahl, nurSymbol }: { onWahl: (p: Person) => void; 
         <Search aria-hidden="true" />
         {!nurSymbol && "Im Baum suchen"}
       </Button>
-      <SuchDialog titel="Im Baum suchen" hinweis="Vorname, Nachname, Rufname oder Geburtsname." offen={offen} onOffen={setzeOffen} onWahl={onWahl} />
+      <SuchDialog titel="Im Baum suchen" hinweis="Vorname, Nachname, Rufname oder Geburtsname." offen={offen} onOffen={setzeOffen} ohne={ohne} onWahl={onWahl} />
     </>
   );
 }

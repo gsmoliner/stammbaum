@@ -4,6 +4,7 @@ import { StreitDialog } from "@/components/StreitDialog";
 import type { Abgleich } from "@/drive/abgleich";
 import { useDrive } from "@/drive/useDrive";
 import type { Hinweis } from "@/gedcom/import";
+import { liesAngesehen, schreibeAngesehen } from "@/lib/angesehen";
 import { verlassenErlaubt } from "@/lib/verlassen";
 import type { Urheber } from "@/model/bearbeiten";
 import { raeumeAuf } from "@/model/papierkorb";
@@ -40,7 +41,7 @@ const KEINE: Hinweis[] = [];
 /** Hält den geöffneten Stammbaum und reicht jede Änderung an den Schreiber weiter. */
 export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, fotos, gast, onWechsel, onNeuLaden, children }: Props) {
   const [stand, setzeStand] = useState<Zustand>({ baum: anfang, hinweise: offen });
-  const [zuletzt, setzeZuletzt] = useState<string[]>([]);
+  const [zuletzt, setzeZuletzt] = useState<string[]>(() => (schreiber ? liesAngesehen() : []));
   const [speicherstand, setzeSpeicherstand] = useState<Speicherstand>("gespeichert");
   const gesichert = useRef({ baum: anfang, hinweise: offen });
 
@@ -59,6 +60,11 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
     if (gesichert.current.hinweise !== stand.hinweise) pruefliste.speichere(stand.hinweise).catch(() => {});
     gesichert.current = { baum: stand.baum, hinweise: stand.hinweise };
   }, [schreiber, abgleich, stand.baum, stand.hinweise]);
+
+  // Beispiel und Familien-Link hinterlassen nichts auf dem Gerät.
+  useEffect(() => {
+    if (schreiber) schreibeAngesehen(zuletzt);
+  }, [schreiber, zuletzt]);
 
   useEffect(() => void fotos.oeffne().catch(() => {}), [fotos]);
 

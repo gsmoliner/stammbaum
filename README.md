@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.70.0 | 2026-12-26 | Menü links: Startseite, Stammbaum und „Alle Personen“ in einem eigenen, kräftigen Kasten; „Fächer“ heißt im Menü „Schaubilder“. Suchfelder schlagen schon beim Hineinklicken Personen vor: die zuletzt angesehenen, die Stammperson und ihre nahe Familie, dazu „Alle Personen anzeigen“; „Zuletzt angesehen“ bleibt auch nach dem Schließen der App erhalten |
 | 0.69.0 | 2026-12-26 | Auswertung: „Alles löschen“ entfernt nach einer Rückfrage die Aufzeichnungen und Vorschläge aller Geräte; Ergänzungen von Verwandten und Leseaufträge bleiben |
 | 0.68.0 | 2026-12-26 | Vorgelesene Einträge zeigen, was wo steht: farbige, nummerierte Felder im Foto, beim Antippen einer Angabe wird ihre Stelle herangeholt; „Als Bild speichern“ macht daraus eine Bilddatei mit Abschrift, „Fertig“ legt sie bei der Person unter „Dokumente“ ab. Gäste sehen sie nicht |
 | 0.67.0 | 2026-12-26 | „Ganzer Stammbaum“ übersichtlicher: Geschwister stehen samt Familien als Block beisammen, Linien kreuzen sich nur noch selten und dann mit einem kleinen Bogen; ein Klick auf eine Person hebt ihre Linien zu Eltern, Partnern und Kindern hervor. Neuer Schalter „Nach Familien getrennt“: Jede Familie steht für sich, Eingeheiratete stehen mit „2×“ an beiden Stellen, ein Klick darauf springt hin; auch fürs Poster |
