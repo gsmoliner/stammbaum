@@ -249,12 +249,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Der 29. Februar steht in Jahren ohne Schalttag am 1. März, wie auf der Startseite.
 
 ### Fotowand
-- Am PC von der Startseite aus, am Handy unter „Mehr“, bei Gästen im Menü: alle Fotos auf einer Seite, die früh Geborenen zuerst, mit Namen und Titel. Dokumente
+- Im Menü unter „Zeigen und teilen“, am PC auch von der Startseite aus: alle Fotos auf einer Seite, die früh Geborenen zuerst, mit Namen und Titel. Dokumente
   fehlen. Ein Klick führt zur Person; sind mehrere darauf, fragt ein Fenster mit dem großen Bild, zu wem.
 - Danach kommen Fotos, die nur zu einem Hof gehören; sie führen zum Hof. Fotos ohne beides stehen am Schluss und öffnen das Fenster zum Zuordnen. Fehlt zu Fotonamen das Bild, steht dabei, bei wie vielen.
 
 ### Familie in Zahlen
-- Am PC von der Startseite aus, am Handy unter „Mehr“, bei Gästen im Menü: je drei älteste Lebende und längste Leben, die
+- Im Menü unter „Zeigen und teilen“, am PC auch von der Startseite aus: je drei älteste Lebende und längste Leben, die
   häufigsten ersten Vornamen, die größten Geschwisterscharen, das durchschnittliche Alter beim Tod je Jahrhundert.
 - Gerechnet wird nur mit brauchbaren Angaben: Alter über 110 gelten als Tippfehler, ein Jahrhundert braucht drei Personen.
   Abschnitte ohne Angaben entfallen. Für Gäste ausgeblendete Personen fehlen.
@@ -348,7 +348,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Voreingestellt ist am Handy Kompakt (Schrift 16 px, weniger Abstand, Tippflächen mindestens 44 px), am Computer
   Mittel (17 px), am Tablet Normal (18 px). Ein Laptop mit Touchscreen und Maus gilt als Computer, spätestens
   sobald sich die Maus einmal bewegt hat. Im Menü links
-  sind die Zeilen am Computer rund 32 px hoch, die Schnellsuche rund 36 px; bis „Mittel“ sind dort auch die Leisten über den Bäumen rund 38 px hoch, ab „Normal“ 44 px und mehr;
+  sind die Zeilen am Computer rund 32 px hoch (rund 29 px, wenn das Menü sonst zuklappen müsste), die Schnellsuche rund 36 px; bis „Mittel“ sind dort auch die Leisten über den Bäumen rund 38 px hoch, ab „Normal“ 44 px und mehr;
   Farben Hell (Voreinstellung), Warm, Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Dunkel, Nacht, Hoher Kontrast oder wie
   das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.
 

@@ -120,8 +120,8 @@ function Seitenmenue() {
   const id = useId();
   const { pathname } = useLocation();
   const { gast } = useStand();
-  const gruppen = useMenuegruppen().map((g) => ({ ...g, punkte: g.punkte.filter((p) => !p.nurMehr) }));
-  const { menue, oben, unten, eng, luftig, mitInhalt } = useEng(gruppen);
+  const gruppen = useMenuegruppen();
+  const { menue, oben, unten, eng, luftig, dicht, mitInhalt } = useEng(gruppen);
 
   // Ist es eng, steht immer nur eine Gruppe offen: die der geöffneten Seite, sonst die zuletzt benutzte.
   const hier = gruppen.find((g) => g.punkte.some((p) => gehoertZu(pathname, [p.ziel])))?.titel;
@@ -147,7 +147,7 @@ function Seitenmenue() {
         <div className="min-h-0 flex-1 overflow-y-auto px-1 niedrig:flex-none niedrig:overflow-visible">
           {gruppen.map(({ titel, neu, inhalt, punkte }, i) => {
             const auf = !eng || offen === titel;
-            const zeilen = punkte.map((p) => <Menuepunkt key={p.ziel} ziel={p.ziel} symbol={p.symbol}>{p.name}</Menuepunkt>);
+            const zeilen = punkte.map((p) => <Menuepunkt key={p.ziel} dicht={dicht} ziel={p.ziel} symbol={p.symbol}>{p.name}</Menuepunkt>);
             // Ein Kasten um Balken und Punkte: So sieht man, was zusammengehört, und zugeklappt, was sich aufklappen lässt.
             const kasten = cn("border border-input bg-card", luftig ? "mt-1.5 rounded-lg" : "-mt-px first:mt-1.5 first:rounded-t-lg last:rounded-b-lg");
             if (!eng) {
@@ -214,6 +214,7 @@ function useEng(gruppen: Menuegruppe[]) {
   const unten = useRef<HTMLDivElement>(null);
   const [eng, setzeEng] = useState(false);
   const [luftig, setzeLuftig] = useState(true);
+  const [dicht, setzeDicht] = useState(false);
   const [mitInhalt, setzeMitInhalt] = useState(false);
   const zeilen = gruppen.reduce((summe, g) => summe + g.punkte.length, 0);
   const titel = gruppen.length;
@@ -225,13 +226,17 @@ function useEng(gruppen: Menuegruppe[]) {
       const fest = oben.current!.offsetHeight + unten.current!.offsetHeight;
       // Aneinandergerückt, mit einem Abstand darüber und gemeinsamen Rahmen; ein Bildpunkt Reserve fürs Runden.
       const offen = fest + zeilen * zeile + titel * (GRUPPENTITEL * rem + 1) + ABSTAND * rem + 2;
+      // Reicht das nicht, rücken mit der Maus die Zeilen in den Kästen zusammen, bevor etwas zuklappt.
+      const mitMaus = document.documentElement.hasAttribute("data-maus");
+      const offenDicht = mitMaus ? offen - zeilen * (zeile - DICHT * rem) : offen;
       const offenLuftig = offen + (titel - 1) * (ABSTAND * rem + 1);
       const mitZeile = fest + titel * (zeile + ABSTAND * rem + 3) + groesste * zeile + (titel - 1) * INHALT * rem;
       // Unter `lg` ist die Leiste ausgeblendet und hat keine Höhe.
       const da = menue.current!.clientHeight;
       if (da === 0) return;
-      setzeEng(offen > da);
-      setzeLuftig(offenLuftig <= da || (offen > da && mitZeile <= da));
+      setzeEng(offenDicht > da);
+      setzeDicht(offen > da && offenDicht <= da);
+      setzeLuftig(offenLuftig <= da || (offenDicht > da && mitZeile <= da));
       setzeMitInhalt(mitZeile <= da);
     };
     miss();
@@ -240,13 +245,15 @@ function useEng(gruppen: Menuegruppe[]) {
     for (const teil of [menue, oben, unten]) waechter.observe(teil.current!);
     return () => waechter.disconnect();
   }, [zeilen, titel, groesste]);
-  return { menue, oben, unten, eng, luftig, mitInhalt };
+  return { menue, oben, unten, eng, luftig, dicht, mitInhalt };
 }
 
 /** Höhe eines Gruppentitels in rem, gleich `h-6`. */
 const GRUPPENTITEL = 1.5;
 /** Abstand über einem Kasten in rem, gleich `mt-1.5`; seine Rahmen kommen in px dazu. */
 const ABSTAND = 0.375;
+/** Zeilenhöhe in rem, wenn es knapp wird, gleich `h-[1.7rem]`. */
+const DICHT = 1.7;
 /** Um so viel rem wird ein Balken mit Inhalt höchstens höher als eine Zeile. */
 const INHALT = 1;
 
@@ -287,7 +294,7 @@ const gehoertZu = (pathname: string, anfaenge: readonly string[]) =>
 const ZEILE =
   "flex min-h-11 items-center gap-2 rounded-lg px-3 xl:gap-3 maus:min-h-[max(32px,1.9rem)] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5 [&_svg]:shrink-0";
 
-function Menuepunkt({ ziel, aktivBei, symbol, wichtig, children }: PunktProps & { wichtig?: boolean }) {
+function Menuepunkt({ ziel, aktivBei, symbol, wichtig, dicht, children }: PunktProps & { wichtig?: boolean; dicht?: boolean }) {
   const aktiv = useAktiv(ziel, aktivBei);
   return (
     <Link
@@ -297,6 +304,7 @@ function Menuepunkt({ ziel, aktivBei, symbol, wichtig, children }: PunktProps & 
         ZEILE,
         // Größere Schrift, aber gleich hohe Zeilen: `useEng` rechnet mit einer Höhe für alle.
         wichtig ? "rounded-md text-lg leading-tight font-semibold hover:bg-primary/20" : "font-medium",
+        dicht && "maus:h-[1.7rem] maus:min-h-0",
         aktiv && "bg-primary text-primary-foreground hover:bg-primary",
       )}
     >

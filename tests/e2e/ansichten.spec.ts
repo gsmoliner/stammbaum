@@ -1192,8 +1192,9 @@ test("Wie verwandt?: zuerst die Stammperson, die schon gewählte wird nicht noch
 
 test("Familie in Zahlen: Älteste, Vornamen, Alter und Geschwister, mit Weg zur Person", async ({ page, isMobile }) => {
   await page.clock.setFixedTime(new Date(2026, 5, 20, 12));
-  // Im Menü links ist dafür kein Platz, dort führt die Startseite hin.
   await page.goto(isMobile ? "./#/mehr" : "./");
+  // Am PC führen das Menü und die Startseite hin.
+  if (!isMobile) await expect(page.getByRole("complementary").getByRole("link", { name: "Familie in Zahlen" })).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: "Familie in Zahlen" }).click();
   const kasten = (name: string) => page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name }) });
   await expect(kasten("Älteste Lebende").getByRole("link").first()).toContainText("Rudolf Motiv");
