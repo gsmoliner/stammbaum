@@ -237,3 +237,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Bei FamilySearch nur Verstorbene, Name und Jahr stehen in der Adresse | Anders lässt sich die Suche nicht vorausfüllen. Bei Lebenden gibt es den Knopf nicht. |
 | 2026-12-27 | Jahresansicht der Geburtstage als Listen je Monat statt als kleine Kalender mit Punkten | Bei Punkten müsste man jeden Tag anklicken, um zu sehen, wer es ist. |
 | 2026-12-27 | „Person suchen“ statt „Schnellsuche“ mit „Strg+K“ | Vom Verwalter gewünscht. Der Hinweis auf die Taste sagt dem Hauptnutzer nichts; sie funktioniert weiter. |
+| 2026-12-27 | Der Hinweis „… Rückgängig“ steht am PC in der Leiste oben statt unten im Menü | Unten nahm er dem Menü Höhe weg, und die Gruppen klappten zu. Darübergelegt verdeckte er dauerhaft Menüpunkte. |

@@ -6,7 +6,7 @@ import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { useMenuegruppen } from "@/components/menue";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { Speicherampel } from "@/components/Speicherampel";
-import { Speicherstatus } from "@/components/Rahmen";
+import { Zugang } from "@/components/Rahmen";
 import { VerbesserungVorschlagen } from "@/components/Verbesserung";
 import { Button } from "@/components/ui/button";
 import { useStand } from "@/stand/kontext";
@@ -47,7 +47,7 @@ export function Mehr() {
           <Punkt ziel="/einstellungen" symbol={<Settings aria-hidden="true" />}>Einstellungen</Punkt>
         )}
       </div>
-      <Speicherstatus />
+      <Zugang />
       <DatenschutzLink />
       {neu && <PersonHinzufuegen onZu={() => setzeNeu(false)} onFertig={(p) => void navigiere(`/person/${p.id}`)} />}
     </div>

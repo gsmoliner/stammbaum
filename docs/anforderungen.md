@@ -46,7 +46,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Zurückfinden:** Über jeder Seite stehen „Zurück zu …“ mit Namen, die letzten fünf Personen (nur PC) und „Zur
   Stammperson“. Beim Zurückgehen sind Ausschnitt, Zoom, Suchtext und Rollposition unverändert. Stellt man jemanden in
   die Mitte, gleitet der Baum dorthin, die vorige Person bleibt kurz markiert.
-- **Rückgängig** für die letzte Änderung, sichtbar nach jedem Speichern („Gespeichert · Rückgängig“).
+- **Rückgängig** für die letzte Änderung, sichtbar nach jedem Speichern („Gespeichert · Rückgängig“), am PC in der Leiste oben neben „Zurück zu …“.
 - **Speicher-Ampel** immer sichtbar (am PC oben in der Seitenleiste, am Handy als Zeichen neben der Suche, bei Rot samt
   Text): grün „In Google Drive gesichert“ mit Uhrzeit (in der Seitenleiste kurz „Gesichert · 14:30“), gelb „Wird gespeichert …“ oder „Alles gesichert“,
   wenn die Anmeldung abgelaufen, das Internet weg oder Drive gestört ist (mit „Wieder verbinden“), rot „Noch nicht in Google Drive“ mit
