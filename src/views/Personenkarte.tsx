@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { alterText, EREIGNIS_NAMEN, lebenszeile, lebtVielleicht, nachZeit } from "@/model/abfragen";
 import { zeigeDatum } from "@/model/datum";
+import { hofadresse } from "@/model/hoefe";
 import { pruefeLink } from "@/model/kirchenbuch";
 import { beinamen, nameMitGeburtsname, namensfolge } from "@/model/namen";
 import type { Ereignis, Person } from "@/model/typen";
@@ -35,7 +36,7 @@ export function Personenkarte() {
   if (!person) return <NichtGefunden />;
   const angaben = (
     [
-      ["Beruf", person.beruf],
+      ["Beruf", [person.beruf, [person.berufVon, person.berufBis].some(Boolean) && `${person.berufVon ?? "?"} – ${person.berufBis ?? "?"}`].filter(Boolean).join(" · ")],
       ["Ausbildung", person.ausbildung],
       ["Religion", person.religion],
     ] as const
@@ -73,7 +74,7 @@ export function Personenkarte() {
             <div>
               <dt className="text-muted-foreground">Vulgoname (Hofname)</dt>
               <dd className="leading-snug">
-                {person.vulgoname}
+                {gast ? person.vulgoname : <Link to={hofadresse(person.vulgoname)} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{person.vulgoname}</Link>}
                 {amHof > 1 && (
                   <>
                     {" · "}
@@ -151,16 +152,22 @@ export function Personenkarte() {
         </div>
       </header>
 
-      {!gast && (person.vertraulich || person.verborgen) && (
+      {!gast && (person.vertraulich || person.vermoegen || person.verborgen) && (
         <section aria-label="Vertraulich" className="mt-6 rounded-xl border-2 border-dashed border-input bg-card p-5 print:hidden">
           {person.verborgen && <p className="flex items-center gap-2 font-medium"><EyeOff aria-hidden="true" className="size-5 shrink-0" />Gäste sehen diese Person nicht.</p>}
           {person.vertraulich && (
             <>
               <h2 className="text-xl font-semibold not-first:mt-3">Vertrauliche Notiz</h2>
               <p className="mt-1 whitespace-pre-line wrap-break-word">{person.vertraulich}</p>
-              <p className="mt-1 text-muted-foreground">Lesen nur die, die am Stammbaum mitarbeiten.</p>
             </>
           )}
+          {person.vermoegen && (
+            <>
+              <h2 className="text-xl font-semibold not-first:mt-3">Vermögen</h2>
+              <p className="mt-1 whitespace-pre-line wrap-break-word">{person.vermoegen}</p>
+            </>
+          )}
+          {(person.vertraulich || person.vermoegen) && <p className="mt-1 text-muted-foreground">Lesen nur die, die am Stammbaum mitarbeiten.</p>}
         </section>
       )}
 

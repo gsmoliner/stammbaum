@@ -3,13 +3,13 @@ import type { Urheber } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
 import { mitStellen, personenAuf } from "@/model/fotos";
 import { namenstext } from "@/model/namen";
-import type { Basis, Ereignis, Namensaenderung, Familie, Person, Rueckweg, Stammbaum, VerlaufEintrag } from "@/model/typen";
+import type { Basis, Besitzer, Ereignis, Namensaenderung, Familie, Hof, Person, Rueckweg, Stammbaum, VerlaufEintrag } from "@/model/typen";
 
 /**
  * Änderungsverlauf. Zu jeder Änderung steht, was vorher da war; damit lässt sich jeder frühere Stand wiederherstellen,
  * ohne ihn als Ganzes aufzuheben. Orte (nur Lagen) und ausgeblendete Hinweise gehören nicht dazu.
  */
-const TEILE = ["personen", "familien", "medien"] as const;
+const TEILE = ["personen", "familien", "medien", "hoefe"] as const;
 export const VERWALTUNG = new Set(["id", "rev", "geaendert", "geaendertVon"]);
 /** Zeichen für alle Rückwege zusammen; der Verlauf wird bei jedem Speichern mit hochgeladen. */
 const HOECHSTENS = 400_000;
@@ -34,7 +34,7 @@ function frueher(alt: Basis | undefined, neu: Basis | undefined): Felder | null 
 function rueckweg(vorher: Stammbaum, nachher: Stammbaum): Rueckweg | undefined {
   const weg: Rueckweg = {};
   for (const teil of TEILE) {
-    const [alt, neu]: Record<string, Basis>[] = [vorher[teil], nachher[teil]];
+    const [alt, neu]: Record<string, Basis>[] = [vorher[teil] ?? {}, nachher[teil] ?? {}];
     if (alt === neu) continue;
     const eintraege = [...new Set([...Object.keys(alt!), ...Object.keys(neu!)])].flatMap((id) => {
       const felder = frueher(alt![id], neu![id]);
@@ -110,6 +110,8 @@ export const FELDER: Record<string, string> = {
   weitereNamen: "Weitere Namen",
   titel: "Titel",
   beruf: "Beruf",
+  berufVon: "Beruf von",
+  berufBis: "Beruf bis",
   ausbildung: "Ausbildung",
   religion: "Religion",
 };
@@ -121,6 +123,7 @@ export const NUR_NAME: Record<string, string> = {
   dokumentIds: "Dokumente",
   hauptfotoId: "Hauptfoto",
   vertraulich: "Vertrauliche Notiz",
+  vermoegen: "Vermögen",
   verborgen: "Sichtbarkeit für Gäste",
   kinderIds: "Kinder",
   namen: "Namensänderungen",
@@ -132,6 +135,7 @@ const vonNach = (name: string, alt: string, neu: string) => (alt === neu ? name 
 /** „Geburt: 1852 → um 1853 · Musterdorf“, solange es nur um eine Person oder Familie geht. */
 function beschreibe(vorher: Stammbaum, nachher: Stammbaum, weg: Rueckweg): string[] {
   const personen = Object.entries(weg.personen ?? {}).filter(([, f]) => !nurVerknuepft(f));
+  if (!personen.length && !weg.familien && weg.hoefe) return hofdetails(vorher, nachher, weg.hoefe);
   const alle = personen.length ? personen : Object.entries(weg.familien ?? {});
   const [id, felder] = alle[0] ?? [];
   if (!id || !felder || alle.length > 1) return [];
@@ -148,6 +152,28 @@ function beschreibe(vorher: Stammbaum, nachher: Stammbaum, weg: Rueckweg): strin
       return NUR_NAME[f] ?? [];
     })
     .slice(0, DETAILS);
+}
+
+const HOFFELDER: Record<string, string> = { name: "Hofname", lage: "Lage", art: "Art", besitz: "Besitz" };
+
+function hofdetails(vorher: Stammbaum, nachher: Stammbaum, weg: NonNullable<Rueckweg["hoefe"]>): string[] {
+  const [id, felder] = Object.entries(weg)[0]!;
+  const [alt, neu] = [vorher.hoefe?.[id], nachher.hoefe?.[id]];
+  if (!neu) return [];
+  const besitzer = (h: Hof | undefined) => h?.besitzer ?? [];
+  const anders = [...new Set([...besitzer(alt), ...besitzer(neu)].map((b) => b.id))].flatMap((b) => {
+    const [a, n] = [alt, neu].map((h) => besitzer(h).find((x) => x.id === b));
+    return gleich(a, n) ? [] : [vonNach("Besitzer", besitzertext(a), besitzertext(n))];
+  });
+  const texte = Object.keys(felder ?? {}).flatMap((f) => (HOFFELDER[f] ? vonNach(HOFFELDER[f], String((alt as unknown as Felder)?.[f] ?? ""), String((neu as unknown as Felder)[f] ?? "")) : []));
+  return [...texte, ...anders].slice(0, DETAILS);
+}
+
+/** „Karl Muster, 1905 – 1930, an den Sohn“ */
+export function besitzertext(b: Besitzer | undefined): string {
+  if (!b) return "";
+  const jahre = [b.von && zeigeDatum(b.von), b.bis && zeigeDatum(b.bis)];
+  return [b.name, jahre.some(Boolean) && jahre.map((j) => j || "?").join(" – "), b.wie, b.vermutet && "vermutet"].filter(Boolean).join(", ");
 }
 
 function namen(alt: Namensaenderung[] = [], neu: Namensaenderung[] = []): string[] {
@@ -181,6 +207,7 @@ export function zurueckZu(baum: Stammbaum, stelle: number, urheber: Urheber): St
     personen: { ...baum.personen } as unknown as Record<string, Felder>,
     familien: { ...baum.familien } as unknown as Record<string, Felder>,
     medien: { ...baum.medien } as unknown as Record<string, Felder>,
+    hoefe: { ...baum.hoefe } as unknown as Record<string, Felder>,
   };
   const meta: Felder = { ...baum.meta, geaendert: urheber.zeit };
   const setze = (ziel: Felder, felder: Felder) => {
@@ -200,17 +227,18 @@ export function zurueckZu(baum: Stammbaum, stelle: number, urheber: Urheber): St
   }
   for (const teil of TEILE) {
     for (const [id, d] of Object.entries(teile[teil])) {
-      const jetzt = baum[teil][id];
+      const jetzt = baum[teil]?.[id];
       if ((d as unknown) === jetzt) continue;
       const rev = Math.max(jetzt?.rev ?? 0, d.rev as number) + 1;
       teile[teil][id] = frueher(jetzt, d as unknown as Basis) === undefined ? (jetzt as unknown as Felder) : { ...d, rev, geaendert: urheber.zeit, geaendertVon: urheber.von };
     }
   }
-  const { personen, familien, medien } = teile as unknown as Pick<Stammbaum, "personen" | "familien" | "medien">;
+  const { personen, familien, medien, hoefe } = teile as unknown as Required<Pick<Stammbaum, (typeof TEILE)[number]>>;
   const eintrag = { geloescht: urheber.zeit, von: urheber.von };
   const daIn = (art: string, daten: unknown) => {
     if (art === "person") return (daten as { person: Person }).person.id in personen;
     if (art === "familie") return (daten as Familie).id in familien;
+    if (art === "hof") return (daten as Hof).id in hoefe;
     return (daten as { medium: Basis }).medium.id in medien;
   };
   return {
@@ -219,6 +247,7 @@ export function zurueckZu(baum: Stammbaum, stelle: number, urheber: Urheber): St
     personen,
     familien,
     medien,
+    ...((baum.hoefe || Object.keys(hoefe).length > 0) && { hoefe }),
     papierkorb: [
       ...baum.papierkorb.filter((e) => !daIn(e.art, e.daten)),
       ...Object.values(baum.personen).filter((p) => !(p.id in personen)).map((person) => ({
@@ -231,6 +260,7 @@ export function zurueckZu(baum: Stammbaum, stelle: number, urheber: Urheber): St
         art: "medium" as const,
         daten: mitStellen(baum, medium),
       })),
+      ...Object.values(baum.hoefe ?? {}).filter((h) => !(h.id in hoefe)).map((daten) => ({ ...eintrag, art: "hof" as const, daten })),
     ],
   };
 }

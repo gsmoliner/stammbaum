@@ -92,11 +92,14 @@ export function exportiereGedcom(baum: Stammbaum, version: string): string {
     feld(1, "TITL", p.titel);
     p.ereignisse.forEach(ereignis);
     feld(1, "OCCU", p.beruf);
+    feld(1, "_BERUF_VON", p.berufVon);
+    feld(1, "_BERUF_BIS", p.berufBis);
     feld(1, "EDUC", p.ausbildung);
     feld(1, "RELI", p.religion);
     feld(1, "NOTE", p.notiz);
     if (p.verborgen) z(1, "RESN", "confidential");
     feld(1, "_VERTRAULICH", p.vertraulich);
+    feld(1, "_VERMOEGEN", p.vermoegen);
     for (const k of p.kirchenbuch ?? []) {
       z(1, "_KIRCHENBUCH", k.link);
       feld(2, "TITL", k.titel);

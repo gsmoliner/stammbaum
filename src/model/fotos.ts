@@ -1,5 +1,5 @@
 import type { Urheber } from "@/model/bearbeiten";
-import type { Basis, Datum, Dokument, Medium, Person, Stammbaum } from "@/model/typen";
+import type { Basis, Datum, Dokument, Hof, Medium, Person, Stammbaum } from "@/model/typen";
 import { suchePersonen } from "@/model/suche";
 
 const angefasst = <T extends Basis>(d: T, u: Urheber): T => ({ ...d, rev: d.rev + 1, geaendert: u.zeit, geaendertVon: u.von });
@@ -19,12 +19,16 @@ export function personenAuf(baum: Stammbaum, medienId: string): Person[] {
   return Object.values(baum.personen).filter((p) => idsIn(p, liste).includes(medienId));
 }
 
+/** Höfe, zu denen ein Foto gehört. */
+export const hoefeAuf = (baum: Stammbaum, medienId: string): Hof[] => Object.values(baum.hoefe ?? {}).filter((h) => h.medienIds.includes(medienId));
+
 /** Für den Papierkorb: was es braucht, um alles an dieselbe Stelle zurückzulegen. */
 export function mitStellen(baum: Stammbaum, medium: Medium): GeloeschtesFoto {
   const liste = listeFuer(medium);
   return {
     medium,
     personen: personenAuf(baum, medium.id).map((p) => ({ id: p.id, stelle: idsIn(p, liste).indexOf(medium.id), haupt: p.hauptfotoId === medium.id })),
+    ...(hoefeAuf(baum, medium.id).length > 0 && { hoefe: hoefeAuf(baum, medium.id).map((h) => ({ id: h.id, stelle: h.medienIds.indexOf(medium.id) })) }),
   };
 }
 
@@ -92,6 +96,7 @@ export function aendereFoto(baum: Stammbaum, id: string, neu: Fotoangaben, urheb
 export interface GeloeschtesFoto {
   medium: Medium;
   personen: { id: string; stelle: number; haupt: boolean }[];
+  hoefe?: { id: string; stelle: number }[];
 }
 
 export function loescheFoto(baum: Stammbaum, id: string, urheber: Urheber): Stammbaum {
@@ -101,15 +106,18 @@ export function loescheFoto(baum: Stammbaum, id: string, urheber: Urheber): Stam
   const ohne = aendereFoto(baum, id, { titel: medium.titel, datum: medium.datum, personIds: [], hauptfotoVon: [] }, urheber);
   const medien = { ...baum.medien };
   delete medien[id];
+  const hoefe = { ...baum.hoefe };
+  for (const h of hoefeAuf(baum, id)) hoefe[h.id] = { ...angefasst(h, urheber), medienIds: h.medienIds.filter((m) => m !== id) };
   return {
     ...ohne,
+    ...(baum.hoefe && { hoefe }),
     medien,
     papierkorb: [...baum.papierkorb, { geloescht: urheber.zeit, von: urheber.von, art: "medium", daten }],
   };
 }
 
 /** Teil von `stelleWiederHer`: setzt ein gelöschtes Foto bei allen Personen wieder ein, die es noch gibt. */
-export function holeFotoZurueck(baum: Stammbaum, { medium, personen: frueher }: GeloeschtesFoto, urheber: Urheber): Stammbaum {
+export function holeFotoZurueck(baum: Stammbaum, { medium, personen: frueher, hoefe: anHoefen = [] }: GeloeschtesFoto, urheber: Urheber): Stammbaum {
   const personen = { ...baum.personen };
   const liste = listeFuer(medium);
   for (const { id, stelle, haupt } of frueher) {
@@ -118,7 +126,12 @@ export function holeFotoZurueck(baum: Stammbaum, { medium, personen: frueher }: 
     const ids = idsIn(p, liste);
     personen[id] = { ...angefasst(p, urheber), [liste]: [...ids.slice(0, stelle), medium.id, ...ids.slice(stelle)], ...(haupt && !p.hauptfotoId && { hauptfotoId: medium.id }) };
   }
-  return { ...baum, personen, medien: { ...baum.medien, [medium.id]: angefasst(medium, urheber) } };
+  const hoefe = { ...baum.hoefe };
+  for (const { id, stelle } of anHoefen) {
+    const h = hoefe[id];
+    if (h && !h.medienIds.includes(medium.id)) hoefe[id] = { ...angefasst(h, urheber), medienIds: h.medienIds.toSpliced(stelle, 0, medium.id) };
+  }
+  return { ...baum, ...(baum.hoefe && { hoefe }), personen, medien: { ...baum.medien, [medium.id]: angefasst(medium, urheber) } };
 }
 
 const ohneEndung = (name: string) => name.replace(/\.[a-z]{3,4}$/, "");

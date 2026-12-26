@@ -98,6 +98,8 @@ export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr
             ...name,
             titel: p.titel,
             beruf: p.beruf,
+            berufVon: p.berufVon,
+            berufBis: p.berufBis,
             ausbildung: p.ausbildung,
             religion: p.religion,
             ereignisse: ereignisse(p.ereignisse),
