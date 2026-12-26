@@ -187,3 +187,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Links aus bloßen Hinweisen („noch zu prüfen“) nur in der Notiz | Gäste sehen die Links zum Kirchenbuch und sollen nichts Ungeprüftes sehen. |
 | 2026-12-26 | Schmale Leisten über den Bäumen nur mit Maus und bis „Mittel“ | Vom Verwalter gewünscht, das Bild gewinnt Höhe. Wer größer stellt, braucht auch größere Knöpfe. |
 | 2026-12-26 | Name über den Bäumen grün hinterlegt, bei wenig Platz mit einem Vornamen | In allen drei Ansichten gleich, beim Umschalten springt nichts. Ein abgeschnittener Nachname sagt weniger als ein fehlender zweiter Vorname. |
+| 2026-12-26 | Menügruppen zum Aufklappen als Kästen mit Balken und Pfeil im Kreis | Am Laptop des Hauptnutzers sahen die Titel aus wie blasse Menüpunkte. Preis: Gerollt wird schon etwas früher. |

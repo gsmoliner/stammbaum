@@ -15,8 +15,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Baumansichten am Handy nur ansehen, nicht bearbeiten.
 - **Menü:** „Startseite“, „Stammbaum“, „Alle Personen“ stehen oben fest, „Einstellungen“ unten. Dazwischen stehen drei Gruppen:
   „Entdecken“, „Zeigen und teilen“, „Ergänzen“; am Handy dieselben unter „Mehr“. Reicht die Höhe
-  am Computer nicht für alle, ist immer nur eine Gruppe offen: die der geöffneten Seite, sonst die zuletzt gewählte. Bei „Mittel“ ist ab
-  rund 860 px Fensterhöhe alles offen, gerollt wird erst unter rund 580 px.
+  am Computer nicht für alle, ist immer nur eine Gruppe offen: die der geöffneten Seite, sonst die zuletzt gewählte. Jede Gruppe ist
+  dann ein eigener Kasten mit getöntem Balken und Pfeil im Kreis; zugeklappt steht darunter, was darin steckt, solange dafür Platz ist.
+  Bei „Mittel“ ist ab rund 860 px Fensterhöhe alles offen, gerollt wird erst unter rund 600 px.
   „Alle Personen“ ist auch auf jeder Personenseite markiert. Gäste haben statt der Einstellungen „Anzeige“ und „Aktualisieren“.
 - **Einstellungen** (bis 0.52.0 „Daten“, die alte Adresse führt weiter hin): eine Seite mit „Aussehen“, „Speichern und Sichern“,
   „App und Gerät“ und, zugeklappt, „Selten gebraucht“.

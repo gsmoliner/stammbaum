@@ -113,7 +113,12 @@ test("Menü links kommt ohne Rollen aus: hoch ganz offen, niedrig mit einer offe
   await expect(punkt("Zeitleiste")).toBeVisible();
   await expect(punkt("WikiTree-Suche")).toBeVisible();
 
-  await page.setViewportSize({ width: 1257, height: 650 });
+  // Zugeklappte Gruppen sagen, was darin steckt, solange dafür Platz ist.
+  await page.setViewportSize({ width: 1257, height: 780 });
+  await expect(menue.getByText("Fotos, Lücken")).toBeVisible();
+  expect(await zuRollen(page)).toBeLessThanOrEqual(0);
+  await page.setViewportSize({ width: 1257, height: 640 });
+  await expect(menue.getByText("Fotos, Lücken")).toHaveCount(0);
   const entdecken = menue.getByRole("button", { name: "Entdecken" });
   const ergaenzen = menue.getByRole("button", { name: "Ergänzen" });
   await expect(entdecken).toHaveAttribute("aria-expanded", "true");

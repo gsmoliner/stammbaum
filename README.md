@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.62.1 | 2026-12-26 | Menü links: Gruppen zum Aufklappen sind deutliche Kästen mit Balken und Pfeil, zugeklappt steht dabei, was darin steckt; der Hinweis „Person anklicken, um Verwandte hinzuzufügen“ verdeckt „Vater hinzufügen“ und „Mutter hinzufügen“ nicht mehr |
 | 0.62.0 | 2026-12-26 | Über „Baum“, „Familie“ und „Ganzer Stammbaum“ steht die Person grün hinterlegt an derselben Stelle, wird es eng, mit nur einem Vornamen; mit der Maus sind die Leisten dort bei den Größen bis „Mittel“ schmaler, das Bild gewinnt Höhe; auf der Startseite führen Bild und Name der Stammperson zu ihrer Karte |
 | 0.61.0 | 2026-12-26 | Kirchenbuch: Bei jeder Person lassen sich Links zu Seiten im Kirchenbuch eintragen, mit kurzer Bezeichnung; beim Ansehen führt „Im Kirchenbuch ansehen“ dorthin. Übernommene Funde bringen ihren Link mit, auch die schon früher übernommenen. Gäste sehen die Links nur bei Verstorbenen |
 | 0.60.0 | 2026-12-26 | „Funde aus der Recherche“: Jede Karte sagt, ob sie eine neue Person, eine Ergänzung, eine Abweichung oder ein Hinweis ist; die Liste nennt je Person, wie viele neue Vorfahren und Angaben es gibt oder wie viele noch offen sind |
