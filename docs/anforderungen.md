@@ -360,6 +360,17 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   (Zahl, Beistrich, „geb.“), bleibt der Name unverändert. Die Startseite weist einmal darauf hin; die Liste zeigt jede Änderung, jede ist
   einzeln zurücknehmbar. Notizen bleiben unberührt.
 
+### Höfe
+- „Höfe“ unter „Entdecken“: je Hof ein Band über die Zeit, verbundene Höfe untereinander, Farbe je Familie (drei, die übrigen neutral).
+  Pfeile zeigen, wer von einem Hof auf den anderen kam (am Handy nur auf der Seite des Hofs, „Verbunden mit“).
+- Seite je Hof: „Wer hatte den Hof?“ mit Jahren, Art der Übernahme, Quelle; dazu Lage, Art, Besitz, Geschichte und Notizen, Fotos.
+- Aus Vulgoname, Verwandtschaft, Heirats- und Sterbejahren schließt die App auf die Hofgeschichte. Geschätztes ist gestrichelt und nennt
+  den Grund; „Stimmt so“ oder „Ändern“ macht daraus einen Eintrag, „Gehört nicht hierher“ blendet den Vorschlag aus. Lücken bleiben offen.
+- Auch Leute außerhalb des Stammbaums lassen sich eintragen. Umbenennen ändert den Vulgonamen bei allen Personen vom Hof.
+- Löschen kommt in den Papierkorb. Lebensgeschichten wertet die App nicht aus.
+- Bei der Person: Beruf mit „von“ und „bis“, „Vermögen“ als freier Text.
+- Gäste sehen weder Höfe noch Vermögen. Die Datei für andere Programme enthält die Höfe nicht, die Sicherung schon.
+
 ### Namensänderungen
 - Eigener Abschnitt „Namensänderungen“ beim Bearbeiten: neuer Nachname, Anlass (Heirat, Scheidung, Adoption, amtliche
   Änderung, andere Schreibweise oder nicht bekannt), Datum; mehrere möglich. „Weitere Namen“ bleibt für alles Freie.

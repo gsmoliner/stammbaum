@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, ChartGantt, Clapperboard, Fan, GalleryHorizontalEnd, Globe, Handshake, ImagePlus, Inbox, ListChecks, MapPinned, SearchCheck, Share2, Waypoints } from "lucide-react";
+import { BookOpen, CalendarDays, ChartGantt, Clapperboard, Fan, GalleryHorizontalEnd, Globe, Handshake, House, ImagePlus, Inbox, ListChecks, MapPinned, SearchCheck, Share2, Waypoints } from "lucide-react";
 import type { ReactNode } from "react";
 import { useStand } from "@/stand/kontext";
 
@@ -31,6 +31,8 @@ export function useMenuegruppen(): Menuegruppe[] {
         { ziel: "/faecher", symbol: <Fan aria-hidden="true" />, name: "Schaubilder" },
         { ziel: "/zeitleiste", symbol: <ChartGantt aria-hidden="true" />, name: "Zeitleiste" },
         { ziel: "/karte", symbol: <MapPinned aria-hidden="true" />, name: "Karte der Orte" },
+        // Gäste sehen keine Höfe: Dort können Angaben über Besitz und Lebende stehen.
+        !gast && { ziel: "/hoefe", symbol: <House aria-hidden="true" />, name: "Höfe" },
         { ziel: "/kette", symbol: <Handshake aria-hidden="true" />, name: "Händedruck-Kette" },
       ],
     },

@@ -85,6 +85,8 @@ const SEITEN: [muster: string, name: string][] = [
   ["/wikitree/:id?", "WikiTree-Suche"],
   ["/verlauf", "Änderungsverlauf"],
   ["/vulgonamen", "Vulgonamen"],
+  ["/hoefe", "Höfe"],
+  ["/hof/:name", "Hof"],
   ["/orte", "Orte"],
   ["/orte/:schluessel", "Ort zuordnen"],
   ["/einstellungen", "Einstellungen"],

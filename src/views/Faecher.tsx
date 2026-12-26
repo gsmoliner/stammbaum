@@ -92,7 +92,7 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
       ? { kleinster: 0.05, startgroesse: art === "leiter" || art === "leben" ? 0.6 : 0, rand: 8, unten: 8 }
       : { kleinster: ["doppel", "leben"].includes(art) ? 0.1 : 0.2, startgroesse: ansicht.start }),
   });
-  const zahl = { name: "Generationen", wahl: ansicht.generationen.wahl, wert: generationen, onWert: setzeGenerationen };
+  const zahl = { name: "Generationen", kurz: "Gen.", wahl: ansicht.generationen.wahl, wert: generationen, onWert: setzeGenerationen };
 
   return (
     <div className="flex min-h-[calc(100dvh-11.75rem)] print:min-h-0 flex-col gap-3 p-3 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5">

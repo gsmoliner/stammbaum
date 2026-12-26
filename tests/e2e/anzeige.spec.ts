@@ -5,7 +5,7 @@ test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("b
 
 const SEITEN = [
   "", "person/p_maria", "person/p_maria/bearbeiten", "baum/p_friedrich", "baum/p_friedrich?gross=1", "baum/alle", "personen", "verwandt/p_peter/p_rosa",
-  "aelteste/p_peter", "faecher/p_peter", "faecher/p_peter?art=doppel", "faecher/p_peter?art=leben", "faecher/p_peter?art=herkunft", "faecher/p_peter?art=alter", "faecher/p_peter?art=tisch", "zeitleiste/p_friedrich", "diashow/p_friedrich", "film/p_peter", "kette/p_peter", "karte", "luecken", "buch", "orte", "verlauf", "teilen", "mehr", "daten", "anzeige",
+  "aelteste/p_peter", "faecher/p_peter", "faecher/p_peter?art=doppel", "faecher/p_peter?art=leben", "faecher/p_peter?art=herkunft", "faecher/p_peter?art=alter", "faecher/p_peter?art=tisch", "zeitleiste/p_friedrich", "diashow/p_friedrich", "film/p_peter", "kette/p_peter", "karte", "hoefe", "hof/Lindenhof", "luecken", "buch", "orte", "verlauf", "teilen", "mehr", "daten", "anzeige",
 ];
 const schriftgroesse = (page: Page) => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
 const grund = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -141,7 +141,8 @@ test("Menü links kommt ohne Rollen aus: hoch ganz offen, niedrig mit einer offe
   await punkt("Einstellungen").scrollIntoViewIfNeeded();
   await expect(punkt("Einstellungen")).toBeInViewport({ ratio: 1 });
   await expect(punkt("Startseite")).not.toBeInViewport();
-  await page.setViewportSize({ width: 1440, height: 940 });
+  // Mehr als oben: Außer auf der Startseite steht die Schnellsuche mit im Menü, im Beispiel dazu der Hinweis darauf.
+  await page.setViewportSize({ width: 1440, height: 980 });
   await expect(entdecken).toHaveCount(0);
   await expect(punkt("Zeitleiste")).toBeVisible();
 });

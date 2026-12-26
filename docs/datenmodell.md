@@ -115,7 +115,7 @@ Picker gewählt).
 ## stammbaum.json
 ```ts
 interface Stammbaum {
-  schemaVersion: 8;                         // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen · 6 seit 0.46.0: offene Fragen · 7 seit 0.61.0: Kirchenbuch · 8 seit 0.71.0: Vulgoname
+  schemaVersion: 9;                         // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen · 6 seit 0.46.0: offene Fragen · 7 seit 0.61.0: Kirchenbuch · 8 seit 0.71.0: Vulgoname · 9 seit 0.73.0: Höfe
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -124,8 +124,18 @@ interface Stammbaum {
   papierkorb: PapierkorbEintrag[];          // 30 Tage
   verlauf: VerlaufEintrag[];                // Änderungsverlauf, gekürzt auf die letzten 2000
   ignorierteHinweise: string[];             // „Passt so“ bei Lücken und Fehlern: Art, Personen und beanstandete Werte
+  hoefe?: Record<string, Hof>;              // nur Eingetragenes; Geschätztes entsteht beim Anzeigen (`src/model/hoefe.ts`). Nie für Gäste, nicht im GEDCOM
   fragen?: Frage[];                         // eigener Merkzettel; nie im Familien-Link, nicht im GEDCOM, nicht im Verlauf
 }
+
+interface Hof extends Basis {                // gehört über `name` zu `Person.vulgoname`
+  name: string; lage?: string; art?: string; besitz?: string; notiz?: string;
+  medienIds: string[];
+  besitzer: Besitzer[];
+  keineBesitzer?: string[];                 // Personen, die nicht mehr vorgeschlagen werden
+}
+// `name` gilt, wenn die Person nicht im Stammbaum steht. Ohne `vermutet`: bestätigt.
+interface Besitzer { id: string; personId?: string; name: string; von?: Datum; bis?: Datum; wie?: string; quelle?: string; vermutet?: true }
 
 interface Frage { id: string; text: string; personId?: string; erledigt?: true }
 
@@ -144,10 +154,11 @@ interface Person extends Basis {
   // Spätere Nachnamen der Reihe nach (`src/model/namen.ts`); `nachname` bleibt der Name im Baum. Ohne anlass: nicht bekannt.
   namen?: { id: string; name: string; anlass?: "heirat" | "scheidung" | "adoption" | "amtlich" | "schreibweise"; datum?: Datum }[];
   geschlecht: "m" | "w" | "u";
-  titel?: string; beruf?: string; ausbildung?: string; religion?: string;
+  titel?: string; beruf?: string; berufVon?: string; berufBis?: string; ausbildung?: string; religion?: string;
   ereignisse: Ereignis[];                       // Geburt, Taufe, Firmung, Tod, Begräbnis, Wohnort …
   notiz?: string;                               // Lebensgeschichte (mehrzeilig, beliebig lang)
   vertraulich?: string;                         // nur für Bearbeiter: nie in Links, Buch oder Datei für andere Programme
+  vermoegen?: string;                           // nie in Links oder Datei für andere Programme
   verborgen?: true;                             // Gäste sehen die Person nicht (`src/model/verborgen.ts`)
   kirchenbuch?: { id: string; link: string; titel?: string }[];  // Seiten im Internet (`src/model/kirchenbuch.ts`); Gäste nur bei Verstorbenen
   medienIds: string[]; hauptfotoId?: string;
@@ -195,7 +206,7 @@ interface Medium extends Basis {
 interface Ort { name: string; lat?: number; lon?: number; quelle: "nominatim" | "hand"; }
 // daten: bei „person“ { person, familien } mit den Familien vor dem Löschen, bei „familie“ die gelöste Familie,
 // bei „medium“ { medium, personen } mit Stelle und Hauptfoto je Person.
-interface PapierkorbEintrag { geloescht: string; von: string; art: "person" | "familie" | "medium"; daten: unknown; }
+interface PapierkorbEintrag { geloescht: string; von: string; art: "person" | "familie" | "medium" | "hof"; daten: unknown; }
 interface VerlaufEintrag {
   zeit: string; von: string; text: string;      // „Maria Muster geändert“
   details?: string[];                           // „Beruf: Tischlerin → Lehrerin“
@@ -207,6 +218,7 @@ interface VerlaufEintrag {
 interface Rueckweg {
   meta?: { titel?: string; stammpersonId?: string | null };
   personen?: Record<string, object | null>; familien?: Record<string, object | null>; medien?: Record<string, object | null>;
+  hoefe?: Record<string, object | null>;
 }
 ```
 Sortierung und Anzeige leiten sich ab (Alter, Generationen, Geschwister); nichts Abgeleitetes speichern.
@@ -240,6 +252,7 @@ Umgesetzt in `src/drive/abgleich.ts` und `src/model/zusammenfuehren.ts`. Als Ver
   je Version eine Funktion, getestet mit Musterdaten.
 - Auf 8: Aus „Muster vlg. Hofbauer“ im Nachnamen wird `vulgoname`. Was geändert wurde, steht als ein Eintrag im Verlauf (Zeit aus den
   Daten, damit jedes Gerät dasselbe errechnet); daraus entsteht die Liste unter `#/vulgonamen`.
+- Auf 9: ändert keine Angaben, Höfe entstehen erst, wenn jemand etwas einträgt.
 - Vor einer Migration legt die App automatisch eine Sicherung an.
 
 ## Abbildung GEDCOM ↔ Modell (Kurzfassung)
@@ -253,6 +266,8 @@ Umgesetzt in `src/drive/abgleich.ts` und `src/model/zusammenfuehren.ts`. Als Ver
 | `SEX M/F` | `geschlecht` |
 | `RESN confidential` | `verborgen` |
 | `_VERTRAULICH` (nur in Sicherungen) | `vertraulich` |
+| `_BERUF_VON`, `_BERUF_BIS` | `berufVon`, `berufBis` |
+| `_VERMOEGEN` (nur in Sicherungen) | `vermoegen` |
 | `_KIRCHENBUCH` mit `TITL` | `kirchenbuch[]` |
 | `TITL`, `OCCU`, `EDUC`, `RELI` | `titel`, `beruf`, `ausbildung`, `religion` (mehrzeilig über `CONT`) |
 | `BIRT`/`BAPM`/`CONF`/`DEAT`/`BURI`/`RESI` mit `DATE`, `PLAC`, `NOTE` | `ereignisse[]` |

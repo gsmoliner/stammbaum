@@ -13,6 +13,8 @@ import type { Person } from "@/model/typen";
 
 export interface Zahl {
   name: string;
+  /** Steht im Kopf hinter der Zahl, weil dort für den Namen kein Platz ist. */
+  kurz: string;
   wahl: number[];
   wert: number;
   onWert: (wert: number) => void;
@@ -53,12 +55,12 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
             ))}
           </div>
           <Titel person={person} vor={titel} className="basis-[9rem]" />
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2">
             {!schmal && <Zahlwahl {...zahl} imKopf />}
-            <Button variant="outline" className={LEISTENKNOPF} title="Andere Person" onClick={() => setzeSucht(true)}>
+            <Button variant="outline" className={cn(LEISTENKNOPF, "eng:px-2")} title="Andere Person" onClick={() => setzeSucht(true)}>
               <UserRound aria-hidden="true" /><span className={BESCHRIFTUNG}>Andere Person</span>
             </Button>
-            <Button variant="outline" className={cn(LEISTENKNOPF, "max-lg:hidden")} title="Drucken" onClick={() => window.print()}>
+            <Button variant="outline" className={cn(LEISTENKNOPF, "max-lg:hidden eng:px-2")} title="Drucken" onClick={() => window.print()}>
               <Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Drucken</span>
             </Button>
           </div>
@@ -70,13 +72,13 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
 }
 
 /** „Generationen“ oder „Plätze“; im Kopf immer gleich breit. Am Handy steht sie beim Bild. */
-export function Zahlwahl({ name, wahl, wert, onWert, imKopf }: Zahl & { imKopf?: boolean }) {
+export function Zahlwahl({ name, kurz, wahl, wert, onWert, imKopf }: Zahl & { imKopf?: boolean }) {
   const feld = useId();
   return (
     <div className="flex shrink-0 items-center gap-2 print:hidden">
-      <Label htmlFor={feld} className={cn("text-base", imKopf && "w-[6.25rem] justify-end eng:sr-only")}>{name}</Label>
-      <NativeSelect id={feld} title={name} className={cn(imKopf && "w-[4.75rem] schlank:h-9")} value={wert} onChange={(e) => onWert(Number(e.target.value))}>
-        {wahl.map((n) => <NativeSelectOption key={n} value={n}>{n}</NativeSelectOption>)}
+      <Label htmlFor={feld} className={cn("text-base", imKopf && "sr-only")}>{name}</Label>
+      <NativeSelect id={feld} title={name} className={cn(imKopf && "w-[6.25rem] schlank:h-9")} value={wert} onChange={(e) => onWert(Number(e.target.value))}>
+        {wahl.map((n) => <NativeSelectOption key={n} value={n}>{n}{imKopf && ` ${kurz}`}</NativeSelectOption>)}
       </NativeSelect>
     </div>
   );

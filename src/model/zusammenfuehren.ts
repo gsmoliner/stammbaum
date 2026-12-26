@@ -3,8 +3,8 @@ import type { Urheber } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
 import { dokumentName, DOKUMENTARTEN } from "@/model/dokumente";
 import { namenstext } from "@/model/namen";
-import type { Basis, Datum, Frage, Dokument, Ereignis, EreignisArt, Familie, Kirchenbucheintrag, Medium, Namensaenderung, PapierkorbEintrag, Person, Stammbaum, VerlaufEintrag } from "@/model/typen";
-import { FELDER, gleich, NUR_NAME, protokolliere, VERWALTUNG } from "@/model/verlauf";
+import type { Basis, Besitzer, Datum, Frage, Dokument, Ereignis, EreignisArt, Familie, Hof, Kirchenbucheintrag, Medium, Namensaenderung, PapierkorbEintrag, Person, Stammbaum, VerlaufEintrag } from "@/model/typen";
+import { besitzertext, FELDER, gleich, NUR_NAME, protokolliere, VERWALTUNG } from "@/model/verlauf";
 
 /** Hier und in Google Drive verschieden geändert. */
 export interface Streitfall {
@@ -20,10 +20,10 @@ export interface Streitfall {
 /** Antwort je Streitfall. */
 export type Wahl = Record<string, "hier" | "dort">;
 
-type Teil = "personen" | "familien" | "medien";
+type Teil = "personen" | "familien" | "medien" | "hoefe";
 type Felder = Record<string, unknown>;
 
-const LISTEN = new Set(["familienIds", "kinderIds", "medienIds", "dokumentIds", "weitereNamen"]);
+const LISTEN = new Set(["familienIds", "kinderIds", "medienIds", "dokumentIds", "weitereNamen", "keineBesitzer"]);
 /** Davon hat jeder nur eines: Haben beide eines ergänzt, meinen sie dasselbe. */
 const EINMALIG = new Set<EreignisArt>(["geburt", "taufe", "firmung", "tod", "begraebnis"]);
 const NAMEN: Record<string, string> = {
@@ -34,6 +34,11 @@ const NAMEN: Record<string, string> = {
   partner2Id: "Partner",
   datum: "Datum",
   dokument: "Art und Freigabe",
+  name: "Hofname",
+  lage: "Lage",
+  art: "Art",
+  besitz: "Besitz",
+  besitzer: "Besitzer",
 };
 const DETAILS = 12;
 
@@ -58,6 +63,7 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
     const finde = <T,>(lies: (b: Stammbaum) => T | undefined) => lies(hier) ?? lies(dort) ?? lies(basis);
     if (teil === "personen") return vollerName(finde((b) => b.personen[id])!);
     if (teil === "medien") return dokumentName(finde((b) => b.medien[id])!);
+    if (teil === "hoefe") return `Hof ${finde((b) => b.hoefe?.[id])!.name}`;
     const f = finde((b) => b.familien[id])!;
     const namen = (ids: string[]) => ids.flatMap((p) => finde((b) => b.personen[p]) ?? []).map(vollerName).join(" und ");
     return `Familie ${namen(partnerIds(f)) || namen(f.kinderIds) || "ohne Namen"}`;
@@ -110,6 +116,9 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
     return liste.length ? liste : undefined;
   };
 
+  const besitzer = (alt: Besitzer[] = [], h: Besitzer[] = [], d: Besitzer[] = [], ort: { teil: Teil; id: string }) =>
+    eintraege(alt, h, d, ort, (a, b) => !!a.personId && a.personId === b.personId, () => "Besitzer", (b) => [besitzertext(b), b?.quelle].filter(Boolean).join(" · ") || "keine Angabe");
+
   function datensatz(teil: Teil, id: string, alt: Basis | undefined, h: Basis | undefined, d: Basis | undefined): Basis | undefined {
     if (!h || !d) {
       // Neu auf einer Seite, oder gelöscht. Gelöscht und zugleich geändert entscheidet der Nutzer.
@@ -130,6 +139,7 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
         f === "ereignisse" ? ereignisse((a[f] ?? []) as Ereignis[], (fh[f] ?? []) as Ereignis[], (fd[f] ?? []) as Ereignis[], { teil, id })
         : f === "namen" ? namen(a[f] as Namensaenderung[], fh[f] as Namensaenderung[], fd[f] as Namensaenderung[], { teil, id })
         : f === "kirchenbuch" ? kirchenbuch(a[f] as Kirchenbucheintrag[], fh[f] as Kirchenbucheintrag[], fd[f] as Kirchenbucheintrag[], { teil, id })
+        : f === "besitzer" ? besitzer(a[f] as Besitzer[], fh[f] as Besitzer[], fd[f] as Besitzer[], { teil, id })
         : LISTEN.has(f) ? mische(a[f] as string[], fh[f] as string[], fd[f] as string[])
         : waehle(a[f], fh[f], fd[f], () => ({
             schluessel: `${teil}/${id}/${f}`,
@@ -145,7 +155,7 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
   }
 
   const fuehre = <T extends Basis>(teil: Teil): Record<string, T> => {
-    const [a, h, d] = [basis, hier, dort].map((b) => b[teil] as unknown as Record<string, T>) as [Record<string, T>, Record<string, T>, Record<string, T>];
+    const [a, h, d] = [basis, hier, dort].map((b) => (b[teil] ?? {}) as unknown as Record<string, T>) as [Record<string, T>, Record<string, T>, Record<string, T>];
     return Object.fromEntries(
       [...new Set([...Object.keys(d), ...Object.keys(h)])].flatMap((id) => {
         const wert = datensatz(teil, id, a[id], h[id], d[id]) as T | undefined;
@@ -156,6 +166,7 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
 
   const medien = fuehre<Medium>("medien");
   const { personen, familien } = gleicheAn(fuehre<Person>("personen"), fuehre<Familie>("familien"), medien);
+  const hoefe = Object.fromEntries(Object.entries(fuehre<Hof>("hoefe")).map(([id, h]) => [id, h.medienIds.every((m) => m in medien) ? h : { ...h, medienIds: h.medienIds.filter((m) => m in medien) }]));
   const meta = { ...dort.meta, geaendert: wer.zeit };
   meta.titel = waehle(basis.meta.titel, hier.meta.titel, dort.meta.titel, () => ({ schluessel: "titel", wer: "Stammbaum", was: "Name", hier: hier.meta.titel, dort: dort.meta.titel }));
   const stamm = [basis, hier, dort].map((b) => b.meta.stammpersonId) as [string?, string?, string?];
@@ -176,8 +187,9 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
     personen,
     familien,
     medien,
+    ...((hier.hoefe || dort.hoefe) && { hoefe }),
     orte,
-    papierkorb: papierkorb(basis, hier, dort).filter((e) => !(kennung(e) in { person: personen, familie: familien, medium: medien }[e.art])),
+    papierkorb: papierkorb(basis, hier, dort).filter((e) => !(kennung(e) in { person: personen, familie: familien, medium: medien, hof: hoefe }[e.art])),
     ignorierteHinweise: mische(basis.ignorierteHinweise, hier.ignorierteHinweise, dort.ignorierteHinweise)!,
   };
   const fragen = mischeFragen(basis.fragen, hier.fragen, dort.fragen);
@@ -227,6 +239,7 @@ function ereignistext(e: Ereignis | undefined): string {
 
 const kennung = ({ art, daten }: PapierkorbEintrag): string => {
   if (art === "person") return (daten as { person: Person }).person.id;
+  if (art === "hof") return (daten as Hof).id;
   return art === "familie" ? (daten as Familie).id : (daten as { medium: Medium }).medium.id;
 };
 

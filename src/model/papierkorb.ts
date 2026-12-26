@@ -1,7 +1,7 @@
 import { kurzName, partnerIds } from "@/model/abfragen";
 import type { Urheber } from "@/model/bearbeiten";
 import { holeFotoZurueck, type GeloeschtesFoto } from "@/model/fotos";
-import type { Familie, PapierkorbEintrag, Person, Stammbaum } from "@/model/typen";
+import type { Familie, Hof, PapierkorbEintrag, Person, Stammbaum } from "@/model/typen";
 
 const TAGE = 30;
 const LAENGSTER_VERLAUF = 2000;
@@ -28,6 +28,7 @@ type GeloeschtePerson = { person: Person; familien: (Familie | undefined)[] };
 
 export function eintragName(baum: Stammbaum, { art, daten }: PapierkorbEintrag): string {
   if (art === "person") return kurzName((daten as GeloeschtePerson).person);
+  if (art === "hof") return `Hof ${(daten as Hof).name}`;
   if (art === "familie") {
     const familie = daten as Familie;
     const namen = [...partnerIds(familie), ...familie.kinderIds].flatMap((id) => baum.personen[id] ?? []).map(kurzName);
@@ -39,9 +40,19 @@ export function eintragName(baum: Stammbaum, { art, daten }: PapierkorbEintrag):
 
 /** Holt eine Person samt ihren Verknüpfungen oder eine gelöste Familie zurück. */
 export function stelleWiederHer(baum: Stammbaum, eintrag: PapierkorbEintrag, urheber: Urheber): Stammbaum {
+  if (eintrag.art === "hof") {
+    const hof = eintrag.daten as Hof;
+    const wieder = { ...hof, rev: hof.rev + 1, geaendert: urheber.zeit, geaendertVon: urheber.von, medienIds: hof.medienIds.filter((m) => m in baum.medien) };
+    return {
+      ...baum,
+      meta: { ...baum.meta, geaendert: urheber.zeit },
+      hoefe: { ...baum.hoefe, [hof.id]: wieder },
+      papierkorb: baum.papierkorb.filter((e) => e !== eintrag),
+    };
+  }
   const personen = { ...baum.personen };
   const familien = { ...baum.familien };
-  let { medien } = baum;
+  let { medien, hoefe } = baum;
   if (eintrag.art === "person") {
     const { person, familien: fruehere } = eintrag.daten as GeloeschtePerson;
     const { id } = person;
@@ -56,10 +67,12 @@ export function stelleWiederHer(baum: Stammbaum, eintrag: PapierkorbEintrag, urh
     const mit = holeFotoZurueck(baum, foto, urheber);
     Object.assign(personen, mit.personen);
     medien = mit.medien;
+    hoefe = mit.hoefe;
   }
   return {
     ...baum,
     medien,
+    ...(hoefe && { hoefe }),
     meta: { ...baum.meta, geaendert: urheber.zeit },
     personen,
     familien,

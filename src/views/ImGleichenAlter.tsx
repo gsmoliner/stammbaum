@@ -23,7 +23,7 @@ export function ImGleichenAlter({ person, alter, onAlter }: { person: Person; al
   const bild = useMemo(() => berechneGleichesAlter(baum, person, generationen), [baum, person, generationen]);
   const heute = alterHeute(bild);
   const waehle = (p: Person) => void navigiere(schaubildadresse(p.id, "alter"));
-  const zahl = { name: "Generationen", wahl: [1, 2, 3, 4, 5], wert: generationen, onWert: setzeGenerationen };
+  const zahl = { name: "Generationen", kurz: "Gen.", wahl: [1, 2, 3, 4, 5], wert: generationen, onWert: setzeGenerationen };
   return (
     <div className="flex flex-col gap-3 p-3 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 print:h-auto">
       <Schaubildkopf person={person} art="alter" titel="Vorfahren im gleichen Alter" zahl={zahl} />

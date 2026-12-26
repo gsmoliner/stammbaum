@@ -67,6 +67,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Nach Familien getrennt", "Schaubilder",
   "Liste ansehen", "Neu: Vulgonamen",
   "Doppelfächer", "Lebenslinien", "Herkunft", "Im gleichen Alter", "Familientisch",
+  "Höfe", "Zu allen Höfen", "Stimmt so", "Ändern", "Eintragen", "Jemanden eintragen", "Zur Person", "Wer hatte den Hof?", "Der Hof", "Verbunden mit", "Gehört nicht hierher", "Eingetragenes löschen", "Wieder vorschlagen", "Nicht im Stammbaum",
   "Weitere Funde einlesen", "Funde einlesen", "Kirchenbuch", "Im Kirchenbuch ansehen", "Link hinzufügen", "Nicht angenommen", "Wer ist das im Stammbaum?",
   "Als Bild speichern", "Ohne Bild abschließen", "Anderes Foto", "Buchstabe für Buchstabe", "Doch nicht vorlesen", "Einfügen", "Eintrag ansehen", "Eintrag vorlesen lassen", "Foto auswählen", "Neues Foto abgeben", "Noch einen Eintrag vorlesen lassen", "Vorlesen lassen",
 ]);
