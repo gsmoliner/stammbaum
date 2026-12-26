@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { nachkommenIds, vorfahrenIds } from "@/model/abfragen";
-import { berechneLeiter, berechneStern, partnerVon, SCHILD, STRAHL } from "@/model/ahnenbilder";
+import { berechneLeiter, partnerVon, SCHILD } from "@/model/ahnenbilder";
+import { berechneDoppelfaecher } from "@/model/doppelfaecher";
 import { baum } from "./muster";
 
 const p = (id: string) => baum.personen[id]!;
@@ -28,18 +29,23 @@ test("Leiter ohne Partner: Vaters Seite links, Mutters Seite rechts", () => {
   expect(linien.join()).not.toContain("NaN");
 });
 
-test("Stern: Vorfahren und Nachkommen vollständig, Schilder einer Generation berühren sich nicht", () => {
-  const { strahlen, radius } = berechneStern(baum, p("p_friedrich"), 6);
-  const ids = (art: string) => new Set(strahlen.filter((s) => s.art === art).map((s) => s.person.id));
-  expect(ids("vorfahr")).toEqual(new Set(vorfahrenIds(baum, "p_friedrich")));
-  expect(ids("nachkomme")).toEqual(new Set(nachkommenIds(baum, "p_friedrich")));
-  for (const s of strahlen.slice(1)) {
-    expect(s.radius + STRAHL.breite / 2).toBeLessThanOrEqual(radius + 0.001);
-    for (const t of strahlen.slice(1)) {
-      if (s === t || s.art !== t.art || s.radius !== t.radius) continue;
-      const innen = s.radius - STRAHL.breite / 2;
-      expect(2 * innen * Math.abs(Math.sin((s.winkel - t.winkel) / 2))).toBeGreaterThanOrEqual(STRAHL.hoehe);
+test("Doppelfächer: Vorfahren oben, Nachkommen unten, vollständig und ohne Überschneidung", () => {
+  const { oben, unten, radius } = berechneDoppelfaecher(baum, p("p_karl"), 6);
+  const ids = (felder: typeof oben) => new Set(felder.flatMap((f) => f.person?.id ?? []));
+  expect(ids(oben)).toEqual(new Set(vorfahrenIds(baum, "p_karl")));
+  expect(ids(unten)).toEqual(new Set(nachkommenIds(baum, "p_karl")));
+  for (const f of oben) expect(Math.cos((f.von + f.bis) / 2)).toBeGreaterThan(-0.001);
+  for (const f of unten) expect(Math.cos((f.von + f.bis) / 2)).toBeLessThan(0.001);
+  for (const [felder, r] of [[oben, radius.oben], [unten, radius.unten]] as const) {
+    for (const f of felder) {
+      expect(f.aussen).toBeLessThanOrEqual(r + 0.001);
+      // Zwei Zeilen Schrift brauchen auch im schmalsten Feld Platz.
+      expect(f.innen * (f.bis - f.von)).toBeGreaterThan(33);
+      for (const g of felder) if (f !== g && f.generation === g.generation) expect(f.bis <= g.von + 1e-9 || g.bis <= f.von + 1e-9).toBe(true);
     }
   }
-  expect(berechneStern({ ...baum, familien: {} }, p("p_friedrich"), 6).strahlen).toHaveLength(1);
+  // Der Älteste steht links.
+  const mitte = (id: string) => { const f = unten.find((x) => x.person?.id === id)!; return Math.sin((f.von + f.bis) / 2); };
+  expect(mitte("p_karljun")).toBeLessThan(mitte("p_friedrich"));
+  expect(berechneDoppelfaecher({ ...baum, familien: {} }, p("p_karl"), 6)).toMatchObject({ unten: [], radius: { unten: 98 } });
 });

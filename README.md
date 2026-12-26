@@ -10,6 +10,8 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.73.0 | 2026-12-26 | Fotowand unter „Zeigen“: alle Fotos auf einer Seite, ein Klick führt zur Person. „Familie in Zahlen“, am Computer auf der Startseite, am Handy unter „Mehr“: älteste Lebende, längste Leben, häufigste Vornamen, größte Geschwisterscharen und wie alt man in welchem Jahrhundert wurde |
+| 0.72.0 | 2026-12-26 | Neue Schaubilder: „Lebenslinien“ zeigen, wer zur selben Zeit gelebt hat, „Herkunft“ die Orte der Vorfahren als Fluss, „Jahresringe“ die ganze Familie als Baumscheibe, auch als Poster in A4, A3 oder A2; der „Doppelfächer“ mit Vorfahren oben und Nachkommen unten ersetzt den Stern, lange Namen im Fächer stehen in zwei Zeilen |
 | 0.71.0 | 2026-12-26 | Eigenes Feld „Vulgoname (Hofname)“: Hofnamen, die bisher im Nachnamen standen, übernimmt die App von selbst, mit Sicherung davor, Liste aller Änderungen und Rücknahme je Person. „Alle Personen“ lässt sich nach Hof einschränken, die Personenkarte führt zu allen vom selben Hof |
 | 0.70.0 | 2026-12-26 | Menü links: Startseite, Stammbaum und „Alle Personen“ in einem eigenen, kräftigen Kasten; „Fächer“ heißt im Menü „Schaubilder“. Suchfelder schlagen schon beim Hineinklicken Personen vor: die zuletzt angesehenen, die Stammperson und ihre nahe Familie, dazu „Alle Personen anzeigen“; „Zuletzt angesehen“ bleibt auch nach dem Schließen der App erhalten |
 | 0.69.0 | 2026-12-26 | Auswertung: „Alles löschen“ entfernt nach einer Rückfrage die Aufzeichnungen und Vorschläge aller Geräte; Ergänzungen von Verwandten und Leseaufträge bleiben |
