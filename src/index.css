@@ -430,6 +430,27 @@
   }
 }
 
+/* Orte im Schaubild „Herkunft“; Reihenfolge und Töne sind auf Farbfehlsichtigkeit geprüft. Der Name steht immer dabei. */
+:root {
+  --ort-1: #257de0;
+  --ort-2: #f47230;
+  --ort-3: #00b894;
+  --ort-4: #f2a600;
+  --ort-5: #ee7fac;
+  --ort-6: #008a17;
+}
+@media screen {
+  [data-farben="dunkel"],
+  [data-farben="nacht"] {
+    --ort-1: #338ced;
+    --ort-2: #e76624;
+    --ort-3: #00a888;
+    --ort-4: #d28e05;
+    --ort-5: #e24d8b;
+    --ort-6: #0aac23;
+  }
+}
+
 @theme inline {
   --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
   --font-serif: "Source Serif 4 Variable", Georgia, serif;
@@ -619,5 +640,25 @@
   }
   .druckebene {
     transform: var(--druck) !important;
+  }
+}
+
+/* Jahresringe: ein Blatt für sich, bis an den Rand. Das Papiermaß setzt src/views/Faecher.tsx. */
+@media print {
+  body:has(.druckposter) {
+    page: ringe;
+  }
+  .druckposter {
+    display: contents !important;
+  }
+  .druckposter .druckebene {
+    position: static !important;
+    transform: none !important;
+  }
+  .druckposter svg {
+    position: static !important;
+    display: block;
+    width: var(--blatt-breite);
+    height: var(--blatt-hoehe);
   }
 }
