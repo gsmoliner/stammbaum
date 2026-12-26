@@ -31,6 +31,8 @@ const SEITEN = {
   Familienfilm: "./#/film/p_peter",
   "Händedruck-Kette": "./#/kette/p_peter",
   Geburtstagskalender: "./#/geburtstage",
+  "Fotowand ohne Fotos": "./#/fotowand",
+  "Familie in Zahlen": "./#/zahlen",
   "Familien-Link": "./#/teilen",
   Mehr: "./#/mehr",
   Einstellungen: "./#/einstellungen",
@@ -1111,4 +1113,21 @@ test("Wie verwandt?: zuerst die Stammperson, die schon gewählte wird nicht noch
   await page.getByRole("button", { name: /^Zweite Person/ }).click();
   await expect(treffer.first()).toContainText("Ignaz Muster");
   await expect(treffer.filter({ hasText: "Stammperson" })).toHaveCount(0);
+});
+
+test("Familie in Zahlen: Älteste, Vornamen, Alter und Geschwister, mit Weg zur Person", async ({ page, isMobile }) => {
+  await page.clock.setFixedTime(new Date(2026, 5, 20, 12));
+  // Im Menü links ist dafür kein Platz, dort führt die Startseite hin.
+  await page.goto(isMobile ? "./#/mehr" : "./");
+  await page.getByRole("main").getByRole("link", { name: "Familie in Zahlen" }).click();
+  const kasten = (name: string) => page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name }) });
+  await expect(kasten("Älteste Lebende").getByRole("link").first()).toContainText("Rudolf Motiv");
+  await expect(kasten("Die längsten Leben").getByRole("link").first()).toContainText("wurde 88 Jahre alt");
+  await expect(kasten("Häufigste Vornamen").getByRole("listitem")).toHaveText(["Karl2"]);
+  await expect(kasten("Wie alt man wurde").getByRole("listitem").first()).toContainText("20. Jahrhundert");
+  await expect(kasten("Größte Geschwisterschar").getByRole("listitem").first()).toContainText("4");
+  await kasten("Älteste Lebende").getByRole("link").first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Rudolf Motiv" })).toBeVisible();
+  await page.getByRole("button", { name: /Zurück zu „Familie in Zahlen“/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Familie in Zahlen" })).toBeVisible();
 });

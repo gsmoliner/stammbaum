@@ -120,7 +120,7 @@ function Seitenmenue() {
   const id = useId();
   const { pathname } = useLocation();
   const { gast } = useStand();
-  const gruppen = useMenuegruppen();
+  const gruppen = useMenuegruppen().map((g) => ({ ...g, punkte: g.punkte.filter((p) => !p.nurMehr) }));
   const { menue, oben, unten, eng, luftig, mitInhalt } = useEng(gruppen);
 
   // Ist es eng, steht immer nur eine Gruppe offen: die der geöffneten Seite, sonst die zuletzt benutzte.

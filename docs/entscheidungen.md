@@ -211,3 +211,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Der Menüpunkt „Fächer“ heißt „Schaubilder“, die Adresse bleibt `/faecher` | Dahinter stehen mehrere Ansichten, der Stern zeigt auch Nachkommen. Gemerkte Links gelten weiter. |
 | 2026-12-26 | Vorschläge auf einer Seite schweben über dem Inhalt, im Fenster stehen sie darin | Schöben sie den Inhalt weg, ginge der nächste Klick darunter daneben. |
 | 2026-12-26 | Zuletzt angesehene Personen als Kennungen im Browser, nicht in Google Drive | Was man ansieht, geht andere Bearbeiter nichts an. „Von diesem Gerät entfernen“ löscht sie mit. |
+| 2026-12-26 | „Wie alt man wurde“ nach dem Jahrhundert des Todes, nicht der Geburt | Von den im 20. Jahrhundert Geborenen leben viele noch. Zählten nur die Verstorbenen, sähe es aus, als wären sie jung gestorben. |
+| 2026-12-26 | „Familie in Zahlen“ am PC auf der Startseite statt im Menü links | Zwei neue Zeilen hätten das Menü schon bei rund 925 statt 860 Punkten Fensterhöhe zugeklappt. Die eine für die Fotowand hebt die Grenze um 32. |
+| 2026-12-26 | Fotowand nach dem Geburtsdatum der Personen gereiht | Ein Aufnahmedatum haben nur wenige Fotos. |

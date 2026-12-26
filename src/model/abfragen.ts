@@ -107,17 +107,24 @@ export function lebensjahre(person: Person): string {
 }
 
 // Ohne Todeseintrag gilt jemand nur bis zu diesem Alter als lebend.
-const HOECHSTALTER = 110;
+export const HOECHSTALTER = 110;
+
+/** Wie alt jemand wurde. Ein gespeichertes Alter ist genauer als eine Schätzung aus unvollständigen Daten. */
+export function sterbealter(person: Person): { jahre: number; ungefaehr: boolean } | undefined {
+  const geburt = ereignis(person, "geburt")?.datum;
+  const tod = ereignis(person, "tod");
+  const alter = geburt && tod?.datum ? jahreZwischen(geburt, tod.datum) : undefined;
+  if (alter && !alter.ungefaehr) return alter;
+  const gespeichert = /^(\d+)\s*y?$/.exec(tod?.alter ?? "")?.[1];
+  return gespeichert ? { jahre: Number(gespeichert), ungefaehr: false } : alter;
+}
 
 export function alterText(person: Person, stichtag = heute()): string | undefined {
   const geburt = ereignis(person, "geburt")?.datum;
   const tod = ereignis(person, "tod");
   if (tod) {
-    const alter = geburt && tod.datum ? jahreZwischen(geburt, tod.datum) : undefined;
+    const alter = sterbealter(person);
     if (alter && !alter.ungefaehr) return `wurde ${jahreWort(alter.jahre)} alt`;
-    // Ein gespeichertes Alter ist genauer als eine Schätzung aus unvollständigen Daten.
-    const gespeichert = /^(\d+)\s*y?$/.exec(tod.alter ?? "")?.[1];
-    if (gespeichert) return `wurde ${jahreWort(Number(gespeichert))} alt`;
     if (tod.alter) return `Alter: ${tod.alter}`;
     return alter ? `wurde etwa ${jahreWort(alter.jahre)} alt` : undefined;
   }
@@ -142,10 +149,7 @@ export function kastenzeile(person: Person, stichtag = heute()): string {
     alter && (alter.ungefaehr ? "etwa " : "") + alter.jahre;
   if (tod) {
     const bis = tod.datum ? zeigeJahr(tod.datum) : "?";
-    const gespeichert = /^(\d+)\s*y?$/.exec(tod.alter ?? "")?.[1];
-    const gerechnet = geburt && tod.datum ? jahreZwischen(geburt, tod.datum) : undefined;
-    // Wie in `alterText`: Ein gespeichertes Alter ist genauer als eine Schätzung.
-    const alter = gerechnet && !gerechnet.ungefaehr ? mitAlter(gerechnet) : (gespeichert ?? mitAlter(gerechnet));
+    const alter = mitAlter(sterbealter(person));
     teile.push(`†${bis === "?" ? "" : ` ${bis}`}${alter === undefined ? "" : alter === "0" ? ", im 1. Jahr" : `, mit ${alter}`}`);
   } else if (ereignis(person, "begraebnis")) {
     teile.push("†");
