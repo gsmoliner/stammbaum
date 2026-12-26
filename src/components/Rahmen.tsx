@@ -120,7 +120,7 @@ function Seitenmenue() {
   const { pathname } = useLocation();
   const { gast } = useStand();
   const gruppen = useMenuegruppen();
-  const { menue, oben, unten, eng, mitInhalt } = useEng(gruppen);
+  const { menue, oben, unten, eng, luftig, mitInhalt } = useEng(gruppen);
 
   // Ist es eng, steht immer nur eine Gruppe offen: die der geöffneten Seite, sonst die zuletzt benutzte.
   const hier = gruppen.find((g) => g.punkte.some((p) => gehoertZu(pathname, [p.ziel])))?.titel;
@@ -144,17 +144,18 @@ function Seitenmenue() {
           {gruppen.map(({ titel, neu, inhalt, punkte }, i) => {
             const auf = !eng || offen === titel;
             const zeilen = punkte.map((p) => <Menuepunkt key={p.ziel} ziel={p.ziel} symbol={p.symbol}>{p.name}</Menuepunkt>);
+            // Ein Kasten um Balken und Punkte: So sieht man, was zusammengehört, und zugeklappt, was sich aufklappen lässt.
+            const kasten = cn("border border-input bg-card", luftig ? "mt-1.5 rounded-lg" : "-mt-px first:mt-1.5 first:rounded-t-lg last:rounded-b-lg");
             if (!eng) {
               return (
-                <div key={titel} role="group" aria-labelledby={`${id}-${i}`}>
-                  <p id={`${id}-${i}`} className="flex h-5.5 items-end px-3 leading-tight font-semibold text-muted-foreground">{titel}</p>
-                  {zeilen}
+                <div key={titel} role="group" aria-labelledby={`${id}-${i}`} className={kasten}>
+                  <p id={`${id}-${i}`} className="flex h-6 items-center rounded-t-[inherit] border-b border-input bg-accent px-3 leading-tight font-semibold text-accent-foreground">{titel}</p>
+                  <div className="xl:pl-2">{zeilen}</div>
                 </div>
               );
             }
-            // Ein Kasten um Balken und Punkte: So sieht man, was zusammengehört und was sich aufklappen lässt.
             return (
-              <div key={titel} role="group" aria-labelledby={`${id}-${i}`} className={cn("border border-input bg-card", mitInhalt ? "mt-1.5 rounded-lg" : "-mt-px first:mt-1.5 first:rounded-t-lg last:rounded-b-lg")}>
+              <div key={titel} role="group" aria-labelledby={`${id}-${i}`} className={kasten}>
                 <button
                   type="button"
                   aria-expanded={auf}
@@ -175,7 +176,7 @@ function Seitenmenue() {
                     <ChevronDown strokeWidth={2.5} className={cn(auf && "rotate-180")} />
                   </span>
                 </button>
-                {auf && <div className="pl-2">{zeilen}</div>}
+                {auf && <div className="xl:pl-2">{zeilen}</div>}
               </div>
             );
           })}
@@ -208,6 +209,7 @@ function useEng(gruppen: Menuegruppe[]) {
   const oben = useRef<HTMLDivElement>(null);
   const unten = useRef<HTMLDivElement>(null);
   const [eng, setzeEng] = useState(false);
+  const [luftig, setzeLuftig] = useState(true);
   const [mitInhalt, setzeMitInhalt] = useState(false);
   const zeilen = gruppen.reduce((summe, g) => summe + g.punkte.length, 0);
   const titel = gruppen.length;
@@ -217,12 +219,16 @@ function useEng(gruppen: Menuegruppe[]) {
       const zeile = oben.current!.querySelector("a")!.getBoundingClientRect().height;
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const fest = oben.current!.offsetHeight + unten.current!.offsetHeight;
-      const noetig = fest + zeilen * zeile + titel * GRUPPENTITEL * rem;
+      // Aneinandergerückt, mit einem Abstand darüber und gemeinsamen Rahmen; ein Bildpunkt Reserve fürs Runden.
+      const offen = fest + zeilen * zeile + titel * (GRUPPENTITEL * rem + 1) + ABSTAND * rem + 2;
+      const offenLuftig = offen + (titel - 1) * (ABSTAND * rem + 1);
+      const mitZeile = fest + titel * (zeile + ABSTAND * rem + 3) + groesste * zeile + (titel - 1) * INHALT * rem;
       // Unter `lg` ist die Leiste ausgeblendet und hat keine Höhe.
       const da = menue.current!.clientHeight;
       if (da === 0) return;
-      setzeEng(Math.ceil(noetig) > da);
-      setzeMitInhalt(Math.ceil(fest + titel * (zeile + BALKEN * rem + 3) + groesste * zeile + (titel - 1) * INHALT * rem) <= da);
+      setzeEng(offen > da);
+      setzeLuftig(offenLuftig <= da || (offen > da && mitZeile <= da));
+      setzeMitInhalt(mitZeile <= da);
     };
     miss();
     const waechter = new ResizeObserver(miss);
@@ -230,13 +236,13 @@ function useEng(gruppen: Menuegruppe[]) {
     for (const teil of [menue, oben, unten]) waechter.observe(teil.current!);
     return () => waechter.disconnect();
   }, [zeilen, titel, groesste]);
-  return { menue, oben, unten, eng, mitInhalt };
+  return { menue, oben, unten, eng, luftig, mitInhalt };
 }
 
-/** Höhe eines Gruppentitels in rem, gleich `h-5.5`. */
-const GRUPPENTITEL = 1.375;
-/** Abstand über einem Balken in rem, gleich `mt-1.5`; seine Rahmen kommen in px dazu. */
-const BALKEN = 0.375;
+/** Höhe eines Gruppentitels in rem, gleich `h-6`. */
+const GRUPPENTITEL = 1.5;
+/** Abstand über einem Kasten in rem, gleich `mt-1.5`; seine Rahmen kommen in px dazu. */
+const ABSTAND = 0.375;
 /** Um so viel rem wird ein Balken mit Inhalt höchstens höher als eine Zeile. */
 const INHALT = 1;
 
@@ -275,7 +281,7 @@ const gehoertZu = (pathname: string, anfaenge: readonly string[]) =>
 
 // Mit der Maus genügen 32 px; nur mit dem Finger bedient bleiben es 44 px.
 const ZEILE =
-  "flex min-h-11 items-center gap-3 rounded-lg px-3 maus:min-h-[max(32px,1.9rem)] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5";
+  "flex min-h-11 items-center gap-2 rounded-lg px-3 xl:gap-3 maus:min-h-[max(32px,1.9rem)] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5 [&_svg]:shrink-0";
 
 function Menuepunkt({ ziel, aktivBei, symbol, children }: PunktProps) {
   const aktiv = useAktiv(ziel, aktivBei);
@@ -315,8 +321,10 @@ function Reiter({ ziel, aktivBei, symbol, children }: PunktProps) {
 /** Rückgängig nach jeder Änderung; dazu, wo man ist, wenn nichts gespeichert wird. */
 export function Speicherstatus({ className, nurNachAenderung }: { className?: string; nurNachAenderung?: boolean }) {
   const { letzteAenderung, rueckgaengig, beispiel, gast, wechsle } = useStand();
+  const leer = !letzteAenderung && (nurNachAenderung || (!beispiel && !gast));
   return (
-    <div className={nurNachAenderung && !letzteAenderung ? undefined : className}>
+    // Leer bleibt der Bereich zum Vorlesen da, nimmt in der Seitenleiste aber keinen Abstand ein.
+    <div className={leer ? "absolute" : className}>
       {/* Nur die Meldung vorlesen, nicht die Schaltflächen darunter. */}
       <div role="status">
         {letzteAenderung && (

@@ -196,3 +196,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Schließt sich Verwandtschaft im Kreis, wird die ungünstigste Linie quer gezeichnet, welche, wird ausprobiert | Ohne Kreuzung geht es dort nicht; auf die Wahl der Linie kommt es am meisten an. |
 | 2026-12-26 | Die Anordnung wird nur neu berechnet, wenn sich jemandes Verwandtschaft ändert | Bei 1.000 Personen dauert sie gut eine halbe Sekunde; nach jedem Speichern wäre das zu spüren. |
 | 2026-12-26 | „Nach Familien getrennt“ nur als Schalter, die Familie des Mannes bleibt verbunden | Doppelte Personen verwirren leicht. Eine feste Regel ist besser zu verstehen als eine, die nach Platz entscheidet. |
+| 2026-12-26 | Die Kästen der Menügruppen auch bei ganz offenem Menü | Vom Verwalter gewünscht: Die Rubriken heben sich so überall gleich ab. |
