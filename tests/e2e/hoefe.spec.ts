@@ -42,7 +42,11 @@ test("Höfe: Übersicht, Klick auf ein Band, Lücke eintragen, Vermutetes bestä
 test("Neuer Vulgoname ergibt einen Hof mit Vorschlägen; umbenennen, löschen, zurückholen", async ({ page }) => {
   for (const id of ["p_walter", "p_georg"]) {
     await page.goto(`./#/person/${id}/bearbeiten`);
+    await page.getByLabel("Vulgoname (Hofname)").fill("vlg. Lindenhof");
+    await expect(page.getByText("Legt einen neuen Hof")).toHaveCount(0);
     await page.getByLabel("Vulgoname (Hofname)").fill("Oberhof");
+    await expect(page.getByText("Legt einen neuen Hof „Oberhof“ an.")).toHaveCount(id === "p_walter" ? 1 : 0);
+    if (id === "p_walter") await pruefeLesbarkeit(page);
     await page.getByRole("button", { name: "Speichern" }).click();
     await expect(page.getByRole("link", { name: "Bearbeiten" }).first()).toBeVisible();
   }
@@ -74,6 +78,20 @@ test("Neuer Vulgoname ergibt einen Hof mit Vorschlägen; umbenennen, löschen, z
   await expect(wer(page).getByRole("button", { name: /^Stimmt so/ })).toHaveCount(2);
   await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).first().click();
   await expect(page.getByText("Drei Joch Wald")).toBeVisible();
+});
+
+test("Personenkarte nennt den Hof; was auf der Hofseite geändert wird, steht auch dort", async ({ page }) => {
+  await page.goto("./#/person/p_karl");
+  const zeile = page.getByRole("definition").filter({ hasText: "den Hof" });
+  await expect(zeile).toHaveText("Hatte den Hof Lindenhof, 1928 – 1960, von den Eltern übernommen");
+  await zeile.getByRole("link", { name: "Lindenhof" }).click();
+  await expect(wer(page).getByRole("button", { name: "Karl Muster", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await wer(page).getByRole("button", { name: /^Ändern: Karl Muster/ }).click();
+  await dialog(page).getByLabel("Bis").fill("1955");
+  await dialog(page).getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("region", { name: "Karl Muster" }).getByRole("link", { name: "Zur Person" }).click();
+  await expect(zeile).toContainText("1928 – 1955");
+  await pruefeLesbarkeit(page);
 });
 
 test("Beruf mit Jahren und Vermögen bei der Person", async ({ page }) => {

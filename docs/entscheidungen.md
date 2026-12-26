@@ -227,3 +227,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | „Wie alt man wurde“ nach dem Jahrhundert des Todes, nicht der Geburt | Von den im 20. Jahrhundert Geborenen leben viele noch. Zählten nur die Verstorbenen, sähe es aus, als wären sie jung gestorben. |
 | 2026-12-26 | „Fotowand“ und „Familie in Zahlen“ am PC auf der Startseite statt im Menü links | Jede Zeile mehr lässt das Menü rund 32 Punkte Fensterhöhe früher zuklappen; mit den Höfen ist es am Laptop des Verwalters schon knapp. |
 | 2026-12-26 | Fotowand nach dem Geburtsdatum der Personen gereiht | Ein Aufnahmedatum haben nur wenige Fotos. |
+| 2026-12-26 | Die Hofzeile auf der Personenkarte wird aus der Hofseite abgeleitet, nicht eigens gespeichert | Jede Angabe steht nur an einer Stelle und kann sich nicht widersprechen. |
