@@ -3,6 +3,7 @@ import { istVerweis, klartext, leseZeilen, type Eintrag } from "@/gedcom/zeilen"
 import { neueId, type Urheber } from "@/model/bearbeiten";
 import { STANDARDTITEL } from "@/model/titel";
 import type { Basis, Ereignis, EreignisArt, Familie, Medium, NamensAnlass, Person, Stammbaum } from "@/model/typen";
+import { pruefeLink } from "@/model/kirchenbuch";
 import { ANLAESSE } from "@/model/namen";
 import { leererStammbaum } from "@/model/leer";
 
@@ -164,6 +165,10 @@ class Leser {
         person.verborgen = true;
       } else if (e.tag === "_VERTRAULICH") {
         person.vertraulich = text;
+      } else if (e.tag === "_KIRCHENBUCH" && pruefeLink(text)) {
+        const titel = klartext(e.kinder.find((k) => k.tag === "TITL"));
+        (person.kirchenbuch ??= []).push({ id: neueId("k"), link: text, ...(titel && { titel }) });
+        this.sammleReste(e, ["TITL"], "Kirchenbuch", reste);
       } else if (e.tag === "OBJE") {
         this.liesMedium(e, person, reste);
       } else if (e.tag === "ADDR" || e.tag === "PHON") {

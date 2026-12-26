@@ -105,6 +105,7 @@ test("Kette: Eltern, dann deren Eltern, mit Hochzeit und Quelle", () => {
   const [lorenz, agnes] = elternVon(b, wer(b, "@I1@"));
   expect(lorenz).toMatchObject({ vorname: "Lorenz", geschlecht: "m", beruf: "Keuschler", weitereNamen: ["vulgo Lindenhofer"] });
   expect(lorenz!.vertraulich).toBe("Quelle (Recherche, sicher): Taufbuch Beispielbach 1860–1875, Seite 41, Nr. 7, https://data.matricula-online.eu/de/beispiel/taufbuch-41");
+  expect(lorenz!.kirchenbuch).toMatchObject([{ link: "https://data.matricula-online.eu/de/beispiel/taufbuch-41", titel: "Taufbuch Beispielbach 1860–1875, Seite 41, Nr. 7" }]);
   expect(agnes).toMatchObject({ vorname: "Agnes", nachname: "Vorlage", namen: [{ name: "Muster", anlass: "heirat" }] });
   expect(ereignis(agnes!, "taufe")).toMatchObject({ ort: "Beispielbach", datum: { von: { j: 1840, m: 2, t: 2 } } });
   // Beide in einer Familie, dort steht auch die Hochzeit.
@@ -140,7 +141,9 @@ test("Ergänzung: nur Gewähltes, Bisheriges ist zu sehen, Gleiches fehlt", () =
   // Zweimal übernommen steht die Quelle nur einmal da.
   const [nochmal] = nimm(b, danach, "theresia-taufe");
   expect(wer(nochmal, "@I2@").vertraulich!.match(/Quelle/g)).toHaveLength(1);
+  expect(wer(nochmal, "@I2@").kirchenbuch).toHaveLength(1);
   const [link] = nimm(muster, s, "theresia-wikitree");
+  expect(wer(link, "@I2@").kirchenbuch).toBeUndefined();
   expect(wer(link, "@I2@")).toMatchObject({ vertraulich: expect.stringContaining("noch zu prüfen: Mögliche Seite bei WikiTree, https://www.wikitree.com/wiki/Probst-0") });
 });
 

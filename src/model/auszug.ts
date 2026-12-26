@@ -1,6 +1,7 @@
 import { ereignis, lebtVielleicht, partnerIds } from "@/model/abfragen";
 import { hindernisFuerGaeste } from "@/model/dokumente";
 import { hauptfoto } from "@/model/fotos";
+import { pruefeLink } from "@/model/kirchenbuch";
 import { leererStammbaum } from "@/model/leer";
 import { spaetererName, verbundenMit } from "@/model/namen";
 import { ortsschluessel } from "@/model/orte";
@@ -102,6 +103,7 @@ export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr
             medienIds: p.medienIds,
             hauptfotoId: p.hauptfotoId,
             dokumentIds: freie(p.dokumentIds),
+            kirchenbuch: p.kirchenbuch?.filter((k) => pruefeLink(k.link)).map(({ id, link, titel }) => ohneLeere({ id, link, titel })),
             notiz: geschichten.has(p.id) ? p.notiz : undefined,
           },
     );

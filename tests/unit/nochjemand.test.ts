@@ -157,5 +157,5 @@ test("Datei für andere Programme ohne vertrauliche Notizen, Sicherung mit", () 
 });
 
 test("Aufbau 3 wird 4, ohne etwas zu ändern", () => {
-  expect(migriere({ ...stand, schemaVersion: 3 })).toEqual({ ...stand, schemaVersion: 6 });
+  expect(migriere({ ...stand, schemaVersion: 3 })).toEqual({ ...stand, schemaVersion: 7 });
 });
