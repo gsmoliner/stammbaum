@@ -57,6 +57,8 @@ const EintragVorlesen = lazy(async () => ({ default: (await import("@/views/Eint
 const Diashow = lazy(async () => ({ default: (await import("@/views/Diashow")).Diashow }));
 const Film = lazy(async () => ({ default: (await import("@/views/Film")).Film }));
 const Kette = lazy(async () => ({ default: (await import("@/views/Kette")).Kette }));
+const Fotowand = lazy(async () => ({ default: (await import("@/views/Fotowand")).Fotowand }));
+const Zahlen = lazy(async () => ({ default: (await import("@/views/Zahlen")).Zahlen }));
 const Geburtstagskalender = lazy(async () => ({ default: (await import("@/views/Geburtstagskalender")).Geburtstagskalender }));
 const Familienbuch = lazy(async () => ({ default: (await import("@/views/Familienbuch")).Familienbuch }));
 const OrtZuordnen = lazy(async () => ({ default: (await import("@/views/OrtZuordnen")).OrtZuordnen }));
@@ -287,6 +289,8 @@ function Ansichten() {
           <Route path="/diashow/:id?" element={<Diashow />} />
           <Route path="/film/:id?" element={<Film />} />
           <Route path="/kette/:id?/:ziel?" element={<Kette />} />
+          <Route path="/fotowand" element={<Fotowand />} />
+          <Route path="/zahlen" element={<Zahlen />} />
           <Route path="/bearbeiter" element={<Bearbeiter />} />
           <Route path="/baum/alle" element={<Gesamtansicht />} />
           <Route path="/poster" element={<Posterdruck />} />
