@@ -89,7 +89,7 @@ export function Geburtstagskalender() {
                 {umfang === "nahe" && (
                   <div>
                     <p className="mb-2 font-semibold">von {kurzName(person)}</p>
-                    <Personenwahl onWahl={(p) => setzeGewaehlt(p.id)} />
+                    <Personenwahl ohne={[person?.id ?? ""]} onWahl={(p) => setzeGewaehlt(p.id)} />
                   </div>
                 )}
               </div>

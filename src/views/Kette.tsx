@@ -38,8 +38,8 @@ export function Kette() {
       <h1 className="text-3xl font-semibold sm:text-4xl">Händedruck-Kette</h1>
       <p className="mt-2 text-lg">Über wie viele Menschen reicht die Familie von {kurzName(start)} aus in die Vergangenheit?</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Personenwahl onWahl={(p) => gehe(p)} />
-        <Personenwahl text="Bis zu einer bestimmten Person" onWahl={(p) => gehe(start, p)} />
+        <Personenwahl ohne={[start.id]} onWahl={(p) => gehe(p)} />
+        <Personenwahl text="Bis zu einer bestimmten Person" ohne={[start.id]} onWahl={(p) => gehe(start, p)} />
       </div>
       {ziele.length > 1 && (
         <div role="group" aria-label="Wie weit zurück" className="mt-3 flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-2">

@@ -13,7 +13,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **PC zuerst:** Seitenleiste links (Navigation), Inhalt in der Mitte, Details rechts (ein- und ausklappbar).
 - **Handy:** eine Spalte, untere Navigationsleiste mit höchstens 4 Punkten (Start, Baum, Personen, Mehr).
   Baumansichten am Handy nur ansehen, nicht bearbeiten.
-- **Menü:** „Startseite“, „Stammbaum“, „Alle Personen“ stehen oben fest, „Einstellungen“ unten. Dazwischen stehen drei Gruppen:
+- **Menü:** „Startseite“, „Stammbaum“, „Alle Personen“ stehen oben fest in einem kräftigen Kasten ohne Titel, „Einstellungen“ unten. Dazwischen stehen drei Gruppen:
   „Entdecken“, „Zeigen und teilen“, „Ergänzen“; am Handy dieselben unter „Mehr“. Jede ist am Computer
   ein eigener Kasten mit getöntem Balken. Reicht die Höhe nicht für alle, rücken die Kästen zuerst zusammen, dann ist immer nur eine Gruppe
   offen: die der geöffneten Seite, sonst die zuletzt gewählte. Der Balken hat dann einen Pfeil im Kreis; zugeklappt steht darunter, was darin
@@ -58,6 +58,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Titel (Vorgabe „Alois’ Ahnenbuch“, änderbar in den „Einstellungen“; „Unser Stammbaum“ gilt als nicht gewählt), flach gehalten,
   damit am Laptop die Gedenktage ohne Rollen zu sehen sind.
 - Suchfeld (am Handy nur das oben; am Computer fehlt dafür die Schnellsuche links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
+- **Vorschläge in jedem Suchfeld für Personen,** schon beim Hineinklicken: zuletzt angesehene, dann die Stammperson und ihre
+  nahe Familie, höchstens acht, mit Foto, Name und Lebensjahren; ganz unten „Alle Personen anzeigen“ zum Blättern. Bei „Wie
+  verwandt?“ steht für die erste Person die Stammperson oben. Wer gerade gezeigt wird oder schon gewählt ist, wird nicht
+  vorgeschlagen, beim Tippen aber gefunden. „Wer bist du?“ schlägt Gästen keine Verstorbenen vor.
 - Wählbare Stammperson, von der aus Bäume starten. Beim Einlesen fragt die App danach und schlägt Personen mit
   vielen Angehörigen vor. Ohne Wahl beginnt der Baum bei der Person mit den meisten. Am Handy eine flache Zeile.
 - **Aktualisieren:** Knopf in den „Einstellungen“ (für Gäste im Menü, am Handy unter „Mehr“) lädt neueste Fassung und neuesten Stand, denn der installierten
@@ -70,7 +74,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Am Handy führt der Reiter „Start“ (Haus) hierher; „Stammperson“ oben hat ein eigenes Zeichen.
 
 ### Alle Personen
-- Oben „Zuletzt angesehen“ (bis zu sechs, seit dem Laden der App), außer beim Filtern nach einem Nachnamen.
+- Oben „Zuletzt angesehen“ (bis zu sechs, je Gerät gemerkt; beim Beispiel und für Gäste nur, bis das Fenster schließt), außer beim Filtern nach einem Nachnamen.
 - Liste von A bis Z nach Nachnamen, Filter nach einem Nachnamen, Sprung zum Buchstaben.
 
 ### Personenkarte
@@ -177,7 +181,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     Familie steht für sich, nichts kreuzt sich. Wer eingeheiratet hat und selbst Eltern im Stammbaum hat, steht zweimal da
     und trägt „2×“; ein Klick darauf springt zur anderen Stelle. Beim Paar bleibt die Familie des Mannes verbunden. Gezählt
     wird jeder einmal, „Im Baum suchen“ führt zur Stelle bei den Eltern. Das Poster druckt die gewählte Ansicht.
-- **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
+- **Schaubilder** (so heißt der Menüpunkt), beginnt mit dem **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
   - **Ring:** Vorfahren rundherum im Vollkreis, die Person in der Mitte.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
     die väterliche Seite links und die mütterliche rechts.

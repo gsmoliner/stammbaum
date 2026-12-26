@@ -72,7 +72,7 @@ export function Posterdruck() {
           {umfang !== "alle" && (
             <div>
               <p className="mb-2 font-semibold">von {kurzName(person)}</p>
-              <Personenwahl onWahl={(p) => setzeGewaehlt(p.id)} />
+              <Personenwahl ohne={[personId]} onWahl={(p) => setzeGewaehlt(p.id)} />
             </div>
           )}
           <Feld id="format" name="Papier">

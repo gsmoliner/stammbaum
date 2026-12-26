@@ -98,7 +98,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
             person={mitte}
             erklaerung={<Legende person={mitte} seiten={seiten} bild={bild} baum={baum} />}
           >
-            <Baumsuche onWahl={suche} />
+            <Baumsuche ohne={[mitteId]} onWahl={suche} />
             <Richtungswahl leiste />
             <Button variant="outline" className={LEISTENKNOPF} title="Drucken" onClick={() => window.print()}>
               <Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Drucken</span>
