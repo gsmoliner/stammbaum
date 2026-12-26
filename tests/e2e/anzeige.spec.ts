@@ -141,7 +141,7 @@ test("Menü links kommt ohne Rollen aus: hoch ganz offen, niedrig mit einer offe
   await punkt("Einstellungen").scrollIntoViewIfNeeded();
   await expect(punkt("Einstellungen")).toBeInViewport({ ratio: 1 });
   await expect(punkt("Startseite")).not.toBeInViewport();
-  // Mehr als oben: Außer auf der Startseite steht die Schnellsuche mit im Menü, im Beispiel dazu der Hinweis darauf.
+  // Mehr als oben: Außer auf der Startseite steht „Person suchen“ mit im Menü, im Beispiel dazu der Hinweis darauf.
   await page.setViewportSize({ width: 1440, height: 980 });
   await expect(entdecken).toHaveCount(0);
   await expect(punkt("Zeitleiste")).toBeVisible();
@@ -287,12 +287,12 @@ test("Startseite am Laptop: ohne Rollen bis zu den Gedenktagen, nur ein Suchfeld
   await page.goto("./");
   await expect(page.getByRole("heading", { name: "Heute in der Familie" })).toBeInViewport();
   await expect(page.getByRole("heading", { name: "Zuletzt angesehen" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Schnellsuche/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Person suchen", exact: true })).toHaveCount(0);
   await page.keyboard.press("Control+k");
   await expect(page.getByRole("dialog").getByRole("combobox")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.goto("./#/einstellungen");
-  await expect(page.getByRole("button", { name: /Schnellsuche/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Person suchen", exact: true })).toBeVisible();
   await page.getByLabel("Titel", { exact: true }).fill("Musters Ahnen");
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByRole("complementary").getByText("Musters Ahnen", { exact: true })).toBeVisible();

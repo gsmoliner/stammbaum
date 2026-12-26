@@ -62,6 +62,8 @@ export interface DriveZugang extends Fernzustand {
   };
   /** Funde aus einer Recherche, noch nicht im Stammbaum. */
   funde: {
+    /** Soweit schon geladen, für die Vorschläge an den Lücken. */
+    stand?: Fundstand;
     /** `undefined`, wenn der Stammbaum jemand anderem gehört. */
     lade: () => Promise<Fundstand | undefined>;
     aendere: (wandle: (stand: Fundstand) => Fundstand) => Promise<Fundstand>;

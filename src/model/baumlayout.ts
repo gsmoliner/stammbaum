@@ -55,6 +55,8 @@ interface Optionen {
   /** Personen, bei denen es über `vorfahren` hinaus weitergeht. */
   aufgeklappt?: readonly string[];
   nachkommen?: number;
+  /** Wer Vorschläge für fehlende Eltern hat: Dort steht das leere Feld auch weiter weg von der Mitte. */
+  mitVorschlag?: ReadonlySet<string>;
 }
 
 /** So viele Generationen kommen je Klick auf „weitere Vorfahren“ dazu. */
@@ -69,11 +71,12 @@ type Knoten = ReturnType<typeof calculateTree>["data"][number];
 export function berechneBaum(
   baum: Stammbaum,
   mitteId: string,
-  { mitPartnern, nurLesen, gast = nurLesen, offene, richtung = "runter", vorfahren = 3, aufgeklappt = [], nachkommen = 3 }: Optionen,
+  { mitPartnern, nurLesen, gast = nurLesen, offene, richtung = "runter", vorfahren = 3, aufgeklappt = [], nachkommen = 3, mitVorschlag }: Optionen,
 ): Baumbild {
   const { quer, tief } = abstaende(richtung);
   const offen = reichweite(baum, mitteId, vorfahren, aufgeklappt);
-  const endet = (id: string) => offen.get(id) === 0 && elternVon(baum, baum.personen[id]!).length > 0;
+  const vorgeschlagen = (id: string) => !nurLesen && !!mitVorschlag?.has(id);
+  const endet = (id: string) => offen.get(id) === 0 && (vorgeschlagen(id) || elternVon(baum, baum.personen[id]!).length > 0);
   const daten = Object.values(baum.personen).map((p) => {
     const familien = familienVon(baum, p);
     return {
@@ -91,8 +94,10 @@ export function berechneBaum(
   const platzhalter = new Map<string, { personId: string; fehlt: "vater" | "mutter" }>();
   const mitte = baum.personen[mitteId];
   if (!mitte) throw new Error("Person fehlt");
-  // Leere Felder nur nahe der Mitte, sonst wird das Bild unruhig.
-  for (const person of nurLesen ? [] : [mitte, ...elternVon(baum, mitte)].filter((p) => !offene?.has(p.id))) {
+  // Leere Felder nur nahe der Mitte und bei Vorschlägen, sonst wird das Bild unruhig.
+  const mitFeldern = new Set([mitte, ...elternVon(baum, mitte), ...[...offen.keys()].filter(vorgeschlagen).map((id) => baum.personen[id]!)]);
+  for (const person of nurLesen ? [] : mitFeldern) {
+    if (endet(person.id) || offene?.has(person.id)) continue;
     for (const fehlt of fehlendeEltern(baum, person)) {
       const id = `offen_${person.id}_${fehlt}`;
       platzhalter.set(id, { personId: person.id, fehlt });

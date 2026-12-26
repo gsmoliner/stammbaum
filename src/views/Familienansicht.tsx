@@ -7,11 +7,13 @@ import { Baumumschalter } from "@/components/Baumumschalter";
 import { Bildnis } from "@/components/Bildnis";
 import { Datenluecken } from "@/components/Datenluecken";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
+import { VorschlagDialog, Vorschlagsinhalt } from "@/components/Lueckenvorschlag";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
+import { useLueckenvorschlaege } from "@/lib/lueckenvorschlaege";
 import { useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import {
@@ -31,6 +33,7 @@ import {
   type Paarart,
 } from "@/model/abfragen";
 import { fehlendeEltern } from "@/model/bearbeiten";
+import type { Elternrolle } from "@/model/funde";
 import type { Familie, Person } from "@/model/typen";
 import { nachkommen, zweigenden } from "@/model/wandern";
 import { useStand } from "@/stand/kontext";
@@ -49,6 +52,8 @@ export function Familienansicht({ person, vorigeId }: Props) {
   const [neu, setzeNeu] = useState<Bezug>();
   const nurLesen = !!gast && !mitbauen;
   const hinzu = mitbauen?.fuelle ?? setzeNeu;
+  const [pruefe, setzePruefe] = useState<Elternrolle>();
+  const vorschlaege = useLueckenvorschlaege().get(person.id);
   const eltern = elternVon(baum, person);
   const geschwister = geschwisterVon(baum, person);
   const familien = familienVon(baum, person);
@@ -64,7 +69,16 @@ export function Familienansicht({ person, vorigeId }: Props) {
 
   const plaetze: ReactNode[] = [
     ...eltern.map((p) => <Elternkarte key={p.id} person={p} markiert={p.id === vorigeId} />),
-    ...(nurLesen ? [] : fehlendeEltern(baum, person)).map((art) => (
+    ...(nurLesen ? [] : fehlendeEltern(baum, person)).map((art) => vorschlaege?.[art] ? (
+      <button
+        key={art}
+        type="button"
+        onClick={() => setzePruefe(art)}
+        className={cn("flex size-full min-h-32 cursor-pointer flex-col items-center justify-center border-[3px] border-dashed border-primary bg-card p-2 text-center leading-tight outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring", art === "mutter" ? "rounded-[1.6rem]" : "rounded-xl")}
+      >
+        <Vorschlagsinhalt person={person} vorschlag={vorschlaege[art][0]!} className="text-lg leading-tight" />
+      </button>
+    ) : (
       <button
         key={art}
         type="button"
@@ -173,6 +187,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
           {schmal && geschwisterfeld && <div className="mt-3">{geschwisterfeld}</div>}
         </div>
       </div>
+      {pruefe && <VorschlagDialog person={person} rolle={pruefe} onZu={() => setzePruefe(undefined)} onSelbst={() => setzeNeu({ person, art: pruefe })} />}
       {neu && <PersonHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
     </div>
   );

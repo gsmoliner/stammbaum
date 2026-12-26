@@ -4,6 +4,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { Anfangshinweis, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Linien, Legende, Paare, Pfeile, WeitereVorfahren, Zoomknoepfe, Zoomleiste } from "@/components/Baumteile";
 import { Baumkopf, Baumleiste, Baumsuche, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
+import { VorschlagDialog } from "@/components/Lueckenvorschlag";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
@@ -15,11 +16,13 @@ import { letzterBaumreiter } from "@/lib/baumreiter";
 import { useGleiten } from "@/lib/gleiten";
 import { hinweisErledigt } from "@/lib/hinweis";
 import { druckmass, useAusschnitt } from "@/lib/ausschnitt";
+import { useLueckenvorschlaege } from "@/lib/lueckenvorschlaege";
 import { useRichtung } from "@/lib/richtung";
 import { useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import { kurzName } from "@/model/abfragen";
 import { berechneBaum, KASTEN } from "@/model/baumlayout";
+import type { Elternrolle } from "@/model/funde";
 import type { Richtung } from "@/model/richtung";
 import { elternseiten } from "@/model/seiten";
 import type { Person } from "@/model/typen";
@@ -61,8 +64,14 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}`);
   const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", vollbild ? undefined : mitteId);
   const [neu, setzeNeu] = useState<Bezug>();
+  const [pruefe, setzePruefe] = useState<Bezug & { art: Elternrolle }>();
+  const vorschlaege = useLueckenvorschlaege();
+  const mitVorschlag = useMemo(() => new Set(vorschlaege.keys()), [vorschlaege]);
   const [aufgeklappt, setzeAufgeklappt] = useGemerkt<readonly string[]>("aufgeklappt", []);
-  const bild = useMemo(() => berechneBaum(baum, mitteId, { mitPartnern, nurLesen: !!gast && !eigene, gast: !!gast, offene: eigene, richtung, aufgeklappt }), [baum, mitteId, mitPartnern, gast, eigene, richtung, aufgeklappt]);
+  const bild = useMemo(
+    () => berechneBaum(baum, mitteId, { mitPartnern, nurLesen: !!gast && !eigene, gast: !!gast, offene: eigene, richtung, aufgeklappt, mitVorschlag }),
+    [baum, mitteId, mitPartnern, gast, eigene, richtung, aufgeklappt, mitVorschlag],
+  );
   const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
   // Über den Rand hinaus Platz, denn „weitere Vorfahren“ steht noch vor dem äußersten Kästchen.
   const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, oben: 28, unten: KNOPFREIHE + 16 } : { gemerkt });
@@ -135,10 +144,11 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
                 seite={seiten.get(k.personId)}
                 istMitte={!k.fehlt && k.personId === mitteId}
                 gewaehlt={!k.fehlt && k.personId === gewaehltId}
+                vorschlag={k.fehlt && vorschlaege.get(k.personId)?.[k.fehlt]?.[0]}
                 onKlick={() =>
                   eigene?.has(k.personId) ? mitbauen!.zeige(k.personId)
                     : k.fehlt
-                    ? hinzu({ person: baum.personen[k.personId]!, art: k.fehlt })
+                    ? (vorschlaege.get(k.personId)?.[k.fehlt] ? setzePruefe : hinzu)({ person: baum.personen[k.personId]!, art: k.fehlt })
                     : (setzeGewaehltId(k.personId), hinweisErledigt())
                 }
                 onFokus={() => zeige(k)}
@@ -175,6 +185,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
           onZu={() => setzeGewaehltId(undefined)}
         />
       )}
+      {pruefe && <VorschlagDialog person={pruefe.person} rolle={pruefe.art} onZu={() => setzePruefe(undefined)} onSelbst={() => setzeNeu(pruefe)} />}
       {neu && <PersonHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
     </div>
   );

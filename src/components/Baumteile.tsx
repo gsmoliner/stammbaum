@@ -7,15 +7,17 @@ import { Datenluecken } from "@/components/Datenluecken";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
 import { HeiratFrage } from "@/components/HeiratFrage";
 import type { Bezug } from "@/components/PersonHinzufuegen";
+import { Vorschlagsinhalt } from "@/components/Lueckenvorschlag";
 import { Button } from "@/components/ui/button";
 import type { useAusschnitt } from "@/lib/ausschnitt";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
 import { hinweisErledigt, useHinweisOffen } from "@/lib/hinweis";
 import { useRichtung } from "@/lib/richtung";
 import { cn } from "@/lib/utils";
-import { alterText, familienVon, istVerstorben, kastenzeile, kurzName, lebensjahre, lebenszeile, paarname, partnerIn, vollerName } from "@/model/abfragen";
+import { alterText, elternVon, familienVon, istVerstorben, kastenzeile, kurzName, lebensjahre, lebenszeile, paarname, partnerIn, vollerName } from "@/model/abfragen";
 import { KASTEN, type Baumbild, type Kasten, type Linie } from "@/model/baumlayout";
 import { fehlendeEltern } from "@/model/bearbeiten";
+import type { Lueckenvorschlag } from "@/model/funde";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { aufsBild, istLiegend, type Richtung } from "@/model/richtung";
 import { hauptfoto } from "@/model/fotos";
@@ -201,19 +203,20 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
 
 const ZU_DEN_VORFAHREN = { runter: ChevronsUp, hoch: ChevronsDown, rechts: ChevronsLeft, links: ChevronsRight };
 
-/** Am Rand des Bildes, wo die Eltern eingetragen, aber nicht mehr gezeichnet sind. */
+/** Am Rand des Bildes, wo die Eltern eingetragen oder vorgeschlagen, aber nicht mehr gezeichnet sind. */
 export function WeitereVorfahren({ bild, richtung, onAufklappen, onFokus }: { bild: Baumbild; richtung: Richtung; onAufklappen: (k: Kasten) => void; onFokus: (k: Kasten) => void }) {
   const { baum } = useStand();
   const Pfeil = ZU_DEN_VORFAHREN[richtung];
+  const text = (k: Kasten) => (elternVon(baum, baum.personen[k.personId]!).length ? "weitere Vorfahren" : "mögliche Vorfahren");
   return bild.kaesten.filter((k) => k.weiter).map((k) => (
     <div key={k.schluessel} className={HUELLE} style={ab(richtung, k, -(istLiegend(richtung) ? KASTEN.breite / 2 + 112 : KASTEN.hoehe / 2 + 25))}>
       <Bildknopf
-        aria-label={`Weitere Vorfahren von ${kurzName(baum.personen[k.personId]!)}`}
+        aria-label={`${text(k).replace(/^./, (b) => b.toUpperCase())} von ${kurzName(baum.personen[k.personId]!)}`}
         onClick={() => onAufklappen(k)}
         onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFokus(k)}
       >
         <Pfeil aria-hidden="true" className="size-[20px]" />
-        weitere Vorfahren
+        {text(k)}
       </Bildknopf>
     </div>
   ));
@@ -423,17 +426,33 @@ interface KaestchenProps {
   offen?: boolean;
   /** Von der Suche gefunden: deutlicher als gewählt, denn der Blick muss sie erst finden. */
   gefunden?: boolean;
+  /** Im leeren Feld: wer es laut Recherche sein könnte. */
+  vorschlag?: Lueckenvorschlag;
   onKlick: () => void;
   onFokus: () => void;
 }
 
-export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort, gewaehlt, offen, gefunden, onKlick, onFokus }: KaestchenProps) {
+export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort, gewaehlt, offen, gefunden, vorschlag, onKlick, onFokus }: KaestchenProps) {
   const { breite, hoehe } = klein ? KLEINER_KASTEN : KASTEN;
   const lage = { left: kasten.x - breite / 2, top: kasten.y - hoehe / 2, width: breite, height: hoehe };
   // Im Gesamtbild wären die Fotos zu klein, um jemanden zu erkennen.
   const foto = useFoto(klein || kasten.fehlt ? undefined : hauptfoto(person));
   const wohnort = ohneWohnort || kasten.fehlt ? undefined : letzterWohnort(person);
   const beiTastatur = (e: React.FocusEvent) => e.currentTarget.matches(":focus-visible") && onFokus();
+  if (kasten.fehlt && vorschlag) {
+    return (
+      <button
+        type="button"
+        style={lage}
+        onClick={onKlick}
+        onFocus={beiTastatur}
+        className={cn("absolute flex cursor-pointer flex-col items-center justify-center border-[3px] border-dashed border-primary bg-card px-1 text-center text-[18px] leading-[1.15] outline-none hover:bg-accent focus-visible:ring-4 focus-visible:ring-ring print:border-baumlinie", kasten.fehlt === "mutter" ? "rounded-[1.6rem]" : "rounded-md")}
+      >
+        {/* Ungeprüftes kommt nicht aufs Papier, dort bleibt das Feld leer. */}
+        <Vorschlagsinhalt person={person} vorschlag={vorschlag} className="text-[20.25px] leading-[1.15] line-clamp-2" />
+      </button>
+    );
+  }
   if (kasten.fehlt) {
     const wer = kasten.fehlt === "vater" ? "Vater" : "Mutter";
     return (
