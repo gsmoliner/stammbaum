@@ -113,7 +113,8 @@ function Nochmal({ fund, onAendere }: Pick<Props, "fund" | "onAendere">) {
   return <Button variant="outline" className="mt-4" disabled={arbeitet} aria-label={`${fundname(fund)}: Noch einmal vorlegen`} onClick={() => void vor()}>Noch einmal vorlegen</Button>;
 }
 
-function Entscheiden({ fund, stand, onAendere, zurueckgestellt }: Omit<Props, "lage"> & { zurueckgestellt?: boolean }) {
+/** Was eingetragen würde, Belege und die drei Knöpfe; auch im Fenster an der Lücke im Stammbaum. */
+export function Entscheiden({ fund, stand, onAendere, zurueckgestellt }: Omit<Props, "lage"> & { zurueckgestellt?: boolean }) {
   const { baum, aendere, urheber } = useStand();
   const id = useId();
   const { ziele, aehnliche, besetzt } = useMemo(() => zieleVon(baum, stand, fund), [baum, stand, fund]);

@@ -1,5 +1,5 @@
 import { elternVon, ereignis, familienVon, kurzName, lebensjahre, lebtVielleicht, partnerIn } from "@/model/abfragen";
-import { aendereFamilie, neueId, neuePerson, speicherePerson, verknuepfe, verknuepfeGeschwister, type Urheber } from "@/model/bearbeiten";
+import { aendereFamilie, fehlendeEltern, neueId, neuePerson, speicherePerson, verknuepfe, verknuepfeGeschwister, type Urheber } from "@/model/bearbeiten";
 import { leseDatum, sortierwert, zeigeDatum } from "@/model/datum";
 import { trageEin, type Ziel } from "@/model/ergaenzung";
 import { istKirchenbuch, mitKirchenbuch } from "@/model/kirchenbuch";
@@ -467,11 +467,50 @@ export function gruppiere(baum: Stammbaum, stand: Fundstand): Fundgruppe[] {
   return fertig.map((g) => [rang(g), g] as const).sort(([a], [b]) => a - b).map(([, g]) => g);
 }
 
+// --- An der Lücke im Stammbaum ---
+
+export type Elternrolle = "vater" | "mutter";
+
+/** Ein Fund für einen Platz, der im Stammbaum noch leer ist. */
+export interface Lueckenvorschlag {
+  fund: Fund & { rolle: Elternrolle };
+  /** Wie viele Vorfahren an ihm hängen und erst nach ihm an die Reihe kommen. */
+  dahinter: number;
+}
+
+/** Je Person im Stammbaum die Vorschläge für fehlende Eltern, der bessere zuerst. */
+export type Lueckenvorschlaege = ReadonlyMap<string, Partial<Record<Elternrolle, Lueckenvorschlag[]>>>;
+
+export const KEINE_VORSCHLAEGE: Lueckenvorschlaege = new Map();
+
+/**
+ * Nur, was jetzt zu entscheiden ist: Zurückgestelltes steht weiter in der Liste, wäre hier aber immer im Weg. Die Eltern
+ * eines Gefundenen kommen dazu, sobald er übernommen ist.
+ */
+export function vorschlaegeAnLuecken(baum: Stammbaum, stand: Fundstand): Lueckenvorschlaege {
+  const an = new Map<string, Fund[]>();
+  for (const f of stand.funde) if (f.zu) an.set(f.zu, [...(an.get(f.zu) ?? []), f]);
+  const zaehle = (id: string): number => (an.get(id) ?? []).filter((f) => stand.entscheidungen[f.id]?.art !== "verworfen").reduce((n, f) => n + 1 + zaehle(f.id), 0);
+  const alle = new Map<string, Partial<Record<Elternrolle, Lueckenvorschlag[]>>>();
+  for (const [bezug, funde] of an) {
+    const offene = funde.filter(istElternteil).filter((f) => lageVon(baum, stand, f) === "offen");
+    const person = offene.length ? personZu(baum, stand, bezug).person : undefined;
+    if (!person) continue;
+    const leer = fehlendeEltern(baum, person);
+    for (const fund of offene) {
+      if (!leer.includes(fund.rolle)) continue;
+      const da = alle.get(person.id) ?? {};
+      alle.set(person.id, { ...da, [fund.rolle]: [...(da[fund.rolle] ?? []), { fund, dahinter: zaehle(fund.id) }] });
+    }
+  }
+  return alle;
+}
+
 // --- Anzeigen und Übernehmen ---
 
 export const fundname = (f: Fund) => [f.vorname, f.nachname].filter(Boolean).join(" ") || "Ohne Namen";
 
-const istElternteil = (f: Fund): f is Fund & { rolle: "vater" | "mutter" } => f.rolle === "vater" || f.rolle === "mutter";
+const istElternteil = (f: Fund): f is Fund & { rolle: Elternrolle } => f.rolle === "vater" || f.rolle === "mutter";
 const geschlechtVon = (f: Fund): Geschlecht => (f.rolle ? ROLLEN[f.rolle].geschlecht : "u");
 
 export interface Fundzeile {
