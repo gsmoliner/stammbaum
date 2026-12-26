@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { eintragstext, kalenderblaetter, kalenderdatei, kalendername, kalendertage, naheVerwandte, ohneGeburtstag, type Kalenderart } from "@/model/geburtstage";
+import { eintragstext, istRund, kalenderblaetter, kalenderdatei, kalendername, kalendertage, naechste, naheVerwandte, ohneGeburtstag, type Kalenderart } from "@/model/geburtstage";
 import type { Stammbaum } from "@/model/typen";
 import { baum } from "./muster";
 
@@ -67,7 +67,7 @@ test("29. Februar: in jedem Jahr genau ein Eintrag, ohne Schalttag am 1. März",
   expect(new Set(datei.match(/UID:.*/g)).size).toBe(4);
   // Im nächsten Jahr neu erzeugt, bleiben die Kennungen gleich.
   expect(new Set(kalenderdatei(nurEdith, false, new Date(2027, 5, 1)).match(/UID:.*/g))).toEqual(new Set(datei.match(/UID:.*/g)));
-  const amTag = (jahr: number, monat: number) => kalenderblaetter(nurEdith, jahr)[monat - 1]!.wochen.flat().flatMap((t) => (t?.texte.length ? [`${t.t}: ${t.texte.join()}`] : []));
+  const amTag = (jahr: number, monat: number) => kalenderblaetter(nurEdith, jahr)[monat - 1]!.wochen.flat().flatMap((t) => (t?.tage.length ? [`${t.t}: ${t.tage.map((x) => eintragstext(x, jahr)).join()}`] : []));
   expect(amTag(2027, 2)).toEqual([]);
   expect(amTag(2027, 3)).toEqual(["1: Edith Beispiel wird 91"]);
   expect(amTag(2028, 2)).toEqual(["29: Edith Beispiel wird 92"]);
@@ -81,4 +81,22 @@ test("Kalenderblätter: Wochen beginnen am Montag, alle Tage sind da", () => {
   expect(blaetter[1]!.wochen).toHaveLength(4);
   const [hochzeit] = kalendertage(baum, new Set<Kalenderart>(["heirat"]));
   expect(eintragstext(hochzeit!, 2027)).toBe("62. Hochzeitstag Friedrich und Ingrid Muster");
+});
+
+test("Als Nächstes: heute zuerst, über den Jahreswechsel, auch am Schalttag", () => {
+  const tage = kalendertage(baum, geburt);
+  const liste = naechste(tage, new Date(2026, 10, 11, 23, 59));
+  expect(liste).toHaveLength(tage.length);
+  expect(liste.slice(0, 2).map((x) => [x.tag.id, x.inTagen, x.wann.toISOString().slice(0, 10)])).toEqual([["p_monika-geburt", 0, "2026-11-11"], ["p_thomas-geburt", 57, "2027-01-07"]]);
+  expect(naechste(nurEdith, new Date(2027, 1, 28))[0]).toMatchObject({ inTagen: 1 });
+  expect(naechste(nurEdith, new Date(2027, 2, 2))[0]!.wann.toISOString().slice(0, 10)).toBe("2028-02-29");
+  // Heuer geboren: Der erste Geburtstag ist nächstes Jahr.
+  expect(naechste([{ ...tage[0]!, j: 2026, m: 12, t: 20 }], new Date(2026, 11, 1))[0]!.wann.getUTCFullYear()).toBe(2027);
+});
+
+test("Rund sind Zehner, 25 und ab 75 die halben, Todestage nie", () => {
+  const tag = { ...nurEdith[0]!, j: 2000 };
+  expect([5, 10, 25, 35, 65, 70, 75, 84, 85, 100].filter((n) => istRund(tag, 2000 + n))).toEqual([10, 25, 70, 75, 85, 100]);
+  expect(istRund({ ...tag, art: "tod" }, 2010)).toBe(false);
+  expect(istRund(tag, 2000)).toBe(false);
 });

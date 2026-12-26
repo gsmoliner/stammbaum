@@ -5,6 +5,7 @@ import { geschlechtsfarbe } from "@/lib/geschlecht";
 import { useFoto } from "@/stand/kontext";
 
 const GROESSEN = {
+  winzig: "size-8 text-base",
   klein: "size-11 text-lg",
   mittel: "size-16 text-2xl",
   gross: "size-24 text-4xl sm:size-28 sm:text-5xl",

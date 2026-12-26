@@ -104,29 +104,52 @@ export function anlassImJahr({ art, j }: Kalendertag, jahr: number): string {
 export const eintragstext = (tag: Kalendertag, jahr: number): string =>
   tag.art === "geburt" ? `${kalendername(tag)} ${anlassImJahr(tag, jahr)}` : `${anlassImJahr(tag, jahr)} ${kalendername(tag)}`;
 
+/** Runde Zahlen, die man feiert: ganze Zehner, 25 und ab 75 auch die halben. Todestage nie. */
+export function istRund({ art, j }: Kalendertag, jahr: number): boolean {
+  const n = jahr - j;
+  return art !== "tod" && n > 0 && (n % 10 === 0 || n === 25 || (n >= 75 && n % 5 === 0));
+}
+
+export const WOCHENTAGE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+
 export interface Kalenderblatt {
   monat: number;
   /** Wochen von Montag bis Sonntag; außerhalb des Monats leer. */
-  wochen: ({ t: number; texte: string[] } | undefined)[][];
+  wochen: ({ t: number; tage: Kalendertag[] } | undefined)[][];
+}
+
+export function monatsblatt(tage: Kalendertag[], jahr: number, monat: number): Kalenderblatt {
+  const hier = tage.filter((tag) => tag.j < jahr && tagImJahr(tag, jahr).m === monat);
+  const anzahl = new Date(Date.UTC(jahr, monat, 0)).getUTCDate();
+  // Der Sonntag ist 0, soll aber hinten stehen.
+  const davor = (new Date(Date.UTC(jahr, monat - 1, 1)).getUTCDay() + 6) % 7;
+  const wochen = Array.from({ length: Math.ceil((davor + anzahl) / 7) }, (_, w) =>
+    Array.from({ length: 7 }, (_, d) => {
+      const t = w * 7 + d - davor + 1;
+      return t < 1 || t > anzahl ? undefined : { t, tage: hier.filter((tag) => tagImJahr(tag, jahr).t === t) };
+    }),
+  );
+  return { monat, wochen };
 }
 
 /** Zwölf Monatsblätter mit allen Einträgen dieses Jahres. */
-export function kalenderblaetter(tage: Kalendertag[], jahr: number): Kalenderblatt[] {
-  return MONATE.map((_, i) => {
-    const monat = i + 1;
-    const hier = tage.filter((tag) => tag.j < jahr && tagImJahr(tag, jahr).m === monat);
-    const anzahl = new Date(Date.UTC(jahr, monat, 0)).getUTCDate();
-    // Der Sonntag ist 0, soll aber hinten stehen.
-    const davor = (new Date(Date.UTC(jahr, i, 1)).getUTCDay() + 6) % 7;
-    const wochen = Array.from({ length: Math.ceil((davor + anzahl) / 7) }, (_, w) =>
-      Array.from({ length: 7 }, (_, d) => {
-        const t = w * 7 + d - davor + 1;
-        if (t < 1 || t > anzahl) return undefined;
-        return { t, texte: hier.filter((tag) => tagImJahr(tag, jahr).t === t).map((tag) => eintragstext(tag, jahr)) };
-      }),
-    );
-    return { monat, wochen };
-  });
+export const kalenderblaetter = (tage: Kalendertag[], jahr: number): Kalenderblatt[] => MONATE.map((_, i) => monatsblatt(tage, jahr, i + 1));
+
+/** Jeder Eintrag einmal, der nächste zuerst, heute eingeschlossen. */
+export function naechste(tage: Kalendertag[], jetzt = new Date()): { tag: Kalendertag; wann: Date; inTagen: number }[] {
+  // Mit UTC rechnen, sonst verschiebt die Zeitumstellung einen Tag.
+  const heute = Date.UTC(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate());
+  return tage
+    .map((tag) => {
+      const am = (jahr: number) => {
+        const { m, t } = tagImJahr(tag, jahr);
+        return Date.UTC(jahr, m - 1, t);
+      };
+      const heuer = Math.max(jetzt.getFullYear(), tag.j + 1);
+      const wann = am(heuer) >= heute ? am(heuer) : am(heuer + 1);
+      return { tag, wann: new Date(wann), inTagen: (wann - heute) / 86_400_000 };
+    })
+    .sort((a, b) => a.inTagen - b.inTagen);
 }
 
 const zwei = (n: number) => String(n).padStart(2, "0");

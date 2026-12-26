@@ -1,7 +1,5 @@
-import { kalenderblaetter, type Kalenderblatt, type Kalendertag } from "@/model/geburtstage";
+import { eintragstext, kalenderblaetter, WOCHENTAGE, type Kalenderblatt, type Kalendertag } from "@/model/geburtstage";
 import { MONATE } from "@/model/datum";
-
-const WOCHENTAGE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 
 /** Platz für alle Wochen eines Blatts und für den Text in einem Tag, in mm. */
 const HOEHE = 162;
@@ -12,11 +10,11 @@ const MM_JE_PUNKT = 25.4 / 72;
 const GROESSEN = [10, 9, 8, 7, 6, 5];
 
 /** Größte Schrift in Punkt, bei der auch der vollste Monat auf ein Blatt passt. Geschätzt, daher eher vorsichtig. */
-function schrift({ wochen }: Kalenderblatt): number {
+function schrift({ wochen }: Kalenderblatt, jahr: number): number {
   const passt = (punkt: number) => {
     const zeichen = Math.floor(BREITE / (punkt * MM_JE_PUNKT * 0.55));
     const hoch = (texte: string[]) => KOPF + texte.reduce((summe, text) => summe + (Math.ceil(text.length / zeichen) + 0.6) * punkt * MM_JE_PUNKT * ZEILE, 0);
-    return wochen.reduce((summe, woche) => summe + Math.max(...woche.map((tag) => hoch(tag?.texte ?? []))), 0) <= HOEHE;
+    return wochen.reduce((summe, woche) => summe + Math.max(...woche.map((tag) => hoch(tag?.tage.map((t) => eintragstext(t, jahr)) ?? []))), 0) <= HOEHE;
   };
   return GROESSEN.find(passt) ?? GROESSEN.at(-1)!;
 }
@@ -41,12 +39,12 @@ function Monatsblatt({ blatt, jahr }: { blatt: Kalenderblatt; jahr: number }) {
       <div
         className="grid min-h-0 flex-1 grid-cols-7 border-t border-l border-neutral-500"
         // Volle Wochen bekommen mehr Höhe als leere.
-        style={{ gridTemplateRows: `repeat(${blatt.wochen.length}, minmax(min-content, 1fr))`, fontSize: `${schrift(blatt)}pt`, lineHeight: ZEILE }}
+        style={{ gridTemplateRows: `repeat(${blatt.wochen.length}, minmax(min-content, 1fr))`, fontSize: `${schrift(blatt, jahr)}pt`, lineHeight: ZEILE }}
       >
         {blatt.wochen.flat().map((tag, i) => (
           <div key={i} className={`min-w-0 border-r border-b border-neutral-500 px-[1.5mm] py-[1mm] ${tag ? "" : "bg-neutral-100"}`}>
             {tag && <p className="text-[12pt] leading-none font-semibold">{tag.t}</p>}
-            {tag?.texte.map((text, k) => <p key={k} className="mt-[0.4em] hyphens-auto wrap-break-word">{text.replace(/ (\d+)$/, "\u00A0$1")}</p>)}
+            {tag?.tage.map((t) => <p key={t.id} className="mt-[0.4em] hyphens-auto wrap-break-word">{eintragstext(t, jahr).replace(/ (\d+)$/, "\u00A0$1")}</p>)}
           </div>
         ))}
       </div>

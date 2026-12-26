@@ -191,3 +191,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Geburtstagskalender als Datei, nicht als Abo-Link | Beim Abo lägen Namen und Geburtstage Lebender unter einer Adresse, die jeder mit dem Link öffnen kann. Preis: Neues kommt erst mit einer neuen Datei dazu. |
 | 2026-12-26 | 29. Februar in der Kalenderdatei als vier Reihen im Abstand von vier Jahren | „Jedes Jahr am 29. Februar“ zeigen Kalender nur in Schaltjahren, und seltene Regeln versteht vielleicht nicht jedes Programm. |
 | 2026-12-26 | Im Geburtstagskalender steht der Name nach der Heirat | So nennt man die Person heute; im Baum bleibt der Geburtsname. |
+| 2026-12-26 | Geburtstagskalender am Handy als Liste statt als Monatsblatt | Ein Siebtel der Breite reicht dort nicht für Foto, Name und Alter. |
