@@ -1,7 +1,7 @@
 import { CalendarDays, CalendarPlus, Printer } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, Navigate } from "react-router";
-import { Monatsansicht, Naechste } from "@/components/Kalenderansicht";
+import { Jahresansicht, Monatsansicht, Naechste } from "@/components/Kalenderansicht";
 import { Kalenderdruck } from "@/components/Kalenderdruck";
 import { Kasten } from "@/components/Kasten";
 import { Personenwahl } from "@/components/Personenwahl";
@@ -13,6 +13,7 @@ import { useSchmal } from "@/lib/schmal";
 import { kurzName } from "@/model/abfragen";
 import { MONATE } from "@/model/datum";
 import { anlassImJahr, kalenderdatei, kalendername, kalendertage, naheVerwandte, ohneGeburtstag, type Kalenderart, type Kalendertag } from "@/model/geburtstage";
+import { jahresblaetter } from "@/model/kalendersatz";
 import { startpersonId } from "@/model/uebersicht";
 import { ohneVerborgene } from "@/model/verborgen";
 import { useStand } from "@/stand/kontext";
@@ -20,6 +21,9 @@ import { useGemerkt } from "@/stand/weg";
 
 const UMFANG = { nahe: "Nahe Verwandtschaft", alle: "Alle Lebenden" };
 type Umfang = keyof typeof UMFANG;
+
+const AUFTEILUNG = { monate: "Ein Blatt je Monat", jahr: "Ganzes Jahr auf einen Blick" };
+type Aufteilung = keyof typeof AUFTEILUNG;
 
 /** Ab November plant man schon das nächste Jahr. */
 const vorgeschlagenesJahr = (jetzt = new Date()) => jetzt.getFullYear() + (jetzt.getMonth() >= 10 ? 1 : 0);
@@ -37,6 +41,9 @@ export function Geburtstagskalender() {
   const [jahr, setzeJahr] = useGemerkt("jahr", () => vorgeschlagenesJahr());
   const [ohne, setzeOhne] = useGemerkt<string[]>("ohne", []);
   const [exportOffen, setzeExportOffen] = useGemerkt("export", false);
+  const [ansicht, setzeAnsicht] = useGemerkt<"monat" | "jahr">("ansicht", "monat");
+  const [gezeigt, setzeGezeigt] = useGemerkt("monat", () => new Date().getFullYear() * 12 + new Date().getMonth());
+  const [aufteilung, setzeAufteilung] = useGemerkt<Aufteilung>("aufteilung", "monate");
   const schmal = useSchmal();
   const [fehlendeOffen, setzeFehlendeOffen] = useState(false);
   const person = baum.personen[gewaehlt] ?? baum.personen[startpersonId(baum) ?? ""];
@@ -52,6 +59,7 @@ export function Geburtstagskalender() {
   const weg = new Set(ohne);
   const drin = tage.filter((tag) => !weg.has(tag.id));
   const schalte = (ids: string[], an: boolean) => setzeOhne(an ? ohne.filter((id) => !ids.includes(id)) : [...new Set([...ohne, ...ids])]);
+  const blaetter = aufteilung === "jahr" ? jahresblaetter(drin, jahr).length : 1;
   const heuer = new Date().getFullYear();
 
   return (
@@ -63,15 +71,36 @@ export function Geburtstagskalender() {
             {umfang === "nahe" ? `Nahe Verwandtschaft von ${kurzName(person)}` : UMFANG.alle}
             {drin.length < tage.length && <span className="text-muted-foreground"> · {tage.length - drin.length} abgewählt</span>}
           </p>
-          <Button variant="outline" className="border-input bg-card" onClick={() => setzeExportOffen(!exportOffen)}>
-            {exportOffen ? <><CalendarDays aria-hidden="true" />Zum Kalender</> : <><Printer aria-hidden="true" />Exportieren und drucken</>}
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            {!exportOffen && (
+              <div role="group" aria-label="Ansicht" className="flex rounded-lg border border-input bg-card p-0.5">
+                {/* Am Handy steht statt des Monatsblatts die Liste der nächsten Tage. */}
+                <Wahl an={ansicht === "monat"} onWahl={() => setzeAnsicht("monat")}>{schmal ? "Als Nächstes" : "Monat"}</Wahl>
+                <Wahl an={ansicht === "jahr"} onWahl={() => setzeAnsicht("jahr")}>Jahr</Wahl>
+              </div>
+            )}
+            <Button variant="outline" className="border-input bg-card" onClick={() => setzeExportOffen(!exportOffen)}>
+              {exportOffen ? <><CalendarDays aria-hidden="true" />Zum Kalender</> : <><Printer aria-hidden="true" />Exportieren und drucken</>}
+            </Button>
+          </div>
         </div>
 
         {!exportOffen && (
           drin.length === 0 ? <p className="text-lg">Unter „Exportieren und drucken“ ist niemand mit vollständigem Geburtstag ausgewählt.</p>
+          : ansicht === "jahr" ? (
+            <Jahresansicht
+              tage={drin}
+              gezeigt={gezeigt}
+              onGezeigt={setzeGezeigt}
+              onMonat={schmal ? undefined : (monat) => {
+                setzeGezeigt(monat);
+                setzeAnsicht("monat");
+                window.scrollTo(0, 0);
+              }}
+            />
+          )
           : schmal ? <Naechste tage={drin} />
-          : <Monatsansicht tage={drin} />
+          : <Monatsansicht tage={drin} gezeigt={gezeigt} onGezeigt={setzeGezeigt} />
         )}
 
         {exportOffen && (
@@ -116,13 +145,18 @@ export function Geburtstagskalender() {
                 </Button>
               </Kasten>
               <Kasten titel="Zum Aufhängen">
-                <p>Ein Blatt A4 quer je Monat, mit dem Alter, das jemand wird.</p>
-                <div className="my-2 flex items-center gap-3">
+                <p>A4 quer, mit dem Alter, das jemand wird.</p>
+                <div className="my-2 flex flex-wrap items-center gap-3">
+                  <Label htmlFor="aufteilung" className="sr-only">Aufteilung</Label>
+                  <NativeSelect id="aufteilung" value={aufteilung} onChange={(e) => setzeAufteilung(e.target.value as Aufteilung)}>
+                    {Object.entries(AUFTEILUNG).map(([wert, text]) => <NativeSelectOption key={wert} value={wert}>{text}</NativeSelectOption>)}
+                  </NativeSelect>
                   <Label htmlFor="jahr" className="text-base">Jahr</Label>
                   <NativeSelect id="jahr" value={jahr} onChange={(e) => setzeJahr(Number(e.target.value))}>
                     {[heuer, heuer + 1].map((j) => <NativeSelectOption key={j} value={j}>{j}</NativeSelectOption>)}
                   </NativeSelect>
                 </div>
+                {aufteilung === "jahr" && blaetter > 1 && <p className="mb-2">Für ein Blatt sind es zu viele Einträge, es werden {blaetter}.</p>}
                 <Button size="lg" disabled={!drin.length} onClick={() => window.print()}><Printer aria-hidden="true" />Drucken oder als PDF</Button>
                 <p className="mt-2 text-muted-foreground">Für ein PDF im Druckfenster „Als PDF speichern“ wählen.</p>
               </Kasten>
@@ -184,9 +218,22 @@ export function Geburtstagskalender() {
       </div>
 
       <div className="hidden print:block" data-farben="hell">
-        <Kalenderdruck tage={drin} jahr={jahr} />
+        <Kalenderdruck tage={drin} jahr={jahr} ganzesJahr={aufteilung === "jahr"} />
       </div>
     </div>
+  );
+}
+
+function Wahl({ an, onWahl, children }: { an: boolean; onWahl: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={an}
+      onClick={onWahl}
+      className="min-h-11 rounded-md px-4 font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+    >
+      {children}
+    </button>
   );
 }
 

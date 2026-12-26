@@ -1,34 +1,21 @@
-import { eintragstext, kalenderblaetter, WOCHENTAGE, type Kalenderblatt, type Kalendertag } from "@/model/geburtstage";
 import { MONATE } from "@/model/datum";
+import { eintragstext, istRund, jahrestext, kalenderblaetter, WOCHENTAGE, type Kalenderblatt, type Kalendertag } from "@/model/geburtstage";
+import { jahresblaetter, monatsschrift, SATZ, ZEILE, type Jahresblatt } from "@/model/kalendersatz";
 
-/** Platz für alle Wochen eines Blatts und für den Text in einem Tag, in mm. */
-const HOEHE = 162;
-const BREITE = 36;
-const KOPF = 7;
-const ZEILE = 1.15;
-const MM_JE_PUNKT = 25.4 / 72;
-const GROESSEN = [10, 9, 8, 7, 6, 5];
-
-/** Größte Schrift in Punkt, bei der auch der vollste Monat auf ein Blatt passt. Geschätzt, daher eher vorsichtig. */
-function schrift({ wochen }: Kalenderblatt, jahr: number): number {
-  const passt = (punkt: number) => {
-    const zeichen = Math.floor(BREITE / (punkt * MM_JE_PUNKT * 0.55));
-    const hoch = (texte: string[]) => KOPF + texte.reduce((summe, text) => summe + (Math.ceil(text.length / zeichen) + 0.6) * punkt * MM_JE_PUNKT * ZEILE, 0);
-    return wochen.reduce((summe, woche) => summe + Math.max(...woche.map((tag) => hoch(tag?.tage.map((t) => eintragstext(t, jahr)) ?? []))), 0) <= HOEHE;
-  };
-  return GROESSEN.find(passt) ?? GROESSEN.at(-1)!;
-}
-
-/** Jahreskalender, ein Blatt je Monat. */
-export function Kalenderdruck({ tage, jahr }: { tage: Kalendertag[]; jahr: number }) {
+/** Jahreskalender A4 quer: ein Blatt je Monat oder das ganze Jahr auf einem, bei vielen Einträgen auf zwei. */
+export function Kalenderdruck({ tage, jahr, ganzesJahr }: { tage: Kalendertag[]; jahr: number; ganzesJahr: boolean }) {
+  if (ganzesJahr) return jahresblaetter(tage, jahr).map((b) => <Jahresseite key={b.monate[0]!.monat} blatt={b} jahr={jahr} />);
   return kalenderblaetter(tage, jahr).map((b) => <Monatsblatt key={b.monat} blatt={b} jahr={jahr} />);
 }
 
-/** Ein Monat auf einem Blatt A4 quer; Maße in mm, weil es nur auf dem Papier erscheint. */
+/** Einen Hauch niedriger als der Platz, damit durch Runden keine leere Seite dazukommt. */
+const SEITE = "flex h-[189.5mm] w-[277mm] flex-col overflow-hidden bg-white text-black contain-strict not-last:break-after-page";
+const mm = (wert: number) => `${wert}mm`;
+
+/** Maße in mm, weil es nur auf dem Papier erscheint. */
 function Monatsblatt({ blatt, jahr }: { blatt: Kalenderblatt; jahr: number }) {
   return (
-    // Einen Hauch niedriger als der Platz, damit durch Runden keine leere Seite dazukommt.
-    <section className="flex h-[189.5mm] w-[277mm] flex-col overflow-hidden bg-white text-black contain-strict not-last:break-after-page">
+    <section className={SEITE}>
       <h2 className="flex h-[16mm] shrink-0 items-baseline justify-between text-[26pt] leading-none font-semibold">
         {MONATE[blatt.monat - 1]}
         <span className="text-[18pt] font-normal">{jahr}</span>
@@ -39,12 +26,42 @@ function Monatsblatt({ blatt, jahr }: { blatt: Kalenderblatt; jahr: number }) {
       <div
         className="grid min-h-0 flex-1 grid-cols-7 border-t border-l border-neutral-500"
         // Volle Wochen bekommen mehr Höhe als leere.
-        style={{ gridTemplateRows: `repeat(${blatt.wochen.length}, minmax(min-content, 1fr))`, fontSize: `${schrift(blatt, jahr)}pt`, lineHeight: ZEILE }}
+        style={{ gridTemplateRows: `repeat(${blatt.wochen.length}, minmax(min-content, 1fr))`, fontSize: `${monatsschrift(blatt, jahr)}pt`, lineHeight: ZEILE }}
       >
         {blatt.wochen.flat().map((tag, i) => (
           <div key={i} className={`min-w-0 border-r border-b border-neutral-500 px-[1.5mm] py-[1mm] ${tag ? "" : "bg-neutral-100"}`}>
             {tag && <p className="text-[12pt] leading-none font-semibold">{tag.t}</p>}
             {tag?.tage.map((t) => <p key={t.id} className="mt-[0.4em] hyphens-auto wrap-break-word">{eintragstext(t, jahr).replace(/ (\d+)$/, "\u00A0$1")}</p>)}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Jahresseite({ blatt, jahr }: { blatt: Jahresblatt; jahr: number }) {
+  return (
+    <section className={SEITE}>
+      <h2 className="h-[13mm] shrink-0 text-[26pt] leading-none font-semibold">{jahr}</h2>
+      <div
+        className="grid min-h-0 flex-1"
+        style={{
+          gridTemplateColumns: `repeat(${blatt.spalten}, minmax(0, 1fr))`,
+          gridTemplateRows: `repeat(${blatt.monate.length / blatt.spalten}, minmax(min-content, 1fr))`,
+          gap: mm(SATZ.abstand),
+          fontSize: `${blatt.punkt}pt`,
+          lineHeight: ZEILE,
+        }}
+      >
+        {blatt.monate.map(({ monat, eintraege }) => (
+          <div key={monat} className="border border-neutral-500" style={{ padding: mm(SATZ.rand) }}>
+            <h3 className="text-[14pt] leading-none font-semibold" style={{ height: mm(SATZ.kopf - 1) }}>{MONATE[monat - 1]}</h3>
+            {eintraege.map(({ t, tag }) => (
+              <p key={tag.id} className={`mb-[0.4mm] flex ${istRund(tag, jahr) ? "font-bold" : ""}`}>
+                <span className="shrink-0" style={{ width: mm(SATZ.tag) }}>{t}.</span>
+                <span className="min-w-0 wrap-break-word">{jahrestext(tag, jahr)}</span>
+              </p>
+            ))}
           </div>
         ))}
       </div>

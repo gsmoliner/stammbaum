@@ -224,3 +224,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Nur drei Familienfarben bei den Höfen, der Rest neutral | Mehr Farben sind bei Farbfehlsichtigkeit nicht mehr sicher zu unterscheiden. |
 | 2026-12-26 | Gäste sehen keine Höfe | Besitz und Vermögen gehen nur die Familie an; Teile freizugeben braucht eigene Regeln. |
 | 2026-12-26 | `schemaVersion` 9 für Höfe, obwohl nur Felder dazukamen | Eine ältere, noch offene Fassung der App würde sie beim Zusammenführen sonst verlieren und das Vermögen Gästen zeigen. |
+| 2026-12-27 | Jahresansicht der Geburtstage als Listen je Monat statt als kleine Kalender mit Punkten | Bei Punkten müsste man jeden Tag anklicken, um zu sehen, wer es ist. |
