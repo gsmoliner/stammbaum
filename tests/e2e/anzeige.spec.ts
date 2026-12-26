@@ -113,7 +113,7 @@ test("Menü links kommt ohne Rollen aus: hoch ganz offen, niedrig mit einer offe
   // Auch ohne Aufklappen heben sich die Rubriken ab.
   await expect(menue.getByRole("group", { name: "Entdecken" })).toHaveCSS("border-top-width", "1px");
   await expect(punkt("Zeitleiste")).toBeVisible();
-  await expect(punkt("WikiTree-Suche")).toBeVisible();
+  await expect(punkt("Lücken und Fehler")).toBeVisible();
 
   // Zugeklappte Gruppen sagen, was darin steckt, solange dafür Platz ist.
   await page.setViewportSize({ width: 1257, height: 780 });
@@ -128,7 +128,7 @@ test("Menü links kommt ohne Rollen aus: hoch ganz offen, niedrig mit einer offe
   await ergaenzen.click();
   await expect(punkt("Zeitleiste")).toHaveCount(0);
   expect(await zuRollen(page)).toBeLessThanOrEqual(0);
-  for (const name of ["Startseite", "Stammbaum", "Alle Personen", "WikiTree-Suche", "Einstellungen"]) await expect(punkt(name)).toBeInViewport({ ratio: 1 });
+  for (const name of ["Startseite", "Stammbaum", "Alle Personen", "Lücken und Fehler", "Einstellungen"]) await expect(punkt(name)).toBeInViewport({ ratio: 1 });
   await pruefeLesbarkeit(page);
   // Die Gruppe der geöffneten Seite geht von selbst auf, und zugeklappt bleibt sie, bis man sie braucht.
   await page.goto("./#/zeitleiste");

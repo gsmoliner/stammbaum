@@ -224,3 +224,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Nur drei Familienfarben bei den Höfen, der Rest neutral | Mehr Farben sind bei Farbfehlsichtigkeit nicht mehr sicher zu unterscheiden. |
 | 2026-12-26 | Gäste sehen keine Höfe | Besitz und Vermögen gehen nur die Familie an; Teile freizugeben braucht eigene Regeln. |
 | 2026-12-26 | `schemaVersion` 9 für Höfe, obwohl nur Felder dazukamen | Eine ältere, noch offene Fassung der App würde sie beim Zusammenführen sonst verlieren und das Vermögen Gästen zeigen. |
+| 2026-12-26 | Vorausgefüllter Link zu FamilySearch ersetzt die WikiTree-Suche samt Umweg über Cloudflare | WikiTree brachte für die Familie nichts, FamilySearch hat Kärntner Kirchenbücher. Eine Suche in der App bräuchte dort eine Zulassung. |
+| 2026-12-26 | „Kärnten, Österreich“ als beliebiger Ort statt als Geburtsort | So zählen auch Trauungen und Sterbefälle, bei denen kein Geburtsort steht. Vorerst fest eingetragen, weil der Bestand fast nur dort spielt. |
+| 2026-12-26 | Bei FamilySearch nur Verstorbene, Name und Jahr stehen in der Adresse | Anders lässt sich die Suche nicht vorausfüllen. Bei Lebenden gibt es den Knopf nicht. |
