@@ -183,7 +183,7 @@ test("Startseite am Handy: ein Suchfeld, flache Stammperson, kurze Gedenktage, R
     await expect(page).toHaveURL(/person\/p_friedrich$/);
     await page.goto("./#/person/p_maria");
     await expect(haupt.getByRole("heading", { level: 1, name: /Maria/ })).toBeVisible();
-    await page.goto("./");
+    await menueLinks(page).getByRole("link", { name: "Startseite" }).click();
     await expect(haupt.getByRole("heading", { name: "Zuletzt angesehen" })).toBeVisible();
     const oben = async (art: "link" | "button", name: string) => (await haupt.getByRole(art, { name }).filter({ visible: true }).boundingBox())!.y;
     expect(await oben("link", "Stammbaum öffnen")).toBeCloseTo(await oben("button", "Stammperson ändern"), 0);
