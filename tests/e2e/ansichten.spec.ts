@@ -25,7 +25,7 @@ const SEITEN = {
   Fächer: "./#/faecher/p_peter",
   Ring: "./#/faecher/p_peter?art=ring",
   Leiter: "./#/faecher/p_friedrich?art=leiter",
-  Stern: "./#/faecher/p_friedrich?art=stern",
+  Doppelfächer: "./#/faecher/p_friedrich?art=doppel",
   Lebenslinien: "./#/faecher/p_karl?art=leben",
   Herkunft: "./#/faecher/p_peter?art=herkunft",
   Jahresringe: "./#/faecher/p_karl?art=ringe",
@@ -667,9 +667,9 @@ test("Fächer: Darstellung wechseln, die nächste Person behält sie", async ({ 
   await expect(page.getByRole("heading", { level: 1, name: "Vorfahren von Friedrich Muster und Gertrude Muster" })).toBeVisible();
   await page.getByRole("group", { name: /^Leiter der Vorfahren/ }).getByRole("button", { name: /^Gertrude Muster/ }).click();
   await expect(art.getByRole("button", { name: "Leiter" })).toHaveAttribute("aria-pressed", "true");
-  await art.getByRole("button", { name: "Stern" }).click();
+  await art.getByRole("button", { name: "Doppelfächer" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^Vorfahren und Nachkommen von Gertrude/ })).toBeVisible();
-  await expect(page.getByRole("group", { name: /^Stern/ }).getByRole("button", { name: /^Peter Muster/ })).toBeAttached();
+  await expect(page.getByRole("group", { name: /^Doppelfächer/ }).getByRole("button", { name: /^Peter Muster/ })).toBeAttached();
   await art.getByRole("button", { name: "Ring", exact: true }).click();
   const ring = page.getByRole("group", { name: /^Ring/ });
   await expect(ring).toBeVisible();
@@ -977,10 +977,10 @@ test("Handy: Einstellungen im Baum einer Person mit Richtung, Zeichenerklärung 
   await expect(liste).toHaveCount(0);
 });
 
-test("Handy: Fächer, Ring und Stern sind zu Beginn ganz zu sehen, die Leiste verdeckt nichts", async ({ page, isMobile }) => {
+test("Handy: Fächer, Ring und Doppelfächer sind zu Beginn ganz zu sehen, die Leiste verdeckt nichts", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Am Computer beginnt die Ansicht näher");
   await page.setViewportSize({ width: 360, height: 620 });
-  for (const art of ["faecher", "ring", "leiter", "stern", "leben", "herkunft", "ringe"]) {
+  for (const art of ["faecher", "ring", "leiter", "doppel", "leben", "herkunft", "ringe"]) {
     await page.goto(`./#/faecher/p_peter?art=${art}`);
     const flaeche = page.getByRole("group", { name: /verschiebbar$/ });
     await expect(flaeche).toBeVisible();

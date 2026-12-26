@@ -185,7 +185,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   - **Ring:** Vorfahren rundherum im Vollkreis, die Person in der Mitte.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
     die väterliche Seite links und die mütterliche rechts.
-  - **Stern:** Vorfahren und Nachkommen strahlenförmig nach außen, Nachkommen mit gestrichelter Linie.
+  - **Doppelfächer:** oben die Vorfahren als Halbkreis, unten die Nachkommen; wer mehr Nachkommen hat, bekommt mehr Platz,
+    die Ältesten stehen links.
   - **Lebenslinien:** Vorfahren und Nachkommen (1–6 Generationen) als Balken über ihre Lebensjahre, bei der Geburt mit den
     Eltern verbunden. Wer nie zugleich mit der gewählten Person gelebt hat, ist blasser. Unbekanntes wird nicht geraten:
     Der Balken reicht bis zum letzten bekannten Ereignis und läuft dann aus; wer gar keine Jahreszahl hat, fehlt, ein
@@ -196,7 +197,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   - **Jahresringe:** der ganze Stammbaum als Baumscheibe, ein Ring je Jahrzehnt, breiter bei mehr Geburten; Geburten und
     Hochzeiten als Punkte beim Tag im Jahr, die Weltkriege dunkel, die gewählte Person mit Hochzeiten und Kindern
     beschriftet. Druckt als Poster in A4, A3 oder A2; für Gäste Ausgeblendete fehlen.
-- Am Handy sind Fächer, Ring, Stern, Herkunft und Jahresringe zu Beginn ganz zu sehen, Leiter und Lebenslinien beginnen
+- Am Handy sind Fächer, Ring, Doppelfächer, Herkunft und Jahresringe zu Beginn ganz zu sehen, Leiter und Lebenslinien beginnen
   lesbar in der Mitte. Die Leiste zum Zoomen steht unter dem Bild.
 - Druckbar: „Drucken“ setzt Stammbaum und Fächer auf eine Seite A4 quer (A3 über die Skalierung im Druckdialog).
 

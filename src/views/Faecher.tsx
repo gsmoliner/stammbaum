@@ -1,10 +1,10 @@
-import { arc } from "d3";
 import type { ZoomTransform } from "d3";
-import { ChartNoAxesGantt, CircleDot, Fan, ListTree, Printer, Sparkle, TreePine, Waves, type LucideIcon } from "lucide-react";
+import { ChartNoAxesGantt, CircleDot, Fan, Hourglass, ListTree, Printer, TreePine, Waves, type LucideIcon } from "lucide-react";
 import { useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
-import { Leiter, Stern } from "@/components/Ahnenbilder";
+import { Leiter } from "@/components/Ahnenbilder";
 import { Zoomleiste } from "@/components/Baumteile";
+import { Feld } from "@/components/Faecherfeld";
 import { Herkunft } from "@/components/Herkunft";
 import { Jahresringe } from "@/components/Jahresringe";
 import { Lebenslinien } from "@/components/Lebenslinien";
@@ -17,10 +17,11 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { druckmass, useAusschnitt } from "@/lib/ausschnitt";
 import { useSchmal } from "@/lib/schmal";
-import { kurzName, lebensjahre } from "@/model/abfragen";
-import { berechneLeiter, berechneStern, partnerVon } from "@/model/ahnenbilder";
+import { kurzName } from "@/model/abfragen";
+import { berechneLeiter, partnerVon } from "@/model/ahnenbilder";
 import type { Baumbild } from "@/model/baumlayout";
-import { berechneFaecher, type Segment } from "@/model/faecher";
+import { berechneDoppelfaecher, MITTE, SPALT, type Faecherfeld } from "@/model/doppelfaecher";
+import { berechneFaecher } from "@/model/faecher";
 import { belegtext, berechneHerkunft, generationsname, herkunftsrahmen, type Station } from "@/model/herkunft";
 import { berechneJahresringe, BLATT } from "@/model/jahresringe";
 import { berechneLebenslinien, lebensmitte, lebensrahmen } from "@/model/lebenslinien";
@@ -34,7 +35,6 @@ import { useGemerkt, useMerkzettel } from "@/stand/weg";
 /** Ringe: innen Bögen mit Schrift entlang der Rundung, ab dieser Generation Schrift nach außen. */
 const RADIAL_AB = 4;
 const RADIEN = [0, 105, 205, 305, 405, 575, 735, 885];
-const HALB = Math.PI / 2;
 
 /** Im Ring ist jedes Feld doppelt so breit, darum steht die Schrift eine Generation länger entlang der Rundung. */
 const RINGE = [0, 105, 200, 300, 400, 510, 680, 840];
@@ -45,11 +45,13 @@ export function Faecher() {
   const { id = zuletzt[0] ?? startpersonId(baum) ?? "" } = useParams();
   const person = baum.personen[id];
   const [suche] = useSearchParams();
-  const art = ARTEN.find((a) => a.art === suche.get("art"))?.art ?? "faecher";
+  // Bis 0.71 gab es statt des Doppelfächers den Stern; alte Lesezeichen sollen weiter passen.
+  const gewuenscht = suche.get("art") === "stern" ? "doppel" : suche.get("art");
+  const art = ARTEN.find((a) => a.art === gewuenscht)?.art ?? "faecher";
   return person ? <Bild key={`${id} ${art}`} person={person} art={art} /> : <NichtGefunden />;
 }
 
-type Art = "faecher" | "ring" | "leiter" | "stern" | "leben" | "herkunft" | "ringe";
+type Art = "faecher" | "ring" | "leiter" | "doppel" | "leben" | "herkunft" | "ringe";
 interface Ansicht {
   art: Art;
   name: string;
@@ -67,9 +69,9 @@ const ARTEN: Ansicht[] = [
   { art: "faecher", name: "Fächer", Symbol: Fan, titel: "Vorfahren von", flaeche: "Fächer der Vorfahren", generationen: VIELE, start: 0.4 },
   { art: "ring", name: "Ring", Symbol: CircleDot, titel: "Vorfahren von", flaeche: "Ring der Vorfahren", generationen: VIELE, start: 0.4 },
   { art: "leiter", name: "Leiter", Symbol: ListTree, titel: "Vorfahren von", flaeche: "Leiter der Vorfahren", generationen: WENIGE, start: 0.6 },
-  { art: "stern", name: "Stern", Symbol: Sparkle, titel: "Vorfahren und Nachkommen von", flaeche: "Stern der Vorfahren und Nachkommen", generationen: WENIGE, start: 0.5 },
-  { art: "leben", name: "Lebenslinien", Symbol: ChartNoAxesGantt, titel: "Lebenslinien rund um", flaeche: "Lebenslinien der Vorfahren und Nachkommen", generationen: { wahl: [1, 2, 3, 4, 5, 6], anfang: 2 }, start: 0.7 },
   { art: "herkunft", name: "Herkunft", Symbol: Waves, titel: "Herkunft von", flaeche: "Orte der Vorfahren als Fluss", generationen: { wahl: [3, 4, 5, 6], anfang: 5 }, start: 0 },
+  { art: "doppel", name: "Doppelfächer", Symbol: Hourglass, titel: "Vorfahren und Nachkommen von", flaeche: "Doppelfächer der Vorfahren und Nachkommen", generationen: WENIGE, start: 0 },
+  { art: "leben", name: "Lebenslinien", Symbol: ChartNoAxesGantt, titel: "Lebenslinien rund um", flaeche: "Lebenslinien der Vorfahren und Nachkommen", generationen: { wahl: [1, 2, 3, 4, 5, 6], anfang: 2 }, start: 0.7 },
   { art: "ringe", name: "Jahresringe", Symbol: TreePine, titel: "Jahresringe mit", flaeche: "Baumscheibe der Familie", start: 0 },
 ];
 const PAPIER = { A4: [210, 297], A3: [297, 420], A2: [420, 594] } as const;
@@ -99,7 +101,7 @@ function Bild({ person, art }: { person: Person; art: Art }) {
     ...(schmal
       // Am Handy ist zu Beginn alles zu sehen, zum Lesen zoomt man hinein. Leiter und Lebenslinien wären so nur ein Strich.
       ? { kleinster: 0.05, startgroesse: art === "leiter" || art === "leben" ? 0.6 : 0, rand: 8, unten: 8 }
-      : { kleinster: ["stern", "leben"].includes(art) ? 0.1 : 0.2, startgroesse: ansicht.start }),
+      : { kleinster: ["doppel", "leben"].includes(art) ? 0.1 : 0.2, startgroesse: ansicht.start }),
   });
   const zahl = ansicht.generationen ? (
     <div className="flex items-center gap-2 print:hidden">
@@ -244,106 +246,34 @@ function zeichne(baum: Stammbaum, person: Person, partner: Person | undefined, a
     const { schilder, linien, rahmen } = berechneLeiter(baum, person, partner, generationen);
     return { rahmen, inhalt: (waehle) => <Leiter schilder={schilder} linien={linien} onWahl={waehle} /> };
   }
-  if (art === "stern") {
-    const { strahlen, radius: r } = berechneStern(baum, person, generationen);
-    return { rahmen: { x: -r, y: -r, breite: 2 * r, hoehe: 2 * r }, inhalt: (waehle) => <Stern strahlen={strahlen} onWahl={waehle} /> };
+  if (art === "doppel") {
+    const { oben, unten, radius } = berechneDoppelfaecher(baum, person, generationen);
+    const r = Math.max(radius.oben, radius.unten);
+    const [hoch, tief] = [radius.oben + SPALT, radius.unten + SPALT];
+    return {
+      rahmen: { x: -r, y: -hoch, breite: 2 * r, hoehe: hoch + tief },
+      mitte: { x: 0, y: 0 },
+      satz: "Oben die Vorfahren, unten die Nachkommen, die Ältesten links.",
+      inhalt: (waehle) => (
+        <>
+          <g transform={`translate(0,${-SPALT})`}>{oben.map((f) => <Feld key={f.schluessel} feld={f} onWahl={waehle} />)}</g>
+          <g transform={`translate(0,${SPALT})`}>{unten.map((f) => <Feld key={f.schluessel} feld={f} onWahl={waehle} />)}</g>
+          <Feld feld={{ schluessel: "mitte", person, generation: 0, von: -Math.PI, bis: Math.PI, innen: 0, aussen: MITTE, schrift: "mitte" }} onWahl={waehle} />
+        </>
+      ),
+    };
   }
   const ganz = art === "ring";
-  const segmente = berechneFaecher(baum, person, generationen);
-  const r = (ganz ? RINGE : RADIEN)[generationen + 1]!;
+  const radien = ganz ? RINGE : RADIEN;
+  const anfang = ganz ? -Math.PI : -Math.PI / 2;
+  const felder = berechneFaecher(baum, person, generationen).map(({ generation: g, platz, ...s }) => {
+    const breite = (-2 * anfang) / 2 ** g;
+    const schrift: Faecherfeld["schrift"] = !g ? "mitte" : g < (ganz ? RADIAL_AB + 1 : RADIAL_AB) ? "bogen" : "strahl";
+    return { ...s, generation: g, von: anfang + platz * breite, bis: anfang + (platz + 1) * breite, innen: radien[g]!, aussen: radien[g + 1]!, schrift };
+  });
+  const r = radien[generationen + 1]!;
   return {
     rahmen: { x: -r, y: -r, breite: 2 * r, hoehe: ganz ? 2 * r : r + 8 },
-    inhalt: (waehle) => segmente.map((s) => <Feld key={s.schluessel} segment={s} ganz={ganz} onWahl={waehle} />),
+    inhalt: (waehle) => felder.map((f) => <Feld key={f.schluessel} feld={f} onWahl={waehle} />),
   };
-}
-
-const FARBEN = { m: "fill-mann stroke-mann-rand", w: "fill-frau stroke-frau-rand", u: "fill-neutral stroke-neutral-rand" };
-
-function Feld({ segment: { person, generation, platz }, ganz, onWahl }: { segment: Segment; ganz: boolean; onWahl: (p: Person) => void }) {
-  const pfadId = useId();
-  const anfang = ganz ? -Math.PI : -HALB;
-  const breite = (-2 * anfang) / 2 ** generation;
-  const [von, bis] = [anfang + platz * breite, anfang + (platz + 1) * breite];
-  const radien = ganz ? RINGE : RADIEN;
-  const [innen, aussen] = [radien[generation]!, radien[generation + 1]!];
-  const flaeche = arc()({ innerRadius: innen, outerRadius: aussen, startAngle: von, endAngle: bis })!;
-  if (!person) return <path d={flaeche} className="fill-card/40 stroke-baumlinie/40" strokeDasharray="6 6" />;
-  const name = kurzName(person);
-  const jahre = lebensjahre(person);
-  return (
-    <g
-      role="button"
-      tabIndex={0}
-      aria-label={`${name}, ${jahre}`}
-      className="cursor-pointer outline-none [&:focus-visible>path]:stroke-primary [&:focus-visible>path]:stroke-5 [&:hover>path]:brightness-95"
-      onClick={() => onWahl(person)}
-      onKeyDown={(e) => {
-        if (e.key !== "Enter" && e.key !== " ") return;
-        e.preventDefault();
-        onWahl(person);
-      }}
-    >
-      <title>{`${name}, ${jahre}`}</title>
-      <path d={flaeche} strokeWidth={1.5} className={FARBEN[person.geschlecht]} />
-      {generation === 0 ? (
-        <text textAnchor="middle" className="fill-foreground font-serif text-[19px] font-semibold">
-          {umbrochen(name, 15).map((z, i) => <tspan key={i} x={0} y={(ganz ? -14 : -52) + i * 21}>{z} </tspan>)}
-          <tspan x={0} y={ganz ? 32 : -10} className="font-sans text-[15px] font-normal">{jahre}</tspan>
-        </text>
-      ) : generation < (ganz ? RADIAL_AB + 1 : RADIAL_AB) ? (
-        <Bogenschrift id={pfadId} zeilen={umbrochen(name, Math.floor((((innen + aussen) / 2) * breite) / 10.5))} jahre={jahre} mitte={(innen + aussen) / 2} von={von} bis={bis} />
-      ) : (
-        <Strahlschrift name={name} jahre={jahre} winkel={(von + bis) / 2} innen={innen} aussen={aussen} hoehe={innen * breite} />
-      )}
-    </g>
-  );
-}
-
-function Bogenschrift({ id, zeilen, jahre, mitte, von, bis }: { id: string; zeilen: string[]; jahre: string; mitte: number; von: number; bis: number }) {
-  const alle = [...zeilen, jahre];
-  // In der unteren Hälfte des Rings andersherum, damit nichts auf dem Kopf steht.
-  const unten = Math.abs((von + bis) / 2) > HALB;
-  return alle.map((zeile, i) => {
-    const r = mitte + ((alle.length - 1) / 2 - i) * (unten ? -21 : 21) + (unten ? 6 : -6);
-    const p = (w: number) => `${r * Math.sin(w)},${-r * Math.cos(w)}`;
-    const letzte = i === alle.length - 1;
-    return (
-      <g key={i}>
-        <path id={`${id}${i}`} d={unten ? `M${p(bis)}A${r},${r} 0 0 0 ${p(von)}` : `M${p(von)}A${r},${r} 0 0 1 ${p(bis)}`} className="fill-none! stroke-none!" />
-        <text textAnchor="middle" className={letzte ? "fill-foreground text-[15px]" : "fill-foreground font-serif text-[18px] font-semibold"}>
-          <textPath href={`#${id}${i}`} startOffset="50%">{zeile} </textPath>
-        </text>
-      </g>
-    );
-  });
-}
-
-function Strahlschrift({ name, jahre, winkel, innen, aussen, hoehe }: { name: string; jahre: string; winkel: number; innen: number; aussen: number; hoehe: number }) {
-  // Links der Mitte andersherum, damit nichts auf dem Kopf steht.
-  const links = winkel < 0;
-  const grad = (winkel * 180) / Math.PI + (links ? 90 : -90);
-  const groesse = Math.min(17, hoehe / 2.6);
-  const platz = Math.floor((aussen - innen - 12) / (groesse * 0.52));
-  const kurz = name.length > platz ? `${name.slice(0, platz - 1)}…` : name;
-  return (
-    <text
-      textAnchor="middle"
-      transform={`rotate(${grad}) translate(${(links ? -1 : 1) * ((innen + aussen) / 2)},0)`}
-      className="fill-foreground font-serif font-semibold"
-      style={{ fontSize: groesse }}
-    >
-      <tspan x={0} y={-groesse * 0.15}>{kurz} </tspan>
-      <tspan x={0} y={groesse * 0.95} className="font-sans font-normal" style={{ fontSize: groesse * 0.85 }}>{jahre}</tspan>
-    </text>
-  );
-}
-
-/** Höchstens zwei Zeilen; der Rest wird gekürzt. */
-function umbrochen(name: string, laenge: number): string[] {
-  const kuerze = (s: string) => (s.length > laenge ? `${s.slice(0, laenge - 1)}…` : s);
-  if (name.length <= laenge) return [name];
-  const woerter = name.split(" ");
-  let erste = woerter.shift()!;
-  while (woerter.length > 1 && `${erste} ${woerter[0]}`.length <= laenge) erste += ` ${woerter.shift()}`;
-  return [erste, woerter.join(" ")].filter(Boolean).map(kuerze);
 }
