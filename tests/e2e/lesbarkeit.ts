@@ -25,7 +25,7 @@ export async function pruefeLesbarkeit(page: Page) {
   // Klickflächen; Links im Fließtext sind laut WCAG ausgenommen.
   const zuSchmal = await page.evaluate(() => {
     // Menü und Schnellsuche am PC rücken für die Maus enger zusammen, siehe Rahmen.tsx.
-    const maus = matchMedia("(any-pointer: fine)").matches;
+    const maus = document.documentElement.hasAttribute("data-maus");
     return [...document.querySelectorAll<HTMLElement>("button:not([role=switch]), nav a, li a, input:not([aria-hidden]), select")]
       // Bei Auswahlpunkten ist die ganze Beschriftung anklickbar.
       .filter((el) => el.offsetParent && (el.closest("label") ?? el).offsetHeight < (maus && el.closest("aside:has(nav)") ? 32 : 44))

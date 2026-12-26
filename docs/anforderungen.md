@@ -64,6 +64,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   nichts oder seit 8 Minuten nichts getan wurde, alles gespeichert ist (auch in Google Drive, soweit verbunden) und nur eine
   Seite zum Ansehen offen ist: kein Formular, kein Fenster, kein angefangener Text, keine Tonwiedergabe. Sonst wartet der
   Hinweis auf den Knopf. Danach steht kurz „Die App wurde aktualisiert“, nicht bei Gästen.
+- Die Karte der Stammperson auf der Startseite ist so gekennzeichnet; „Stammperson ändern“ stellt sie für den ganzen Stammbaum um.
 - Am Handy führt der Reiter „Start“ (Haus) hierher; „Stammperson“ oben hat ein eigenes Zeichen.
 
 ### Alle Personen
@@ -269,7 +270,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Anzeige
 - Seite „Anzeige“, auch für Gäste, gilt je Gerät: Größe Kompakt, Klein, Mittel, Normal, Groß, Sehr groß (Schrift, Knöpfe und Kästchen im Baum).
   Voreingestellt ist am Handy Kompakt (Schrift 16 px, weniger Abstand, Tippflächen mindestens 44 px), am Computer
-  Mittel (17 px), am Tablet Normal (18 px). Ein Laptop mit Touchscreen und Maus gilt als Computer. Im Menü links
+  Mittel (17 px), am Tablet Normal (18 px). Ein Laptop mit Touchscreen und Maus gilt als Computer, spätestens
+  sobald sich die Maus einmal bewegt hat. Im Menü links
   sind die Zeilen am Computer rund 32 px hoch, die Schnellsuche rund 36 px;
   Farben Hell (Voreinstellung), Warm, Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Dunkel, Nacht, Hoher Kontrast oder wie
   das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.

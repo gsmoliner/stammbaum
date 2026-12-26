@@ -15,13 +15,22 @@ const FASSUNG = 2;
 export const FAKTOR: Record<Groesse, number> = { kompakt: 16 / 18, klein: 16.5 / 18, mittel: 17 / 18, normal: 1, gross: 1.2, sehrgross: 1.4 };
 const FARBEN: Farben[] = [...PROFILE, "geraet"];
 
+const MAUS = "maus";
+const liesMaus = () => {
+  try {
+    return localStorage.getItem(MAUS) === "1";
+  } catch {
+    return false;
+  }
+};
+let mausGesehen = liesMaus();
 /** Am Handy passt sonst zu wenig auf den Schirm. Gemessen am Gerät, nicht am Fenster: Drehen und die Tastatur ändern nichts. */
 const istHandy = () => window.matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;
 /**
- * Laptop und PC, auch mit Touchscreen: Der meldet manchmal den Finger als wichtigstes Zeigegerät, obwohl eine Maus da ist.
- * Ein Tablet ohne Maus bleibt bei „Normal“.
+ * Laptop und PC, auch mit Touchscreen: Der meldet manchmal nur den Finger, obwohl eine Maus da ist. Darum zählt auch,
+ * ob sich hier schon einmal eine Maus bewegt hat. Ein Tablet ohne Maus bleibt bei „Normal“.
  */
-export const hatMaus = () => !istHandy() && window.matchMedia("(any-pointer: fine)").matches;
+export const hatMaus = () => !istHandy() && (window.matchMedia("(any-pointer: fine)").matches || mausGesehen);
 export const voreingestellt = (): Groesse => (istHandy() ? "kompakt" : hatMaus() ? "mittel" : "normal");
 
 /** Nur Gewähltes; ohne Größe gilt die Voreinstellung des Geräts. */
@@ -51,6 +60,7 @@ function wende() {
   const wurzel = document.documentElement;
   wurzel.dataset.farben = farben !== "geraet" ? farben : kontrast().matches ? "kontrast" : dunkel().matches ? "dunkel" : "hell";
   wurzel.dataset.groesse = groesse;
+  wurzel.toggleAttribute("data-maus", hatMaus());
   wurzel.style.setProperty("--groesse", String(FAKTOR[groesse]));
   const grund = getComputedStyle(wurzel).getPropertyValue("--background").trim();
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", grund);
@@ -64,6 +74,20 @@ export function richteAnzeigeEin() {
   window.addEventListener("storage", (e) => {
     if (e.key === SCHLUESSEL) setze(lies());
   });
+  if (!hatMaus() && !istHandy()) window.addEventListener("pointermove", merkeMaus, { passive: true });
+}
+
+/** Der Finger meldet sich als „touch“, ein Stift als „pen“; „mouse“ kommt nur von Maus und Touchpad. */
+function merkeMaus(e: PointerEvent) {
+  if (e.pointerType !== "mouse") return;
+  window.removeEventListener("pointermove", merkeMaus);
+  mausGesehen = true;
+  try {
+    localStorage.setItem(MAUS, "1");
+  } catch {
+    // Dann gilt es bis zum nächsten Laden.
+  }
+  setze(gewaehlt);
 }
 
 function setze(neu: Gewaehlt) {

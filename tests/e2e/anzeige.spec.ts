@@ -139,18 +139,29 @@ test("Menü links kommt ohne Rollen aus: hoch ganz offen, niedrig mit einer offe
   await expect(punkt("Zeitleiste")).toBeVisible();
 });
 
-test("Laptop mit Touchscreen und Maus gilt als Computer", async ({ isMobile, baseURL }) => {
-  test.skip(isMobile, "nur am PC");
-  // Hauptzeigegerät Finger, dazu eine Maus: Das lässt sich nur beim Start des Browsers einstellen.
-  const browser = await chromium.launch({ args: ["--blink-settings=primaryPointerType=2,availablePointerTypes=6"] });
-  const page = await browser.newPage({ baseURL, viewport: { width: 1550, height: 910 } });
-  await page.addInitScript(() => sessionStorage.setItem("beispiel", "1"));
-  await page.goto("./");
-  expect(await page.evaluate(() => [matchMedia("(pointer: coarse)").matches, matchMedia("(any-pointer: fine)").matches])).toEqual([true, true]);
-  expect(await schriftgroesse(page)).toBeCloseTo(17);
-  expect((await menueLinks(page).getByRole("link", { name: "Startseite" }).boundingBox())!.height).toBeLessThan(34);
-  await browser.close();
-});
+// 6: Das Gerät meldet Finger und Maus. 2: Es meldet nur den Finger, so wie manches Surface, auch mit Maus daran.
+for (const gemeldet of [6, 2]) {
+  test(`Laptop mit Touchscreen und Maus gilt als Computer (Zeigegeräte ${gemeldet})`, async ({ isMobile, baseURL }) => {
+    test.skip(isMobile, "nur am PC");
+    // Das lässt sich nur beim Start des Browsers einstellen.
+    const browser = await chromium.launch({ args: [`--blink-settings=primaryPointerType=2,availablePointerTypes=${gemeldet}`] });
+    const page = await browser.newPage({ baseURL, viewport: { width: 1550, height: 910 } });
+    await page.addInitScript(() => sessionStorage.setItem("beispiel", "1"));
+    await page.goto("./");
+    expect(await page.evaluate(() => [matchMedia("(pointer: coarse)").matches, matchMedia("(any-pointer: fine)").matches])).toEqual([true, gemeldet === 6]);
+    const zeile = menueLinks(page).getByRole("link", { name: "Startseite" });
+    const hoehe = async () => (await zeile.boundingBox())!.height;
+    if (gemeldet === 2) expect(await hoehe()).toBeGreaterThan(44);
+    await page.mouse.move(700, 400);
+    for (const mal of ["sofort", "nach dem Neuladen"]) {
+      await expect.poll(hoehe, mal).toBeLessThan(34);
+      expect(await schriftgroesse(page)).toBeCloseTo(17);
+      await expect(menueLinks(page).getByRole("link", { name: "Zeitleiste" })).toBeVisible();
+      await page.reload();
+    }
+    await browser.close();
+  });
+}
 
 test("Startseite am Handy: ein Suchfeld, flache Stammperson, kurze Gedenktage, Reiter „Start“", async ({ page, isMobile }) => {
   await page.clock.setFixedTime(new Date(2026, 5, 20, 12));
@@ -170,7 +181,8 @@ test("Startseite am Handy: ein Suchfeld, flache Stammperson, kurze Gedenktage, R
   await page.goto("./#/person/p_maria");
   await page.getByRole("link", { name: "Start", exact: true }).click();
   await expect(haupt.getByRole("heading", { name: "Zuletzt angesehen" })).toBeVisible();
-  await haupt.getByRole("button", { name: /^Andere Person/ }).click();
+  await expect(haupt.getByText("Stammperson", { exact: true }).filter({ visible: true })).toBeVisible();
+  await haupt.getByRole("button", { name: "Stammperson ändern" }).filter({ visible: true }).click();
   await expect(page.getByRole("dialog", { name: "Stammperson wählen" })).toBeVisible();
 });
 

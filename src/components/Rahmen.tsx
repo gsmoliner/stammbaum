@@ -50,7 +50,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
           {(gast || pathname !== "/") && (
             <Button
               variant="outline"
-              className="justify-start border-input bg-card px-3 font-normal any-pointer-fine:h-9"
+              className="justify-start border-input bg-card px-3 font-normal maus:h-9"
               onClick={() => setzeSucheOffen(true)}
             >
               <Search aria-hidden="true" />
@@ -171,7 +171,7 @@ function Seitenmenue() {
           {gast ? (
             <>
               <Menuepunkt ziel="/anzeige" symbol={<ALargeSmall />}>Anzeige</Menuepunkt>
-              <Aktualisieren variant="ghost" className="h-auto min-h-11 w-full justify-start gap-3 rounded-lg px-3 text-base has-[>svg]:px-3 any-pointer-fine:min-h-8 [&_svg]:size-5" />
+              <Aktualisieren variant="ghost" className="h-auto min-h-11 w-full justify-start gap-3 rounded-lg px-3 text-base has-[>svg]:px-3 maus:min-h-8 [&_svg]:size-5" />
             </>
           ) : (
             <div className="flex items-stretch gap-1 *:first:flex-1">
@@ -251,7 +251,7 @@ const gehoertZu = (pathname: string, anfaenge: readonly string[]) =>
 
 // Mit der Maus genügen 32 px; nur mit dem Finger bedient bleiben es 44 px.
 const ZEILE =
-  "flex min-h-11 items-center gap-3 rounded-lg px-3 any-pointer-fine:min-h-[max(32px,1.9rem)] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5";
+  "flex min-h-11 items-center gap-3 rounded-lg px-3 maus:min-h-[max(32px,1.9rem)] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5";
 
 function Menuepunkt({ ziel, aktivBei, symbol, children }: PunktProps) {
   const aktiv = useAktiv(ziel, aktivBei);
