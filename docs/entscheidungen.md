@@ -237,3 +237,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Bei FamilySearch nur Verstorbene, Name und Jahr stehen in der Adresse | Anders lässt sich die Suche nicht vorausfüllen. Bei Lebenden gibt es den Knopf nicht. |
 | 2026-12-27 | Eltern und Ehepartner ohne eigene Lebensdaten gelten als verstorben, wenn Geburt des Kindes, Heirat oder Tod des Partners über 110 Jahre her sind | Gerade bei alten Vorfahren fehlen die Daten oft; ohne diese Regel fielen sie aus der Suche. |
 | 2026-12-27 | Heißt eine Frau wie ihr Mann, geht an FamilySearch nur ihr Vorname | Dann ist es vermutlich der Ehename; in den Kirchenbüchern steht der Geburtsname. |
+| 2026-12-27 | Eltern und Ehepartner nur auf Wunsch mitsuchen | Eine Probe mit Konto: 1.134 statt 1.222 Treffer, und ein passender Eintrag stand nicht mehr unter den ersten. Vermutlich, weil der Vater dort abgekürzt ist („And“). |

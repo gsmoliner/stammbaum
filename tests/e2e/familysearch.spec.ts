@@ -18,13 +18,13 @@ test("FamilySearch: vorausgefüllte Suche in neuem Fenster, nur bei Verstorbenen
   // Karl hat Eltern und Ehefrau; das Häkchen gilt für alle Personen und bleibt nach dem Neuladen.
   await page.goto("./#/person/p_karl");
   const wahl = page.getByRole("checkbox", { name: "Eltern und Ehepartner mitsuchen" });
-  await expect(wahl).toBeChecked();
+  await expect(wahl).not.toBeChecked();
+  await expect(knopf).not.toHaveAttribute("href", /father|mother|spouse/);
+  await wahl.check();
   await expect(knopf).toHaveAttribute("href", /fatherGivenName=Johann.*motherGivenName=Theresia.*spouseGivenName=Maria/);
   await pruefeLesbarkeit(page);
-  await wahl.uncheck();
-  await expect(knopf).not.toHaveAttribute("href", /father|mother|spouse/);
   await page.reload();
-  await expect(wahl).not.toBeChecked();
+  await expect(wahl).toBeChecked();
   // Der Mann lebt vielleicht noch: Gertrude wird ohne ihn gesucht.
   await page.goto("./#/person/p_gertrude");
   await expect(knopf).toBeVisible();
