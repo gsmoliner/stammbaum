@@ -245,7 +245,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   geschieden) und Todestage. Für Gäste ausgeblendete Personen fehlen wie im Familienbuch.
 - **Kalenderdatei** (`geburtstage.ics`): ganztägige, jährliche Einträge mit dem Jahr im Titel, Erinnerung am Vortag um 9 Uhr
   auf Wunsch. Eine Momentaufnahme, kein Abo.
-- **Jahreskalender** zum Drucken: ein Blatt A4 quer je Monat, mit dem Alter, das jemand wird.
+- **„Jahr“** neben „Monat“ (am Handy „Als Nächstes“): alle zwölf Monate als Kästen mit Tag, Name und Alter, am Handy
+  untereinander. Am PC führt der Monatsname zum Monatsblatt. Beim Öffnen steht der Monat da.
+- **Jahreskalender** zum Drucken, A4 quer, mit dem Alter, das jemand wird: ein Blatt je Monat oder das ganze Jahr auf einem.
+  Passt es dort nicht in lesbarer Schrift (mindestens 8 Punkt), werden es zwei Blätter, je ein halbes Jahr, bei sehr vielen Einträgen mehr.
 - Der 29. Februar steht in Jahren ohne Schalttag am 1. März, wie auf der Startseite.
 
 ### Fotowand

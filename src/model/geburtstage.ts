@@ -135,6 +135,19 @@ export function monatsblatt(tage: Kalendertag[], jahr: number, monat: number): K
 /** Zwölf Monatsblätter mit allen Einträgen dieses Jahres. */
 export const kalenderblaetter = (tage: Kalendertag[], jahr: number): Kalenderblatt[] => MONATE.map((_, i) => monatsblatt(tage, jahr, i + 1));
 
+export interface Monatsliste {
+  monat: number;
+  eintraege: { t: number; tag: Kalendertag }[];
+}
+
+/** Alle Einträge eines Jahres, je Monat eine Liste; auch leere Monate sind dabei. */
+export const jahresuebersicht = (tage: Kalendertag[], jahr: number): Monatsliste[] =>
+  kalenderblaetter(tage, jahr).map(({ monat, wochen }) => ({ monat, eintraege: wochen.flat().flatMap((feld) => feld?.tage.map((tag) => ({ t: feld.t, tag })) ?? []) }));
+
+/** „Maria Muster (70)“, bei anderen Anlässen „Maria Muster (12. Todestag)“; geschützter Abstand im Anlass. */
+export const jahrestext = (tag: Kalendertag, jahr: number): string =>
+  `${kalendername(tag)} (${tag.art === "geburt" ? jahr - tag.j : anlassImJahr(tag, jahr).replace(" ", "\u00A0")})`;
+
 /** Jeder Eintrag einmal, der nächste zuerst, heute eingeschlossen. */
 export function naechste(tage: Kalendertag[], jetzt = new Date()): { tag: Kalendertag; wann: Date; inTagen: number }[] {
   // Mit UTC rechnen, sonst verschiebt die Zeitumstellung einen Tag.
