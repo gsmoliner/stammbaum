@@ -192,3 +192,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | 29. Februar in der Kalenderdatei als vier Reihen im Abstand von vier Jahren | „Jedes Jahr am 29. Februar“ zeigen Kalender nur in Schaltjahren, und seltene Regeln versteht vielleicht nicht jedes Programm. |
 | 2026-12-26 | Im Geburtstagskalender steht der Name nach der Heirat | So nennt man die Person heute; im Baum bleibt der Geburtsname. |
 | 2026-12-26 | Geburtstagskalender am Handy als Liste statt als Monatsblatt | Ein Siebtel der Breite reicht dort nicht für Foto, Name und Alter. |
+| 2026-12-26 | Die Kästen der Menügruppen auch bei ganz offenem Menü | Vom Verwalter gewünscht: Die Rubriken heben sich so überall gleich ab. |
