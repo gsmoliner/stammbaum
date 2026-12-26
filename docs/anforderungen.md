@@ -182,7 +182,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     und trägt „2×“; ein Klick darauf springt zur anderen Stelle. Beim Paar bleibt die Familie des Mannes verbunden. Gezählt
     wird jeder einmal, „Im Baum suchen“ führt zur Stelle bei den Eltern. Das Poster druckt die gewählte Ansicht.
 - **Schaubilder** (so heißt der Menüpunkt), beginnt mit dem **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
-  - **Ring:** Vorfahren rundherum im Vollkreis, die Person in der Mitte.
+  - Über jedem steht dieselbe Zeile wie beim Stammbaum: Umschalter, „von [Name]“ grün hinterlegt, Zahl der Generationen
+    oder Plätze, „Andere Person“, „Drucken“. Beim Wechseln ändert nichts davon seinen Platz, Hinweise stehen unter dem Bild.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
     die väterliche Seite links und die mütterliche rechts.
   - **Doppelfächer:** oben die Vorfahren als Halbkreis, unten die Nachkommen; wer mehr Nachkommen hat, bekommt mehr Platz,
@@ -194,10 +195,15 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   - **Herkunft:** Orte der Vorfahren je Generation als Strom, der bei der Person endet. Jeder Elternteil zählt halb so
     viel wie das Kind, die Farbe zeigt, wo ein Strom entspringt (beim jeweils ältesten bekannten Vorfahren). Es zählt der
     Geburtsort, sonst Taufe, Wohnort, Firmung, Tod oder Begräbnis; ein Ort zeigt auf Wunsch, wer dahintersteht.
-  - **Jahresringe:** der ganze Stammbaum als Baumscheibe, ein Ring je Jahrzehnt, breiter bei mehr Geburten; Geburten und
-    Hochzeiten als Punkte beim Tag im Jahr, die Weltkriege dunkel, die gewählte Person mit Hochzeiten und Kindern
-    beschriftet. Druckt als Poster in A4, A3 oder A2; für Gäste Ausgeblendete fehlen.
-- Am Handy sind Fächer, Ring, Doppelfächer, Herkunft und Jahresringe zu Beginn ganz zu sehen, Leiter und Lebenslinien beginnen
+  - **Im gleichen Alter:** die Person und ihre Vorfahren (1–5 Generationen) als Karten, ein Regler von 0 bis 100 Jahren
+    mit Abspielen stellt alle auf dasselbe Alter. Jede Karte nennt das Jahr, ob verheiratet, verwitwet oder geschieden,
+    Kinder und Eltern und was gerade in diesem Lebensjahr geschah, darunter das ganze Leben als Strich. Verstorbene
+    verblassen. Fehlt der Tod, endet die Karte beim letzten bekannten Ereignis; ohne Geburtsjahr fehlt sie.
+  - **Familientisch:** Regler über die Jahre; die 8 bis 32 nächsten Verwandten, die laut Stammbaum in dem Jahr lebten,
+    sitzen mit ihrem Alter an einer Tafel, Familien nebeneinander in einer Farbe, Kinder auf kleineren Stühlen. Wer in
+    dem Jahr gestorben ist, hat einen leeren Stuhl. Bei wem nicht bekannt ist, ob er noch lebte, der sitzt nicht dabei,
+    ein Satz nennt die Zahl.
+- Am Handy sind Fächer, Doppelfächer und Herkunft zu Beginn ganz zu sehen, Leiter und Lebenslinien beginnen
   lesbar in der Mitte. Die Leiste zum Zoomen steht unter dem Bild.
 - Druckbar: „Drucken“ setzt Stammbaum und Fächer auf eine Seite A4 quer (A3 über die Skalierung im Druckdialog).
 

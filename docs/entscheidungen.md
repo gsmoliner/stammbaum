@@ -218,3 +218,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Ströme der Herkunft behalten die Farbe ihres Ursprungs bis zur Person | Sonst zeigte die Farbe rechts nur den Geburtsort der Eltern; die Frage ist, woher die Familie kommt. Höchstens sechs Farben, der Rest ist grau. |
 | 2026-12-26 | Jahresringe: rundherum das Kalenderjahr, Farben fest wie Holz statt nach Farbprofil | So hat jeder Punkt einen Sinn und nichts ist geraten; am Schirm sieht das Poster aus wie gedruckt. |
 | 2026-12-26 | Doppelfächer ersetzt den Stern | Vom Verwalter gewünscht: etwas Besseres als der Stern. Eine Sanduhr aus Kästchen gibt es schon als „Baum“ und sie wird bei vielen Nachkommen sehr breit; im Halbkreis haben auch über 100 Platz. |
+| 2026-12-26 | „Im gleichen Alter“ und „Familientisch“ ersetzen den Ring | Vom Verwalter nach einer Probe so gewünscht. Der Ring zeigte dieselben Vorfahren wie der Fächer; alte Links darauf öffnen den Fächer. |
+| 2026-12-26 | Jahresringe samt Poster wieder entfernt | Der Verwalter fand sie sinnlos. |
+| 2026-12-26 | Schaubilder ohne Überschrift, dafür in jedem dieselbe Kopfzeile mit gleich breiten Teilen | Unterschiedlich lange Überschriften und Knöpfe, die nur manche Ansichten hatten, ließen beim Wechseln alles springen. |
+| 2026-12-26 | Im gleichen Alter: Aussagen nur aus eingetragenen Daten, sonst fehlt die Zeile | Ein fehlendes Hochzeitsdatum heißt nicht „ledig“. Der Regler zählt ganze Lebensjahre, weil oft nur das Jahr bekannt ist. |
+| 2026-12-26 | Am Familientisch sitzen nur die nächsten Verwandten, gezählt über Eltern, Kinder und Ehen | Mehr als 32 Stühle sind nicht mehr lesbar. |
