@@ -431,6 +431,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Ist nicht eindeutig, wer im Stammbaum gemeint ist, fragt die App. Mögliche Doppelte nennt sie; ist ein Vater oder eine Mutter schon
   eingetragen, kommt kein zweiter dazu.
 - Von WikiTree nur Hinweise mit Link. Wer noch leben könnte, wird nicht angenommen.
+- **An der Lücke:** Fehlt ein Elternteil und gibt es einen Fund dazu, steht genau dort ein gestricheltes Feld („Mögliche Mutter“, Name,
+  Jahre, wie sicher, „Prüfen“): im Baum, unter „Familie“, auf der Personenseite und in den Details neben dem ganzen Stammbaum. „Prüfen“
+  öffnet dieselbe Karte in einem Fenster, dazu „Selbst eintragen“. Nach dem Übernehmen kommen die Eltern des Neuen an die Reihe.
+- „Später“ und „Verwerfen“ machen die Stelle wieder frei; Zurückgestelltes bleibt in der Liste. Im Baum enden Zweige mit Vorschlägen
+  am Bildrand mit „mögliche Vorfahren“ zum Aufklappen. Gedruckt bleibt das Feld leer. Gäste und Bearbeiter sehen keine Vorschläge.
 
 ### Sicherung
 - Beim Start prüfen: letzte Sicherung älter als 7 Tage → neue Sicherung (`Sicherungen/` in Drive, GEDCOM +

@@ -12,6 +12,7 @@ import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
 import { BriefkastenFehler } from "@/lib/briefkasten";
 import { entferneLeseauftrag, gibLeseauftrag, holeLesebild, ladeLesungen } from "@/lib/lesen";
 import { neuesGeheimnis } from "@/lib/umschlag";
+import type { Fundstand } from "@/model/funde";
 import type { Leseauftrag } from "@/model/lesung";
 import type { Urheber } from "@/model/bearbeiten";
 import type { Stammbaum } from "@/model/typen";
@@ -135,8 +136,10 @@ export function useDrive(
   const [runde, setzeRunde] = useState(0);
   const [neueAntworten, setzeNeueAntworten] = useState(0);
   const [leseauftraege, setzeLeseauftraege] = useState<Leseauftrag[]>([]);
+  const [fundstand, setzeFundstand] = useState<Fundstand>();
   const [geaenderte, setzeGeaenderte] = useState<GeaenderteGeschichten[]>([]);
   const zuletztGeholt = useRef(0);
+  const zuletztFunde = useRef(0);
   const zaehle = useCallback((e: ergaenzungen.Ergaenzungen) => {
     setzeNeueAntworten(e.anfragen.filter(ergaenzungen.wartet).length);
     return e;
@@ -159,6 +162,11 @@ export function useDrive(
         if (geteilt) return;
         // Nach den Fotos, damit auch neue dabei sind.
         const ablage = await ordner();
+        // Vor allem Weiteren, denn die Vorschläge stehen im Baum. Fehlen sie, soll das Übrige trotzdem weiterlaufen.
+        if (Date.now() - zuletztFunde.current >= NACHSEHEN) {
+          zuletztFunde.current = Date.now();
+          await ladeFunde(ablage).then(setzeFundstand, () => {});
+        }
         // Jede weitere Änderung beginnt diesen Durchgang neu und damit auch das Warten.
         const noch = ruheNoch(aktuell.current);
         if (noch && !vorbei) uhr = setTimeout(() => setzeRunde((r) => r + 1), noch);
@@ -194,7 +202,12 @@ export function useDrive(
       zustand && {
         ...zustand,
         verbinde: () => void abgleich.verbinde(keinFormularOffen),
-        trenne: () => void abgleich.trenne(),
+        trenne: () => {
+          // Sonst stünden die Vorschläge auch nach dem Wechsel in ein anderes Konto noch da.
+          setzeFundstand(undefined);
+          zuletztFunde.current = 0;
+          void abgleich.trenne();
+        },
         sicherungen: async () => sicherungen(await ordner()),
         sichereJetzt: async () => sichere(await ordner(), baum),
         stelleWiederHer,
@@ -239,11 +252,18 @@ export function useDrive(
           zieheZurueck: async (geheim) => zaehle(await ergaenzungen.zieheZurueck(await ordner(), geheim)),
         },
         funde: {
+          stand: fundstand,
           lade: async () => {
             const dateiId = await dateiInDrive();
-            return dateiId && (await darfTeilen(dateiId)) ? ladeFunde(await ordner()) : undefined;
+            const da = dateiId && (await darfTeilen(dateiId)) ? await ladeFunde(await ordner()) : undefined;
+            setzeFundstand(da);
+            return da;
           },
-          aendere: async (wandle) => aendereFunde(await ordner(), wandle),
+          aendere: async (wandle) => {
+            const neu = await aendereFunde(await ordner(), wandle);
+            setzeFundstand(neu);
+            return neu;
+          },
         },
         lesen: {
           auftraege: leseauftraege,
@@ -265,7 +285,7 @@ export function useDrive(
           },
         },
       },
-    [abgleich, zustand, baum, fotos, stelleWiederHer, neueAntworten, leseauftraege, geaenderte, zaehle],
+    [abgleich, zustand, baum, fotos, stelleWiederHer, neueAntworten, leseauftraege, fundstand, geaenderte, zaehle],
   );
   return { bereit, drive };
 }
