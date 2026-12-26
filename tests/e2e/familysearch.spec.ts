@@ -15,6 +15,21 @@ test("FamilySearch: vorausgefüllte Suche in neuem Fenster, nur bei Verstorbenen
   expect([angaben.get("q.givenName"), angaben.get("q.surname"), angaben.get("q.anyPlace")]).toEqual(["Johann", "Muster", "Kärnten, Österreich"]);
   await fenster.close();
 
+  // Karl hat Eltern und Ehefrau; das Häkchen gilt für alle Personen und bleibt nach dem Neuladen.
+  await page.goto("./#/person/p_karl");
+  const wahl = page.getByRole("checkbox", { name: "Eltern und Ehepartner mitsuchen" });
+  await expect(wahl).toBeChecked();
+  await expect(knopf).toHaveAttribute("href", /fatherGivenName=Johann.*motherGivenName=Theresia.*spouseGivenName=Maria/);
+  await pruefeLesbarkeit(page);
+  await wahl.uncheck();
+  await expect(knopf).not.toHaveAttribute("href", /father|mother|spouse/);
+  await page.reload();
+  await expect(wahl).not.toBeChecked();
+  // Der Mann lebt vielleicht noch: Gertrude wird ohne ihn gesucht.
+  await page.goto("./#/person/p_gertrude");
+  await expect(knopf).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /mitsuchen/ })).toHaveCount(0);
+
   await page.goto("./#/person/p_peter");
   await expect(page.getByRole("heading", { level: 1, name: "Peter Muster" })).toBeVisible();
   await expect(knopf).toHaveCount(0);

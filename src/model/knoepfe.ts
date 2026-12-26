@@ -18,7 +18,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Deckblatt", "Derselbe Ort wie einer auf deiner Karte?", "Details schließen", "Diashow",
   "Diese Person gibt es nicht mehr", "Dieser Link gilt nicht mehr", "Dokument hinzufügen", "Dokument löschen",
   "Dokumente", "Drucken", "Drucken oder als PDF", "Du arbeitest hier schon mit", "Durchsehen", "E-Mail", "Einen Moment …",
-  "Einladen", "Eltern", "Eltern hinzufügen", "Entfernen", "Ergänzen", "Ergänzungen", "Erledigt", "Ersetzen", "Erste Person",
+  "Einladen", "Ehepartner mitsuchen", "Eltern", "Eltern hinzufügen", "Eltern mitsuchen", "Eltern und Ehepartner mitsuchen", "Entfernen", "Ergänzen", "Ergänzungen", "Erledigt", "Ersetzen", "Erste Person",
   "Fächer", "Familie", "Familienfilm", "Händedruck-Kette", "Was heißt das?", "Bis zu einer bestimmten Person", "So weit wie möglich", "Familien-Link", "Familienbuch", "Farben", "Foto aufnehmen", "Foto dazugeben",
   "Foto hinzufügen", "Foto löschen", "Fotos", "Fotos hinzufügen", "Für andere Ahnenprogramme", "Ganz nach vorn", "Ganz zurück", "Ganze Karte",
   "Ganzer Bildschirm", "Ganzer Stammbaum", "Geänderte Lebensgeschichten", "Gäste sehen diese Person", "Gäste sehen diese Person nicht",
