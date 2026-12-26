@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.74.0 | 2026-12-26 | Am Computer auf der Startseite, am Handy unter „Mehr“: „Fotowand“ mit allen Fotos auf einer Seite, ein Klick führt zur Person oder zum Hof, und „Familie in Zahlen“: älteste Lebende, längste Leben, häufigste Vornamen, größte Geschwisterscharen und wie alt man in welchem Jahrhundert wurde |
 | 0.73.0 | 2026-12-26 | „Höfe“ im Menü: alle Höfe untereinander als Bänder über die Zeit, eine Farbe je Familie, Pfeile zeigen, wer von einem Hof auf den anderen kam. Jeder Hof hat eine Seite mit „Wer hatte den Hof?“, Lage, Art, Besitz, Geschichte und Fotos. Was die App aus den Lebensdaten schließt, ist gestrichelt, bis es jemand bestätigt oder ändert. Bei Personen neu: Beruf mit Jahren und „Vermögen“; Gäste sehen Höfe und Vermögen nicht |
 | 0.72.0 | 2026-12-26 | Neue Schaubilder: „Lebenslinien“ zeigen, wer zur selben Zeit gelebt hat, „Herkunft“ die Orte der Vorfahren als Fluss, „Jahresringe“ die ganze Familie als Baumscheibe, auch als Poster in A4, A3 oder A2; der „Doppelfächer“ mit Vorfahren oben und Nachkommen unten ersetzt den Stern, lange Namen im Fächer stehen in zwei Zeilen |
 | 0.71.0 | 2026-12-26 | Eigenes Feld „Vulgoname (Hofname)“: Hofnamen, die bisher im Nachnamen standen, übernimmt die App von selbst, mit Sicherung davor, Liste aller Änderungen und Rücknahme je Person. „Alle Personen“ lässt sich nach Hof einschränken, die Personenkarte führt zu allen vom selben Hof |
