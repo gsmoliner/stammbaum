@@ -24,7 +24,7 @@ export async function pruefeLesbarkeit(page: Page) {
 
   // Klickflächen; Links im Fließtext sind laut WCAG ausgenommen.
   const zuSchmal = await page.evaluate(() => {
-    // Menü und Schnellsuche am PC rücken für die Maus enger zusammen, siehe Rahmen.tsx.
+    // Menü und „Person suchen“ am PC rücken für die Maus enger zusammen, siehe Rahmen.tsx.
     const maus = document.documentElement.hasAttribute("data-maus");
     // Bei den kleineren Größen ebenso die Leisten über den Bäumen (Variante `schlank`).
     const klein = ["kompakt", "klein", "mittel"].includes(document.documentElement.dataset.groesse ?? "");

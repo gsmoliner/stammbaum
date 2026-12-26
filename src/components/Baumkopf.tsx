@@ -136,7 +136,7 @@ export const LEISTENKNOPF = "border-input bg-card schlank:h-9 print:hidden eng:p
 /** Ist wenig Platz, bleibt vom Knopf das Symbol, der Name erscheint beim Darüberfahren. */
 export const BESCHRIFTUNG = "eng:sr-only";
 
-/** Bleibt im Stammbaum, anders als die Schnellsuche, die zur Personenkarte führt. */
+/** Bleibt im Stammbaum, anders als „Person suchen“, das zur Personenkarte führt. */
 export function Baumsuche({ onWahl, nurSymbol, ohne }: { onWahl: (p: Person) => void; nurSymbol?: boolean; ohne?: readonly string[] }) {
   const [offen, setzeOffen] = useState(false);
   return (
