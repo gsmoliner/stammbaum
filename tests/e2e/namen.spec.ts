@@ -25,7 +25,7 @@ test("Namensänderung eintragen: Personenkarte, Suche, Buch und Rückgängig", a
   await expect(page.getByRole("heading", { level: 1 })).not.toContainText("Zwetschkenbaum");
   await page.goto("./#/buch/p_monika?umfang=person");
   await expect(page.getByRole("heading", { level: 3, name: /^Dr\. Monika Zwetschkenbaum, geb\. / })).toBeVisible();
-  await page.getByRole("button", { name: /Schnellsuche|Person suchen/ }).filter({ visible: true }).click();
+  await page.getByRole("button", { name: "Person suchen", exact: true }).filter({ visible: true }).click();
   await page.getByRole("dialog").getByRole("combobox").fill("Zwetschkenbaum");
   await expect(page.getByRole("option")).toHaveCount(1);
   await expect(page.getByRole("option")).toContainText("später Zwetschkenbaum");
