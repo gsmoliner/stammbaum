@@ -1103,3 +1103,50 @@ test("Im Baum suchen: im ganzen Stammbaum springt das Bild hin, sonst rückt die
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Karl Muster" })).toBeAttached();
   await expect(page.getByRole("group", { name: /^Stammbaum, mit/ })).toBeVisible();
 });
+
+test("Suchfeld auf der Startseite: Vorschläge beim Hineinklicken, Esc schließt, alle zum Blättern", async ({ page, isMobile }) => {
+  await page.goto("./#/person/p_ignaz");
+  await expect(page.getByRole("heading", { level: 1, name: /Ignaz Muster/ })).toBeVisible();
+  await page.goto("./#/");
+  const treffer = page.getByRole("option");
+  await expect(treffer).toHaveCount(0);
+  const feld = await suchfeld(page);
+  await feld.click();
+  // Acht Personen und „Alle Personen anzeigen“.
+  await expect(treffer).toHaveCount(9);
+  await expect(treffer.first()).toContainText("Ignaz Muster");
+  await expect(treffer.filter({ hasText: "Stammperson" })).toHaveCount(1);
+  await pruefeLesbarkeit(page);
+  if (!isMobile) {
+    // Die Liste liegt über der Seite, ein Klick darunter geht deshalb nicht daneben.
+    await feld.press("Escape");
+    await expect(treffer).toHaveCount(0);
+    await feld.click();
+    await page.getByRole("heading", { level: 1 }).click();
+    await expect(treffer).toHaveCount(0);
+    await feld.click();
+  }
+  await feld.fill("Rosa Mus");
+  await expect(treffer.first()).toContainText("Rosa");
+  await feld.fill("");
+  await expect(treffer).toHaveCount(9);
+  await page.getByRole("option", { name: "Alle Personen anzeigen" }).click();
+  await expect(treffer).toHaveCount(31);
+  await pruefeLesbarkeit(page);
+  await page.getByRole("option", { name: /Rosa Muster/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: /Rosa/ })).toBeVisible();
+});
+
+test("Wie verwandt?: zuerst die Stammperson, die schon gewählte wird nicht noch einmal vorgeschlagen", async ({ page }) => {
+  await page.goto("./#/person/p_ignaz");
+  await expect(page.getByRole("heading", { level: 1, name: /Ignaz Muster/ })).toBeVisible();
+  await page.goto("./#/verwandt");
+  await page.getByRole("button", { name: /^Erste Person/ }).click();
+  const treffer = page.getByRole("dialog").getByRole("option");
+  await expect(treffer).toHaveCount(9);
+  await expect(treffer.first()).toContainText("Stammperson");
+  await page.getByRole("dialog").getByRole("combobox").press("Enter");
+  await page.getByRole("button", { name: /^Zweite Person/ }).click();
+  await expect(treffer.first()).toContainText("Ignaz Muster");
+  await expect(treffer.filter({ hasText: "Stammperson" })).toHaveCount(0);
+});

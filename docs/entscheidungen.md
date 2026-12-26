@@ -207,6 +207,10 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Die Kästen der Menügruppen auch bei ganz offenem Menü | Vom Verwalter gewünscht: Die Rubriken heben sich so überall gleich ab. |
 | 2026-12-26 | „Alles löschen“ in der Auswertung ohne Papierkorb, mit Rückfrage | Vom Verwalter so freigegeben. Betrifft nur Aufzeichnungen und Vorschläge, nie den Stammbaum; sie verfallen ohnehin nach 30 Tagen. |
 | 2026-12-26 | Der Dienst merkt sich den Zeitpunkt des Löschens und kürzt, was Geräte danach schicken | Jedes Gerät schickt seinen ganzen Tag neu, sonst käme Gelöschtes nach Minuten zurück. |
+| 2026-12-26 | Startseite, Stammbaum und „Alle Personen“ im kräftigsten Kasten, ohne Titel | Vom Verwalter gewünscht: Neben den Rubriken in Kästen gingen sie unter. |
+| 2026-12-26 | Der Menüpunkt „Fächer“ heißt „Schaubilder“, die Adresse bleibt `/faecher` | Dahinter stehen mehrere Ansichten, der Stern zeigt auch Nachkommen. Gemerkte Links gelten weiter. |
+| 2026-12-26 | Vorschläge auf einer Seite schweben über dem Inhalt, im Fenster stehen sie darin | Schöben sie den Inhalt weg, ginge der nächste Klick darunter daneben. |
+| 2026-12-26 | Zuletzt angesehene Personen als Kennungen im Browser, nicht in Google Drive | Was man ansieht, geht andere Bearbeiter nichts an. „Von diesem Gerät entfernen“ löscht sie mit. |
 | 2026-12-26 | Lebenslinien, Herkunft und Jahresringe als weitere Schaubilder neben Fächer, Ring, Leiter und Stern | Vom Verwalter gewünscht. Dieselbe Seite, damit das Menü nicht länger wird. |
 | 2026-12-26 | Ströme der Herkunft behalten die Farbe ihres Ursprungs bis zur Person | Sonst zeigte die Farbe rechts nur den Geburtsort der Eltern; die Frage ist, woher die Familie kommt. Höchstens sechs Farben, der Rest ist grau. |
 | 2026-12-26 | Jahresringe: rundherum das Kalenderjahr, Farben fest wie Holz statt nach Farbprofil | So hat jeder Punkt einen Sinn und nichts ist geraten; am Schirm sieht das Poster aus wie gedruckt. |

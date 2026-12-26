@@ -37,7 +37,7 @@ export function Familienbuch() {
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
         <h1 className="text-3xl font-semibold sm:text-4xl">Familienbuch</h1>
         <p className="mt-2 mb-6 text-lg">{kurzName(ganzer.personen[id])} ist für Gäste ausgeblendet und kommt daher in kein Buch. Das lässt sich unter „Bearbeiten“ ändern.</p>
-        <Personenwahl onWahl={(p) => void navigiere(`/buch/${p.id}`)} />
+        <Personenwahl ohne={[id]} onWahl={(p) => void navigiere(`/buch/${p.id}`)} />
       </div>
     );
   }
@@ -59,7 +59,7 @@ export function Familienbuch() {
         <div className="mt-6 flex flex-wrap items-end gap-4">
           <div>
             <p className="mb-2 font-semibold">{kurzName(person)}</p>
-            <Personenwahl onWahl={(p) => gehe(p.id, umfang, generationen)} />
+            <Personenwahl ohne={[id]} onWahl={(p) => gehe(p.id, umfang, generationen)} />
           </div>
           <Feld id="umfang" name="Umfang">
             <NativeSelect id="umfang" value={umfang} onChange={(e) => gehe(id, e.target.value as Buchumfang, generationen)}>

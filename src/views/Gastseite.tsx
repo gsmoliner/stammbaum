@@ -7,10 +7,13 @@ import { Logo } from "@/components/Logo";
 import { PersonenSuche } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
 import { gastImFenster, merkeIch } from "@/lib/gast";
-import { kurzName } from "@/model/abfragen";
+import { istVerstorben, kurzName } from "@/model/abfragen";
 import { zeigeZeitpunkt } from "@/model/datum";
 import { titelVon } from "@/model/titel";
+import type { Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
+
+const kannGastSein = (p: Person) => !istVerstorben(p);
 
 /** Startseite für Gäste: zuerst fragen, wer sie sind, dann führen alle Wege von ihrem Platz aus. */
 export function Gastseite() {
@@ -51,6 +54,7 @@ export function Gastseite() {
             <h2 id="wer" className="text-2xl font-semibold">Wer bist du?</h2>
             <p className="mt-1 mb-4">Such deinen Namen, dann beginnt der Stammbaum bei dir.</p>
             <PersonenSuche
+              passt={kannGastSein}
               onWahl={(p) => {
                 merkeIch(p.id);
                 setzeIch(p.id);

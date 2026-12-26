@@ -119,7 +119,7 @@ function Bild({ person, art }: { person: Person; art: Art }) {
       <div className={`flex flex-wrap items-center gap-x-4 gap-y-2${poster ? " print:hidden" : ""}`}>
         <div className="mr-auto flex items-center gap-2 max-lg:w-full">
           <h1 className="min-w-0 flex-1 text-xl leading-tight font-semibold wrap-break-word sm:text-3xl">{ansicht.titel} {kurzName(person)}{art === "leiter" && partner && ` und ${kurzName(partner)}`}</h1>
-          {schmal && <Personenwahl nurSymbol onWahl={waehle} />}
+          {schmal && <Personenwahl ohne={[person.id]} nurSymbol onWahl={waehle} />}
         </div>
         <div role="group" aria-label="Darstellung" className="flex flex-wrap rounded-lg border border-input bg-card p-0.5 max-sm:grid max-sm:w-full max-sm:grid-cols-12 print:hidden">
           {ARTEN.map(({ art: a, name: n, Symbol }) => (
@@ -140,7 +140,7 @@ function Bild({ person, art }: { person: Person; art: Art }) {
             {moegliche.map((p) => <NativeSelectOption key={p.id} value={p.id}>mit {kurzName(p)}</NativeSelectOption>)}
           </NativeSelect>
         )}
-        {!schmal && <>{zahl}<Personenwahl onWahl={waehle} /></>}
+        {!schmal && <>{zahl}<Personenwahl ohne={[person.id]} onWahl={waehle} /></>}
         {poster && (
           <NativeSelect aria-label="Papier" className="max-lg:hidden" value={papier} onChange={(e) => setzePapier(e.target.value as keyof typeof PAPIER)}>
             {Object.keys(PAPIER).map((p) => <NativeSelectOption key={p} value={p}>Poster {p}</NativeSelectOption>)}

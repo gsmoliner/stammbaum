@@ -1,4 +1,5 @@
 import { schalteOfflineAus, offlineMoeglich } from "@/lib/offline";
+import { vergissAngesehen } from "@/lib/angesehen";
 import { vergissNutzung } from "@/lib/nutzung";
 import { vergissZugang } from "@/drive/anmeldung";
 import { andererBestand, andererStammbaum, entferneVomGeraet, waehleBestand, type Bestand } from "@/speicher/browser";
@@ -16,6 +17,7 @@ export function oeffneBestand(neu: Bestand) {
 export async function entferne(): Promise<boolean> {
   const anderer = await andererStammbaum();
   if (!(await entferneVomGeraet())) return false;
+  vergissAngesehen();
   if (!anderer) {
     vergissZugang();
     vergissNutzung();

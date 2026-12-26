@@ -152,6 +152,7 @@ export function Startseite() {
         titel="Stammperson wählen"
         hinweis="Bei dieser Person beginnt der Stammbaum."
         offen={wahl}
+        ohne={[stammperson?.id ?? ""]}
         onOffen={setzeWahl}
         onWahl={(p) =>
           aendere(`${vollerName(p)} ist jetzt Stammperson`, (stand) => ({
