@@ -2,6 +2,7 @@ import { Camera, Check, RotateCcw } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { hatMaus } from "@/lib/anzeige";
 
 interface Props {
   /** Nur für Vorleseprogramme, wenn mehrere solche Knöpfe auf der Seite stehen: „für Dokumente“. */
@@ -24,7 +25,7 @@ export function FotoAufnehmen({ zusatz, onDatei }: Props) {
       Foto aufnehmen{zusatz && <span className="sr-only"> {zusatz}</span>}
     </>
   );
-  if (window.matchMedia?.("(pointer: coarse)").matches) {
+  if (window.matchMedia?.("(pointer: coarse)").matches && !hatMaus()) {
     return (
       <Button asChild variant="outline" className={AUSSEHEN}>
         <label htmlFor={id} className="cursor-pointer">

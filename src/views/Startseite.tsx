@@ -1,4 +1,4 @@
-import { BookOpenText, Inbox, Network, UserPlus, UserRoundPen } from "lucide-react";
+import { BookOpenText, Inbox, Network, UserPlus, UserRoundPen, UserStar } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
@@ -14,6 +14,16 @@ import { cn } from "@/lib/utils";
 import { kurzName, lebenszeile, vollerName } from "@/model/abfragen";
 import { titelVon } from "@/model/titel";
 import { useStand } from "@/stand/kontext";
+
+/** Ohne das Wort sieht die Karte aus wie eine zuletzt angesehene Person. Dasselbe Zeichen steht oben bei „Zur Stammperson“. */
+function Kennzeichen() {
+  return (
+    <span className="flex items-center gap-1.5 leading-snug font-medium text-muted-foreground">
+      <UserStar aria-hidden="true" className="size-5 shrink-0" />
+      Stammperson
+    </span>
+  );
+}
 
 export function Startseite() {
   const { baum, zuletzt, aendere, drive, beispiel } = useStand();
@@ -73,17 +83,19 @@ export function Startseite() {
                 <Link to={`/baum/${stammperson.id}`} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-1.5 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring">
                   <Bildnis person={stammperson} />
                   <span className="min-w-0 flex-1">
+                    <Kennzeichen />
                     <span className="block font-serif text-lg leading-snug font-semibold">{kurzName(stammperson)}</span>
                     <span className="flex items-center gap-1.5 leading-snug font-medium text-primary"><Network aria-hidden="true" className="size-5 shrink-0" />Stammbaum öffnen</span>
                   </span>
                 </Link>
-                <Button variant="ghost" size="icon" aria-label="Andere Person als Stammperson wählen" onClick={() => setzeWahl(true)}><UserRoundPen aria-hidden="true" /></Button>
+                <Button variant="ghost" size="icon" aria-label="Stammperson ändern" onClick={() => setzeWahl(true)}><UserRoundPen aria-hidden="true" /></Button>
               </div>
               {/* Allein in einer Zeile; neben „Zuletzt angesehen“ rutschen die Knöpfe darunter. */}
               <div className="flex flex-wrap items-center gap-4 max-md:hidden">
                 <div className="flex min-w-72 flex-1 items-center gap-4">
                   <Bildnis person={stammperson} groesse="mittel" />
                   <div className="min-w-0">
+                    <Kennzeichen />
                     <p className="font-serif text-xl leading-snug font-semibold">{vollerName(stammperson)}</p>
                     <p className="text-muted-foreground">{lebenszeile(stammperson, "geburt")}</p>
                   </div>
@@ -95,7 +107,7 @@ export function Startseite() {
                       Stammbaum öffnen
                     </Link>
                   </Button>
-                  <Button variant="outline" onClick={() => setzeWahl(true)}>Andere Person</Button>
+                  <Button variant="outline" onClick={() => setzeWahl(true)}>Stammperson ändern</Button>
                 </div>
               </div>
             </>

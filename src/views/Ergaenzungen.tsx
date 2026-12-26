@@ -23,13 +23,12 @@ export function Ergaenzungen() {
       <h1 className="text-3xl font-semibold sm:text-4xl">Ergänzungen</h1>
       <p className="mt-2 text-lg">Bitte Verwandte, fehlende Angaben selbst einzutragen. Den Link dafür findest du auf jeder Personenkarte unter „Um Ergänzung bitten“. Hier landet auch, was Gäste im Familien-Link vorschlagen.</p>
       {drive && verbunden ? (
-        <>
-          <Uebersicht zugang={drive.ergaenzungen} />
+        <Uebersicht zugang={drive.ergaenzungen}>
           <Kasten titel="Funde aus der Recherche">
             <p>Was bei der Suche nach Vorfahren herausgekommen ist, siehst du hier einzeln durch, mit Quelle.</p>
             <Button asChild variant="outline" className="mt-3"><Link to="/funde"><Search aria-hidden="true" />Funde ansehen</Link></Button>
           </Kasten>
-        </>
+        </Uebersicht>
       ) : (
         <Kasten titel="Zuerst mit Google verbinden">
           <p>{beispiel ? "Im Beispiel lassen sich keine Links verschicken." : "Die Antworten liegen in deinem Google Drive."}</p>
@@ -40,7 +39,8 @@ export function Ergaenzungen() {
   );
 }
 
-function Uebersicht({ zugang }: { zugang: DriveZugang["ergaenzungen"] }) {
+/** `children` steht vor „Erledigt“: Was fertig ist, gehört ans Ende. */
+function Uebersicht({ zugang, children }: { zugang: DriveZugang["ergaenzungen"]; children: ReactNode }) {
   const { baum } = useStand();
   const [stand, setzeStand] = useState<Liste>();
   const [arbeitet, setzeArbeitet] = useState(true);
@@ -81,7 +81,14 @@ function Uebersicht({ zugang }: { zugang: DriveZugang["ergaenzungen"] }) {
     setzeArbeitet(false);
   };
 
-  if (!stand) return <p role="status" className="mt-8 text-muted-foreground">{meldung || "Wird geladen …"}</p>;
+  if (!stand) {
+    return (
+      <>
+        <p role="status" className="mt-8 text-muted-foreground">{meldung || "Wird geladen …"}</p>
+        {children}
+      </>
+    );
+  }
   const name = (a: Anfrage) => {
     const p = baum.personen[a.personIds[0]!];
     return p ? kurzName(p) : "Gelöschte Person";
@@ -130,6 +137,7 @@ function Uebersicht({ zugang }: { zugang: DriveZugang["ergaenzungen"] }) {
           </ul>
         </Kasten>
       )}
+      {children}
       {erledigte.length > 0 && (
         <Kasten titel="Erledigt">
           <p className="text-muted-foreground">Hier kannst du noch 30 Tage nachlesen.</p>

@@ -178,3 +178,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | Im Menü links klappen die Gruppen zu, wenn die Höhe fehlt, statt zu rollen | Vom Verwalter gewünscht: Was man wegrollt, übersieht man. Kleinere Schrift oder engere Zeilen wären für den Hauptnutzer schlechter. |
 | 2026-12-25 | Laptop mit Touchscreen und Maus gilt als Computer | Am Laptop des Verwalters waren die Menüzeilen fingerbreit. Preis: Mit dem Finger trifft man sie dort schwerer. |
 | 2026-12-25 | „Verbesserung vorschlagen“ am Computer nur als Glühbirne | Spart eine Zeile. Ausnahme von „keine Tooltips als einzige Erklärung“; am Handy steht der Text dabei. |
+| 2026-12-26 | Maus zusätzlich an der Benutzung erkennen und je Gerät merken | Am Surface des Verwalters meldete der Browser trotz Maus nur den Finger. Preis: Beim allerersten Mal rückt die Anzeige kurz zusammen. |

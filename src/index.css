@@ -14,6 +14,9 @@
   }
 }
 
+/* Mit Maus bedient, auch am Laptop mit Touchscreen (src/lib/anzeige.ts). Dort genügen kleinere Klickflächen. */
+@custom-variant maus (&:where([data-maus] *));
+
 /* Zu wenig Höhe für ein geteiltes Menü; gemessen am Menü selbst, damit jede Schriftgröße stimmt. */
 @custom-variant niedrig (@container (height < 19rem));
 

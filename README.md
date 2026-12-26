@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.58.1 | 2026-12-26 | Laptops mit Touchscreen, die dem Browser keine Maus melden: Die App erkennt die Maus, sobald sie bewegt wird, und merkt sich das; Menüzeilen und Größe passen dann wie am Computer, „Foto aufnehmen“ öffnet dort die Webcam. Startseite: Die Karte ist als „Stammperson“ gekennzeichnet, der Knopf heißt „Stammperson ändern“. Ergänzungen: „Erledigt“ steht ganz unten |
 | 0.58.0 | 2026-12-25 | „Funde aus der Recherche“ unter „Ergänzungen“: gefundene Vorfahren und Angaben einzeln durchsehen, mit Quelle, Einstufung und Skizze, wo sie hingehören; übernehmen, für später aufheben oder verwerfen |
 | 0.57.0 | 2026-12-25 | Menü links am Computer ohne Rollen: In hohen Fenstern ist alles auf einmal zu sehen, in niedrigen ist immer nur eine Gruppe aufgeklappt; die Speicher-Ampel braucht nur noch eine Zeile, solange alles gesichert ist, „Verbesserung vorschlagen“ ist die Glühbirne neben „Einstellungen“; Laptops mit Touchscreen und Maus gelten als Computer |
 | 0.56.0 | 2026-12-25 | Stammbaum am Computer mit schlanker Kopfzeile: Umschalter, Person, Suche, Richtung, Drucken in einer Zeile, die Zeichenerklärung klappt auf Knopfdruck auf; die Person, von der die Farben ausgehen, ist im Bild und im Überblick deutlich hervorgehoben |
