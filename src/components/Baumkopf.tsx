@@ -108,7 +108,7 @@ function Titel({ person, zahl, ganz }: { person: Person; zahl?: string; ganz: bo
   );
   const zeile = "flex items-center gap-1.5 whitespace-nowrap";
   return (
-    <div ref={platz} className="relative min-w-0 flex-[1_1_7rem]">
+    <div ref={platz} className="relative min-w-0 flex-[1_1_10rem]">
       {ganz ? (
         <>
           <h1 className="sr-only">Ganzer Stammbaum</h1>

@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll).
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.62.0 | 2026-12-26 | Über „Baum“, „Familie“ und „Ganzer Stammbaum“ steht die Person grün hinterlegt an derselben Stelle, wird es eng, mit nur einem Vornamen; mit der Maus sind die Leisten dort bei den Größen bis „Mittel“ schmaler, das Bild gewinnt Höhe; auf der Startseite führen Bild und Name der Stammperson zu ihrer Karte |
 | 0.60.0 | 2026-12-26 | „Funde aus der Recherche“: Jede Karte sagt, ob sie eine neue Person, eine Ergänzung, eine Abweichung oder ein Hinweis ist; die Liste nennt je Person, wie viele neue Vorfahren und Angaben es gibt oder wie viele noch offen sind |
 | 0.59.0 | 2026-12-26 | „Funde aus der Recherche“ übersichtlicher: Die Überschrift sagt, wie viele neue Vorfahren und Angaben es zu wie vielen Personen gibt, darunter, wie viel schon entschieden ist; zuerst stehen zehn Personen da, mit „Abweichung“ markierte ganz oben |
 | 0.58.1 | 2026-12-26 | Laptops mit Touchscreen, die dem Browser keine Maus melden: Die App erkennt die Maus, sobald sie bewegt wird, und merkt sich das; Menüzeilen und Größe passen dann wie am Computer, „Foto aufnehmen“ öffnet dort die Webcam. Startseite: Die Karte ist als „Stammperson“ gekennzeichnet, der Knopf heißt „Stammperson ändern“. Ergänzungen: „Erledigt“ steht ganz unten |

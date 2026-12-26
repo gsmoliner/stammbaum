@@ -19,7 +19,7 @@ export function Richtungswahl({ className, leiste }: { className?: string; leist
     <div className={cn("flex items-center gap-2 print:hidden", className)}>
       <Label htmlFor={id} className={cn("text-base", leiste && "sr-only")}>Richtung</Label>
       <div className="group/richtung relative" title={leiste ? "Richtung" : undefined}>
-        <NativeSelect id={id} className={cn(leiste && "schlank:h-9 @max-6xl:w-11 @max-6xl:opacity-0")} value={richtung} onChange={(e) => stelleRichtungEin(e.target.value as Richtung)}>{auswahl}</NativeSelect>
+        <NativeSelect id={id} className={cn(leiste && "schlank:h-9 schlank:py-1 @max-6xl:w-11 @max-6xl:opacity-0")} value={richtung} onChange={(e) => stelleRichtungEin(e.target.value as Richtung)}>{auswahl}</NativeSelect>
         {/* Liegt über der Auswahl, die darunter weiter anklickbar bleibt. */}
         {leiste && (
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 hidden items-center justify-center rounded-md border border-input bg-card group-has-[select:focus-visible]/richtung:ring-[3px] group-has-[select:focus-visible]/richtung:ring-ring @max-6xl:flex">

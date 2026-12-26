@@ -182,3 +182,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | „Abweichung“ bei Funden berechnen statt „abweichend“ zu zeigen | Dort steht oft Belangloses. Berechnet gilt es auch für schon eingelesene Funde und verschwindet, sobald entschieden ist. |
 | 2026-12-26 | Lange Liste der Funde kürzen statt Seiten zum Blättern | Auf Seiten verteilt müsste man eine Person länger suchen. |
 | 2026-12-26 | „Neue Person“ nur auf den Karten der Funde, nicht in der Liste; „Sicher“ dort weglassen | In der Liste stünde beides fast überall, und „Sicher“ neben „Abweichung“ las sich wie ein Widerspruch. |
+| 2026-12-26 | Schmale Leisten über den Bäumen nur mit Maus und bis „Mittel“ | Vom Verwalter gewünscht, das Bild gewinnt Höhe. Wer größer stellt, braucht auch größere Knöpfe. |
+| 2026-12-26 | Name über den Bäumen grün hinterlegt, bei wenig Platz mit einem Vornamen | In allen drei Ansichten gleich, beim Umschalten springt nichts. Ein abgeschnittener Nachname sagt weniger als ein fehlender zweiter Vorname. |
