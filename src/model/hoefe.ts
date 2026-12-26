@@ -268,7 +268,7 @@ export function farbenAmHof(alle: Map<string, number>, { abschnitte }: Hofansich
   return farben;
 }
 
-/** „Milner / Müllner“: älteste und jüngste Schreibweise. */
+/** „Muster / Musterer“: älteste und jüngste Schreibweise. */
 export function familienname(hoefe: Hofansicht[], familie: string): string {
   const eigene = hoefe.flatMap((h) => h.abschnitte).filter((a) => a.familie === familie && a.person?.nachname);
   // Witwen tragen in den Daten oft noch den Geburtsnamen.

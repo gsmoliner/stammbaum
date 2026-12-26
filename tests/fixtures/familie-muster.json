@@ -1678,7 +1678,7 @@
       "geaendert": "2026-12-23T12:00:00.000Z",
       "geaendertVon": "lokal",
       "name": "Lindenhof",
-      "lage": "Beispielbach 12",
+      "lage": "Musterdorf 7",
       "art": "Hube",
       "besitz": "Etwa 14 Hektar, davon die Hälfte Wald.",
       "medienIds": [],
@@ -1695,24 +1695,24 @@
             }
           },
           "bis": {
-            "text": "1925",
+            "text": "1928",
             "art": "genau",
             "von": {
-              "j": 1925
+              "j": 1928
             }
           },
-          "wie": "gekauft",
-          "quelle": "Kaufvertrag"
+          "wie": "geerbt",
+          "quelle": "Lebensgeschichte von Johann"
         },
         {
           "id": "b_2",
           "personId": "p_karl",
           "name": "Karl Muster",
           "von": {
-            "text": "1925",
+            "text": "1928",
             "art": "genau",
             "von": {
-              "j": 1925
+              "j": 1928
             }
           },
           "bis": {
@@ -1723,7 +1723,7 @@
             }
           },
           "wie": "an den Sohn",
-          "quelle": "Erzählt von Friedrich"
+          "quelle": "Lebensgeschichte von Johann"
         },
         {
           "id": "b_3",

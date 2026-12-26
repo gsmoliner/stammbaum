@@ -25,12 +25,17 @@ const SEITEN = {
   Fächer: "./#/faecher/p_peter",
   Ring: "./#/faecher/p_peter?art=ring",
   Leiter: "./#/faecher/p_friedrich?art=leiter",
-  Stern: "./#/faecher/p_friedrich?art=stern",
+  Doppelfächer: "./#/faecher/p_friedrich?art=doppel",
+  Lebenslinien: "./#/faecher/p_karl?art=leben",
+  Herkunft: "./#/faecher/p_peter?art=herkunft",
+  Jahresringe: "./#/faecher/p_karl?art=ringe",
   Zeitleiste: "./#/zeitleiste/p_friedrich",
   Diashow: "./#/diashow/p_friedrich",
   Familienfilm: "./#/film/p_peter",
   "Händedruck-Kette": "./#/kette/p_peter",
   Geburtstagskalender: "./#/geburtstage",
+  Höfe: "./#/hoefe",
+  "Ein Hof": "./#/hof/Lindenhof",
   "Familien-Link": "./#/teilen",
   Mehr: "./#/mehr",
   Einstellungen: "./#/einstellungen",
@@ -664,15 +669,50 @@ test("Fächer: Darstellung wechseln, die nächste Person behält sie", async ({ 
   await expect(page.getByRole("heading", { level: 1, name: "Vorfahren von Friedrich Muster und Gertrude Muster" })).toBeVisible();
   await page.getByRole("group", { name: /^Leiter der Vorfahren/ }).getByRole("button", { name: /^Gertrude Muster/ }).click();
   await expect(art.getByRole("button", { name: "Leiter" })).toHaveAttribute("aria-pressed", "true");
-  await art.getByRole("button", { name: "Stern" }).click();
+  await art.getByRole("button", { name: "Doppelfächer" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^Vorfahren und Nachkommen von Gertrude/ })).toBeVisible();
-  await expect(page.getByRole("group", { name: /^Stern/ }).getByRole("button", { name: /^Peter Muster/ })).toBeAttached();
-  await art.getByRole("button", { name: "Ring" }).click();
+  await expect(page.getByRole("group", { name: /^Doppelfächer/ }).getByRole("button", { name: /^Peter Muster/ })).toBeAttached();
+  await art.getByRole("button", { name: "Ring", exact: true }).click();
   const ring = page.getByRole("group", { name: /^Ring/ });
   await expect(ring).toBeVisible();
   // Auch bei größter Schrift bleibt am Handy genug Platz für das Bild.
   await page.evaluate(() => (document.documentElement.dataset.groesse = "sehrgross"));
   expect((await ring.boundingBox())!.height).toBeGreaterThan(300);
+});
+
+test("Lebenslinien: Vorfahren und Nachkommen als Balken, Antippen stellt jemanden in die Mitte", async ({ page }) => {
+  await page.goto("./#/faecher/p_karl?art=leben");
+  const bild = page.getByRole("group", { name: /^Lebenslinien/ }).and(page.locator("[aria-label*=verschiebbar]"));
+  await expect(bild.getByRole("button", { name: /^Johann Muster, 1868 – 1941, gemeinsame/ })).toBeAttached();
+  await expect(bild.getByRole("button", { name: /^Peter Muster/ })).toBeAttached();
+  await expect(page.getByText(/^Zur selben Zeit wie Karl haben \d+ von \d+ gelebt/)).toBeVisible();
+  await bild.getByRole("button", { name: /^Karl Muster, 1925/ }).press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Lebenslinien rund um Karl Muster" })).toBeVisible();
+  await expect(page).toHaveURL(/p_karljun\?art=leben$/);
+});
+
+test("Herkunft: ein Ort zeigt, wer von dort kommt", async ({ page }) => {
+  await page.goto("./#/faecher/p_peter?art=herkunft");
+  await page.getByRole("button", { name: /^Beispielbach: 2 Vorfahren/ }).press("Enter");
+  const liste = page.getByRole("dialog", { name: "Beispielbach" });
+  await expect(liste.getByText("Ururgroßeltern")).toHaveCount(0);
+  await expect(liste).toContainText("Urgroßeltern");
+  await expect(liste.getByRole("link", { name: /^Anna Beispiel/ })).toContainText("dort geboren");
+  await liste.getByRole("link", { name: /^Anna Beispiel/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Anna Beispiel" })).toBeVisible();
+});
+
+test("Jahresringe: als Poster genau eine Seite im gewählten Papier", async ({ page, isMobile }) => {
+  await page.goto("./#/faecher/p_karl?art=ringe");
+  await expect(page.getByRole("button", { name: /^Karl Muster, geboren 21. Juni 1897/ })).toBeAttached();
+  if (isMobile) return;
+  for (const [papier, breite, hoehe] of [["A4", 210, 297], ["A2", 420, 594]] as const) {
+    await page.getByLabel("Papier").selectOption(papier);
+    const seiten = [...(await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1").matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)];
+    expect(seiten).toHaveLength(1);
+    expect(Number(seiten[0]![1])).toBeCloseTo((breite / 25.4) * 72, -0.5);
+    expect(Number(seiten[0]![2])).toBeCloseTo((hoehe / 25.4) * 72, -0.5);
+  }
 });
 
 test("Karte: Zeitregler zeigt, wer in einem Jahr gelebt hat, und läuft von selbst", async ({ page }) => {
@@ -939,17 +979,17 @@ test("Handy: Einstellungen im Baum einer Person mit Richtung, Zeichenerklärung 
   await expect(liste).toHaveCount(0);
 });
 
-test("Handy: Fächer, Ring und Stern sind zu Beginn ganz zu sehen, die Leiste verdeckt nichts", async ({ page, isMobile }) => {
+test("Handy: Fächer, Ring und Doppelfächer sind zu Beginn ganz zu sehen, die Leiste verdeckt nichts", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Am Computer beginnt die Ansicht näher");
   await page.setViewportSize({ width: 360, height: 620 });
-  for (const art of ["faecher", "ring", "leiter", "stern"]) {
+  for (const art of ["faecher", "ring", "leiter", "doppel", "leben", "herkunft", "ringe"]) {
     await page.goto(`./#/faecher/p_peter?art=${art}`);
     const flaeche = page.getByRole("group", { name: /verschiebbar$/ });
     await expect(flaeche).toBeVisible();
     const f = (await flaeche.boundingBox())!;
     const leiste = (await page.getByRole("button", { name: "Ansicht zurücksetzen" }).boundingBox())!;
     expect(leiste.y).toBeGreaterThanOrEqual(f.y + f.height);
-    if (art === "leiter") continue;
+    if (art === "leiter" || art === "leben") continue;
     const b = (await flaeche.locator("svg").first().boundingBox())!;
     expect(b.x).toBeGreaterThanOrEqual(f.x);
     expect(b.y).toBeGreaterThanOrEqual(f.y);

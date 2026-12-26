@@ -42,7 +42,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Person wählen", "Personen tauschen", "Personen übernehmen", "QR-Code mit dem Link", "Richtung", "Ring", "Rückgängig",
   "Schließen", "Schnellsuche", "Schon eingetragene Person wählen", "Schreibweise überall korrigieren",
   "Selbst eintragen", "Selbst zuordnen", "Sicherung auf diesem Gerät", "Sicherung zurückspielen", "Sicherungen",
-  "So lassen", "Speichern", "Stammbaum", "Stammbaum öffnen", "Stammperson", "Stammperson ändern", "Stammperson wählen", "Start", "Stern",
+  "So lassen", "Speichern", "Stammbaum", "Stammbaum öffnen", "Stammperson", "Stammperson ändern", "Stammperson wählen", "Start",
   "Startseite", "Stattdessen neue Person eingeben", "Suche läuft …", "Suchen", "Sucht …", "Titel, Datum, Personen",
   "Überall ändern", "Überblick zeigen", "Übernehmen", "Überspringen", "Um Ergänzung bitten", "Vater", "Vater hinzufügen",
   "Verbesserung vorschlagen", "Verbinden", "Verbindung trennen", "Vergrößern", "Verheiratet", "Verkleinern",
@@ -67,6 +67,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Nach Familien getrennt", "Schaubilder",
   "Liste ansehen", "Neu: Vulgonamen",
   "Höfe", "Zu allen Höfen", "Stimmt so", "Ändern", "Eintragen", "Jemanden eintragen", "Zur Person", "Wer hatte den Hof?", "Der Hof", "Verbunden mit", "Gehört nicht hierher", "Eingetragenes löschen", "Wieder vorschlagen", "Nicht im Stammbaum",
+  "Doppelfächer", "Lebenslinien", "Herkunft", "Jahresringe",
   "Weitere Funde einlesen", "Funde einlesen", "Kirchenbuch", "Im Kirchenbuch ansehen", "Link hinzufügen", "Nicht angenommen", "Wer ist das im Stammbaum?",
   "Als Bild speichern", "Ohne Bild abschließen", "Anderes Foto", "Buchstabe für Buchstabe", "Doch nicht vorlesen", "Einfügen", "Eintrag ansehen", "Eintrag vorlesen lassen", "Foto auswählen", "Neues Foto abgeben", "Noch einen Eintrag vorlesen lassen", "Vorlesen lassen",
 ]);

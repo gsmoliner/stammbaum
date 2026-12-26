@@ -185,9 +185,20 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   - **Ring:** Vorfahren rundherum im Vollkreis, die Person in der Mitte.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
     die väterliche Seite links und die mütterliche rechts.
-  - **Stern:** Vorfahren und Nachkommen strahlenförmig nach außen, Nachkommen mit gestrichelter Linie.
-- Am Handy sind Fächer, Ring und Stern zu Beginn ganz zu sehen, die Leiter beginnt lesbar beim Paar in der Mitte. Die
-  Leiste zum Zoomen steht unter dem Bild.
+  - **Doppelfächer:** oben die Vorfahren als Halbkreis, unten die Nachkommen; wer mehr Nachkommen hat, bekommt mehr Platz,
+    die Ältesten stehen links.
+  - **Lebenslinien:** Vorfahren und Nachkommen (1–6 Generationen) als Balken über ihre Lebensjahre, bei der Geburt mit den
+    Eltern verbunden. Wer nie zugleich mit der gewählten Person gelebt hat, ist blasser. Unbekanntes wird nicht geraten:
+    Der Balken reicht bis zum letzten bekannten Ereignis und läuft dann aus; wer gar keine Jahreszahl hat, fehlt, ein
+    Satz nennt die Zahl.
+  - **Herkunft:** Orte der Vorfahren je Generation als Strom, der bei der Person endet. Jeder Elternteil zählt halb so
+    viel wie das Kind, die Farbe zeigt, wo ein Strom entspringt (beim jeweils ältesten bekannten Vorfahren). Es zählt der
+    Geburtsort, sonst Taufe, Wohnort, Firmung, Tod oder Begräbnis; ein Ort zeigt auf Wunsch, wer dahintersteht.
+  - **Jahresringe:** der ganze Stammbaum als Baumscheibe, ein Ring je Jahrzehnt, breiter bei mehr Geburten; Geburten und
+    Hochzeiten als Punkte beim Tag im Jahr, die Weltkriege dunkel, die gewählte Person mit Hochzeiten und Kindern
+    beschriftet. Druckt als Poster in A4, A3 oder A2; für Gäste Ausgeblendete fehlen.
+- Am Handy sind Fächer, Ring, Doppelfächer, Herkunft und Jahresringe zu Beginn ganz zu sehen, Leiter und Lebenslinien beginnen
+  lesbar in der Mitte. Die Leiste zum Zoomen steht unter dem Bild.
 - Druckbar: „Drucken“ setzt Stammbaum und Fächer auf eine Seite A4 quer (A3 über die Skalierung im Druckdialog).
 
 ### Zeitleiste
@@ -342,6 +353,17 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Hofnamen im Nachnamen („vlg.“, „vulgo“) übernimmt die App beim Umstellen und beim Einlesen von selbst. Steht dahinter noch anderes
   (Zahl, Beistrich, „geb.“), bleibt der Name unverändert. Die Startseite weist einmal darauf hin; die Liste zeigt jede Änderung, jede ist
   einzeln zurücknehmbar. Notizen bleiben unberührt.
+
+### Höfe
+- „Höfe“ unter „Entdecken“: je Hof ein Band über die Zeit, verbundene Höfe untereinander, Farbe je Familie (drei, die übrigen neutral).
+  Pfeile zeigen, wer von einem Hof auf den anderen kam (am Handy nur auf der Seite des Hofs, „Verbunden mit“).
+- Seite je Hof: „Wer hatte den Hof?“ mit Jahren, Art der Übernahme, Quelle; dazu Lage, Art, Besitz, Geschichte und Notizen, Fotos.
+- Aus Vulgoname, Verwandtschaft, Heirats- und Sterbejahren schließt die App auf die Hofgeschichte. Geschätztes ist gestrichelt und nennt
+  den Grund; „Stimmt so“ oder „Ändern“ macht daraus einen Eintrag, „Gehört nicht hierher“ blendet den Vorschlag aus. Lücken bleiben offen.
+- Auch Leute außerhalb des Stammbaums lassen sich eintragen. Umbenennen ändert den Vulgonamen bei allen Personen vom Hof.
+- Löschen kommt in den Papierkorb. Lebensgeschichten wertet die App nicht aus.
+- Bei der Person: Beruf mit „von“ und „bis“, „Vermögen“ als freier Text.
+- Gäste sehen weder Höfe noch Vermögen. Die Datei für andere Programme enthält die Höfe nicht, die Sicherung schon.
 
 ### Namensänderungen
 - Eigener Abschnitt „Namensänderungen“ beim Bearbeiten: neuer Nachname, Anlass (Heirat, Scheidung, Adoption, amtliche
