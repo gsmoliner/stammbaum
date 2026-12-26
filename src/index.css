@@ -642,23 +642,3 @@
     transform: var(--druck) !important;
   }
 }
-
-/* Jahresringe: ein Blatt für sich, bis an den Rand. Das Papiermaß setzt src/views/Faecher.tsx. */
-@media print {
-  body:has(.druckposter) {
-    page: ringe;
-  }
-  .druckposter {
-    display: contents !important;
-  }
-  .druckposter .druckebene {
-    position: static !important;
-    transform: none !important;
-  }
-  .druckposter svg {
-    position: static !important;
-    display: block;
-    width: var(--blatt-breite);
-    height: var(--blatt-hoehe);
-  }
-}
