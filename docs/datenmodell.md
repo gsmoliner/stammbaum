@@ -80,6 +80,8 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
   Gerät und Tag, wird immer ganz ersetzt) und `vorschlag:<Kennung>`. AES-GCM, Schlüssel per HKDF aus `BRIEFKASTEN_CODE`;
   Verfall nach 30 Tagen. Nach einem Wechsel des Codes ist Älteres nicht mehr lesbar.
 - Schreiben und Löschen eines Geräts nur mit einem gültigen Google-Zugang dieser App (`tokeninfo`, `aud`), Lesen nur mit Code.
+- `DELETE /api/nutzung` (nur mit Code) löscht alle `nutzung:` und `vorschlag:` und merkt in `nutzung-geleert` den Zeitpunkt (30 Tage).
+  Geräte schicken immer den ganzen Tag; was davon älter ist, lässt der Dienst weg.
 - Aufbau: `Tagesprotokoll` und `Vorschlag` in `src/model/nutzung.ts`. Im Browser: `localStorage` `nutzung` (ein/aus, zufällige
   Gerätekennung), `nutzung-tage` (noch nicht Abgeschicktes, heutiger Tag), `nutzung-vorschlaege` (wartende Vorschläge).
 

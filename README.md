@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.69.0 | 2026-12-26 | Auswertung: „Alles löschen“ entfernt nach einer Rückfrage die Aufzeichnungen und Vorschläge aller Geräte; Ergänzungen von Verwandten und Leseaufträge bleiben |
 | 0.68.0 | 2026-12-26 | Vorgelesene Einträge zeigen, was wo steht: farbige, nummerierte Felder im Foto, beim Antippen einer Angabe wird ihre Stelle herangeholt; „Als Bild speichern“ macht daraus eine Bilddatei mit Abschrift, „Fertig“ legt sie bei der Person unter „Dokumente“ ab. Gäste sehen sie nicht |
 | 0.67.0 | 2026-12-26 | „Ganzer Stammbaum“ übersichtlicher: Geschwister stehen samt Familien als Block beisammen, Linien kreuzen sich nur noch selten und dann mit einem kleinen Bogen; ein Klick auf eine Person hebt ihre Linien zu Eltern, Partnern und Kindern hervor. Neuer Schalter „Nach Familien getrennt“: Jede Familie steht für sich, Eingeheiratete stehen mit „2×“ an beiden Stellen, ein Klick darauf springt hin; auch fürs Poster |
 | 0.66.0 | 2026-12-26 | „Eintrag vorlesen lassen“ auf der Personenkarte Verstorbener: Foto eines Eintrags aus dem Kirchenbuch einfügen, einen halben Tag später steht der Text groß neben dem Bild; jede Angabe wird einzeln mit „Stimmt“ oder „Stimmt nicht“ entschieden, erst dann kommt sie in den Stammbaum |

@@ -4,7 +4,7 @@ import { gleich, KUERZESTER_CODE, lies, type Speicher, type Umgebung } from "../
 /**
  * Nutzungsprotokoll und Verbesserungsvorschläge, läuft bei Cloudflare Pages unter /api/nutzung (docs/datenmodell.md).
  * Mitbenutzt werden Speicher und Code des Briefkastens. Schreiben darf nur, wer gerade mit dieser App bei Google
- * angemeldet ist; lesen nur, wer den Code hat. Abgelegt wird verschlüsselt, und nach 30 Tagen verfällt es von selbst.
+ * angemeldet ist; lesen und alles löschen nur, wer den Code hat. Abgelegt wird verschlüsselt, und nach 30 Tagen verfällt es von selbst.
  */
 
 const FRIST = 30 * 24 * 60 * 60;
@@ -12,6 +12,8 @@ const GROESSTER_TAG = 400_000;
 const GROESSTER_VORSCHLAG = 20_000;
 const PRUEFUNG = "https://oauth2.googleapis.com/tokeninfo";
 const NONCE = 12;
+/** Wann zuletzt alles gelöscht wurde. Der Name liegt außerhalb von „nutzung:“, damit er nicht als Tag gilt. */
+const GELEERT = "nutzung-geleert";
 
 const antworte = (status: number, inhalt?: unknown) =>
   new Response(inhalt === undefined ? null : JSON.stringify(inhalt), {
@@ -44,6 +46,11 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
   if (!weg && request.method === "GET") {
     return (await verwalter()) ? antworte(200, await alles(kasten, code)) : antworte(401);
   }
+  if (!weg && request.method === "DELETE") {
+    if (!(await verwalter())) return antworte(401);
+    await leere(kasten, code);
+    return antworte(204);
+  }
   if (!id || (art === "tag") !== !!datum) return antworte(404);
   switch (`${request.method} ${art}`) {
     case "PUT tag":
@@ -52,7 +59,8 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
       const inhalt = await lies(request, art === "tag" ? GROESSTER_TAG : GROESSTER_VORSCHLAG);
       if (!inhalt) return antworte(413);
       const name = art === "tag" ? `nutzung:${id}:${datum}` : `vorschlag:${id}`;
-      await kasten.put(name, await verschluessle(inhalt, code, name), { expirationTtl: FRIST });
+      const bleibt = art === "tag" ? ohneGeloeschtes(inhalt, await geleertUm(kasten, code)) : inhalt;
+      if (bleibt) await kasten.put(name, await verschluessle(bleibt, code, name), { expirationTtl: FRIST });
       return antworte(204);
     }
     case "DELETE geraet": {
@@ -78,6 +86,33 @@ export async function namen(kasten: Speicher, prefix: string): Promise<string[]>
     cursor = teil.list_complete ? undefined : teil.cursor;
   } while (cursor);
   return gefunden;
+}
+
+/** Löscht Protokoll und Vorschläge aller Geräte. Was sonst im Briefkasten liegt, hat andere Namen und bleibt. */
+async function leere(kasten: Speicher, code: string) {
+  // Zuerst der Zeitpunkt: Was ein Gerät währenddessen schickt, wird dann schon gekürzt.
+  await kasten.put(GELEERT, await verschluessle(bytes(String(Date.now())).buffer as ArrayBuffer, code, GELEERT), { expirationTtl: FRIST });
+  const liste = await Promise.all([namen(kasten, "nutzung:"), namen(kasten, "vorschlag:")]);
+  await Promise.all(liste.flat().map((name) => kasten.delete(name)));
+}
+
+async function geleertUm(kasten: Speicher, code: string): Promise<number> {
+  const geheim = await kasten.get(GELEERT, "arrayBuffer");
+  if (!geheim) return 0;
+  try {
+    return Number(await entschluessle(geheim, code, GELEERT));
+  } catch {
+    // Mit einem früheren Code abgelegt.
+    return 0;
+  }
+}
+
+/** Geräte schicken immer den ganzen Tag; ohne das Kürzen käme Gelöschtes damit zurück. Nichts, wenn nichts übrig bleibt. */
+function ohneGeloeschtes(inhalt: ArrayBuffer, geleert: number): ArrayBuffer | undefined {
+  if (!geleert) return inhalt;
+  const tag = JSON.parse(new TextDecoder().decode(inhalt)) as { ereignisse?: { z: number }[] };
+  const ereignisse = tag.ereignisse?.filter((e) => e.z > geleert);
+  return ereignisse?.length ? (bytes(JSON.stringify({ ...tag, ereignisse })).buffer as ArrayBuffer) : undefined;
 }
 
 async function alles(kasten: Speicher, code: string) {

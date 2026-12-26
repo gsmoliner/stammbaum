@@ -104,9 +104,24 @@ test("Bedienung aufzeichnen: Hinweis, nichts aus dem Stammbaum, Vorschlag, Auswe
   await page.getByRole("button", { name: "Erledigt, löschen" }).click();
   await expect(page.getByText("Noch keine.")).toBeVisible();
 
+  const loeschen = page.getByRole("button", { name: "Alles löschen" });
+  const aufzeichnungen = () => [...kasten.speicher.daten.keys()].filter((k) => k.startsWith("nutzung:")).length;
+  await loeschen.click();
+  await expect(page.getByRole("alertdialog")).toContainText("Ergänzungen von Verwandten");
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Abbrechen" }).click();
+  expect(aufzeichnungen()).toBeGreaterThan(0);
+  await loeschen.click();
+  await page.getByRole("button", { name: "Endgültig löschen" }).click();
+  await expect(page.getByText("Alles gelöscht.")).toBeVisible();
+  await expect(page.getByText("Noch keine Aufzeichnung da.")).toBeVisible();
+  await expect(loeschen).toHaveCount(0);
+  expect(aufzeichnungen()).toBe(0);
+
   await page.goto("./#/einstellungen");
   await page.getByRole("switch", { name: "Bedienung wird aufgezeichnet" }).click();
-  await expect.poll(() => kasten.speicher.daten.size).toBe(0);
+  // Übrig bleibt nur, wann zuletzt alles gelöscht wurde.
+  await expect.poll(() => [...kasten.speicher.daten.keys()]).toEqual(["nutzung-geleert"]);
   await page.goto("./#/personen");
   await expect(page.getByRole("heading", { level: 1, name: "Alle Personen" })).toBeVisible();
   expect(await mitschrift(page)).toBe("");

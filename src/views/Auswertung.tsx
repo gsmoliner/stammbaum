@@ -1,11 +1,14 @@
-import { ClipboardCopy, RefreshCw } from "lucide-react";
+import { ClipboardCopy, RefreshCw, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { BriefkastenCode } from "@/components/BriefkastenCode";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { briefkasten } from "@/lib/briefkasten";
-import { erledigeVorschlag, hole, liesEinstellung, NutzungFehler, type Protokolle } from "@/lib/nutzung";
+import { erledigeVorschlag, hole, liesEinstellung, loescheAlles, NutzungFehler, type Protokolle } from "@/lib/nutzung";
 import { alsText, beschreibeGeraet, geraetestand, schritte, werteAus, type Zaehlung } from "@/model/nutzung";
 import { useStand } from "@/stand/kontext";
 import { version } from "../../package.json";
@@ -59,9 +62,12 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
   const [meldung, setzeMeldung] = useState("");
   const [geraet, setzeGeraet] = useState("");
   const [kopiert, setzeKopiert] = useState(false);
+  const [frage, setzeFrage] = useState(false);
+  const [geleert, setzeGeleert] = useState(false);
   const lade = useCallback(async () => {
     try {
       setzeDaten(await hole(code));
+      setzeGeleert(false);
       setzeMeldung("");
     } catch (e) {
       if (e instanceof NutzungFehler && e.status === 401) onFalsch();
@@ -106,8 +112,42 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
         >
           <ClipboardCopy aria-hidden="true" />{kopiert ? "Kopiert" : "Alles als Text kopieren"}
         </Button>
+        {(daten.tage.length > 0 || daten.vorschlaege.length > 0) && (
+          <Button variant="outline" onClick={() => setzeFrage(true)}><Trash2 aria-hidden="true" />Alles löschen</Button>
+        )}
       </div>
       <p role="alert" className="mt-2 font-medium text-destructive empty:hidden">{meldung}</p>
+      <p role="status" className="mt-2 font-medium empty:hidden">{geleert && "Alles gelöscht. Beim Neuladen kann es noch etwa eine Minute lang auftauchen."}</p>
+      <AlertDialog open={frage} onOpenChange={setzeFrage}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Alles löschen?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Die Aufzeichnungen und Verbesserungsvorschläge aller Geräte werden endgültig gelöscht. Der Stammbaum, Ergänzungen von Verwandten und
+              Einträge zum Vorlesen bleiben. Aufgezeichnet wird danach weiter.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() =>
+                void loescheAlles(code).then(
+                  () => {
+                    setzeDaten({ tage: [], vorschlaege: [] });
+                    setzeGeraet("");
+                    setzeMeldung("");
+                    setzeGeleert(true);
+                  },
+                  () => setzeMeldung("Das hat nicht geklappt. Bitte versuche es noch einmal."),
+                )
+              }
+            >
+              Endgültig löschen
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {geraete.length > 0 && (
         <Teil titel="Geräte">

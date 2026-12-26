@@ -205,3 +205,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Diese Bilder erkennt man an der Vorsilbe der Kennung, nicht an einem neuen Feld | Kein neues Datenformat für eine Sperre, die vielleicht wieder wegfällt. |
 | 2026-12-26 | Stellen im Foto als Rechtecke in Tausendsteln statt als Vielecke | Unabhängig von der Bildgröße, leicht zu prüfen; mehrere Rechtecke je Feld genügen für versetzte Zeilen. |
 | 2026-12-26 | Die Kästen der Menügruppen auch bei ganz offenem Menü | Vom Verwalter gewünscht: Die Rubriken heben sich so überall gleich ab. |
+| 2026-12-26 | „Alles löschen“ in der Auswertung ohne Papierkorb, mit Rückfrage | Vom Verwalter so freigegeben. Betrifft nur Aufzeichnungen und Vorschläge, nie den Stammbaum; sie verfallen ohnehin nach 30 Tagen. |
+| 2026-12-26 | Der Dienst merkt sich den Zeitpunkt des Löschens und kürzt, was Geräte danach schicken | Jedes Gerät schickt seinen ganzen Tag neu, sonst käme Gelöschtes nach Minuten zurück. |

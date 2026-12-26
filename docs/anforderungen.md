@@ -350,7 +350,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - „Verbesserung vorschlagen“: am Computer als Glühbirne neben „Einstellungen“, am Handy oben unter „Mehr“; mitgeschickt wird die Seite davor.
   Ohne Verbindung bleibt der Vorschlag liegen und geht später von selbst hinaus.
 - „Auswertung“ (in den „Einstellungen“) mit dem Code des Briefkastens: je Gerät Version (aktuell/veraltet) und zuletzt offen, Vorschläge, Abläufe, wo es hakt, Schritt für Schritt je Tag,
-  alles als Text kopierbar.
+  alles als Text kopierbar. „Alles löschen“ entfernt nach einer Rückfrage Aufzeichnungen und Vorschläge aller Geräte endgültig, einzelne Vorschläge
+  gehen mit „Erledigt, löschen“ weg. Ergänzungen und Leseaufträge bleiben unberührt, aufgezeichnet wird weiter.
 
 ### Bei WikiTree suchen
 - Auf der Personenkarte Verstorbener, vorausgefüllt mit Vorname, Nachname und einem Jahr, oder über das Menü
