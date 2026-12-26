@@ -1,0 +1,85 @@
+import { Printer, UserRound } from "lucide-react";
+import { useId, useState } from "react";
+import { useNavigate } from "react-router";
+import { BESCHRIFTUNG, LEISTENKNOPF, Titel } from "@/components/Baumkopf";
+import { SuchDialog } from "@/components/PersonenSuche";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { schaubildadresse, SCHAUBILDER, type Art } from "@/lib/schaubilder";
+import { useSchmal } from "@/lib/schmal";
+import { cn } from "@/lib/utils";
+import type { Person } from "@/model/typen";
+
+export interface Zahl {
+  name: string;
+  /** Steht im Kopf hinter der Zahl, weil dort für den Namen kein Platz ist. */
+  kurz: string;
+  wahl: number[];
+  wert: number;
+  onWert: (wert: number) => void;
+}
+
+interface Props {
+  person: Person;
+  art: Art;
+  /** Was zu sehen ist, für Vorleseprogramme und auf Papier, vor „von [Name]“. */
+  titel: string;
+  zahl: Zahl;
+}
+
+/**
+ * Über jedem Schaubild dieselbe Zeile wie beim Stammbaum: Umschalter, „von [Name]“, Einstellungen. Jeder Teil ist in
+ * allen Ansichten gleich breit, damit beim Wechseln nichts den Platz ändert.
+ */
+export function Schaubildkopf({ person, art, titel, zahl }: Props) {
+  const schmal = useSchmal();
+  const navigiere = useNavigate();
+  const [sucht, setzeSucht] = useState(false);
+  return (
+    <div data-baumleiste="" className="@container/kopf">
+      <div data-voll="" className="@container">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+          <div role="group" aria-label="Darstellung" className="flex flex-wrap rounded-lg border border-input bg-card p-0.5 max-sm:grid max-sm:w-full max-sm:grid-cols-6 print:hidden">
+            {SCHAUBILDER.map(({ art: a, name, Symbol }) => (
+              <button
+                key={a}
+                type="button"
+                aria-pressed={a === art}
+                onClick={() => void navigiere(schaubildadresse(person.id, a), { replace: true })}
+                className="flex min-h-11 schlank:min-h-[max(32px,2rem-2px)] cursor-pointer items-center justify-center gap-1.5 rounded-md px-1.5 text-base leading-tight font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground max-sm:col-span-3 max-sm:px-0.5 max-sm:nth-[-n+3]:col-span-2 @min-[76rem]/kopf:px-2.5"
+              >
+                <Symbol aria-hidden="true" className="hidden size-5 @min-[108rem]/kopf:block" />
+                {name}
+              </button>
+            ))}
+          </div>
+          <Titel person={person} vor={titel} className="basis-[9rem]" />
+          <div className="flex shrink-0 items-center gap-2">
+            {!schmal && <Zahlwahl {...zahl} imKopf />}
+            <Button variant="outline" className={cn(LEISTENKNOPF, "eng:px-2")} title="Andere Person" onClick={() => setzeSucht(true)}>
+              <UserRound aria-hidden="true" /><span className={BESCHRIFTUNG}>Andere Person</span>
+            </Button>
+            <Button variant="outline" className={cn(LEISTENKNOPF, "max-lg:hidden eng:px-2")} title="Drucken" onClick={() => window.print()}>
+              <Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Drucken</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+      <SuchDialog titel="Person wählen" hinweis="Vorname, Nachname, Rufname oder Geburtsname." offen={sucht} onOffen={setzeSucht} ohne={[person.id]} onWahl={(p) => void navigiere(schaubildadresse(p.id, art))} />
+    </div>
+  );
+}
+
+/** „Generationen“ oder „Plätze“; im Kopf immer gleich breit. Am Handy steht sie beim Bild. */
+export function Zahlwahl({ name, kurz, wahl, wert, onWert, imKopf }: Zahl & { imKopf?: boolean }) {
+  const feld = useId();
+  return (
+    <div className="flex shrink-0 items-center gap-2 print:hidden">
+      <Label htmlFor={feld} className={cn("text-base", imKopf && "sr-only")}>{name}</Label>
+      <NativeSelect id={feld} title={name} className={cn(imKopf && "w-[5.75rem] schlank:h-9")} value={wert} onChange={(e) => onWert(Number(e.target.value))}>
+        {wahl.map((n) => <NativeSelectOption key={n} value={n}>{n}{imKopf && ` ${kurz}`}</NativeSelectOption>)}
+      </NativeSelect>
+    </div>
+  );
+}
