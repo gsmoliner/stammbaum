@@ -17,7 +17,8 @@ export function Personenkopf({ person }: { person: Person }) {
   const stamm = baum.personen[startpersonId(baum) ?? ""];
   const schild = useMemo(() => stamm && schildchen(baum, stamm, person), [baum, stamm, person]);
   const weg = lebensweg(baum, person, !!gast);
-  const beiname = beinamen(person);
+  // Der Hofname steht schon in der Überschrift; in alten Daten kommt er zusätzlich als weiterer Name vor.
+  const beiname = beinamen(person).filter((n) => !person.vulgoname || n.replace(/^(vulgo|vlg\.?)\s+/i, "") !== person.vulgoname);
 
   return (
     <header className="@container rounded-2xl border bg-linear-to-b from-accent to-card to-60% p-4 shadow-sm sm:p-6">
@@ -55,7 +56,7 @@ function Name({ person }: { person: Person }) {
   return (
     <h1 className="text-3xl leading-tight font-semibold wrap-break-word @min-[44rem]:text-[2.6rem]">
       {vorher}
-      {vulgo && <span className="font-normal text-primary italic">{vulgo}</span>}
+      {vulgo && <span className="inline-block max-w-full text-[0.8em] font-normal text-primary italic">{vulgo}</span>}
       {nachher}
     </h1>
   );
