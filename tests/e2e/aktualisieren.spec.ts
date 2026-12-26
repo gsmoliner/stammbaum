@@ -77,7 +77,8 @@ test("Nie mitten in einer Eingabe: Text, Fenster und Formular halten das Neulade
   // Zurück auf einer Seite zum Ansehen und in Ruhe klappt es.
   await page.goto("./#/personen");
   await page.clock.fastForward(20 * 60_000);
-  await expect.poll(() => alteSeite(page)).toBe(false);
+  // Fällt die Abfrage mitten ins Neuladen, bricht sie ab: dann noch einmal fragen.
+  await expect.poll(() => alteSeite(page).catch(() => true)).toBe(false);
 });
 
 test("Mit ungesicherten Änderungen wartet die App, bis Google Drive sie hat", async ({ page, context }) => {
