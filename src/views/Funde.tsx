@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { flushSync } from "react-dom";
 import { Link, useParams } from "react-router";
-import { Einstufung, Fundkarte } from "@/components/Fundkarte";
+import { Artmarke, Einstufung, Fundkarte } from "@/components/Fundkarte";
 import { PersonenSuche } from "@/components/PersonenSuche";
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import { Bildnis } from "@/components/Bildnis";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { kurzName, lebensjahre } from "@/model/abfragen";
-import { gruppiere, KeineFunde, liesFunde, nimmAuf, ordneZu, SICHERHEIT, zaehltext, type Fund, type Fundgruppe, type Fundstand, type Sicherheit } from "@/model/funde";
+import { gruppiere, istEntschieden, KeineFunde, liesFunde, nimmAuf, ordneZu, SICHERHEIT, zaehltext, type Fund, type Fundgruppe, type Fundstand, type Sicherheit } from "@/model/funde";
 import { useStand } from "@/stand/kontext";
 
 type Aendere = (wandle: (stand: Fundstand) => Fundstand) => Promise<void>;
@@ -84,7 +84,7 @@ function Inhalt({ gruppe }: { gruppe?: string }) {
 function Liste({ gruppen, alle, onAlle, onAendere }: { gruppen: Fundgruppe[]; alle: boolean; onAlle: () => void; onAendere: Aendere }) {
   const [offene, fertige] = [gruppen.filter(zuTun), gruppen.filter((g) => !zuTun(g))];
   const funde = gruppen.flatMap((g) => g.funde);
-  const entschieden = funde.filter((f) => ["uebernommen", "verworfen", "entfallen"].includes(f.lage)).length;
+  const entschieden = funde.filter((f) => istEntschieden(f.lage)).length;
   const spaeter = funde.filter((f) => f.lage === "spaeter").length;
   const titel = `${zaehltext(funde.map((f) => f.fund))} zu ${gruppen.length === 1 ? "1 Person" : `${gruppen.length} Personen`}`;
   return (
@@ -123,8 +123,12 @@ function Gruppenliste({ gruppen, titel, unter, mehr, onMehr }: { gruppen: Fundgr
           const { person } = g.zuordnung;
           const offen = g.funde.filter((f) => f.lage === "offen");
           const beste = stufen.find((s) => offen.some((f) => f.fund.sicherheit === s));
-          const [wartet, spaeter] = [anzahl(g, "wartet"), anzahl(g, "spaeter")];
-          const text = [offen.length > 0 && `${offen.length} zu entscheiden`, wartet > 0 && `${wartet} danach`, spaeter > 0 && `${spaeter} für später`].filter(Boolean);
+          const [alle, spaeter] = [g.funde.length, anzahl(g, "spaeter")];
+          const rest = g.funde.filter((f) => !istEntschieden(f.lage)).length;
+          const menge = rest === alle ? zaehltext(g.funde.map((f) => f.fund)) : rest ? `noch ${rest} von ${alle}` : `${alle} entschieden`;
+          const text = [menge, spaeter > 0 && `${spaeter} für später`].filter(Boolean).join(", ");
+          // „Sicher“ ist der Normalfall und stünde fast überall.
+          const marken = [g.abweichung && <Artmarke key="art" art="abweichung" />, beste && beste !== "sicher" && <Einstufung key="stufe" wert={beste} kurz />].filter(Boolean);
           return (
             <li key={g.schluessel}>
               <Link to={`/funde/${g.schluessel}`} className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring">
@@ -132,12 +136,11 @@ function Gruppenliste({ gruppen, titel, unter, mehr, onMehr }: { gruppen: Fundgr
                 <span className="min-w-0 flex-1 leading-snug">
                   <span className="block font-serif text-lg font-semibold wrap-break-word">{bekannterName(g)}</span>
                   <span className="block text-muted-foreground">
-                    {person ? lebensjahre(person) : "Bitte zuerst zuordnen"}{text.length > 0 && ` · ${text.join(", ")}`}
+                    {person ? lebensjahre(person) : "Bitte zuerst zuordnen"}{` · ${text}`}
                   </span>
-                  {g.abweichung && <span className="mt-1 block sm:hidden"><Abweichung /></span>}
+                  {marken.length > 0 && <span className="mt-1 flex flex-wrap gap-2 sm:hidden">{marken}</span>}
                 </span>
-                {g.abweichung && <span className="max-sm:hidden"><Abweichung /></span>}
-                {beste && <span className="max-sm:hidden"><Einstufung wert={beste} /></span>}
+                {marken.length > 0 && <span className="flex gap-3 max-sm:hidden">{marken}</span>}
                 <ChevronRight aria-hidden="true" className="size-5 shrink-0" />
               </Link>
             </li>
@@ -148,8 +151,6 @@ function Gruppenliste({ gruppen, titel, unter, mehr, onMehr }: { gruppen: Fundgr
     </section>
   );
 }
-
-const Abweichung = () => <span className="inline-block shrink-0 rounded-full border-2 border-destructive px-3 py-0.5 font-medium text-destructive">Abweichung</span>;
 
 function Einlesen({ onAendere, weitere }: { onAendere: Aendere; weitere: boolean }) {
   const id = useId();
