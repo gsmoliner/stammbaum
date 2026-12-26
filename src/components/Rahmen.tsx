@@ -147,7 +147,7 @@ function Seitenmenue() {
             if (!eng) {
               return (
                 <div key={titel} role="group" aria-labelledby={`${id}-${i}`}>
-                  <p id={`${id}-${i}`} className="flex h-6 items-end px-3 leading-tight font-semibold text-muted-foreground">{titel}</p>
+                  <p id={`${id}-${i}`} className="flex h-5.5 items-end px-3 leading-tight font-semibold text-muted-foreground">{titel}</p>
                   {zeilen}
                 </div>
               );
@@ -233,8 +233,8 @@ function useEng(gruppen: Menuegruppe[]) {
   return { menue, oben, unten, eng, mitInhalt };
 }
 
-/** Höhe eines Gruppentitels in rem, gleich `h-6`. */
-const GRUPPENTITEL = 1.5;
+/** Höhe eines Gruppentitels in rem, gleich `h-5.5`. */
+const GRUPPENTITEL = 1.375;
 /** Abstand über einem Balken in rem, gleich `mt-1.5`; seine Rahmen kommen in px dazu. */
 const BALKEN = 0.375;
 /** Um so viel rem wird ein Balken mit Inhalt höchstens höher als eine Zeile. */

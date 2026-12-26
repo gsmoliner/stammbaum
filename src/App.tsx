@@ -56,6 +56,7 @@ const Wikitree = lazy(async () => ({ default: (await import("@/views/Wikitree"))
 const Diashow = lazy(async () => ({ default: (await import("@/views/Diashow")).Diashow }));
 const Film = lazy(async () => ({ default: (await import("@/views/Film")).Film }));
 const Kette = lazy(async () => ({ default: (await import("@/views/Kette")).Kette }));
+const Geburtstagskalender = lazy(async () => ({ default: (await import("@/views/Geburtstagskalender")).Geburtstagskalender }));
 const Familienbuch = lazy(async () => ({ default: (await import("@/views/Familienbuch")).Familienbuch }));
 const OrtZuordnen = lazy(async () => ({ default: (await import("@/views/OrtZuordnen")).OrtZuordnen }));
 const Karte = lazy(async () => ({ default: (await import("@/views/Karte")).Karte }));
@@ -300,6 +301,7 @@ function Ansichten() {
           {!gast && (
             <>
               <Route path="/person/:id/bearbeiten" element={<Bearbeiten />} />
+              <Route path="/geburtstage" element={<Geburtstagskalender />} />
               <Route path="/luecken" element={<Luecken />} />
               <Route path="/teilen/:id?" element={<FamilienLink />} />
               <Route path="/bitten/:id" element={<Bitten />} />

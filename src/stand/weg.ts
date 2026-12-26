@@ -73,6 +73,7 @@ const SEITEN: Record<string, string> = {
   "/aelteste": "Zurück zu den ältesten Vorfahren",
   "/teilen": "Zurück zum Familien-Link",
   "/buch": "Zurück zum Familienbuch",
+  "/geburtstage": "Zurück zum Geburtstagskalender",
   "/karte": "Zurück zur Karte",
   "/verlauf": "Zurück zum Änderungsverlauf",
   "/orte": "Zurück zu „Orte zuordnen“",
