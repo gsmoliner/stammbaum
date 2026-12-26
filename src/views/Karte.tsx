@@ -1,10 +1,11 @@
 import L from "leaflet";
-import { History, MapPin, MapPinned, Pause, Play, X } from "lucide-react";
+import { History, MapPin, MapPinned, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { OrteSuchen } from "@/components/OrteSuchen";
 import { Personenwahl } from "@/components/Personenwahl";
 import { PersonenZeile } from "@/components/PersonenZeile";
+import { Zeitregler } from "@/components/Zeitregler";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -96,7 +97,7 @@ export function Karte() {
           <Button asChild variant="outline" className="border-input bg-card"><Link to="/orte">Selbst zuordnen</Link></Button>
         </div>
       )}
-      {mitRegler && <Zeitregler key={person?.id ?? ""} spanne={zeitraum(laeufe)} jahr={jahr} onJahr={setzeJahr} />}
+      {mitRegler && <Jahresregler key={person?.id ?? ""} spanne={zeitraum(laeufe)} jahr={jahr} onJahr={setzeJahr} />}
       <div className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
         <Kartenbild orte={orte} rahmen={alle} gewaehlt={ort?.schluessel} onWahl={setzeGewaehlt} />
         <div className="rounded-xl border bg-card p-3 lg:w-96 lg:shrink-0 lg:overflow-y-auto">
@@ -150,9 +151,8 @@ export function Karte() {
   );
 }
 
-/** Schieber über alle Jahre mit Abspielen. */
-function Zeitregler({ spanne, jahr, onJahr }: { spanne?: [number, number]; jahr: number; onJahr: (jahr: number) => void }) {
-  const [spielt, setzeSpielt] = useState(false);
+/** Regler über die bekannten Jahre; außerhalb davon rückt er von selbst an den Rand. */
+function Jahresregler({ spanne, jahr, onJahr }: { spanne?: [number, number]; jahr: number; onJahr: (jahr: number) => void }) {
   const [von, bis] = spanne ?? [jahr, jahr];
   const jetzt = Math.min(Math.max(jahr, von), bis);
   const melde = useRef(onJahr);
@@ -162,41 +162,8 @@ function Zeitregler({ spanne, jahr, onJahr }: { spanne?: [number, number]; jahr:
   useEffect(() => {
     if (jetzt !== jahr) melde.current(jetzt);
   }, [jetzt, jahr]);
-  const laeuft = spielt && jetzt < bis;
-  useEffect(() => {
-    if (!laeuft) return;
-    const uhr = setTimeout(() => melde.current(jetzt + 1), TAKT);
-    return () => clearTimeout(uhr);
-  }, [laeuft, jetzt]);
   if (!spanne) return <p className="rounded-xl border bg-card px-4 py-3">Hier ist noch kein Jahr eingetragen.</p>;
-  return (
-    <div className="flex items-center gap-3 rounded-xl border bg-card px-3 py-2 sm:gap-4 sm:px-4">
-      <Button
-        size="icon"
-        className="shrink-0 rounded-full"
-        aria-label={laeuft ? "Anhalten" : "Abspielen"}
-        onClick={() => {
-          if (!laeuft && jetzt >= bis) onJahr(von);
-          setzeSpielt(!laeuft);
-        }}
-      >
-        {laeuft ? <Pause /> : <Play />}
-      </Button>
-      <input
-        type="range"
-        aria-label="Jahr"
-        min={von}
-        max={bis}
-        value={jetzt}
-        onChange={(e) => {
-          setzeSpielt(false);
-          onJahr(Number(e.target.value));
-        }}
-        className="h-11 min-w-0 flex-1 cursor-pointer accent-primary"
-      />
-      <output className="w-14 shrink-0 text-right font-serif text-2xl font-semibold tabular-nums">{jetzt}</output>
-    </div>
-  );
+  return <Zeitregler name="Jahr" von={von} bis={bis} wert={jetzt} onWert={onJahr} takt={TAKT} />;
 }
 
 function Ortsdetails({ ort, onZu, aenderbar }: { ort: Kartenort; onZu: () => void; aenderbar: boolean }) {

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { alterText, EREIGNIS_NAMEN, lebenszeile, lebtVielleicht, nachZeit } from "@/model/abfragen";
 import { zeigeDatum } from "@/model/datum";
+import { familysearchLink } from "@/model/familysearch";
 import { hofadresse } from "@/model/hoefe";
 import { pruefeLink } from "@/model/kirchenbuch";
 import { beinamen, nameMitGeburtsname, namensfolge } from "@/model/namen";
@@ -42,6 +43,8 @@ export function Personenkarte() {
     ] as const
   ).filter(([, wert]) => wert);
   const folge = namensfolge(person);
+  // Name und Jahr gehen beim Klick an eine fremde Seite; das sollen Lebende selbst entscheiden.
+  const familysearch = !gast && !lebtVielleicht(person) ? familysearchLink(person) : undefined;
   const amHof = person.vulgoname ? Object.values(baum.personen).filter((p) => p.vulgoname === person.vulgoname).length : 0;
   const gelesen = drive?.lesen.auftraege.some((a) => a.lesung && a.auftrag.personId === id);
   const fotos = (!gast || person.medienIds.length > 0) && <Abschnitt titel="Fotos"><Fotoleiste person={person} /></Abschnitt>;
@@ -209,10 +212,13 @@ export function Personenkarte() {
             <Link to={`/verlauf?person=${id}`}><FileClock aria-hidden="true" />Änderungen</Link>
           </Button>
         )}
-        {!gast && !lebtVielleicht(person) && (
-          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-            <Link to={`/wikitree/${id}`}><SearchCheck aria-hidden="true" />Bei WikiTree suchen</Link>
-          </Button>
+        {familysearch && (
+          <div>
+            <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
+              <a href={familysearch} target="_blank" rel="noreferrer" aria-describedby={`${id}-familysearch`}><SearchCheck aria-hidden="true" />Bei FamilySearch suchen</a>
+            </Button>
+            <p id={`${id}-familysearch`} className="mb-2 pl-7 leading-snug text-muted-foreground">Neues Fenster. Alle Treffer siehst du dort nur mit kostenlosem Konto.</p>
+          </div>
         )}
         {drive && !drive.geteiltVon && (
           <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
