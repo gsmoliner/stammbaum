@@ -74,6 +74,7 @@ export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr
       ...basis(p),
       vorname: p.vorname,
       nachname: p.nachname,
+      vulgoname: p.vulgoname,
       rufname: p.rufname,
       weitereNamen: p.weitereNamen,
       namen: namen(p),

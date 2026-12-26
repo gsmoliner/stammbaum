@@ -320,6 +320,50 @@ test("gelöschte Datei: es entsteht kein zweiter Stammbaum", async ({ page, goog
   await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
 });
 
+test("Vulgonamen: Umstellung meldet sich, sichert vorher, einzeln zurücknehmbar; Hof auswählen", async ({ page, google }) => {
+  await beginneMitMuster(page, google);
+  const datei = google.finde("stammbaum.json")[0]!;
+  const alt = JSON.parse(datei.inhalt) as { schemaVersion: number; personen: Record<string, { vorname: string; nachname: string }> };
+  const hofbauern = Object.values(alt.personen).filter((p) => ["Friedrich", "Monika"].includes(p.vorname));
+  expect(hofbauern).toHaveLength(2);
+  for (const p of hofbauern) p.nachname += " vlg. Hofbauer";
+  google.aendere(datei.id, JSON.stringify({ ...alt, schemaVersion: 7 }));
+  await page.reload();
+  const hinweis = page.getByRole("region", { name: "Neu: Vulgonamen" });
+  await expect(hinweis).toContainText("Bei 2 Personen");
+  await pruefeLesbarkeit(page);
+  await hinweis.getByRole("link", { name: "Liste ansehen" }).click();
+  await expect(titel(page, "Vulgonamen")).toBeVisible();
+  await expect(page.getByText(/^Nachname: .* · Vulgoname: Hofbauer$/)).toHaveCount(2);
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: /^Zurücknehmen bei Friedrich / }).click();
+  await expect(page.getByText("Zurückgenommen, steht wieder im Nachnamen")).toBeVisible();
+  // Die Fassung davor liegt unverändert in den Sicherungen, bevor die neue hochgeladen wird.
+  await expect.poll(() => google.finde(/^stammbaum-vor-umstellung-/).length).toBe(1);
+  expect(google.finde(/^stammbaum-vor-umstellung-/)[0]!.inhalt).toContain("vlg. Hofbauer");
+  await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).click();
+  await expect(page.getByText(/^Nachname: .* · Vulgoname: Hofbauer$/)).toHaveCount(2);
+
+  await page.getByRole("link", { name: /Monika .* vlg\. Hofbauer$/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Monika .* vlg\. Hofbauer/ })).toBeVisible();
+  await page.getByRole("link", { name: "alle 2 Personen" }).click();
+  await expect(titel(page, "Alle Personen")).toBeVisible();
+  await expect(page.getByText("2 Personen", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Vulgoname (Hof)")).toHaveValue("Hofbauer");
+  await pruefeLesbarkeit(page);
+  await page.goto("./#/");
+  await expect(hinweis).toHaveCount(0);
+});
+
+test("Vulgoname beim Bearbeiten, mitgetipptes „vlg.“ zählt nicht", async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("beispiel", "1"));
+  await page.goto("./#/person/p_monika/bearbeiten");
+  await page.getByLabel("Vulgoname (Hofname)").fill("vlg. Hofbauer");
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Monika .* vlg\. Hofbauer$/ })).toBeVisible();
+});
+
 test("Verlauf: zurück zu einem früheren Stand, ältere Datei wird vorher aufgehoben", async ({ page, google }) => {
   await beginneMitMuster(page, google);
   await expect.poll(() => google.finde(/^stammbaum-.*\.json$/).length).toBe(1);

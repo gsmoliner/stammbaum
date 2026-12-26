@@ -105,6 +105,7 @@ function benenne(vorher: Stammbaum, nachher: Stammbaum, weg: Rueckweg): string |
 export const FELDER: Record<string, string> = {
   vorname: "Vorname",
   nachname: "Nachname",
+  vulgoname: "Vulgoname",
   rufname: "Rufname",
   weitereNamen: "Weitere Namen",
   titel: "Titel",

@@ -13,13 +13,16 @@ export const EREIGNIS_NAMEN: Record<EreignisArt, string> = {
   sonstiges: "Ereignis",
 };
 
+/** „vlg. Hofbauer“, hinter dem Nachnamen. */
+export const vulgozusatz = (person: Person) => person.vulgoname && `vlg. ${person.vulgoname}`;
+
 export function vollerName(person: Person): string {
-  return [person.titel, person.vorname, person.nachname].filter(Boolean).join(" ") || "Ohne Namen";
+  return [person.titel, person.vorname, person.nachname, vulgozusatz(person)].filter(Boolean).join(" ") || "Ohne Namen";
 }
 
 /** Ohne Titel, für Listen und Baumkästchen. */
 export function kurzName(person: Person): string {
-  return [person.vorname, person.nachname].filter(Boolean).join(" ") || "Ohne Namen";
+  return [person.vorname, person.nachname, vulgozusatz(person)].filter(Boolean).join(" ") || "Ohne Namen";
 }
 
 export function ereignis(datensatz: { ereignisse: Ereignis[] }, art: EreignisArt): Ereignis | undefined {

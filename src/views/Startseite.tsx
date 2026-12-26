@@ -9,6 +9,7 @@ import { PersonenSuche, SuchDialog } from "@/components/PersonenSuche";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { Sicherungserinnerung } from "@/components/Sicherungserinnerung";
+import { VulgoHinweis } from "@/components/VulgoHinweis";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { kurzName, lebenszeile, vollerName } from "@/model/abfragen";
@@ -80,6 +81,7 @@ export function Startseite() {
         </p>
       ))}
 
+      {!beispiel && <VulgoHinweis />}
       {!beispiel && <Sicherungserinnerung />}
 
       {/* Darunter steht dieselbe Suche schon oben auf jeder Seite. */}

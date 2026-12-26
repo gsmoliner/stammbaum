@@ -347,6 +347,13 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - „Foto aufnehmen“ bei Fotos, Dokumenten und im Ergänzungslink: am Handy und Tablet mit der Kamera-App, am Computer in
   einem Fenster mit dem Bild der Webcam (Auslösen, „Noch einmal“, Übernehmen). Nach dem Schließen ist sie aus.
 
+### Vulgoname (Hofname)
+- Eigenes Feld beim Bearbeiten. Überall, wo der Name steht, folgt er dem Nachnamen: „Anna Muster vlg. Hofbauer“. Die Suche findet beides.
+- „Alle Personen“ lässt sich auf einen Hof einschränken; von der Personenkarte führt „alle 7 Personen“ dorthin.
+- Hofnamen im Nachnamen („vlg.“, „vulgo“) übernimmt die App beim Umstellen und beim Einlesen von selbst. Steht dahinter noch anderes
+  (Zahl, Beistrich, „geb.“), bleibt der Name unverändert. Die Startseite weist einmal darauf hin; die Liste zeigt jede Änderung, jede ist
+  einzeln zurücknehmbar. Notizen bleiben unberührt.
+
 ### Namensänderungen
 - Eigener Abschnitt „Namensänderungen“ beim Bearbeiten: neuer Nachname, Anlass (Heirat, Scheidung, Adoption, amtliche
   Änderung, andere Schreibweise oder nicht bekannt), Datum; mehrere möglich. „Weitere Namen“ bleibt für alles Freie.

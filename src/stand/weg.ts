@@ -78,6 +78,7 @@ const SEITEN: Record<string, string> = {
   "/zahlen": "Zurück zu „Familie in Zahlen“",
   "/karte": "Zurück zur Karte",
   "/verlauf": "Zurück zum Änderungsverlauf",
+  "/vulgonamen": "Zurück zu den Vulgonamen",
   "/orte": "Zurück zu „Orte zuordnen“",
   "/faecher": "Zurück zu den Schaubildern",
   "/zeitleiste": "Zurück zur Zeitleiste",

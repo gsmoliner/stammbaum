@@ -86,6 +86,7 @@ const SEITEN: [muster: string, name: string][] = [
   ["/vorlesen/:id", "Eintrag vorlesen lassen"],
   ["/wikitree/:id?", "WikiTree-Suche"],
   ["/verlauf", "Änderungsverlauf"],
+  ["/vulgonamen", "Vulgonamen"],
   ["/orte", "Orte"],
   ["/orte/:schluessel", "Ort zuordnen"],
   ["/einstellungen", "Einstellungen"],
