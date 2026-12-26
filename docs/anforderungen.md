@@ -182,7 +182,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     und trägt „2×“; ein Klick darauf springt zur anderen Stelle. Beim Paar bleibt die Familie des Mannes verbunden. Gezählt
     wird jeder einmal, „Im Baum suchen“ führt zur Stelle bei den Eltern. Das Poster druckt die gewählte Ansicht.
 - **Schaubilder** (so heißt der Menüpunkt), beginnt mit dem **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
-  - **Ring:** Vorfahren rundherum im Vollkreis, die Person in der Mitte.
+  - Über jedem steht dieselbe Zeile wie beim Stammbaum: Umschalter, „von [Name]“ grün hinterlegt, Zahl der Generationen
+    oder Plätze, „Andere Person“, „Drucken“. Beim Wechseln ändert nichts davon seinen Platz, Hinweise stehen unter dem Bild.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
     die väterliche Seite links und die mütterliche rechts.
   - **Doppelfächer:** oben die Vorfahren als Halbkreis, unten die Nachkommen; wer mehr Nachkommen hat, bekommt mehr Platz,
@@ -194,10 +195,15 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   - **Herkunft:** Orte der Vorfahren je Generation als Strom, der bei der Person endet. Jeder Elternteil zählt halb so
     viel wie das Kind, die Farbe zeigt, wo ein Strom entspringt (beim jeweils ältesten bekannten Vorfahren). Es zählt der
     Geburtsort, sonst Taufe, Wohnort, Firmung, Tod oder Begräbnis; ein Ort zeigt auf Wunsch, wer dahintersteht.
-  - **Jahresringe:** der ganze Stammbaum als Baumscheibe, ein Ring je Jahrzehnt, breiter bei mehr Geburten; Geburten und
-    Hochzeiten als Punkte beim Tag im Jahr, die Weltkriege dunkel, die gewählte Person mit Hochzeiten und Kindern
-    beschriftet. Druckt als Poster in A4, A3 oder A2; für Gäste Ausgeblendete fehlen.
-- Am Handy sind Fächer, Ring, Doppelfächer, Herkunft und Jahresringe zu Beginn ganz zu sehen, Leiter und Lebenslinien beginnen
+  - **Im gleichen Alter:** die Person und ihre Vorfahren (1–5 Generationen) als Karten, ein Regler von 0 bis 100 Jahren
+    mit Abspielen stellt alle auf dasselbe Alter. Jede Karte nennt das Jahr, ob verheiratet, verwitwet oder geschieden,
+    Kinder und Eltern und was gerade in diesem Lebensjahr geschah, darunter das ganze Leben als Strich. Verstorbene
+    verblassen. Fehlt der Tod, endet die Karte beim letzten bekannten Ereignis; ohne Geburtsjahr fehlt sie.
+  - **Familientisch:** Regler über die Jahre; die 8 bis 32 nächsten Verwandten, die laut Stammbaum in dem Jahr lebten,
+    sitzen mit ihrem Alter an einer Tafel, Familien nebeneinander in einer Farbe, Kinder auf kleineren Stühlen. Wer in
+    dem Jahr gestorben ist, hat einen leeren Stuhl. Bei wem nicht bekannt ist, ob er noch lebte, der sitzt nicht dabei,
+    ein Satz nennt die Zahl.
+- Am Handy sind Fächer, Doppelfächer und Herkunft zu Beginn ganz zu sehen, Leiter und Lebenslinien beginnen
   lesbar in der Mitte. Die Leiste zum Zoomen steht unter dem Bild.
 - Druckbar: „Drucken“ setzt Stammbaum und Fächer auf eine Seite A4 quer (A3 über die Skalierung im Druckdialog).
 
@@ -239,8 +245,22 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   geschieden) und Todestage. Für Gäste ausgeblendete Personen fehlen wie im Familienbuch.
 - **Kalenderdatei** (`geburtstage.ics`): ganztägige, jährliche Einträge mit dem Jahr im Titel, Erinnerung am Vortag um 9 Uhr
   auf Wunsch. Eine Momentaufnahme, kein Abo.
-- **Jahreskalender** zum Drucken: ein Blatt A4 quer je Monat, mit dem Alter, das jemand wird.
+- **„Jahr“** neben „Monat“ (am Handy „Als Nächstes“): alle zwölf Monate als Kästen mit Tag, Name und Alter, am Handy
+  untereinander. Am PC führt der Monatsname zum Monatsblatt. Beim Öffnen steht der Monat da.
+- **Jahreskalender** zum Drucken, A4 quer, mit dem Alter, das jemand wird: ein Blatt je Monat oder das ganze Jahr auf einem.
+  Passt es dort nicht in lesbarer Schrift (mindestens 8 Punkt), werden es zwei Blätter, je ein halbes Jahr, bei sehr vielen Einträgen mehr.
 - Der 29. Februar steht in Jahren ohne Schalttag am 1. März, wie auf der Startseite.
+
+### Fotowand
+- Am PC von der Startseite aus, am Handy unter „Mehr“, bei Gästen im Menü: alle Fotos auf einer Seite, die früh Geborenen zuerst, mit Namen und Titel. Dokumente
+  fehlen. Ein Klick führt zur Person; sind mehrere darauf, fragt ein Fenster mit dem großen Bild, zu wem.
+- Danach kommen Fotos, die nur zu einem Hof gehören; sie führen zum Hof. Fotos ohne beides stehen am Schluss und öffnen das Fenster zum Zuordnen. Fehlt zu Fotonamen das Bild, steht dabei, bei wie vielen.
+
+### Familie in Zahlen
+- Am PC von der Startseite aus, am Handy unter „Mehr“, bei Gästen im Menü: je drei älteste Lebende und längste Leben, die
+  häufigsten ersten Vornamen, die größten Geschwisterscharen, das durchschnittliche Alter beim Tod je Jahrhundert.
+- Gerechnet wird nur mit brauchbaren Angaben: Alter über 110 gelten als Tippfehler, ein Jahrhundert braucht drei Personen.
+  Abschnitte ohne Angaben entfallen. Für Gäste ausgeblendete Personen fehlen.
 
 ### Diashow
 - Vollbild für den Fernseher: Personen mit Foto, Lebensdaten und Auszug der Geschichte als Diashow,
@@ -386,20 +406,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   alles als Text kopierbar. „Alles löschen“ entfernt nach einer Rückfrage Aufzeichnungen und Vorschläge aller Geräte endgültig, einzelne Vorschläge
   gehen mit „Erledigt, löschen“ weg. Ergänzungen und Leseaufträge bleiben unberührt, aufgezeichnet wird weiter.
 
-### Bei WikiTree suchen
-- Auf der Personenkarte Verstorbener, vorausgefüllt mit Vorname, Nachname und einem Jahr, oder über das Menü
-  („WikiTree-Suche“) frei ohne Person. Alle Felder (auch Sterbejahr, Geburtsort) sind änderbar, ein Name genügt. Hinaus geht
-  nur, was in den Feldern steht, und erst auf Knopfdruck. Hinweis: nicht nach Lebenden suchen. Stichwörter kann WikiTree nicht.
-- Von der Person aus zeigt „Weitere Ergebnisse“ auf Wunsch auch, was kaum übereinstimmt. Die freie Suche vergleicht nicht
-  und merkt keinen Link.
-- „Könnte passen“ nur, wenn Name und Daten zusammenpassen; andere Schreibweisen (Joseph, Matthias) zählen mit und
-  werden als „nur ähnlich“ samt beiden Namen genannt. Verglichen wird mit dem Geburtsnamen, der spätere Name dort zählt nur
-  gegen einen eingetragenen Ehenamen. Abweichende Tage und Orte blenden nichts aus, sondern
-  stehen dabei („Sterbetag 3 Monate anders“) und reihen den Treffer weiter unten ein. Ein gleiches
-  Datum bei anderem Namen zählt nicht. „Passt nicht“ blendet einen Treffer dauerhaft aus.
-- „Verwandte zeigen“ nennt Eltern, Geschwister, Partner und Kinder und ob sie wohl schon im Stammbaum stehen. Übernommen
-  wird nichts: Was stimmt, trägt man selbst ein. „Link merken“ schreibt die Adresse in die vertrauliche Notiz.
-- Geht nur an der Hauptadresse und mit Internet, nicht für Gäste.
+### Bei FamilySearch suchen
+- Auf der Personenkarte Verstorbener, nicht für Gäste: öffnet die Suche von FamilySearch in einem neuen Fenster, vorausgefüllt mit
+  erstem Vornamen, Geburtsnamen (ohne Vulgonamen), einem Zeitraum um das Geburtsjahr (sonst Sterbejahr) und „Kärnten, Österreich“ als
+  beliebigem Ort. Unscharfe Daten suchen weiter. Dort lässt sich alles ändern.
+- Ohne Anmeldung zeigt FamilySearch nur einen kleinen Teil der Treffer oder gar keine; das steht unter dem Knopf.
+- Die App bekommt nichts zurück und übernimmt nichts. Früher gemerkte Links zu WikiTree bleiben in der vertraulichen Notiz.
 
 ### Funde aus der Recherche
 - „Ergänzungen“ → „Funde ansehen“: eine Datei mit Funden einlesen und einzeln durchsehen. Nur für den Eigentümer, mit Google

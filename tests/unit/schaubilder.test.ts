@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import { nachkommenIds, vorfahrenIds } from "@/model/abfragen";
 import { berechneHerkunft, generationsname, herkunftsort } from "@/model/herkunft";
-import { BLATT, berechneJahresringe } from "@/model/jahresringe";
 import { berechneLebenslinien, lebensspanne } from "@/model/lebenslinien";
 import type { Person, Stammbaum } from "@/model/typen";
 import { baum } from "./muster";
@@ -67,29 +66,4 @@ test("Herkunft: Hausnummer, Land und Vulgoname gehören nicht zum Ort, dieselbe 
 
 test("Generationen heißen wie im Alltag", () => {
   expect([1, 2, 3, 4, 5].map(generationsname)).toEqual(["Eltern", "Großeltern", "Urgroßeltern", "Ururgroßeltern", "3× Urgroßeltern"]);
-});
-
-test("Jahresringe: lückenlos nach außen, mehr Geburten ergeben breitere Ringe", () => {
-  const { ringe, punkte, geburten, ohneTag, kriege } = berechneJahresringe(baum, p("p_karl"), 2026);
-  ringe.slice(1).forEach((r, i) => {
-    expect(r.innen).toBeCloseTo(ringe[i]!.aussen);
-    expect(r.jahrzehnt).toBe(ringe[i]!.jahrzehnt + 10);
-  });
-  expect(ringe.at(-1)!.jahrzehnt).toBe(2020);
-  expect(ringe.at(-1)!.aussen).toBeCloseTo(BLATT.holz);
-  expect(summe(ringe.map((r) => r.geburten))).toBe(geburten);
-  const nachZahl = [...ringe].sort((a, b) => a.geburten - b.geburten);
-  expect(nachZahl.at(-1)!.aussen - nachZahl.at(-1)!.innen).toBeGreaterThan(nachZahl[0]!.aussen - nachZahl[0]!.innen);
-  expect(punkte.filter((x) => x.art === "geburt")).toHaveLength(geburten - ohneTag);
-  // 21. Juni: fast am unteren Ende.
-  const karl = punkte.find((x) => x.nah === "selbst")!;
-  expect(karl.winkel).toBeCloseTo(Math.PI * (5 / 6 + 20 / 186), 2);
-  expect(punkte.filter((x) => x.nah === "kind")).toHaveLength(4);
-  expect(kriege.map((k) => k.name)).toEqual(["Erster Weltkrieg", "Zweiter Weltkrieg"]);
-});
-
-test("Jahresringe eines leeren Stammbaums stürzen nicht ab", () => {
-  const { ringe, punkte } = berechneJahresringe({ ...baum, personen: {}, familien: {} }, undefined, 2026);
-  expect(ringe).toHaveLength(1);
-  expect(punkte).toEqual([]);
 });

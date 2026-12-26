@@ -322,6 +322,8 @@ test("gelöschte Datei: es entsteht kein zweiter Stammbaum", async ({ page, goog
 
 test("Vulgonamen: Umstellung meldet sich, sichert vorher, einzeln zurücknehmbar; Hof auswählen", async ({ page, google }) => {
   await beginneMitMuster(page, google);
+  // Wie bei „gelöschte Datei“: erst neu laden, wenn sich die App die Datei gemerkt hat.
+  await expect.poll(() => google.finde(/^stammbaum-.*\.(json|ged)$/).length).toBe(2);
   const datei = google.finde("stammbaum.json")[0]!;
   const alt = JSON.parse(datei.inhalt) as { schemaVersion: number; personen: Record<string, { vorname: string; nachname: string }> };
   const hofbauern = Object.values(alt.personen).filter((p) => ["Friedrich", "Monika"].includes(p.vorname));
