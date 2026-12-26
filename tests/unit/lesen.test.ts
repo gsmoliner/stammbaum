@@ -5,7 +5,10 @@ import { onRequest as nutzung } from "../../functions/api/nutzung/[[weg]]";
 import { CODE, FalscherSpeicher, LESE_CODE } from "../kasten";
 import { ereignis, elternVon } from "@/model/abfragen";
 import { zeigeDatum } from "@/model/datum";
-import { liesLesung, type Auftrag, type Leseauftrag, type Lesung } from "@/model/lesung";
+import { umbrich } from "@/lib/lesebild";
+import { hindernisFuerGaeste, lesungsbildId } from "@/model/dokumente";
+import { fuegeFotosHinzu } from "@/model/fotos";
+import { feldZu, liesLesung, type Auftrag, type Leseauftrag, type Lesung } from "@/model/lesung";
 import { beauftrage, bestaetige, punkteVon } from "@/model/lesungspunkte";
 import type { Person, Stammbaum } from "@/model/typen";
 import { baum, urheber, verknuepfungsfehler } from "./muster";
@@ -151,4 +154,29 @@ test("Hochzeit nur bei passender Ehe; Auftrag nennt keine Lebenden", () => {
   const theresia = Object.values(baum.personen).find((p) => p.vorname === "Theresia")!;
   const lebt = { ...baum, personen: { ...baum.personen, [theresia.id]: { ...theresia, ereignisse: [] } } };
   expect(beauftrage(lebt, johann, undefined).bekannt.join("\n")).not.toContain("Theresia");
+});
+
+test("Felder: nur gültige Stellen im Foto, Angaben finden ihr Feld", () => {
+  const feld = { titel: "Kind", text: "Johannes", flaechen: [[0, 10, 500, 200]], zu: ["taufe", "geburt.datum"], fremd: 1 };
+  const { felder } = liesLesung({ ...LESUNG, felder: [feld, { ...feld, art: "vater", titel: "Vater", zu: ["vater", "taufe.paten"] }] });
+  expect(felder![0]).toEqual({ art: "anderes", titel: "Kind", text: "Johannes", flaechen: [[0, 10, 500, 200]], zu: ["taufe", "geburt.datum"] });
+  expect(["taufe.datum", "taufe.paten", "geburt.datum", "geburt.ort", "vater"].map((a) => feldZu(felder!, a))).toEqual([0, 1, 0, undefined, 1]);
+  for (const flaechen of [undefined, [], [[0, 0, 1200, 5]], [[500, 0, 100, 5]], [[1, 2, 3]], [["0", 0, 5, 5]], "x"]) {
+    expect(() => liesLesung({ ...LESUNG, felder: [{ ...feld, flaechen }] })).toThrow("felder[0].flaechen");
+  }
+  expect(() => liesLesung({ ...LESUNG, felder: [{ ...feld, text: " " }] })).toThrow("titel und text");
+  expect(() => liesLesung({ ...LESUNG, felder: [{ ...feld, art: "onkel" }] })).toThrow("felder[0].art");
+});
+
+test("Bild: Zeilen umbrechen, ohne etwas zu verlieren", () => {
+  const miss = (t: string) => t.length;
+  expect(umbrich("eins zwei drei\n\nvier", 9, miss)).toEqual(["eins zwei", "drei", "", "vier"]);
+  expect(umbrich("a abcdefghij b", 4, miss)).toEqual(["a", "abcd", "efgh", "ij b"]);
+});
+
+test("Aufbereitetes Bild sehen Gäste auch mit Freigabe nicht", () => {
+  const dokument = { art: "urkunde", format: "bild", groesse: 1, frei: true } as const;
+  const lege = (id: string) => fuegeFotosHinzu(baum, [{ id, dateiname: "x.jpg", personId: "p_johann", dokument }], urheber).medien[id]!;
+  expect(hindernisFuerGaeste(baum, lege("m_anderes"))).toBeUndefined();
+  expect(hindernisFuerGaeste(baum, lege(lesungsbildId(ID())))).toContain("Kirchenbüchern");
 });

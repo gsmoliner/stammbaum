@@ -33,6 +33,23 @@ export interface Elternteil {
   beruf?: string;
 }
 
+export const FELDARTEN = ["person", "vater", "mutter", "grosseltern", "nachtrag", "anderes"] as const;
+
+/** Rechteck im Foto: links, oben, rechts, unten in Tausendsteln der Breite und Höhe. */
+export type Flaeche = [number, number, number, number];
+
+/** Ein nummeriertes Feld im Foto: was dort steht. */
+export interface Lesefeld {
+  /** Bestimmt nur die Farbe. */
+  art: (typeof FELDARTEN)[number];
+  titel: string;
+  text: string;
+  /** Mehrere, wenn sich eine Stelle nicht mit einem Rechteck fassen lässt. */
+  flaechen: Flaeche[];
+  /** Welche Angaben hier stehen, benannt wie bei `unsicher`. */
+  zu?: string[];
+}
+
 export interface Lesung {
   v: 1;
   /** `false`, wenn auf dem Bild nichts zu entziffern war; `hinweis` sagt dann, warum. */
@@ -50,6 +67,7 @@ export interface Lesung {
   mutter?: Elternteil;
   /** Schlecht lesbare Angaben, etwa „geburt.datum“, „beruf“, „vater“. */
   unsicher?: string[];
+  felder?: Lesefeld[];
 }
 
 export interface Leseauftrag {
@@ -64,6 +82,8 @@ export class UngueltigeLesung extends Error {
 
 const KURZ = 300;
 const LANG = 6000;
+const FELDER = 20;
+const FLAECHEN = 6;
 const LEBENSEREIGNISSE = ["geburt", "taufe", "tod", "begraebnis"] as const;
 /** Der Stammbaum nähme auch Freitext, aber der käme hier nur aus einem Lesefehler. */
 const DATUM = /^((um|vor|nach) )?((\d{1,2}\.)?\d{1,2}\.)?\d{4}$/;
@@ -95,6 +115,13 @@ export function liesLesung(roh: unknown): Lesung {
     return da.length ? (Object.fromEntries(da) as T) : undefined;
   };
 
+  const liste = (w: unknown, feld: string, n: number): unknown[] => {
+    if (w === undefined || w === null) return [];
+    if (!Array.isArray(w)) throw fehler(`${feld}: Liste erwartet`);
+    if (w.length > n) throw fehler(`${feld}: höchstens ${n}`);
+    return w;
+  };
+
   const o = objekt(roh, "Antwort");
   if (!o || o.v !== 1) throw fehler("v: 1 erwartet");
   if (typeof o.lesbar !== "boolean") throw fehler("lesbar: true oder false erwartet");
@@ -120,6 +147,22 @@ export function liesLesung(roh: unknown): Lesung {
   const h = objekt(o.heirat, "heirat") ?? {};
   if (o.unsicher !== undefined && !Array.isArray(o.unsicher)) throw fehler("unsicher: Liste erwartet");
   const unsicher = ((o.unsicher as unknown[] | undefined) ?? []).slice(0, 30).flatMap((u) => text(u, "unsicher", 40) ?? []);
+  const felder = liste(o.felder, "felder", FELDER).map((roh, i): Lesefeld => {
+    const wo = `felder[${i}]`;
+    const f = objekt(roh, wo) ?? {};
+    const [titel, inhalt] = [text(f.titel, `${wo}.titel`, 40), text(f.text, `${wo}.text`, 1000)];
+    if (!titel || !inhalt) throw fehler(`${wo}: titel und text nötig`);
+    const flaechen = liste(f.flaechen, `${wo}.flaechen`, FLAECHEN).map((r): Flaeche => {
+      const [l, ob, re, u] = Array.isArray(r) && r.length === 4 && r.every((n) => typeof n === "number" && n >= 0 && n <= 1000) ? (r as Flaeche) : [0, 0, 0, 0];
+      if (l >= re || ob >= u) throw fehler(`${wo}.flaechen: [links, oben, rechts, unten] in Tausendsteln von 0 bis 1000 erwartet`);
+      return [l, ob, re, u];
+    });
+    if (!flaechen.length) throw fehler(`${wo}.flaechen: fehlt`);
+    const zu = liste(f.zu, `${wo}.zu`, 20).flatMap((z) => text(z, `${wo}.zu`, 40) ?? []);
+    const art = f.art === undefined ? "anderes" : FELDARTEN.find((a) => a === f.art);
+    if (!art) throw fehler(`${wo}.art: ${FELDARTEN.join(", ")} erwartet`);
+    return { art, titel, text: inhalt, flaechen, ...(zu.length && { zu }) };
+  });
   return ohneLeere({
     v: 1 as const,
     lesbar: true,
@@ -129,5 +172,14 @@ export function liesLesung(roh: unknown): Lesung {
     vater: eltern("vater"),
     mutter: eltern("mutter"),
     unsicher: unsicher.length ? unsicher : undefined,
+    felder: felder.length ? felder : undefined,
   })!;
+}
+
+/** An welcher Stelle der Liste das Feld zu einer Angabe steht. „taufe“ gilt auch für „taufe.datum“. */
+export function feldZu(felder: Lesefeld[], angabe: string): number | undefined {
+  const mit = (name: string) => felder.findIndex((f) => f.zu?.includes(name));
+  const genau = mit(angabe);
+  const stelle = genau >= 0 ? genau : mit(angabe.split(".")[0]!);
+  return stelle >= 0 ? stelle : undefined;
 }

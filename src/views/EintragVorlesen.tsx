@@ -1,8 +1,9 @@
-import { Check, ClipboardPaste, ImageUp, RotateCcw, ScanText, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Check, ClipboardPaste, Download, ImageUp, RotateCcw, ScanText, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState, type DragEvent } from "react";
 import { Link, useParams } from "react-router";
 import { BriefkastenCode } from "@/components/BriefkastenCode";
 import { FotoAufnehmen } from "@/components/FotoAufnehmen";
+import { Feldnummer, Lesefoto } from "@/components/Lesefoto";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { Vorlesen } from "@/components/Vorlesen";
 import {
@@ -12,13 +13,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { hatMaus } from "@/lib/anzeige";
+import { speichereDatei, tagesstempel } from "@/lib/ausgabe";
 import { verkleinere } from "@/lib/bild";
 import { BriefkastenFehler } from "@/lib/briefkasten";
+import { zeichneLesebild } from "@/lib/lesebild";
 import { LesenFehler } from "@/lib/lesen";
 import { cn } from "@/lib/utils";
 import { kurzName, lebtVielleicht, vollerName } from "@/model/abfragen";
+import { lesungsbildId } from "@/model/dokumente";
+import { aendereFoto, fuegeFotosHinzu } from "@/model/fotos";
 import { pruefeLink } from "@/model/kirchenbuch";
-import type { Leseauftrag } from "@/model/lesung";
+import { feldZu, type Leseauftrag } from "@/model/lesung";
 import { beauftrage, bestaetige, punkteVon } from "@/model/lesungspunkte";
 import type { Person } from "@/model/typen";
 import { useStand, type DriveZugang } from "@/stand/kontext";
@@ -218,8 +223,8 @@ function Abgeben({ person, lesen, onFertig }: { person: Person; lesen: DriveZuga
 }
 
 /** Lädt das Bild aus dem Briefkasten; fehlt es, bleibt der Text trotzdem lesbar. */
-function useLesebild(id: string, lesen: DriveZugang["lesen"]): string | undefined {
-  const [adresse, setzeAdresse] = useState<string>();
+function useLesebild(id: string, lesen: DriveZugang["lesen"]): { blob: Blob; adresse: string } | undefined {
+  const [bild, setzeBild] = useState<{ blob: Blob; adresse: string }>();
   const hole = useRef(lesen.bild);
   useEffect(() => {
     let weg = false;
@@ -227,14 +232,14 @@ function useLesebild(id: string, lesen: DriveZugang["lesen"]): string | undefine
     hole.current(id).then((blob) => {
       if (weg) return;
       neu = URL.createObjectURL(blob);
-      setzeAdresse(neu);
+      setzeBild({ blob, adresse: neu });
     }, () => {});
     return () => {
       weg = true;
       if (neu) URL.revokeObjectURL(neu);
     };
   }, [id]);
-  return adresse;
+  return bild;
 }
 
 /** Löscht Bild und Text im Briefkasten. */
@@ -263,7 +268,7 @@ function Wartet({ auftrag: { id, auftrag }, lesen }: { auftrag: Leseauftrag; les
       <h2 className="text-2xl font-semibold">Dein Eintrag wird gelesen</h2>
       <p role="status" className="mt-2 text-lg">Das dauert meist einen halben Tag. Du brauchst nicht zu warten: Auf der Startseite steht dann „Dein Eintrag ist gelesen“.</p>
       <p className="mt-1 text-muted-foreground">Abgegeben am {new Date(auftrag.zeit).toLocaleString("de-AT", { dateStyle: "long", timeStyle: "short" })}</p>
-      {bild && <img src={bild} alt="Foto des Eintrags" className="mt-4 max-h-[40dvh] rounded-lg bg-muted object-contain" />}
+      {bild && <img src={bild.adresse} alt="Foto des Eintrags" className="mt-4 max-h-[40dvh] rounded-lg bg-muted object-contain" />}
       <Button variant="outline" className="mt-4" disabled={arbeitet} onClick={entferne}>Doch nicht vorlesen</Button>
       <p role="alert" className={fehler ? "mt-3 font-medium text-destructive" : undefined}>{fehler}</p>
     </section>
@@ -288,10 +293,20 @@ const merkeNein = (id: string, liste: string[]) => {
 };
 const vergissNein = (id: string) => localStorage.removeItem(NEIN + id);
 
+const ZEILE = "flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-lg px-2 py-1.5 text-left leading-snug outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring";
+const BILDFEHLER = {
+  "": "",
+  ablegen: "Das Bild ließ sich nicht ablegen. Bitte versuche es noch einmal; deine bestätigten Angaben sind schon eingetragen.",
+  speichern: "Das Bild ließ sich nicht erstellen. Bitte prüfe die Internetverbindung und versuche es noch einmal.",
+};
+const dateiname = (person: Person) => `Kirchenbuch ${kurzName(person).replace(/[\\/:*?"<>|]/g, "")} ${tagesstempel()}.jpg`;
+
 function Antwort({ person, auftrag, lesen }: { person: Person; auftrag: Leseauftrag; lesen: DriveZugang["lesen"] }) {
-  const { baum, aendere } = useStand();
+  const { baum, aendere, fotos } = useStand();
   const bild = useLesebild(auftrag.id, lesen);
-  const [gross, setzeGross] = useState(false);
+  const [auswahl, setzeAuswahl] = useState<number>();
+  const [zeichnet, setzeZeichnet] = useState(false);
+  const [bildfehler, setzeBildfehler] = useState<"" | "ablegen" | "speichern">("");
   const [frage, setzeFrage] = useState(false);
   const { arbeitet, fehler, entferne } = useEntfernen(auftrag.id, lesen);
   const [nein, setzeNein] = useState(() => liesNein(auftrag.id));
@@ -308,21 +323,56 @@ function Antwort({ person, auftrag, lesen }: { person: Person; auftrag: Leseauft
     setzeNein(neu);
   };
   const offen = alle.filter((p) => lageVon(p.id) === "offen").length;
-  const foto = bild && (
-    <div>
-      <div className="max-h-[70dvh] overflow-auto rounded-lg bg-muted" tabIndex={0} role="group" aria-label="Foto des Eintrags, verschiebbar">
-        <img src={bild} alt="Foto des Eintrags" className={gross ? "w-[220%] max-w-none" : "w-full"} />
-      </div>
-      <Button variant="outline" className="mt-2" aria-pressed={gross} onClick={() => setzeGross(!gross)}>{gross ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}{gross ? "Verkleinern" : "Vergrößern"}</Button>
-    </div>
-  );
+  const felder = lesung.felder ?? [];
+  const waehle = (stelle: number | undefined) => setzeAuswahl((alt) => (alt === stelle ? undefined : stelle));
+
+  const zeichne = async () =>
+    zeichneLesebild(bild?.blob ?? (await lesen.bild(auftrag.id)), lesung, {
+      name: vollerName(person),
+      link: auftrag.auftrag.link,
+      durchgesehen: !offen,
+      falsch: alle.filter((p) => lageVon(p.id) === "nein").map(({ id, titel, neu }) => ({ id, titel, neu })),
+    });
+  const speichereBild = async () => {
+    setzeZeichnet(true);
+    setzeBildfehler("");
+    try {
+      speichereDatei(await zeichne(), dateiname(person));
+    } catch {
+      setzeBildfehler("speichern");
+    }
+    setzeZeichnet(false);
+  };
+  /** Erst wenn das Bild sicher in diesem Browser liegt, wird im Briefkasten gelöscht. */
+  const schliesseAb = async () => {
+    const id = lesungsbildId(auftrag.id);
+    // Nach einem Netzfehler beim Löschen liegt es schon bei der Person.
+    if (!baum.medien[id]) {
+      setzeZeichnet(true);
+      setzeBildfehler("");
+      try {
+        const daten = await zeichne();
+        const name = dateiname(person);
+        await fotos.lege([{ id, klein: await verkleinere(daten, LAENGSTE_SEITE), offen: true, original: { daten, name } }]);
+        const dokument = { art: "urkunde", format: "bild", groesse: daten.size } as const;
+        aendere("Bild vom Eintrag unter „Dokumente“ abgelegt", (stand, wer) =>
+          aendereFoto(fuegeFotosHinzu(stand, [{ id, dateiname: name, personId: person.id, dokument }], wer), id, { titel: lesung.titel ?? "Eintrag im Kirchenbuch", personIds: [person.id], hauptfotoVon: [] }, wer));
+      } catch {
+        setzeBildfehler("ablegen");
+        return;
+      } finally {
+        setzeZeichnet(false);
+      }
+    }
+    entferne();
+  };
 
   if (!lesung.lesbar) {
     return (
       <section aria-label="Nicht lesbar" className={KASTEN}>
         <h2 className="text-2xl font-semibold">Der Eintrag war nicht zu lesen</h2>
         <p className="mt-2 text-lg whitespace-pre-line">{lesung.hinweis}</p>
-        <div className="mt-4 max-w-xl">{foto}</div>
+        <div className="mt-4 max-w-xl">{bild && <Lesefoto adresse={bild.adresse} felder={[]} onAuswahl={waehle} />}</div>
         <Button size="lg" className="mt-4" disabled={arbeitet} onClick={entferne}><RotateCcw aria-hidden="true" />Neues Foto abgeben</Button>
         <p role="alert" className={fehler ? "mt-3 font-medium text-destructive" : undefined}>{fehler}</p>
       </section>
@@ -332,8 +382,18 @@ function Antwort({ person, auftrag, lesen }: { person: Person; auftrag: Leseauft
     <section aria-label="Gelesener Eintrag" className={KASTEN}>
       <h2 className="text-2xl font-semibold wrap-break-word">{lesung.titel ?? "Dein Eintrag ist gelesen"}</h2>
       <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">
-        {foto}
-        <div className="min-w-0">
+        {bild && (
+          // Bleibt beim Durchgehen stehen, sonst müsste man zum Vergleichen hin und her rollen.
+          <Lesefoto
+            adresse={bild.adresse}
+            felder={felder}
+            auswahl={auswahl}
+            onAuswahl={waehle}
+            className="sticky top-[calc(var(--wegleiste)+3.25rem)] z-10 rounded-b-lg bg-card pb-2 max-lg:-mx-3 max-lg:px-3 lg:top-[calc(var(--wegleiste)+1rem)] max-lg:[@media(height<40rem)]:static"
+          />
+        )}
+        {/* Mit der Tastatur Angesprungenes darf nicht unter dem stehenden Foto landen. */}
+        <div className="min-w-0 max-lg:[&_button]:scroll-mt-[calc(35dvh+13rem)] max-lg:[&_button]:scroll-mb-28">
           <div className="font-serif text-[1.35rem] leading-[1.7] whitespace-pre-line wrap-break-word">
             <Vorlesen text={lesung.text!} />
             <p>{lesung.text}</p>
@@ -345,54 +405,91 @@ function Antwort({ person, auftrag, lesen }: { person: Person; auftrag: Leseauft
               <p className="font-serif text-lg leading-relaxed whitespace-pre-line wrap-break-word">{lesung.abschrift}</p>
             </details>
           )}
-        </div>
-      </div>
+          {felder.length > 0 && (
+            <>
+              <h3 className="mt-6 font-serif text-2xl font-semibold">Was wo steht</h3>
+              <p className="mt-1">Tippe auf eine Zeile, dann zeigt das Bild die Stelle.</p>
+              <ol className="-mx-2 mt-2 grid gap-1">
+                {felder.map((f, i) => (
+                  <li key={i}>
+                    <button type="button" aria-pressed={auswahl === i} onClick={() => waehle(i)} className={cn(ZEILE, auswahl === i && "bg-accent")}>
+                      <Feldnummer stelle={i} art={f.art} />
+                      <span className="min-w-0 wrap-break-word">
+                        <span className="block font-semibold">{f.titel}</span>
+                        <span className="block whitespace-pre-line">{f.text}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
 
-      <h3 className="mt-8 font-serif text-2xl font-semibold">{alle.length ? "Stimmt das?" : "Nichts Neues für den Stammbaum"}</h3>
-      {alle.length > 0 && <p className="mt-1">Vergleiche mit dem Bild, die KI kann sich verlesen. Eingetragen wird nur, was du bestätigst.</p>}
-      <ul className="mt-2 divide-y">
-        {alle.map((p) => {
-          const lage = lageVon(p.id);
-          return (
-            <li key={p.id} aria-label={p.titel} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
-              <div className="min-w-60 flex-1 leading-snug">
-                <p className="text-muted-foreground">{p.titel}</p>
-                <p className="text-xl font-semibold whitespace-pre-line wrap-break-word">{p.neu}</p>
-                {p.unsicher && lage === "offen" && <p className="font-medium">Schwer zu lesen, bitte genau vergleichen.</p>}
-                {p.bisher && lage === "offen" && <p>Im Stammbaum steht jetzt: {p.bisher}. „Stimmt“ ersetzt das.</p>}
-              </div>
-              {lage === "offen" ? (
-                <div className="flex flex-wrap gap-3 max-sm:w-full max-sm:*:flex-1">
-                  <Button size="lg" aria-label={`${p.titel}: Stimmt`} onClick={() => aendere(`${p.titel} aus dem Kirchenbuch eingetragen`, (s, wer) => bestaetige(s, person.id, auftrag, p.id, wer))}><Check aria-hidden="true" />Stimmt</Button>
-                  <Button size="lg" variant="outline" aria-label={`${p.titel}: Stimmt nicht`} onClick={() => sageNein(p.id, true)}><X aria-hidden="true" />Stimmt nicht</Button>
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center gap-3">
-                  <p className={cn("flex items-center gap-2 font-medium", lage === "ja" && "text-primary")}>{lage === "ja" ? <><Check aria-hidden="true" className="size-5" />Eingetragen</> : "Nicht eingetragen"}</p>
-                  {lage === "nein" && <Button variant="outline" aria-label={`${p.titel}: Noch einmal fragen`} onClick={() => sageNein(p.id, false)}>Noch einmal fragen</Button>}
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {jetzt.hinweise.length > 0 && (
-        <div className="mt-4">
-          <p className="font-semibold">Steht auch im Eintrag</p>
-          <ul className="mt-1 grid gap-2">{jetzt.hinweise.map((h) => <li key={h} className="leading-snug wrap-break-word">{h}</li>)}</ul>
+          <h3 className="mt-8 font-serif text-2xl font-semibold">{alle.length ? "Stimmt das?" : "Nichts Neues für den Stammbaum"}</h3>
+          {alle.length > 0 && <p className="mt-1">Vergleiche mit dem Bild, die KI kann sich verlesen. Eingetragen wird nur, was du bestätigst.</p>}
+          <ul className="mt-2 divide-y">
+            {alle.map((p) => {
+              const lage = lageVon(p.id);
+              const stelle = feldZu(felder, p.id);
+              const angabe = (
+                <span className="min-w-0 flex-1 leading-snug">
+                  <span className="block text-muted-foreground">{p.titel}</span>
+                  <span className="block text-xl font-semibold whitespace-pre-line wrap-break-word">{p.neu}</span>
+                </span>
+              );
+              return (
+                <li key={p.id} aria-label={p.titel} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
+                  <div className="min-w-60 flex-1 leading-snug">
+                    {stelle === undefined ? angabe : (
+                      <button type="button" aria-pressed={auswahl === stelle} onClick={() => waehle(stelle)} className={cn(ZEILE, "-mx-2 w-[calc(100%+1rem)]", auswahl === stelle && "bg-accent")}>
+                        <Feldnummer stelle={stelle} art={felder[stelle]!.art} />
+                        {angabe}
+                        <span className="sr-only">Im Bild zeigen</span>
+                      </button>
+                    )}
+                    {p.unsicher && lage === "offen" && <p className="font-medium">Schwer zu lesen, bitte genau vergleichen.</p>}
+                    {p.bisher && lage === "offen" && <p>Im Stammbaum steht jetzt: {p.bisher}. „Stimmt“ ersetzt das.</p>}
+                  </div>
+                  {lage === "offen" ? (
+                    <div className="flex flex-wrap gap-3 max-sm:w-full max-sm:*:flex-1">
+                      <Button size="lg" aria-label={`${p.titel}: Stimmt`} onClick={() => aendere(`${p.titel} aus dem Kirchenbuch eingetragen`, (s, wer) => bestaetige(s, person.id, auftrag, p.id, wer))}><Check aria-hidden="true" />Stimmt</Button>
+                      <Button size="lg" variant="outline" aria-label={`${p.titel}: Stimmt nicht`} onClick={() => sageNein(p.id, true)}><X aria-hidden="true" />Stimmt nicht</Button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <p className={cn("flex items-center gap-2 font-medium", lage === "ja" && "text-primary")}>{lage === "ja" ? <><Check aria-hidden="true" className="size-5" />Eingetragen</> : "Nicht eingetragen"}</p>
+                      {lage === "nein" && <Button variant="outline" aria-label={`${p.titel}: Noch einmal fragen`} onClick={() => sageNein(p.id, false)}>Noch einmal fragen</Button>}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {jetzt.hinweise.length > 0 && (
+            <div className="mt-4">
+              <p className="font-semibold">Steht auch im Eintrag</p>
+              <ul className="mt-1 grid gap-2">{jetzt.hinweise.map((h) => <li key={h} className="leading-snug wrap-break-word">{h}</li>)}</ul>
+            </div>
+          )}
+          <div className="mt-6 border-t pt-5">
+            <div className="flex flex-wrap gap-3">
+              <Button size="lg" variant={offen ? "outline" : "default"} disabled={arbeitet || zeichnet} onClick={offen ? () => setzeFrage(true) : () => void schliesseAb()}>{offen ? <Trash2 aria-hidden="true" /> : <Check aria-hidden="true" />}{offen ? "Verwerfen" : "Fertig"}</Button>
+              <Button size="lg" variant="outline" disabled={arbeitet || zeichnet} onClick={() => void speichereBild()}><Download aria-hidden="true" />Als Bild speichern</Button>
+              {bildfehler === "ablegen" && <Button size="lg" variant="outline" disabled={arbeitet || zeichnet} onClick={entferne}>Ohne Bild abschließen</Button>}
+            </div>
+            <p className="mt-2 text-muted-foreground">
+              {offen ? "Sobald alles entschieden ist, legt „Fertig“ das Bild mit Feldern und Abschrift" : "„Fertig“ legt das Bild mit Feldern und Abschrift"} bei {kurzName(person)} unter „Dokumente“ ab. Gäste sehen es nicht. Ohne „Fertig“ verschwindet der Eintrag nach 30 Tagen.
+            </p>
+            <p role="alert" className={fehler || bildfehler ? "mt-3 font-medium text-destructive" : undefined}>{fehler || BILDFEHLER[bildfehler]}</p>
+          </div>
         </div>
-      )}
-      <div className="mt-6 border-t pt-5">
-        <Button size="lg" variant={offen ? "outline" : "default"} disabled={arbeitet} onClick={offen ? () => setzeFrage(true) : entferne}>{offen ? <Trash2 aria-hidden="true" /> : <Check aria-hidden="true" />}{offen ? "Verwerfen" : "Fertig"}</Button>
-        <p className="mt-2 text-muted-foreground">Danach sind Bild und Text gelöscht, im Stammbaum bleibt, was du bestätigt hast. Von selbst verschwinden sie nach 30 Tagen.</p>
-        <p role="alert" className={fehler ? "mt-3 font-medium text-destructive" : undefined}>{fehler}</p>
       </div>
       <AlertDialog open={frage} onOpenChange={setzeFrage}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Gelesenen Eintrag verwerfen?</AlertDialogTitle>
             <AlertDialogDescription>
-              {offen === 1 ? "Eine Angabe ist" : `${offen} Angaben sind`} noch nicht entschieden. Bild und Text werden gelöscht und lassen sich nicht zurückholen.
+              {offen === 1 ? "Eine Angabe ist" : `${offen} Angaben sind`} noch nicht entschieden. Bild und Text werden gelöscht, nichts davon kommt unter „Dokumente“, und zurückholen lässt es sich nicht.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
