@@ -141,7 +141,8 @@ test("Menü links kommt ohne Rollen aus: hoch ganz offen, niedrig mit einer offe
   await punkt("Einstellungen").scrollIntoViewIfNeeded();
   await expect(punkt("Einstellungen")).toBeInViewport({ ratio: 1 });
   await expect(punkt("Startseite")).not.toBeInViewport();
-  await page.setViewportSize({ width: 1440, height: 940 });
+  // Mehr als oben: Außer auf der Startseite steht die Schnellsuche mit im Menü, im Beispiel dazu der Hinweis darauf.
+  await page.setViewportSize({ width: 1440, height: 980 });
   await expect(entdecken).toHaveCount(0);
   await expect(punkt("Zeitleiste")).toBeVisible();
 });
