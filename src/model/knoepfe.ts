@@ -9,7 +9,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Am weitesten zurück", "Andere Fassung laden", "Andere Person",
   "Andere Person suchen", "Anderen Namen hinzufügen", "Anderer Vorschlag", "Anderes Konto", "Änderungen",
   "Änderungen verwerfen?", "Änderungsverlauf", "Angaben und Freigabe", "Anhalten", "Ansehen", "Ansicht zurücksetzen",
-  "Anzeige", "Anzeige: Größe und Farben", "anzeigen", "Auf die Karte setzen", "Auf diesem Gerät", "aufheben",
+  "Anpassen", "Fertig", "Anzeige", "Anzeige: Größe und Farben", "anzeigen", "Auf die Karte setzen", "Auf diesem Gerät", "aufheben",
   "Aus WinAhnen einlesen", "Ausladen", "Auslösen", "auswählen", "Auswählen", "Baum", "Bearbeiten",
   "Bearbeiter einladen", "Beenden", "Behalten", "Bei FamilySearch suchen", "Beispiel", "Beispiel ansehen",
   "Beispiel beenden", "Betroffene Angaben", "Bild der Kamera", "Bisherigen öffnen", "Bitte warten …",

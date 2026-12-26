@@ -254,10 +254,14 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Danach kommen Fotos, die nur zu einem Hof gehören; sie führen zum Hof. Fotos ohne beides stehen am Schluss und öffnen das Fenster zum Zuordnen. Fehlt zu Fotonamen das Bild, steht dabei, bei wie vielen.
 
 ### Familie in Zahlen
-- Im Menü unter „Zeigen und teilen“, am PC auch von der Startseite aus: je drei älteste Lebende und längste Leben, die
-  häufigsten ersten Vornamen, die größten Geschwisterscharen, das durchschnittliche Alter beim Tod je Jahrhundert.
-- Gerechnet wird nur mit brauchbaren Angaben: Alter über 110 gelten als Tippfehler, ein Jahrhundert braucht drei Personen.
-  Abschnitte ohne Angaben entfallen. Für Gäste ausgeblendete Personen fehlen.
+- Im Menü unter „Zeigen und teilen“, am PC auch von der Startseite aus: älteste Lebende, längste Leben, Alter beim Tod je
+  Jahrhundert, längste Ehen, Alter bei der Hochzeit je Zeit, kleine Rekorde (Altersunterschied, ältester Vater, Zwillinge),
+  größte Geschwisterscharen, meiste Nachkommen (je Linie einmal), häufigste Vornamen, Nachnamen und Geburtsorte, Geburtstage
+  je Monat samt dem häufigsten Tag.
+- „Anpassen“ blendet Abschnitte aus und wieder ein; das merkt sich jedes Gerät.
+- Gerechnet wird nur mit brauchbaren Angaben: Alter über 110, Hochzeiten unter 14 und Ehen über 85 Jahre gelten als
+  Tippfehler, ein Durchschnitt braucht drei Personen. Abschnitte ohne Angaben entfallen. Für Gäste ausgeblendete Personen
+  fehlen.
 
 ### Diashow
 - Vollbild für den Fernseher: Personen mit Foto, Lebensdaten und Auszug der Geschichte als Diashow,

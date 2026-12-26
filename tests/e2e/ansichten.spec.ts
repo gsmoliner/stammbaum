@@ -1207,3 +1207,27 @@ test("Familie in Zahlen: Älteste, Vornamen, Alter und Geschwister, mit Weg zur 
   await page.getByRole("button", { name: /Zurück zu „Familie in Zahlen“/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Familie in Zahlen" })).toBeVisible();
 });
+
+test("Familie in Zahlen: „Anpassen“ blendet Abschnitte aus, das Gerät merkt es sich", async ({ page }) => {
+  await page.goto("./#/zahlen");
+  const ueberschrift = (name: string) => page.getByRole("heading", { level: 2, name, exact: true });
+  for (const name of ["Längste Ehen", "Häufigste Nachnamen", "Geburtstage nach Monat"]) await expect(ueberschrift(name)).toBeVisible();
+  await page.getByRole("button", { name: "Anpassen" }).click();
+  await pruefeLesbarkeit(page);
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("switch", { name: "Häufigste Nachnamen" }).click();
+  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await expect(ueberschrift("Häufigste Nachnamen")).toHaveCount(0);
+  await page.reload();
+  await expect(ueberschrift("Längste Ehen")).toBeVisible();
+  await expect(ueberschrift("Häufigste Nachnamen")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Anpassen" }).click();
+  for (const schalter of await dialog.getByRole("switch", { checked: true }).all().then((alle) => alle.reverse())) await schalter.click();
+  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await expect(page.getByText("Alles ist ausgeblendet.")).toBeVisible();
+  await page.getByRole("button", { name: "Anpassen" }).click();
+  await dialog.getByRole("switch", { name: "Häufigste Nachnamen" }).click();
+  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await expect(ueberschrift("Häufigste Nachnamen")).toBeVisible();
+});
