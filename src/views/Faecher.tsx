@@ -45,7 +45,7 @@ export function Faecher() {
   const { id = zuletzt[0] ?? startpersonId(baum) ?? "" } = useParams();
   const person = baum.personen[id];
   const [suche] = useSearchParams();
-  // Bis 0.71 gab es statt des Doppelfächers den Stern; alte Lesezeichen sollen weiter passen.
+  // Bis 0.71.0 gab es statt des Doppelfächers den Stern; alte Lesezeichen sollen weiter passen.
   const gewuenscht = suche.get("art") === "stern" ? "doppel" : suche.get("art");
   const art = ARTEN.find((a) => a.art === gewuenscht)?.art ?? "faecher";
   return person ? <Bild key={`${id} ${art}`} person={person} art={art} /> : <NichtGefunden />;

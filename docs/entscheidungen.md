@@ -211,6 +211,9 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Der Menüpunkt „Fächer“ heißt „Schaubilder“, die Adresse bleibt `/faecher` | Dahinter stehen mehrere Ansichten, der Stern zeigt auch Nachkommen. Gemerkte Links gelten weiter. |
 | 2026-12-26 | Vorschläge auf einer Seite schweben über dem Inhalt, im Fenster stehen sie darin | Schöben sie den Inhalt weg, ginge der nächste Klick darunter daneben. |
 | 2026-12-26 | Zuletzt angesehene Personen als Kennungen im Browser, nicht in Google Drive | Was man ansieht, geht andere Bearbeiter nichts an. „Von diesem Gerät entfernen“ löscht sie mit. |
+| 2026-12-26 | Vulgoname als eigenes Feld, beim Umstellen aus dem Nachnamen gefüllt statt zu fragen | Vom Verwalter so gewünscht. „vlg.“ ist eindeutig, die Fassung davor liegt in den Sicherungen, jede Änderung ist einzeln zurücknehmbar. „v.“ wird nicht gedeutet, es kann auch „von“ heißen. |
+| 2026-12-26 | Abgekürzte Hofnamen werden nicht zusammengelegt | Ob zwei Schreibweisen denselben Hof meinen, weiß nur die Familie. |
+| 2026-12-26 | In der GEDCOM-Datei steht der Vulgoname als `_VULGO` und zusätzlich als weiterer Name | GEDCOM 5.5.1 kennt kein Feld dafür. So bleibt er in anderen Programmen sichtbar und kommt beim Einlesen genau zurück. |
 | 2026-12-26 | Lebenslinien, Herkunft und Jahresringe als weitere Schaubilder neben Fächer, Ring und Leiter | Vom Verwalter gewünscht. Dieselbe Seite, damit das Menü nicht länger wird. |
 | 2026-12-26 | Ströme der Herkunft behalten die Farbe ihres Ursprungs bis zur Person | Sonst zeigte die Farbe rechts nur den Geburtsort der Eltern; die Frage ist, woher die Familie kommt. Höchstens sechs Farben, der Rest ist grau. |
 | 2026-12-26 | Jahresringe: rundherum das Kalenderjahr, Farben fest wie Holz statt nach Farbprofil | So hat jeder Punkt einen Sinn und nichts ist geraten; am Schirm sieht das Poster aus wie gedruckt. |

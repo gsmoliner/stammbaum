@@ -46,6 +46,7 @@ import { Einzug, Umzugsleiste, Weiterleitung } from "@/views/Umzug";
 import { Zeitleiste } from "@/views/Zeitleiste";
 import { SicherungZurueckspielen } from "@/views/SicherungZurueckspielen";
 import { Vorschlagen } from "@/views/Vorschlagen";
+import { Vulgonamen } from "@/views/Vulgonamen";
 import { Willkommen } from "@/views/Willkommen";
 import muster from "../tests/fixtures/familie-muster.json";
 
@@ -313,6 +314,7 @@ function Ansichten() {
               <Route path="/wikitree/:id?" element={<Wikitree />} />
               <Route path="/auswertung" element={<Auswertung />} />
               <Route path="/verlauf" element={<Verlauf />} />
+              <Route path="/vulgonamen" element={<Vulgonamen />} />
               <Route path="/orte" element={<Orte />} />
               <Route path="/orte/:schluessel" element={<OrtZuordnen />} />
               <Route path="/einstellungen" element={<Einstellungen />} />

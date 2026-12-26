@@ -41,6 +41,7 @@ export function Personenkarte() {
     ] as const
   ).filter(([, wert]) => wert);
   const folge = namensfolge(person);
+  const amHof = person.vulgoname ? Object.values(baum.personen).filter((p) => p.vulgoname === person.vulgoname).length : 0;
   const gelesen = drive?.lesen.auftraege.some((a) => a.lesung && a.auftrag.personId === id);
   const fotos = (!gast || person.medienIds.length > 0) && <Abschnitt titel="Fotos"><Fotoleiste person={person} /></Abschnitt>;
   const dokumente = (!gast || !!person.dokumentIds?.length) && <Abschnitt titel="Dokumente"><Dokumente person={person} /></Abschnitt>;
@@ -66,8 +67,24 @@ export function Personenkarte() {
   );
   const lebenslauf = !person.lebt && (
     <Abschnitt titel="Lebenslauf">
-      {(angaben.length > 0 || folge.length > 0) && (
+      {(angaben.length > 0 || folge.length > 0 || person.vulgoname) && (
         <dl className={cn("mb-5 grid gap-3", voll.kurz && "sm:grid-cols-2")}>
+          {person.vulgoname && (
+            <div>
+              <dt className="text-muted-foreground">Vulgoname (Hofname)</dt>
+              <dd className="leading-snug">
+                {person.vulgoname}
+                {amHof > 1 && (
+                  <>
+                    {" · "}
+                    <Link to={`/personen?hof=${encodeURIComponent(person.vulgoname)}`} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4 print:hidden">
+                      alle {amHof} Personen
+                    </Link>
+                  </>
+                )}
+              </dd>
+            </div>
+          )}
           {folge.length > 0 && (
             <div>
               <dt className="text-muted-foreground">Namen</dt>

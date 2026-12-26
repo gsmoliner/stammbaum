@@ -6,6 +6,7 @@ import type { Basis, Ereignis, EreignisArt, Familie, Medium, NamensAnlass, Perso
 import { pruefeLink } from "@/model/kirchenbuch";
 import { ANLAESSE } from "@/model/namen";
 import { leererStammbaum } from "@/model/leer";
+import { uebernimmVulgonamen } from "@/model/vulgo";
 
 /** Ein Punkt der Prüfliste. `gruppe` ist die Überschrift, unter der er erscheint. */
 export interface Hinweis {
@@ -76,7 +77,7 @@ export function importiereGedcom(text: string, urheber: Urheber, titel = STANDAR
     const nummern = fortgesetzt.slice(0, 20).join(", ") + (fortgesetzt.length > 20 ? " …" : "");
     leser.hinweise.push({ gruppe: GRUPPEN.text, text: `${fortgesetzt.length} Zeilen (Nummer ${nummern})` });
   }
-  return { baum: leser.baum, hinweise: leser.hinweise };
+  return { baum: uebernimmVulgonamen(leser.baum), hinweise: leser.hinweise };
 }
 
 class Leser {
@@ -148,7 +149,8 @@ class Leser {
           const name = text.replace(/\s*\/([^/]*)\/\s*/, " $1 ").trim();
           const typ = klartext(e.kinder.find((k) => k.tag === "TYPE")).toLowerCase();
           const zusatz = { maiden: "geb. ", married: "verh. " }[typ] ?? "";
-          if (name) weitereNamen.push(zusatz + name);
+          // Der eigene Export nennt den Vulgonamen zusätzlich so, für andere Programme.
+          if (name && !(person.vulgoname && name === `vlg. ${person.vulgoname}`)) weitereNamen.push(zusatz + name);
           const bekannt = zusatz || ["", "aka", "birth"].includes(typ) ? ["TYPE", "GIVN", "SURN"] : ["GIVN", "SURN"];
           this.sammleReste(e, bekannt, "Weiterer Name", reste);
         }
@@ -201,10 +203,11 @@ class Leser {
     person.vorname = kind("GIVN") || vor;
     person.nachname = kind("SURN") || nach;
     if (kind("NPFX")) person.titel = kind("NPFX");
+    if (kind("_VULGO")) person.vulgoname = kind("_VULGO");
     const rufname = kind("_RUFNAME") || kind("NICK");
     if (rufname) person.rufname = rufname;
     for (const name of [kind("NSFX") || zusatz, kind("_MARNM") && `verh. ${kind("_MARNM")}`]) if (name) weitere.push(name);
-    this.sammleReste(e, ["GIVN", "SURN", "NPFX", "NSFX", "NICK", "_RUFNAME", "_MARNM", "TYPE"], "Name", reste);
+    this.sammleReste(e, ["GIVN", "SURN", "NPFX", "NSFX", "NICK", "_RUFNAME", "_VULGO", "_MARNM", "TYPE"], "Name", reste);
   }
 
   /** Vom eigenen Export geschrieben; Namen aus anderen Programmen bleiben als „verh. …“ bei den weiteren Namen. */
