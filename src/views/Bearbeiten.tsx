@@ -27,8 +27,9 @@ import { useAblauf } from "@/lib/nutzung";
 import { alleOrte, EREIGNIS_NAMEN, vollerName } from "@/model/abfragen";
 import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
+import { pruefeLink } from "@/model/kirchenbuch";
 import { ANLAESSE } from "@/model/namen";
-import type { Ereignis, EreignisArt, Namensaenderung, NamensAnlass, Person } from "@/model/typen";
+import type { Ereignis, EreignisArt, Kirchenbucheintrag, Namensaenderung, NamensAnlass, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 import { useWeg } from "@/stand/weg";
 
@@ -43,6 +44,7 @@ type Formular = {
   weitereNamen: string;
   namen: Namenszeile[];
   ereignisse: Zeile[];
+  kirchenbuch: Required<Kirchenbucheintrag>[];
 };
 type Namenszeile = { id: string; name: string; anlass: NamensAnlass | ""; datumText: string };
 
@@ -83,6 +85,7 @@ function ausPerson(p: Person): Formular {
     sichtbar: !p.verborgen,
     weitereNamen: (p.weitereNamen ?? []).join(", "),
     namen: (p.namen ?? []).map(namenszeile),
+    kirchenbuch: (p.kirchenbuch ?? []).map((k) => ({ titel: "", ...k })),
     ereignisse: [...p.ereignisse.map(zeile), ...fehlende.map((art) => ({ id: neueId("e"), art, datumText: "" }))],
   };
 }
@@ -104,6 +107,10 @@ function wendeAn(p: Person, f: Formular): Person {
     const bestand = p.ereignisse.some((x) => x.id === id && !x.datum && Object.keys(x).length === 2);
     return datum || Object.keys(gefuellt).length || bestand ? [{ id, art, ...gefuellt, ...(datum && { datum }) }] : [];
   });
+  const kirchenbuch = f.kirchenbuch.flatMap(({ id, link, titel }): Kirchenbucheintrag[] => {
+    const adresse = pruefeLink(link);
+    return adresse ? [{ id, link: adresse, ...(titel.trim() && { titel: titel.trim() }) }] : [];
+  });
   return {
     ...p,
     ...texte,
@@ -112,6 +119,7 @@ function wendeAn(p: Person, f: Formular): Person {
     geschlecht,
     weitereNamen: namen.length ? namen : undefined,
     namen: aenderungen.length ? aenderungen : undefined,
+    kirchenbuch: kirchenbuch.length ? kirchenbuch : undefined,
     verborgen: f.sichtbar ? undefined : true,
     ereignisse,
   };
@@ -138,11 +146,12 @@ function PersonFormular({ person }: { person: Person }) {
     setzeAnfang((f) => zieheNach(f, namen, person.namen));
     setzeForm((f) => zieheNach(f, namen, person.namen));
   }
-  const [offen, setzeOffen] = useState(() => ["name", ...(person.namen ? ["namen"] : []), "leben", suche.get("abschnitt") ?? "geschichte"]);
+  const [offen, setzeOffen] = useState(() => ["name", ...(person.namen ? ["namen"] : []), "leben", ...(person.kirchenbuch ? ["kirchenbuch"] : []), suche.get("abschnitt") ?? "geschichte"]);
   const [loeschen, setzeLoeschen] = useState(false);
   const [abbruch, setzeAbbruch] = useState(false);
   const [fehler, setzeFehler] = useState("");
   const [fehlerNamen, setzeFehlerNamen] = useState("");
+  const [fehlerKirchenbuch, setzeFehlerKirchenbuch] = useState("");
   const geaendert = JSON.stringify(form) !== JSON.stringify(anfang);
 
   // Als Ref, weil direkt nach dem Speichern weggeführt wird, bevor der neue Zustand gezeichnet ist.
@@ -164,6 +173,8 @@ function PersonFormular({ person }: { person: Person }) {
     setzeForm((f) => ({ ...f, ereignisse: f.ereignisse.map((e) => (e.id === eid ? { ...e, ...felder } : e)) }));
   const setzeName = (nid: string, felder: Partial<Namenszeile>) =>
     setzeForm((f) => ({ ...f, namen: f.namen.map((n) => (n.id === nid ? { ...n, ...felder } : n)) }));
+  const setzeKirchenbuch = (kid: string, felder: Partial<Kirchenbucheintrag>) =>
+    setzeForm((f) => ({ ...f, kirchenbuch: f.kirchenbuch.map((k) => (k.id === kid ? { ...k, ...felder } : k)) }));
   const text = (feld: Exclude<keyof Formular["person"], "geschlecht">, beschriftung: string) => (
     <Feld id={`${id}-${feld}`} beschriftung={beschriftung}>
       <Input id={`${id}-${feld}`} value={form.person[feld]} onChange={(e) => setze(feld, e.target.value)} autoComplete="off" />
@@ -183,6 +194,11 @@ function PersonFormular({ person }: { person: Person }) {
     if (form.namen.some((n) => !n.name.trim() && (n.anlass || n.datumText.trim()))) {
       setzeFehlerNamen("Bitte den neuen Namen eingeben oder die Zeile entfernen.");
       setzeOffen((o) => [...new Set([...o, "namen"])]);
+      return;
+    }
+    if (form.kirchenbuch.some((k) => (k.link.trim() || k.titel.trim()) && !pruefeLink(k.link))) {
+      setzeFehlerKirchenbuch("Bitte bei jedem Eintrag die ganze Internetadresse einfügen, zum Beispiel https://data.matricula-online.eu/…, oder ihn entfernen.");
+      setzeOffen((o) => [...new Set([...o, "kirchenbuch"])]);
       return;
     }
     if (geaendert) {
@@ -291,6 +307,44 @@ function PersonFormular({ person }: { person: Person }) {
                 />
               </Feld>
             </div>
+          </div>
+        </Teil>
+
+        <Teil wert="kirchenbuch" titel="Kirchenbuch">
+          {fehlerKirchenbuch && <p role="alert" className="mb-4 text-destructive">{fehlerKirchenbuch}</p>}
+          <div className="grid gap-6">
+            <p className="leading-snug text-muted-foreground">
+              Links zu Seiten im Kirchenbuch, etwa bei Matricula: für Taufe, Hochzeit oder Tod. Bei Verstorbenen sehen auch Gäste den Link und die Bezeichnung.
+            </p>
+            {form.kirchenbuch.map((k, i) => (
+              <fieldset key={k.id} className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2">
+                <legend className="sr-only">Kirchenbuch {i + 1}</legend>
+                <Feld id={`${id}-${k.id}-link`} beschriftung="Link" className="sm:col-span-2">
+                  <Input id={`${id}-${k.id}-link`} type="url" inputMode="url" value={k.link} onChange={(e) => setzeKirchenbuch(k.id, { link: e.target.value })} autoComplete="off" />
+                </Feld>
+                <Feld id={`${id}-${k.id}-titel`} beschriftung="Bezeichnung" hinweis="Zum Beispiel: Taufe 1887, Musterdorf">
+                  <Input id={`${id}-${k.id}-titel`} aria-describedby={`${id}-${k.id}-titel-hinweis`} value={k.titel} onChange={(e) => setzeKirchenbuch(k.id, { titel: e.target.value })} autoComplete="off" />
+                </Feld>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="self-end justify-self-start"
+                  aria-label={`${k.titel || "Kirchenbuch-Link"} entfernen`}
+                  onClick={() => setzeForm((f) => ({ ...f, kirchenbuch: f.kirchenbuch.filter((x) => x.id !== k.id) }))}
+                >
+                  <X aria-hidden="true" />Entfernen
+                </Button>
+              </fieldset>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              className="justify-self-start border-dashed border-input bg-card"
+              onClick={() => setzeForm((f) => ({ ...f, kirchenbuch: [...f.kirchenbuch, { id: neueId("k"), link: "", titel: "" }] }))}
+            >
+              <Plus aria-hidden="true" />
+              Link hinzufügen
+            </Button>
           </div>
         </Teil>
 

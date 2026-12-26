@@ -72,12 +72,12 @@ test("Nach der Heirat: alle Möglichkeiten, ohne Hofnamen, ohne Vorauswahl, nich
 });
 
 test("Ältere Bestände und Sicherungen (1 bis 4) bleiben vollständig, „Weitere Namen“ unverändert", () => {
-  for (const schemaVersion of [2, 3, 4, 5]) {
+  for (const schemaVersion of [2, 3, 4, 5, 6]) {
     const alt = JSON.parse(JSON.stringify({ ...baum, schemaVersion })) as unknown;
-    expect(pruefeStammbaum(alt)).toEqual({ ...baum, schemaVersion: 6 });
+    expect(pruefeStammbaum(alt)).toEqual({ ...baum, schemaVersion: 7 });
   }
   const v1 = migriere({ ...baum, schemaVersion: 1, verlauf: [] } as Parameters<typeof migriere>[0]);
-  expect(v1).toEqual({ ...baum, schemaVersion: 6, verlauf: [] });
+  expect(v1).toEqual({ ...baum, schemaVersion: 7, verlauf: [] });
   expect(Object.values(v1.personen).filter((p) => p.weitereNamen).length).toBeGreaterThan(5);
 });
 

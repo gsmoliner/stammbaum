@@ -123,6 +123,7 @@ export const NUR_NAME: Record<string, string> = {
   verborgen: "Sichtbarkeit für Gäste",
   kinderIds: "Kinder",
   namen: "Namensänderungen",
+  kirchenbuch: "Kirchenbuch",
 };
 
 const vonNach = (name: string, alt: string, neu: string) => (alt === neu ? name : `${name}: ${alt || "leer"} → ${neu || "leer"}`);

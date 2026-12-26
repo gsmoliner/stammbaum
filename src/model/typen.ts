@@ -1,6 +1,6 @@
 /** Aufbau von stammbaum.json, siehe docs/datenmodell.md. */
 export interface Stammbaum {
-  schemaVersion: 6;
+  schemaVersion: 7;
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -41,6 +41,14 @@ export interface Namensaenderung {
   datum?: Datum;
 }
 
+/** Seite in einem Kirchenbuch im Internet, etwa bei Matricula. */
+export interface Kirchenbucheintrag {
+  id: string;
+  link: string;
+  /** Zum Beispiel „Taufe 1887, Musterdorf“. */
+  titel?: string;
+}
+
 export interface Person extends Basis {
   vorname: string;
   nachname: string;
@@ -60,6 +68,8 @@ export interface Person extends Basis {
   vertraulich?: string;
   /** Gäste sehen diese Person nicht. */
   verborgen?: true;
+  /** Gäste sehen die Links nur bei Verstorbenen. */
+  kirchenbuch?: Kirchenbucheintrag[];
   medienIds: string[];
   hauptfotoId?: string;
   /** Urkunden, Briefe und Ähnliches; getrennt von den Fotos, damit sie nirgends versehentlich erscheinen. */

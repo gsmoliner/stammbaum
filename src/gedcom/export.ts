@@ -91,6 +91,10 @@ export function exportiereGedcom(baum: Stammbaum, version: string): string {
     feld(1, "NOTE", p.notiz);
     if (p.verborgen) z(1, "RESN", "confidential");
     feld(1, "_VERTRAULICH", p.vertraulich);
+    for (const k of p.kirchenbuch ?? []) {
+      z(1, "_KIRCHENBUCH", k.link);
+      feld(2, "TITL", k.titel);
+    }
     for (const id of p.medienIds) {
       const m = baum.medien[id];
       if (!m) continue;

@@ -28,5 +28,5 @@ test("Offene Fragen von zwei Geräten kommen zusammen, Abgehaktes bleibt abgehak
 });
 
 test("Ältere Daten ohne Fragen bleiben unverändert", () => {
-  expect(migriere({ ...baum, schemaVersion: 5 })).toEqual({ ...baum, schemaVersion: 6 });
+  expect(migriere({ ...baum, schemaVersion: 5 })).toEqual({ ...baum, schemaVersion: 7 });
 });

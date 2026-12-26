@@ -21,6 +21,7 @@ function inhalt(b: Stammbaum, kennung: (id: string) => string | undefined) {
     personen: Object.values(b.personen).map((p) => ({
       ...ohne(p),
       ereignisse: ereignisse(p.ereignisse),
+      kirchenbuch: p.kirchenbuch?.map(ohne),
       medienIds: p.medienIds.map(bild),
       hauptfotoId: bild(p.hauptfotoId),
       elternFamilieId: p.elternFamilieId && kennung(p.elternFamilieId),
@@ -72,6 +73,7 @@ describe("Rundlauf mit Familie Muster", () => {
       medienIds: ["m_1"],
       hauptfotoId: "m_1",
       verborgen: true,
+      kirchenbuch: [{ id: "k1", link: "https://data.matricula-online.eu/de/beispiel/1/?pg=7", titel: "Taufe 1887, Musterdorf" }, { id: "k2", link: "https://example.org/buch@2" }],
       vertraulich: "Nur für uns\n\nWoher: Erzählung",
       notiz: `${"Sehr lange Lebensgeschichte mit @ und Leerzeichen  ".repeat(30)}Ende\n1 NOTE sieht nur so aus\n  eingerückt`,
       ereignisse: [
