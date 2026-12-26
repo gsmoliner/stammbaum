@@ -26,8 +26,13 @@ export const dokumentName = (m: Medium) => m.titel ?? (m.dateiname || DOKUMENTAR
 export const dokumenteVon = (baum: Stammbaum, person: Person): Medium[] =>
   (person.dokumentIds ?? []).flatMap((id) => baum.medien[id] ?? []);
 
+/** Aufbereitete Kirchenbuch-Einträge erkennt man an der Kennung; ein Feld dafür bräuchte ein neues Datenformat. */
+const LESUNG = "m_lesung_";
+export const lesungsbildId = (auftragId: string) => `${LESUNG}${auftragId}`;
+
 /** Warum Gäste ein Dokument auch mit Freigabe nicht sehen; `undefined`, wenn nichts dagegen spricht. */
 export function hindernisFuerGaeste(baum: Stammbaum, medium: Medium, jahr?: number): string | undefined {
+  if (medium.id.startsWith(LESUNG)) return "Ob man Bilder aus Kirchenbüchern im Internet weitergeben darf, ist noch nicht geklärt.";
   if (personenAuf(baum, medium.id).some((p) => lebtVielleicht(p, jahr))) return "Es gehört zu jemandem, der noch lebt.";
   if (medium.dokument && medium.dokument.format !== "bild" && medium.dokument!.groesse > GROESSTES_FUER_GAESTE) return "Die Datei ist für den Link zu groß.";
   return undefined;

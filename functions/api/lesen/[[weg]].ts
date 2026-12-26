@@ -16,7 +16,7 @@ export interface Umgebung extends Grundumgebung {
 const TAG = 24 * 60 * 60;
 const FRIST = 30 * TAG;
 const GROESSTES_BILD = 6_000_000;
-const GROESSTER_TEXT = 30_000;
+const GROESSTER_TEXT = 60_000;
 /** Mehr liest der Vorleser an einem Tag nicht, damit sein Kontingent nicht leer wird. */
 export const LESUNGEN_AM_TAG = 5;
 export const HOECHSTENS_AUFTRAEGE = 20;

@@ -66,5 +66,5 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Geburtstagskalender", "Exportieren und drucken", "Zum Kalender", "Voriger Monat", "Nächster Monat", "Heute", "Kalenderdatei herunterladen", "Alle auswählen", "Alle abwählen",
   "Nach Familien getrennt",
   "Weitere Funde einlesen", "Funde einlesen", "Kirchenbuch", "Im Kirchenbuch ansehen", "Link hinzufügen", "Nicht angenommen", "Wer ist das im Stammbaum?",
-  "Anderes Foto", "Buchstabe für Buchstabe", "Doch nicht vorlesen", "Einfügen", "Eintrag ansehen", "Eintrag vorlesen lassen", "Foto auswählen", "Neues Foto abgeben", "Noch einen Eintrag vorlesen lassen", "Vorlesen lassen",
+  "Als Bild speichern", "Ohne Bild abschließen", "Anderes Foto", "Buchstabe für Buchstabe", "Doch nicht vorlesen", "Einfügen", "Eintrag ansehen", "Eintrag vorlesen lassen", "Foto auswählen", "Neues Foto abgeben", "Noch einen Eintrag vorlesen lassen", "Vorlesen lassen",
 ]);

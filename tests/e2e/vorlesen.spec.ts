@@ -19,6 +19,7 @@ const zeichne = async (page: Page) =>
     s.font = "italic 44px serif";
     s.fillText("Johannes, ehel. Sohn des Lorenz Muster", 60, 160);
     s.fillText("Keuschler, und der Agnes geb. Vorlage", 60, 260);
+    s.fillText("Pathin: Anna Entwurf, Bäuerin", 60, 380);
     return c.toDataURL("image/png");
   })).split(",")[1]!, "base64");
 
@@ -82,6 +83,12 @@ test("Eintrag vorlesen lassen: Foto abgeben, Antwort bestätigen, fertig", async
     angaben: { taufe: { paten: "Anna Entwurf" }, religion: "evangelisch" },
     vater: { vorname: "Lorenz", nachname: "Muster", beruf: "Keuschler" },
     unsicher: ["religion"],
+    felder: [
+      { art: "person", titel: "Kind", text: "Johannes, ehelicher Sohn", flaechen: [[40, 230, 440, 350]] },
+      { art: "vater", titel: "Vater", text: "Lorenz Muster, Keuschler (Kleinbauer)", flaechen: [[450, 230, 700, 350], [40, 430, 220, 550]], zu: ["vater"] },
+      { art: "mutter", titel: "Mutter", text: "Agnes, geborene Vorlage", flaechen: [[320, 430, 680, 550]] },
+      { art: "anderes", titel: "Patin", text: "Anna Entwurf, Bäuerin", flaechen: [[40, 670, 560, 800]], zu: ["taufe"] },
+    ],
   });
 
   await page.goto("./#/");
@@ -91,6 +98,22 @@ test("Eintrag vorlesen lassen: Foto abgeben, Antwort bestätigen, fertig", async
   await expect(page.getByRole("heading", { name: "Taufbuch Beispielbach 1868, Nr. 7" })).toBeVisible();
   await expect(page.getByRole("img", { name: "Foto des Eintrags" })).toBeVisible();
   await page.getByText("Buchstabe für Buchstabe").click();
+  // Eine Angabe antippen: Ihre Stelle im Foto leuchtet auf, noch einmal: wieder das ganze Bild.
+  const feld = (n: number) => page.locator(`svg [data-feld="${n}"]`);
+  const paten = page.getByRole("button", { name: /^Taufpaten.*Anna Entwurf.*Im Bild zeigen$/ });
+  await paten.click();
+  await expect(paten).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /^Patin/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(feld(4)).toHaveAttribute("opacity", "1");
+  await expect(feld(1)).toHaveAttribute("opacity", "0.35");
+  await expect(feld(4)).toBeInViewport();
+  await pruefeLesbarkeit(page);
+  if (process.env.BILDER) await page.screenshot({ path: `${process.env.BILDER}/${test.info().project.name}-auswahl.png` });
+  await paten.click();
+  await expect(feld(1)).toHaveAttribute("opacity", "1");
+  await feld(3).locator("rect").click();
+  await expect(page.getByRole("button", { name: /^Mutter Agnes/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /^Mutter Agnes/ }).click();
   await pruefeLesbarkeit(page);
   if (process.env.BILDER) await page.screenshot({ path: `${process.env.BILDER}/${test.info().project.name}.png`, fullPage: true });
   // Noch steht nichts davon im Stammbaum.
@@ -113,9 +136,25 @@ test("Eintrag vorlesen lassen: Foto abgeben, Antwort bestätigen, fertig", async
   await expect(page.getByRole("alertdialog")).toContainText("Eine Angabe ist noch nicht entschieden");
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await page.getByRole("button", { name: "Vater (neu im Stammbaum): Stimmt", exact: true }).click();
+  const herunter = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Als Bild speichern" }).click();
+  const datei = await herunter;
+  expect(datei.suggestedFilename()).toMatch(/^Kirchenbuch Johann Muster .*\.jpg$/);
+  if (process.env.BILDER) await datei.saveAs(`${process.env.BILDER}/${test.info().project.name}-datei.jpg`);
   await page.getByRole("button", { name: "Fertig" }).click();
   await expect(page.getByRole("heading", { name: "Foto vom Eintrag einfügen" })).toBeVisible();
   expect([...kasten.speicher.daten.keys()].filter((k) => /^lesen-(bild|auftrag|antwort)/.test(k))).toEqual([]);
+  // Das aufbereitete Bild liegt jetzt bei der Person, für Gäste gesperrt.
+  await expect.poll(() => google.finde(/^Kirchenbuch Johann Muster/).length).toBe(1);
+  const vorleseseite = page.url();
+  await page.getByRole("link", { name: "Johann Muster" }).first().click();
+  await page.getByRole("button", { name: /Taufbuch Beispielbach 1868, Nr\. 7/ }).click();
+  await expect(page.getByRole("dialog").getByRole("img")).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText("Gäste sehen es nicht.");
+  await page.getByRole("button", { name: "Angaben und Freigabe" }).click();
+  await page.getByLabel("Gäste dürfen es im Familien-Link sehen").click();
+  await expect(page.getByRole("dialog")).toContainText("Der Link zeigt es trotzdem nicht");
+  await page.goto(vorleseseite);
 
   // Unlesbar: gleich ein neues Foto.
   await page.getByLabel("Foto auswählen").setInputFiles({ name: "b.png", mimeType: "image/png", buffer: bild });

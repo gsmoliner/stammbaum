@@ -93,6 +93,10 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
 - Vorleser: `GET /offen` (204, wenn nichts zu tun ist), `GET /bild/<Kennung>`, `PUT /antwort/<Kennung>` (400 mit `fehler`, wenn etwas nicht passt).
 - Aufbau: `Auftrag` und `Lesung` in `src/model/lesung.ts`; `liesLesung` prüft im Dienst und nimmt nur Bekanntes an. Im Auftrag stehen
   Name, Lebensdaten, Eltern und Partner der Person, aber niemand, der noch leben könnte.
+- `Lesung.felder`: nummerierte Stellen im Foto, je mit Rechtecken `[links, oben, rechts, unten]` in Tausendsteln der Bildbreite und -höhe;
+  `zu` nennt die Angaben, die dort stehen (wie bei `unsicher`; „taufe“ gilt für alle Angaben zur Taufe).
+- „Fertig“ zeichnet daraus ein Bild (`src/lib/lesebild.ts`) und legt es als Dokument `m_lesung_<Kennung>` zur Person. An dieser Vorsilbe
+  erkennt die App, dass Gäste es nicht sehen dürfen (`hindernisFuerGaeste`).
 - `src/model/lesungspunkte.ts` macht daraus einzelne Punkte, mit denselben Bausteinen wie bei den Funden. „Stimmt“ steht danach im
   Stammbaum; „Stimmt nicht“ merkt sich nur das Gerät (`localStorage` `lesung-nein:<Kennung>`).
 

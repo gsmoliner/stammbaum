@@ -93,9 +93,14 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   buchstabengetreue Abschrift. Je Angabe „Stimmt“ oder „Stimmt nicht“. **Eingetragen wird nur, was bestätigt ist**, einzeln und
   rückgängig machbar, mit Quelle in der vertraulichen Notiz und Link im Kirchenbuch. Was ersetzt würde und was schwer lesbar war,
   steht dabei.
+- **Was wo steht:** farbige, nummerierte Felder im Foto, daneben dieselben Nummern mit Abschrift. Tippt man auf eine Angabe, eine Zeile
+  oder ein Feld, holt das Foto die Stelle heran. Das Foto bleibt beim Durchgehen stehen, am Handy oben.
+- „Als Bild speichern“ macht daraus jederzeit eine Bilddatei: Foto mit Feldern, darunter die Abschrift; was „Stimmt nicht“ bekam, ist
+  gekennzeichnet. „Fertig“ (erst, wenn alles entschieden ist) legt sie bei der Person unter „Dokumente“ ab, „Verwerfen“ nicht.
+  Gäste sehen sie auch mit Freigabe nicht, solange die Nutzungsrechte offen sind.
 - Vater und Mutter lassen sich als neue Personen bestätigen, wenn der Platz frei ist und niemand Ähnlicher im Stammbaum steht. Sonst, und
   bei einer Hochzeit ohne passende Ehe, nennt die App nur, was im Eintrag steht.
-- War nichts zu lesen, steht dort warum, mit Knopf für ein neues Foto. „Fertig“ löscht Bild und Text; von selbst nach 30 Tagen.
+- War nichts zu lesen, steht dort warum, mit Knopf für ein neues Foto. „Fertig“ löscht den Auftrag im Briefkasten; von selbst nach 30 Tagen.
 - Braucht den verbundenen Briefkasten und die Einrichtung in `docs/einrichtung.md`, 2c.
 
 ### Bearbeiten
