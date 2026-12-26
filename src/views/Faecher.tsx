@@ -121,7 +121,7 @@ function Bild({ person, art }: { person: Person; art: Art }) {
           <h1 className="min-w-0 flex-1 text-xl leading-tight font-semibold wrap-break-word sm:text-3xl">{ansicht.titel} {kurzName(person)}{art === "leiter" && partner && ` und ${kurzName(partner)}`}</h1>
           {schmal && <Personenwahl nurSymbol onWahl={waehle} />}
         </div>
-        <div role="group" aria-label="Darstellung" className="flex rounded-lg border border-input bg-card p-0.5 max-sm:grid max-sm:w-full max-sm:grid-cols-12 print:hidden">
+        <div role="group" aria-label="Darstellung" className="flex flex-wrap rounded-lg border border-input bg-card p-0.5 max-sm:grid max-sm:w-full max-sm:grid-cols-12 print:hidden">
           {ARTEN.map(({ art: a, name: n, Symbol }) => (
             <button
               key={a}
