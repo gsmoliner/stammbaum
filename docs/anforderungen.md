@@ -30,7 +30,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Ecken. Männer/Frauen im Baum mit zarter Farbunterscheidung (nicht nur Farbe: zusätzlich Symbol oder Rahmen).
 - **Hell und dunkel** (System folgt, umschaltbar).
 - **Sprache:** Deutsch (Österreich). Daten als „4. Mai 1922“, Monate mit „Jänner“.
-- **Schnellsuche** immer erreichbar (Strg+K am PC, Suchfeld oben am Handy), findet Personen auch mit
+- **„Person suchen“** immer erreichbar (am PC im Menü links, am Handy oben; die Taste Strg+K geht auch, steht aber nirgends), findet Personen auch mit
   Tippfehlern und alten Schreibweisen (ß/ss, ä/ae, Vulgonamen).
 - **Heute in der Familie** (Startseite): Geburts-, Hochzeits- und Todestage von heute und den nächsten sieben Tagen,
   nur aus vollständigen, genauen Daten; Hochzeitstage geschiedener Paare nicht. Am Handy zuerst drei Einträge.
@@ -57,7 +57,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Startseite
 - Titel (Vorgabe „Alois’ Ahnenbuch“, änderbar in den „Einstellungen“; „Unser Stammbaum“ gilt als nicht gewählt), flach gehalten,
   damit am Laptop die Gedenktage ohne Rollen zu sehen sind.
-- Suchfeld (am Handy nur das oben; am Computer fehlt dafür die Schnellsuche links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
+- Suchfeld (am Handy nur das oben; am Computer fehlt dafür „Person suchen“ links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
 - **Vorschläge in jedem Suchfeld für Personen,** schon beim Hineinklicken: zuletzt angesehene, dann die Stammperson und ihre
   nahe Familie, höchstens acht, mit Foto, Name und Lebensjahren; ganz unten „Alle Personen anzeigen“ zum Blättern. Bei „Wie
   verwandt?“ steht für die erste Person die Stammperson oben. Wer gerade gezeigt wird oder schon gewählt ist, wird nicht
@@ -126,7 +126,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   und „Ganzer Stammbaum“ sind gleich aufgebaut: bis auf die Reiter unten im Vollbild, oben eine Zeile mit Umschalter, Lupe und
   Einstellungen (Richtung, Zeichenerklärung samt Pfeilen), Zoom rechts unten.
 - **Im Baum suchen** (Handy: Lupe, Computer: Knopf beim Umschalter): Im ganzen Stammbaum springt das Bild zur Person und
-  markiert sie, die Details bleiben zu. Im Baum einer Person rückt die gefundene in die Mitte. Die Schnellsuche führt weiter
+  markiert sie, die Details bleiben zu. Im Baum einer Person rückt die gefundene in die Mitte. „Person suchen“ führt weiter
   zur Personenkarte.
 - **Am Computer** schaltet man über dem Bild zwischen „Baum“, „Familie“ (wie am Handy, Geschwister rechts neben der Person) und
   „Ganzer Stammbaum“ um. Voreingestellt ist „Baum“, jedes Gerät merkt sich die letzte Wahl. Alles steht in einer Zeile:
@@ -351,7 +351,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Voreingestellt ist am Handy Kompakt (Schrift 16 px, weniger Abstand, Tippflächen mindestens 44 px), am Computer
   Mittel (17 px), am Tablet Normal (18 px). Ein Laptop mit Touchscreen und Maus gilt als Computer, spätestens
   sobald sich die Maus einmal bewegt hat. Im Menü links
-  sind die Zeilen am Computer rund 32 px hoch, die Schnellsuche rund 36 px; bis „Mittel“ sind dort auch die Leisten über den Bäumen rund 38 px hoch, ab „Normal“ 44 px und mehr;
+  sind die Zeilen am Computer rund 32 px hoch, „Person suchen“ rund 36 px; bis „Mittel“ sind dort auch die Leisten über den Bäumen rund 38 px hoch, ab „Normal“ 44 px und mehr;
   Farben Hell (Voreinstellung), Warm, Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Dunkel, Nacht, Hoher Kontrast oder wie
   das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.
 

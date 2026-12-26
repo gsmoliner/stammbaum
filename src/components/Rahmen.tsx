@@ -46,7 +46,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
           </div>
           {drive?.geteiltVon && <p className="-mt-2 px-2 leading-snug text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
           <Speicherampel knapp className="shrink-0" />
-          {/* Die Startseite hat selbst ein Suchfeld. Strg+K geht überall. */}
+          {/* Die Startseite hat selbst ein Suchfeld. Die Taste Strg+K geht überall, wird aber nirgends genannt. */}
           {(gast || pathname !== "/") && (
             <Button
               variant="outline"
@@ -54,8 +54,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
               onClick={() => setzeSucheOffen(true)}
             >
               <Search aria-hidden="true" />
-              Schnellsuche
-              <span className="ml-auto text-muted-foreground">Strg+K</span>
+              Person suchen
             </Button>
           )}
           <Seitenmenue />

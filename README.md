@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.77.1 | 2026-12-27 | Menü links am Computer: „Person suchen“ statt „Schnellsuche“, der Hinweis auf die Taste „Strg+K“ entfällt, die Taste geht weiter |
 | 0.77.0 | 2026-12-27 | Geburtstagskalender mit Jahresansicht: Umschalter „Monat · Jahr“, alle zwölf Monate auf einen Blick mit Tag, Name und Alter, runde Geburtstage hervorgehoben; am Handy untereinander. Gedruckt passt das ganze Jahr auf ein Blatt A4 quer, bei vielen Einträgen werden es mehrere. |
 | 0.76.0 | 2026-12-26 | „Bei FamilySearch suchen“ auf der Personenkarte Verstorbener öffnet die Suche dort in einem neuen Fenster, mit Name, Zeitraum und Kärnten ausgefüllt; die WikiTree-Suche entfällt, gemerkte Links bleiben |
 | 0.75.0 | 2026-12-26 | Zwei neue Schaubilder statt Ring und Jahresringen: „Im gleichen Alter“ zeigt eine Person und ihre Vorfahren, als sie alle gleich alt waren, „Familientisch“, wer in einem Jahr gelebt hat, mit Alter an einer gemeinsamen Tafel; beide laufen auf Wunsch von selbst. Über allen Schaubildern steht dieselbe Zeile wie beim Stammbaum, beim Wechseln springt nichts mehr |
