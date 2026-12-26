@@ -1,5 +1,6 @@
 import type { Baumbild, Kasten, Linie } from "@/model/baumlayout";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
+import { punkteAus } from "@/model/richtung";
 
 /** Alle Maße in Millimetern, wenn nicht anders gesagt. Drucker lassen rundum einige Millimeter frei. */
 export const RAND = 10;
@@ -136,14 +137,11 @@ function kastenflaeche(bild: Baumbild, mm: number, { x, y }: Kasten): Flaeche {
 
 /** Je Teilstück eine Fläche: Das Rechteck um den ganzen Linienzug wäre bei Winkeln großteils leer. */
 function linienflaechen(bild: Baumbild, mm: number, { pfad, zeichen }: Linie): Flaeche[] {
-  const punkte = pfad
-    .slice(1)
-    .split("L")
-    .map((p) => p.split(",").map(Number) as [number, number]);
-  // Halbe Linienbreite, bei Paaren reicht das Zeichen weiter hinaus.
-  const dick = zeichen ? 18 : 4;
-  return punkte.slice(1).map(([x, y], i) => {
-    const [vx, vy] = punkte[i]!;
+  const punkte = punkteAus(pfad);
+  // Halbe Linienbreite samt Bögen, bei Paaren reicht das Zeichen weiter hinaus.
+  const dick = zeichen ? 18 : 8;
+  return punkte.slice(1).map(({ x, y }, i) => {
+    const { x: vx, y: vy } = punkte[i]!;
     const von = posterstelle(bild, mm, Math.min(x, vx) - dick, Math.min(y, vy) - dick);
     const bis = posterstelle(bild, mm, Math.max(x, vx) + dick, Math.max(y, vy) + dick);
     return { x0: von.x, y0: von.y, x1: bis.x, y1: bis.y };

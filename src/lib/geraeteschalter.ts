@@ -31,5 +31,8 @@ export function erstelleSchalter(schluessel: string, vorgabe: boolean) {
 /** Ob am Handy über dem ganzen Stammbaum der kleine Überblick steht. */
 export const { schalte: schalteUeberblick, useAn: useUeberblick } = erstelleSchalter("ueberblick", true);
 
+/** Ob im ganzen Stammbaum und auf dem Poster jede Familie für sich steht. */
+export const { schalte: schalteGetrennt, useAn: useGetrennt } = erstelleSchalter("familien-getrennt", false);
+
 /** Ob am Computer unter der Kopfzeile die Zeichenerklärung steht. */
 export const { schalte: schalteErklaerung, useAn: useErklaerung } = erstelleSchalter("zeichenerklaerung", false);

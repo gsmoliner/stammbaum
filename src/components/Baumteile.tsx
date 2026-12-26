@@ -23,7 +23,14 @@ import type { Person, Stammbaum } from "@/model/typen";
 import { letzterWohnort } from "@/model/wohnort";
 import { useFoto, useStand } from "@/stand/kontext";
 
-export function Linien({ bild: { rahmen, linien }, grund }: { bild: Pick<Baumbild, "rahmen" | "linien">; grund?: string }) {
+interface LinienProps {
+  bild: Pick<Baumbild, "rahmen" | "linien">;
+  grund?: string;
+  /** Zu verfolgende Linien: Sie werden kräftig, alle anderen blass. */
+  hervor?: ReadonlySet<string>;
+}
+
+export function Linien({ bild: { rahmen, linien }, grund, hervor }: LinienProps) {
   return (
     <svg
       aria-hidden="true"
@@ -33,16 +40,23 @@ export function Linien({ bild: { rahmen, linien }, grund }: { bild: Pick<Baumbil
       height={rahmen.hoehe}
       viewBox={`${rahmen.x} ${rahmen.y} ${rahmen.breite} ${rahmen.hoehe}`}
     >
-      {linien.map((l) => <Strich key={l.schluessel} art={l.art} d={l.pfad} grund={grund} />)}
+      <g opacity={hervor?.size ? 0.35 : undefined}>
+        {linien.map((l) => <Strich key={l.schluessel} art={l.art} d={l.pfad} grund={grund} />)}
+      </g>
+      {hervor && hervor.size > 0 && (
+        <g data-verfolgt="" className="stroke-primary">
+          {linien.filter((l) => hervor.has(l.schluessel)).map((l) => <Strich key={l.schluessel} art={l.art} d={l.pfad} grund={grund} kraeftig />)}
+        </g>
+      )}
     </svg>
   );
 }
 
 /** Die Ehe als doppelte Linie: breit in der Linienfarbe, darüber schmal in der Farbe des Grundes. */
-function Strich({ art, d, grund = "var(--baumflaeche)" }: { art: Linie["art"]; d: string; grund?: string }) {
+function Strich({ art, d, grund = "var(--baumflaeche)", kraeftig }: { art: Linie["art"]; d: string; grund?: string; kraeftig?: boolean }) {
   return (
     <>
-      <path d={d} {...LINIENART[art]} />
+      <path d={d} {...LINIENART[art]} {...(kraeftig && art === "kind" && { strokeWidth: 6 })} />
       {art === "ehe" && <path d={d} strokeWidth={3} style={{ stroke: grund }} />}
     </>
   );
@@ -348,6 +362,12 @@ export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: Le
           verstorben
         </li>
       )}
+      {bild.kaesten.some((k) => k.doppelt) && (
+        <li className={zeile}>
+          <Doppelzeichen />
+          steht zweimal da, bei den Eltern und beim Partner
+        </li>
+      )}
       {wohin.map((m) => {
         const Pfeil = pfeilNach(m);
         return (
@@ -471,7 +491,7 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort,
 }
 
 /** Kästchen fürs Poster: ohne Wohnort und heutiges Alter, denn es hängt offen an der Wand und das Alter wäre bald falsch. */
-export function Posterkasten({ kasten: { x, y }, person }: { kasten: Kasten; person: Person }) {
+export function Posterkasten({ kasten: { x, y, doppelt }, person }: { kasten: Kasten; person: Person }) {
   const { breite, hoehe } = KLEINER_KASTEN;
   const foto = useFoto(hauptfoto(person));
   return (
@@ -489,6 +509,7 @@ export function Posterkasten({ kasten: { x, y }, person }: { kasten: Kasten; per
         <span className={cn("line-clamp-3 font-serif text-[20.25px] leading-[1.15] font-semibold wrap-break-word hyphens-auto", foto && "max-w-full text-[18px]")}>{kurzName(person)}</span>
         <span className="mt-0.5">{lebensjahre(person)}</span>
       </span>
+      {doppelt && <Doppelzeichen className="absolute" style={{ right: -14, top: -12 }} />}
     </div>
   );
 }
@@ -498,6 +519,38 @@ export function Posterpaare({ linien }: { linien: Linie[] }) {
     ({ schluessel, art, zeichen: z }) =>
       z && art in RINGE && <Paarzeichen key={schluessel} art={art as Zeichenart} className="absolute h-[28px] w-[36px] fill-none stroke-foreground stroke-2" style={{ left: z.x - 18, top: z.y - 14 }} />,
   );
+}
+
+const ZWEITE_STELLE = { eltern: "bei den Eltern", partner: "beim Partner" };
+
+/** Nach Familien getrennt stehen Eingeheiratete zweimal da; ein Klick springt zur anderen Stelle. */
+export function Doppelt({ bild: { kaesten }, onSprung, onFokus }: { bild: Baumbild; onSprung: (k: Kasten) => void; onFokus: (k: Kasten) => void }) {
+  const { baum } = useStand();
+  const nach = new Map(kaesten.map((k) => [k.schluessel, k]));
+  return kaesten.map((k) => {
+    const andere = nach.get(k.doppelt?.andere ?? "");
+    if (!andere) return null;
+    const wo = `2× im Bild, zur Stelle ${ZWEITE_STELLE[andere.doppelt!.hier]}`;
+    return (
+      <button
+        key={k.schluessel}
+        type="button"
+        data-doppelt={k.schluessel}
+        title={wo}
+        aria-label={`${wo}: ${kurzName(baum.personen[k.personId]!)}`}
+        style={{ left: k.x + KLEINER_KASTEN.breite / 2 - 26, top: k.y - KLEINER_KASTEN.hoehe / 2 - 18 }}
+        className="group absolute z-10 flex size-[44px] cursor-pointer items-center justify-center outline-none print:hidden"
+        onClick={() => onSprung(andere)}
+        onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFokus(k)}
+      >
+        <Doppelzeichen className="group-hover:bg-accent group-focus-visible:ring-4 group-focus-visible:ring-ring" />
+      </button>
+    );
+  });
+}
+
+function Doppelzeichen({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  return <span aria-hidden="true" style={style} className={cn("flex h-[28px] w-[36px] items-center justify-center rounded-full border-2 border-primary bg-card text-[18px] leading-none font-semibold text-foreground", className)}>2×</span>;
 }
 
 /** Klein zu sehen, aber mit dem Finger gut zu treffen: Rund um den Kreis zählt noch ein Rand mit. */

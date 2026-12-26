@@ -19,14 +19,26 @@ export function aufsBild(richtung: Richtung, [quer, tief]: Stelle): { x: number;
   return istLiegend(richtung) ? { x: t, y: quer } : { x: quer, y: t };
 }
 
-export function linienzug(richtung: Richtung, stellen: Stelle[]): string {
-  return stellen
-    .map((s, i) => {
-      const { x, y } = aufsBild(richtung, s);
-      return `${i ? "L" : "M"}${x},${y}`;
-    })
-    .join("");
+/** Bogen von der vorigen Stelle nach `bis`; `ueber` zieht ihn zur Seite. */
+export interface Bogen {
+  ueber: Stelle;
+  bis: Stelle;
 }
+
+export function linienzug(richtung: Richtung, stellen: (Stelle | Bogen)[]): string {
+  const text = (s: Stelle) => {
+    const { x, y } = aufsBild(richtung, s);
+    return `${x},${y}`;
+  };
+  return stellen.map((s, i) => ("ueber" in s ? `Q${text(s.ueber)} ${text(s.bis)}` : `${i ? "L" : "M"}${text(s)}`)).join("");
+}
+
+/** Die Punkte eines Linienzugs, Bögen als gerade Strecke. */
+export const punkteAus = (pfad: string): { x: number; y: number }[] =>
+  pfad.replace(/Q\S+ /g, "L").slice(1).split("L").map((p) => {
+    const [x, y] = p.split(",").map(Number);
+    return { x: x!, y: y! };
+  });
 
 export function rahmenUm(kaesten: { x: number; y: number }[], { breite, hoehe }: { breite: number; hoehe: number }) {
   // Schleife statt Math.min(...): sicher auch bei sehr vielen Kästchen.

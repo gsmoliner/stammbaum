@@ -2,19 +2,20 @@ import type { ZoomTransform } from "d3";
 import { Printer } from "lucide-react";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
-import { Anfangshinweis, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Legende, Linien, Paare, Zoomknoepfe, Zoomleiste, Zweigknopf } from "@/components/Baumteile";
+import { Anfangshinweis, Details, Doppelt, Ergaenzen, Kaestchen, KNOPFREIHE, Legende, Linien, Paare, Zoomknoepfe, Zoomleiste, Zweigknopf } from "@/components/Baumteile";
 import { Baumkopf, Baumleiste, Baumsuche, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
+import { Getrenntwahl } from "@/components/Getrenntwahl";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useAusschnitt, type Ausschnitt } from "@/lib/ausschnitt";
-import { schalteUeberblick, useUeberblick } from "@/lib/geraeteschalter";
+import { schalteUeberblick, useGetrennt, useUeberblick } from "@/lib/geraeteschalter";
 import { hinweisErledigt } from "@/lib/hinweis";
 import { useRichtung } from "@/lib/richtung";
 import { useSchmal } from "@/lib/schmal";
-import type { Baumbild } from "@/model/baumlayout";
+import type { Baumbild, Kasten } from "@/model/baumlayout";
 import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { cn } from "@/lib/utils";
 import { istLiegend, RICHTUNGEN, type Richtung } from "@/model/richtung";
@@ -39,10 +40,12 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
   const schmal = useSchmal();
   const liegend = istLiegend(richtung);
   const ueberblick = useUeberblick();
-  const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", undefined);
+  const getrennt = useGetrennt();
+  // Schlüssel des Kästchens: Nach Familien getrennt kann eine Person zweimal da sein.
+  const [gewaehltesKasten, setzeGewaehlt] = useGemerkt<string | undefined>("gewaehlt", undefined);
   const [neu, setzeNeu] = useState<Bezug>();
-  const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}`);
-  const bild = useMemo(() => berechneGesamtbild(baum, mitteId, !!gast, richtung), [baum, mitteId, gast, richtung]);
+  const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}${getrennt ? " getrennt" : ""}`);
+  const bild = useMemo(() => berechneGesamtbild(baum, mitteId, !!gast, richtung, getrennt), [baum, mitteId, gast, richtung, getrennt]);
   const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
   const sichtbar = useRef<SVGRectElement>(null);
   const { flaeche, ebene, passeEin, vergroessere, zeige, springeZu, zeigeUeberDetails } = useAusschnitt(bild, {
@@ -51,21 +54,25 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
     gemerkt,
     onAusschnitt: (a) => zeichneRahmen(sichtbar.current, a),
   });
-  const [gefundenId, setzeGefundenId] = useGemerkt<string | undefined>("gefunden", undefined);
+  const [gefunden, setzeGefunden] = useGemerkt<string | undefined>("gefunden", undefined);
   // Die Details bleiben zu, am Handy läge sonst das halbe Bild dahinter.
   const suche = ({ id }: Person) => {
-    const kasten = bild.kaesten.find((k) => k.personId === id);
-    if (!kasten) return;
-    setzeGewaehltId(undefined);
-    setzeGefundenId(id);
+    const seine = bild.kaesten.filter((k) => k.personId === id);
+    const kasten = seine.find((k) => k.doppelt?.hier === "eltern") ?? seine[0];
+    if (kasten) springe(kasten);
+  };
+  const springe = (kasten: Kasten) => {
+    setzeGewaehlt(undefined);
+    setzeGefunden(kasten.schluessel);
     springeZu(kasten);
   };
-  const gewaehlt = gewaehltId ? baum.personen[gewaehltId] : undefined;
-  const gewaehlterKasten = bild.kaesten.find((k) => k.personId === gewaehltId);
+  const gewaehlterKasten = bild.kaesten.find((k) => k.schluessel === gewaehltesKasten);
+  const gewaehlt = gewaehlterKasten && baum.personen[gewaehlterKasten.personId];
+  const verfolgt = useMemo(() => (gewaehlt ? linienVon(bild, gewaehlt) : undefined), [bild, gewaehlt]);
 
   const mitte = baum.personen[mitteId]!;
   const legende = { seiten, bild, baum, uebrige: true };
-  const zahl = `${bild.kaesten.length} Personen`;
+  const zahl = `${Object.keys(baum.personen).length} Personen`;
   return (
     <div className={schmal ? VOLLBILD : "flex h-[calc(100dvh-var(--wegleiste)-1px)]"}>
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", !schmal && "gap-3 p-5")}>
@@ -76,6 +83,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
               <Switch id="ueberblick" checked={ueberblick} onCheckedChange={schalteUeberblick} />
               <Label htmlFor="ueberblick" className="flex min-h-11 items-center text-base">Überblick zeigen</Label>
             </div>
+            <Getrenntwahl />
             <Richtungswahl />
             <Button asChild variant="outline" className="border-input bg-card">
               <Link to="/poster"><Printer aria-hidden="true" />Als Poster drucken</Link>
@@ -90,6 +98,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
             erklaerung={<Legende {...legende} />}
           >
             <Baumsuche onWahl={suche} />
+            <Getrenntwahl leiste />
             <Richtungswahl leiste />
             <Button asChild variant="outline" className={LEISTENKNOPF}>
               <Link to="/poster" aria-label="Als Poster drucken" title="Als Poster drucken"><Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Poster</span></Link>
@@ -107,7 +116,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
             onScroll={(e) => e.currentTarget.scrollTo(0, 0)}
           >
             <div ref={ebene} className="absolute top-0 left-0 origin-top-left">
-              <Linien bild={bild} />
+              <Linien bild={bild} hervor={verfolgt} />
               {bild.kaesten.map((k) => (
                 <Kaestchen
                   key={k.schluessel}
@@ -117,11 +126,11 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
                   person={baum.personen[k.personId]!}
                   seite={seiten.get(k.personId)}
                   istMitte={k.personId === mitteId}
-                  gewaehlt={k.personId === gewaehltId}
-                  gefunden={k.personId === gefundenId}
+                  gewaehlt={k.schluessel === gewaehltesKasten}
+                  gefunden={k.schluessel === gefunden}
                   onKlick={() => {
-                    setzeGewaehltId(k.personId);
-                    setzeGefundenId(undefined);
+                    setzeGewaehlt(k.schluessel);
+                    setzeGefunden(undefined);
                     hinweisErledigt();
                     if (schmal) zeigeUeberDetails(k, KLEINER_KASTEN.hoehe);
                   }}
@@ -129,6 +138,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
                 />
               ))}
               <Paare bild={bild} onFokus={zeige} />
+              <Doppelt bild={bild} onSprung={springe} onFokus={zeige} />
               {gewaehlt && gewaehlterKasten && <Zweigknopf kasten={gewaehlterKasten} person={gewaehlt} onFokus={zeige} />}
               {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KLEINER_KASTEN} onNeu={setzeNeu} />}
             </div>
@@ -144,13 +154,21 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
           istMitte={false}
           onNeu={setzeNeu}
           oeffnen="Nur diesen Zweig zeigen"
-          onZu={() => setzeGewaehltId(undefined)}
+          onZu={() => setzeGewaehlt(undefined)}
         />
       )}
       {neu && <PersonHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
     </div>
   );
 }
+
+/** Die Linien zu Eltern, Partnern und Kindern einer Person. */
+const linienVon = ({ linien }: Baumbild, { id, familienIds, elternFamilieId }: Person): ReadonlySet<string> =>
+  new Set(
+    linien
+      .filter((l) => l.kindId === id || familienIds.includes(l.familieId ?? "") || (l.art !== "kind" && l.familieId === elternFamilieId))
+      .map((l) => l.schluessel),
+  );
 
 // Direkt am Element, aus demselben Grund wie in `useAusschnitt`.
 function zeichneRahmen(rahmen: SVGRectElement | null, { x, y, breite, hoehe }: Ausschnitt) {
