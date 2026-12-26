@@ -412,20 +412,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   alles als Text kopierbar. „Alles löschen“ entfernt nach einer Rückfrage Aufzeichnungen und Vorschläge aller Geräte endgültig, einzelne Vorschläge
   gehen mit „Erledigt, löschen“ weg. Ergänzungen und Leseaufträge bleiben unberührt, aufgezeichnet wird weiter.
 
-### Bei WikiTree suchen
-- Auf der Personenkarte Verstorbener, vorausgefüllt mit Vorname, Nachname und einem Jahr, oder über das Menü
-  („WikiTree-Suche“) frei ohne Person. Alle Felder (auch Sterbejahr, Geburtsort) sind änderbar, ein Name genügt. Hinaus geht
-  nur, was in den Feldern steht, und erst auf Knopfdruck. Hinweis: nicht nach Lebenden suchen. Stichwörter kann WikiTree nicht.
-- Von der Person aus zeigt „Weitere Ergebnisse“ auf Wunsch auch, was kaum übereinstimmt. Die freie Suche vergleicht nicht
-  und merkt keinen Link.
-- „Könnte passen“ nur, wenn Name und Daten zusammenpassen; andere Schreibweisen (Joseph, Matthias) zählen mit und
-  werden als „nur ähnlich“ samt beiden Namen genannt. Verglichen wird mit dem Geburtsnamen, der spätere Name dort zählt nur
-  gegen einen eingetragenen Ehenamen. Abweichende Tage und Orte blenden nichts aus, sondern
-  stehen dabei („Sterbetag 3 Monate anders“) und reihen den Treffer weiter unten ein. Ein gleiches
-  Datum bei anderem Namen zählt nicht. „Passt nicht“ blendet einen Treffer dauerhaft aus.
-- „Verwandte zeigen“ nennt Eltern, Geschwister, Partner und Kinder und ob sie wohl schon im Stammbaum stehen. Übernommen
-  wird nichts: Was stimmt, trägt man selbst ein. „Link merken“ schreibt die Adresse in die vertrauliche Notiz.
-- Geht nur an der Hauptadresse und mit Internet, nicht für Gäste.
+### Bei FamilySearch suchen
+- Auf der Personenkarte Verstorbener, nicht für Gäste: öffnet die Suche von FamilySearch in einem neuen Fenster, vorausgefüllt mit
+  erstem Vornamen, Geburtsnamen (ohne Vulgonamen), einem Zeitraum um das Geburtsjahr (sonst Sterbejahr) und „Kärnten, Österreich“ als
+  beliebigem Ort. Unscharfe Daten suchen weiter. Dort lässt sich alles ändern.
+- Ohne Anmeldung zeigt FamilySearch nur einen kleinen Teil der Treffer oder gar keine; das steht unter dem Knopf.
+- Die App bekommt nichts zurück und übernimmt nichts. Früher gemerkte Links zu WikiTree bleiben in der vertraulichen Notiz.
 
 ### Funde aus der Recherche
 - „Ergänzungen“ → „Funde ansehen“: eine Datei mit Funden einlesen und einzeln durchsehen. Nur für den Eigentümer, mit Google

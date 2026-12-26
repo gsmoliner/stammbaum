@@ -55,7 +55,6 @@ import muster from "../tests/fixtures/familie-muster.json";
 const Bearbeiten = lazy(async () => ({ default: (await import("@/views/Bearbeiten")).Bearbeiten }));
 const Funde = lazy(async () => ({ default: (await import("@/views/Funde")).Funde }));
 const EintragVorlesen = lazy(async () => ({ default: (await import("@/views/EintragVorlesen")).EintragVorlesen }));
-const Wikitree = lazy(async () => ({ default: (await import("@/views/Wikitree")).Wikitree }));
 const Diashow = lazy(async () => ({ default: (await import("@/views/Diashow")).Diashow }));
 const Film = lazy(async () => ({ default: (await import("@/views/Film")).Film }));
 const Kette = lazy(async () => ({ default: (await import("@/views/Kette")).Kette }));
@@ -320,7 +319,6 @@ function Ansichten() {
               <Route path="/ergaenzungen/:geheim" element={<AntwortPruefen />} />
               <Route path="/funde/:gruppe?" element={<Funde />} />
               <Route path="/vorlesen/:id" element={<EintragVorlesen />} />
-              <Route path="/wikitree/:id?" element={<Wikitree />} />
               <Route path="/auswertung" element={<Auswertung />} />
               <Route path="/verlauf" element={<Verlauf />} />
               <Route path="/vulgonamen" element={<Vulgonamen />} />

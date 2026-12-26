@@ -84,7 +84,6 @@ const SEITEN: [muster: string, name: string][] = [
   ["/funde", "Funde aus der Recherche"],
   ["/funde/:gruppe", "Funde zu einer Person"],
   ["/vorlesen/:id", "Eintrag vorlesen lassen"],
-  ["/wikitree/:id?", "WikiTree-Suche"],
   ["/verlauf", "Änderungsverlauf"],
   ["/vulgonamen", "Vulgonamen"],
   ["/hoefe", "Höfe"],
