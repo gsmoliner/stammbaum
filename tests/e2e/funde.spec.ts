@@ -3,7 +3,7 @@ import funde from "../fixtures/funde-muster.json" with { type: "json" };
 import { FalschesGoogle } from "./google";
 import { pruefeLesbarkeit } from "./lesbarkeit";
 
-interface Baum { personen: Record<string, { vorname: string; nachname: string; vertraulich?: string }> }
+interface Baum { personen: Record<string, { vorname: string; nachname: string; vertraulich?: string; kirchenbuch?: object[] }> }
 
 test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", async ({ page, context }) => {
   test.setTimeout(90_000);
@@ -66,6 +66,7 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
   const gespeichert = () => google.finde("stammbaum.json")[0]!.inhalt;
   expect(gespeichert()).toContain("Quelle (Recherche, sicher): Taufbuch Beispielbach");
   expect(gespeichert()).not.toContain("Keuschler");
+  expect(Object.values((JSON.parse(gespeichert()) as Baum).personen).find((p) => p.vorname === "Lorenz")!.kirchenbuch).toMatchObject([{ link: "https://data.matricula-online.eu/de/beispiel/taufbuch-41" }]);
   await matthias.getByRole("button", { name: "Verwerfen" }).click();
   await expect(page.getByText(/Matthias Muster.*Verworfen/)).toBeVisible();
   const agnes = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Agnes Vorlage" }) });

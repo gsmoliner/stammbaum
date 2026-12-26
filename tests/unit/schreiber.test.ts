@@ -66,5 +66,5 @@ test("fremde Fassung wird erst auf Wunsch ersetzt", async () => {
 
 test("unbekannter Aufbau wird abgelehnt", () => {
   expect(pruefeStammbaum(baum)).toBe(baum);
-  for (const daten of [null, {}, { ...baum, schemaVersion: 7 }]) expect(() => pruefeStammbaum(daten)).toThrow(Unlesbar);
+  for (const daten of [null, {}, { ...baum, schemaVersion: 8 }]) expect(() => pruefeStammbaum(daten)).toThrow(Unlesbar);
 });

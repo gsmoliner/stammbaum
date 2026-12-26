@@ -1,7 +1,8 @@
 import { elternVon, ereignis, familienVon, kurzName, lebensjahre, lebtVielleicht, partnerIn } from "@/model/abfragen";
-import { aendereFamilie, neuePerson, speicherePerson, verknuepfe, verknuepfeGeschwister, type Urheber } from "@/model/bearbeiten";
+import { aendereFamilie, neueId, neuePerson, speicherePerson, verknuepfe, verknuepfeGeschwister, type Urheber } from "@/model/bearbeiten";
 import { leseDatum, sortierwert, zeigeDatum } from "@/model/datum";
 import { trageEin, type Ziel } from "@/model/ergaenzung";
+import { istKirchenbuch, mitKirchenbuch } from "@/model/kirchenbuch";
 import { alleNachnamen, mitHeiratsnamen, ohneZusatz } from "@/model/namen";
 import { aehnliche, LEERE_PERSON, ROLLEN, vorschlagNochJemand, type NochJemand, type Rolle } from "@/model/nochjemand";
 import { gleicherVorname, vereinfache } from "@/model/suche";
@@ -610,6 +611,10 @@ export function zieleVon(baum: Stammbaum, stand: Fundstand, f: Fund): Fundziele 
   return { ziele: ziele.flatMap(inFamilie), aehnliche: gleiche };
 }
 
+/** Beim Ansehen der Person als Knopf. Bloße Hinweise nicht: Sie sind ungeprüft, und Gäste sehen diese Links. */
+const kirchenbuecher = (f: Fund) =>
+  f.nurHinweis ? [] : f.quellen.flatMap(({ titel, link }) => (link && istKirchenbuch(titel, link) ? [{ id: neueId("k"), link, titel }] : []));
+
 /** Steht danach in der vertraulichen Notiz: Eine eigene Quellenverwaltung hat die App bewusst nicht. */
 const quellenzeilen = (f: Fund) =>
   f.quellen.map((q) => `${f.nurHinweis ? "Recherche, noch zu prüfen" : `Quelle (Recherche, ${SICHERHEIT[f.sicherheit].toLowerCase()})`}: ${[q.titel, q.link].filter(Boolean).join(", ")}`);
@@ -636,7 +641,7 @@ export function uebernimmFund(baum: Stammbaum, stand: Fundstand, f: Fund, wahl: 
 
   const gewaehlt = aenderungen(f, da, hochzeitsfamilie(baum, stand, f, da?.id)).filter((z) => wahl.zeilen.has(z.id));
   const anfang = da ?? { ...neuePerson({ vorname: f.vorname, nachname: f.nachname, geschlecht: geschlechtVon(f) }, wer), id };
-  const mit = gewaehlt.reduce((p, z) => z.person?.(p) ?? p, anfang);
+  const mit = mitKirchenbuch(gewaehlt.reduce((p, z) => z.person?.(p) ?? p, anfang), kirchenbuecher(f));
   const zeilen = quellenzeilen(f).filter((z) => !mit.vertraulich?.includes(z));
   const person = zeilen.length ? { ...mit, vertraulich: [mit.vertraulich, ...zeilen].filter(Boolean).join("\n") } : mit;
   let neu = speicherePerson(baum, person, wer);

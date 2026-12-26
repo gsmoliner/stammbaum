@@ -227,6 +227,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Vorfahren. Mehrere Zweige gleichzeitig möglich, jeder einzeln abschaltbar. Es gelten dieselben Schutzregeln.
 - **„Gäste sehen diese Person“** je Person abschaltbar (unter „Bearbeiten“): Sie fehlt dann in jedem Link und im
   Familienbuch, samt ihren Fotos und Hochzeiten. Geschichten, die sie nennen, stehen unter „Bitte erst lesen“.
+- **Kirchenbuch** je Person: beliebig viele Links zu Seiten im Internet, jeder mit kurzer Bezeichnung („Taufe 1887, Musterdorf“).
+  Beim Ansehen steht unter dem Lebenslauf „Im Kirchenbuch ansehen“, aber nur, wenn es einen Link gibt. Übernommene Funde bringen
+  ihn mit. Gäste sehen Links und Bezeichnung nur bei Verstorbenen; im Buch und im Ausdruck stehen sie nicht.
 - **Vertrauliche Notiz** je Person: Lesen alle Bearbeiter, sie steht nie in Links, im Buch, im Ausdruck oder in der Datei für
   andere Programme. In den eigenen Sicherungen ist sie enthalten.
 - Aktualisiert sich von selbst etwa 5 Minuten nach der letzten Änderung, oder sofort auf Klick. Das macht nur die App des

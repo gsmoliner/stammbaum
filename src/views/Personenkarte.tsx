@@ -1,5 +1,5 @@
-import { EyeOff, FileClock, GalleryHorizontalEnd, History, Network, Pencil, Printer, SearchCheck, Send, Share2, Waypoints } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { BookOpen, EyeOff, FileClock, GalleryHorizontalEnd, History, Network, Pencil, Printer, SearchCheck, Send, Share2, Waypoints } from "lucide-react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { alterText, EREIGNIS_NAMEN, lebenszeile, lebtVielleicht, nachZeit } from "@/model/abfragen";
 import { zeigeDatum } from "@/model/datum";
+import { pruefeLink } from "@/model/kirchenbuch";
 import { beinamen, nameMitGeburtsname, namensfolge } from "@/model/namen";
 import type { Ereignis, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
@@ -83,6 +84,7 @@ export function Personenkarte() {
         </dl>
       )}
       <Ereignisliste ereignisse={person.ereignisse} />
+      <Kirchenbuch person={person} />
     </Abschnitt>
   );
   const leere = !gast && (!voll.fotos || !voll.dokumente) && (
@@ -214,6 +216,27 @@ function Abschnitt({ titel, className = "", children }: { titel: string; classNa
       <h2 className="mb-4 text-2xl font-semibold">{titel}</h2>
       {children}
     </section>
+  );
+}
+
+function Kirchenbuch({ person }: { person: Person }) {
+  const id = useId();
+  const eintraege = (person.kirchenbuch ?? []).flatMap((k) => {
+    const link = pruefeLink(k.link);
+    return link ? [{ ...k, link }] : [];
+  });
+  if (!eintraege.length) return null;
+  return (
+    <ul aria-label="Kirchenbuch" className="mt-5 grid gap-4 border-t pt-5 print:hidden">
+      {eintraege.map((k) => (
+        <li key={k.id}>
+          <Button asChild variant="outline" className="border-input bg-card">
+            <a href={k.link} target="_blank" rel="noreferrer" aria-describedby={`${id}-${k.id}`}><BookOpen aria-hidden="true" />Im Kirchenbuch ansehen</a>
+          </Button>
+          <p id={`${id}-${k.id}`} className="mt-1 leading-snug wrap-break-word text-muted-foreground">{k.titel}<span className="sr-only"> Öffnet ein neues Fenster.</span></p>
+        </li>
+      ))}
+    </ul>
   );
 }
 

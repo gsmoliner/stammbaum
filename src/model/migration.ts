@@ -1,3 +1,4 @@
+import { ausNotiz, mitKirchenbuch } from "@/model/kirchenbuch";
 import type { Stammbaum, VerlaufEintrag } from "@/model/typen";
 
 /** Aufbau bis 0.16.0: Der Verlauf hielt nur fest, welcher Datensatz geändert wurde. */
@@ -9,7 +10,7 @@ interface EintragV1 {
 }
 
 type StammbaumV1 = Omit<Stammbaum, "schemaVersion" | "verlauf"> & { schemaVersion: 1; verlauf?: EintragV1[] };
-type StammbaumV2 = Omit<Stammbaum, "schemaVersion"> & { schemaVersion: 2 | 3 | 4 | 5 };
+type StammbaumV2 = Omit<Stammbaum, "schemaVersion"> & { schemaVersion: 2 | 3 | 4 | 5 | 6 };
 
 /** Hebt ältere Daten auf den heutigen Aufbau. Gleiche Daten ergeben immer dasselbe Ergebnis. */
 export function migriere(alt: StammbaumV1 | StammbaumV2 | Stammbaum): Stammbaum {
@@ -22,7 +23,14 @@ export function migriere(alt: StammbaumV1 | StammbaumV2 | Stammbaum): Stammbaum 
     case 5:
       // Dokumente (3), Vertrauliches und ausgeblendete Personen (4), Namensänderungen (5) und offene Fragen (6) kamen
       // dazu; Vorhandenes bleibt, wie es ist. „geb. …“ in den weiteren Namen wird nicht umgedeutet.
-      return { ...alt, schemaVersion: 6 };
+      return migriere({ ...alt, schemaVersion: 6 });
+    case 6:
+      // Kirchenbuch (7): Links aus übernommenen Funden standen bisher nur in der vertraulichen Notiz; die bleibt, wie sie ist.
+      return {
+        ...alt,
+        schemaVersion: 7,
+        personen: Object.fromEntries(Object.entries(alt.personen).map(([id, p]) => [id, mitKirchenbuch(p, ausNotiz(p.vertraulich))])),
+      };
     default:
       return alt;
   }

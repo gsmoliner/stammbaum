@@ -3,7 +3,7 @@ import type { Urheber } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
 import { dokumentName, DOKUMENTARTEN } from "@/model/dokumente";
 import { namenstext } from "@/model/namen";
-import type { Basis, Datum, Frage, Dokument, Ereignis, EreignisArt, Familie, Medium, Namensaenderung, PapierkorbEintrag, Person, Stammbaum, VerlaufEintrag } from "@/model/typen";
+import type { Basis, Datum, Frage, Dokument, Ereignis, EreignisArt, Familie, Kirchenbucheintrag, Medium, Namensaenderung, PapierkorbEintrag, Person, Stammbaum, VerlaufEintrag } from "@/model/typen";
 import { FELDER, gleich, NUR_NAME, protokolliere, VERWALTUNG } from "@/model/verlauf";
 
 /** Hier und in Google Drive verschieden geändert. */
@@ -105,6 +105,10 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
     const liste = eintraege(alt, h, d, ort, (a, b) => a.name === b.name && a.anlass === b.anlass, () => "Namensänderung", (n) => namenstext(n) || "keine Angabe");
     return liste.length ? liste : undefined;
   };
+  const kirchenbuch = (alt: Kirchenbucheintrag[] = [], h: Kirchenbucheintrag[] = [], d: Kirchenbucheintrag[] = [], ort: { teil: Teil; id: string }) => {
+    const liste = eintraege(alt, h, d, ort, (a, b) => a.link === b.link, () => "Kirchenbuch", (k) => (k ? [k.titel, k.link].filter(Boolean).join(" · ") : "keine Angabe"));
+    return liste.length ? liste : undefined;
+  };
 
   function datensatz(teil: Teil, id: string, alt: Basis | undefined, h: Basis | undefined, d: Basis | undefined): Basis | undefined {
     if (!h || !d) {
@@ -125,6 +129,7 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
       const wert =
         f === "ereignisse" ? ereignisse((a[f] ?? []) as Ereignis[], (fh[f] ?? []) as Ereignis[], (fd[f] ?? []) as Ereignis[], { teil, id })
         : f === "namen" ? namen(a[f] as Namensaenderung[], fh[f] as Namensaenderung[], fd[f] as Namensaenderung[], { teil, id })
+        : f === "kirchenbuch" ? kirchenbuch(a[f] as Kirchenbucheintrag[], fh[f] as Kirchenbucheintrag[], fd[f] as Kirchenbucheintrag[], { teil, id })
         : LISTEN.has(f) ? mische(a[f] as string[], fh[f] as string[], fd[f] as string[])
         : waehle(a[f], fh[f], fd[f], () => ({
             schluessel: `${teil}/${id}/${f}`,

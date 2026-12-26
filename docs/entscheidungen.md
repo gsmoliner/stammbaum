@@ -182,3 +182,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | „Abweichung“ bei Funden berechnen statt „abweichend“ zu zeigen | Dort steht oft Belangloses. Berechnet gilt es auch für schon eingelesene Funde und verschwindet, sobald entschieden ist. |
 | 2026-12-26 | Lange Liste der Funde kürzen statt Seiten zum Blättern | Auf Seiten verteilt müsste man eine Person länger suchen. |
 | 2026-12-26 | „Neue Person“ nur auf den Karten der Funde, nicht in der Liste; „Sicher“ dort weglassen | In der Liste stünde beides fast überall, und „Sicher“ neben „Abweichung“ las sich wie ein Widerspruch. |
+| 2026-12-26 | Links zum Kirchenbuch als eigenes Feld (`kirchenbuch`), die Quelle bleibt zusätzlich in der vertraulichen Notiz | Vom Verwalter gewünscht. In der Notiz steht auch, wie sicher der Fund ist; das geht Gäste nichts an. |
+| 2026-12-26 | `schemaVersion` 7 holt die Links schon übernommener Funde aus der Notiz | Einmal beim Umstellen: Wer einen Link danach entfernt, bekommt ihn nicht wieder. |
+| 2026-12-26 | Links aus bloßen Hinweisen („noch zu prüfen“) nur in der Notiz | Gäste sehen die Links zum Kirchenbuch und sollen nichts Ungeprüftes sehen. |
