@@ -6,6 +6,7 @@ import { PersonenZeile } from "@/components/PersonenZeile";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
 import { useAusgeblendet, zeigeAbschnitt } from "@/lib/zahlenwahl";
 import { kurzName, paarname } from "@/model/abfragen";
 import { MONATE } from "@/model/datum";
@@ -138,9 +139,9 @@ function alleAbschnitte(baum: Stammbaum): Abschnitt[] {
         <>
           <ol className="grid gap-3">
             {ehen.map((e) => (
-              <Rang key={e.familie.id} zahl={e.jahre}>
-                <Paar baum={baum} familie={e.familie} />
-                <p className="text-muted-foreground">{e.besteht ? `seit ${jahre(e, true)} verheiratet` : `${jahre(e)} verheiratet`}</p>
+              <Rang key={e.familie.id} zahl={e.jahre} hoch>
+                <Paar hoch baum={baum} familie={e.familie} />
+                <p className="-mt-1.5 text-muted-foreground">{e.besteht ? `seit ${jahre(e, true)} verheiratet` : `${jahre(e)} verheiratet`}</p>
               </Rang>
             ))}
           </ol>
@@ -225,7 +226,7 @@ function alleAbschnitte(baum: Stammbaum): Abschnitt[] {
         <>
           <ol className="grid gap-3">
             {nachkommen.map(({ personen, anzahl }) => (
-              <Rang key={personen[0]!.id} zahl={anzahl}><Namen personen={personen} /><p className="text-muted-foreground">Nachkommen im Stammbaum</p></Rang>
+              <Rang key={personen[0]!.id} zahl={anzahl} hoch><Namen hoch personen={personen} /><p className="-mt-1.5 text-muted-foreground">Nachkommen im Stammbaum</p></Rang>
             ))}
           </ol>
           <Hinweis>Kinder, Enkel und alle weiteren. Je Linie steht hier nur, wer am weitesten vorn ist.</Hinweis>
@@ -284,30 +285,30 @@ function Rangliste({ liste, text }: { liste: Alt[]; text: (a: Alt) => string }) 
   return <ol className="-mx-2">{liste.map((a) => <li key={a.person.id}><PersonenZeile person={a.person} zusatz={text(a)} /></li>)}</ol>;
 }
 
-/** Große Zahl links, daneben, wozu sie gehört. */
-function Rang({ zahl, children }: { zahl: number; children: ReactNode }) {
+/** Große Zahl links, daneben, wozu sie gehört. `hoch`: Daneben beginnt eine Zeile zum Antippen. */
+function Rang({ zahl, hoch, children }: { zahl: number; hoch?: boolean; children: ReactNode }) {
   return (
     <li className="flex gap-4">
-      <span className="min-w-12 shrink-0 text-center font-serif text-4xl leading-none font-semibold text-primary">{zahl}</span>
+      <span className={cn("min-w-12 shrink-0 text-center font-serif text-4xl font-semibold text-primary", hoch ? "leading-11" : "leading-none")}>{zahl}</span>
       <div className="min-w-0">{children}</div>
     </li>
   );
 }
 
-/** Im Fließtext, daher ohne eigene Höhe; die Zeilen stehen dafür weiter auseinander. */
-function Name({ person, nurVorname }: { person: Person; nurVorname?: boolean }) {
+/** Im Fließtext ohne eigene Höhe, die Zeilen stehen dafür weiter auseinander; `hoch` in Listen, gut mit dem Finger zu treffen. */
+function Name({ person, nurVorname, hoch }: { person: Person; nurVorname?: boolean; hoch?: boolean }) {
   return (
-    <Link to={`/person/${person.id}`} className="rounded-sm leading-8 font-medium underline underline-offset-4 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring">
+    <Link to={`/person/${person.id}`} className={cn("rounded-sm font-medium underline underline-offset-4 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring", hoch ? "inline-flex min-h-11 items-center" : "leading-8")}>
       {(nurVorname && person.vorname) || kurzName(person)}
     </Link>
   );
 }
 
-function Namen({ personen }: { personen: Person[] }) {
-  return <>{personen.map((p, i) => <span key={p.id}>{i > 0 && (i === personen.length - 1 ? " und " : ", ")}<Name person={p} /></span>)}</>;
+function Namen({ personen, hoch }: { personen: Person[]; hoch?: boolean }) {
+  return <>{personen.map((p, i) => <span key={p.id}>{i > 0 && (i === personen.length - 1 ? " und " : ", ")}<Name person={p} hoch={hoch} /></span>)}</>;
 }
 
-const Paar = ({ baum, familie }: { baum: Stammbaum; familie: Familie }) => <Namen personen={[familie.partner1Id, familie.partner2Id].flatMap((id) => baum.personen[id ?? ""] ?? [])} />;
+const Paar = ({ baum, familie, hoch }: { baum: Stammbaum; familie: Familie; hoch?: boolean }) => <Namen hoch={hoch} personen={[familie.partner1Id, familie.partner2Id].flatMap((id) => baum.personen[id ?? ""] ?? [])} />;
 
 function Namensliste({ titel, namen, meiste }: { titel?: string; namen: Namenszahl[]; meiste: number }) {
   if (!namen.length) return null;
