@@ -227,3 +227,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Vorschläge an der Lücke zeigen nur, was sofort zu entscheiden ist | Ganze Ketten von Ungeprüftem sähen im Baum aus wie Vorfahren. Was dahinter wartet, steht als Zahl im Fenster. |
 | 2026-12-26 | „Später“ blendet den Vorschlag im Baum aus | Sonst täte der Knopf dort scheinbar nichts; in der Liste der Funde bleibt er stehen. |
 | 2026-12-26 | Funde nach dem Öffnen im Hintergrund laden, höchstens alle 10 Minuten | Der Baum soll nicht darauf warten. Entscheidungen lesen die Datei ohnehin vorher neu. |
+| 2026-12-26 | „Wie alt man wurde“ nach dem Jahrhundert des Todes, nicht der Geburt | Von den im 20. Jahrhundert Geborenen leben viele noch. Zählten nur die Verstorbenen, sähe es aus, als wären sie jung gestorben. |
+| 2026-12-26 | „Fotowand“ und „Familie in Zahlen“ am PC auf der Startseite statt im Menü links | Jede Zeile mehr lässt das Menü rund 32 Punkte Fensterhöhe früher zuklappen; mit den Höfen ist es am Laptop des Verwalters schon knapp. |
+| 2026-12-26 | Fotowand nach dem Geburtsdatum der Personen gereiht | Ein Aufnahmedatum haben nur wenige Fotos. |
