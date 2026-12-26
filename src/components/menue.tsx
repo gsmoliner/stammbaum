@@ -1,4 +1,4 @@
-import { BookOpen, ChartGantt, Clapperboard, Fan, GalleryHorizontalEnd, Globe, Handshake, ImagePlus, Inbox, ListChecks, MapPinned, SearchCheck, Share2, Waypoints } from "lucide-react";
+import { BookOpen, CalendarDays, ChartGantt, Clapperboard, Fan, GalleryHorizontalEnd, Globe, Handshake, ImagePlus, Inbox, ListChecks, MapPinned, SearchCheck, Share2, Waypoints } from "lucide-react";
 import type { ReactNode } from "react";
 import { useStand } from "@/stand/kontext";
 
@@ -41,6 +41,8 @@ export function useMenuegruppen(): Menuegruppe[] {
         { ziel: "/buch", symbol: <BookOpen aria-hidden="true" />, name: "Familienbuch" },
         { ziel: "/diashow", symbol: <GalleryHorizontalEnd aria-hidden="true" />, name: "Diashow" },
         { ziel: "/film", symbol: <Clapperboard aria-hidden="true" />, name: "Familienfilm" },
+        // Gäste sehen von Lebenden keine Geburtsdaten.
+        !gast && { ziel: "/geburtstage", symbol: <CalendarDays aria-hidden="true" />, name: "Geburtstagskalender" },
         eigener && { ziel: "/teilen", symbol: <Share2 aria-hidden="true" />, name: "Familien-Link" },
       ],
     },

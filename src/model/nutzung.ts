@@ -67,6 +67,7 @@ const SEITEN: [muster: string, name: string][] = [
   ["/zeitleiste/:id?", "Zeitleiste"],
   ["/karte", "Karte der Orte"],
   ["/buch/:id?", "Familienbuch"],
+  ["/geburtstage", "Geburtstagskalender"],
   ["/diashow/:id?", "Diashow"],
   ["/film/:id?", "Familienfilm"],
   ["/kette/:id?/:ziel?", "Händedruck-Kette"],

@@ -30,6 +30,7 @@ const SEITEN = {
   Diashow: "./#/diashow/p_friedrich",
   Familienfilm: "./#/film/p_peter",
   "Händedruck-Kette": "./#/kette/p_peter",
+  Geburtstagskalender: "./#/geburtstage",
   "Familien-Link": "./#/teilen",
   Mehr: "./#/mehr",
   Einstellungen: "./#/einstellungen",

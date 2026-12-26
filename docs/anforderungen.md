@@ -188,6 +188,16 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Ausgabe als gestaltete Druckansicht (Deckblatt, je Person Lebensdaten, Geschichte, Fotos, Familie),
   über Browser „Als PDF speichern“. Auch Einzelperson drucken.
 
+### Geburtstagskalender
+- Unter „Zeigen und teilen“, nicht für Gäste. Auswahl: nahe Verwandtschaft einer Person (bis zu Cousins und Cousinen, mit
+  Partnern, dazu Eltern, Geschwister und Kinder des eigenen Partners) oder alle Lebenden, einzeln abwählbar.
+- Nur vollständige Geburtstage; wo er fehlt, nennt die Seite die Person. Auf Wunsch Hochzeitstage (beide leben, nicht
+  geschieden) und Todestage. Für Gäste ausgeblendete Personen fehlen wie im Familienbuch.
+- **Kalenderdatei** (`geburtstage.ics`): ganztägige, jährliche Einträge mit dem Jahr im Titel, Erinnerung am Vortag um 9 Uhr
+  auf Wunsch. Eine Momentaufnahme, kein Abo.
+- **Jahreskalender** zum Drucken: ein Blatt A4 quer je Monat, mit dem Alter, das jemand wird.
+- Der 29. Februar steht in Jahren ohne Schalttag am 1. März, wie auf der Startseite.
+
 ### Diashow
 - Vollbild für den Fernseher: Personen mit Foto, Lebensdaten und Auszug der Geschichte als Diashow,
   Weiterschalten per Pfeiltaste/Fernbedienung, Start bei einer Person, dann die nächsten Verwandten.

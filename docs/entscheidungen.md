@@ -188,3 +188,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Schmale Leisten über den Bäumen nur mit Maus und bis „Mittel“ | Vom Verwalter gewünscht, das Bild gewinnt Höhe. Wer größer stellt, braucht auch größere Knöpfe. |
 | 2026-12-26 | Name über den Bäumen grün hinterlegt, bei wenig Platz mit einem Vornamen | In allen drei Ansichten gleich, beim Umschalten springt nichts. Ein abgeschnittener Nachname sagt weniger als ein fehlender zweiter Vorname. |
 | 2026-12-26 | Menügruppen zum Aufklappen als Kästen mit Balken und Pfeil im Kreis | Am Laptop des Hauptnutzers sahen die Titel aus wie blasse Menüpunkte. Preis: Gerollt wird schon etwas früher. |
+| 2026-12-26 | Geburtstagskalender als Datei, nicht als Abo-Link | Beim Abo lägen Namen und Geburtstage Lebender unter einer Adresse, die jeder mit dem Link öffnen kann. Preis: Neues kommt erst mit einer neuen Datei dazu. |
+| 2026-12-26 | 29. Februar in der Kalenderdatei als vier Reihen im Abstand von vier Jahren | „Jedes Jahr am 29. Februar“ zeigen Kalender nur in Schaltjahren, und seltene Regeln versteht vielleicht nicht jedes Programm. |
+| 2026-12-26 | Im Geburtstagskalender steht der Name nach der Heirat | So nennt man die Person heute; im Baum bleibt der Geburtsname. |

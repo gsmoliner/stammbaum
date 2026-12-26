@@ -573,6 +573,17 @@
   }
 }
 
+/* Geburtstagskalender: ein Monat je Blatt, die Maße stehen in src/components/Kalenderdruck.tsx. */
+@page kalender {
+  size: A4 landscape;
+  margin: 10mm;
+}
+@media print {
+  body:has(.kalender) {
+    page: kalender;
+  }
+}
+
 /* Baum und Fächer: beim Drucken das ganze Bild auf eine Seite im Querformat. */
 @page quer {
   size: landscape;

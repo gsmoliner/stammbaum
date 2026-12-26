@@ -74,6 +74,11 @@ test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page
   await expect(gast.getByRole("button", { name: /hinzufügen|Heirat|Notiz/ })).toHaveCount(0);
   await pruefeLesbarkeit(gast);
   const person = gast.url();
+  // Von Lebenden sehen Gäste keine Geburtstage, auch nicht über die Adresse.
+  await gast.goto(gast.url().replace(/#.*/, "#/geburtstage"));
+  await expect(gast.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(gast.getByRole("heading", { name: "Geburtstagskalender" })).toHaveCount(0);
+  await expect(gast.getByRole("link", { name: "Geburtstagskalender" })).toHaveCount(0);
   await gast.goto(`${person}/bearbeiten`);
   await expect(gast.getByRole("heading", { level: 1, name: "Hallo Peter!" })).toBeVisible();
   expect(angemeldet).toEqual([]);

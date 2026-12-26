@@ -1,0 +1,44 @@
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import { pruefeLesbarkeit } from "./lesbarkeit";
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem("beispiel", "1"));
+  await page.clock.setFixedTime(new Date("2026-12-26T10:00:00+01:00"));
+});
+
+test("Geburtstagskalender: auswählen, Kalenderdatei laden, zwölf Blätter drucken", async ({ page, isMobile }) => {
+  await page.goto("./#/mehr");
+  await page.getByRole("main").getByRole("link", { name: "Geburtstagskalender" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Geburtstagskalender" })).toBeVisible();
+  await page.getByLabel("Auswahl").selectOption("Alle Lebenden");
+  await page.getByLabel("Auch Hochzeitstage").check();
+  const peter = page.getByRole("checkbox", { name: /Peter Muster/ });
+  await expect(peter).toBeChecked();
+  await expect(page.getByText("28. Peter Muster · wird 67")).toBeVisible();
+  const stand = page.getByRole("status").filter({ hasText: "ausgewählt" });
+  const zahl = async () => parseInt((await stand.textContent())!);
+  const vorher = await zahl();
+  await peter.uncheck();
+  await expect.poll(zahl).toBe(vorher - 1);
+  await page.getByLabel("Am Vortag um 9 Uhr erinnern").check();
+  await page.getByText("Bei 3 Personen fehlt der genaue Geburtstag").click();
+  await expect(page.getByRole("main").getByRole("link", { name: "Helga Beispiel" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+
+  const [laden] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Kalenderdatei herunterladen" }).click()]);
+  expect(laden.suggestedFilename()).toBe("geburtstage.ics");
+  const datei = readFileSync(await laden.path(), "utf8");
+  expect(datei).toContain("SUMMARY:Hochzeitstag Friedrich und Ingrid Muster (1965)");
+  expect(datei).toContain("BEGIN:VALARM");
+  expect(datei).not.toContain("Peter Muster");
+
+  if (!isMobile) {
+    const text = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+    const seiten = [...text.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)];
+    expect(seiten).toHaveLength(12);
+    for (const [, b, h] of seiten) expect(Number(b)).toBeGreaterThan(Number(h));
+  }
+  await page.getByRole("button", { name: "Alle abwählen" }).click();
+  await expect(page.getByRole("button", { name: "Drucken oder als PDF" })).toBeDisabled();
+});
