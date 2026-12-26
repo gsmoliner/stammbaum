@@ -192,3 +192,9 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | 29. Februar in der Kalenderdatei als vier Reihen im Abstand von vier Jahren | „Jedes Jahr am 29. Februar“ zeigen Kalender nur in Schaltjahren, und seltene Regeln versteht vielleicht nicht jedes Programm. |
 | 2026-12-26 | Im Geburtstagskalender steht der Name nach der Heirat | So nennt man die Person heute; im Baum bleibt der Geburtsname. |
 | 2026-12-26 | Geburtstagskalender am Handy als Liste statt als Monatsblatt | Ein Siebtel der Breite reicht dort nicht für Foto, Name und Alter. |
+| 2026-12-26 | „Eintrag vorlesen lassen“ zweimal am Tag statt sofort | Entscheidung des Verwalters: kostet nichts. Preis: bis zu einem halben Tag warten; eine schnelle Stufe ließe sich ohne Änderung der Bedienung davorsetzen. |
+| 2026-12-26 | Eigener Code für den Vorleser, der nur Leseaufträge öffnet | Mit dem Code des Briefkastens läge auch offen, was Verwandte geschrieben haben. |
+| 2026-12-26 | Cloudflare entschlüsselt Leseaufträge beim Abholen, anders als Ergänzungen | Der Vorleser hat keinen Schlüssel, nur den Zugang. Gespeichert ist trotzdem nur Verschlüsseltes. |
+| 2026-12-26 | Höchstens 5 Lesungen am Tag, vom Dienst gezählt | Das Kontingent des Vorlesers soll nicht leer werden, auch wenn dort etwas schiefgeht. |
+| 2026-12-26 | Bestätigen je Angabe statt Häkchen und „Übernehmen“ | Für den Hauptnutzer zwei Knöpfe und sonst nichts. Eltern sind nur dann ein Tippen, wenn es keine Verwechslung geben kann. |
+| 2026-12-26 | Das Bild des Eintrags wird nicht im Stammbaum gespeichert | Ob Matricula das erlaubt, ist ungeklärt. Der Link bleibt. |

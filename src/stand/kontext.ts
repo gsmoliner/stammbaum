@@ -8,6 +8,7 @@ import type { Hinweis } from "@/gedcom/import";
 import type { Schlitz } from "@/lib/paket";
 import type { Urheber } from "@/model/bearbeiten";
 import type { Fundstand } from "@/model/funde";
+import type { Auftrag, Leseauftrag } from "@/model/lesung";
 import type { Stammbaum } from "@/model/typen";
 import type { Fotos } from "@/speicher/fotos";
 import type { Speicherstand } from "@/speicher/schreiber";
@@ -61,6 +62,16 @@ export interface DriveZugang extends Fernzustand {
     /** `undefined`, wenn der Stammbaum jemand anderem gehört. */
     lade: () => Promise<Fundstand | undefined>;
     aendere: (wandle: (stand: Fundstand) => Fundstand) => Promise<Fundstand>;
+  };
+  /** Einträge aus Kirchenbüchern, die jemand vorliest. Zugang ist der Code des Briefkastens. */
+  lesen: {
+    /** Soweit schon nachgesehen, die ältesten zuerst. */
+    auftraege: Leseauftrag[];
+    /** `undefined`, solange der Briefkasten nicht verbunden ist. */
+    lade: () => Promise<Leseauftrag[] | undefined>;
+    gib: (auftrag: Auftrag, bild: Blob) => Promise<void>;
+    bild: (id: string) => Promise<Blob>;
+    entferne: (id: string) => Promise<void>;
   };
 }
 

@@ -9,7 +9,7 @@ Hauptnutzer zu umständlich und überladen.
 - **Hauptnutzer:** älterer Herr, langjähriger WinAhnen-Nutzer, arbeitet am **PC**. Er ist der Eigentümer der Daten.
 - **Weitere Bearbeiter:** Familienmitglieder, die er freigibt. Sie ergänzen gelegentlich, oft **am Handy**.
 - **Daten:** liegen im **Google Drive des Hauptnutzers** (JSON plus Fotos). Kein eigener Server; einzige Ausnahme ist
-  der Briefkasten für Ergänzungen und Vorschläge von Gästen, Bedienprotokoll und Verbesserungen bei Cloudflare, in dem nur Verschlüsseltes liegt. Suchen bei WikiTree reicht
+  der Briefkasten für Ergänzungen und Vorschläge von Gästen, Bedienprotokoll, Verbesserungen und Leseaufträge bei Cloudflare, in dem nur Verschlüsseltes liegt. Suchen bei WikiTree reicht
   Cloudflare nur durch, ohne etwas zu speichern; ebenso erneuert es dort die Google-Anmeldung.
 - **Bestand:** knapp 500 Personen und gut 150 Familien aus WinAhnen, viele lange Lebensbeschreibungen, einige Fotos.
 - **Design:** angelehnt an familyremnants.com (ruhig, warm, Serifen-Überschriften, Seitenleiste, Baum in der
@@ -106,7 +106,7 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 | `src/drive/` | Anmeldung, Laden, Speichern, Zusammenführen, Fotos, Sicherung |
 | `src/views/` | Startseite, Personenkarte, Bearbeiten, Baum, Fächer, Zeitleiste, Karte, Prüfen, Buch, Präsentation |
 | `offline/` | Service Worker für „Ohne Internet“, Dateiliste setzt `vite.config.ts` ein |
-| `functions/` | Briefkasten für Ergänzungen, Bedienprotokoll, Umweg zu WikiTree und dauerhafte Anmeldung, laufen bei Cloudflare Pages |
+| `functions/` | Briefkasten für Ergänzungen, Bedienprotokoll, Leseaufträge für Kirchenbücher, Umweg zu WikiTree und dauerhafte Anmeldung, laufen bei Cloudflare Pages |
 | `src/components/ui/` | shadcn/ui-Komponenten |
 | `tests/fixtures/` | Familie Muster (GEDCOM + JSON) |
 | `docs/` | Anforderungen, Datenmodell, Import, Entscheidungen, Einrichtung |

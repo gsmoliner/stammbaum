@@ -69,7 +69,7 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
   }
 }
 
-async function namen(kasten: Speicher, prefix: string): Promise<string[]> {
+export async function namen(kasten: Speicher, prefix: string): Promise<string[]> {
   const gefunden: string[] = [];
   let cursor: string | undefined;
   do {
@@ -110,21 +110,29 @@ async function angemeldet(request: Request): Promise<boolean> {
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 
-async function schluessel(code: string): Promise<CryptoKey> {
+async function schluessel(code: string, zweck: string): Promise<CryptoKey> {
   const roh = await crypto.subtle.importKey("raw", bytes(code), "HKDF", false, ["deriveKey"]);
   return crypto.subtle.deriveKey(
-    { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(), info: bytes("stammbaum nutzung") },
+    { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(), info: bytes(zweck) },
     roh, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"],
   );
 }
 
-async function verschluessle(inhalt: ArrayBuffer, code: string, name: string): Promise<ArrayBuffer> {
+const ZWECK = "stammbaum nutzung";
+
+/** `zweck` trennt die Schlüssel der Dienste, die sich den Code teilen. */
+export async function verschluessle(inhalt: ArrayBuffer, code: string, name: string, zweck = ZWECK): Promise<ArrayBuffer> {
   const iv = crypto.getRandomValues(new Uint8Array(NONCE));
-  const geheim = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: bytes(name) }, await schluessel(code), inhalt);
-  return new Uint8Array([...iv, ...new Uint8Array(geheim)]).buffer;
+  const geheim = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: bytes(name) }, await schluessel(code, zweck), inhalt);
+  const alles = new Uint8Array(NONCE + geheim.byteLength);
+  alles.set(iv);
+  alles.set(new Uint8Array(geheim), NONCE);
+  return alles.buffer;
 }
 
-async function entschluessle(daten: ArrayBuffer, code: string, name: string): Promise<string> {
+export async function oeffne(daten: ArrayBuffer, code: string, name: string, zweck = ZWECK): Promise<ArrayBuffer> {
   const angaben = { name: "AES-GCM", iv: daten.slice(0, NONCE), additionalData: bytes(name) };
-  return new TextDecoder().decode(await crypto.subtle.decrypt(angaben, await schluessel(code), daten.slice(NONCE)));
+  return crypto.subtle.decrypt(angaben, await schluessel(code, zweck), daten.slice(NONCE));
 }
+
+const entschluessle = async (daten: ArrayBuffer, code: string, name: string) => new TextDecoder().decode(await oeffne(daten, code, name));

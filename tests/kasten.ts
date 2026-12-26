@@ -22,3 +22,6 @@ export class FalscherSpeicher implements Speicher {
 }
 
 export const CODE = "nur-zum-testen-0123456789";
+
+/** Zugang des Vorlesers (functions/api/lesen). */
+export const LESE_CODE = "vorleser-zum-testen-0123456789";

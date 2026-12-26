@@ -9,6 +9,10 @@ import { aktualisiereWennNoetig, darfTeilen, ladeAlleLinks, ladeLink, geaenderte
 import { aendereFunde, ladeFunde } from "@/drive/funde";
 import { gleicheFotosAb, holeDatei } from "@/drive/fotos";
 import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
+import { BriefkastenFehler } from "@/lib/briefkasten";
+import { entferneLeseauftrag, gibLeseauftrag, holeLesebild, ladeLesungen } from "@/lib/lesen";
+import { neuesGeheimnis } from "@/lib/umschlag";
+import type { Leseauftrag } from "@/model/lesung";
 import type { Urheber } from "@/model/bearbeiten";
 import type { Stammbaum } from "@/model/typen";
 import { fotostand, verbindung } from "@/speicher/browser";
@@ -43,6 +47,12 @@ async function ordner(): Promise<string> {
   const id = await new DriveAblage(await dateiInDrive()).ordner();
   if (!id) throw new Error("Ordner fehlt");
   return id;
+}
+
+async function lesecode(): Promise<string> {
+  const { code } = await ergaenzungen.lade(await ordner());
+  if (!code) throw new BriefkastenFehler("code");
+  return code;
 }
 
 async function datei(): Promise<string> {
@@ -124,6 +134,7 @@ export function useDrive(
   }, [baum]);
   const [runde, setzeRunde] = useState(0);
   const [neueAntworten, setzeNeueAntworten] = useState(0);
+  const [leseauftraege, setzeLeseauftraege] = useState<Leseauftrag[]>([]);
   const [geaenderte, setzeGeaenderte] = useState<GeaenderteGeschichten[]>([]);
   const zuletztGeholt = useRef(0);
   const zaehle = useCallback((e: ergaenzungen.Ergaenzungen) => {
@@ -155,7 +166,9 @@ export function useDrive(
         if (!noch && !vorbei && fern) setzeGeaenderte(await aktualisiereWennNoetig(dateiId, fern, ablage, aktuell.current, fotos, holeDatei));
         if (Date.now() - zuletztGeholt.current < NACHSEHEN) return;
         zuletztGeholt.current = Date.now();
-        zaehle(await ergaenzungen.hole(ablage));
+        const { code } = zaehle(await ergaenzungen.hole(ablage));
+        // Fehlt der Dienst noch oder antwortet er nicht, soll das Übrige nicht deshalb von vorn beginnen.
+        if (code) await ladeLesungen(code).then(setzeLeseauftraege, () => {});
       })
       .catch(() => {
         if (!vorbei) uhr = setTimeout(() => setzeRunde((r) => r + 1), NEUER_VERSUCH);
@@ -232,8 +245,27 @@ export function useDrive(
           },
           aendere: async (wandle) => aendereFunde(await ordner(), wandle),
         },
+        lesen: {
+          auftraege: leseauftraege,
+          lade: async () => {
+            const { code } = await ergaenzungen.lade(await ordner());
+            if (!code) return undefined;
+            const liste = await ladeLesungen(code);
+            setzeLeseauftraege(liste);
+            return liste;
+          },
+          gib: async (auftrag, bild) => {
+            const neu = await gibLeseauftrag(neuesGeheimnis(), auftrag, bild, await lesecode());
+            setzeLeseauftraege((alt) => [...alt, neu]);
+          },
+          bild: async (id) => holeLesebild(id, await lesecode()),
+          entferne: async (id) => {
+            await entferneLeseauftrag(id, await lesecode());
+            setzeLeseauftraege((alt) => alt.filter((a) => a.id !== id));
+          },
+        },
       },
-    [abgleich, zustand, baum, fotos, stelleWiederHer, neueAntworten, geaenderte, zaehle],
+    [abgleich, zustand, baum, fotos, stelleWiederHer, neueAntworten, leseauftraege, geaenderte, zaehle],
   );
   return { bereit, drive };
 }
