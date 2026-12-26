@@ -74,6 +74,8 @@ const SEITEN: Record<string, string> = {
   "/teilen": "Zurück zum Familien-Link",
   "/buch": "Zurück zum Familienbuch",
   "/geburtstage": "Zurück zum Geburtstagskalender",
+  "/fotowand": "Zurück zur Fotowand",
+  "/zahlen": "Zurück zu „Familie in Zahlen“",
   "/karte": "Zurück zur Karte",
   "/verlauf": "Zurück zum Änderungsverlauf",
   "/hoefe": "Zurück zu den Höfen",
