@@ -63,7 +63,7 @@ const SEITEN: [muster: string, name: string][] = [
   ["/personen", "Alle Personen"],
   ["/verwandt/:a?/:b?", "Wie verwandt?"],
   ["/aelteste/:id?", "Älteste Vorfahren"],
-  ["/faecher/:id?", "Fächer"],
+  ["/faecher/:id?", "Schaubilder"],
   ["/zeitleiste/:id?", "Zeitleiste"],
   ["/karte", "Karte der Orte"],
   ["/buch/:id?", "Familienbuch"],

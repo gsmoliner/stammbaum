@@ -112,7 +112,7 @@ function Vorfuehrung({ baum, heldId }: { baum: Stammbaum; heldId: string }) {
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Button size="lg" onClick={beginne}><Play aria-hidden="true" />Abspielen</Button>
-              <Personenwahl onWahl={(p) => void navigiere(`/film/${p.id}`, { replace: true })} />
+              <Personenwahl ohne={[held.person.id]} onWahl={(p) => void navigiere(`/film/${p.id}`, { replace: true })} />
               <Button variant="outline" className="border-input bg-card" onClick={beende}><X aria-hidden="true" />Beenden</Button>
             </div>
             <p className="mt-7 text-muted-foreground">

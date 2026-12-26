@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { titelVon } from "@/model/titel";
 import { useStand } from "@/stand/kontext";
-import { geheWeiter, stelleImVerlauf, WegKontext, type Weg } from "@/stand/weg";
+import { geheWeiter, personAus, stelleImVerlauf, WegKontext, type Weg } from "@/stand/weg";
 
 /** Gemeinsamer Rahmen: am PC Seitenleiste links, am Handy Suche oben und Leiste unten. */
 export function Rahmen({ children }: { children: ReactNode }) {
@@ -101,6 +101,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
           hinweis="Vorname, Nachname, Rufname oder Geburtsname. Kleine Tippfehler machen nichts."
           offen={sucheOffen}
           onOffen={setzeSucheOffen}
+          ohne={[personAus(pathname) ?? ""]}
           onWahl={(p) => void navigiere(`/person/${p.id}`)}
         />
         {/* Neue Seiten beginnen oben, beim Zurückgehen steht man wieder an derselben Stelle. */}
@@ -135,10 +136,13 @@ function Seitenmenue() {
     // Als Maß für `niedrig`: Bleibt zu wenig Höhe, rollt das ganze Menü statt nur der Mitte.
     <nav ref={menue} aria-label="Hauptmenü" className="@container-[size] -mx-1 min-h-0 flex-1">
       <div className="flex h-full flex-col niedrig:overflow-y-auto">
-        <div ref={oben} className="shrink-0 border-b px-1 py-1">
-          <Menuepunkt ziel="/" symbol={<House />}>Startseite</Menuepunkt>
-          <Menuepunkt ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
-          <Menuepunkt ziel="/personen" aktivBei={PERSONEN} symbol={<UsersRound />}>Alle Personen</Menuepunkt>
+        <div ref={oben} className="shrink-0 px-1">
+          {/* Der kräftigste Kasten im Menü, ohne Titel: Das hier braucht man am häufigsten. */}
+          <div className="rounded-lg border-2 border-primary bg-accent/60">
+            <Menuepunkt wichtig ziel="/" symbol={<House />}>Startseite</Menuepunkt>
+            <Menuepunkt wichtig ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
+            <Menuepunkt wichtig ziel="/personen" aktivBei={PERSONEN} symbol={<UsersRound />}>Alle Personen</Menuepunkt>
+          </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-1 niedrig:flex-none niedrig:overflow-visible">
           {gruppen.map(({ titel, neu, inhalt, punkte }, i) => {
@@ -283,7 +287,7 @@ const gehoertZu = (pathname: string, anfaenge: readonly string[]) =>
 const ZEILE =
   "flex min-h-11 items-center gap-2 rounded-lg px-3 xl:gap-3 maus:min-h-[max(32px,1.9rem)] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring [&_svg]:size-5 [&_svg]:shrink-0";
 
-function Menuepunkt({ ziel, aktivBei, symbol, children }: PunktProps) {
+function Menuepunkt({ ziel, aktivBei, symbol, wichtig, children }: PunktProps & { wichtig?: boolean }) {
   const aktiv = useAktiv(ziel, aktivBei);
   return (
     <Link
@@ -291,7 +295,8 @@ function Menuepunkt({ ziel, aktivBei, symbol, children }: PunktProps) {
       aria-current={aktiv ? "page" : undefined}
       className={cn(
         ZEILE,
-        "font-medium",
+        // Größere Schrift, aber gleich hohe Zeilen: `useEng` rechnet mit einer Höhe für alle.
+        wichtig ? "rounded-md text-lg leading-tight font-semibold hover:bg-primary/20" : "font-medium",
         aktiv && "bg-primary text-primary-foreground hover:bg-primary",
       )}
     >

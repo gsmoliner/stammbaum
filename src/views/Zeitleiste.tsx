@@ -31,7 +31,7 @@ export function Zeitleiste() {
       <div className="flex flex-wrap items-center gap-4">
         <Bildnis person={person} groesse="mittel" />
         <h1 className="min-w-48 flex-1 text-3xl font-semibold sm:text-4xl">Zeitleiste von {kurzName(person)}</h1>
-        <Personenwahl onWahl={(p) => void navigiere(`/zeitleiste/${p.id}`)} />
+        <Personenwahl ohne={[id]} onWahl={(p) => void navigiere(`/zeitleiste/${p.id}`)} />
       </div>
       <div className="mt-4 flex flex-wrap gap-x-8 print:hidden">
         <Schalter id="kinder" text="Partner und Kinder" an={kinder} onAn={setzeKinder} />

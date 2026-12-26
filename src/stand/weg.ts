@@ -77,7 +77,7 @@ const SEITEN: Record<string, string> = {
   "/karte": "Zurück zur Karte",
   "/verlauf": "Zurück zum Änderungsverlauf",
   "/orte": "Zurück zu „Orte zuordnen“",
-  "/faecher": "Zurück zum Fächer",
+  "/faecher": "Zurück zu den Schaubildern",
   "/zeitleiste": "Zurück zur Zeitleiste",
 };
 
@@ -88,7 +88,7 @@ function beschreibe(baum: Stammbaum, adresse: string): string | undefined {
   if (person && imBaum(pfad)) return `Zurück zum Stammbaum von ${kurzName(person)}`;
   const [, ansicht, zu] = /^\/(faecher|zeitleiste|buch|aelteste)\/(.+)$/.exec(pfad) ?? [];
   const wer = zu && baum.personen[zu];
-  if (wer) return `Zurück ${{ faecher: "zum Fächer", zeitleiste: "zur Zeitleiste", buch: "zum Familienbuch", aelteste: "zu den ältesten Vorfahren" }[ansicht as "buch"]} von ${kurzName(wer)}`;
+  if (wer) return `Zurück ${{ faecher: "zu den Schaubildern", zeitleiste: "zur Zeitleiste", buch: "zum Familienbuch", aelteste: "zu den ältesten Vorfahren" }[ansicht as "buch"]} von ${kurzName(wer)}`;
   // Formulare überspringen: Dorthin will niemand zurück.
   if (person && matchPath("/person/:id", pfad)) return `Zurück zu ${kurzName(person)}`;
   return SEITEN[pfad] ?? (

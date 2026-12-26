@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { pruefeLesbarkeit } from "./lesbarkeit";
+import { suchfeld } from "./suche";
 
 // Diese Prüfungen laufen ohne Google; die Anmeldung prüft drive.spec.ts.
 test.beforeEach(({ context }) => context.route(/google/, (anfrage) => anfrage.abort()));
@@ -155,4 +156,19 @@ test("Beispiel ansehen und beenden lässt den eigenen Stammbaum unberührt", asy
   await page.goto("./#/mehr");
   await page.getByRole("button", { name: "Beispiel beenden" }).filter({ visible: true }).first().click();
   await expect(titel(page, "Willkommen")).toBeVisible();
+});
+
+test("zuletzt angesehene Personen schlägt das Suchfeld auch nach dem Neuladen vor", async ({ page }) => {
+  await lies(page);
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
+  const feld = await suchfeld(page);
+  await feld.fill("Ignaz");
+  await page.getByRole("option", { name: /Ignaz/ }).first().click();
+  await expect(titel(page, "Ignaz Muster")).toBeVisible();
+  await gespeichert(page);
+  await page.goto("./#/");
+  await page.reload();
+  await (await suchfeld(page)).click();
+  await expect(page.getByRole("option").first()).toContainText("Ignaz Muster");
 });

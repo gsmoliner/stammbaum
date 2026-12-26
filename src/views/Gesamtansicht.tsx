@@ -97,7 +97,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
             zahl={zahl}
             erklaerung={<Legende {...legende} />}
           >
-            <Baumsuche onWahl={suche} />
+            <Baumsuche ohne={[mitteId]} onWahl={suche} />
             <Getrenntwahl leiste />
             <Richtungswahl leiste />
             <Button asChild variant="outline" className={LEISTENKNOPF}>

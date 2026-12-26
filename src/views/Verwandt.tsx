@@ -39,6 +39,8 @@ export function Verwandt() {
         titel={wahl === "b" ? "Zweite Person" : "Erste Person"}
         hinweis="Vorname, Nachname, Rufname oder Geburtsname."
         offen={!!wahl}
+        ohne={[a, b]}
+        stammpersonZuerst={wahl === "a"}
         onOffen={(offen) => !offen && setzeWahl(undefined)}
         onWahl={(p) => (wahl === "b" ? gehe(a, p.id) : gehe(p.id, b))}
       />
