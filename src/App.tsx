@@ -17,6 +17,7 @@ import { bestand, browserAblage, browserFotolager, pruefliste, verbindung, type 
 import { Fotos } from "@/speicher/fotos";
 import { Schreiber } from "@/speicher/schreiber";
 import { useStand } from "@/stand/kontext";
+import { Mitbauen } from "@/stand/Mitbauen";
 import { StandAnbieter } from "@/stand/StandAnbieter";
 import { Anzeigeseite } from "@/views/Anzeigeseite";
 import { AntwortPruefen } from "@/views/AntwortPruefen";
@@ -293,10 +294,10 @@ function Ansichten() {
           <Route path="/fotowand" element={<Fotowand />} />
           <Route path="/zahlen" element={<Zahlen />} />
           <Route path="/bearbeiter" element={<Bearbeiter />} />
-          <Route path="/baum/alle" element={<Gesamtansicht />} />
+          <Route path="/baum/alle" element={<Mitbauen><Gesamtansicht /></Mitbauen>} />
           <Route path="/poster" element={<Posterdruck />} />
           <Route path="/personen" element={<AllePersonen />} />
-          <Route path="/baum/:id?" element={<Baumansicht />} />
+          <Route path="/baum/:id?" element={<Mitbauen><Baumansicht /></Mitbauen>} />
           <Route path="/verwandt/:a?/:b?" element={<Verwandt />} />
           <Route path="/aelteste/:id?" element={<Aelteste />} />
           <Route path="/faecher/:id?" element={<Faecher />} />

@@ -235,7 +235,16 @@ export function useDrive(
           bitte: async (neu) => ergaenzungen.bitte(await ordner(), neu),
           hole: async () => zaehle(await ergaenzungen.hole(await ordner())),
           oeffne: async (geheim) => ergaenzungen.oeffne(await ordner(), geheim),
-          erledige: async (geheim) => void zaehle(await ergaenzungen.erledige(await ordner(), geheim)),
+          erledige: async (geheim, neuigkeit) => {
+            zaehle(await ergaenzungen.erledige(await ordner(), geheim, neuigkeit));
+            // Damit Gäste bald erfahren, was aus ihrem Eintrag wurde, auch wenn sich im Stammbaum nichts geändert hat.
+            setzeRunde((r) => r + 1);
+          },
+          entferneNeuigkeit: async (brief) => {
+            const stand = await ergaenzungen.entferneNeuigkeit(await ordner(), brief);
+            setzeRunde((r) => r + 1);
+            return stand;
+          },
           zieheZurueck: async (geheim) => zaehle(await ergaenzungen.zieheZurueck(await ordner(), geheim)),
         },
         funde: {

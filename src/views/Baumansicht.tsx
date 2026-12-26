@@ -50,7 +50,8 @@ export function Baumansicht() {
 
 /** `vollbild`: am Handy, dort liegt der Baum über der Oberfläche. */
 function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Richtung; vollbild: boolean }) {
-  const { baum, gast } = useStand();
+  const { baum, gast, mitbauen } = useStand();
+  const eigene = mitbauen?.eigene;
   const navigiere = useNavigate();
   const mitte = baum.personen[mitteId]!;
   const frage = vollbild ? "?gross=1" : "";
@@ -61,7 +62,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", vollbild ? undefined : mitteId);
   const [neu, setzeNeu] = useState<Bezug>();
   const [aufgeklappt, setzeAufgeklappt] = useGemerkt<readonly string[]>("aufgeklappt", []);
-  const bild = useMemo(() => berechneBaum(baum, mitteId, { mitPartnern, nurLesen: !!gast, richtung, aufgeklappt }), [baum, mitteId, mitPartnern, gast, richtung, aufgeklappt]);
+  const bild = useMemo(() => berechneBaum(baum, mitteId, { mitPartnern, nurLesen: !!gast && !eigene, gast: !!gast, offene: eigene, richtung, aufgeklappt }), [baum, mitteId, mitPartnern, gast, eigene, richtung, aufgeklappt]);
   const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
   // Über den Rand hinaus Platz, denn „weitere Vorfahren“ steht noch vor dem äußersten Kästchen.
   const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, oben: 28, unten: KNOPFREIHE + 16 } : { gemerkt });
@@ -75,6 +76,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   });
   useGleiten(bild, mitteId, flaeche, ebene, aufgeklappt.length);
   const mitPfeilen = bild.kaesten.filter((k) => k.personId !== mitteId);
+  const hinzu = mitbauen?.fuelle ?? setzeNeu;
   const zuruecksetzen = () => {
     setzeAufgeklappt([]);
     passeEin();
@@ -129,12 +131,14 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
                 kasten={k}
                 ohneWohnort={vollbild}
                 person={baum.personen[k.personId]!}
+                offen={eigene?.has(k.personId)}
                 seite={seiten.get(k.personId)}
                 istMitte={!k.fehlt && k.personId === mitteId}
                 gewaehlt={!k.fehlt && k.personId === gewaehltId}
                 onKlick={() =>
-                  k.fehlt
-                    ? setzeNeu({ person: baum.personen[k.personId]!, art: k.fehlt })
+                  eigene?.has(k.personId) ? mitbauen!.zeige(k.personId)
+                    : k.fehlt
+                    ? hinzu({ person: baum.personen[k.personId]!, art: k.fehlt })
                     : (setzeGewaehltId(k.personId), hinweisErledigt())
                 }
                 onFokus={() => zeige(k)}
@@ -151,7 +155,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
                 setzeAufgeklappt([...aufgeklappt, k.personId]);
               }}
             />
-            {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KASTEN} onNeu={setzeNeu} />}
+            {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KASTEN} onNeu={hinzu} />}
           </div>
           <Anfangshinweis schmal={vollbild} />
           {vollbild ? (
@@ -166,7 +170,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
         <Details
           person={gewaehlt}
           istMitte={gewaehlt.id === mitteId}
-          onNeu={setzeNeu}
+          onNeu={hinzu}
           frage={frage}
           onZu={() => setzeGewaehltId(undefined)}
         />

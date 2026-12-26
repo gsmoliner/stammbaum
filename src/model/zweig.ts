@@ -68,7 +68,10 @@ function schneide(baum: Stammbaum, zweig: Zweig, drin: ReturnType<typeof imZweig
       const p = baum.personen[id];
       if (!p) return [];
       const neu: Person = { ...p, familienIds: p.familienIds.filter((f) => drin.familien.has(f)) };
-      if (!drin.familien.has(p.elternFamilieId ?? "")) delete neu.elternFamilieId;
+      if (p.elternFamilieId && !drin.familien.has(p.elternFamilieId)) {
+        delete neu.elternFamilieId;
+        neu.elternNichtHier = true;
+      }
       return [[id, neu]];
     }),
   );

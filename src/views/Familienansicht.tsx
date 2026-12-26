@@ -5,6 +5,8 @@ import { Paarangaben } from "@/components/Angehoerige";
 import { Baumleiste } from "@/components/Baumkopf";
 import { Baumumschalter } from "@/components/Baumumschalter";
 import { Bildnis } from "@/components/Bildnis";
+import { Datenluecken } from "@/components/Datenluecken";
+import { EigeneBeitraege } from "@/components/EigeneBeitraege";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
@@ -42,9 +44,11 @@ interface Props {
 
 /** Stammbaum am Handy, am PC wählbar: Eltern oben, die Person in der Mitte, darunter Partner und Kinder. Antippen rückt in die Mitte. */
 export function Familienansicht({ person, vorigeId }: Props) {
-  const { baum, gast } = useStand();
+  const { baum, gast, mitbauen } = useStand();
   const schmal = useSchmal();
   const [neu, setzeNeu] = useState<Bezug>();
+  const nurLesen = !!gast && !mitbauen;
+  const hinzu = mitbauen?.fuelle ?? setzeNeu;
   const eltern = elternVon(baum, person);
   const geschwister = geschwisterVon(baum, person);
   const familien = familienVon(baum, person);
@@ -52,16 +56,19 @@ export function Familienansicht({ person, vorigeId }: Props) {
   const offen = familien.findLast((f) => !ereignis(f, "scheidung")) ?? familien.at(-1);
   const weitere = familien.filter((f) => f !== offen);
 
+  // Gäste kommen sonst nur über die Eltern dorthin; die sind oft gerade die Lücke.
+  const mitGeschwistern = !!mitbauen && !person.elternNichtHier;
+  const geschwisterfeld = mitGeschwistern && <Ergaenzen art="geschwister" onKlick={() => mitbauen!.fuelle({ person, art: "geschwister" })} />;
   const geschwistertitel = geschwister.length === 1 ? "1 Geschwister" : `${geschwister.length} Geschwister`;
   const geschwisterliste = <Personenliste personen={geschwister.map((g) => g.person)} vorigeId={vorigeId} />;
 
   const plaetze: ReactNode[] = [
     ...eltern.map((p) => <Elternkarte key={p.id} person={p} markiert={p.id === vorigeId} />),
-    ...(gast ? [] : fehlendeEltern(baum, person)).map((art) => (
+    ...(nurLesen ? [] : fehlendeEltern(baum, person)).map((art) => (
       <button
         key={art}
         type="button"
-        onClick={() => setzeNeu({ person, art })}
+        onClick={() => hinzu({ person, art })}
         className="flex size-full min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-baumlinie p-2 text-center leading-tight outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <Plus aria-hidden="true" className="size-5" />
@@ -87,7 +94,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
       <div
         className={cn(
           "animate-in duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none lg:grid lg:grid-rows-[auto_auto_1fr] lg:justify-center lg:gap-x-8",
-          geschwister.length > 0 ? "lg:grid-cols-[minmax(0,36rem)_minmax(0,18rem)]" : "lg:grid-cols-[minmax(0,36rem)]",
+          geschwister.length > 0 || mitGeschwistern ? "lg:grid-cols-[minmax(0,36rem)_minmax(0,18rem)]" : "lg:grid-cols-[minmax(0,36rem)]",
         )}
       >
         <div className="lg:col-start-1 lg:row-start-1">
@@ -114,6 +121,8 @@ export function Familienansicht({ person, vorigeId }: Props) {
               <p className="leading-snug text-muted-foreground">{alterText(person)}</p>
             </div>
           </div>
+          <EigeneBeitraege person={person} className="mt-3" />
+          <div className="mt-3 grid empty:hidden"><Datenluecken person={person} /></div>
           <div className="mt-3 flex flex-wrap gap-2 *:flex-1">
             <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Ganze Karte</Link></Button>
           </div>
@@ -123,31 +132,32 @@ export function Familienansicht({ person, vorigeId }: Props) {
           </div>
         </section>
 
-        {geschwister.length > 0 && (
-          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-2">
-            {schmal ? (
+        {(geschwister.length > 0 || (mitGeschwistern && !schmal)) && (
+          <div className="grid content-start gap-3 lg:col-start-2 lg:row-span-2 lg:row-start-2">
+            {!geschwister.length ? null : schmal ? (
               <Klappe name="geschwister" titel={geschwistertitel}>{geschwisterliste}</Klappe>
             ) : (
-              <>
+              <div>
                 <h2 className="mb-1 px-1 font-sans font-semibold">{geschwistertitel}</h2>
                 {geschwisterliste}
-              </>
+              </div>
             )}
+            {!schmal && geschwisterfeld}
           </div>
         )}
         <div className="lg:col-start-1 lg:row-start-3">
           {offen && (
             <>
               <Strich art={partnerIn(baum, offen, person) && paarart(baum, offen, !!gast)} />
-              <Familienblock familie={offen} person={person} vorigeId={vorigeId} onNeu={setzeNeu} />
+              <Familienblock familie={offen} person={person} vorigeId={vorigeId} onNeu={hinzu} />
             </>
           )}
-          {!offen && !gast && (
+          {!offen && !nurLesen && (
             <>
               <Strich />
               <div className="grid grid-cols-2 gap-3">
-                <Ergaenzen art="partner" onKlick={() => setzeNeu({ person, art: "partner" })} />
-                <Ergaenzen art="kind" onKlick={() => setzeNeu({ person, art: "kind" })} />
+                <Ergaenzen art="partner" onKlick={() => hinzu({ person, art: "partner" })} />
+                <Ergaenzen art="kind" onKlick={() => hinzu({ person, art: "kind" })} />
               </div>
             </>
           )}
@@ -155,10 +165,12 @@ export function Familienansicht({ person, vorigeId }: Props) {
             const partner = partnerIn(baum, f, person);
             return (
               <Klappe key={f.id} name={f.id} titel={partner ? `${paarart(baum, f, !!gast) === "partner" ? "Weitere Partnerschaft" : "Weitere Ehe"} mit ${kurzName(partner)}` : "Weitere Kinder"}>
-                <Familienblock familie={f} person={person} vorigeId={vorigeId} onNeu={setzeNeu} />
+                <Familienblock familie={f} person={person} vorigeId={vorigeId} onNeu={hinzu} />
               </Klappe>
             );
           })}
+          {/* Am Handy ganz unten, damit die Linie zum Partner nicht unterbrochen ist. */}
+          {schmal && geschwisterfeld && <div className="mt-3">{geschwisterfeld}</div>}
         </div>
       </div>
       {neu && <PersonHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
@@ -208,9 +220,10 @@ const SPRUNG = {
 
 /** Springt an den Anfang oder das Ende des Zweigs; gibt es dort mehrere, wählt man aus. */
 function Zweigsprung({ person, wohin }: { person: Person; wohin: "zurueck" | "vor" }) {
-  const { baum } = useStand();
+  const { baum: gezeigt, mitbauen } = useStand();
+  const baum = mitbauen?.echt ?? gezeigt;
   const [offen, setzeOffen] = useState(false);
-  const enden = useMemo(() => zweigenden(baum, person, wohin), [baum, person, wohin]);
+  const enden = useMemo(() => (baum.personen[person.id] ? zweigenden(baum, baum.personen[person.id]!, wohin) : []), [baum, person, wohin]);
   const { name, Symbol, frage, wie } = SPRUNG[wohin];
   if (!enden.length) return null;
   const inhalt = <><Symbol aria-hidden="true" />{name}</>;
@@ -257,7 +270,20 @@ const Strich = ({ art }: { art?: Paarart }) => (
 );
 
 function Elternkarte({ person, markiert }: { person: Person; markiert: boolean }) {
-  const { baum } = useStand();
+  const { baum, mitbauen } = useStand();
+  if (mitbauen?.eigene.has(person.id)) {
+    return (
+      <button
+        type="button"
+        onClick={() => mitbauen.zeige(person.id)}
+        className="flex size-full min-h-32 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-baumlinie p-2 text-center outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring"
+      >
+        <span className="max-w-full font-serif text-lg leading-tight font-semibold wrap-break-word hyphens-auto">{kurzName(person)}</span>
+        <span className="leading-tight">{kastenzeile(person)}</span>
+        <span className="leading-tight text-muted-foreground">von dir, wird geprüft</span>
+      </button>
+    );
+  }
   return (
     <Link
       to={`/baum/${person.id}`}
@@ -277,14 +303,14 @@ function Elternkarte({ person, markiert }: { person: Person; markiert: boolean }
 }
 
 /** Leeres Feld wie bei fehlenden Eltern, nur flacher. */
-const Ergaenzen = ({ art, onKlick }: { art: "partner" | "kind"; onKlick: () => void }) => (
+const Ergaenzen = ({ art, onKlick }: { art: "partner" | "kind" | "geschwister"; onKlick: () => void }) => (
   <button
     type="button"
     onClick={onKlick}
     className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-1 rounded-xl border-2 border-dashed border-baumlinie px-2 py-1 text-center leading-tight outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring"
   >
     <Plus aria-hidden="true" className="size-5 shrink-0" />
-    {art === "kind" ? "Kind" : "Partner/in"} hinzufügen
+    {{ kind: "Kind", partner: "Partner/in", geschwister: "Geschwister" }[art]} hinzufügen
   </button>
 );
 
@@ -296,7 +322,7 @@ interface FamilienblockProps {
 }
 
 function Familienblock({ familie, person, vorigeId, onNeu }: FamilienblockProps) {
-  const { baum, gast } = useStand();
+  const { baum, gast, mitbauen } = useStand();
   const partner = partnerIn(baum, familie, person);
   const kinder = kinderVon(baum, familie);
   return (
@@ -317,7 +343,7 @@ function Familienblock({ familie, person, vorigeId, onNeu }: FamilienblockProps)
           <Personenliste personen={kinder} vorigeId={vorigeId} />
         </>
       )}
-      {!gast && (
+      {(!gast || mitbauen) && (
         <div className={cn("mt-3 grid gap-3", !partner && "grid-cols-2")}>
           {!partner && <Ergaenzen art="partner" onKlick={() => onNeu({ person, art: "partner" })} />}
           <Ergaenzen art="kind" onKlick={() => onNeu({ person, art: "kind", familieId: familie.id })} />

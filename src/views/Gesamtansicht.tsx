@@ -36,7 +36,7 @@ export function Gesamtansicht() {
 }
 
 function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string; richtung: Richtung }) {
-  const { gast } = useStand();
+  const { gast, mitbauen } = useStand();
   const schmal = useSchmal();
   const liegend = istLiegend(richtung);
   const ueberblick = useUeberblick();
@@ -44,6 +44,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
   // Schlüssel des Kästchens: Nach Familien getrennt kann eine Person zweimal da sein.
   const [gewaehltesKasten, setzeGewaehlt] = useGemerkt<string | undefined>("gewaehlt", undefined);
   const [neu, setzeNeu] = useState<Bezug>();
+  const hinzu = mitbauen?.fuelle ?? setzeNeu;
   const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}${getrennt ? " getrennt" : ""}`);
   const bild = useMemo(() => berechneGesamtbild(baum, mitteId, !!gast, richtung, getrennt), [baum, mitteId, gast, richtung, getrennt]);
   const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
@@ -72,7 +73,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
 
   const mitte = baum.personen[mitteId]!;
   const legende = { seiten, bild, baum, uebrige: true };
-  const zahl = `${Object.keys(baum.personen).length} Personen`;
+  const zahl = `${Object.keys((mitbauen?.echt ?? baum).personen).length} Personen`;
   return (
     <div className={schmal ? VOLLBILD : "flex h-[calc(100dvh-var(--wegleiste)-1px)]"}>
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", !schmal && "gap-3 p-5")}>
@@ -121,6 +122,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
                 <Kaestchen
                   key={k.schluessel}
                   klein
+                  offen={mitbauen?.eigene.has(k.personId)}
                   ohneWohnort={schmal}
                   kasten={k}
                   person={baum.personen[k.personId]!}
@@ -129,6 +131,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
                   gewaehlt={k.schluessel === gewaehltesKasten}
                   gefunden={k.schluessel === gefunden}
                   onKlick={() => {
+                    if (mitbauen?.eigene.has(k.personId)) return mitbauen.zeige(k.personId);
                     setzeGewaehlt(k.schluessel);
                     setzeGefunden(undefined);
                     hinweisErledigt();
@@ -140,7 +143,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
               <Paare bild={bild} onFokus={zeige} />
               <Doppelt bild={bild} onSprung={springe} onFokus={zeige} />
               {gewaehlt && gewaehlterKasten && <Zweigknopf kasten={gewaehlterKasten} person={gewaehlt} onFokus={zeige} />}
-              {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KLEINER_KASTEN} onNeu={setzeNeu} />}
+              {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KLEINER_KASTEN} onNeu={hinzu} />}
             </div>
             <Anfangshinweis schmal={schmal} />
             {schmal ? <Zoomknoepfe vergroessere={vergroessere} passeEin={passeEin} /> : <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />}
@@ -152,7 +155,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
           key={gewaehlt.id}
           person={gewaehlt}
           istMitte={false}
-          onNeu={setzeNeu}
+          onNeu={hinzu}
           oeffnen="Nur diesen Zweig zeigen"
           onZu={() => setzeGewaehlt(undefined)}
         />

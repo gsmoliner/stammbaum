@@ -3,6 +3,8 @@ import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
+import { Datenluecken } from "@/components/Datenluecken";
+import { EigeneBeitraege } from "@/components/EigeneBeitraege";
 import { HeiratFrage } from "@/components/HeiratFrage";
 import type { Bezug } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
@@ -150,9 +152,9 @@ function Bildknopf({ className, ...props }: React.ComponentProps<"button">) {
  * anderen je Partnerschaft ein Kind, ohne Partner auch diesen.
  */
 export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProps) {
-  const { baum, gast } = useStand();
+  const { baum, gast, mitbauen } = useStand();
   const kasten = bild.kaesten.find((k) => k.personId === person.id && !k.fehlt);
-  if (gast || !kasten) return null;
+  if ((gast && !mitbauen) || !kasten) return null;
   const liegend = istLiegend(richtung);
   const eigene = new Map(
     bild.linien.flatMap(({ zeichen: z }) => (z && person.familienIds.includes(z.familieId) ? [[z.familieId, z] as const] : [])),
@@ -284,9 +286,9 @@ export function Zweigknopf({ kasten: k, person, onFokus }: { kasten: Kasten; per
  * Handy an der Seite der Jüngsten: Bei den Ältesten stehen „Vater hinzufügen“ und „Mutter hinzufügen“.
  */
 export function Anfangshinweis({ schmal, className }: { schmal: boolean; className?: string }) {
-  const { gast } = useStand();
+  const { gast, mitbauen } = useStand();
   const richtung = useRichtung();
-  if (!useHinweisOffen() || gast) return null;
+  if (!useHinweisOffen() || (gast && !mitbauen)) return null;
   return (
     <p className={cn(
       "pointer-events-none absolute flex w-max items-center gap-1 rounded-xl border border-input bg-card py-1 pl-4 shadow-md print:hidden",
@@ -417,13 +419,15 @@ interface KaestchenProps {
   /** Am Handy steht der Wohnort nur auf der Personenkarte. */
   ohneWohnort?: boolean;
   gewaehlt: boolean;
+  /** Vom Gast selbst vorgeschlagen, noch nicht übernommen. */
+  offen?: boolean;
   /** Von der Suche gefunden: deutlicher als gewählt, denn der Blick muss sie erst finden. */
   gefunden?: boolean;
   onKlick: () => void;
   onFokus: () => void;
 }
 
-export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort, gewaehlt, gefunden, onKlick, onFokus }: KaestchenProps) {
+export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort, gewaehlt, offen, gefunden, onKlick, onFokus }: KaestchenProps) {
   const { breite, hoehe } = klein ? KLEINER_KASTEN : KASTEN;
   const lage = { left: kasten.x - breite / 2, top: kasten.y - hoehe / 2, width: breite, height: hoehe };
   // Im Gesamtbild wären die Fotos zu klein, um jemanden zu erkennen.
@@ -459,6 +463,7 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort,
         klein ? "px-[7px]" : foto ? "px-[4px]" : "px-[9px]",
         geschlechtsfarbe(person.geschlecht, istVerstorben(person)),
         person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-md",
+        offen && "border-dashed border-baumlinie bg-baumflaeche shadow-none",
         istMitte && "border-4 border-primary bg-primary text-primary-foreground",
         gewaehlt && "ring-4 ring-primary/45",
         gefunden && "z-10 outline-[6px] outline-offset-[6px] outline-primary outline-dashed",
@@ -476,6 +481,7 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort,
             </Fragment>
           ))}
         </span>
+        {offen && <span className={cn("mt-0.5 leading-[1.15]", klein && "text-[16px]")}>von dir, wird geprüft</span>}
         {wohnort && (
           <span className="mt-0.5 flex max-w-full items-center gap-[3px] leading-[1.2]">
             <House aria-hidden="true" className="size-[15px] shrink-0" />
@@ -591,7 +597,7 @@ interface DetailsProps {
 }
 
 export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", frage = "", onNeu, onZu }: DetailsProps) {
-  const { baum, gast } = useStand();
+  const { baum, gast, mitbauen } = useStand();
   const navigiere = useNavigate();
   const andere = andereNamen(person);
   return (
@@ -612,6 +618,7 @@ export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", fr
         <p>{lebenszeile(person, "tod")}</p>
         <p className="text-muted-foreground">{alterText(person)}</p>
       </div>
+      <EigeneBeitraege person={person} className="mt-3" />
       <div className="my-4 grid gap-2">
         <div className="flex flex-wrap gap-2 *:flex-1">
           <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Ganze Karte</Link></Button>
@@ -621,7 +628,8 @@ export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", fr
             </Button>
           )}
         </div>
-        {!gast && (
+        <Datenluecken person={person} />
+        {(!gast || mitbauen) && (
           <div className="flex flex-wrap gap-2 *:flex-1 lg:hidden">
             {fehlendeEltern(baum, person).map((art) => (
               <Button key={art} variant="outline" className="border-input bg-card" onClick={() => onNeu({ person, art })}><Plus aria-hidden="true" />{art === "vater" ? "Vater" : "Mutter"}</Button>

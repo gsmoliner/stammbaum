@@ -70,7 +70,7 @@ export function moeglicheVerwandte(baum: Stammbaum, person: Person, art: Verwand
 
 export function fehlendeEltern(baum: Stammbaum, person: Person): ("vater" | "mutter")[] {
   const eltern = elternVon(baum, person);
-  if (eltern.length >= 2) return [];
+  if (eltern.length >= 2 || person.elternNichtHier) return [];
   const da = eltern[0]?.geschlecht;
   if (da === "m") return ["mutter"];
   if (da === "w") return ["vater"];

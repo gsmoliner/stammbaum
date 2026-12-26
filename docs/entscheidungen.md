@@ -232,3 +232,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | „Wie alt man wurde“ nach dem Jahrhundert des Todes, nicht der Geburt | Von den im 20. Jahrhundert Geborenen leben viele noch. Zählten nur die Verstorbenen, sähe es aus, als wären sie jung gestorben. |
 | 2026-12-26 | „Fotowand“ und „Familie in Zahlen“ am PC auf der Startseite statt im Menü links | Jede Zeile mehr lässt das Menü rund 32 Punkte Fensterhöhe früher zuklappen; mit den Höfen ist es am Laptop des Verwalters schon knapp. |
 | 2026-12-26 | Fotowand nach dem Geburtsdatum der Personen gereiht | Ein Aufnahmedatum haben nur wenige Fotos. |
+| 2026-12-26 | Gäste tragen an der Lücke im Baum ein, sehen es selbst sofort, alle anderen erst nach Übernahme | Vom Verwalter gewünscht („Mitbauen“). Gleichzeitiges Bearbeiten bräuchte einen Server mit den Daten, und Falsches wäre sofort für alle da. |
+| 2026-12-26 | Gestricheltes nur in den Stammbaum-Ansichten, gerechnet aus einer Kopie | Fächer, Zahlen und Suche sollen nur zeigen, was wirklich eingetragen ist. |
+| 2026-12-26 | Person aus einer Lücke ist beim Prüfen angehakt, wenn es niemand Ähnlichen gibt | Ein Klick genügt so. Bestätigen muss der Eigentümer weiter selbst; bei Verdacht auf Doppelte bleibt es abgewählt. |
+| 2026-12-26 | Fotos von Gästen: 3 je Vorschlag, 3 MB, 25 MB je Link und Tag | Den Link kann jemand Fremder haben. Auch wenn 30 Tage niemand abholt, bleiben so je Link höchstens 750 MB im Gratis-Speicher von 1 GB. Ersetzt „nur als Text“ vom 25.12. |
+| 2026-12-26 | „Neu in der Familie“ nennt nur die Art der Angabe | Der Wert steht bei der Person, wenn der Link ihn zeigen darf; hier könnte er etwas über Lebende verraten. |

@@ -87,6 +87,8 @@ export interface Person extends Basis {
   familienIds: string[];
   /** Nur im Auszug für den Familien-Link: Von Lebenden fehlen die Daten mit Absicht. */
   lebt?: true;
+  /** Nur im Auszug für einen Zweig: Die Eltern sind eingetragen, liegen aber außerhalb. */
+  elternNichtHier?: true;
 }
 
 export interface Hof extends Basis {

@@ -2,6 +2,8 @@ import { Check, Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
 import { DatumFeld } from "@/components/DatumFeld";
+import { EigeneBeitraege } from "@/components/EigeneBeitraege";
+import { Fotowahl, type Bilder } from "@/components/Fotowahl";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { NochJemandFelder } from "@/components/NochJemandFelder";
 import { Textfeld } from "@/components/Textfeld";
@@ -9,13 +11,12 @@ import { Zeilen } from "@/components/Zeilen";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { briefkasten, BriefkastenFehler } from "@/lib/briefkasten";
-import { packeAntwort } from "@/lib/ergaenzungspaket";
 import { gastImFenster } from "@/lib/gast";
 import type { Schlitz } from "@/lib/paket";
-import { neuesGeheimnis, versiegle } from "@/lib/umschlag";
+import { neuesGeheimnis } from "@/lib/umschlag";
+import { schickeVorschlag, useAbsender, vorschlagsfehler } from "@/lib/vorschlag";
 import { kurzName } from "@/model/abfragen";
-import { ausgefuellt, bisher, FELDER, leereAntwort, LEERE_ZEILE, type Feld, type Personenantwort } from "@/model/ergaenzung";
+import { ausgefuellt, bisher, FELDER, HOECHSTENS_FOTOS_GAST, leereAntwort, LEERE_ZEILE, type Feld, type Personenantwort } from "@/model/ergaenzung";
 import { LEERE_PERSON, nochJemandDa } from "@/model/nochjemand";
 import type { Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
@@ -31,6 +32,7 @@ const TEILE = {
   beruf: { titel: "Beruf", felder: ["beruf", "ausbildung"] },
   wohnort: { titel: "Wohnort", felder: ["wohnort"] },
   geschichte: { titel: "Geschichte", felder: ["geschichte"] },
+  fotos: { titel: "Fotos", felder: [] },
 } as const satisfies Record<string, { titel: string; felder: readonly Feld[] }>;
 type Teil = keyof typeof TEILE;
 
@@ -42,13 +44,13 @@ interface Entwurf {
 }
 
 const LAENGSTER_TEXT = 20_000;
-/** Wer zu mehreren Personen etwas weiß, schreibt den Namen nur einmal. */
-const VON = "vorschlag-von";
 
 function liesEntwurf(name: string): Entwurf {
   const leer: Entwurf = { angaben: leereAntwort(), offen: [], hinweis: "", quelle: "" };
   try {
-    return { ...leer, ...(JSON.parse(sessionStorage.getItem(name) ?? "null") as Entwurf | null) };
+    const e = { ...leer, ...(JSON.parse(sessionStorage.getItem(name) ?? "null") as Entwurf | null) };
+    // Bilder sind dafür zu groß.
+    return { ...e, angaben: { ...e.angaben, fotos: [] } };
   } catch {
     return leer;
   }
@@ -67,10 +69,8 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
   const speicher = `vorschlag-${schlitz.kennung}-${person.id}`;
   const [entwurf, setzeEntwurf] = useState(() => liesEntwurf(speicher));
   const ich = gastImFenster()?.ich;
-  const [von, setzeVon] = useState(() => {
-    const selbst = ich ? baum.personen[ich] : undefined;
-    return sessionStorage.getItem(VON) ?? (selbst ? kurzName(selbst) : "");
-  });
+  const [von, setzeVon] = useAbsender(baum);
+  const [bilder, setzeBilder] = useState<Bilder>({});
   const [lage, setzeLage] = useState<"offen" | "sendet" | "fertig">("offen");
   const [meldung, setzeMeldung] = useState("");
   const kopf = useRef<HTMLHeadingElement>(null);
@@ -80,7 +80,6 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
   useEffect(() => {
     if (lage !== "fertig") sessionStorage.setItem(speicher, JSON.stringify(entwurf));
   }, [speicher, entwurf, lage]);
-  useEffect(() => sessionStorage.setItem(VON, von), [von]);
   useEffect(() => {
     if (lage === "fertig") {
       window.scrollTo(0, 0);
@@ -117,13 +116,14 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
       ehen: offen.includes("hochzeit") ? angaben.ehen.filter(ausgefuellt) : [],
       kinder: offen.includes("kinder") ? angaben.kinder.filter(ausgefuellt) : [],
       nochJemand: offen.includes("nochJemand") ? angaben.nochJemand.filter(nochJemandDa) : [],
+      fotos: offen.includes("fotos") ? angaben.fotos : [],
     };
   };
 
   const sende = async (e: FormEvent) => {
     e.preventDefault();
     const inhalt = zuSchicken();
-    const etwasDa = entwurf.hinweis.trim() || Object.keys(inhalt.felder).length || inhalt.ehen.length || inhalt.kinder.length || inhalt.nochJemand.length;
+    const etwasDa = entwurf.hinweis.trim() || Object.keys(inhalt.felder).length || inhalt.ehen.length || inhalt.kinder.length || inhalt.nochJemand.length || inhalt.fotos.length;
     if (!etwasDa) return setzeMeldung("Noch ist nichts ausgefüllt.");
     if (!von.trim()) return setzeMeldung("Bitte schreib noch deinen Namen dazu.");
     setzeLage("sendet");
@@ -131,19 +131,12 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
     try {
       brief.current ||= neuesGeheimnis();
       const { hinweis, quelle } = entwurf;
-      const paket = await packeAntwort({ schemaVersion: 1, zeit: new Date().toISOString(), personId: person.id, von, quelle, hinweis, personen: [inhalt] }, new Map());
-      await briefkasten.schickeBrief(schlitz.kennung, brief.current, await versiegle(paket, schlitz.schluessel, schlitz.kennung));
+      await schickeVorschlag(schlitz, brief.current, { personId: person.id, von, quelle, hinweis, angaben: inhalt }, new Map(inhalt.fotos.map((f) => [f, bilder[f]!.blob])));
       brief.current = "";
       sessionStorage.removeItem(speicher);
       setzeLage("fertig");
     } catch (fehler) {
-      const grund = fehler instanceof BriefkastenFehler ? fehler.grund : "netz";
-      setzeMeldung(
-        grund === "ungueltig" || grund === "fehlt" ? "Über diesen Link lässt sich gerade nichts vorschlagen. Bitte lade die Seite neu oder melde dich direkt in der Familie."
-        : grund === "gross" ? "Der Text ist zu lang. Bitte kürze ihn oder schick ihn in zwei Teilen."
-        : grund === "zuoft" ? "Heute sind schon sehr viele Vorschläge angekommen. Bitte versuche es morgen noch einmal."
-        : "Das Abschicken hat nicht geklappt. Deine Eingaben sind noch da, bitte versuche es noch einmal.",
-      );
+      setzeMeldung(vorschlagsfehler(fehler));
       setzeLage("offen");
     }
   };
@@ -154,6 +147,7 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
         <h1 ref={kopf} tabIndex={-1} className="text-3xl font-semibold outline-none sm:text-4xl">Vielen Dank!</h1>
         <p className="mt-3 flex items-start gap-2 text-lg"><Check aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />Dein Vorschlag ist unterwegs. Er wird noch angesehen, bevor er in den Stammbaum kommt.</p>
+        <EigeneBeitraege person={person} className="mt-5" />
         <div className="mt-5 flex flex-wrap gap-3">
           <Button asChild>{zurueck}</Button>
           <Button variant="outline" onClick={() => { setzeEntwurf(liesEntwurf(speicher)); setzeLage("offen"); }}>Noch etwas vorschlagen</Button>
@@ -213,6 +207,11 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
               <Zeilen titel="Kinder" einzeln="Kind" datum="Geburtsdatum" ort="Geburtsort" knopf="Kind eintragen" zeilen={angaben.kinder} onZeilen={(kinder) => aendere({ kinder })} />
             ) : t === "nochJemand" ? (
               <NochJemandFelder name={name} du={false} siehtStammbaum zeilen={angaben.nochJemand} onZeilen={(nochJemand) => aendere({ nochJemand })} />
+            ) : t === "fotos" ? (
+              <>
+                <Fotowahl name={name} fotos={angaben.fotos} onFotos={(fotos) => aendere({ fotos })} bilder={bilder} onBilder={setzeBilder} hoechstens={HOECHSTENS_FOTOS_GAST} />
+                <p className="mt-2 text-muted-foreground">Höchstens {HOECHSTENS_FOTOS_GAST} Fotos auf einmal. Bitte nur solche, auf denen alle einverstanden wären.</p>
+              </>
             ) : (
               <>
                 <h2 className="mb-3 text-xl font-semibold">{TEILE[t].titel}</h2>
@@ -231,7 +230,7 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
             <Button asChild size="lg" variant="ghost"><Link to={`/person/${person.id}`}>Abbrechen</Link></Button>
           </div>
           <p role="alert" className="mt-3 font-medium text-destructive">{meldung}</p>
-          <p className="text-muted-foreground">Lesen kann das nur, wer den Stammbaum führt. Von selbst ändert sich darin nichts.</p>
+          <p className="text-muted-foreground">Lesen kann das nur, wer den Stammbaum führt. Von selbst ändert sich darin nichts. Wird etwas übernommen, steht dein Name in der Familie unter „Neu in der Familie“.</p>
         </div>
       </form>
     </div>

@@ -46,6 +46,10 @@ interface Optionen {
   mitPartnern: boolean;
   /** Ohne die leeren Felder zum Hinzufügen von Eltern. */
   nurLesen?: boolean;
+  /** Für Gäste: Paare Lebender ohne sichtbare Heirat neutral zeichnen. */
+  gast?: boolean;
+  /** Personen, die erst vorgeschlagen sind: gestrichelte Linien, keine leeren Felder darüber. */
+  offene?: { has(id: string): boolean };
   richtung?: Richtung;
   vorfahren?: number;
   /** Personen, bei denen es über `vorfahren` hinaus weitergeht. */
@@ -65,7 +69,7 @@ type Knoten = ReturnType<typeof calculateTree>["data"][number];
 export function berechneBaum(
   baum: Stammbaum,
   mitteId: string,
-  { mitPartnern, nurLesen, richtung = "runter", vorfahren = 3, aufgeklappt = [], nachkommen = 3 }: Optionen,
+  { mitPartnern, nurLesen, gast = nurLesen, offene, richtung = "runter", vorfahren = 3, aufgeklappt = [], nachkommen = 3 }: Optionen,
 ): Baumbild {
   const { quer, tief } = abstaende(richtung);
   const offen = reichweite(baum, mitteId, vorfahren, aufgeklappt);
@@ -88,7 +92,7 @@ export function berechneBaum(
   const mitte = baum.personen[mitteId];
   if (!mitte) throw new Error("Person fehlt");
   // Leere Felder nur nahe der Mitte, sonst wird das Bild unruhig.
-  for (const person of nurLesen ? [] : [mitte, ...elternVon(baum, mitte)]) {
+  for (const person of nurLesen ? [] : [mitte, ...elternVon(baum, mitte)].filter((p) => !offene?.has(p.id))) {
     for (const fehlt of fehlendeEltern(baum, person)) {
       const id = `offen_${person.id}_${fehlt}`;
       platzhalter.set(id, { personId: person.id, fehlt });
@@ -145,7 +149,7 @@ export function berechneBaum(
   return {
     kaesten,
     mitte: { x, y },
-    linien: zeichneLinien(baum, !!nurLesen, richtung, knoten, (k) => schluessel.get(k)!, (id) => platzhalter.has(id)),
+    linien: zeichneLinien(baum, !!gast, richtung, knoten, (k) => schluessel.get(k)!, (id) => platzhalter.has(id) || !!offene?.has(id)),
     // Platz für „+ Kind“ bei der mittleren Person und am Rand der Vorfahren für „+ Vater“ oder „weitere Vorfahren“.
     rahmen: rahmenUm(
       [
@@ -225,13 +229,13 @@ function zeichneLinien(
     if (k.is_ancestry && k.coparent && k.x < k.coparent.x) paarlinie(k, k.coparent);
     if (k.parents?.length) {
       const [a, b = a] = k.parents as [Knoten, Knoten?];
-      kindlinie(k, (a.x + b.x) / 2, a.y, 0, istOffen(a.data.id) && istOffen(b.data.id));
+      kindlinie(k, (a.x + b.x) / 2, a.y, 0, istOffen(k.data.id) || (istOffen(a.data.id) && istOffen(b.data.id)));
     }
     for (const kind of k.children ?? []) {
       const nr = k.spouses?.findIndex((s) => kind.data.rels.parents.includes(s.data.id)) ?? -1;
       const partner = k.spouses?.[nr];
       // Kinder verschiedener Partner auf verschiedener Höhe, damit sich ihre Linien nicht überdecken.
-      kindlinie(kind, partner ? (k.x + partner.x) / 2 : k.x, k.y, nr > 0 ? 12 * nr : 0, false);
+      kindlinie(kind, partner ? (k.x + partner.x) / 2 : k.x, k.y, nr > 0 ? 12 * nr : 0, istOffen(kind.data.id));
     }
   }
   return linien;
