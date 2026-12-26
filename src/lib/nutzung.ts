@@ -228,3 +228,10 @@ export async function erledigeVorschlag(id: string, code: string) {
   const antwort = await rufe(`/vorschlag/${id}`, { method: "DELETE", headers: { "X-Code": code } });
   if (!antwort.ok) throw new NutzungFehler(antwort.status);
 }
+
+/** Löscht Protokoll und Vorschläge aller Geräte endgültig. Aufgezeichnet wird danach weiter. */
+export async function loescheAlles(code: string) {
+  const antwort = await rufe("", { method: "DELETE", headers: { "X-Code": code } });
+  if (!antwort.ok) throw new NutzungFehler(antwort.status);
+  localStorage.removeItem(TAGE);
+}

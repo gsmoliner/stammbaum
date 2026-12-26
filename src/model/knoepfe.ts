@@ -4,7 +4,7 @@
  */
 export const KNOEPFE: ReadonlySet<string> = new Set([
   "Abbrechen", "Abschalten", "Abschicken", "Abspielen", "abwählen", "Aktualisieren", "Alle", "Alle Änderungen zeigen",
-  "Alle Bitten ansehen", "Alle Personen", "Alles herunterladen", "Als App installieren", "Als Poster drucken",
+  "Alle Bitten ansehen", "Alle Personen", "Alles herunterladen", "Alles löschen", "Alles als Text kopieren", "Endgültig löschen", "Erledigt, löschen", "Als App installieren", "Als Poster drucken",
   "Ältere Änderungen", "Älteste Vorfahren", "Am frühesten geboren", "Am frühesten geboren und am weitesten zurück",
   "Am weitesten zurück", "Andere Fassung laden", "Andere Person",
   "Andere Person suchen", "Anderen Namen hinzufügen", "Anderer Vorschlag", "Anderes Konto", "Änderungen",

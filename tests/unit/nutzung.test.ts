@@ -77,6 +77,33 @@ test("Dienst: Grenzen, falsche Wege, neuer Code, Bitten des Briefkastens bleiben
   expect(await dienst({ BRIEFKASTEN: undefined }).status("GET", "", { code: CODE })).toBe(503);
 });
 
+test("Dienst: alles löschen nur mit Code, nur Protokoll und Vorschläge, Gelöschtes kommt nicht zurück", async () => {
+  const { speicher, rufe, status } = dienst();
+  const fremde = ["bitte", "antwort", "familie", "brief", "lesen-auftrag", "lesen-bild", "lesen-antwort"].map((art) => `${art}:${GERAET}`);
+  for (const name of fremde) await speicher.put(name, bytes("x").buffer, { expirationTtl: 1 });
+  const zweites = GERAET.toUpperCase();
+  const jetzt = Date.now();
+  const tag = (...zeiten: number[]) => JSON.stringify({ v: 1, geraet, ereignisse: zeiten.map((z) => ({ z, a: "seite", w: "Startseite" })) });
+  const weg = `/tag/${GERAET}/2026-12-26`;
+  await rufe("PUT", weg, { token: "gut", inhalt: tag(jetzt - 5000) });
+  await rufe("PUT", `/tag/${zweites}/2026-12-25`, { token: "gut", inhalt: tag(jetzt - 9000) });
+  await rufe("PUT", `/vorschlag/${GERAET}`, { token: "gut", inhalt: "{}" });
+
+  const vorher = speicher.daten.size;
+  for (const zugang of [{}, { code: "falsch" }, { token: "gut" }]) expect(await status("DELETE", "", zugang)).toBe(401);
+  expect(speicher.daten.size).toBe(vorher);
+  expect(await status("DELETE", "", { code: CODE })).toBe(204);
+  expect([...speicher.daten.keys()].sort()).toEqual([...fremde, "nutzung-geleert"].sort());
+
+  // Ein anderes Gerät schickt den ganzen Tag noch einmal, zuerst nur Altes, dann mit etwas Neuem.
+  const tage = async () => ((await (await rufe("GET", "", { code: CODE })).json()) as { tage: Tag[] }).tage;
+  expect(await status("PUT", weg, { token: "gut", inhalt: tag(jetzt - 5000) })).toBe(204);
+  expect(await tage()).toEqual([]);
+  const neu = Date.now() + 5000;
+  expect(await status("PUT", weg, { token: "gut", inhalt: tag(jetzt - 5000, neu) })).toBe(204);
+  expect((await tage()).map((t) => t.inhalt.ereignisse.map((e) => e.z))).toEqual([[neu]]);
+});
+
 test("Nichts aus dem Stammbaum: Adressen und Beschriftungen nur aus festen Listen", () => {
   expect(seitenname("/person/I123")).toBe("Personenkarte");
   expect(seitenname("/person/I123/bearbeiten")).toBe("Person bearbeiten");
