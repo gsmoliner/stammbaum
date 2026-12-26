@@ -1,4 +1,4 @@
-import { BookOpen, EyeOff, FileClock, GalleryHorizontalEnd, History, Network, Pencil, Printer, SearchCheck, Send, Share2, Waypoints } from "lucide-react";
+import { BookOpen, EyeOff, FileClock, GalleryHorizontalEnd, History, Network, Pencil, Printer, ScanText, SearchCheck, Send, Share2, Waypoints } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -41,6 +41,7 @@ export function Personenkarte() {
     ] as const
   ).filter(([, wert]) => wert);
   const folge = namensfolge(person);
+  const gelesen = drive?.lesen.auftraege.some((a) => a.lesung && a.auftrag.personId === id);
   const fotos = (!gast || person.medienIds.length > 0) && <Abschnitt titel="Fotos"><Fotoleiste person={person} /></Abschnitt>;
   const dokumente = (!gast || !!person.dokumentIds?.length) && <Abschnitt titel="Dokumente"><Dokumente person={person} /></Abschnitt>;
 
@@ -85,6 +86,14 @@ export function Personenkarte() {
       )}
       <Ereignisliste ereignisse={person.ereignisse} />
       <Kirchenbuch person={person} />
+      {drive && !drive.geteiltVon && !lebtVielleicht(person) && (
+        <div className="mt-5 border-t pt-5 print:hidden">
+          {gelesen && <p className="mb-2 font-medium">Dein Eintrag ist gelesen.</p>}
+          <Button asChild variant={gelesen ? "default" : "outline"} className={gelesen ? undefined : "border-input bg-card"}>
+            <Link to={`/vorlesen/${id}`}><ScanText aria-hidden="true" />{gelesen ? "Eintrag ansehen" : "Eintrag vorlesen lassen"}</Link>
+          </Button>
+        </div>
+      )}
     </Abschnitt>
   );
   const leere = !gast && (!voll.fotos || !voll.dokumente) && (

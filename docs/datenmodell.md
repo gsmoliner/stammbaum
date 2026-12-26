@@ -83,6 +83,19 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
 - Aufbau: `Tagesprotokoll` und `Vorschlag` in `src/model/nutzung.ts`. Im Browser: `localStorage` `nutzung` (ein/aus, zufällige
   Gerätekennung), `nutzung-tage` (noch nicht Abgeschicktes, heutiger Tag), `nutzung-vorschlaege` (wartende Vorschläge).
 
+### Leseaufträge
+- `functions/api/lesen/[[weg]].ts`, im Speicher des Briefkastens: `lesen-bild:<Kennung>` (JPEG, längste Seite 2400 px),
+  `lesen-auftrag:<Kennung>` und `lesen-antwort:<Kennung>`. AES-GCM, eigener Schlüssel per HKDF aus `BRIEFKASTEN_CODE`; Verfall nach 30 Tagen.
+  `lesen-zahl:<Datum>` zählt die Antworten eines Tages (Wien). Höchstens 20 Aufträge zugleich, 5 Antworten am Tag.
+- Zwei Zugänge: Der Eigentümer (`X-Code`, Code des Briefkastens) legt an, holt und löscht. Der Vorleser (`Authorization: Bearer`,
+  `LESE_CODE`) sieht nur offene Aufträge samt Bild und legt Antworten ab; an Briefkasten und Bedienprotokoll kommt er nicht.
+  Sind beide Codes gleich, bleibt der Dienst gesperrt. `X-Lesen-Fehlt` nennt, was in der Einrichtung fehlt.
+- Vorleser: `GET /offen` (204, wenn nichts zu tun ist), `GET /bild/<Kennung>`, `PUT /antwort/<Kennung>` (400 mit `fehler`, wenn etwas nicht passt).
+- Aufbau: `Auftrag` und `Lesung` in `src/model/lesung.ts`; `liesLesung` prüft im Dienst und nimmt nur Bekanntes an. Im Auftrag stehen
+  Name, Lebensdaten, Eltern und Partner der Person, aber niemand, der noch leben könnte.
+- `src/model/lesungspunkte.ts` macht daraus einzelne Punkte, mit denselben Bausteinen wie bei den Funden. „Stimmt“ steht danach im
+  Stammbaum; „Stimmt nicht“ merkt sich nur das Gerät (`localStorage` `lesung-nein:<Kennung>`).
+
 Die App merkt sich Konto, Datei-ID und zuletzt abgeglichene Fassung lokal (IndexedDB). Fehlen sie, sucht sie per
 `files.list` nach der Datei `stammbaum.json` (bei `drive.file` nur sichtbar, wenn von der App angelegt oder per
 Picker gewählt).
