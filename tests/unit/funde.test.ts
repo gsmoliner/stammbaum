@@ -3,7 +3,7 @@ import datei from "../fixtures/funde-muster.json";
 import { elternVon, ereignis, familienVon, kinderVon } from "@/model/abfragen";
 import { loeschePerson, neuePerson, speicherePerson } from "@/model/bearbeiten";
 import {
-  entscheide, findeBekannten, gruppiere, KeineFunde, lageVon, LEERER_FUNDSTAND, liesFunde, nimmAuf, ordneZu, personNach, personZu, skizze,
+  artVon, entscheide, findeBekannten, gruppiere, KeineFunde, lageVon, LEERER_FUNDSTAND, liesFunde, nimmAuf, ordneZu, personNach, personZu, skizze,
   uebernimmFund, zaehltext, zeilenZu, zieleVon, type Fundstand,
 } from "@/model/funde";
 import type { Stammbaum } from "@/model/typen";
@@ -228,4 +228,15 @@ test("Übersicht: verständlich gezählt, Widersprüche zuerst", () => {
   // Gibt es eine eigene Korrektur, zählt nur sie.
   expect(markiert(lies(nenntEs, { ...ergaenzung, person: "johann", angaben: { beruf: "Müller" } }))).toEqual([["Johann", false]]);
   expect(markiert(lies({ ...hinweis, anmerkung: "Vielleicht eine andere Theresia.", quellen: vater!.quellen }))).toEqual([["Theresia", true]]);
+});
+
+test("Art eines Funds: neue Person, Ergänzung, Abweichung, Hinweis", () => {
+  const s = einlesen();
+  const art = (kurz: string, b = muster, stand = s) => artVon(b, stand, fund(stand, kurz));
+  expect(["johann-vater", "lorenz-vater", "theresia-taufe", "theresia-wikitree"].map((k) => art(k))).toEqual(["neu", "neu", "abweichung", "hinweis"]);
+  const nurLuecke = einlesen({ ...datei, funde: [{ ...datei.funde[3], angaben: { taufe: { datum: "4.10.1871" } } }] });
+  expect(art("theresia-taufe", muster, nurLuecke)).toBe("ergaenzung");
+  // Der Vater steht inzwischen selbst im Stammbaum.
+  const [mitVater] = nimm(muster, s, "johann-vater");
+  expect(art("johann-vater", mitVater)).toBe("ergaenzung");
 });

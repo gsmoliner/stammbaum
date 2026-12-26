@@ -408,15 +408,30 @@ function widersprichtZeile({ id, neu, bisher }: Fundzeile): boolean {
   return !!a && !!b && (a[0] > b[1] || b[0] > a[1]);
 }
 
+export const FUNDART = { neu: "Neue Person", ergaenzung: "Ergänzung", abweichung: "Abweichung", hinweis: "Hinweis" } as const;
+export type Fundart = keyof typeof FUNDART;
+
+/** Was der Fund für den Stammbaum bedeutet, bezogen auf die Stelle, die zuerst vorgeschlagen wird. */
+export function artVon(baum: Stammbaum, stand: Fundstand, f: Fund): Fundart {
+  if (f.nurHinweis) return "hinweis";
+  // Auch ein gefundener Elternteil kann schon eingetragen sein.
+  const ziel = zieleVon(baum, stand, f).ziele[0]?.wert;
+  if (f.rolle && !zielperson(ziel)) return "neu";
+  return zeilenZu(baum, stand, f, ziel).some(widersprichtZeile) ? "abweichung" : "ergaenzung";
+}
+
+/** Darüber ist nichts mehr zu entscheiden. */
+export const istEntschieden = (lage: Lage) => lage === "uebernommen" || lage === "verworfen" || lage === "entfallen";
+
 /**
  * „abweichend“ allein genügt nicht, dort steht auch Belangloses. Was es zur Person selbst gibt, geht vor; ihre Eltern
  * nennen den Widerspruch nur im Text („im Stammbaum steht …“, „im Stammbaum der 3.5.1861“) und kennen spätere Korrekturen nicht.
  */
-function weichtAb(baum: Stammbaum, stand: Fundstand, person: Person | undefined, funde: Fundgruppe["funde"]): boolean {
+function weichtAb(baum: Stammbaum, stand: Fundstand, funde: Fundgruppe["funde"]): boolean {
   const direkte = funde.filter((f) => f.stufe === 0);
   const unentschieden = direkte.filter((f) => f.lage === "offen" || f.lage === "spaeter").map((f) => f.fund);
   if (direkte.some((f) => f.fund.person)) {
-    return unentschieden.some((f) => f.person && (f.nurHinweis ? !!f.anmerkung : !!person && zeilenZu(baum, stand, f, `da:${person.id}`).some(widersprichtZeile)));
+    return unentschieden.some((f) => f.person && (f.nurHinweis ? !!f.anmerkung : artVon(baum, stand, f) === "abweichung"));
   }
   return unentschieden.some((f) => f.abweichend.some((satz) => /im Stammbaum (steh|der \d)/i.test(satz)));
 }
@@ -447,7 +462,7 @@ export function gruppiere(baum: Stammbaum, stand: Fundstand): Fundgruppe[] {
     if (offene.length) return Math.min(...offene.map((f) => stufen.indexOf(f.fund.sicherheit)));
     return g.funde.some((f) => f.lage === "spaeter") ? 5 : 9;
   };
-  const fertig = gruppen.map((g) => ({ ...g, abweichung: weichtAb(baum, stand, g.zuordnung.person, g.funde) }));
+  const fertig = gruppen.map((g) => ({ ...g, abweichung: weichtAb(baum, stand, g.funde) }));
   return fertig.map((g) => [rang(g), g] as const).sort(([a], [b]) => a - b).map(([, g]) => g);
 }
 

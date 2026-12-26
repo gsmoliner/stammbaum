@@ -181,3 +181,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Maus zusätzlich an der Benutzung erkennen und je Gerät merken | Am Surface des Verwalters meldete der Browser trotz Maus nur den Finger. Preis: Beim allerersten Mal rückt die Anzeige kurz zusammen. |
 | 2026-12-26 | „Abweichung“ bei Funden berechnen statt „abweichend“ zu zeigen | Dort steht oft Belangloses. Berechnet gilt es auch für schon eingelesene Funde und verschwindet, sobald entschieden ist. |
 | 2026-12-26 | Lange Liste der Funde kürzen statt Seiten zum Blättern | Auf Seiten verteilt müsste man eine Person länger suchen. |
+| 2026-12-26 | „Neue Person“ nur auf den Karten der Funde, nicht in der Liste; „Sicher“ dort weglassen | In der Liste stünde beides fast überall, und „Sicher“ neben „Abweichung“ las sich wie ein Widerspruch. |

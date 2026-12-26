@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 import { kurzName, lebensjahre } from "@/model/abfragen";
 import { neueId } from "@/model/bearbeiten";
 import {
-  alsPerson, entscheide, fundname, personNach, personZu, SICHERHEIT, skizze, uebernimmFund, zeilenZu, zieleVon,
-  type Entscheidung, type Fund, type Fundstand, type Fundzeile, type Kaestchen, type Lage, type Quelle, type Sicherheit,
+  alsPerson, artVon, entscheide, FUNDART, fundname, istEntschieden, personNach, personZu, SICHERHEIT, skizze, uebernimmFund, zeilenZu, zieleVon,
+  type Entscheidung, type Fund, type Fundart, type Fundstand, type Fundzeile, type Kaestchen, type Lage, type Quelle, type Sicherheit,
 } from "@/model/funde";
 import { ROLLEN } from "@/model/nochjemand";
 import { useStand } from "@/stand/kontext";
@@ -20,8 +20,15 @@ const FARBE: Record<Sicherheit, string> = {
   unsicher: "border-dashed border-input bg-card",
 };
 
-export function Einstufung({ wert }: { wert: Sicherheit }) {
-  return <span className={cn("inline-block shrink-0 rounded-full border-2 px-3 py-0.5 font-medium", FARBE[wert])}>{SICHERHEIT[wert]}</span>;
+const MARKE = "inline-block shrink-0 rounded-full border-2 px-3 py-0.5 font-medium";
+
+/** Wie sicher die Recherche ist. Auf der Karte mit „Fund“ davor, sonst klänge „Sicher“ neben „Abweichung“ widersprüchlich. */
+export function Einstufung({ wert, kurz }: { wert: Sicherheit; kurz?: boolean }) {
+  return <span className={cn(MARKE, FARBE[wert])}>{kurz ? SICHERHEIT[wert] : `Fund ${SICHERHEIT[wert].toLowerCase()}`}</span>;
+}
+
+export function Artmarke({ art }: { art: Fundart }) {
+  return <span className={cn(MARKE, art === "abweichung" ? "border-destructive text-destructive" : "border-input bg-card")}>{FUNDART[art]}</span>;
 }
 
 const LAGE: Record<Lage, string> = {
@@ -49,20 +56,20 @@ export function Fundkarte({ fund, lage, stand, onAendere }: Props) {
   const person = personZu(baum, stand, bezug).person;
   const bekannt = stand.bekannte[bezug];
   const wer = person ? kurzName(person) : davor ? fundname(davor) : [bekannt?.vorname, bekannt?.nachname].filter(Boolean).join(" ");
-  const titel = fund.nurHinweis ? `Hinweis zu ${wer}` : fund.rolle ? fundname(fund) : `Ergänzung zu ${wer}`;
+  const titel = fund.nurHinweis ? `Hinweis zu ${wer}` : fund.rolle ? fundname(fund) : `Angabe zu ${wer}`;
   const jahre = fund.rolle ? lebensjahre(alsPerson(fund)) : "";
   const unter = fund.rolle && [`${ROLLEN[fund.rolle].name} von ${wer}`, jahre !== "Daten unbekannt" && jahre].filter(Boolean).join(" · ");
+  // Nach dem Entscheiden verglichen, wäre jeder übernommene Fund eine „Ergänzung“.
+  const marken = !istEntschieden(lage) && (
+    <div className="flex flex-wrap gap-2"><Artmarke art={artVon(baum, stand, fund)} /><Einstufung wert={fund.sicherheit} /></div>
+  );
 
   if (lage === "offen") {
     return (
       <li className="rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-          <div className="min-w-0">
-            <h2 className="text-2xl font-semibold wrap-break-word">{titel}</h2>
-            {unter && <p className="text-lg wrap-break-word">{unter}</p>}
-          </div>
-          <Einstufung wert={fund.sicherheit} />
-        </div>
+        {marken}
+        <h2 className="mt-2 text-2xl font-semibold wrap-break-word">{titel}</h2>
+        {unter && <p className="text-lg wrap-break-word">{unter}</p>}
         <Entscheiden fund={fund} stand={stand} onAendere={onAendere} />
       </li>
     );
@@ -76,7 +83,8 @@ export function Fundkarte({ fund, lage, stand, onAendere }: Props) {
           <span className="text-muted-foreground">{unter && ` · ${unter}`} · {LAGE[lage]}</span>
         </summary>
         <div className="pb-5 kompakt:pb-4">
-          {lage === "wartet" && <p className="font-medium">Zu entscheiden, sobald {wer} übernommen ist.</p>}
+          {marken}
+          {lage === "wartet" && <p className="mt-2 font-medium">Zu entscheiden, sobald {wer} übernommen ist.</p>}
           {lage === "entfallen" && <p className="font-medium">{wer} ist verworfen, damit entfällt auch dieser Fund.</p>}
           {neuePerson && <p><Link to={`/person/${neuePerson.id}`} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">{kurzName(neuePerson)} ansehen</Link></p>}
           {lage === "spaeter" ? (

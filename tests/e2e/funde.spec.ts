@@ -37,11 +37,13 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
   await expect(page.getByRole("heading", { name: "4 neue Vorfahren und 2 Angaben zu 3 Personen" })).toBeVisible();
   await expect(page.getByText("0 von 6 entschieden")).toBeVisible();
   // Wo die Quelle dem Stammbaum widerspricht, steht oben.
-  const zeilen = page.getByRole("main").getByRole("listitem").filter({ hasText: "zu entscheiden" });
+  const zeilen = page.getByRole("main").getByRole("listitem").filter({ hasText: /neuer? Vorfahr|Angabe/ });
   await expect(zeilen.first()).toContainText("Theresia Muster");
   await expect(zeilen.first().getByText("Abweichung").filter({ visible: true })).toHaveCount(1);
   await expect(zeilen.last().getByText("Abweichung")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Johann Muster.*2 zu entscheiden, 1 danach/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Johann Muster.*3 neue Vorfahren/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Theresia Muster.*2 Angaben/ })).toBeVisible();
+  await expect(zeilen.getByText("Sicher", { exact: true })).toHaveCount(0);
   await pruefeLesbarkeit(page);
   // Bis hierher steht nichts davon im Stammbaum.
   expect(namen()).toHaveLength(31);
@@ -50,6 +52,8 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
   await expect(page.getByRole("heading", { level: 1, name: "Funde zu Johann Muster" })).toBeVisible();
   const lorenz = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Lorenz Muster" }) });
   await expect(lorenz).toContainText("Vater von Johann Muster");
+  await expect(lorenz.getByText("Neue Person", { exact: true })).toBeVisible();
+  await expect(lorenz.getByText("Fund sicher", { exact: true })).toBeVisible();
   await expect(lorenz.getByRole("link", { name: /Taufbuch Beispielbach/ })).toHaveAttribute("href", /^https:\/\/data\.matricula-online\.eu/);
   await expect(page.getByText("Zu entscheiden, sobald Lorenz Muster übernommen ist.")).toBeHidden();
   await pruefeLesbarkeit(page);
@@ -57,7 +61,7 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
   await lorenz.getByRole("button", { name: "Übernehmen" }).click();
   // Damit kommt der Großvater an die Reihe.
   const matthias = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Matthias Muster" }) });
-  await expect(matthias).toContainText("Unsicher");
+  await expect(matthias).toContainText("Fund unsicher");
   await expect.poll(() => namen()).toContain("Lorenz Muster");
   const gespeichert = () => google.finde("stammbaum.json")[0]!.inhalt;
   expect(gespeichert()).toContain("Quelle (Recherche, sicher): Taufbuch Beispielbach");
@@ -80,6 +84,8 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
   await page.reload();
   await expect(page.getByText(/Matthias Muster.*Verworfen/)).toBeVisible({ timeout: 15_000 });
   await page.getByRole("link", { name: "Weiter zu Theresia Muster" }).click();
+  await expect(page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Angabe zu Theresia Muster" }) }).getByText("Abweichung", { exact: true })).toBeVisible();
+  await expect(page.getByText("Hinweis", { exact: true })).toBeVisible();
   const bisher = page.getByRole("checkbox", { name: /Geburtsdatum/ });
   await expect(bisher).not.toBeChecked();
   await expect(page.getByRole("checkbox", { name: /Taufdatum/ })).toBeChecked();
@@ -89,6 +95,7 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
   await lies(mehr);
   await expect(page.getByText("Eingelesen: Nichts Neues.")).toBeVisible();
   await expect(page.getByText("3 von 6 entschieden · 1 für später")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Theresia Muster.*noch 1 von 2/ })).toBeVisible();
 
   await page.getByRole("link", { name: /Franzl Beispil/ }).click();
   await expect(page.getByRole("heading", { name: "Wer ist das im Stammbaum?" })).toBeVisible();
