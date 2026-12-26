@@ -34,6 +34,8 @@ const SEITEN = {
   Familienfilm: "./#/film/p_peter",
   "Händedruck-Kette": "./#/kette/p_peter",
   Geburtstagskalender: "./#/geburtstage",
+  Höfe: "./#/hoefe",
+  "Ein Hof": "./#/hof/Lindenhof",
   "Familien-Link": "./#/teilen",
   Mehr: "./#/mehr",
   Einstellungen: "./#/einstellungen",
@@ -84,21 +86,21 @@ test("Bearbeiten: Datum wird gedeutet, gespeichert und lässt sich rückgängig 
 test("ungespeicherte Änderungen gehen nicht unbemerkt verloren", async ({ page }) => {
   await page.goto("./#/person/p_andreas");
   await page.getByRole("link", { name: "Bearbeiten" }).click();
-  await page.getByLabel("Beruf").fill("Tischler");
+  await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await expect(page.getByRole("alertdialog", { name: "Änderungen verwerfen?" })).toBeVisible();
   await page.getByRole("button", { name: "Weiter bearbeiten" }).click();
-  await expect(page.getByLabel("Beruf")).toHaveValue("Tischler");
+  await expect(page.getByLabel("Beruf", { exact: true })).toHaveValue("Tischler");
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await page.getByRole("button", { name: "Verwerfen" }).click();
   await expect(page.getByRole("link", { name: "Bearbeiten" })).toBeVisible();
 
   // Dasselbe mit dem Zurück-Knopf des Browsers.
   await page.getByRole("link", { name: "Bearbeiten" }).click();
-  await page.getByLabel("Beruf").fill("Tischler");
+  await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
   await page.goBack();
   await page.getByRole("button", { name: "Weiter bearbeiten" }).click();
-  await expect(page.getByLabel("Beruf")).toHaveValue("Tischler");
+  await expect(page.getByLabel("Beruf", { exact: true })).toHaveValue("Tischler");
   await page.goBack();
   await page.getByRole("button", { name: "Verwerfen" }).click();
   await expect(page.getByRole("link", { name: "Bearbeiten" })).toBeVisible();
@@ -528,7 +530,7 @@ test("nach dem Speichern führt Zurück nicht wieder ins Formular", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Friedrich Muster" })).toBeVisible();
   await page.goto("./#/person/p_andreas");
   await page.getByRole("link", { name: "Bearbeiten" }).click();
-  await page.getByLabel("Beruf").fill("Tischler");
+  await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByText("Tischler")).toBeVisible();
   await page.getByRole("button", { name: "Zurück zum Stammbaum von Friedrich Muster" }).filter({ visible: true }).click();
@@ -819,7 +821,7 @@ test("Karte: Orte suchen, prüfen, übernehmen und den Rest selbst zuordnen", as
 
 test("Änderungen je Person mit altem und neuem Wert", async ({ page }) => {
   await page.goto("./#/person/p_andreas/bearbeiten");
-  await page.getByLabel("Beruf").fill("Tischler");
+  await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
   await page.getByRole("button", { name: "Speichern" }).click();
   await page.getByRole("link", { name: "Änderungen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^Änderungen bei Andreas/ })).toBeVisible();

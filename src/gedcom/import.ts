@@ -64,6 +64,8 @@ const VERWALTUNG = new Set(["CHAN", "RIN", "_UID", "SUBM"]);
 
 const ADRESSTEILE = ["ADR1", "ADR2", "ADR3", "CITY", "STAE", "POST", "CTRY"];
 
+/** Nur aus dem eigenen Export; andere Programme kennen diese Angaben nicht. */
+const EIGENE = { _VERTRAULICH: "vertraulich", _VERMOEGEN: "vermoegen", _BERUF_VON: "berufVon", _BERUF_BIS: "berufBis" } as const;
 const MEHRZEILIG = { TITL: "titel", OCCU: "beruf", EDUC: "ausbildung", RELI: "religion" } as const;
 
 export class KeinGedcom extends Error {}
@@ -165,8 +167,8 @@ class Leser {
         notizen.push(this.notiztext(e));
       } else if (e.tag === "RESN" && text.toLowerCase() === "confidential") {
         person.verborgen = true;
-      } else if (e.tag === "_VERTRAULICH") {
-        person.vertraulich = text;
+      } else if (e.tag in EIGENE) {
+        person[EIGENE[e.tag as keyof typeof EIGENE]] = text;
       } else if (e.tag === "_KIRCHENBUCH" && pruefeLink(text)) {
         const titel = klartext(e.kinder.find((k) => k.tag === "TITL"));
         (person.kirchenbuch ??= []).push({ id: neueId("k"), link: text, ...(titel && { titel }) });

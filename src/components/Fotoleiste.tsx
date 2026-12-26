@@ -7,17 +7,18 @@ import { verkleinere } from "@/lib/bild";
 import { vollerName } from "@/model/abfragen";
 import { neueId } from "@/model/bearbeiten";
 import { fuegeFotosHinzu } from "@/model/fotos";
+import { fuegeHoffotosHinzu, hofVon } from "@/model/hoefe";
 import type { Medium, Person } from "@/model/typen";
 import type { Fotoeintrag } from "@/speicher/fotos";
 import { useFoto, useStand } from "@/stand/kontext";
 
-/** Fotos einer Person, antippbar, und das Hinzufügen neuer. */
-export function Fotoleiste({ person }: { person: Person }) {
+/** Fotos einer Person oder eines Hofs, antippbar, und das Hinzufügen neuer. */
+export function Fotoleiste({ person, hof = "" }: { person: Person; hof?: never } | { person?: never; hof: string }) {
   const { baum, fotos, aendere, gast } = useStand();
   const id = useId();
   const [offenId, setzeOffenId] = useState<string>();
   const [meldung, setzeMeldung] = useState("");
-  const medien = person.medienIds.flatMap((m) => baum.medien[m] ?? []);
+  const medien = ((person ?? hofVon(baum, hof))?.medienIds ?? []).flatMap((m) => baum.medien[m] ?? []);
 
   const nimm = async (dateien: File[]) => {
     if (!dateien.length) return;
@@ -38,7 +39,9 @@ export function Fotoleiste({ person }: { person: Person }) {
     }
     if (neue.length) {
       aendere(neue.length === 1 ? "Foto hinzugefügt" : `${neue.length} Fotos hinzugefügt`, (stand, wer) =>
-        fuegeFotosHinzu(stand, neue.map((n) => ({ id: n.id, dateiname: n.original!.name, personId: person.id })), wer),
+        person
+          ? fuegeFotosHinzu(stand, neue.map((n) => ({ id: n.id, dateiname: n.original!.name, personId: person.id })), wer)
+          : fuegeHoffotosHinzu(stand, hof, neue.map((n) => ({ id: n.id, dateiname: n.original!.name })), wer),
       );
     }
     setzeMeldung(nicht.length ? `Dieses Bildformat kennt der Browser nicht: ${nicht.join(", ")}` : "");
@@ -48,7 +51,7 @@ export function Fotoleiste({ person }: { person: Person }) {
     <div>
       {medien.length > 0 && (
         <ul className="mb-4 flex flex-wrap gap-3">
-          {medien.map((m) => <li key={m.id}><Vorschaubild medium={m} person={person} onKlick={() => setzeOffenId(m.id)} /></li>)}
+          {medien.map((m) => <li key={m.id}><Vorschaubild medium={m} von={person ? `von ${vollerName(person)}` : `vom Hof ${hof}`} onKlick={() => setzeOffenId(m.id)} /></li>)}
         </ul>
       )}
       {!gast && (
@@ -78,9 +81,9 @@ export function Fotoleiste({ person }: { person: Person }) {
   );
 }
 
-function Vorschaubild({ medium, person, onKlick }: { medium: Medium; person: Person; onKlick: () => void }) {
+function Vorschaubild({ medium, von, onKlick }: { medium: Medium; von: string; onKlick: () => void }) {
   const adresse = useFoto(medium.id);
-  const name = medium.titel ?? `Foto von ${vollerName(person)}`;
+  const name = medium.titel ?? `Foto ${von}`;
   return (
     <button
       type="button"

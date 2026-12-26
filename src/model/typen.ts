@@ -1,11 +1,13 @@
 /** Aufbau von stammbaum.json, siehe docs/datenmodell.md. */
 export interface Stammbaum {
-  schemaVersion: 8;
+  schemaVersion: 9;
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
   medien: Record<string, Medium>;
   orte: Record<string, Ort>;
+  /** Was zu einem Hof eingetragen ist; Gäste sehen es nie. Geschätztes entsteht erst beim Anzeigen. */
+  hoefe?: Record<string, Hof>;
   papierkorb: PapierkorbEintrag[];
   verlauf: VerlaufEintrag[];
   ignorierteHinweise: string[];
@@ -62,12 +64,17 @@ export interface Person extends Basis {
   geschlecht: Geschlecht;
   titel?: string;
   beruf?: string;
+  /** Jahre zum Beruf, frei geschrieben: „1880“, „um 1910“. */
+  berufVon?: string;
+  berufBis?: string;
   ausbildung?: string;
   religion?: string;
   ereignisse: Ereignis[];
   notiz?: string;
   /** Nur für die Bearbeiter: steht nie in Links, im Buch oder in der Datei für andere Programme. */
   vertraulich?: string;
+  /** Besitz und Vermögen, frei geschrieben. Wie `vertraulich` nur für die Bearbeiter. */
+  vermoegen?: string;
   /** Gäste sehen diese Person nicht. */
   verborgen?: true;
   /** Gäste sehen die Links nur bei Verstorbenen. */
@@ -80,6 +87,34 @@ export interface Person extends Basis {
   familienIds: string[];
   /** Nur im Auszug für den Familien-Link: Von Lebenden fehlen die Daten mit Absicht. */
   lebt?: true;
+}
+
+export interface Hof extends Basis {
+  /** Zugleich der Vulgoname der Leute vom Hof; darüber finden beide zusammen. */
+  name: string;
+  lage?: string;
+  /** Hube, Keusche … */
+  art?: string;
+  besitz?: string;
+  notiz?: string;
+  medienIds: string[];
+  besitzer: Besitzer[];
+  /** Personen, die trotz Vulgonamen nicht als Besitzer vorgeschlagen werden. */
+  keineBesitzer?: string[];
+}
+
+/** Wer den Hof von wann bis wann hatte. */
+export interface Besitzer {
+  id: string;
+  personId?: string;
+  /** Für Leute, die nicht im Stammbaum stehen; sonst der Name zur Zeit der Eingabe, falls die Person gelöscht wird. */
+  name: string;
+  von?: Datum;
+  bis?: Datum;
+  /** „an den Sohn“, „gekauft“ … */
+  wie?: string;
+  quelle?: string;
+  vermutet?: true;
 }
 
 export interface Familie extends Basis {
@@ -158,7 +193,7 @@ export interface Ort {
 export interface PapierkorbEintrag {
   geloescht: string;
   von: string;
-  art: "person" | "familie" | "medium";
+  art: "person" | "familie" | "medium" | "hof";
   daten: unknown;
 }
 
@@ -171,6 +206,7 @@ export interface Rueckweg {
   personen?: Record<string, Record<string, unknown> | null>;
   familien?: Record<string, Record<string, unknown> | null>;
   medien?: Record<string, Record<string, unknown> | null>;
+  hoefe?: Record<string, Record<string, unknown> | null>;
 }
 
 export interface VerlaufEintrag {

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 8,
+  "schemaVersion": 9,
   "meta": {
     "titel": "Familie Muster",
     "stammpersonId": "p_friedrich",
@@ -1671,6 +1671,149 @@
   },
   "medien": {},
   "orte": {},
+  "hoefe": {
+    "h_lindenhof": {
+      "id": "h_lindenhof",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "lokal",
+      "name": "Lindenhof",
+      "lage": "Musterdorf 7",
+      "art": "Hube",
+      "besitz": "Etwa 14 Hektar, davon die Hälfte Wald.",
+      "medienIds": [],
+      "besitzer": [
+        {
+          "id": "b_1",
+          "personId": "p_johann",
+          "name": "Johann Muster",
+          "von": {
+            "text": "1896",
+            "art": "genau",
+            "von": {
+              "j": 1896
+            }
+          },
+          "bis": {
+            "text": "1928",
+            "art": "genau",
+            "von": {
+              "j": 1928
+            }
+          },
+          "wie": "geerbt",
+          "quelle": "Lebensgeschichte von Johann"
+        },
+        {
+          "id": "b_2",
+          "personId": "p_karl",
+          "name": "Karl Muster",
+          "von": {
+            "text": "1928",
+            "art": "genau",
+            "von": {
+              "j": 1928
+            }
+          },
+          "bis": {
+            "text": "1960",
+            "art": "genau",
+            "von": {
+              "j": 1960
+            }
+          },
+          "wie": "an den Sohn",
+          "quelle": "Lebensgeschichte von Johann"
+        },
+        {
+          "id": "b_3",
+          "personId": "p_leopold",
+          "name": "Leopold Modell",
+          "von": {
+            "text": "um 1960",
+            "art": "um",
+            "von": {
+              "j": 1960
+            }
+          },
+          "bis": {
+            "text": "1999",
+            "art": "genau",
+            "von": {
+              "j": 1999
+            }
+          },
+          "wie": "an den Schwiegersohn",
+          "vermutet": true
+        }
+      ]
+    },
+    "h_muehle": {
+      "id": "h_muehle",
+      "rev": 1,
+      "geaendert": "2026-12-23T12:00:00.000Z",
+      "geaendertVon": "lokal",
+      "name": "Mühle",
+      "lage": "Beispielbach 3",
+      "art": "Keusche",
+      "medienIds": [],
+      "besitzer": [
+        {
+          "id": "b_4",
+          "name": "Matthias Probe",
+          "von": {
+            "text": "1862",
+            "art": "genau",
+            "von": {
+              "j": 1862
+            }
+          },
+          "wie": "versteigert",
+          "quelle": "Grundbuch"
+        },
+        {
+          "id": "b_5",
+          "personId": "p_franz",
+          "name": "Franz Beispiel",
+          "von": {
+            "text": "1895",
+            "art": "genau",
+            "von": {
+              "j": 1895
+            }
+          },
+          "bis": {
+            "text": "1930",
+            "art": "genau",
+            "von": {
+              "j": 1930
+            }
+          },
+          "quelle": "Grundbuch"
+        },
+        {
+          "id": "b_6",
+          "personId": "p_georg",
+          "name": "Georg Beispiel",
+          "von": {
+            "text": "1933",
+            "art": "genau",
+            "von": {
+              "j": 1933
+            }
+          },
+          "bis": {
+            "text": "1977",
+            "art": "genau",
+            "von": {
+              "j": 1977
+            }
+          },
+          "wie": "an den Sohn"
+        }
+      ]
+    }
+  },
   "papierkorb": [],
   "verlauf": [],
   "ignorierteHinweise": []

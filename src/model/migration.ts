@@ -11,7 +11,7 @@ interface EintragV1 {
 }
 
 type StammbaumV1 = Omit<Stammbaum, "schemaVersion" | "verlauf"> & { schemaVersion: 1; verlauf?: EintragV1[] };
-type StammbaumV2 = Omit<Stammbaum, "schemaVersion"> & { schemaVersion: 2 | 3 | 4 | 5 | 6 | 7 };
+type StammbaumV2 = Omit<Stammbaum, "schemaVersion"> & { schemaVersion: 2 | 3 | 4 | 5 | 6 | 7 | 8 };
 
 /** Hebt ältere Daten auf den heutigen Aufbau. Gleiche Daten ergeben immer dasselbe Ergebnis. */
 export function migriere(alt: StammbaumV1 | StammbaumV2 | Stammbaum): Stammbaum {
@@ -34,7 +34,10 @@ export function migriere(alt: StammbaumV1 | StammbaumV2 | Stammbaum): Stammbaum 
       });
     case 7:
       // Vulgoname (8): stand bisher im Nachnamen, „Muster vlg. Hofbauer“. Was geändert wurde, steht im Verlauf.
-      return uebernimmVulgonamen({ ...alt, schemaVersion: 8 });
+      return uebernimmVulgonamen({ ...alt, schemaVersion: 9 });
+    case 8:
+      // Höfe, Jahre zum Beruf und Vermögen (9) kamen dazu.
+      return { ...alt, schemaVersion: 9 };
     default:
       return alt;
   }
