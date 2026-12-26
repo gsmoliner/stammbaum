@@ -85,6 +85,19 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Gäste sehen ein Dokument nur nach Einzelfreigabe, und nie, wenn es auch zu jemand Lebendem gehört.
 - Ausgabe der Altersangabe: aus Daten berechnet; ist nur ein gespeichertes Alter vorhanden, dieses zeigen.
 
+### Eintrag vorlesen lassen
+- Knopf im Lebenslauf der Personenkarte, nur bei Verstorbenen und nur für den Eigentümer. Foto des Eintrags einfügen (Strg + V,
+  „Einfügen“, auswählen, hineinziehen, aufnehmen), auf Wunsch der Link zur Seite, abschicken. Mehr ist nicht zu tun.
+- Gelesen wird zweimal am Tag, mittags und abends, höchstens 5 Einträge am Tag; der Rest kommt am nächsten Tag dran.
+- Danach steht auf Startseite und Personenkarte „Dein Eintrag ist gelesen“: Text in heutigem Deutsch groß neben dem Bild, darunter die
+  buchstabengetreue Abschrift. Je Angabe „Stimmt“ oder „Stimmt nicht“. **Eingetragen wird nur, was bestätigt ist**, einzeln und
+  rückgängig machbar, mit Quelle in der vertraulichen Notiz und Link im Kirchenbuch. Was ersetzt würde und was schwer lesbar war,
+  steht dabei.
+- Vater und Mutter lassen sich als neue Personen bestätigen, wenn der Platz frei ist und niemand Ähnlicher im Stammbaum steht. Sonst, und
+  bei einer Hochzeit ohne passende Ehe, nennt die App nur, was im Eintrag steht.
+- War nichts zu lesen, steht dort warum, mit Knopf für ein neues Foto. „Fertig“ löscht Bild und Text; von selbst nach 30 Tagen.
+- Braucht den verbundenen Briefkasten und die Einrichtung in `docs/einrichtung.md`, 2c.
+
 ### Bearbeiten
 - Ein Formular je Person, gegliedert in aufklappbare Abschnitte (Name · Leben · Familie · Geschichte · Fotos).
 - Aus der Personenkarte direkt: „Vater/Mutter/Partner/Kind hinzufügen“ (neue oder vorhandene Person).

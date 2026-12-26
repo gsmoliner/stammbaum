@@ -62,6 +62,15 @@ Ohne diese Schritte fragt die App wie bisher nach etwa einer Stunde wieder nach 
 
 Wird der Schlüssel ersetzt, müssen sich alle einmal neu anmelden. Einzelne Zugriffe beendet jeder selbst im Google-Konto.
 
+## 2c. Einträge aus Kirchenbüchern vorlesen (Cloudflare und Vorleser)
+Setzt 2a voraus. Der Vorleser ist eine geplante Aufgabe außerhalb der App, die zweimal am Tag nachsieht.
+1. Einen neuen Code mit mindestens 20 Zeichen wählen, **nicht** den des Briefkastens. Er öffnet nur die Leseaufträge.
+2. Cloudflare → *Workers & Pages → Projekt → Settings → Variables and Secrets → Add:* `LESE_CODE`, verschlüsselt, für „Production“.
+3. Projekt neu veröffentlichen. Prüfen: `/api/lesen` antwortet danach mit 401 statt 503; der Kopf `X-Lesen-Fehlt` nennt, was fehlt
+   (`speicher`, `code`, `lese-code`, `lese-code-zu-kurz`, `lese-code-gleich`).
+4. Denselben Code beim Vorleser als geheimen Zugang für `alois-ahnenbuch.pages.dev` hinterlegen (Kopf `Authorization`, davor `Bearer`).
+   Nie ins Repo oder in einen Chat.
+
 ## 3. Erster Start beim Hauptnutzer
 1. App-Link am PC öffnen, mit **seinem** Google-Konto anmelden, Zugriff erlauben.
 2. Mit dem ersten Speichern legt die App in seinem Drive den Ordner `Stammbaum` an.

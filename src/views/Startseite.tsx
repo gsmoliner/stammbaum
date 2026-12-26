@@ -1,4 +1,4 @@
-import { BookOpenText, Inbox, Network, UserPlus, UserRoundPen, UserStar } from "lucide-react";
+import { BookOpenText, Inbox, ScanText, Network, UserPlus, UserRoundPen, UserStar } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
@@ -54,6 +54,14 @@ export function Startseite() {
           <Button asChild><Link to="/ergaenzungen">Ansehen</Link></Button>
         </p>
       )}
+
+      {drive?.lesen.auftraege.filter((a) => a.lesung && baum.personen[a.auftrag.personId]).map(({ id, auftrag }) => (
+        <p key={id} className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border-2 border-primary bg-card p-4 text-lg">
+          <ScanText aria-hidden="true" className="size-6 shrink-0 text-primary" />
+          <span className="min-w-60 flex-1">Dein Eintrag zu {kurzName(baum.personen[auftrag.personId]!)} ist gelesen.</span>
+          <Button asChild><Link to={`/vorlesen/${auftrag.personId}`}>Ansehen</Link></Button>
+        </p>
+      ))}
 
       {drive?.familienlink.geaenderte.map(({ zweig, personen }) => (
         <p key={zweig ?? ""} className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 text-lg">
