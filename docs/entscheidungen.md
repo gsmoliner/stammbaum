@@ -179,3 +179,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-25 | Laptop mit Touchscreen und Maus gilt als Computer | Am Laptop des Verwalters waren die Menüzeilen fingerbreit. Preis: Mit dem Finger trifft man sie dort schwerer. |
 | 2026-12-25 | „Verbesserung vorschlagen“ am Computer nur als Glühbirne | Spart eine Zeile. Ausnahme von „keine Tooltips als einzige Erklärung“; am Handy steht der Text dabei. |
 | 2026-12-26 | Maus zusätzlich an der Benutzung erkennen und je Gerät merken | Am Surface des Verwalters meldete der Browser trotz Maus nur den Finger. Preis: Beim allerersten Mal rückt die Anzeige kurz zusammen. |
+| 2026-12-26 | „Abweichung“ bei Funden berechnen statt „abweichend“ zu zeigen | Dort steht oft Belangloses. Berechnet gilt es auch für schon eingelesene Funde und verschwindet, sobald entschieden ist. |
+| 2026-12-26 | Lange Liste der Funde kürzen statt Seiten zum Blättern | Auf Seiten verteilt müsste man eine Person länger suchen. |

@@ -31,9 +31,16 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
     funde: [...funde.funde, { ...funde.funde[0], id: "franz-vater", zu: "fremd", vorname: "Urban", nachname: "Beispiel" }, { id: "ohne", zu: "johann", rolle: "vater", vorname: "X", sicherheit: "sicher" }],
   };
   await lies(mehr);
-  await expect(page.getByText("Eingelesen: 6 neue Funde.")).toBeVisible();
+  await expect(page.getByText("Eingelesen: 4 neue Vorfahren und 2 Angaben.")).toBeVisible();
   await page.getByText("Nicht angenommen: 1").click();
   await expect(page.getByText("ohne: Quelle fehlt")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "4 neue Vorfahren und 2 Angaben zu 3 Personen" })).toBeVisible();
+  await expect(page.getByText("0 von 6 entschieden")).toBeVisible();
+  // Wo die Quelle dem Stammbaum widerspricht, steht oben.
+  const zeilen = page.getByRole("main").getByRole("listitem").filter({ hasText: "zu entscheiden" });
+  await expect(zeilen.first()).toContainText("Theresia Muster");
+  await expect(zeilen.first().getByText("Abweichung").filter({ visible: true })).toHaveCount(1);
+  await expect(zeilen.last().getByText("Abweichung")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Johann Muster.*2 zu entscheiden, 1 danach/ })).toBeVisible();
   await pruefeLesbarkeit(page);
   // Bis hierher steht nichts davon im Stammbaum.
@@ -81,6 +88,7 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
   await page.getByRole("link", { name: "Alle Funde" }).click();
   await lies(mehr);
   await expect(page.getByText("Eingelesen: Nichts Neues.")).toBeVisible();
+  await expect(page.getByText("3 von 6 entschieden · 1 für später")).toBeVisible();
 
   await page.getByRole("link", { name: /Franzl Beispil/ }).click();
   await expect(page.getByRole("heading", { name: "Wer ist das im Stammbaum?" })).toBeVisible();
@@ -98,4 +106,34 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
   google.netz = false;
   await page.getByRole("button", { name: "Übernehmen" }).click();
   await expect(page.getByRole("alert")).toContainText("Es hat sich nichts geändert", { timeout: 30_000 });
+});
+
+test("Funde: lange Liste zeigt zuerst zehn Personen", async ({ page, context }) => {
+  const google = new FalschesGoogle();
+  await google.richteEin(context);
+  await page.goto("./");
+  await page.getByRole("button", { name: "Mit Google anmelden" }).click();
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles("tests/fixtures/familie-muster.ged");
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
+  await page.goto("./#/funde");
+  const nummern = Array.from({ length: 12 }, (_, i) => i + 1);
+  const viele = {
+    ...funde,
+    bekannte: Object.fromEntries(nummern.map((n) => [`b${n}`, { vorname: `Person${n}`, nachname: "Erfunden", geschlecht: "m", geburt: "1800" }])),
+    funde: nummern.map((n) => ({ ...funde.funde[0], id: `f${n}`, zu: `b${n}` })),
+  };
+  await page.getByLabel("Datei mit den Funden").setInputFiles({ name: "funde.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(viele)) });
+  await expect(page.getByRole("heading", { name: "12 neue Vorfahren zu 12 Personen" })).toBeVisible();
+  const zeilen = page.getByRole("link", { name: /Erfunden/ });
+  await expect(zeilen).toHaveCount(10);
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Alle 12 anzeigen" }).click();
+  await expect(zeilen).toHaveCount(12);
+  await expect(zeilen.nth(10)).toBeFocused();
+  // Nach einer Person steht die Liste wieder so da wie vorher.
+  await zeilen.nth(11).click();
+  await page.getByRole("link", { name: "Alle Funde" }).click();
+  await expect(zeilen).toHaveCount(12);
 });

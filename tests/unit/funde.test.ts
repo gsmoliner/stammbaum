@@ -4,7 +4,7 @@ import { elternVon, ereignis, familienVon, kinderVon } from "@/model/abfragen";
 import { loeschePerson, neuePerson, speicherePerson } from "@/model/bearbeiten";
 import {
   entscheide, findeBekannten, gruppiere, KeineFunde, lageVon, LEERER_FUNDSTAND, liesFunde, nimmAuf, ordneZu, personNach, personZu, skizze,
-  uebernimmFund, zeilenZu, zieleVon, type Fundstand,
+  uebernimmFund, zaehltext, zeilenZu, zieleVon, type Fundstand,
 } from "@/model/funde";
 import type { Stammbaum } from "@/model/typen";
 import { baum, urheber, verknuepfungsfehler } from "./muster";
@@ -94,7 +94,7 @@ test("Kette: Eltern, dann deren Eltern, mit Hochzeit und Quelle", () => {
   let b: Stammbaum = muster;
   const lagen = () => Object.fromEntries(s.funde.map((f) => [f.id.split(":")[1], lageVon(b, s, f)]));
   expect(lagen()).toEqual({ "johann-vater": "offen", "johann-mutter": "offen", "lorenz-vater": "wartet", "theresia-taufe": "offen", "theresia-wikitree": "offen" });
-  const [erste] = gruppiere(b, s);
+  const erste = gruppiere(b, s).find((g) => g.bekannt.vorname === "Johann");
   expect(erste!.funde.map((f) => [f.fund.id, f.stufe])).toEqual([[id("johann-vater"), 0], [id("lorenz-vater"), 1], [id("johann-mutter"), 0]]);
   expect(skizze(b, s, fund(s, "johann-mutter"))!.oben.map((k) => k.art)).toEqual(["fund", "neu"]);
 
@@ -190,7 +190,7 @@ test("Geschwister, Kind und Partnerin samt Hochzeit", () => {
 test("Spätere Fassung und andere Recherche: Entschiedenes bleibt entschieden", () => {
   const s = entscheide(einlesen(), id("johann-vater"), { art: "verworfen", zeit });
   const zweite = nimmAuf(s, liesFunde({ ...datei, funde: [{ ...datei.funde[1], anmerkung: "Neu gelesen" }, vater({ id: "mehr", rolle: "bruder", vorname: "Alois" })] }));
-  expect([zweite.neu, zweite.entfernt]).toEqual([1, 3]);
+  expect([zweite.neu.length, zweite.entfernt]).toEqual([1, 3]);
   expect(zweite.stand.funde.map((f) => f.id)).toEqual(["johann-vater", "johann-mutter", "mehr"].map(id));
   expect(fund(zweite.stand, "johann-mutter").anmerkung).toBe("Neu gelesen");
   expect(lageVon(muster, zweite.stand, fund(zweite.stand, "johann-vater"))).toBe("verworfen");
@@ -199,4 +199,33 @@ test("Spätere Fassung und andere Recherche: Entschiedenes bleibt entschieden", 
   expect(andere.entscheidungen["2027:y"]).toBeUndefined();
   // Beide Recherchen führen zu derselben Person, also gibt es nur eine Gruppe.
   expect(gruppiere(muster, andere).filter((g) => g.bekannt.vorname === "Johann")).toHaveLength(1);
+});
+
+test("Übersicht: verständlich gezählt, Widersprüche zuerst", () => {
+  expect(zaehltext(einlesen().funde)).toBe("3 neue Vorfahren und 2 Angaben");
+  expect(zaehltext([fund(einlesen(), "johann-vater")])).toBe("1 neuer Vorfahre");
+  expect(zaehltext([{ ...fund(einlesen(), "johann-vater"), rolle: "bruder" }])).toBe("1 neue Person");
+
+  const [vater, mutter, , ergaenzung, hinweis] = datei.funde;
+  const lies = (...funde: object[]) => einlesen({ ...datei, funde });
+  const markiert = (s: Fundstand) => gruppiere(muster, s).map((g) => [g.bekannt.vorname, g.abweichung]);
+  // Im Stammbaum steht ein anderer Geburtsort. Bei Johann betrifft „abweichend“ nur den Fund selbst.
+  expect(markiert(einlesen())).toEqual([["Theresia", true], ["Johann", false]]);
+  // „um 1872“ und 1871 vertragen sich.
+  expect(markiert(lies({ ...ergaenzung, angaben: { geburt: { datum: "3.10.1871" } } }))).toEqual([["Theresia", false]]);
+  const falsch = { ...ergaenzung, angaben: { tod: { datum: "3.3.1951" } } };
+  const s = lies(vater!, mutter!, falsch);
+  expect(markiert(s)).toEqual([["Theresia", true], ["Johann", false]]);
+  // Genauer ist nicht anders.
+  expect(markiert(lies({ ...ergaenzung, angaben: { tod: { datum: "7.2.1950" } } }))).toEqual([["Theresia", false]]);
+  expect(markiert(entscheide(s, id("theresia-taufe"), { art: "spaeter", zeit: "" }))).toEqual([["Johann", false], ["Theresia", true]]);
+  expect(markiert(entscheide(s, id("theresia-taufe"), { art: "verworfen", zeit: "" }))).toEqual([["Johann", false], ["Theresia", false]]);
+
+  const nenntEs = { ...vater, abweichend: ["Im Buch steht 1866, im Stammbaum steht 1868."] };
+  expect(markiert(lies(nenntEs, { ...ergaenzung, angaben: { beruf: "Müllerin" } }))).toEqual([["Johann", true], ["Theresia", false]]);
+  expect(markiert(lies({ ...vater, abweichend: ["Im Buch 1866, im Stammbaum der 14.3.1868."] }))).toEqual([["Johann", true]]);
+  expect(markiert(lies({ ...vater, abweichend: ["Steht nur im Stammbaum, nicht im Buch."] }))).toEqual([["Johann", false]]);
+  // Gibt es eine eigene Korrektur, zählt nur sie.
+  expect(markiert(lies(nenntEs, { ...ergaenzung, person: "johann", angaben: { beruf: "Müller" } }))).toEqual([["Johann", false]]);
+  expect(markiert(lies({ ...hinweis, anmerkung: "Vielleicht eine andere Theresia.", quellen: vater!.quellen }))).toEqual([["Theresia", true]]);
 });

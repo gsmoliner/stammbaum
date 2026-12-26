@@ -1,6 +1,6 @@
 import { elternVon, ereignis, familienVon, kurzName, lebensjahre, lebtVielleicht, partnerIn } from "@/model/abfragen";
 import { aendereFamilie, neuePerson, speicherePerson, verknuepfe, verknuepfeGeschwister, type Urheber } from "@/model/bearbeiten";
-import { leseDatum, zeigeDatum } from "@/model/datum";
+import { leseDatum, sortierwert, zeigeDatum } from "@/model/datum";
 import { trageEin, type Ziel } from "@/model/ergaenzung";
 import { alleNachnamen, mitHeiratsnamen, ohneZusatz } from "@/model/namen";
 import { aehnliche, LEERE_PERSON, ROLLEN, vorschlagNochJemand, type NochJemand, type Rolle } from "@/model/nochjemand";
@@ -272,7 +272,7 @@ function merkmal(stand: Fundstand, schluessel: string): string {
  * Nimmt eine Datei auf. Eine spätere Fassung derselben Recherche ersetzt die frühere; was entschieden ist, bleibt
  * entschieden, auch wenn eine andere Recherche dasselbe noch einmal findet.
  */
-export function nimmAuf(alt: Fundstand, datei: Funddatei): { stand: Fundstand; neu: number; entfernt: number } {
+export function nimmAuf(alt: Fundstand, datei: Funddatei): { stand: Fundstand; neu: Fund[]; entfernt: number } {
   const eigene = (id: string) => id.startsWith(`${datei.recherche}:`);
   const da = new Set(datei.funde.map((f) => f.id));
   const vorher = new Set(alt.funde.map((f) => f.id));
@@ -291,7 +291,7 @@ export function nimmAuf(alt: Fundstand, datei: Funddatei): { stand: Fundstand; n
       if (schon && !stand.entscheidungen[f.id]) stand.entscheidungen[f.id] = schon;
     }
   }
-  return { stand, neu: datei.funde.filter((f) => !vorher.has(f.id)).length, entfernt: alt.funde.length - bleibt.length - alt.funde.filter((f) => da.has(f.id)).length };
+  return { stand, neu: datei.funde.filter((f) => !vorher.has(f.id)), entfernt: alt.funde.length - bleibt.length - alt.funde.filter((f) => da.has(f.id)).length };
 }
 
 // --- Wer im Stammbaum gemeint ist ---
@@ -372,9 +372,56 @@ export interface Fundgruppe {
   zuordnung: Zuordnung;
   /** Jede Kette der Reihe nach, zuerst die Nächsten. */
   funde: { fund: Fund; lage: Lage; stufe: number }[];
+  /** Die Quelle widerspricht dem, was über die Person im Stammbaum steht, und darüber ist noch nicht entschieden. */
+  abweichung: boolean;
 }
 
-/** Funde nach der Person im Stammbaum, zu der sie führen; wo etwas zu tun ist, zuerst. */
+/** Neue Personen und Angaben zu schon eingetragenen getrennt zählen: Unter „Funden“ kann sich niemand etwas vorstellen. */
+export function zaehltext(funde: readonly Fund[]): string {
+  const neue = funde.filter((f) => f.rolle);
+  const nurVorfahren = neue.every(istElternteil);
+  const neuerText = neue.length === 1 ? (nurVorfahren ? "1 neuer Vorfahre" : "1 neue Person") : `${neue.length} neue ${nurVorfahren ? "Vorfahren" : "Personen"}`;
+  const angaben = funde.length - neue.length;
+  return [neue.length > 0 && neuerText, angaben > 0 && (angaben === 1 ? "1 Angabe" : `${angaben} Angaben`)].filter(Boolean).join(" und ");
+}
+
+/** Frühester und spätester Tag, den ein Datum meinen kann, als vergleichbare Zahlen. */
+function spanne(text: string): [number, number] | undefined {
+  const d = leseDatum(text);
+  if (!d?.von || d.art === "freitext") return undefined;
+  const { von, bis = von } = d;
+  const [ab, bisTag] = [sortierwert(von), bis.j * 10000 + (bis.m ?? 12) * 100 + (bis.t ?? 31)];
+  switch (d.art) {
+    case "um": return [ab - 5 * 10000, bisTag + 5 * 10000];
+    case "vor": return [-Infinity, bisTag];
+    case "nach": return [ab, Infinity];
+    default: return [ab, bisTag];
+  }
+}
+
+/** Anders, nicht bloß genauer: „1861“ und „3.5.1861“ vertragen sich, ebenso „Villach“ und „Villach, Kärnten“. */
+function widersprichtZeile({ id, neu, bisher }: Fundzeile): boolean {
+  if (!bisher) return false;
+  if (id.endsWith(".ort")) return !vereinfache(neu).includes(vereinfache(bisher)) && !vereinfache(bisher).includes(vereinfache(neu));
+  if (!id.endsWith(".datum")) return false;
+  const [a, b] = [spanne(neu), spanne(bisher)];
+  return !!a && !!b && (a[0] > b[1] || b[0] > a[1]);
+}
+
+/**
+ * „abweichend“ allein genügt nicht, dort steht auch Belangloses. Was es zur Person selbst gibt, geht vor; ihre Eltern
+ * nennen den Widerspruch nur im Text („im Stammbaum steht …“, „im Stammbaum der 3.5.1861“) und kennen spätere Korrekturen nicht.
+ */
+function weichtAb(baum: Stammbaum, stand: Fundstand, person: Person | undefined, funde: Fundgruppe["funde"]): boolean {
+  const direkte = funde.filter((f) => f.stufe === 0);
+  const unentschieden = direkte.filter((f) => f.lage === "offen" || f.lage === "spaeter").map((f) => f.fund);
+  if (direkte.some((f) => f.fund.person)) {
+    return unentschieden.some((f) => f.person && (f.nurHinweis ? !!f.anmerkung : !!person && zeilenZu(baum, stand, f, `da:${person.id}`).some(widersprichtZeile)));
+  }
+  return unentschieden.some((f) => f.abweichend.some((satz) => /im Stammbaum (steh|der \d)/i.test(satz)));
+}
+
+/** Funde nach der Person im Stammbaum, zu der sie führen: Widersprüche zuerst, dann, wo sonst etwas zu tun ist. */
 export function gruppiere(baum: Stammbaum, stand: Fundstand): Fundgruppe[] {
   const an = new Map<string, Fund[]>();
   for (const f of stand.funde) {
@@ -383,7 +430,7 @@ export function gruppiere(baum: Stammbaum, stand: Fundstand): Fundgruppe[] {
   }
   const kette = (schluessel: string, stufe: number): Fundgruppe["funde"] =>
     (an.get(schluessel) ?? []).flatMap((fund) => [{ fund, lage: lageVon(baum, stand, fund), stufe }, ...kette(fund.id, stufe + 1)]);
-  const gruppen: Fundgruppe[] = [];
+  const gruppen: Omit<Fundgruppe, "abweichung">[] = [];
   for (const [schluessel, bekannt] of Object.entries(stand.bekannte)) {
     const funde = kette(schluessel, 0);
     if (!funde.length) continue;
@@ -396,10 +443,12 @@ export function gruppiere(baum: Stammbaum, stand: Fundstand): Fundgruppe[] {
   const stufen = Object.keys(SICHERHEIT);
   const rang = (g: Fundgruppe) => {
     const offene = g.funde.filter((f) => f.lage === "offen");
+    if (offene.length && g.abweichung) return -1;
     if (offene.length) return Math.min(...offene.map((f) => stufen.indexOf(f.fund.sicherheit)));
     return g.funde.some((f) => f.lage === "spaeter") ? 5 : 9;
   };
-  return gruppen.map((g) => [rang(g), g] as const).sort(([a], [b]) => a - b).map(([, g]) => g);
+  const fertig = gruppen.map((g) => ({ ...g, abweichung: weichtAb(baum, stand, g.zuordnung.person, g.funde) }));
+  return fertig.map((g) => [rang(g), g] as const).sort(([a], [b]) => a - b).map(([, g]) => g);
 }
 
 // --- Anzeigen und Übernehmen ---

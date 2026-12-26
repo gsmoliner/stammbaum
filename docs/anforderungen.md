@@ -326,6 +326,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Funde aus der Recherche
 - „Ergänzungen“ → „Funde ansehen“: eine Datei mit Funden einlesen und einzeln durchsehen. Nur für den Eigentümer, mit Google
   verbunden. Gesucht wird außerhalb der App.
+- Die Übersicht zählt neue Vorfahren und Angaben zu schon Eingetragenen getrennt und sagt, wie viel entschieden ist. Zuerst stehen zehn
+  Personen da, der Rest kommt auf Knopfdruck.
+- **„Abweichung“** steht bei Personen, bei denen die Quelle dem Stammbaum widerspricht; sie kommen zuerst. Bloß genauere Angaben zählen nicht.
 - Je Fund eine Karte: wer es ist, wo er im Stammbaum stünde (kleine Skizze), was eingetragen würde, was passt und was abweicht,
   Quelle mit Link, eingestuft als sicher, wahrscheinlich oder unsicher.
 - **„Übernehmen“, „Später“ oder „Verwerfen“.** Vorher kommt nichts in den Stammbaum. Vorgewählt ist nur, was eine Lücke füllt; sonst steht
