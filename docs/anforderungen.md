@@ -243,9 +243,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Der 29. Februar steht in Jahren ohne Schalttag am 1. März, wie auf der Startseite.
 
 ### Fotowand
-- Unter „Zeigen“, auch für Gäste: alle Fotos auf einer Seite, die früh Geborenen zuerst, mit Namen und Titel. Dokumente
+- Am PC von der Startseite aus, am Handy unter „Mehr“, bei Gästen im Menü: alle Fotos auf einer Seite, die früh Geborenen zuerst, mit Namen und Titel. Dokumente
   fehlen. Ein Klick führt zur Person; sind mehrere darauf, fragt ein Fenster mit dem großen Bild, zu wem.
-- Fotos ohne Person stehen am Schluss und öffnen das Fenster zum Zuordnen. Fehlt zu Fotonamen das Bild, steht dabei, bei wie vielen.
+- Danach kommen Fotos, die nur zu einem Hof gehören; sie führen zum Hof. Fotos ohne beides stehen am Schluss und öffnen das Fenster zum Zuordnen. Fehlt zu Fotonamen das Bild, steht dabei, bei wie vielen.
 
 ### Familie in Zahlen
 - Am PC von der Startseite aus, am Handy unter „Mehr“, bei Gästen im Menü: je drei älteste Lebende und längste Leben, die
@@ -364,6 +364,17 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Hofnamen im Nachnamen („vlg.“, „vulgo“) übernimmt die App beim Umstellen und beim Einlesen von selbst. Steht dahinter noch anderes
   (Zahl, Beistrich, „geb.“), bleibt der Name unverändert. Die Startseite weist einmal darauf hin; die Liste zeigt jede Änderung, jede ist
   einzeln zurücknehmbar. Notizen bleiben unberührt.
+
+### Höfe
+- „Höfe“ unter „Entdecken“: je Hof ein Band über die Zeit, verbundene Höfe untereinander, Farbe je Familie (drei, die übrigen neutral).
+  Pfeile zeigen, wer von einem Hof auf den anderen kam (am Handy nur auf der Seite des Hofs, „Verbunden mit“).
+- Seite je Hof: „Wer hatte den Hof?“ mit Jahren, Art der Übernahme, Quelle; dazu Lage, Art, Besitz, Geschichte und Notizen, Fotos.
+- Aus Vulgoname, Verwandtschaft, Heirats- und Sterbejahren schließt die App auf die Hofgeschichte. Geschätztes ist gestrichelt und nennt
+  den Grund; „Stimmt so“ oder „Ändern“ macht daraus einen Eintrag, „Gehört nicht hierher“ blendet den Vorschlag aus. Lücken bleiben offen.
+- Auch Leute außerhalb des Stammbaums lassen sich eintragen. Umbenennen ändert den Vulgonamen bei allen Personen vom Hof.
+- Löschen kommt in den Papierkorb. Lebensgeschichten wertet die App nicht aus.
+- Bei der Person: Beruf mit „von“ und „bis“, „Vermögen“ als freier Text.
+- Gäste sehen weder Höfe noch Vermögen. Die Datei für andere Programme enthält die Höfe nicht, die Sicherung schon.
 
 ### Namensänderungen
 - Eigener Abschnitt „Namensänderungen“ beim Bearbeiten: neuer Nachname, Anlass (Heirat, Scheidung, Adoption, amtliche

@@ -39,7 +39,7 @@ const WEITERE: EreignisArt[] = ["firmung", "wohnort", "sonstiges"];
 
 type Zeile = Omit<Ereignis, "datum"> & { datumText: string };
 type Formular = {
-  person: Pick<Person, "geschlecht"> & Record<"titel" | "vorname" | "nachname" | "vulgoname" | "rufname" | "beruf" | "ausbildung" | "religion" | "notiz" | "vertraulich", string>;
+  person: Pick<Person, "geschlecht"> & Record<"titel" | "vorname" | "nachname" | "vulgoname" | "rufname" | "beruf" | "berufVon" | "berufBis" | "vermoegen" | "ausbildung" | "religion" | "notiz" | "vertraulich", string>;
   /** Gäste sehen die Person. */
   sichtbar: boolean;
   weitereNamen: string;
@@ -79,6 +79,9 @@ function ausPerson(p: Person): Formular {
       rufname: p.rufname ?? "",
       geschlecht: p.geschlecht,
       beruf: p.beruf ?? "",
+      berufVon: p.berufVon ?? "",
+      berufBis: p.berufBis ?? "",
+      vermoegen: p.vermoegen ?? "",
       ausbildung: p.ausbildung ?? "",
       religion: p.religion ?? "",
       notiz: p.notiz ?? "",
@@ -313,6 +316,10 @@ function PersonFormular({ person }: { person: Person }) {
             </Button>
             <div className="grid gap-4 border-t pt-6 sm:grid-cols-2">
               {text("beruf", "Beruf")}
+              <div className="grid grid-cols-2 gap-4">
+                {text("berufVon", "Beruf von")}
+                {text("berufBis", "Beruf bis")}
+              </div>
               {text("religion", "Religion")}
               <Feld id={`${id}-ausbildung`} beschriftung="Ausbildung" className="sm:col-span-2">
                 <Textarea
@@ -396,6 +403,9 @@ function PersonFormular({ person }: { person: Person }) {
             </div>
             <Feld id={`${id}-vertraulich`} beschriftung="Vertrauliche Notiz" hinweis="Lesen alle, die am Stammbaum mitarbeiten. Sie steht nie in einem Link und in keinem Buch.">
               <Textarea id={`${id}-vertraulich`} aria-describedby={`${id}-vertraulich-hinweis`} value={form.person.vertraulich} onChange={(e) => setze("vertraulich", e.target.value)} />
+            </Feld>
+            <Feld id={`${id}-vermoegen`} beschriftung="Vermögen" hinweis="Frei zum Schreiben, etwa Grund, Geld oder Erbe. Gäste sehen das nie.">
+              <Textarea id={`${id}-vermoegen`} aria-describedby={`${id}-vermoegen-hinweis`} value={form.person.vermoegen} onChange={(e) => setze("vermoegen", e.target.value)} />
             </Feld>
           </div>
         </Teil>

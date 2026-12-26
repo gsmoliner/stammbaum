@@ -63,6 +63,8 @@ const Zahlen = lazy(async () => ({ default: (await import("@/views/Zahlen")).Zah
 const Geburtstagskalender = lazy(async () => ({ default: (await import("@/views/Geburtstagskalender")).Geburtstagskalender }));
 const Familienbuch = lazy(async () => ({ default: (await import("@/views/Familienbuch")).Familienbuch }));
 const OrtZuordnen = lazy(async () => ({ default: (await import("@/views/OrtZuordnen")).OrtZuordnen }));
+const Hoefe = lazy(async () => ({ default: (await import("@/views/Hoefe")).Hoefe }));
+const Hofseite = lazy(async () => ({ default: (await import("@/views/Hofseite")).Hofseite }));
 const Karte = lazy(async () => ({ default: (await import("@/views/Karte")).Karte }));
 const Faecher = lazy(async () => ({ default: (await import("@/views/Faecher")).Faecher }));
 const Posterdruck = lazy(async () => ({ default: (await import("@/views/Posterdruck")).Posterdruck }));
@@ -307,6 +309,8 @@ function Ansichten() {
           {!gast && (
             <>
               <Route path="/person/:id/bearbeiten" element={<Bearbeiten />} />
+              <Route path="/hoefe" element={<Hoefe />} />
+              <Route path="/hof/:name" element={<Hofseite />} />
               <Route path="/geburtstage" element={<Geburtstagskalender />} />
               <Route path="/luecken" element={<Luecken />} />
               <Route path="/teilen/:id?" element={<FamilienLink />} />

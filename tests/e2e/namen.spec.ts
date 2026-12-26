@@ -42,7 +42,7 @@ test("Heirat eintragen fragt nach dem Namen, nimmt nichts an und fragt bei beste
   await page.goto("./#/person/p_monika/bearbeiten");
   await page.getByRole("button", { name: "Namensänderungen" }).click();
   // Der Dialog liegt über dem offenen Formular: Dessen Angefangenes darf den neuen Namen nicht wieder löschen.
-  await page.getByLabel("Beruf").fill("Tischlerin");
+  await page.getByLabel("Beruf", { exact: true }).fill("Tischlerin");
   await page.getByRole("button", { name: "Familie", exact: true }).click();
   await page.getByRole("button", { name: "Partner/in", exact: true }).click();
   await page.getByRole("dialog").getByLabel("Vorname").fill("Emil");

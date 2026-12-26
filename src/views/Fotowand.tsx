@@ -7,11 +7,12 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { cn } from "@/lib/utils";
 import { kurzName } from "@/model/abfragen";
 import { fotowand, type Wandfoto } from "@/model/fotowand";
+import { hofadresse } from "@/model/hoefe";
 import { useFoto, useStand } from "@/stand/kontext";
 
 const KACHEL = "block w-full cursor-pointer overflow-hidden rounded-lg border bg-card text-left shadow-sm outline-none hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring";
 
-/** Alle Fotos auf einer Seite. Ein Klick führt zur Person; sind mehrere darauf, fragt ein Fenster, zu wem. */
+/** Alle Fotos auf einer Seite. Ein Klick führt zur Person; sind mehrere darauf, fragt ein Fenster, zu wem. Hoffotos führen zum Hof. */
 export function Fotowand() {
   const { baum, fotos, gast } = useStand();
   const [offen, setzeOffen] = useState<string>();
@@ -27,7 +28,7 @@ export function Fotowand() {
       <h1 className="text-3xl font-semibold sm:text-4xl">Fotowand</h1>
       <p className="mt-2 text-lg">
         {wand.length === 0 ? "Hier erscheinen alle Fotos der Familie. Noch ist keines da."
-          : `${wand.length === 1 ? "1 Foto" : `${wand.length} Fotos`} · Tippe auf ein Bild, um zur Person zu kommen.`}
+          : `${wand.length === 1 ? "1 Foto" : `${wand.length} Fotos`} · Tippe auf ein Bild, um mehr zu erfahren.`}
       </p>
       {wand.length > 0 && (
         <ul aria-label="Fotos" className="mt-6 grid grid-flow-dense grid-cols-2 items-start gap-3 sm:flex sm:flex-wrap sm:gap-4">
@@ -56,10 +57,11 @@ function namen(personen: Wandfoto["personen"]): string {
   return `${erste}, ${zweite} und ${personen.length - 2} weitere`;
 }
 
-function Kachel({ foto: { medium, personen }, onWahl }: { foto: Wandfoto; onWahl: () => void }) {
+function Kachel({ foto: { medium, personen, hof }, onWahl }: { foto: Wandfoto; onWahl: () => void }) {
   const adresse = useFoto(medium.id);
   // Am Handy zwei Bilder nebeneinander, Querformate über die ganze Breite: Sonst wären Gruppen am Rand abgeschnitten.
   const [quer, setzeQuer] = useState(false);
+  const ziel = personen.length === 1 ? `/person/${personen[0]!.id}` : hof && hofadresse(hof);
   const inhalt = (
     <>
       <img
@@ -70,15 +72,15 @@ function Kachel({ foto: { medium, personen }, onWahl }: { foto: Wandfoto; onWahl
       />
       {/* Die Breite gibt das Bild vor, nicht der Text. */}
       <span className="block w-0 min-w-full px-3 py-2 leading-snug wrap-break-word">
-        <span className="block font-serif font-semibold">{namen(personen)}</span>
+        <span className="block font-serif font-semibold">{hof ? `Hof ${hof}` : namen(personen)}</span>
         {medium.titel && <span className="block text-muted-foreground">{medium.titel}</span>}
       </span>
     </>
   );
   return (
     <li className={cn("min-w-0 sm:max-w-full sm:min-w-28 sm:grow", quer && "col-span-2")}>
-      {personen.length === 1
-        ? <Link to={`/person/${personen[0]!.id}`} className={KACHEL}>{inhalt}</Link>
+      {ziel
+        ? <Link to={ziel} className={KACHEL}>{inhalt}</Link>
         : <button type="button" onClick={onWahl} className={KACHEL}>{inhalt}</button>}
     </li>
   );

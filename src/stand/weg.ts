@@ -78,6 +78,7 @@ const SEITEN: Record<string, string> = {
   "/zahlen": "Zurück zu „Familie in Zahlen“",
   "/karte": "Zurück zur Karte",
   "/verlauf": "Zurück zum Änderungsverlauf",
+  "/hoefe": "Zurück zu den Höfen",
   "/vulgonamen": "Zurück zu den Vulgonamen",
   "/orte": "Zurück zu „Orte zuordnen“",
   "/faecher": "Zurück zu den Schaubildern",
@@ -92,11 +93,13 @@ function beschreibe(baum: Stammbaum, adresse: string): string | undefined {
   const [, ansicht, zu] = /^\/(faecher|zeitleiste|buch|aelteste)\/(.+)$/.exec(pfad) ?? [];
   const wer = zu && baum.personen[zu];
   if (wer) return `Zurück ${{ faecher: "zu den Schaubildern", zeitleiste: "zur Zeitleiste", buch: "zum Familienbuch", aelteste: "zu den ältesten Vorfahren" }[ansicht as "buch"]} von ${kurzName(wer)}`;
+  const hof = matchPath("/hof/:name", pfad)?.params.name;
   // Formulare überspringen: Dorthin will niemand zurück.
   if (person && matchPath("/person/:id", pfad)) return `Zurück zu ${kurzName(person)}`;
   return SEITEN[pfad] ?? (
     pfad.startsWith("/verwandt") ? "Zurück zu „Wie sind wir verwandt?“"
     : pfad.startsWith("/kette") ? "Zurück zur Händedruck-Kette"
+    : hof ? `Zurück zum Hof ${hof}`
     : pfad.startsWith("/film") ? "Zurück zum Familienfilm"
     : undefined
   );

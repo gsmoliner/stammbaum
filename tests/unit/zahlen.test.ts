@@ -45,11 +45,12 @@ test("Geschwisterscharen in der Familie Muster", () => {
   expect(groessteGeschwisterscharen(baum).map((f) => [f.familie.id, f.kinder.length])).toEqual([["f_karl", 4], ["f_johann", 3]]);
 });
 
-test("Fotowand: Älteste zuerst, ohne Dokumente, Fotos ohne Person am Schluss", () => {
+test("Fotowand: Älteste zuerst, ohne Dokumente, dann Höfe, ohne Zuordnung am Schluss", () => {
   const medium = (id: string, mehr: Partial<Medium> = {}): Medium => ({ ...basis, id, dateiname: `${id}.jpg`, ...mehr });
   const b = {
     ...aus(person("jung", "Jung", "1950", undefined, { medienIds: ["m1", "m2"] }), person("alt", "Alt", "1850", undefined, { medienIds: ["m2"] }), person("ohne", "Ohne", undefined, undefined, { medienIds: ["m3"] })),
-    medien: { m0: medium("m0"), m1: medium("m1"), m2: medium("m2"), m3: medium("m3"), d: medium("d", { dokument: { art: "brief", format: "bild", groesse: 1 } }) },
+    hoefe: { h: { ...basis, id: "h", name: "Lindenhof", medienIds: ["h1", "m1"], besitzer: [] } },
+    medien: { h1: medium("h1"), m0: medium("m0"), m1: medium("m1"), m2: medium("m2"), m3: medium("m3"), d: medium("d", { dokument: { art: "brief", format: "bild", groesse: 1 } }) },
   };
-  expect(fotowand(b).map((f) => [f.medium.id, f.personen.map((p) => p.id)])).toEqual([["m2", ["alt", "jung"]], ["m1", ["jung"]], ["m3", ["ohne"]], ["m0", []]]);
+  expect(fotowand(b).map((f) => [f.medium.id, f.personen.map((p) => p.id), f.hof])).toEqual([["m2", ["alt", "jung"], undefined], ["m1", ["jung"], undefined], ["m3", ["ohne"], undefined], ["h1", [], "Lindenhof"], ["m0", [], undefined]]);
 });

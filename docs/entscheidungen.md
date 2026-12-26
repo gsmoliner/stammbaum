@@ -218,6 +218,12 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Ströme der Herkunft behalten die Farbe ihres Ursprungs bis zur Person | Sonst zeigte die Farbe rechts nur den Geburtsort der Eltern; die Frage ist, woher die Familie kommt. Höchstens sechs Farben, der Rest ist grau. |
 | 2026-12-26 | Jahresringe: rundherum das Kalenderjahr, Farben fest wie Holz statt nach Farbprofil | So hat jeder Punkt einen Sinn und nichts ist geraten; am Schirm sieht das Poster aus wie gedruckt. |
 | 2026-12-26 | Doppelfächer ersetzt den Stern | Vom Verwalter gewünscht: etwas Besseres als der Stern. Eine Sanduhr aus Kästchen gibt es schon als „Baum“ und sie wird bei vielen Nachkommen sehr breit; im Halbkreis haben auch über 100 Platz. |
+| 2026-12-26 | Hofgeschichte wird beim Anzeigen geschätzt und erst nach „Stimmt so“ oder „Ändern“ gespeichert | Nichts still übernehmen. Ändern sich Lebensdaten, ziehen die Schätzungen mit; Bestätigtes bleibt. |
+| 2026-12-26 | Ein Hof hängt am Namen, nicht an einer Kennung in der Person | Der Vulgoname ist schon da. Beim Umbenennen ändert die App beides zusammen; gleichnamige Höfe lassen sich nicht unterscheiden. |
+| 2026-12-26 | Kennung eines Hofs aus seinem Namen | Zwei Geräte ohne Verbindung legen so denselben Hof nicht doppelt an. |
+| 2026-12-26 | Nur drei Familienfarben bei den Höfen, der Rest neutral | Mehr Farben sind bei Farbfehlsichtigkeit nicht mehr sicher zu unterscheiden. |
+| 2026-12-26 | Gäste sehen keine Höfe | Besitz und Vermögen gehen nur die Familie an; Teile freizugeben braucht eigene Regeln. |
+| 2026-12-26 | `schemaVersion` 9 für Höfe, obwohl nur Felder dazukamen | Eine ältere, noch offene Fassung der App würde sie beim Zusammenführen sonst verlieren und das Vermögen Gästen zeigen. |
 | 2026-12-26 | „Wie alt man wurde“ nach dem Jahrhundert des Todes, nicht der Geburt | Von den im 20. Jahrhundert Geborenen leben viele noch. Zählten nur die Verstorbenen, sähe es aus, als wären sie jung gestorben. |
-| 2026-12-26 | „Familie in Zahlen“ am PC auf der Startseite statt im Menü links | Zwei neue Zeilen hätten das Menü schon bei rund 925 statt 860 Punkten Fensterhöhe zugeklappt. Die eine für die Fotowand hebt die Grenze um 32. |
+| 2026-12-26 | „Fotowand“ und „Familie in Zahlen“ am PC auf der Startseite statt im Menü links | Jede Zeile mehr lässt das Menü rund 32 Punkte Fensterhöhe früher zuklappen; mit den Höfen ist es am Laptop des Verwalters schon knapp. |
 | 2026-12-26 | Fotowand nach dem Geburtsdatum der Personen gereiht | Ein Aufnahmedatum haben nur wenige Fotos. |

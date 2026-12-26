@@ -1,4 +1,4 @@
-import { BookOpenText, ChartColumn, Inbox, Network, ScanText, UserPlus, UserRoundPen, UserStar } from "lucide-react";
+import { BookOpenText, ChartColumn, Images, Inbox, Network, ScanText, UserPlus, UserRoundPen, UserStar } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
@@ -47,11 +47,13 @@ export function Startseite() {
           <p className="text-lg text-muted-foreground">
             {Object.keys(baum.personen).length} Personen · {Object.keys(baum.familien).length} Familien
           </p>
-          {/* Am Handy steht es unter „Mehr“. */}
-          <Link to="/zahlen" className="flex min-h-11 items-center gap-1.5 rounded-md px-1 font-medium text-primary underline underline-offset-4 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring max-lg:hidden">
-            <ChartColumn aria-hidden="true" className="size-5" />
-            Familie in Zahlen
-          </Link>
+          {/* Am Handy steht beides unter „Mehr“. */}
+          {[["/fotowand", Images, "Fotowand"] as const, ["/zahlen", ChartColumn, "Familie in Zahlen"] as const].map(([ziel, Symbol, name]) => (
+            <Link key={ziel} to={ziel} className="flex min-h-11 items-center gap-1.5 rounded-md px-1 font-medium text-primary underline underline-offset-4 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring max-lg:hidden">
+              <Symbol aria-hidden="true" className="size-5" />
+              {name}
+            </Link>
+          ))}
         </div>
       </div>
 

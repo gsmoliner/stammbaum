@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { kurzName } from "@/model/abfragen";
 import { leseDatum, zeigeDatum } from "@/model/datum";
-import { aendereFoto, loescheFoto, personenAuf } from "@/model/fotos";
+import { aendereFoto, hoefeAuf, loescheFoto, personenAuf } from "@/model/fotos";
 import { useFoto, useStand } from "@/stand/kontext";
 
 /** Großes Bild mit Titel, Datum und den Personen darauf. Nur einbinden, solange es offen sein soll. */
@@ -52,7 +52,7 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-4xl">
         <DialogTitle className="pr-10 wrap-break-word">{name}</DialogTitle>
         <DialogDescription>
-          {[medium.datum && zeigeDatum(medium.datum), personen.map(kurzName).join(", ")].filter(Boolean).join(" · ") || "Noch niemandem zugeordnet"}
+          {[medium.datum && zeigeDatum(medium.datum), personen.map(kurzName).join(", "), hoefeAuf(baum, medienId).map((h) => `Hof ${h.name}`).join(", ")].filter(Boolean).join(" · ") || "Noch niemandem zugeordnet"}
         </DialogDescription>
         {adresse ? (
           <img src={adresse} alt={name} className="mx-auto max-h-[62dvh] rounded-lg object-contain" />

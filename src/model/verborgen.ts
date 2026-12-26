@@ -27,5 +27,5 @@ export function ohneVerborgene(baum: Stammbaum): Stammbaum {
 /** Für Dateien, die man anderen gibt. */
 export const ohneVertrauliches = (baum: Stammbaum): Stammbaum => ({
   ...baum,
-  personen: Object.fromEntries(Object.entries(baum.personen).map(([id, p]) => [id, { ...p, vertraulich: undefined }])),
+  personen: Object.fromEntries(Object.entries(baum.personen).map(([id, p]) => [id, { ...p, vertraulich: undefined, vermoegen: undefined }])),
 });

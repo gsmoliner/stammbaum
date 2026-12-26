@@ -158,7 +158,7 @@ test("zwei Geräte ändern zugleich: Verschiedenes kommt zusammen, bei Widerspru
 
   const beruf = async (text: string) => {
     await page.getByRole("link", { name: "Bearbeiten" }).click();
-    await page.getByRole("textbox", { name: "Beruf" }).fill(text);
+    await page.getByRole("textbox", { name: "Beruf", exact: true }).fill(text);
     await page.getByRole("button", { name: "Speichern" }).filter({ visible: true }).first().click();
     await expect(titel(page, "Lena")).toBeVisible();
   };
