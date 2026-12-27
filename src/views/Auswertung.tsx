@@ -5,11 +5,12 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { briefkasten } from "@/lib/briefkasten";
-import { erledigeVorschlag, hole, liesEinstellung, loescheAlles, NutzungFehler, type Protokolle } from "@/lib/nutzung";
-import { alsText, beschreibeGeraet, geraetestand, schritte, werteAus, type Zaehlung } from "@/model/nutzung";
+import { dieserStammbaum, erledigeVorschlag, hole, liesEinstellung, liesNamen, loescheAlles, loescheStammbaum, NutzungFehler, speichereNamen, type Protokolle } from "@/lib/nutzung";
+import { alsText, beschreibeGeraet, geraetestand, schritte, stammbaeume, werteAus, type Zaehlung } from "@/model/nutzung";
 import { useStand } from "@/stand/kontext";
 import { version } from "../../package.json";
 
@@ -25,6 +26,9 @@ function wann(z: number) {
   const wort = am === new Date().toDateString() ? "heute" : am === gestern.toDateString() ? "gestern" : zeit.toLocaleDateString("de-AT", { day: "numeric", month: "long" });
   return `${wort}, ${zeit.toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })}`;
 }
+
+/** Auswahl für alles, was sich keinem Stammbaum zuordnen lässt. */
+const FRUEHER = "frueher";
 
 /** Wie die App benutzt wird, für den Verwalter. */
 export function Auswertung() {
@@ -60,14 +64,16 @@ export function Auswertung() {
 function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
   const [daten, setzeDaten] = useState<Protokolle>();
   const [meldung, setzeMeldung] = useState("");
+  const [stammbaum, setzeStammbaum] = useState("");
+  const [namen, setzeNamen] = useState(liesNamen);
   const [geraet, setzeGeraet] = useState("");
   const [kopiert, setzeKopiert] = useState(false);
   const [frage, setzeFrage] = useState(false);
-  const [geleert, setzeGeleert] = useState(false);
+  const [geleert, setzeGeleert] = useState("");
   const lade = useCallback(async () => {
     try {
       setzeDaten(await hole(code));
-      setzeGeleert(false);
+      setzeGeleert("");
       setzeMeldung("");
     } catch (e) {
       if (e instanceof NutzungFehler && e.status === 401) onFalsch();
@@ -80,19 +86,70 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
     return () => clearTimeout(uhr);
   }, [lade]);
 
-  const tage = useMemo(() => (daten?.tage ?? []).filter((t) => !geraet || t.geraet === geraet), [daten, geraet]);
+  const gewaehlt = useCallback((e: { stammbaum?: string }) => !stammbaum || (e.stammbaum ?? FRUEHER) === stammbaum, [stammbaum]);
+  const tage = useMemo(() => (daten?.tage ?? []).filter((t) => gewaehlt(t) && (!geraet || t.geraet === geraet)), [daten, gewaehlt, geraet]);
   const a = useMemo(() => werteAus(tage), [tage]);
   if (!daten) return <p role={meldung ? "alert" : "status"} className="mt-6">{meldung || "Wird geladen …"}</p>;
 
-  const geraete = geraetestand(daten.tage, version);
+  const vorschlaege = daten.vorschlaege.filter(gewaehlt);
+  const baeume = stammbaeume(daten.tage, daten.vorschlaege);
+  const frueher = [...daten.tage, ...daten.vorschlaege].some((e) => !e.stammbaum);
+  const nenne = (kennung?: string) => (kennung ? namen[kennung]?.trim() || `Stammbaum ${baeume.indexOf(kennung) + 1}` : "Früher");
+  const hier = dieserStammbaum();
+  // „Aktuell“ misst sich an allen Geräten, auch an denen der anderen Stammbäume.
+  const geraete = geraetestand(daten.tage, version).filter((g) => daten.tage.some((t) => t.geraet === g.geraet && gewaehlt(t)));
+  /** Wozu etwas gehört, solange alles durcheinander zu sehen ist. */
+  const zusatz = (...kennungen: (string | undefined)[]) => (stammbaum || baeume.length + (frueher ? 1 : 0) < 2 ? "" : `${[...new Set(kennungen.map(nenne))].join(", ")} · `);
+  const einzeln = !!stammbaum && stammbaum !== FRUEHER;
   const meines = liesEinstellung()?.geraet;
   return (
     <>
+      {baeume.length > 0 && (
+        <div className="mt-6 grid gap-1.5">
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="grid gap-1.5">
+              <Label htmlFor="stammbaum" className="text-base">Stammbaum</Label>
+              <NativeSelect
+                id="stammbaum"
+                value={stammbaum}
+                onChange={(e) => {
+                  setzeStammbaum(e.target.value);
+                  setzeGeraet("");
+                  setzeKopiert(false);
+                }}
+              >
+                <NativeSelectOption value="">Alle</NativeSelectOption>
+                {baeume.map((k) => <NativeSelectOption key={k} value={k}>{nenne(k)}{k === hier && " (gerade geöffnet)"}</NativeSelectOption>)}
+                {frueher && <NativeSelectOption value={FRUEHER}>Früher</NativeSelectOption>}
+              </NativeSelect>
+            </div>
+            {einzeln && (
+              <div className="grid min-w-0 flex-[0_1_16rem] gap-1.5">
+                <Label htmlFor="stammbaumname" className="text-base">Name</Label>
+                <Input
+                  id="stammbaumname"
+                  value={namen[stammbaum] ?? ""}
+                  placeholder="zum Beispiel Mama"
+                  maxLength={40}
+                  autoComplete="off"
+                  onChange={(e) => {
+                    const neu = { ...namen, [stammbaum]: e.target.value };
+                    setzeNamen(neu);
+                    speichereNamen(neu);
+                  }}
+                />
+              </div>
+            )}
+          </div>
+          {einzeln && <p className="text-muted-foreground">Der Name bleibt auf diesem Gerät und wird nicht übertragen.</p>}
+          {stammbaum === FRUEHER && <p className="text-muted-foreground">Lässt sich keinem Stammbaum sicher zuordnen. Es verfällt nach 30 Tagen von selbst.</p>}
+        </div>
+      )}
       <div className="mt-6 flex flex-wrap items-end gap-3">
         {geraete.length > 1 && (
           <div className="grid gap-1.5">
             <Label htmlFor="geraet" className="text-base">Gerät</Label>
-            <NativeSelect id="geraet" value={geraet} onChange={(e) => setzeGeraet(e.target.value)}>
+            <NativeSelect id="geraet" value={geraet} onChange={(e) => { setzeGeraet(e.target.value); setzeKopiert(false); }}>
               <NativeSelectOption value="">Alle Geräte</NativeSelectOption>
               {geraete.map(({ geraet: id, angaben: g }, i) => (
                 <NativeSelectOption key={id} value={id}>{i + 1}. {g.art}, {g.breite} × {g.hoehe}{id === meines && " (dieses Gerät)"}</NativeSelectOption>
@@ -104,7 +161,7 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
         <Button
           variant="outline"
           onClick={() =>
-            void navigator.clipboard.writeText(alsText(tage, daten.vorschlaege.map((v) => v.inhalt))).then(
+            void navigator.clipboard.writeText(alsText(tage, vorschlaege, nenne)).then(
               () => setzeKopiert(true),
               () => setzeMeldung("Kopieren ist hier nicht erlaubt."),
             )
@@ -112,19 +169,21 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
         >
           <ClipboardCopy aria-hidden="true" />{kopiert ? "Kopiert" : "Alles als Text kopieren"}
         </Button>
-        {(daten.tage.length > 0 || daten.vorschlaege.length > 0) && (
-          <Button variant="outline" onClick={() => setzeFrage(true)}><Trash2 aria-hidden="true" />Alles löschen</Button>
+        {stammbaum !== FRUEHER && (daten.tage.some(gewaehlt) || vorschlaege.length > 0) && (
+          <Button variant="outline" onClick={() => setzeFrage(true)}><Trash2 aria-hidden="true" />{einzeln ? "Aufzeichnung löschen" : "Alles löschen"}</Button>
         )}
       </div>
       <p role="alert" className="mt-2 font-medium text-destructive empty:hidden">{meldung}</p>
-      <p role="status" className="mt-2 font-medium empty:hidden">{geleert && "Alles gelöscht. Beim Neuladen kann es noch etwa eine Minute lang auftauchen."}</p>
+      <p role="status" className="mt-2 font-medium empty:hidden">{geleert && `${geleert} Beim Neuladen kann es noch etwa eine Minute lang auftauchen.`}</p>
       <AlertDialog open={frage} onOpenChange={setzeFrage}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Alles löschen?</AlertDialogTitle>
+            <AlertDialogTitle>{einzeln ? `Aufzeichnung von „${nenne(stammbaum)}“ löschen?` : "Alles löschen?"}</AlertDialogTitle>
             <AlertDialogDescription>
-              Die Aufzeichnungen und Verbesserungsvorschläge aller Geräte werden endgültig gelöscht. Der Stammbaum, Ergänzungen von Verwandten und
-              Einträge zum Vorlesen bleiben. Aufgezeichnet wird danach weiter.
+              {einzeln
+                ? "Die Aufzeichnungen und Verbesserungsvorschläge dazu werden endgültig gelöscht, die der anderen bleiben."
+                : "Die Aufzeichnungen und Verbesserungsvorschläge aller Geräte werden endgültig gelöscht."}{" "}
+              Der Stammbaum selbst, Ergänzungen von Verwandten und Einträge zum Vorlesen bleiben. Aufgezeichnet wird danach weiter.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -132,12 +191,13 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
             <AlertDialogAction
               variant="destructive"
               onClick={() =>
-                void loescheAlles(code).then(
+                void (einzeln ? loescheStammbaum(stammbaum, code) : loescheAlles(code)).then(
                   () => {
-                    setzeDaten({ tage: [], vorschlaege: [] });
+                    setzeDaten({ tage: daten.tage.filter((t) => !gewaehlt(t)), vorschlaege: daten.vorschlaege.filter((v) => !gewaehlt(v)) });
+                    setzeGeleert(einzeln ? `Aufzeichnung von „${nenne(stammbaum)}“ gelöscht.` : "Alles gelöscht.");
+                    setzeStammbaum("");
                     setzeGeraet("");
                     setzeMeldung("");
-                    setzeGeleert(true);
                   },
                   () => setzeMeldung("Das hat nicht geklappt. Bitte versuche es noch einmal."),
                 )
@@ -155,7 +215,7 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
             {geraete.map(({ geraet: id, angaben: g, zuletzt, aktuell }, i) => (
               <li key={id} className="border-t pt-3 first:border-0 first:pt-0">
                 <p className="text-lg font-medium">{i + 1}. {g.art}{g.app && ", als App"}, {g.breite} × {g.hoehe}{id === meines && " (dieses Gerät)"}</p>
-                <p>Version {g.version} · <strong className={aktuell ? "text-primary" : "text-destructive"}>{aktuell ? "aktuell" : "veraltet"}</strong> · zuletzt offen {wann(zuletzt)}</p>
+                <p>{zusatz(...daten.tage.filter((t) => t.geraet === id).map((t) => t.stammbaum))}Version {g.version} · <strong className={aktuell ? "text-primary" : "text-destructive"}>{aktuell ? "aktuell" : "veraltet"}</strong> · zuletzt offen {wann(zuletzt)}</p>
               </li>
             ))}
           </ul>
@@ -163,18 +223,18 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
       )}
 
       <Teil titel="Verbesserungsvorschläge">
-        {daten.vorschlaege.length ? (
+        {vorschlaege.length ? (
           <ul className="grid gap-3">
-            {daten.vorschlaege.map(({ id, inhalt }) => (
-              <li key={id} className="border-t pt-3 first:border-0 first:pt-0">
-                <p className="text-lg wrap-anywhere whitespace-pre-wrap">{inhalt.text}</p>
-                <p className="mt-1 text-muted-foreground">{tag(inhalt.zeit)} · Seite „{inhalt.seite}“ · {inhalt.geraet.art}</p>
+            {vorschlaege.map((v) => (
+              <li key={v.id} className="border-t pt-3 first:border-0 first:pt-0">
+                <p className="text-lg wrap-anywhere whitespace-pre-wrap">{v.inhalt.text}</p>
+                <p className="mt-1 text-muted-foreground">{zusatz(v.stammbaum)}{tag(v.inhalt.zeit)} · Seite „{v.inhalt.seite}“ · {v.inhalt.geraet.art}</p>
                 <Button
                   variant="outline"
                   className="mt-2"
                   onClick={() =>
-                    void erledigeVorschlag(id, code).then(
-                      () => setzeDaten((d) => d && { ...d, vorschlaege: d.vorschlaege.filter((v) => v.id !== id) }),
+                    void erledigeVorschlag(v, code).then(
+                      () => setzeDaten((d) => d && { ...d, vorschlaege: d.vorschlaege.filter((a) => a.id !== v.id) }),
                       () => setzeMeldung("Das hat nicht geklappt. Bitte versuche es noch einmal."),
                     )
                   }
@@ -218,8 +278,8 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
           </div>
           <Teil titel="Schritt für Schritt">
             {tage.map((t) => (
-              <details key={`${t.geraet}${t.datum}`} className="border-t first:border-0">
-                <summary className="min-h-11 cursor-pointer py-2.5 font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring">{tag(t.datum)} · {beschreibeGeraet(t.inhalt.geraet)}</summary>
+              <details key={`${t.geraet}${t.datum}${t.stammbaum}`} className="border-t first:border-0">
+                <summary className="min-h-11 cursor-pointer py-2.5 font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring">{zusatz(t.stammbaum)}{tag(t.datum)} · {beschreibeGeraet(t.inhalt.geraet)}</summary>
                 <ol className="mb-4 grid gap-0.5">{schritte(t.inhalt).map((s, i) => <li key={i}>{s}</li>)}</ol>
               </details>
             ))}

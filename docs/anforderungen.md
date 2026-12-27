@@ -461,7 +461,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Ohne Verbindung bleibt der Vorschlag liegen und geht später von selbst hinaus.
 - „Auswertung“ (in den „Einstellungen“) mit dem Code des Briefkastens: je Gerät Version (aktuell/veraltet) und zuletzt offen, Vorschläge, Abläufe, wo es hakt, Schritt für Schritt je Tag,
   alles als Text kopierbar. „Alles löschen“ entfernt nach einer Rückfrage Aufzeichnungen und Vorschläge aller Geräte endgültig, einzelne Vorschläge
-  gehen mit „Erledigt, löschen“ weg. Ergänzungen und Leseaufträge bleiben unberührt, aufgezeichnet wird weiter.
+  gehen mit „Erledigt, löschen“ weg. Oben lässt sich ein einzelner Stammbaum auswählen; die Auswahl gilt für alles darunter, auch für Vorschläge, Kopieren
+  und Löschen. Namen vergibt der Verwalter selbst, sie bleiben auf seinem Gerät. Nicht Zuordenbares steht unter „Früher“. Ergänzungen und Leseaufträge bleiben unberührt, aufgezeichnet wird weiter.
 
 ### Bei FamilySearch suchen
 - Auf der Personenkarte Verstorbener, nicht für Gäste: öffnet die Suche von FamilySearch in einem neuen Fenster, vorausgefüllt mit

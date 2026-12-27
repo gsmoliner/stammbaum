@@ -127,6 +127,68 @@ test("Bedienung aufzeichnen: Hinweis, nichts aus dem Stammbaum, Vorschlag, Auswe
   expect(await mitschrift(page)).toBe("");
 });
 
+test("Auswertung je Stammbaum: auswählen, benennen, einzeln löschen", async ({ page, context }) => {
+  const google = new FalschesGoogle();
+  const kasten = new Briefkasten();
+  await google.richteEin(context);
+  await kasten.richteEin(context);
+  await richteNutzungEin(context, kasten);
+  await beginne(page, google);
+  await page.getByRole("button", { name: "Verstanden" }).click();
+  // Beim Öffnen geht alles Offene hinaus, auch was vor dem Anlegen des Stammbaums aufgezeichnet wurde.
+  await page.reload();
+  const namen = () => [...kasten.speicher.daten.keys()].filter((k) => k.startsWith("nutzung:"));
+  await expect.poll(namen).toEqual([expect.stringMatching(/^nutzung:[\w-]{22}:\d{4}-\d\d-\d\d:[\w-]{22}$/)]);
+
+  // Ein zweiter Stammbaum auf anderen Geräten, dazu etwas aus der Zeit vor der Trennung.
+  const gestern = new Date(Date.now() - 24 * 60 * 60_000);
+  const geraet = { art: "Handy", breite: 390, hoehe: 844, groesse: "groß", farben: "hell", app: true, version: "0.80.0" };
+  const zweiter = "Z".repeat(22);
+  const lege = (weg: string, inhalt: object) =>
+    page.evaluate(([w, i]) => fetch(`/api/nutzung${w}`, { method: "PUT", headers: { Authorization: "Bearer x" }, body: i }).then((a) => a.status), [weg, JSON.stringify(inhalt)] as const);
+  const tag = (w: string) => ({ v: 1, geraet, ereignisse: [{ z: gestern.getTime(), a: "seite", w: "Startseite" }, { z: gestern.getTime() + 60_000, a: "leer", w }] });
+  const datum = gestern.toLocaleDateString("sv-SE");
+  expect(await lege(`/tag/${"h".repeat(22)}/${datum}/${zweiter}`, tag("Bild"))).toBe(204);
+  expect(await lege(`/tag/${"f".repeat(22)}/${datum}`, tag("Zeichnung"))).toBe(204);
+  expect(await lege(`/vorschlag/${"v".repeat(22)}/${zweiter}`, { v: 1, text: "Größere Knöpfe", zeit: gestern.toISOString(), seite: "Stammbaum", geraet })).toBe(204);
+
+  await page.goto("./#/auswertung");
+  await page.getByLabel("Code des Briefkastens").fill(CODE);
+  await page.getByRole("button", { name: "Verbinden" }).click();
+  const wahl = page.getByLabel("Stammbaum", { exact: true });
+  await expect(wahl.locator("option")).toHaveText(["Alle", "Stammbaum 1", "Stammbaum 2 (gerade geöffnet)", "Früher"]);
+  await wahl.selectOption("Stammbaum 1");
+  await page.getByLabel("Name", { exact: true }).fill("Mama");
+  await expect(wahl.locator("option")).toHaveText(["Alle", "Mama", "Stammbaum 2 (gerade geöffnet)", "Früher"]);
+  await expect(page.getByText("Größere Knöpfe")).toBeVisible();
+  await expect(page.getByText("Bild (Startseite)")).toBeVisible();
+  await expect(page.getByText("Zeichnung (Startseite)")).toHaveCount(0);
+  await pruefeLesbarkeit(page);
+
+  await wahl.selectOption("Stammbaum 2 (gerade geöffnet)");
+  await expect(page.getByText("Noch keine.")).toBeVisible();
+  await expect(page.getByText("Bild (Startseite)")).toHaveCount(0);
+  await wahl.selectOption("Früher");
+  await expect(page.getByText("Zeichnung (Startseite)")).toBeVisible();
+  await expect(page.getByRole("button", { name: /löschen$/ })).toHaveCount(0);
+  await wahl.selectOption("Alle");
+  await expect(page.getByText(/^Mama · .* · Seite „Stammbaum“ · Handy$/)).toBeVisible();
+  await pruefeLesbarkeit(page);
+
+  // Der Name bleibt auf dem Gerät.
+  await page.reload();
+  await expect(wahl.locator("option")).toContainText(["Mama"]);
+  await wahl.selectOption("Mama");
+  await page.getByRole("button", { name: "Aufzeichnung löschen" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("Aufzeichnung von „Mama“ löschen?");
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Endgültig löschen" }).click();
+  await expect(page.getByText("Aufzeichnung von „Mama“ gelöscht.")).toBeVisible();
+  await expect(wahl.locator("option")).toHaveText(["Alle", "Stammbaum 1 (gerade geöffnet)", "Früher"]);
+  expect(namen()).toHaveLength(2);
+  expect([...kasten.speicher.daten.keys()].some((k) => k.startsWith("vorschlag:"))).toBe(false);
+});
+
 test("Im Beispiel wird nichts aufgezeichnet", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Beispiel ansehen" }).click();

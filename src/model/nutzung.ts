@@ -1,4 +1,5 @@
 import { matchPath } from "react-router";
+import type { Herkunft } from "@/model/aufzeichnung";
 import { KNOEPFE } from "@/model/knoepfe";
 
 /**
@@ -119,8 +120,7 @@ export function bekannt(text: string): string | undefined {
 
 // --- Auswertung ---
 
-export interface Tag {
-  geraet: string;
+export interface Tag extends Herkunft {
   datum: string;
   inhalt: Tagesprotokoll;
 }
@@ -268,14 +268,23 @@ export function geraetestand(tage: Tag[], hier: string): Geraetestand[] {
   return alle.map((g) => ({ ...g, aktuell: g.angaben.version === neueste }));
 }
 
-/** Alles zum Weitergeben an jemanden, der die App verbessert. */
-export function alsText(tage: Tag[], vorschlaege: Vorschlag[]): string {
+/** Kennungen aller Stammbäume, in fester Reihenfolge: der am längsten bekannte zuerst. */
+export function stammbaeume(tage: Tag[], vorschlaege: { stammbaum?: string; inhalt: Vorschlag }[]): string[] {
+  const seit = new Map<string, string>();
+  for (const { stammbaum, datum } of [...tage, ...vorschlaege.map((v) => ({ stammbaum: v.stammbaum, datum: v.inhalt.zeit.slice(0, 10) }))]) {
+    if (stammbaum && datum < (seit.get(stammbaum) ?? "9")) seit.set(stammbaum, datum);
+  }
+  return [...seit].sort(([a, x], [b, y]) => x.localeCompare(y) || a.localeCompare(b)).map(([kennung]) => kennung);
+}
+
+/** Alles zum Weitergeben an jemanden, der die App verbessert. `nenne` gibt einem Stammbaum seinen Namen. */
+export function alsText(tage: Tag[], vorschlaege: { stammbaum?: string; inhalt: Vorschlag }[], nenne: (stammbaum?: string) => string): string {
   const a = werteAus(tage);
   const liste = (titel: string, zeilen: string[]) => (zeilen.length ? ["", titel, ...zeilen.map((z) => `- ${z}`)] : []);
   const zaehlung = (z: Zaehlung) => `${z.anzahl}× ${z.name}`;
   return [
     `Nutzung der App: ${a.tage} ${a.tage === 1 ? "Tag" : "Tage"}, ${a.minuten} Minuten`,
-    ...liste("Verbesserungsvorschläge", vorschlaege.map((v) => `${v.zeit.slice(0, 10)}, Seite „${v.seite}“, ${v.geraet.art}: ${v.text}`)),
+    ...liste("Verbesserungsvorschläge", vorschlaege.map(({ stammbaum, inhalt: v }) => `${v.zeit.slice(0, 10)}, ${nenne(stammbaum)}, Seite „${v.seite}“, ${v.geraet.art}: ${v.text}`)),
     ...liste("Abläufe", a.ablaeufe.map((x) => `${x.name}: ${x.fertig}× fertig, ${x.abgebrochen}× abgebrochen${x.sekunden === undefined ? "" : `, meist ${x.sekunden} Sekunden`}`)),
     ...liste("Vergeblich getippt", a.leer.map(zaehlung)),
     ...liste("Gleich wieder zurück", a.gleichZurueck.map(zaehlung)),
@@ -283,6 +292,6 @@ export function alsText(tage: Tag[], vorschlaege: Vorschlag[]): string {
     ...liste("Seiten", a.seiten.map((s) => `${zaehlung(s)}, ${s.minuten} Minuten`)),
     ...liste("Knöpfe", a.knoepfe.map(zaehlung)),
     ...liste("Wege", a.wege.map(zaehlung)),
-    ...tage.flatMap((t) => liste(`${t.datum}, ${beschreibeGeraet(t.inhalt.geraet)}`, schritte(t.inhalt))),
+    ...tage.flatMap((t) => liste(`${t.datum}, ${nenne(t.stammbaum)}, ${beschreibeGeraet(t.inhalt.geraet)}`, schritte(t.inhalt))),
   ].join("\n");
 }
