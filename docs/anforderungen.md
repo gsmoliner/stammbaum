@@ -30,7 +30,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Ecken. Männer/Frauen im Baum mit zarter Farbunterscheidung (nicht nur Farbe: zusätzlich Symbol oder Rahmen).
 - **Hell und dunkel** (System folgt, umschaltbar).
 - **Sprache:** Deutsch (Österreich). Daten als „4. Mai 1922“, Monate mit „Jänner“.
-- **Schnellsuche** immer erreichbar (Strg+K am PC, Suchfeld oben am Handy), findet Personen auch mit
+- **„Person suchen“** immer erreichbar (am PC im Menü links, am Handy oben; die Taste Strg+K geht auch, steht aber nirgends), findet Personen auch mit
   Tippfehlern und alten Schreibweisen (ß/ss, ä/ae, Vulgonamen).
 - **Heute in der Familie** (Startseite): Geburts-, Hochzeits- und Todestage von heute und den nächsten sieben Tagen,
   nur aus vollständigen, genauen Daten; Hochzeitstage geschiedener Paare nicht. Am Handy zuerst drei Einträge.
@@ -57,7 +57,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Startseite
 - Titel (Vorgabe „Alois’ Ahnenbuch“, änderbar in den „Einstellungen“; „Unser Stammbaum“ gilt als nicht gewählt), flach gehalten,
   damit am Laptop die Gedenktage ohne Rollen zu sehen sind.
-- Suchfeld (am Handy nur das oben; am Computer fehlt dafür die Schnellsuche links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
+- Suchfeld (am Handy nur das oben; am Computer fehlt dafür „Person suchen“ links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
 - **Vorschläge in jedem Suchfeld für Personen,** schon beim Hineinklicken: zuletzt angesehene, dann die Stammperson und ihre
   nahe Familie, höchstens acht, mit Foto, Name und Lebensjahren; ganz unten „Alle Personen anzeigen“ zum Blättern. Bei „Wie
   verwandt?“ steht für die erste Person die Stammperson oben. Wer gerade gezeigt wird oder schon gewählt ist, wird nicht
@@ -78,7 +78,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Liste von A bis Z nach Nachnamen, Filter nach einem Nachnamen, Sprung zum Buchstaben.
 
 ### Personenkarte
-- Kopf: Foto (oder Initiale), Name, Rufname, Lebensdaten („* 1892 Ort · † 1976 Ort“), Alter.
+- **Kopf:** großes Bild (oder Initiale), Name mit Hofname, Rufname, darunter der Lebensweg als Linie mit Geburt, höchstens zwei Partnerschaften und Tod
+  mit Alter oder heutigem Alter; am PC nebeneinander, am Handy untereinander. Nur zwei Knöpfe: „Bearbeiten“ und „Stammbaum“.
+- **Schildchen** „Urgroßvater von Friedrich“: was die Person für die Stammperson ist; führt zu „Wie sind wir verwandt?“.
 - Reihenfolge: vorhandene Fotos und Dokumente, dann Familie, Lebensgeschichte und Lebenslauf; leere Kästen für Fotos und
   Dokumente ganz unten.
 - Familie: Eltern, Partner (mit Heirat/Scheidung), Kinder, Geschwister – alles antippbar zur Navigation.
@@ -126,7 +128,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   und „Ganzer Stammbaum“ sind gleich aufgebaut: bis auf die Reiter unten im Vollbild, oben eine Zeile mit Umschalter, Lupe und
   Einstellungen (Richtung, Zeichenerklärung samt Pfeilen), Zoom rechts unten.
 - **Im Baum suchen** (Handy: Lupe, Computer: Knopf beim Umschalter): Im ganzen Stammbaum springt das Bild zur Person und
-  markiert sie, die Details bleiben zu. Im Baum einer Person rückt die gefundene in die Mitte. Die Schnellsuche führt weiter
+  markiert sie, die Details bleiben zu. Im Baum einer Person rückt die gefundene in die Mitte. „Person suchen“ führt weiter
   zur Personenkarte.
 - **Am Computer** schaltet man über dem Bild zwischen „Baum“, „Familie“ (wie am Handy, Geschwister rechts neben der Person) und
   „Ganzer Stammbaum“ um. Voreingestellt ist „Baum“, jedes Gerät merkt sich die letzte Wahl. Alles steht in einer Zeile:
@@ -249,7 +251,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   geschieden) und Todestage. Für Gäste ausgeblendete Personen fehlen wie im Familienbuch.
 - **Kalenderdatei** (`geburtstage.ics`): ganztägige, jährliche Einträge mit dem Jahr im Titel, Erinnerung am Vortag um 9 Uhr
   auf Wunsch. Eine Momentaufnahme, kein Abo.
-- **Jahreskalender** zum Drucken: ein Blatt A4 quer je Monat, mit dem Alter, das jemand wird.
+- **„Jahr“** neben „Monat“ (am Handy „Als Nächstes“): alle zwölf Monate als Kästen mit Tag, Name und Alter, am Handy
+  untereinander. Am PC führt der Monatsname zum Monatsblatt. Beim Öffnen steht der Monat da.
+- **Jahreskalender** zum Drucken, A4 quer, mit dem Alter, das jemand wird: ein Blatt je Monat oder das ganze Jahr auf einem.
+  Passt es dort nicht in lesbarer Schrift (mindestens 8 Punkt), werden es zwei Blätter, je ein halbes Jahr, bei sehr vielen Einträgen mehr.
 - Der 29. Februar steht in Jahren ohne Schalttag am 1. März, wie auf der Startseite.
 
 ### Fotowand
@@ -352,7 +357,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Voreingestellt ist am Handy Kompakt (Schrift 16 px, weniger Abstand, Tippflächen mindestens 44 px), am Computer
   Mittel (17 px), am Tablet Normal (18 px). Ein Laptop mit Touchscreen und Maus gilt als Computer, spätestens
   sobald sich die Maus einmal bewegt hat. Im Menü links
-  sind die Zeilen am Computer rund 32 px hoch, die Schnellsuche rund 36 px; bis „Mittel“ sind dort auch die Leisten über den Bäumen rund 38 px hoch, ab „Normal“ 44 px und mehr;
+  sind die Zeilen am Computer rund 32 px hoch, „Person suchen“ rund 36 px; bis „Mittel“ sind dort auch die Leisten über den Bäumen rund 38 px hoch, ab „Normal“ 44 px und mehr;
   Farben Hell (Voreinstellung), Warm, Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Dunkel, Nacht, Hoher Kontrast oder wie
   das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.
 
@@ -369,7 +374,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   einem Fenster mit dem Bild der Webcam (Auslösen, „Noch einmal“, Übernehmen). Nach dem Schließen ist sie aus.
 
 ### Vulgoname (Hofname)
-- Eigenes Feld beim Bearbeiten. Überall, wo der Name steht, folgt er dem Nachnamen: „Anna Muster vlg. Hofbauer“. Die Suche findet beides.
+- Eigenes Feld beim Bearbeiten, ordnet die Person einem Hof zu; bei einem unbekannten Namen steht darunter „Legt einen neuen Hof an“. Überall, wo der Name steht, folgt er dem Nachnamen: „Anna Muster vlg. Hofbauer“. Die Suche findet beides.
 - „Alle Personen“ lässt sich auf einen Hof einschränken; von der Personenkarte führt „alle 7 Personen“ dorthin.
 - Hofnamen im Nachnamen („vlg.“, „vulgo“) übernimmt die App beim Umstellen und beim Einlesen von selbst. Steht dahinter noch anderes
   (Zahl, Beistrich, „geb.“), bleibt der Name unverändert. Die Startseite weist einmal darauf hin; die Liste zeigt jede Änderung, jede ist
@@ -383,6 +388,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   den Grund; „Stimmt so“ oder „Ändern“ macht daraus einen Eintrag, „Gehört nicht hierher“ blendet den Vorschlag aus. Lücken bleiben offen.
 - Auch Leute außerhalb des Stammbaums lassen sich eintragen. Umbenennen ändert den Vulgonamen bei allen Personen vom Hof.
 - Löschen kommt in den Papierkorb. Lebensgeschichten wertet die App nicht aus.
+- Die Personenkarte nennt den Hof („Hatte den Hof Lindenhof, 1928 – 1960, von den Eltern übernommen“), Geschätztes mit „vermutlich“. Geändert wird nur auf der
+  Seite des Hofs.
 - Bei der Person: Beruf mit „von“ und „bis“, „Vermögen“ als freier Text.
 - Gäste sehen weder Höfe noch Vermögen. Die Datei für andere Programme enthält die Höfe nicht, die Sicherung schon.
 
@@ -407,20 +414,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   alles als Text kopierbar. „Alles löschen“ entfernt nach einer Rückfrage Aufzeichnungen und Vorschläge aller Geräte endgültig, einzelne Vorschläge
   gehen mit „Erledigt, löschen“ weg. Ergänzungen und Leseaufträge bleiben unberührt, aufgezeichnet wird weiter.
 
-### Bei WikiTree suchen
-- Auf der Personenkarte Verstorbener, vorausgefüllt mit Vorname, Nachname und einem Jahr, oder über das Menü
-  („WikiTree-Suche“) frei ohne Person. Alle Felder (auch Sterbejahr, Geburtsort) sind änderbar, ein Name genügt. Hinaus geht
-  nur, was in den Feldern steht, und erst auf Knopfdruck. Hinweis: nicht nach Lebenden suchen. Stichwörter kann WikiTree nicht.
-- Von der Person aus zeigt „Weitere Ergebnisse“ auf Wunsch auch, was kaum übereinstimmt. Die freie Suche vergleicht nicht
-  und merkt keinen Link.
-- „Könnte passen“ nur, wenn Name und Daten zusammenpassen; andere Schreibweisen (Joseph, Matthias) zählen mit und
-  werden als „nur ähnlich“ samt beiden Namen genannt. Verglichen wird mit dem Geburtsnamen, der spätere Name dort zählt nur
-  gegen einen eingetragenen Ehenamen. Abweichende Tage und Orte blenden nichts aus, sondern
-  stehen dabei („Sterbetag 3 Monate anders“) und reihen den Treffer weiter unten ein. Ein gleiches
-  Datum bei anderem Namen zählt nicht. „Passt nicht“ blendet einen Treffer dauerhaft aus.
-- „Verwandte zeigen“ nennt Eltern, Geschwister, Partner und Kinder und ob sie wohl schon im Stammbaum stehen. Übernommen
-  wird nichts: Was stimmt, trägt man selbst ein. „Link merken“ schreibt die Adresse in die vertrauliche Notiz.
-- Geht nur an der Hauptadresse und mit Internet, nicht für Gäste.
+### Bei FamilySearch suchen
+- Auf der Personenkarte Verstorbener, nicht für Gäste: öffnet die Suche von FamilySearch in einem neuen Fenster, vorausgefüllt mit
+  erstem Vornamen, Geburtsnamen (ohne Vulgonamen), einem Zeitraum um das Geburtsjahr (sonst Sterbejahr) und „Kärnten, Österreich“ als
+  beliebigem Ort. Unscharfe Daten suchen weiter. Dort lässt sich alles ändern.
+- Ohne Anmeldung zeigt FamilySearch nur einen kleinen Teil der Treffer oder gar keine; das steht unter dem Knopf.
+- Die App bekommt nichts zurück und übernimmt nichts. Früher gemerkte Links zu WikiTree bleiben in der vertraulichen Notiz.
 
 ### Funde aus der Recherche
 - „Ergänzungen“ → „Funde ansehen“: eine Datei mit Funden einlesen und einzeln durchsehen. Nur für den Eigentümer, mit Google
@@ -440,6 +439,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Ist nicht eindeutig, wer im Stammbaum gemeint ist, fragt die App. Mögliche Doppelte nennt sie; ist ein Vater oder eine Mutter schon
   eingetragen, kommt kein zweiter dazu.
 - Von WikiTree nur Hinweise mit Link. Wer noch leben könnte, wird nicht angenommen.
+- **An der Lücke:** Fehlt ein Elternteil und gibt es einen Fund dazu, steht genau dort ein gestricheltes Feld („Mögliche Mutter“, Name,
+  Jahre, wie sicher, „Prüfen“): im Baum, unter „Familie“, auf der Personenseite und in den Details neben dem ganzen Stammbaum. „Prüfen“
+  öffnet dieselbe Karte in einem Fenster, dazu „Selbst eintragen“. Nach dem Übernehmen kommen die Eltern des Neuen an die Reihe.
+- „Später“ und „Verwerfen“ machen die Stelle wieder frei; Zurückgestelltes bleibt in der Liste. Im Baum enden Zweige mit Vorschlägen
+  am Bildrand mit „mögliche Vorfahren“ zum Aufklappen. Gedruckt bleibt das Feld leer. Gäste und Bearbeiter sehen keine Vorschläge.
 
 ### Sicherung
 - Beim Start prüfen: letzte Sicherung älter als 7 Tage → neue Sicherung (`Sicherungen/` in Drive, GEDCOM +

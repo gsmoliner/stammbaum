@@ -173,9 +173,13 @@ const erwachsenAb = (p: Person, von: number | undefined) => {
   return von !== undefined && geburt !== undefined ? Math.max(von, geburt + 24) : von;
 };
 
+/** Alle Höfe, ob als Vulgoname oder schon mit eigenen Angaben. */
+export const hofnamen = (baum: Stammbaum): string[] => [
+  ...new Set([...vulgonamen(Object.values(baum.personen)).map((v) => v.name), ...Object.values(baum.hoefe ?? {}).map((h) => h.name)]),
+];
+
 export function alleHoefe(baum: Stammbaum, jahr?: number): Hofansicht[] {
-  const namen = new Set([...vulgonamen(Object.values(baum.personen)).map((v) => v.name), ...Object.values(baum.hoefe ?? {}).map((h) => h.name)]);
-  return [...namen].map((n) => hofansicht(baum, n, jahr));
+  return hofnamen(baum).map((n) => hofansicht(baum, n, jahr));
 }
 
 export function verbindungen(baum: Stammbaum, hoefe: Hofansicht[]): Verbindung[] {
@@ -237,6 +241,33 @@ export function ordneHoefe(hoefe: Hofansicht[], linien: Verbindung[]): Hofansich
     gruppen.push(gruppe);
   }
   return gruppen.sort((a, b) => Number(beginn(b[0]!) < Infinity) - Number(beginn(a[0]!) < Infinity) || b.length - a.length).flat();
+}
+
+/** Von der Übergabe her gesehen heißt es „an den Sohn“, von der Person her „von den Eltern übernommen“. */
+const BEKOMMEN: Record<string, string> = {
+  "an den Sohn": "von den Eltern übernommen",
+  "an die Tochter": "von den Eltern übernommen",
+  "an den Schwiegersohn": "von den Schwiegereltern übernommen",
+  "an die Witwe": "nach dem Tod des Mannes übernommen",
+};
+
+/** Zeilen für die Personenkarte: „Hatte den Hof“ + Hof + „, 1908 – 1940, geerbt“. */
+export function hofzeilen(baum: Stammbaum, personId: string, jahr?: number): { hof: string; schluessel: string; davor: string; danach: string }[] {
+  // Nur Höfe, auf denen die Person stehen kann: Alle durchzurechnen, bremste jede Personenkarte.
+  const { vulgoname } = baum.personen[personId] ?? {};
+  const namen = hofnamen(baum).filter((n) => n === vulgoname || hofVon(baum, n)?.besitzer.some((b) => b.personId === personId));
+  return namen.flatMap((hof) =>
+    hofansicht(baum, hof, jahr).abschnitte.filter((a) => a.person?.id === personId).map((a) => {
+      const bekannt = a.von !== undefined || a.bis !== undefined;
+      const wie = a.wie && a.wie !== WIE.anfang ? (BEKOMMEN[a.wie] ?? a.wie) : undefined;
+      return {
+        hof,
+        schluessel: a.schluessel,
+        davor: `${a.jahre.startsWith("seit") ? "Hat" : "Hatte"}${a.stand === "vermutet" ? " vermutlich" : ""} den Hof`,
+        danach: [bekannt && a.jahre, wie].filter(Boolean).map((t) => `, ${t as string}`).join(""),
+      };
+    }),
+  );
 }
 
 // ---------------------------------------------------------------- Farben

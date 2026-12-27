@@ -29,7 +29,8 @@ import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { pruefeLink } from "@/model/kirchenbuch";
 import { ANLAESSE } from "@/model/namen";
-import { vulgonamen } from "@/model/vulgo";
+import { hofnamen } from "@/model/hoefe";
+import { ohneVlg } from "@/model/vulgo";
 import type { Ereignis, EreignisArt, Kirchenbucheintrag, Namensaenderung, NamensAnlass, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 import { useWeg } from "@/stand/weg";
@@ -97,8 +98,7 @@ function ausPerson(p: Person): Formular {
 
 function wendeAn(p: Person, f: Formular): Person {
   const { geschlecht, vorname, nachname, ...freiwillig } = f.person;
-  // Wer „vlg.“ mittippt, soll es nicht doppelt lesen.
-  freiwillig.vulgoname = freiwillig.vulgoname.replace(/^\s*(vlg|vulgo)\b\.?\s*/i, "");
+  freiwillig.vulgoname = ohneVlg(freiwillig.vulgoname);
   const texte = Object.fromEntries(Object.entries(freiwillig).map(([k, v]) => [k, v.trim() || undefined]));
   const namen = f.weitereNamen.split(",").map((n) => n.trim()).filter(Boolean);
   const aenderungen = f.namen.flatMap(({ id, name, anlass, datumText }): Namensaenderung[] => {
@@ -220,6 +220,10 @@ function PersonFormular({ person }: { person: Person }) {
   };
 
   const reihenfolge = [...FESTE.slice(0, 2), ...WEITERE, ...FESTE.slice(2)];
+  const hoefe = hofnamen(baum);
+  // Ein Tippfehler ergäbe sonst unbemerkt einen zweiten Hof.
+  const vulgoname = ohneVlg(form.person.vulgoname);
+  const neuerHof = vulgoname && !hoefe.includes(vulgoname) ? vulgoname : "";
   const zeilen = [...form.ereignisse].sort((a, b) => reihenfolge.indexOf(a.art) - reihenfolge.indexOf(b.art));
 
   return (
@@ -232,7 +236,7 @@ function PersonFormular({ person }: { person: Person }) {
           <div className="grid gap-4 sm:grid-cols-2">
             {text("vorname", "Vorname")}
             {text("nachname", "Nachname")}
-            <Feld id={`${id}-vulgoname`} beschriftung="Vulgoname (Hofname)" hinweis="Ohne „vlg.“, zum Beispiel: Lindenhofer">
+            <Feld id={`${id}-vulgoname`} beschriftung="Vulgoname (Hofname)" hinweis="Ordnet die Person dem Hof zu. Ohne „vlg.“, zum Beispiel: Lindenhofer">
               <Input
                 id={`${id}-vulgoname`}
                 aria-describedby={`${id}-vulgoname-hinweis`}
@@ -241,7 +245,8 @@ function PersonFormular({ person }: { person: Person }) {
                 onChange={(e) => setze("vulgoname", e.target.value)}
                 autoComplete="off"
               />
-              <datalist id={`${id}-hoefe`}>{vulgonamen(Object.values(baum.personen)).map((h) => <option key={h.name} value={h.name} />)}</datalist>
+              <datalist id={`${id}-hoefe`}>{hoefe.map((h) => <option key={h} value={h} />)}</datalist>
+              <p role="status" className="leading-snug font-medium empty:hidden">{neuerHof && `Legt einen neuen Hof „${neuerHof}“ an.`}</p>
             </Feld>
             {text("rufname", "Rufname")}
             {text("titel", "Titel")}

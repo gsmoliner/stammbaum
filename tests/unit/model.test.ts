@@ -146,6 +146,27 @@ describe("Baum", () => {
     }
   });
 
+  test("Bei Vorschlägen stehen leere Felder auch weiter oben, am Rand erst nach dem Aufklappen, für Gäste nie", () => {
+    const ohne = Object.keys(baum.personen).filter((id) => fehlendeEltern(baum, baum.personen[id]!).length === 2);
+    const mitVorschlag = new Set(ohne);
+    let geprueft = 0;
+    for (const id of Object.keys(baum.personen)) {
+      for (const vorfahren of [1, 3]) {
+        const optionen = { mitPartnern: true, vorfahren, mitVorschlag };
+        const { kaesten } = berechneBaum(baum, id, optionen);
+        for (const [i, a] of kaesten.entries()) for (const b of kaesten.slice(i + 1)) expect(Math.abs(a.x - b.x) >= KASTEN.breite || Math.abs(a.y - b.y) >= KASTEN.hoehe).toBe(true);
+        for (const k of kaesten.filter((x) => x.weiter && mitVorschlag.has(x.personId))) {
+          expect(kaesten.some((x) => x.fehlt && x.personId === k.personId)).toBe(false);
+          const danach = berechneBaum(baum, id, { ...optionen, aufgeklappt: [k.personId] }).kaesten;
+          expect(new Set(danach.filter((x) => x.fehlt && x.personId === k.personId).map((x) => x.fehlt))).toEqual(new Set(["vater", "mutter"]));
+          geprueft++;
+        }
+        expect(berechneBaum(baum, id, { ...optionen, nurLesen: true }).kaesten.some((k) => k.fehlt)).toBe(false);
+      }
+    }
+    expect(geprueft).toBeGreaterThan(0);
+  });
+
   test("Pfeile zeigen in jeder Richtung dorthin, wo Verwandte fehlen", () => {
     const pfeile = (id: string, richtung: Richtung) => {
       const { kaesten } = berechneBaum(baum, "p_peter", { mitPartnern: true, richtung });
