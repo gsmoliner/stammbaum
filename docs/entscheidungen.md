@@ -261,3 +261,9 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-27 | Hobby nur aus einer eigenen Zeile „Hobby …“ beim Beruf übernehmen, nicht aus der Lebensgeschichte | Dort steht es in ganzen Sätzen; herausgelöst wäre es geraten. |
 | 2026-12-27 | `schemaVersion` 10 für das Hobby, Gäste sehen es bei Lebenden nicht | Eine ältere, noch offene Fassung verlöre das Feld beim Zusammenführen. Die Freigabe für Lebende nennt nur den Beruf. |
 | 2026-12-27 | „Zur Stammperson“ fehlt, wenn man schon dort ist | Der Knopf täte nichts. |
+| 2026-12-27 | Art der Elternschaft je Elternteil beim Kind (`elternArt`), nicht an der Familie | Der Vater kann leiblich sein und die Mutter Stiefmutter; Geschwister im selben Haushalt können verschieden sein. |
+| 2026-12-27 | Höchstens zwei Elternpaare, das erste steht im Baum | Deckt leibliche und Adoptiv- oder Stiefeltern ab. Alles, was nur ein Paar kennt, rechnet weiter mit dem ersten. |
+| 2026-12-27 | `schemaVersion` 11, obwohl nur Felder dazukamen | Eine ältere, noch offene Fassung verlöre die Angaben beim Zusammenführen. |
+| 2026-12-27 | „Wie verwandt?“ nimmt bei gleicher Länge den leiblichen Weg | Der andere steht darunter. Ist der Weg über Adoptiveltern kürzer, geht er vor. |
+| 2026-12-27 | Gäste sehen Stief-, Adoptiv- und Pflegeeltern nur, wenn Kind und Eltern verstorben sind | Die Angabe betrifft beide. Bei Lebenden bleibt das Paar aus dem Baum ohne Zusatz stehen. |
+| 2026-12-27 | Der Schalter „Stief-, Adoptiv- und Pflegeeltern zeigen“ erscheint im Baum erst, wenn es solche Eltern gibt | Sonst täte er nichts und nähme Platz. Unter „Anzeige“ steht er immer. |

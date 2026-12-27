@@ -111,7 +111,7 @@ test("ältere Dateien ohne Höfe werden auf die neue Fassung gehoben", () => {
   const { hoefe: _hoefe, ...alt } = baum;
   expect(_hoefe).toBeDefined();
   const neu = migriere({ ...alt, schemaVersion: 8 } as unknown as Stammbaum);
-  expect(neu.schemaVersion).toBe(10);
+  expect(neu.schemaVersion).toBe(11);
   expect(neu.personen).toEqual(baum.personen);
   expect(alleHoefe(neu)).toEqual([]);
 });

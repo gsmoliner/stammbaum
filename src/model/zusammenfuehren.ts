@@ -2,8 +2,9 @@ import { EREIGNIS_NAMEN, partnerIds, vollerName } from "@/model/abfragen";
 import type { Urheber } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
 import { dokumentName, DOKUMENTARTEN } from "@/model/dokumente";
+import { ELTERNARTEN, raeumeElternart } from "@/model/elternart";
 import { namenstext } from "@/model/namen";
-import type { Basis, Besitzer, Datum, Frage, Dokument, Ereignis, EreignisArt, Familie, Hof, Kirchenbucheintrag, Medium, Namensaenderung, PapierkorbEintrag, Person, Stammbaum, VerlaufEintrag } from "@/model/typen";
+import type { Basis, Besitzer, Datum, Frage, Dokument, Elternart, Ereignis, EreignisArt, Familie, Hof, Kirchenbucheintrag, Medium, Namensaenderung, PapierkorbEintrag, Person, Stammbaum, VerlaufEintrag } from "@/model/typen";
 import { besitzertext, FELDER, gleich, NUR_NAME, protokolliere, VERWALTUNG } from "@/model/verlauf";
 
 /** Hier und in Google Drive verschieden geändert. */
@@ -74,7 +75,7 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
     if (wert === undefined || wert === "") return "keine Angabe";
     if (feld === "datum") return zeigeDatum(wert as Datum);
     if (feld === "geschlecht") return { m: "männlich", w: "weiblich", u: "unbekannt" }[wert as "m" | "w" | "u"];
-    if (feld === "elternFamilieId") return nenne("familien", wert as string);
+    if (feld === "elternFamilieId" || feld === "weitereElternFamilieId") return nenne("familien", wert as string);
     if (feld === "partner1Id" || feld === "partner2Id" || feld === "stammpersonId") return nenne("personen", wert as string);
     if (feld === "hauptfotoId") return nenne("medien", wert as string);
     if (feld === "dokument") return `${DOKUMENTARTEN[(wert as Dokument).art]}${(wert as Dokument).frei ? ", für Gäste freigegeben" : ""}`;
@@ -119,6 +120,17 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
   const besitzer = (alt: Besitzer[] = [], h: Besitzer[] = [], d: Besitzer[] = [], ort: { teil: Teil; id: string }) =>
     eintraege(alt, h, d, ort, (a, b) => !!a.personId && a.personId === b.personId, () => "Besitzer", (b) => [besitzertext(b), b?.quelle].filter(Boolean).join(" · ") || "keine Angabe");
 
+  const elternArt = (alt: Person["elternArt"] = {}, h: Person["elternArt"] = {}, d: Person["elternArt"] = {}, id: string) => {
+    const name = (art: Elternart | undefined) => ELTERNARTEN.find((a) => a.wert === (art ?? ""))!.name;
+    const eintraege = Object.keys({ ...d, ...h }).flatMap((e): [string, Elternart][] => {
+      const art = waehle(alt[e], h[e], d[e], () => ({
+        schluessel: `personen/${id}/elternArt/${e}`, wer: nenne("personen", id), was: `Verhältnis zu ${nenne("personen", e)}`, hier: name(h[e]), dort: name(d[e]),
+      }));
+      return art ? [[e, art]] : [];
+    });
+    return eintraege.length ? Object.fromEntries(eintraege) : undefined;
+  };
+
   function datensatz(teil: Teil, id: string, alt: Basis | undefined, h: Basis | undefined, d: Basis | undefined): Basis | undefined {
     if (!h || !d) {
       // Neu auf einer Seite, oder gelöscht. Gelöscht und zugleich geändert entscheidet der Nutzer.
@@ -140,6 +152,7 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
         : f === "namen" ? namen(a[f] as Namensaenderung[], fh[f] as Namensaenderung[], fd[f] as Namensaenderung[], { teil, id })
         : f === "kirchenbuch" ? kirchenbuch(a[f] as Kirchenbucheintrag[], fh[f] as Kirchenbucheintrag[], fd[f] as Kirchenbucheintrag[], { teil, id })
         : f === "besitzer" ? besitzer(a[f] as Besitzer[], fh[f] as Besitzer[], fd[f] as Besitzer[], { teil, id })
+        : f === "elternArt" ? elternArt(a[f] as Person["elternArt"], fh[f] as Person["elternArt"], fd[f] as Person["elternArt"], id)
         : LISTEN.has(f) ? mische(a[f] as string[], fh[f] as string[], fd[f] as string[])
         : waehle(a[f], fh[f], fd[f], () => ({
             schluessel: `${teil}/${id}/${f}`,
@@ -258,18 +271,19 @@ function papierkorb(...staende: [Stammbaum, Stammbaum, Stammbaum]): PapierkorbEi
  */
 export function gleicheAn(personen: Record<string, Person>, familien: Record<string, Familie>, medien: Record<string, Medium>) {
   const kinder = new Map<string, string[]>();
+  const zweitkinder = new Map<string, number>();
   for (const p of Object.values(personen)) {
     if (p.elternFamilieId) kinder.set(p.elternFamilieId, [...(kinder.get(p.elternFamilieId) ?? []), p.id]);
+    if (p.weitereElternFamilieId) zweitkinder.set(p.weitereElternFamilieId, (zweitkinder.get(p.weitereElternFamilieId) ?? 0) + 1);
   }
   for (const [id, alt] of Object.entries(familien)) {
     const eigene = kinder.get(id) ?? [];
     const f = { ...alt, kinderIds: [...alt.kinderIds.filter((k) => eigene.includes(k)), ...eigene.filter((k) => !alt.kinderIds.includes(k))] };
     if (f.partner1Id && !personen[f.partner1Id]) delete f.partner1Id;
     if (f.partner2Id && (!personen[f.partner2Id] || f.partner2Id === f.partner1Id)) delete f.partner2Id;
-    if (gleich(f, alt)) continue;
     // Eine Familie aus einer Person verbindet niemanden.
-    if (partnerIds(f).length + f.kinderIds.length < 2) delete familien[id];
-    else familien[id] = f;
+    if (partnerIds(f).length + f.kinderIds.length + (zweitkinder.get(id) ?? 0) < 2) delete familien[id];
+    else if (!gleich(f, alt)) familien[id] = f;
   }
   const alsPartner = new Map<string, string[]>();
   for (const f of Object.values(familien)) for (const p of partnerIds(f)) alsPartner.set(p, [...(alsPartner.get(p) ?? []), f.id]);
@@ -282,8 +296,17 @@ export function gleicheAn(personen: Record<string, Person>, familien: Record<str
       ...(alt.dokumentIds && { dokumentIds: alt.dokumentIds.filter((m) => m in medien) }),
     };
     if (p.elternFamilieId && !familien[p.elternFamilieId]) delete p.elternFamilieId;
+    if (p.weitereElternFamilieId && (!familien[p.weitereElternFamilieId] || p.weitereElternFamilieId === p.elternFamilieId)) delete p.weitereElternFamilieId;
+    // Ohne erstes Elternpaar rückt das zweite nach, sonst stünde die Person im Baum bei niemandem.
+    if (p.weitereElternFamilieId && !p.elternFamilieId) {
+      const familie = familien[p.weitereElternFamilieId]!;
+      familien[familie.id] = { ...familie, kinderIds: [...familie.kinderIds, id] };
+      p.elternFamilieId = familie.id;
+      delete p.weitereElternFamilieId;
+    }
     if (p.hauptfotoId && !p.medienIds.includes(p.hauptfotoId)) delete p.hauptfotoId;
-    if (!gleich(p, alt)) personen[id] = p;
+    const sauber = raeumeElternart(p, familien);
+    if (!gleich(sauber, alt)) personen[id] = sauber;
   }
   return { personen, familien };
 }

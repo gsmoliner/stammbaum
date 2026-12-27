@@ -8,7 +8,7 @@ import { useSchmal } from "@/lib/schmal";
 import { berechneKreis, deckeTafel, EINHEIT } from "@/model/familientisch";
 import type { Person } from "@/model/typen";
 import { verwandtschaft } from "@/model/verwandtschaft";
-import { useStand } from "@/stand/kontext";
+import { useBaumsicht } from "@/lib/baumsicht";
 import { useGemerkt } from "@/stand/weg";
 
 /** Millisekunden je Jahr beim Abspielen; das Umrücken der Stühle braucht 700. */
@@ -18,7 +18,7 @@ const QUER_AB = 860;
 
 /** Wer in einem Jahr gelebt hat, an einer gemeinsamen Tafel. */
 export function Familientafel({ person, jahr, onJahr }: { person: Person; jahr: number; onJahr: (jahr: number) => void }) {
-  const { baum } = useStand();
+  const baum = useBaumsicht();
   const schmal = useSchmal();
   const navigiere = useNavigate();
   const feld = useRef<HTMLDivElement>(null);

@@ -1,7 +1,8 @@
 import { datumAusGedcom, datumNachGedcom } from "@/gedcom/datum";
 import { maskiere, schreibeZeile } from "@/gedcom/zeilen";
+import { alleKinderVon, partnerIds } from "@/model/abfragen";
 import { titelVon } from "@/model/titel";
-import type { Datum, Ereignis, EreignisArt, Familie, Person, Stammbaum } from "@/model/typen";
+import type { Datum, Elternart, Ereignis, EreignisArt, Familie, Person, Stammbaum } from "@/model/typen";
 
 const TAGS: Record<EreignisArt, string> = {
   geburt: "BIRT",
@@ -14,6 +15,9 @@ const TAGS: Record<EreignisArt, string> = {
   scheidung: "DIV",
   sonstiges: "EVEN",
 };
+
+/** `_FREL` und `_MREL` nennen je Elternteil, wie das Kind zu ihm gehört; so schreiben es auch andere Programme. */
+const ELTERNART: Record<Elternart, string> = { adoptiv: "Adopted", stief: "Step", pflege: "Foster", unbekannt: "Unknown" };
 
 /** Schreibt GEDCOM 5.5.1 (UTF-8, CRLF). Fotos sind nur als Verweis enthalten. */
 export function exportiereGedcom(baum: Stammbaum, version: string): string {
@@ -115,7 +119,16 @@ export function exportiereGedcom(baum: Stammbaum, version: string): string {
       if (m.datum) datum(2, m.datum);
       if (p.hauptfotoId === id) z(2, "_PRIM", "Y");
     }
-    if (p.elternFamilieId) verweis(1, "FAMC", kennungen.get(p.elternFamilieId)!);
+    // Das Elternpaar für den Baum steht zuerst; daran erkennt es das Einlesen wieder.
+    for (const id of [p.elternFamilieId, p.weitereElternFamilieId]) {
+      if (!id || !baum.familien[id]) continue;
+      verweis(1, "FAMC", kennungen.get(id)!);
+      const arten = new Set(partnerIds(baum.familien[id]).map((e) => p.elternArt?.[e]));
+      // GEDCOM kennt hier nur eine Angabe für beide Eltern und keine Stiefeltern; das Genaue steht bei der Familie.
+      if (arten.size === 1 && arten.has("adoptiv")) z(2, "PEDI", "adopted");
+      else if (arten.size === 1 && arten.has("pflege")) z(2, "PEDI", "foster");
+      else if (p.weitereElternFamilieId && [...arten].every((a) => !a)) z(2, "PEDI", "birth");
+    }
     p.familienIds.forEach((f) => verweis(1, "FAMS", kennungen.get(f)!));
   };
 
@@ -123,7 +136,13 @@ export function exportiereGedcom(baum: Stammbaum, version: string): string {
     z(0, "FAM", undefined, kennungen.get(f.id));
     if (f.partner1Id) verweis(1, "HUSB", kennungen.get(f.partner1Id)!);
     if (f.partner2Id) verweis(1, "WIFE", kennungen.get(f.partner2Id)!);
-    f.kinderIds.forEach((k) => verweis(1, "CHIL", kennungen.get(k)!));
+    for (const k of alleKinderVon(baum, f)) {
+      verweis(1, "CHIL", kennungen.get(k.id)!);
+      if (!partnerIds(f).some((e) => k.elternArt?.[e])) continue;
+      const art = (id: string) => (k.elternArt?.[id] ? ELTERNART[k.elternArt[id]] : "Natural");
+      if (f.partner1Id) z(2, "_FREL", art(f.partner1Id));
+      if (f.partner2Id) z(2, "_MREL", art(f.partner2Id));
+    }
     f.ereignisse.forEach(ereignis);
     feld(1, "NOTE", f.notiz);
   };

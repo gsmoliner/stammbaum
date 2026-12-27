@@ -1,4 +1,4 @@
-import { elternVon, ereignis, familienVon, geschwisterVon, kinderVon, partnerIn } from "@/model/abfragen";
+import { alleElternVon, alleKinderVon, ereignis, familienVon, geschwisterVon, partnerIn } from "@/model/abfragen";
 import type { Person, Stammbaum } from "@/model/typen";
 import type { Lebenslauf } from "@/model/zeitregler";
 
@@ -23,10 +23,10 @@ function nahe(baum: Stammbaum, start: Person): Map<Person, number> {
     if (n === NAH) break;
     const familien = familienVon(baum, p);
     const naechste = [
-      ...elternVon(baum, p),
+      ...alleElternVon(baum, p),
       ...geschwisterVon(baum, p).map((g) => g.person),
       ...familien.flatMap((f) => partnerIn(baum, f, p) ?? []),
-      ...familien.flatMap((f) => kinderVon(baum, f)),
+      ...familien.flatMap((f) => alleKinderVon(baum, f)),
     ];
     for (const q of naechste) if (!schritte.has(q)) schritte.set(q, n + 1);
   }

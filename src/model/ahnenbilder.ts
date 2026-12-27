@@ -1,4 +1,5 @@
 import { familienVon, partnerIn } from "@/model/abfragen";
+import { besonderesElternwort } from "@/model/elternart";
 import { vaterUndMutter } from "@/model/seiten";
 import type { Person, Stammbaum } from "@/model/typen";
 
@@ -8,6 +9,8 @@ export interface Schild {
   person: Person;
   x: number;
   y: number;
+  /** „Adoptivvater“, „Stiefmutter“ …, wenn nicht leiblich. */
+  wort?: string;
 }
 
 export interface Leiterbild {
@@ -20,13 +23,14 @@ export interface Leiterbild {
 interface Knoten {
   person: Person;
   weg: string;
+  wort?: string;
   aeste: Knoten[];
 }
 
 /** Vorfahren bis `tiefe` Generationen zurück, der Vater vor der Mutter; Unbekannte fehlen. */
 function vorfahrenbaum(baum: Stammbaum, person: Person, tiefe: number, weg: string): Knoten {
   const { vater, mutter } = tiefe > 0 ? vaterUndMutter(baum, person) : {};
-  return { person, weg, aeste: [vater, mutter].flatMap((p, i) => (p ? [vorfahrenbaum(baum, p, tiefe - 1, `${weg}${i}`)] : [])) };
+  return { person, weg, aeste: [vater, mutter].flatMap((p, i) => (p ? [{ ...vorfahrenbaum(baum, p, tiefe - 1, `${weg}${i}`), wort: besonderesElternwort(person, p) }] : [])) };
 }
 
 export const SCHILD = { breite: 196, hoehe: 46 };
@@ -45,7 +49,7 @@ export const partnerVon = (baum: Stammbaum, person: Person): Person[] => [
 export function berechneLeiter(baum: Stammbaum, person: Person, partner: Person | undefined, generationen: number): Leiterbild {
   const schilder: Schild[] = [];
   const linien: string[] = [];
-  const setze = (k: Knoten, x: number, y: number) => schilder.push({ schluessel: k.weg, person: k.person, x, y });
+  const setze = (k: Knoten, x: number, y: number) => schilder.push({ schluessel: k.weg, person: k.person, x, y, ...(k.wort && { wort: k.wort }) });
 
   /** Verteilt einen Ast untereinander; liefert die Höhe seines ersten Schilds und die nächste freie Zeile. */
   const verteile = (k: Knoten, richtung: -1 | 1, x: number, frei: number): { y: number; frei: number } => {

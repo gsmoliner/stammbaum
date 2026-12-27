@@ -1,13 +1,15 @@
 import { Printer } from "lucide-react";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { Navigate } from "react-router";
-import { Linien, Posterkasten, Posterpaare } from "@/components/Baumteile";
+import { Elternschilder, Linien, Posterkasten, Posterpaare } from "@/components/Baumteile";
+import { Elternwahl } from "@/components/Elternwahl";
 import { Getrenntwahl } from "@/components/Getrenntwahl";
 import { Personenwahl } from "@/components/Personenwahl";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useBaumsicht } from "@/lib/baumsicht";
 import { useGetrennt } from "@/lib/geraeteschalter";
 import { useRichtung } from "@/lib/richtung";
 import { kurzName } from "@/model/abfragen";
@@ -37,7 +39,8 @@ function waehleAus(baum: Stammbaum, umfang: Umfang, personId: string): Stammbaum
 
 /** Stammbaum für die Wand: auf Blätter zum Zusammenkleben oder als eine große Seite. */
 export function Posterdruck() {
-  const { baum: ganzer, gast } = useStand();
+  const { gast } = useStand();
+  const ganzer = useBaumsicht();
   const baum = useMemo(() => ohneVerborgene(ganzer), [ganzer]);
   const richtung = useRichtung();
   const getrennt = useGetrennt();
@@ -87,6 +90,7 @@ export function Posterdruck() {
           </Feld>
           <Richtungswahl className="grid justify-items-start" />
           <Getrenntwahl />
+          <Elternwahl />
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border bg-card p-4">
@@ -141,6 +145,7 @@ function Posterblatt({ blatt, poster, bild, baum }: { blatt: Blatt; poster: Post
         <div className="absolute top-0 left-0 origin-top-left" style={{ transform: `translate(${mm(nullpunkt.x - blatt.x)}, ${mm(nullpunkt.y - blatt.y)}) scale(${(poster.mm * 96) / 25.4})` }}>
           <Linien bild={{ rahmen: bild.rahmen, linien: blatt.linien }} grund="white" />
           {blatt.kaesten.map((k) => <Posterkasten key={k.schluessel} kasten={k} person={baum.personen[k.personId]!} />)}
+          <Elternschilder linien={blatt.linien} />
           <Posterpaare linien={blatt.linien} />
         </div>
       </div>

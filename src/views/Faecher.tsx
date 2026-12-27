@@ -12,6 +12,7 @@ import { Schaubildkopf, Zahlwahl } from "@/components/Schaubildkopf";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { druckmass, useAusschnitt } from "@/lib/ausschnitt";
+import { useBaumsicht } from "@/lib/baumsicht";
 import { schaubildadresse, SCHAUBILDER, type Flaechenart } from "@/lib/schaubilder";
 import { useSchmal } from "@/lib/schmal";
 import { kurzName } from "@/model/abfragen";
@@ -35,7 +36,8 @@ const RADIEN = [0, 105, 205, 305, 405, 575, 735, 885];
 
 /** Schaubilder zu einer Person. */
 export function Faecher() {
-  const { baum, zuletzt } = useStand();
+  const { zuletzt } = useStand();
+  const baum = useBaumsicht();
   const { id = zuletzt[0] ?? startpersonId(baum) ?? "" } = useParams();
   const person = baum.personen[id];
   const [suche] = useSearchParams();
@@ -71,7 +73,7 @@ const ANSICHTEN: Record<Flaechenart, Ansicht> = {
 };
 
 function Bild({ person, art }: { person: Person; art: Flaechenart }) {
-  const { baum } = useStand();
+  const baum = useBaumsicht();
   const navigiere = useNavigate();
   const schmal = useSchmal();
   const ansicht = ANSICHTEN[art];
@@ -82,7 +84,7 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
   const partner = moegliche.find((p) => p.id === partnerId) ?? moegliche[0];
   const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${art}`);
   const waehle = (p: Person) => void navigiere(schaubildadresse(p.id, art));
-  const { rahmen, inhalt, mitte: gesetzt, satz } = useMemo(() => zeichne(baum, person, partner, art, generationen), [baum, person, partner, art, generationen]);
+  const { rahmen, inhalt, mitte: gesetzt, satz, gestrichelt } = useMemo(() => zeichne(baum, person, partner, art, generationen), [baum, person, partner, art, generationen]);
   const bild = useMemo(() => {
     const mitte = gesetzt ?? (art === "faecher" ? { x: 0, y: rahmen.y / 2 } : { x: 0, y: 0 });
     return { kaesten: [], linien: [], rahmen, mitte };
@@ -136,7 +138,7 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
             {moegliche.map((p) => <NativeSelectOption key={p.id} value={p.id}>mit {kurzName(p)}</NativeSelectOption>)}
           </NativeSelect>
         )}
-        <p className="min-w-0 flex-1 text-lg leading-snug">{satz}</p>
+        <p className="min-w-0 flex-1 text-lg leading-snug">{satz}{gestrichelt && " Gestrichelt: Stief-, Adoptiv- oder Pflegeeltern."}</p>
       </div>
       <Stationsliste station={station} onZu={() => setzeStation(undefined)} />
     </div>
@@ -168,6 +170,8 @@ interface Zeichnung {
   mitte?: Baumbild["mitte"];
   /** Ein Satz unter dem Bild, der sagt, was es zeigt. */
   satz: string;
+  /** Jemand ist nicht leiblich verbunden und gestrichelt gezeichnet. */
+  gestrichelt?: boolean;
 }
 
 function zeichne(baum: Stammbaum, person: Person, partner: Person | undefined, art: Flaechenart, generationen: number): Zeichnung {
@@ -180,7 +184,7 @@ function zeichne(baum: Stammbaum, person: Person, partner: Person | undefined, a
       da && andere.length > 0 && `Zur selben Zeit wie ${person.vorname || kurzName(person)} haben ${gemeinsam} von ${andere.length} gelebt, die übrigen sind blasser.`,
       bild.ohneJahr > 0 && `${bild.ohneJahr === 1 ? "1 Person fehlt" : `${bild.ohneJahr} Personen fehlen`}, weil keine Jahreszahl eingetragen ist.`,
     ].filter(Boolean).join(" ");
-    return { rahmen: lebensrahmen(bild), mitte: lebensmitte(bild), satz, inhalt: (waehle) => <Lebenslinien bild={bild} onWahl={waehle} /> };
+    return { rahmen: lebensrahmen(bild), mitte: lebensmitte(bild), satz, gestrichelt: bild.abstammung.some((a) => a.gestrichelt), inhalt: (waehle) => <Lebenslinien bild={bild} onWahl={waehle} /> };
   }
   if (art === "herkunft") {
     const bild = berechneHerkunft(baum, person, generationen);
@@ -191,7 +195,7 @@ function zeichne(baum: Stammbaum, person: Person, partner: Person | undefined, a
     const satz = partner
       ? `Links die Vorfahren von ${kurzName(person)}, rechts die von ${kurzName(partner)}.`
       : "Links die Vorfahren des Vaters, rechts die der Mutter.";
-    return { rahmen, satz, inhalt: (waehle) => <Leiter schilder={schilder} linien={linien} onWahl={waehle} /> };
+    return { rahmen, satz, gestrichelt: schilder.some((s) => s.wort), inhalt: (waehle) => <Leiter schilder={schilder} linien={linien} onWahl={waehle} /> };
   }
   if (art === "doppel") {
     const { oben, unten, radius } = berechneDoppelfaecher(baum, person, generationen);
@@ -201,6 +205,7 @@ function zeichne(baum: Stammbaum, person: Person, partner: Person | undefined, a
       rahmen: { x: -r, y: -hoch, breite: 2 * r, hoehe: hoch + tief },
       mitte: { x: 0, y: 0 },
       satz: "Oben die Vorfahren, unten die Nachkommen, die Ältesten links.",
+      gestrichelt: [...oben, ...unten].some((f) => f.wort),
       inhalt: (waehle) => (
         <>
           <g transform={`translate(0,${-SPALT})`}>{oben.map((f) => <Feld key={f.schluessel} feld={f} onWahl={waehle} />)}</g>
@@ -219,6 +224,7 @@ function zeichne(baum: Stammbaum, person: Person, partner: Person | undefined, a
   return {
     rahmen: { x: -r, y: -r, breite: 2 * r, hoehe: r + 8 },
     satz: "Innen die Eltern, nach außen mit jedem Bogen eine Generation weiter zurück. Ein Klick stellt jemanden in die Mitte.",
+    gestrichelt: felder.some((f) => f.wort),
     inhalt: (waehle) => felder.map((f) => <Feld key={f.schluessel} feld={f} onWahl={waehle} />),
   };
 }

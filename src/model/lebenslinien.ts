@@ -1,4 +1,4 @@
-import { ereignis, familienVon, kinderVon, lebtVielleicht, partnerIn } from "@/model/abfragen";
+import { ereignis, familienVon, kinderVon, lebtVielleicht, nichtLeiblich, partnerIn } from "@/model/abfragen";
 import { heute } from "@/model/datum";
 import { vaterUndMutter } from "@/model/seiten";
 import type { Datum, Person, Stammbaum, Tag } from "@/model/typen";
@@ -23,7 +23,7 @@ export interface Lebenslinie {
 export interface Lebensbild {
   linien: Lebenslinie[];
   /** Von den Eltern zum Kind, beim Jahr seiner Geburt. */
-  abstammung: { schluessel: string; jahr: number; von: number; bis: number }[];
+  abstammung: { schluessel: string; jahr: number; von: number; bis: number; gestrichelt?: true }[];
   jahre: { von: number; bis: number };
   /** So viele Personen stehen nicht im Bild, weil bei ihnen keine Jahreszahl eingetragen ist. */
   ohneJahr: number;
@@ -100,10 +100,11 @@ export function berechneLebenslinien(baum: Stammbaum, person: Person, generation
 
   const stelle = new Map(linien.map((l) => [l.person.id, l]));
   const abstammung = linien.flatMap((kind) => {
-    const eltern = Object.values(vaterUndMutter(baum, kind.person)).flatMap((e) => (e && stelle.get(e.id)?.zeile) ?? []);
+    const beide = Object.values(vaterUndMutter(baum, kind.person)).filter((e): e is Person => !!e && stelle.has(e.id));
+    const eltern = beide.map((e) => stelle.get(e.id)!.zeile);
     if (!eltern.length) return [];
     const zeilen = [...eltern, kind.zeile];
-    return [{ schluessel: kind.person.id, jahr: kind.von, von: Math.min(...zeilen), bis: Math.max(...zeilen) }];
+    return [{ schluessel: kind.person.id, jahr: kind.von, von: Math.min(...zeilen), bis: Math.max(...zeilen), ...(beide.some((e) => nichtLeiblich(kind.person, e.id)) && { gestrichelt: true as const }) }];
   });
   const [frueh, spaet] = [Math.min(...linien.map((l) => l.von)), Math.max(...linien.map((l) => l.bis))];
   return {

@@ -1,3 +1,4 @@
+import { Elternwahl } from "@/components/Elternwahl";
 import { Kasten } from "@/components/Kasten";
 import { stelleAnzeigeEin, useAnzeige, type Farben, type Groesse } from "@/lib/anzeige";
 import { cn } from "@/lib/utils";
@@ -62,6 +63,10 @@ export function Anzeigeseite() {
             </label>
           ))}
         </fieldset>
+      </Kasten>
+      <Kasten titel="Stammbaum">
+        <Elternwahl immer />
+        <p className="mt-1 text-muted-foreground">Ein: gestrichelte Linien mit Bezeichnung, und hat jemand zwei Elternpaare, stehen beide im Baum. Aus: Dort steht nur das Elternpaar, das für den Baum gewählt ist. Auf der Seite der Person bleibt die Angabe immer sichtbar.</p>
       </Kasten>
     </div>
   );

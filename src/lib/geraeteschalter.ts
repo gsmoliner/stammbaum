@@ -39,3 +39,6 @@ export const { schalte: schalteErklaerung, useAn: useErklaerung } = erstelleScha
 
 /** Ob die Suche bei FamilySearch auch die Namen von Eltern und Ehepartner mitschickt. Aus, weil dort sonst Einträge mit abgekürzten Namen wegfallen. */
 export const { schalte: schalteMitVerwandten, useAn: useMitVerwandten } = erstelleSchalter("familysearch-verwandte", false);
+
+/** Ob im Baum und in den Schaubildern zu sehen ist, wer Stief-, Adoptiv- oder Pflegeeltern hat. */
+export const { schalte: schalteElternangaben, useAn: useElternangaben } = erstelleSchalter("elternangaben", true);

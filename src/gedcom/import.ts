@@ -2,7 +2,7 @@ import { datumAusGedcom } from "@/gedcom/datum";
 import { istVerweis, klartext, leseZeilen, type Eintrag } from "@/gedcom/zeilen";
 import { neueId, type Urheber } from "@/model/bearbeiten";
 import { STANDARDTITEL } from "@/model/titel";
-import type { Basis, Ereignis, EreignisArt, Familie, Medium, NamensAnlass, Person, Stammbaum } from "@/model/typen";
+import type { Basis, Elternart, Ereignis, EreignisArt, Familie, Medium, NamensAnlass, Person, Stammbaum } from "@/model/typen";
 import { pruefeLink } from "@/model/kirchenbuch";
 import { ANLAESSE } from "@/model/namen";
 import { leererStammbaum } from "@/model/leer";
@@ -69,6 +69,12 @@ const ADRESSTEILE = ["ADR1", "ADR2", "ADR3", "CITY", "STAE", "POST", "CTRY"];
 const EIGENE = { _VERTRAULICH: "vertraulich", _VERMOEGEN: "vermoegen", _BERUF_VON: "berufVon", _BERUF_BIS: "berufBis", _HOBBY: "hobby" } as const;
 const MEHRZEILIG = { TITL: "titel", OCCU: "beruf", EDUC: "ausbildung", RELI: "religion" } as const;
 
+/** Angaben zum Verhältnis zwischen Kind und Eltern; `undefined` heißt leiblich. */
+const ELTERNART: Record<string, Elternart | undefined> = {
+  natural: undefined, birth: undefined, biological: undefined,
+  adopted: "adoptiv", step: "stief", foster: "pflege", unknown: "unbekannt",
+};
+
 export class KeinGedcom extends Error {}
 
 export function importiereGedcom(text: string, urheber: Urheber, titel = STANDARDTITEL): Importergebnis {
@@ -113,6 +119,7 @@ class Leser {
     for (const e of saetze.INDI) this.liesPerson(e);
     for (const e of saetze.FAM) this.liesFamilie(e);
     for (const e of saetze.INDI) this.pruefeRueckverweise(e);
+    for (const e of saetze.INDI) this.liesElternart(e);
     this.pruefeRest();
   }
 
@@ -349,7 +356,7 @@ class Leser {
 
     const notiz = this.mitResten(notizen, reste);
     if (notiz) familie.notiz = notiz;
-    const bezug = familie.partner1Id ?? familie.partner2Id ?? familie.kinderIds[0];
+    const bezug = familie.partner1Id ?? familie.partner2Id ?? familie.kinderIds[0] ?? Object.values(this.baum.personen).find((p) => p.weitereElternFamilieId === id)?.id;
     if (!bezug) {
       this.melde("verknuepfung", `${name} enthält keine Personen und wurde nicht übernommen.`);
       return;
@@ -371,13 +378,59 @@ class Leser {
   }
 
   private setzeKind(familie: Familie, person: Person) {
-    if (familie.kinderIds.includes(person.id)) return;
-    if (person.elternFamilieId) {
-      this.melde("verknuepfung", `Ist in zwei Familien als Kind eingetragen. Behalten wurde die erste, nicht Familie ${familie.gedcomId ?? ""}.`, person.id);
-      return;
+    if (person.elternFamilieId === familie.id || person.weitereElternFamilieId === familie.id) return;
+    const erste = this.ersteEltern(person) ?? person.elternFamilieId ?? familie.id;
+    if (erste === familie.id) {
+      familie.kinderIds.push(person.id);
+      person.elternFamilieId = familie.id;
+    } else if (!person.weitereElternFamilieId) {
+      person.weitereElternFamilieId = familie.id;
+    } else {
+      this.melde("verknuepfung", `Ist in mehr als zwei Familien als Kind eingetragen. Nicht übernommen wurde Familie ${familie.gedcomId ?? ""}.`, person.id);
     }
-    familie.kinderIds.push(person.id);
-    person.elternFamilieId = familie.id;
+  }
+
+  /** Bei mehreren Elternpaaren zählt für den Baum das, das bei der Person zuerst steht. */
+  private ersteEltern(person: Person): string | undefined {
+    const eltern = this.nachKennung.get(person.gedcomId ?? "")?.kinder.filter((e) => e.tag === "FAMC") ?? [];
+    const erste = eltern.find((e) => this.alsKind(e.wert.trim(), person));
+    return erste && this.familien.get(erste.wert.trim());
+  }
+
+  /** Der Eintrag, mit dem eine Familie diese Person als Kind nennt. */
+  private alsKind(familie: string, person: Person): Eintrag | undefined {
+    const satz = this.nachKennung.get(familie);
+    return satz?.tag === "FAM" ? satz.kinder.find((k) => k.tag === "CHIL" && k.wert.trim() === person.gedcomId) : undefined;
+  }
+
+  /** Leiblich, adoptiv, Stief- oder Pflegeeltern: `_FREL`/`_MREL` je Elternteil gehen vor, `PEDI` gilt für beide. */
+  private liesElternart(satz: Eintrag) {
+    const person = this.baum.personen[this.personen.get(satz.kennung ?? "") ?? ""];
+    if (!person) return;
+    let genannt = false;
+    for (const id of [person.elternFamilieId, person.weitereElternFamilieId]) {
+      const familie = id ? this.baum.familien[id] : undefined;
+      if (!familie) continue;
+      const beiPerson = satz.kinder.find((e) => e.tag === "FAMC" && e.wert.trim() === familie.gedcomId);
+      const beiFamilie = this.alsKind(familie.gedcomId ?? "", person);
+      const lies = (e: Eintrag | undefined, tag: string) => klartext(e?.kinder.find((k) => k.tag === tag)).toLowerCase();
+      const paar = lies(beiPerson, "PEDI");
+      const unklar = new Set<string>();
+      for (const [elternteil, tag] of [[familie.partner1Id, "_FREL"], [familie.partner2Id, "_MREL"]] as const) {
+        const angabe = elternteil && (lies(beiFamilie, tag) || paar);
+        if (!angabe) continue;
+        genannt = true;
+        const art = ELTERNART[angabe];
+        if (art) person.elternArt = { ...person.elternArt, [elternteil]: art };
+        else if (!(angabe in ELTERNART)) unklar.add(angabe);
+      }
+      for (const angabe of unklar) {
+        this.melde("unbekannt", `Verhältnis zu den Eltern (Familie ${familie.gedcomId ?? ""}): ${angabe}`, person.id);
+      }
+    }
+    if (person.weitereElternFamilieId && !genannt) {
+      this.melde("verknuepfung", "Ist in zwei Familien als Kind eingetragen. Beide Elternpaare wurden übernommen, im Baum gelten die ersten. Bitte prüfen, ob beide stimmen.", person.id);
+    }
   }
 
   /** Personen verweisen auch selbst auf Familien. Fehlt die Gegenrichtung, wird sie ergänzt und gemeldet. */
@@ -390,9 +443,10 @@ class Leser {
       const familie = this.baum.familien[this.familien.get(kennung) ?? ""];
       if (!familie) {
         this.melde("verknuepfung", `Verweist auf Familie ${kennung}, die in der Datei fehlt.`, person.id);
-      } else if (e.tag === "FAMC" && !familie.kinderIds.includes(person.id) && !person.elternFamilieId) {
+      } else if (e.tag === "FAMC" && ![person.elternFamilieId, person.weitereElternFamilieId].includes(familie.id)) {
+        const voll = person.weitereElternFamilieId;
         this.setzeKind(familie, person);
-        this.melde("verknuepfung", `War nur auf einer Seite als Kind von Familie ${kennung} eingetragen und wurde ergänzt.`, person.id);
+        if (!voll) this.melde("verknuepfung", `War nur auf einer Seite als Kind von Familie ${kennung} eingetragen und wurde ergänzt.`, person.id);
       } else if (e.tag === "FAMS" && familie.partner1Id !== person.id && familie.partner2Id !== person.id) {
         this.setzePartner(familie, person, person.geschlecht === "w" ? "WIFE" : "HUSB", `Familie ${kennung}`);
         if (person.familienIds.includes(familie.id)) {

@@ -46,8 +46,8 @@ export function Lebenslinien({ bild, onWahl }: { bild: Lebensbild; onWahl: (p: P
           ))}
         </g>
       ))}
-      {bild.abstammung.map(({ schluessel, jahr, von: a, bis: b }) => (
-        <path key={schluessel} d={`M${xVon(bild, jahr)},${yVon(a)}V${yVon(b)}`} strokeWidth={2} className="stroke-baumlinie" />
+      {bild.abstammung.map(({ schluessel, jahr, von: a, bis: b, gestrichelt }) => (
+        <path key={schluessel} d={`M${xVon(bild, jahr)},${yVon(a)}V${yVon(b)}`} strokeWidth={gestrichelt ? 3 : 2} strokeDasharray={gestrichelt && "8 5"} className="stroke-baumlinie" />
       ))}
       {bild.linien.map((l) => <Balken key={l.person.id} bild={bild} linie={l} kennung={kennung} onWahl={onWahl} />)}
     </>

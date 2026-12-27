@@ -1,5 +1,5 @@
 import { heute, jahreZwischen, sortierwert, zeigeDatum, zeigeJahr } from "@/model/datum";
-import type { Ereignis, EreignisArt, Familie, Person, Stammbaum } from "@/model/typen";
+import type { Elternart, Ereignis, EreignisArt, Familie, Person, Stammbaum } from "@/model/typen";
 
 export const EREIGNIS_NAMEN: Record<EreignisArt, string> = {
   geburt: "Geburt",
@@ -46,6 +46,56 @@ export function elternVon(baum: Stammbaum, person: Person): Person[] {
   return familie ? vorhanden(partnerIds(familie).map((id) => baum.personen[id])) : [];
 }
 
+/** Das zweite Elternpaar; wer schon im ersten steht, etwa die Mutter neben dem Stiefvater, fehlt. */
+export function weitereElternVon(baum: Stammbaum, person: Person): Person[] {
+  const familie = person.weitereElternFamilieId ? baum.familien[person.weitereElternFamilieId] : undefined;
+  if (!familie) return [];
+  const erste = new Set(elternVon(baum, person));
+  return vorhanden(partnerIds(familie).map((id) => baum.personen[id])).filter((p) => !erste.has(p));
+}
+
+export const alleElternVon = (baum: Stammbaum, person: Person): Person[] => [...elternVon(baum, person), ...weitereElternVon(baum, person)];
+
+const zweitkinder = new WeakMap<Stammbaum["personen"], Map<string, Person[]>>();
+
+/** Kinder, bei denen diese Familie das zweite Elternpaar ist. */
+export function weitereKinderVon(baum: Stammbaum, familie: Familie): Person[] {
+  let nachFamilie = zweitkinder.get(baum.personen);
+  if (!nachFamilie) {
+    nachFamilie = new Map();
+    for (const p of Object.values(baum.personen)) {
+      const id = p.weitereElternFamilieId;
+      if (id) nachFamilie.set(id, [...(nachFamilie.get(id) ?? []), p]);
+    }
+    zweitkinder.set(baum.personen, nachFamilie);
+  }
+  return nachFamilie.get(familie.id) ?? [];
+}
+
+export const alleKinderVon = (baum: Stammbaum, familie: Familie): Person[] => [...kinderVon(baum, familie), ...weitereKinderVon(baum, familie)];
+
+/** Adoptiv-, Stief- oder Pflegekind; ist die Art nur nicht bekannt, gilt es wie leiblich. */
+export function nichtLeiblich(kind: Person, elternteilId: string): Exclude<Elternart, "unbekannt"> | undefined {
+  const art = kind.elternArt?.[elternteilId];
+  return art === "unbekannt" ? undefined : art;
+}
+
+const elternfamilien = (p: Person) => vorhanden([p.elternFamilieId, p.weitereElternFamilieId]);
+
+/** Dieselben leiblichen Eltern, auch wenn von ihnen nur einer oder niemand bekannt ist. */
+export function sindVollgeschwister(baum: Stammbaum, a: Person, b: Person): boolean {
+  const [vonA, vonB] = [elternfamilien(a), elternfamilien(b)];
+  return vonA.some((id) => {
+    const familie = baum.familien[id];
+    if (!familie || !vonB.includes(id)) return false;
+    const nicht = partnerIds(familie).filter((e) => nichtLeiblich(a, e) || nichtLeiblich(b, e));
+    if (!nicht.length) return true;
+    // Beide haben denselben Stiefvater und dieselbe Mutter: Ohne Angabe eines anderen Vaters spricht nichts für „halb“.
+    const andere = (alle: string[]) => alle.filter((f) => f !== id).join();
+    return nicht.length < partnerIds(familie).length && nicht.every((e) => nichtLeiblich(a, e) && nichtLeiblich(b, e)) && andere(vonA) === andere(vonB);
+  });
+}
+
 export function paarname(baum: Stammbaum, familieId: string): string {
   const familie = baum.familien[familieId];
   return familie ? partnerIds(familie).flatMap((id) => (baum.personen[id] ? kurzName(baum.personen[id]) : [])).join(" und ") : "";
@@ -70,20 +120,23 @@ export function partnerIn(baum: Stammbaum, familie: Familie, person: Person): Pe
   return id ? baum.personen[id] : undefined;
 }
 
-/** Geschwister und Halbgeschwister; halb = nur ein gemeinsamer Elternteil. */
-export function geschwisterVon(baum: Stammbaum, person: Person): { person: Person; halb: boolean }[] {
-  const eigene = person.elternFamilieId;
-  if (!eigene) return [];
-  const gefunden = new Map<string, { person: Person; halb: boolean }>();
-  const eltern = elternVon(baum, person);
+/**
+ * Alle, mit denen es einen gemeinsamen Elternteil gibt. halb = nur ein gemeinsamer leiblicher, art = verbunden nur über
+ * Adoptiv-, Stief- oder Pflegeeltern.
+ */
+export function geschwisterVon(baum: Stammbaum, person: Person): { person: Person; halb: boolean; art?: Elternart }[] {
+  const gefunden = new Map<string, { person: Person; halb: boolean; art?: Elternart }>();
+  const eltern = alleElternVon(baum, person);
   // Auch wenn von den Eltern niemand bekannt ist, gehören die Kinder einer Familie zusammen.
-  const ohneEltern = !eltern.length && baum.familien[eigene];
-  for (const familien of ohneEltern ? [[ohneEltern]] : eltern.map((e) => familienVon(baum, e))) {
+  const ohneEltern = elternfamilien(person).flatMap((id) => (baum.familien[id] && !partnerIds(baum.familien[id]).some((e) => baum.personen[e]) ? baum.familien[id] : []));
+  for (const familien of [ohneEltern, ...eltern.map((e) => familienVon(baum, e))]) {
     for (const familie of familien) {
-      for (const kind of kinderVon(baum, familie)) {
-        if (kind.id !== person.id && !gefunden.has(kind.id)) {
-          gefunden.set(kind.id, { person: kind, halb: familie.id !== eigene });
-        }
+      for (const kind of alleKinderVon(baum, familie)) {
+        if (kind.id === person.id || gefunden.has(kind.id)) continue;
+        const gemeinsame = eltern.filter((e) => alleElternVon(baum, kind).includes(e));
+        const arten = gemeinsame.map((e) => nichtLeiblich(person, e.id) ?? nichtLeiblich(kind, e.id));
+        const art = arten.every(Boolean) ? arten[0] : undefined;
+        gefunden.set(kind.id, { person: kind, halb: !art && !sindVollgeschwister(baum, person, kind), ...(art && { art }) });
       }
     }
   }
@@ -182,14 +235,14 @@ function jahreWort(jahre: number): string {
 export function nachkommenIds(baum: Stammbaum, startId: string): Set<string> {
   return sammle(startId, (id) => {
     const person = baum.personen[id];
-    return person ? familienVon(baum, person).flatMap((f) => f.kinderIds) : [];
+    return person ? familienVon(baum, person).flatMap((f) => [...f.kinderIds, ...weitereKinderVon(baum, f).map((k) => k.id)]) : [];
   });
 }
 
 export function vorfahrenIds(baum: Stammbaum, startId: string): Set<string> {
   return sammle(startId, (id) => {
     const person = baum.personen[id];
-    return person ? elternVon(baum, person).map((p) => p.id) : [];
+    return person ? alleElternVon(baum, person).map((p) => p.id) : [];
   });
 }
 

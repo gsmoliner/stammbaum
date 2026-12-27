@@ -10,7 +10,7 @@ import { kurzName, lebensjahre } from "@/model/abfragen";
 import { berechneFilm } from "@/model/film";
 import { alleVornamen, erbfolge, laengsteKette, verschwundene, vornamenVon, type Erbe, type Name } from "@/model/namenserbe";
 import type { Person } from "@/model/typen";
-import { useStand } from "@/stand/kontext";
+import { useBaumsicht } from "@/lib/baumsicht";
 import { useGemerkt } from "@/stand/weg";
 
 const REITER = { alle: "Alle Namen", verschwunden: "Verschwunden" } as const;
@@ -35,7 +35,7 @@ const ROLLE: Record<Person["geschlecht"], string[]> = { m: ["Vater", "Opa", "Uro
 
 /** Wie ein Vorname durch die Generationen weitergegeben wurde. */
 export function Vornamen({ person }: { person: Person }) {
-  const { baum } = useStand();
+  const baum = useBaumsicht();
   const schmal = useSchmal();
   const [vornamen, setzeVornamen] = useGemerkt("vornamen", 1);
   const alle = vornamen > 1;

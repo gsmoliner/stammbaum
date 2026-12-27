@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.87.0 | 2026-12-27 | Eltern können leiblich, Adoptiv-, Stief- oder Pflegeeltern sein, für Vater und Mutter einzeln, und es gibt ein zweites Elternpaar. Im Baum und in den Schaubildern gestrichelt mit Bezeichnung, mit einem Schalter zum Ausblenden. Steht auch bei „Wie verwandt?“, im Familienbuch und in der GED-Datei; Gäste sehen es nur bei Verstorbenen |
 | 0.86.0 | 2026-12-27 | Eigenes Feld „Hobby“: Stand es als eigene Zeile beim Beruf, übernimmt es die App von selbst, mit Hinweis auf der Startseite und „Zurücknehmen“. Personenseite aufgeräumt: „Vorlesen“ steht neben der Überschrift, alle Überschriften sind gleich groß, der Wohnort ist so gut lesbar wie der Rest, und „Zur Stammperson“ fehlt, wenn man schon dort ist |
 | 0.85.0 | 2026-12-27 | Personenseite und Bearbeiten am Computer schlanker: Kopf rund ein Drittel niedriger, darunter eine Zeile mit „Wie verwandt?“, „Älteste Vorfahren“, „Diashow“, „Drucken“, „FamilySearch“ und „Mehr“ statt des Kastens rechts unten; Fotos und Dokumente mit kleineren Vorschaubildern und den Knöpfen neben der Überschrift; beim Bearbeiten drei Felder nebeneinander. Die Schrift zum Lesen bleibt gleich groß, am Handy bleibt alles wie bisher |
 | 0.84.1 | 2026-12-27 | Der Hinweis „… Rückgängig“ nach einer Änderung steht am Computer jetzt oben neben „Zurück zu …“, das Menü bewegt sich dabei nicht mehr |

@@ -120,6 +120,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Freitext. Die App erkennt das Format und zeigt, wie sie es verstanden hat.
 - Orte mit Vorschlägen aus bereits verwendeten Orten.
 - Familie: Heirat, Scheidung und Notiz, Kinder umreihen, falsche Verknüpfungen lösen (die Person bleibt).
+- **Stief-, Adoptiv- und Pflegeeltern:** auf der Personenseite und beim Bearbeiten unter den Eltern, für Vater und Mutter einzeln (leiblich, adoptiv, Stief-,
+  Pflege-, nicht bekannt). Ein zweites Elternpaar lässt sich dazu eintragen oder aus vorhandenen Paaren wählen; man legt fest, welches im Baum steht.
+  - Im Baum, im ganzen Stammbaum, am Poster und in den Schaubildern gestrichelt mit Bezeichnung, das zweite Paar steht im Baum daneben.
+  - Schalter „Stief-, Adoptiv- und Pflegeeltern zeigen“, zu Beginn ein, je Gerät gemerkt, unter „Anzeige“ und direkt am Baum. Aus: nur das Paar für den
+    Baum, ohne Hinweis. Die Personenseite zeigt immer alles.
+  - Gäste sehen es nur, wenn das Kind und diese Eltern verstorben sind.
 - **Hobby** hat ein eigenes Feld. Stand es als eigene Zeile „Hobby …“ beim Beruf, übernimmt es die App einmal von selbst; die Startseite sagt es und
   bietet „Zurücknehmen“ an. Gäste sehen es nur bei Verstorbenen.
 - Selten gebrauchte Angaben (Uhrzeit, Alter, Telefon, Anmerkung) erst nach „Mehr Angaben“.

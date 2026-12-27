@@ -1,4 +1,4 @@
-import { elternVon, familienVon, geschwisterVon, kinderVon, partnerIn } from "@/model/abfragen";
+import { alleElternVon, alleKinderVon, familienVon, geschwisterVon, partnerIn } from "@/model/abfragen";
 import type { Person, Stammbaum } from "@/model/typen";
 
 const LAENGE = 340;
@@ -13,8 +13,8 @@ export function diashow(baum: Stammbaum, start: Person, hatBild: (p: Person) => 
     const familien = familienVon(baum, p);
     const naechste = [
       ...familien.flatMap((f) => partnerIn(baum, f, p) ?? []),
-      ...familien.flatMap((f) => kinderVon(baum, f)),
-      ...elternVon(baum, p),
+      ...familien.flatMap((f) => alleKinderVon(baum, f)),
+      ...alleElternVon(baum, p),
       ...geschwisterVon(baum, p).map((g) => g.person),
     ];
     for (const n of naechste) if (!gesehen.has(n.id)) reihe.push((gesehen.add(n.id), n));
