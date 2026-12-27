@@ -22,7 +22,7 @@ import {
   type Verwandtschaft,
 } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
-import { uebernimmAntwort, type Heiratsantwort } from "@/model/heirat";
+import { uebernimmAntwort, zweiterPartner, type Heiratsantwort } from "@/model/heirat";
 import type { Elternart, Geschlecht, Person, Stammbaum } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 
@@ -75,7 +75,7 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
     [baum, bezug],
   );
 
-  const gegenueber = bezug && zweiterPartner(baum, bezug);
+  const gegenueber = bezug && zweiterPartner(baum, bezug.person, bezug.art, bezug.weitere);
   const [heirat, setzeHeirat] = useState<Heiratsantwort>({});
   // Bei einem Paar kommt vor dem Eintragen noch die Frage nach der Heirat.
   const [gewaehlt, setzeGewaehlt] = useState<Person>();
@@ -210,16 +210,6 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
       </DialogContent>
     </Dialog>
   );
-}
-
-/** Mit wem die neue Person ein Paar bildet: beim Partner die Person selbst, bei einem Elternteil der andere. */
-function zweiterPartner(baum: Stammbaum, { person, art, weitere }: Bezug): Person | undefined {
-  if (art === "partner") return person;
-  if (art === "kind") return undefined;
-  const familie = baum.familien[(weitere ? person.weitereElternFamilieId : person.elternFamilieId) ?? ""];
-  if (!familie || ereignis(familie, "heirat") || ereignis(familie, "scheidung")) return undefined;
-  const [einziger, ...rest] = partnerIds(familie);
-  return einziger && !rest.length ? baum.personen[einziger] : undefined;
 }
 
 function vorgabe(bezug: Props["bezug"]): Geschlecht {

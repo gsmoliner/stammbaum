@@ -68,7 +68,7 @@ test("Mitbau-Link: ganzer Zweig mit Foto, nichts kommt ohne Abnicken hinein, Ge√
   await gast.getByRole("main").getByRole("link", { name: "Stammbaum", exact: true }).click();
 
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
-  const trageEin = async (rolle: "Mutter" | "Vater", vorname: string, nachname: string, geburt: string, foto = false) => {
+  const trageEin = async (rolle: "Mutter" | "Vater", vorname: string, nachname: string, geburt: string, foto = false, verheiratet = "") => {
     await gast.getByRole("button", { name: new RegExp(`^${rolle} hinzuf√ºgen`) }).first().click();
     const fenster = gast.getByRole("dialog", { name: `${rolle} eintragen` });
     await expect(fenster.getByLabel("Dein Name")).toHaveCount(0);
@@ -80,6 +80,14 @@ test("Mitbau-Link: ganzer Zweig mit Foto, nichts kommt ohne Abnicken hinein, Ge√
       await expect(fenster.getByRole("img", { name: /^Foto 1 zu/ })).toBeVisible();
       await pruefeLesbarkeit(gast);
       await bild(gast, "4-eintragen");
+    }
+    await expect(fenster.getByRole("radio")).toHaveCount(verheiratet ? 3 : 0);
+    if (verheiratet) {
+      await fenster.getByLabel("Ja", { exact: true }).check();
+      await fenster.getByLabel("Datum der Hochzeit").fill(verheiratet);
+      await fenster.getByLabel(`Wie hie√ü ${vorname} danach?`).selectOption({ label: "Testmann" });
+      await pruefeLesbarkeit(gast);
+      await bild(gast, "4-heirat");
     }
     await fenster.getByRole("button", { name: "Abschicken" }).click();
     await expect(fenster).toHaveCount(0, { timeout: 15_000 });
@@ -99,7 +107,7 @@ test("Mitbau-Link: ganzer Zweig mit Foto, nichts kommt ohne Abnicken hinein, Ge√
   await bild(gast, "5-neue-person-bruder");
   await gast.getByRole("main").getByRole("link", { name: "Stammbaum", exact: true }).click();
   await trageEin("Vater", "Zacharias", "Testmann", "1810");
-  await trageEin("Mutter", "Xenia", "Quendler", "1815");
+  await trageEin("Mutter", "Xenia", "Quendler", "1815", false, "1838");
   await expect(kaestchen("Xenia Quendler")).toBeVisible();
   await pruefeLesbarkeit(gast);
   await expect(gast.getByText("Danke! Dein Eintrag")).toHaveCount(0, { timeout: 10_000 });
@@ -120,7 +128,7 @@ test("Mitbau-Link: ganzer Zweig mit Foto, nichts kommt ohne Abnicken hinein, Ge√
   await page.goto("./");
   await page.reload();
   await expect(page.getByText("Neu von Martin:")).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(/3 Personen, 1 Foto, 1 (Angabe|√Ñnderung)/).first()).toBeVisible();
+  await expect(page.getByText(/3 Personen, 1 Foto, (2 Angaben, 1 √Ñnderung|3 Angaben)/).first()).toBeVisible();
   expect(personen()).toHaveLength(31);
   await pruefeLesbarkeit(page);
   await bild(page, "7-start-mutter");
@@ -132,7 +140,7 @@ test("Mitbau-Link: ganzer Zweig mit Foto, nichts kommt ohne Abnicken hinein, Ge√
   await bild(page, "8-durchsehen-ganz", true);
   await page.getByRole("checkbox", { name: /Xenia Quendler/ }).uncheck();
   await page.getByRole("button", { name: /^2 Personen, 1 Foto.* √ºbernehmen$/ }).click();
-  await expect(page.getByRole("checkbox", { name: /Zacharias Testmann/ })).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.getByRole("checkbox", { name: /^Zacharias Testmann/ })).toHaveCount(0, { timeout: 20_000 });
   await expect.poll(() => personen().length, { timeout: 15_000 }).toBe(33);
   expect(personen().find((p) => p.vorname === "Berta")!.medienIds).toHaveLength(1);
 
@@ -167,7 +175,8 @@ test("Mitbau-Link: ganzer Zweig mit Foto, nichts kommt ohne Abnicken hinein, Ge√
 
   // Zur√ºcknehmen kann er nur, was noch wartet.
   await zuNeuer(/Xenia Quendler/);
-  await gast.getByRole("button", { name: "Zur√ºcknehmen" }).click();
+  // Die Hochzeit h√§ngt an ihr und geht mit.
+  await gast.getByRole("listitem").filter({ hasText: "Mutter: Xenia Quendler" }).getByRole("button", { name: "Zur√ºcknehmen" }).click();
   await gast.getByRole("dialog").getByRole("button", { name: "Zur√ºcknehmen" }).click();
   await expect(gast.getByLabel("Von dir, wird gepr√ºft")).toHaveCount(0);
   await page.goto("./");
