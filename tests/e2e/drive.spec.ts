@@ -175,9 +175,9 @@ test("zwei Geräte ändern zugleich: Verschiedenes kommt zusammen, bei Widerspru
 
   const beruf = async (text: string) => {
     await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
-    await oeffneAbschnitt(page, "Beruf und Hobby");
+    await oeffneAbschnitt(page, "Beruf, Hobby, Religion");
     await page.getByRole("textbox", { name: "Beruf", exact: true }).fill(text);
-    await page.getByRole("button", { name: "Speichern" }).filter({ visible: true }).first().click();
+    await page.getByRole("button", { name: "Fertig", exact: true }).filter({ visible: true }).first().click();
     await expect(titel(page, "Lena")).toBeVisible();
   };
   const lena = (b: Fremd) => Object.values(b.personen).find((p) => p.vorname === "Lena")!;
@@ -391,7 +391,7 @@ test("Hobby: kommt vom Beruf in ein eigenes Feld, meldet sich und lässt sich zu
   const lebenslauf = page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name: "Lebenslauf" }) }).last();
   await expect(lebenslauf.locator("dt", { hasText: "Hobby" }).locator("+ dd")).toHaveText("Drachenbau");
   await page.getByRole("main").getByRole("link", { name: "Bearbeiten", exact: true }).filter({ visible: true }).click();
-  await oeffneAbschnitt(page, "Beruf und Hobby");
+  await oeffneAbschnitt(page, "Beruf, Hobby, Religion");
   await expect(page.getByLabel("Hobby", { exact: true })).toHaveValue("Drachenbau");
   await pruefeLesbarkeit(page);
   await page.goto("./#/");
@@ -405,7 +405,7 @@ test("Vulgoname beim Bearbeiten, mitgetipptes „vlg.“ zählt nicht", async ({
   await page.goto("./#/person/p_monika/bearbeiten?abschnitt=name");
   await page.getByLabel("Vulgoname (Hofname)").fill("vlg. Hofbauer");
   await pruefeLesbarkeit(page);
-  await page.getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("button", { name: "Fertig", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Monika .* vlg\. Hofbauer$/ })).toBeVisible();
 });
 

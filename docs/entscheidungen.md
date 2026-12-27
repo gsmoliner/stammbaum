@@ -294,3 +294,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-27 | Bedienung genauer aufzeichnen, auch Mausbewegung, für die Analyse statt zum Lesen | Vom Verwalter gewünscht. Zweimal je Sekunde mit dem Namen des Knopfs darunter zeigt Suchwege; jeden Punkt aufzuzeichnen brächte nur Menge. |
 | 2026-12-27 | Der Hinweis erscheint nach der Erweiterung noch einmal | Wer nur Klicks erwartet hat, soll von der Mausbewegung wissen und ausschalten können. |
 | 2026-12-27 | Tage werden im Browser verkleinert und einzeln geholt | Spart Platz und passt meist noch in die 64 KB, die beim Schließen durchgehen. Alle Tage auf einmal zu entschlüsseln, überschritte die Rechenzeit des kostenlosen Dienstes. |
+| 2026-12-27 | „Weiter: …“ speichert jeden Abschnitt gleich, ein Klick in der Liste nicht | Vom Verwalter gewünscht: der Reihe nach eintragen, ohne etwas zu verlieren. Wer nur nachsieht, soll nichts auslösen; davor schützt weiter die Rückfrage beim Weggehen. |
+| 2026-12-27 | Ändert sich die Person, während das Formular offen ist, übernimmt es alles, was dort nicht angefangen ist | Sonst stünde nach „Weiter“ und „Rückgängig“ noch das Zurückgenommene im Formular. |
+| 2026-12-27 | In der Familie ein Fenster je Thema statt eines für alles | Die langen Beschriftungen sagten nicht, was sich öffnet, und „Lösen“ stand neben Heirat und Notiz. |
+| 2026-12-27 | Die Hand als Mauszeiger kommt aus einer Regel in `src/index.css` | Tailwind zeigt bei Knöpfen den Pfeil; einzeln gesetzt, fehlte sie bei den meisten. |

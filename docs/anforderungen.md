@@ -130,10 +130,14 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   hinzugefügte, leere Zeile zählt nicht als Änderung.
 - **Doppelklick zählt einmal** bei Links, „Zurück“, Aufklappern, Umschaltern und Knöpfen, die eine Zeile hinzufügen. Der zweite Klick trifft auch nichts,
   was nach dem ersten neu an der Stelle steht. Pfeile zum Blättern und Vergrößern nehmen jeden Klick.
-- Ein Formular je Person, gezeigt wird immer nur ein Abschnitt (Name · Leben · Familie · Geschichte · Fotos · Beruf und Hobby ·
-  Namensänderungen · Kirchenbuch · Vertrauliches und Gäste). Die Liste der Abschnitte steht am PC links und nennt je Abschnitt, was
-  schon eingetragen ist, sonst „Noch leer“; am Handy kommt zuerst die Liste, „Alle Abschnitte“ führt dorthin zurück.
-- Eingaben bleiben beim Wechseln stehen, „Speichern“ gilt für alle Abschnitte. Bei Familie und Fotos steht „Wird sofort gespeichert“.
+- „Bearbeiten“ steht auch bei Familie und Fotos (sobald es welche gibt) und unter den Angaben zu Beruf, Hobby, Religion. Ist der Kopf der
+  Personenkarte aus dem Bild gerollt, bleibt oben eine schmale Leiste mit Bild, Name, „Bearbeiten“ und am PC „Stammbaum“.
+- Ein Formular je Person, gezeigt wird immer nur ein Abschnitt, vom Wichtigsten zum Seltensten (Name samt Namensänderungen · Leben ·
+  Familie · Beruf, Hobby, Religion · Fotos · Lebensgeschichte · Kirchenbuch · Vertrauliches und Gäste). Die Liste der Abschnitte steht am
+  PC links und nennt je Abschnitt, was schon eingetragen ist (mit Häkchen), sonst „Noch leer“; am Handy kommt zuerst die Liste, „Alle Abschnitte“ führt dorthin zurück.
+- **Durchleitung:** „Weiter: …“ speichert und öffnet den nächsten Abschnitt, „Fertig“ speichert alles und schließt. Fehlt eine Pflichtangabe, bleibt
+  man dort und sieht, was. „Verwerfen“ gilt nur für das seit dem letzten Speichern Geänderte.
+- Wer in der Liste einen anderen Abschnitt anklickt, speichert noch nicht; die Eingaben bleiben stehen. Bei Familie und Fotos steht „Wird sofort gespeichert“.
 - Unter „Leben“ stehen die Geburt und was eingetragen ist; Taufe, Tod, Begräbnis und weitere Ereignisse kommen mit einem Knopf dazu.
 - Am PC drei Felder nebeneinander, bei den Größen bis „Mittel“ niedrigere Felder und Knöpfe; am Handy bleiben sie groß zum Tippen.
 - Aus der Personenkarte direkt: „Vater/Mutter/Partner/Kind hinzufügen“ (neue oder vorhandene Person).
@@ -144,7 +148,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Unscharfe Daten** frei eingeben: „1922“, „4.5.1922“, „um 1900“, „vor 1750“, „zwischen 1800 und 1810“,
   Freitext. Die App erkennt das Format und zeigt, wie sie es verstanden hat.
 - Orte mit Vorschlägen aus bereits verwendeten Orten.
-- Familie: Heirat, Scheidung und Notiz, Kinder umreihen, falsche Verknüpfungen lösen (die Person bleibt).
+- Familie: Jeder Knopf öffnet nur sein Thema: „Heirat“ (Scheidung auf Knopfdruck), „Notiz“, „Kinder ordnen“ bzw. „Geschwister ordnen“, „Art der
+  Elternschaft“. „Verbindung lösen“ steht abseits neben der Überschrift, dort wählt man, wer nicht dazugehört (die Person bleibt).
+- Fehlt bei einem Elternteil das Geschlecht, steht darunter „Vater oder Mutter?“, ein Klick trägt es ein.
+- „Geschwister“ fügt den eigenen Eltern ein Kind hinzu; der Knopf steht da, sobald ein Elternteil eingetragen ist.
 - **Stief-, Adoptiv- und Pflegeeltern:** auf der Personenseite und beim Bearbeiten unter den Eltern, für Vater und Mutter einzeln (leiblich, adoptiv, Stief-,
   Pflege-, nicht bekannt). Ein zweites Elternpaar lässt sich dazu eintragen oder aus vorhandenen Paaren wählen; man legt fest, welches im Baum steht.
   - Im Baum, im ganzen Stammbaum, am Poster und in den Schaubildern gestrichelt mit Bezeichnung, das zweite Paar steht im Baum daneben.
@@ -467,7 +474,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Gäste sehen weder Höfe noch Vermögen. Die Datei für andere Programme enthält die Höfe nicht, die Sicherung schon.
 
 ### Namensänderungen
-- Eigener Abschnitt „Namensänderungen“ beim Bearbeiten: neuer Nachname, Anlass (Heirat, Scheidung, Adoption, amtliche
+- Beim Bearbeiten im Abschnitt „Name“ unter dem Geburtsnamen: neuer Nachname, Anlass (Heirat, Scheidung, Adoption, amtliche
   Änderung, andere Schreibweise oder nicht bekannt), Datum; mehrere möglich. „Weitere Namen“ bleibt für alles Freie.
 - Wird bei einem Paar eine Heirat neu eingetragen, fragt der Dialog für beide „Wie hieß … danach?“: wie bisher, Name des
   anderen, Doppelname oder nicht bekannt. Nichts ist vorausgewählt; bestehende Paare bleiben unverändert.
