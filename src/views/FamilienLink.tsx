@@ -40,7 +40,7 @@ export function FamilienLink() {
   const person = id ? baum.personen[id] : undefined;
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
-    <div className="linkblatt mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 print:p-0">
+    <div className="linkblatt mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 print:p-0">
       <div className="print:hidden">
         <h1 className="text-3xl font-semibold sm:text-4xl">{id ? `Zweig ${person ? kurzName(person) : "einer gelöschten Person"} teilen` : "Familien-Link"}</h1>
         <p className="mt-2 text-lg">

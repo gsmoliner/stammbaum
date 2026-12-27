@@ -37,7 +37,7 @@ export function AllePersonen() {
   const anzahl = abschnitte.reduce((n, a) => n + a.personen.length, 0);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
       <h1 className="text-4xl font-semibold">Alle Personen</h1>
       {!name && !hof && angesehen.length > 0 && (
         <section aria-labelledby={`${id}-zuletzt`} className="mt-5 rounded-xl border bg-card p-4 shadow-sm kompakt:mt-4 kompakt:p-3">

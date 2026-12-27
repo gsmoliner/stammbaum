@@ -54,15 +54,16 @@ interface LeisteProps {
   zahl?: string;
   children?: ReactNode;
   erklaerung?: ReactNode;
+  className?: string;
 }
 
 /** Am Computer über allen drei Ansichten: alles in einer Zeile, die Zeichenerklärung nur auf Wunsch. */
-export function Baumleiste({ aktiv, person, zahl, children, erklaerung }: LeisteProps) {
+export function Baumleiste({ aktiv, person, zahl, children, erklaerung, className }: LeisteProps) {
   const offen = useErklaerung();
   const id = useId();
   return (
-    <div data-baumleiste="" data-voll={aktiv === "ganz" ? "" : undefined} className="@container">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div data-baumleiste="" data-voll={aktiv === "ganz" ? "" : undefined} className={cn("@container", className)}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 flach:gap-x-2">
         <Baumumschalter aktiv={aktiv} personId={person.id} />
         <Titel person={person} zahl={zahl} ganz={aktiv === "ganz"} />
         {children}
@@ -145,11 +146,12 @@ export function Baumsuche({ onWahl, nurSymbol, ohne }: { onWahl: (p: Person) => 
         variant={nurSymbol ? "ghost" : "outline"}
         size={nurSymbol ? "icon" : "default"}
         aria-label={nurSymbol ? "Im Baum suchen" : undefined}
-        className={nurSymbol ? "shrink-0" : "border-input bg-card schlank:h-9 print:hidden"}
+        title={nurSymbol ? undefined : "Im Baum suchen"}
+        className={nurSymbol ? "shrink-0" : "border-input bg-card schlank:h-9 print:hidden flach:eng:px-3"}
         onClick={() => setzeOffen(true)}
       >
         <Search aria-hidden="true" />
-        {!nurSymbol && "Im Baum suchen"}
+        {!nurSymbol && <span className="flach:eng:sr-only">Im Baum suchen</span>}
       </Button>
       <SuchDialog titel="Im Baum suchen" hinweis="Vorname, Nachname, Rufname oder Geburtsname." offen={offen} onOffen={setzeOffen} ohne={ohne} onWahl={onWahl} />
     </>

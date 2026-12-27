@@ -61,7 +61,7 @@ export function Posterdruck() {
   const zuLang = format === "rolle" && Math.max(poster.seite.breite, poster.seite.hoehe) > LAENGSTE_SEITE;
   const { breite, hoehe } = poster.seite;
   return (
-    <div className="poster mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 lg:py-10 kompakt:py-5 print:m-0 print:max-w-none print:p-0">
+    <div className="poster mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5 print:m-0 print:max-w-none print:p-0">
       <style>{`@page poster { size: ${breite}mm ${hoehe}mm; margin: 0; }`}</style>
       <div className="print:hidden">
         <h1 className="text-3xl font-semibold sm:text-4xl">Als Poster drucken</h1>

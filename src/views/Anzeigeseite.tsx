@@ -34,7 +34,7 @@ const punkt = "size-5 shrink-0 accent-primary";
 export function Anzeigeseite() {
   const { farben, groesse } = useAnzeige();
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
       <h1 className="text-4xl font-semibold">Anzeige</h1>
       <p className="mt-2 text-lg">Gilt sofort und nur auf diesem Gerät. Andere sehen den Stammbaum weiter so, wie sie es eingestellt haben.</p>
       <Kasten titel="Größe">

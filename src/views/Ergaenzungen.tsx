@@ -20,7 +20,7 @@ export function Ergaenzungen() {
   const { drive, beispiel } = useStand();
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Ergänzungen</h1>
       <p className="mt-2 text-lg">Bitte Verwandte, fehlende Angaben selbst einzutragen. Den Link dafür findest du auf jeder Personenkarte unter „Um Ergänzung bitten“. Hier landet auch, was Gäste im Familien-Link vorschlagen.</p>
       {drive && verbunden ? (

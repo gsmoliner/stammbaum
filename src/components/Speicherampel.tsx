@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router";
 import { Button } from "@/components/ui/button";
 import { angemeldet as istAngemeldet, beobachteZugang } from "@/drive/anmeldung";
 import { useOnline } from "@/lib/online";
+import { useFlach } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import { useStand } from "@/stand/kontext";
 
@@ -14,7 +15,10 @@ interface Ampel {
   /** Für die Seitenleiste in einer Zeile. Fehlt sie, steht dort alles. */
   kurz?: string;
   symbol?: LucideIcon;
-  knopf?: { text: string; tu: () => void };
+  /** `wort`: für die Zeile bei wenig Höhe, muss in `text` vorkommen. */
+  knopf?: { text: string; wort: string; tu: () => void };
+  /** Bei wenig Höhe in der Seitenleiste eine Zeile mit Knopf. Fehlt sie, steht dort alles. */
+  zeile?: string;
 }
 
 /** Was der Nutzer über das Speichern wissen muss: zuerst dieser Browser, dann Google Drive samt Fotos. */
@@ -25,15 +29,15 @@ function useAmpel(): Ampel | undefined {
   const online = useOnline();
   const angemeldet = useSyncExternalStore(beobachteZugang, istAngemeldet);
   if (beispiel || gast) return undefined;
-  const nochmal = { text: "Jetzt sichern", tu: speichereNochmal };
+  const nochmal = { text: "Jetzt sichern", wort: "Sichern", tu: speichereNochmal };
   if (speicherstand === "fehler") return { farbe: "rot", titel: "Nicht gespeichert", zusatz: "Bitte lass das Fenster offen.", knopf: nochmal };
   if (speicherstand !== "gespeichert" || !drive || drive.stand === "speichert") return { farbe: "gelb", titel: "Wird gespeichert …" };
   if (drive.stand === "verbindet") return { farbe: "gelb", titel: "Verbinde mit Google …" };
 
   // Beim Verbinden kann eine neuere Fassung kommen; ein offenes Formular ginge dabei verloren.
   const imFormular = pathname.endsWith("/bearbeiten");
-  const verbinde = (text: string) => (imFormular ? undefined : { text, tu: drive.verbinde });
-  if (!drive.email) return { farbe: "rot", titel: "Nur in diesem Browser", zusatz: "Noch nicht in Google Drive gesichert.", knopf: verbinde("In Google Drive sichern") };
+  const verbinde = (text: string, wort: string) => (imFormular ? undefined : { text, wort, tu: drive.verbinde });
+  if (!drive.email) return { farbe: "rot", titel: "Nur in diesem Browser", zusatz: "Noch nicht in Google Drive gesichert.", knopf: verbinde("In Google Drive sichern", "Sichern"), zeile: "Nur im Browser" };
 
   const offen = [
     drive.offen && (drive.anzahl ? (drive.anzahl === 1 ? "1 Änderung" : `${drive.anzahl} Änderungen`) : "Änderungen"),
@@ -54,16 +58,17 @@ function useAmpel(): Ampel | undefined {
   }
   if (drive.stand === "konflikt" && !drive.fehler) return { farbe: "gelb", titel: "Wird zusammengeführt …", zusatz: imFormular ? "Speichere zuerst dieses Formular." : undefined };
   const gestoert = drive.stand === "fehler" || drive.stand === "konflikt";
-  const wieder = gestoert ? nochmal : verbinde(offen ? "Jetzt sichern" : "Wieder verbinden");
+  const wieder = gestoert ? nochmal : (offen ? verbinde("Jetzt sichern", "Sichern") : verbinde("Wieder verbinden", "Verbinden"));
   if (!offen) {
-    if (gestoert) return { ...gesichert, zusatz: "Google Drive antwortet gerade nicht wie erwartet.", knopf: { ...nochmal, text: "Noch einmal versuchen" } };
-    return { ...gesichert, zusatz: `Für neue Änderungen bitte wieder verbinden.${imFormular ? " Speichere zuerst dieses Formular." : ""}`, knopf: wieder };
+    if (gestoert) return { ...gesichert, zusatz: "Google Drive antwortet gerade nicht wie erwartet.", knopf: { ...nochmal, text: "Noch einmal versuchen", wort: "Versuchen" } };
+    return { ...gesichert, zusatz: `Für neue Änderungen bitte wieder verbinden.${imFormular ? " Speichere zuerst dieses Formular." : ""}`, knopf: wieder, zeile: "Alles gesichert" };
   }
   return {
     farbe: "rot",
     titel: "Noch nicht in Google Drive",
     zusatz: `${offen} offen, bisher nur auf diesem Gerät.${imFormular ? " Speichere zuerst dieses Formular." : ""}`,
     knopf: wieder,
+    zeile: "Nicht gesichert",
   };
 }
 
@@ -94,6 +99,7 @@ const FARBE = {
 export function Speicherampel({ nurRot, knapp, className }: { nurRot?: boolean; knapp?: boolean; className?: string }) {
   const ampel = useAmpel();
   const { drive } = useStand();
+  const flach = useFlach();
   // Ohne Internet sagt das schon der Text darüber.
   const fehler = useOnline() ? drive?.fehler : undefined;
   if (!ampel || (nurRot && ampel.farbe !== "rot" && !fehler)) return null;
@@ -105,6 +111,15 @@ export function Speicherampel({ nurRot, knapp, className }: { nurRot?: boolean; 
         <Symbol aria-hidden="true" className="size-6 shrink-0" />
         <span aria-hidden="true" className="font-semibold">{ampel.kurz}</span>
         <span className="sr-only">{alles}</span>
+      </div>
+    );
+  }
+  if (knapp && flach && ampel.zeile && ampel.knopf && !fehler) {
+    return (
+      <div title={alles} data-dicht="" className={cn("flex items-center gap-2 rounded-xl border-2 py-1 pr-1 pl-2 leading-tight", FARBE[ampel.farbe], className)}>
+        <Symbol aria-hidden="true" className="size-5 shrink-0" />
+        <p role="status" className="min-w-0 flex-1 font-semibold"><span aria-hidden="true">{ampel.zeile}</span><span className="sr-only">{alles}</span></p>
+        <Button variant={ampel.farbe === "rot" ? "default" : "outline"} className={cn("px-2.5", ampel.farbe !== "rot" && "border-input bg-card")} aria-label={ampel.knopf.text} onClick={ampel.knopf.tu}>{ampel.knopf.wort}</Button>
       </div>
     );
   }

@@ -40,7 +40,7 @@ export function Auswertung() {
     if (sucht && ladeListe) void ladeListe().then((s) => setzeCode((c) => c ?? s?.code), () => {}).finally(() => setzeSucht(false));
   }, [sucht, ladeListe]);
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Auswertung</h1>
       <p className="mt-2 text-lg">Wie die App bedient wird und was besser werden soll. Namen und Inhalte aus dem Stammbaum sind nicht dabei.</p>
       {code ? (

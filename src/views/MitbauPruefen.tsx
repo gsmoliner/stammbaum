@@ -27,7 +27,7 @@ export function MitbauPruefen() {
   const [name, setzeName] = useState(vertrauter?.name);
   if (vertrauter && vertrauter.name !== name) setzeName(vertrauter.name);
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">{name ? `Neu von ${name}` : "Neu vom Mitbauen"}</h1>
       {vertrauter ? <Durchsicht vertrauter={vertrauter} /> : (
         <>

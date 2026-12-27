@@ -35,7 +35,7 @@ export function Familienbuch() {
   const alle = useMemo(() => (person ? buchkapitel(baum, person, umfang) : []), [baum, person, umfang]);
   if (!person && ganzer.personen[id]) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
         <h1 className="text-3xl font-semibold sm:text-4xl">Familienbuch</h1>
         <p className="mt-2 mb-6 text-lg">{kurzName(ganzer.personen[id])} ist für Gäste ausgeblendet und kommt daher in kein Buch. Das lässt sich unter „Bearbeiten“ ändern.</p>
         <Personenwahl ohne={[id]} onWahl={(p) => void navigiere(`/buch/${p.id}`)} />
@@ -53,7 +53,7 @@ export function Familienbuch() {
   const titel = umfang === "person" ? vollerName(person) : `Die ${umfang === "vorfahren" ? "Vorfahren" : "Nachkommen"} von ${kurzName(person)}`;
 
   return (
-    <div className="buch mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 print:max-w-none print:p-0">
+    <div className="buch mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 print:max-w-none print:p-0">
       <div className="print:hidden">
         <h1 className="text-3xl font-semibold sm:text-4xl">Familienbuch</h1>
         <p className="mt-2 text-lg">Zum Ausdrucken oder als PDF. Unten siehst du, was im Buch steht.</p>

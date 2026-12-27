@@ -37,7 +37,7 @@ function Seite({ name }: { name: string }) {
 
   if (!hof && !abschnitte.length && !weitere.length) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14">
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4">
         <h1 className="text-3xl font-semibold">Diesen Hof gibt es nicht mehr</h1>
         <Button asChild className="mt-6"><Link to="/hoefe">Zu allen Höfen</Link></Button>
       </div>
@@ -56,7 +56,7 @@ function Seite({ name }: { name: string }) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 lg:py-12 kompakt:py-5">
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 lg:py-12 flach:py-4 kompakt:py-5">
       <header className="flex flex-wrap items-start gap-4">
         <div className="min-w-[min(100%,16rem)] flex-1">
           <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">{name}</h1>

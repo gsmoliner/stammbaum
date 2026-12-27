@@ -53,6 +53,16 @@
   }
 }
 
+/*
+ * Breites, aber niedriges Fenster, etwa am kleinen Laptop: Leerraum und Leisten rücken zusammen, die Schrift bleibt gleich
+ * groß. Steht nach den anderen, damit es bei gleichem Rang gewinnt; dieselbe Grenze wie `useFlach` in src/lib/schmal.ts.
+ */
+@custom-variant flach {
+  @media screen and (width >= 1024px) and (height < 768px) {
+    @slot;
+  }
+}
+
 /* Zu wenig Höhe für ein geteiltes Menü; gemessen am Menü selbst, damit jede Schriftgröße stimmt. */
 @custom-variant niedrig (@container (height < 19rem));
 

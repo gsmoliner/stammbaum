@@ -40,7 +40,7 @@ export function Startseite() {
   const angesehen = zuletzt.flatMap((id) => baum.personen[id] ?? []);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-6 kompakt:py-5">
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-6 kompakt:py-5 flach:py-4">
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
         <div className="flex min-w-0 items-center gap-3">
           {/* Am PC steht es schon in der Seitenleiste. */}

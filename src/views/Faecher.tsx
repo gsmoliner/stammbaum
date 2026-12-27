@@ -14,7 +14,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { druckmass, useAusschnitt } from "@/lib/ausschnitt";
 import { useBaumsicht } from "@/lib/baumsicht";
 import { schaubildadresse, SCHAUBILDER, type Flaechenart } from "@/lib/schaubilder";
-import { useSchmal } from "@/lib/schmal";
+import { useFlach, useSchmal } from "@/lib/schmal";
 import { kurzName } from "@/model/abfragen";
 import { berechneLeiter, partnerVon } from "@/model/ahnenbilder";
 import type { Baumbild } from "@/model/baumlayout";
@@ -75,6 +75,7 @@ const ANSICHTEN: Record<Flaechenart, Ansicht> = {
 function Bild({ person, art }: { person: Person; art: Flaechenart }) {
   const baum = useBaumsicht();
   const navigiere = useNavigate();
+  const flach = useFlach();
   const schmal = useSchmal();
   const ansicht = ANSICHTEN[art];
   const [generationen, setzeGenerationen] = useGemerkt("generationen", ansicht.generationen.anfang);
@@ -99,7 +100,7 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
   const zahl = { name: "Generationen", kurz: "Gen.", wahl: ansicht.generationen.wahl, wert: generationen, onWert: setzeGenerationen };
 
   return (
-    <div className="flex min-h-[calc(100dvh-var(--kopfzeile)-var(--reiter))] print:min-h-0 flex-col gap-3 p-3 max-lg:gap-2 max-lg:pt-2 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5">
+    <div className="flex min-h-[calc(100dvh-var(--kopfzeile)-var(--reiter))] print:min-h-0 flex-col gap-3 p-3 max-lg:gap-2 max-lg:pt-2 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 flach:gap-2 flach:p-3">
       <Schaubildkopf person={person} art={art} titel={ansicht.titel} zahl={zahl} />
       <div
         ref={flaeche}
@@ -126,13 +127,13 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
         {schmal ? <Zoomknoepfe vergroessere={vergroessere} passeEin={passeEin} /> : <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />}
       </div>
       {/* Unter dem Bild, damit es in jeder Ansicht an derselben Stelle beginnt. */}
-      <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 print:hidden">
+      <div data-dicht={flach ? "" : undefined} className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 flach:min-h-0 print:hidden">
         {moegliche.length > 1 && (
           <NativeSelect aria-label="Partner/in" value={partner!.id} onChange={(e) => setzePartnerId(e.target.value)}>
             {moegliche.map((p) => <NativeSelectOption key={p.id} value={p.id}>mit {kurzName(p)}</NativeSelectOption>)}
           </NativeSelect>
         )}
-        <p className="min-w-0 flex-1 text-lg leading-snug max-lg:text-base">{satz}{gestrichelt && " Gestrichelt: Stief-, Adoptiv- oder Pflegeeltern."}</p>
+        <p className="min-w-0 flex-1 text-lg leading-snug max-lg:text-base flach:text-base">{satz}{gestrichelt && " Gestrichelt: Stief-, Adoptiv- oder Pflegeeltern."}</p>
       </div>
       <Stationsliste station={station} onZu={() => setzeStation(undefined)} />
     </div>

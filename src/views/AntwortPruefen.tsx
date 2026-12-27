@@ -40,7 +40,7 @@ export function AntwortPruefen() {
   }, [verbunden, zugang, geheim, offen, fehler]);
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Antwort prüfen</h1>
       {offen ? (
         <Pruefung {...offen} />

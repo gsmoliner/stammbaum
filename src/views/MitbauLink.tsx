@@ -29,7 +29,7 @@ export function MitbauLink() {
   const { drive, beispiel } = useStand();
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
-    <div className="linkblatt mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5 print:p-0">
+    <div className="linkblatt mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5 print:p-0">
       <div className="print:hidden">
         <h1 className="text-3xl font-semibold sm:text-4xl">Mitbau-Link</h1>
         <p className="mt-2 text-lg">Für jemanden, dem du vertraust: ganze Zweige samt Fotos eintragen, mit Passwort und ohne Google-Konto. Was kommt, siehst du zuerst durch.</p>
