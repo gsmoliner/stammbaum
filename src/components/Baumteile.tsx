@@ -27,6 +27,7 @@ import { andereNamen } from "@/model/namen";
 import type { Elternseite } from "@/model/seiten";
 import type { Person, Stammbaum } from "@/model/typen";
 import { letzterWohnort } from "@/model/wohnort";
+import { Echt } from "@/stand/Echt";
 import { useFoto, useStand } from "@/stand/kontext";
 
 interface LinienProps {
@@ -132,7 +133,7 @@ export function Paare({ bild: { linien }, onFokus }: { bild: Baumbild; onFokus: 
           </button>
         );
       })}
-      {offen && <HeiratFrage familieId={offen} onZu={() => setzeOffen(undefined)} />}
+      {offen && <Echt><HeiratFrage familieId={offen} onZu={() => setzeOffen(undefined)} /></Echt>}
     </>
   );
 }
@@ -453,8 +454,10 @@ interface KaestchenProps {
   /** Am Handy steht der Wohnort nur auf der Personenkarte. */
   ohneWohnort?: boolean;
   gewaehlt: boolean;
-  /** Vom Gast selbst vorgeschlagen, noch nicht übernommen. */
-  offen?: boolean;
+  /** Vorgeschlagen, noch nicht übernommen, mit dem Text dazu. */
+  offen?: string;
+  /** Beim Durchsehen: Diese Person käme neu dazu. */
+  neu?: boolean;
   /** Von der Suche gefunden: deutlicher als gewählt, denn der Blick muss sie erst finden. */
   gefunden?: boolean;
   /** Im leeren Feld: wer es laut Recherche sein könnte. */
@@ -463,7 +466,7 @@ interface KaestchenProps {
   onFokus: () => void;
 }
 
-export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort, gewaehlt, offen, gefunden, vorschlag, onKlick, onFokus }: KaestchenProps) {
+export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort, gewaehlt, offen, neu, gefunden, vorschlag, onKlick, onFokus }: KaestchenProps) {
   const { breite, hoehe } = klein ? KLEINER_KASTEN : KASTEN;
   const lage = { left: kasten.x - breite / 2, top: kasten.y - hoehe / 2, width: breite, height: hoehe };
   // Im Gesamtbild wären die Fotos zu klein, um jemanden zu erkennen.
@@ -514,6 +517,7 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort,
         geschlechtsfarbe(person.geschlecht, istVerstorben(person)),
         person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-md",
         offen && "border-dashed border-baumlinie bg-baumflaeche shadow-none",
+        neu && "border-4 border-neues-rand bg-neues",
         istMitte && "border-4 border-primary bg-primary text-primary-foreground",
         gewaehlt && "ring-4 ring-primary/45",
         gefunden && "z-10 outline-[6px] outline-offset-[6px] outline-primary outline-dashed",
@@ -531,7 +535,7 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort,
             </Fragment>
           ))}
         </span>
-        {offen && <span className={cn("mt-0.5 leading-[1.15]", klein && "text-[16px]")}>von dir, wird geprüft</span>}
+        {offen && <span className={cn("mt-0.5 leading-[1.15]", klein && "text-[16px]")}>{offen}</span>}
         {wohnort && (
           <span className="mt-0.5 flex max-w-full items-center gap-[3px] leading-[1.2]">
             <House aria-hidden="true" className="size-[15px] shrink-0" />
@@ -539,6 +543,7 @@ export function Kaestchen({ kasten, person, seite, istMitte, klein, ohneWohnort,
             <span className="truncate">{wohnort}</span>
           </span>
         )}
+        {neu && <span className="sr-only">, neu</span>}
         {seite && <span className="sr-only">, {SEITENTEXT[seite]}</span>}
         {gefunden && <span className="sr-only">, gefunden</span>}
       </span>

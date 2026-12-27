@@ -35,6 +35,15 @@ export function Gastseite() {
         {gast && ` · Stand: ${zeigeZeitpunkt(gast.zeit)}`}
       </p>
 
+      {gast?.mitbau && (
+        <section aria-labelledby="mitbauen" className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
+          <h2 id="mitbauen" className="text-2xl font-semibold">Hallo {gast.mitbau.name}, bau mit!</h2>
+          <p className="mt-1">Tippe im Stammbaum auf eine Person und dann auf „+“, um Eltern, Partner oder Kinder einzutragen, auch mit Fotos. An neuen Personen kannst du gleich weiterbauen.</p>
+          <p className="mt-1 text-muted-foreground">Neues steht gestrichelt da, bis es in der Familie jemand durchgesehen hat. Gib diesen Link bitte nicht weiter: Er zeigt auch Geburtsdaten und Orte von Lebenden.</p>
+          <Button asChild className="mt-3"><Link to={person ? `/baum/${person.id}` : "/baum"}><Network aria-hidden="true" />Stammbaum öffnen</Link></Button>
+        </section>
+      )}
+
       {person ? (
         <section aria-labelledby="ich" className="mt-8 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
           <h2 id="ich" className="text-2xl font-semibold">Dein Platz in der Familie</h2>

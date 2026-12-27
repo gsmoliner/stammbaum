@@ -12,18 +12,19 @@ const ZEILE = "flex min-h-14 items-center gap-3 rounded-lg px-2 py-1.5 kompakt:m
 export function PersonenZeile({ person, zusatz, ziel, ende }: { person: Person; zusatz?: ReactNode; ziel?: string; ende?: ReactNode }) {
   // Beim Einlesen gibt es noch keinen geöffneten Stammbaum.
   const mitbauen = useContext(StandKontext)?.mitbauen;
-  if (mitbauen?.eigene.has(person.id)) {
+  const marke = mitbauen?.eigene.has(person.id) && mitbauen.marke(person.id);
+  if (marke && !mitbauen?.weiter) {
     return (
-      <button type="button" onClick={() => mitbauen.zeige(person.id)} className={cn(ZEILE, "w-full cursor-pointer border-2 border-dashed border-baumlinie text-left")}>
+      <button type="button" onClick={() => mitbauen!.zeige(person.id)} className={cn(ZEILE, "w-full cursor-pointer border-2 border-dashed border-baumlinie text-left")}>
         <Bildnis person={person} />
-        <PersonenAngaben person={person} zusatz="von dir, wird geprüft" />
+        <PersonenAngaben person={person} zusatz={marke} />
       </button>
     );
   }
   return (
-    <Link to={ziel ?? `/person/${person.id}`} className={ZEILE}>
+    <Link to={ziel ?? `/person/${person.id}`} className={cn(ZEILE, marke && "border-2 border-dashed border-baumlinie")}>
       <Bildnis person={person} />
-      <PersonenAngaben person={person} zusatz={zusatz} />
+      <PersonenAngaben person={person} zusatz={marke ? <>{zusatz}{zusatz && " · "}{marke}</> : zusatz} />
       {ende}
     </Link>
   );

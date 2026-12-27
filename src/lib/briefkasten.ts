@@ -62,8 +62,8 @@ export const briefkasten = {
       throw e;
     }
   },
-  /** Schlitz eines Familien-Links: anlegen oder verlängern. */
-  oeffneSchlitz: async (id: string, code: string) => void (await rufe(`/familie/${id}`, { method: "PUT", code })),
+  /** Schlitz eines Familien-Links: anlegen oder verlängern. `vertraut`: für einen Mitbau-Link, nimmt mehr und Größeres an. */
+  oeffneSchlitz: async (id: string, code: string, vertraut = false) => void (await rufe(`/familie/${id}${vertraut ? "?vertraut=1" : ""}`, { method: "PUT", code })),
   /** Danach nimmt der Schlitz nichts mehr an; Briefe darin bleiben. */
   schliesseSchlitz: async (id: string, code: string) => void (await rufe(`/familie/${id}`, { method: "DELETE", code })),
   /** Kennungen der wartenden Briefe. */

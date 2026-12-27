@@ -7,8 +7,9 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { abgelaufen, wartet, type Anfrage, type Ergaenzungen as Liste } from "@/drive/ergaenzungen";
+import { abgelaufen, wartetEinzeln, type Anfrage, type Ergaenzungen as Liste } from "@/drive/ergaenzungen";
 import { BriefkastenFehler } from "@/lib/briefkasten";
+import { useVertraute } from "@/lib/vertraute";
 import { kurzName } from "@/model/abfragen";
 import { useStand, type DriveZugang } from "@/stand/kontext";
 
@@ -42,6 +43,7 @@ export function Ergaenzungen() {
 /** `children` steht vor „Erledigt“: Was fertig ist, gehört ans Ende. */
 function Uebersicht({ zugang, children }: { zugang: DriveZugang["ergaenzungen"]; children: ReactNode }) {
   const { baum } = useStand();
+  const vertraute = useVertraute();
   const [stand, setzeStand] = useState<Liste>();
   const [arbeitet, setzeArbeitet] = useState(true);
   const [meldung, setzeMeldung] = useState("");
@@ -94,14 +96,22 @@ function Uebersicht({ zugang, children }: { zugang: DriveZugang["ergaenzungen"];
     return p ? kurzName(p) : "Gelöschte Person";
   };
   const alle = [...stand.anfragen].reverse();
-  const neue = alle.filter(wartet);
+  const neue = alle.filter(wartetEinzeln);
   const offene = alle.filter((a) => !a.antwort);
-  const erledigte = alle.filter((a) => a.erledigt);
+  const erledigte = alle.filter((a) => a.erledigt && !a.vorschlag?.mitbau);
+  // Was abgelehnt wurde, lässt sich noch einmal durchsehen; Übernommenes steht im Änderungsverlauf.
+  const abgelehnte = alle.filter((a) => a.erledigt && a.vorschlag?.mitbau && !a.zurueckgenommen && Object.values(a.entschieden ?? {}).includes("nein"));
   return (
     <>
       {!stand.code && <BriefkastenCode onCode={async (code) => { setzeStand(await zugang.verbinde(code)); setzeMeldung(""); }} />}
       <p role="status" className="mt-4 font-medium">{arbeitet && stand.code ? "Der Briefkasten wird geleert …" : meldung}</p>
       <Kasten titel="Neue Antworten">
+        {vertraute.map((v) => (
+          <p key={v.id} className="flex flex-wrap items-center justify-between gap-2 border-b py-2">
+            <span><strong>Neu von {v.name}</strong> <span className="text-muted-foreground">· {v.kurz}</span></span>
+            <Button asChild><Link to={`/mitbau/${v.id}`} aria-label={`Neues von ${v.name} ansehen`}><Inbox aria-hidden="true" />Ansehen</Link></Button>
+          </p>
+        ))}
         {neue.length ? (
           <ul className="divide-y">
             {neue.map((a) => (
@@ -112,7 +122,7 @@ function Uebersicht({ zugang, children }: { zugang: DriveZugang["ergaenzungen"];
             ))}
           </ul>
         ) : (
-          <p className="text-muted-foreground">Gerade liegt nichts da.</p>
+          !vertraute.length && <p className="text-muted-foreground">Gerade liegt nichts da.</p>
         )}
         {stand.code && <Button variant="outline" className="mt-3" disabled={arbeitet} onClick={() => void tu(zugang.hole)}><RefreshCw aria-hidden="true" />Jetzt nachsehen</Button>}
       </Kasten>
@@ -151,6 +161,20 @@ function Uebersicht({ zugang, children }: { zugang: DriveZugang["ergaenzungen"];
                 </li>
               );
             })}
+          </ul>
+        </Kasten>
+      )}
+      {abgelehnte.length > 0 && (
+        <Kasten titel="Beim Mitbauen abgelehnt">
+          <p className="text-muted-foreground">Doch richtig? 30 Tage lang kannst du es dir noch einmal vorlegen lassen.</p>
+          <ul className="mt-2 divide-y">
+            {/* Je Absender alles zusammen: Oft hängt eines am anderen. */}
+            {[...new Set(abgelehnte.map((a) => a.vorschlag!.mitbau!.id))].map((id) => ({ id, seine: abgelehnte.filter((a) => a.vorschlag!.mitbau!.id === id) })).map(({ id, seine }) => (
+              <li key={id} className="flex flex-wrap items-center justify-between gap-2 py-1">
+                <span>Von {seine[0]!.vorschlag!.mitbau!.name} <span className="text-muted-foreground">· {seine.length === 1 ? "1 Eintrag" : `${seine.length} Einträge`}</span></span>
+                <Button variant="ghost" className="px-2 text-primary" disabled={arbeitet} onClick={() => void tu(async () => { let danach = stand; for (const a of seine) danach = await zugang.legeNochmalVor(a.geheim); return danach; })}>Noch einmal vorlegen</Button>
+              </li>
+            ))}
           </ul>
         </Kasten>
       )}

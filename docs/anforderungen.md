@@ -361,6 +361,20 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     in diesem Link, bei Lebenden mit Namen allein nur „Angaben“. Der Eigentümer kann das Nennen abwählen und Einträge unter „Ergänzungen“ entfernen.
   - Kein gleichzeitiges Bearbeiten: Was Gäste schicken, ändert nie von selbst etwas.
   - Braucht den verbundenen Briefkasten. Schon verteilte Links bekommen die Zeile danach von selbst, ohne neue Adresse.
+- **„Geburtsdaten von Lebenden zeigen“** je Link: Gäste sehen Geburtsdatum und Alter, auch von Kindern, aber weder Ort noch Adresse,
+  Geschichte oder Notizen. Bei neuen Links ein, bei schon verteilten aus, bis der Eigentümer es einschaltet. Einzelne lassen sich ausnehmen.
+- **Mitbau-Link für Vertraute** (unter „Familien-Link“): je Person ein eigener Link mit Namen („für Martin“) und Passwort, ohne
+  Google-Konto, einzeln abschaltbar.
+  - Zeigt von Lebenden auch Geburtsdatum, Orte, Hochzeit und Beruf; nie vertrauliche Notizen, Adressen, Todesursachen oder Ausgeblendete.
+    Lebensgeschichten dieselben wie der Familien-Link. Wer dort ausgenommen ist, ist es hier zu Beginn auch.
+  - Ganze Zweige: An eigene neue Personen lässt sich sofort weiterbauen, mit Fotos. Löschen geht nicht, Eigenes zurücknehmen schon,
+    solange es wartet.
+  - **Nichts kommt von selbst hinein.** Die Startseite des Eigentümers zeigt „Neu von Martin: 6 Personen, 4 Fotos“. Dahinter ein kleiner Baum mit
+    dem Neuen in Grün; Neues ist angehakt und geht mit einem Klick hinein, Geändertes steht darunter, alt neben neu, und wird einzeln
+    angehakt. Mögliche Doppelte muss der Eigentümer zuordnen. Abgelehntes lässt sich 30 Tage lang noch einmal vorlegen.
+  - Bis dahin sehen es nur der Mitbauende und der Eigentümer, gestrichelt. Der Änderungsverlauf nennt, von wem es kam, und kann es zurücknehmen.
+  - Ohne verbundenen Briefkasten gibt es keinen Mitbau-Link. Höchstens 200 Einträge und 60 MB je Tag. Einträge kommen an, sobald die App des
+    Eigentümers offen ist.
 
 ### Ergänzungen von Verwandten
 - „Um Ergänzung bitten“ auf der Personenkarte erzeugt einen Link für eine Person, 30 Tage gültig, jederzeit

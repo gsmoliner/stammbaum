@@ -29,6 +29,8 @@ export const GROESSTER_BRIEF = 3_000_000;
 export const MENGE_AM_TAG = 25_000_000;
 /** Je Link und Tag, damit niemand mit dem Passwort das Tageslimit des Speichers aufbraucht. */
 export const BRIEFE_AM_TAG = 50;
+/** Mitbau-Link für eine vertraute Person, die ganze Zweige samt Fotos einträgt. Den Schlitz dafür öffnet nur, wer den Code hat. */
+export const VERTRAUT = { brief: 8_000_000, menge: 60_000_000, briefe: 200 };
 const TAG = 24 * 60 * 60;
 /** Die App des Eigentümers erneuert den Schlitz monatlich; hier ist nur die Grenze, falls sie nie mehr aufgeht. */
 const SCHLITZ = 365 * TAG;
@@ -126,18 +128,21 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
 async function familie(request: Request, kasten: Speicher, eigentuemer: () => Promise<boolean>, id: string, brief?: string): Promise<Response> {
   const schlitz = `familie:${id}`;
   if (request.method === "PUT" && brief) {
-    if (!(await kasten.get(schlitz, "arrayBuffer"))) return antworte(404);
+    const da = await kasten.getWithMetadata(schlitz, "stream");
+    if (!da.value) return antworte(404);
+    await da.value.cancel();
+    const grenze = (da.metadata as { vertraut?: boolean } | null)?.vertraut ? VERTRAUT : { brief: GROESSTER_BRIEF, menge: MENGE_AM_TAG, briefe: BRIEFE_AM_TAG };
     // Eigener Zähler: Abgeholte Briefe sind weg und zählten sonst nicht mehr.
     const zahl = `zahl:${id}:${new Date().toISOString().slice(0, 10)}`;
     const bisher = await kasten.getWithMetadata(zahl, "stream");
     await bisher.value?.cancel();
     const gezaehlt = bisher.metadata as { mal?: number; menge?: number } | null;
     const mal = (gezaehlt?.mal ?? 0) + 1;
-    if (mal > BRIEFE_AM_TAG) return antworte(429);
-    const inhalt = await lies(request, GROESSTER_BRIEF);
+    if (mal > grenze.briefe) return antworte(429);
+    const inhalt = await lies(request, grenze.brief);
     if (!inhalt) return antworte(413);
     const menge = (gezaehlt?.menge ?? 0) + inhalt.byteLength;
-    if (menge > MENGE_AM_TAG) return antworte(429);
+    if (menge > grenze.menge) return antworte(429);
     await kasten.put(`brief:${id}:${brief}`, inhalt, { expirationTtl: FRIST });
     try {
       await kasten.put(zahl, new ArrayBuffer(1), { expirationTtl: 2 * TAG, metadata: { mal, menge } });
@@ -149,7 +154,7 @@ async function familie(request: Request, kasten: Speicher, eigentuemer: () => Pr
   if (!(await eigentuemer())) return antworte(401);
   switch (`${request.method} ${brief ? "brief" : "schlitz"}`) {
     case "PUT schlitz":
-      await kasten.put(schlitz, new ArrayBuffer(1), { expirationTtl: SCHLITZ });
+      await kasten.put(schlitz, new ArrayBuffer(1), { expirationTtl: SCHLITZ, ...(new URL(request.url).searchParams.has("vertraut") && { metadata: { vertraut: true } }) });
       return antworte(204);
     case "DELETE schlitz":
       await kasten.delete(schlitz);

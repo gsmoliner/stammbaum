@@ -5,7 +5,7 @@ import type { Abgleich, Fernzustand } from "@/drive/abgleich";
 import { DriveAblage } from "@/drive/ablage";
 import { erneuere, kannErneuern, kommtVonAnmeldung, ladeGoogle, zugang } from "@/drive/anmeldung";
 import * as ergaenzungen from "@/drive/ergaenzungen";
-import { aktualisiereWennNoetig, darfTeilen, ladeAlleLinks, ladeLink, geaenderteGeschichten, ruheNoch, schalteLinkAb, speichereLink, type GeaenderteGeschichten } from "@/drive/familienlink";
+import { aktualisiereWennNoetig, darfTeilen, kennungVon, ladeAlleLinks, ladeLink, geaenderteGeschichten, ruheNoch, schalteLinkAb, speichereLink, type GeaenderteGeschichten } from "@/drive/familienlink";
 import { aendereFunde, ladeFunde } from "@/drive/funde";
 import { gleicheFotosAb, holeDatei } from "@/drive/fotos";
 import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
@@ -140,10 +140,17 @@ export function useDrive(
   const [geaenderte, setzeGeaenderte] = useState<GeaenderteGeschichten[]>([]);
   const zuletztGeholt = useRef(0);
   const zuletztFunde = useRef(0);
+  const [vertraute, setzeVertraute] = useState<ergaenzungen.Vertrauter[]>([]);
   const zaehle = useCallback((e: ergaenzungen.Ergaenzungen) => {
-    setzeNeueAntworten(e.anfragen.filter(ergaenzungen.wartet).length);
+    setzeNeueAntworten(e.anfragen.filter(ergaenzungen.wartetEinzeln).length);
     return e;
   }, []);
+  /** Wie `zaehle`, öffnet aber auch, was über Mitbau-Links gekommen ist. */
+  const zaehleAlle = useCallback(async (e: ergaenzungen.Ergaenzungen) => {
+    zaehle(e);
+    if (e.anfragen.some((a) => a.vorschlag?.mitbau)) setzeVertraute(await ergaenzungen.ladeVertraute(await ordner(), e));
+    return e;
+  }, [zaehle]);
   const laeuft = useRef<Promise<void>>(Promise.resolve());
   const gespeichert = zustand?.stand === "gespeichert";
   useEffect(() => {
@@ -174,7 +181,7 @@ export function useDrive(
         if (!noch && !vorbei && fern) setzeGeaenderte(await aktualisiereWennNoetig(dateiId, fern, ablage, aktuell.current, fotos, holeDatei));
         if (Date.now() - zuletztGeholt.current < NACHSEHEN) return;
         zuletztGeholt.current = Date.now();
-        const { code } = zaehle(await ergaenzungen.hole(ablage));
+        const { code } = await zaehleAlle(await ergaenzungen.hole(ablage));
         // Fehlt der Dienst noch oder antwortet er nicht, soll das Übrige nicht deshalb von vorn beginnen.
         if (code) await ladeLesungen(code).then(setzeLeseauftraege, () => {});
       })
@@ -185,7 +192,7 @@ export function useDrive(
       vorbei = true;
       clearTimeout(uhr);
     };
-  }, [gespeichert, offeneFotos, fotos, runde, zaehle]);
+  }, [gespeichert, offeneFotos, fotos, runde, zaehleAlle]);
 
   const stelleWiederHer = useCallback<DriveZugang["stelleWiederHer"]>(
     async (sicherung) => {
@@ -205,6 +212,7 @@ export function useDrive(
         trenne: () => {
           // Sonst stünden die Vorschläge auch nach dem Wechsel in ein anderes Konto noch da.
           setzeFundstand(undefined);
+          setzeVertraute([]);
           zuletztFunde.current = 0;
           void abgleich.trenne();
         },
@@ -224,6 +232,9 @@ export function useDrive(
           alle: async () => ladeAlleLinks(await ordner()),
           speichere: async (angaben) => {
             const link = await speichereLink(await ordner(), aktuell.current, fotos, holeDatei, angaben, (await verbindung.lade())?.fern);
+            // Mitbau-Links zeigen dieselben Geschichten und ziehen beim nächsten Durchgang nach.
+            if (link.mitbau) return link;
+            if (!kennungVon(link)) setzeRunde((r) => r + 1);
             const zweig = link.zweig?.personId;
             const personen = geaenderteGeschichten(aktuell.current, link);
             setzeGeaenderte((alt) => [...alt.filter((g) => g.zweig !== zweig), ...(personen.length ? [{ ...(zweig && { zweig }), personen }] : [])]);
@@ -240,19 +251,25 @@ export function useDrive(
         },
         ergaenzungen: {
           neue: neueAntworten,
+          vertraute,
           lade: async () => {
             const dateiId = await dateiInDrive();
-            return dateiId && (await darfTeilen(dateiId)) ? zaehle(await ergaenzungen.lade(await ordner())) : undefined;
+            return dateiId && (await darfTeilen(dateiId)) ? zaehleAlle(await ergaenzungen.lade(await ordner())) : undefined;
           },
           verbinde: async (code) => ergaenzungen.verbinde(await ordner(), code),
           bitte: async (neu) => ergaenzungen.bitte(await ordner(), neu),
-          hole: async () => zaehle(await ergaenzungen.hole(await ordner())),
+          hole: async () => zaehleAlle(await ergaenzungen.hole(await ordner())),
           oeffne: async (geheim) => ergaenzungen.oeffne(await ordner(), geheim),
           erledige: async (geheim, neuigkeit) => {
             zaehle(await ergaenzungen.erledige(await ordner(), geheim, neuigkeit));
             // Damit Gäste bald erfahren, was aus ihrem Eintrag wurde, auch wenn sich im Stammbaum nichts geändert hat.
             setzeRunde((r) => r + 1);
           },
+          entscheide: async (mitbauId, was) => {
+            await zaehleAlle(await ergaenzungen.entscheide(await ordner(), mitbauId, was));
+            setzeRunde((r) => r + 1);
+          },
+          legeNochmalVor: async (brief) => zaehleAlle(await ergaenzungen.legeNochmalVor(await ordner(), brief)),
           entferneNeuigkeit: async (brief) => {
             const stand = await ergaenzungen.entferneNeuigkeit(await ordner(), brief);
             setzeRunde((r) => r + 1);
@@ -294,7 +311,7 @@ export function useDrive(
           },
         },
       },
-    [abgleich, zustand, baum, fotos, stelleWiederHer, neueAntworten, leseauftraege, fundstand, geaenderte, zaehle],
+    [abgleich, zustand, baum, fotos, stelleWiederHer, neueAntworten, vertraute, leseauftraege, fundstand, geaenderte, zaehle, zaehleAlle],
   );
   return { bereit, drive };
 }

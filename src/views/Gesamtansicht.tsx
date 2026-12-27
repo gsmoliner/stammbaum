@@ -4,7 +4,8 @@ import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { Anfangshinweis, Details, Doppelt, Elternschilder, Ergaenzen, Kaestchen, KNOPFREIHE, Legende, Linien, Paare, Zoomknoepfe, Zoomleiste, Zweigknopf } from "@/components/Baumteile";
 import { Baumkopf, Baumleiste, Baumsuche, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
-import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
+import { ImBaumHinzufuegen } from "@/components/ImBaumHinzufuegen";
+import type { Bezug } from "@/components/PersonHinzufuegen";
 import { Elternwahl } from "@/components/Elternwahl";
 import { Getrenntwahl } from "@/components/Getrenntwahl";
 import { Richtungswahl } from "@/components/Richtungswahl";
@@ -127,7 +128,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
                 <Kaestchen
                   key={k.schluessel}
                   klein
-                  offen={mitbauen?.eigene.has(k.personId)}
+                  offen={mitbauen?.eigene.has(k.personId) ? mitbauen.marke(k.personId) : undefined}
                   ohneWohnort={schmal}
                   kasten={k}
                   person={baum.personen[k.personId]!}
@@ -136,7 +137,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
                   gewaehlt={k.schluessel === gewaehltesKasten}
                   gefunden={k.schluessel === gefunden}
                   onKlick={() => {
-                    if (mitbauen?.eigene.has(k.personId)) return mitbauen.zeige(k.personId);
+                    if (mitbauen?.eigene.has(k.personId) && !mitbauen.weiter) return mitbauen.zeige(k.personId);
                     setzeGewaehlt(k.schluessel);
                     setzeGefunden(undefined);
                     hinweisErledigt();
@@ -166,7 +167,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
           onZu={() => setzeGewaehlt(undefined)}
         />
       )}
-      {neu && <PersonHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
+      {neu && <ImBaumHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
     </div>
   );
 }

@@ -85,6 +85,8 @@
   --frau-rand: #a4604f;
   --warten: #fdf3d3;
   --warten-rand: #b58a1c;
+  --neues: #dcf2d6;
+  --neues-rand: #2c7a35;
   --gefahr: #fbe9e5;
   --vaterseite: #a06c0c;
   --mutterseite: #7a4b8c;
@@ -124,6 +126,8 @@
     --frau-rand: #d79a8a;
     --warten: #40371a;
     --warten-rand: #d3aa42;
+    --neues: #1f4229;
+    --neues-rand: #7fd08c;
     --gefahr: #46261f;
     --vaterseite: #d9a344;
     --mutterseite: #bd92cf;
@@ -161,6 +165,8 @@
     --frau-rand: #99543f;
     --warten: #fbe49c;
     --warten-rand: #9b7110;
+    --neues: #dcf2d6;
+    --neues-rand: #2c7a35;
     --gefahr: #f8d6c6;
     --vaterseite: #8f5d00;
     --mutterseite: #70427f;
@@ -198,6 +204,8 @@
     --frau-rand: #8a2a10;
     --warten: #ffef9e;
     --warten-rand: #7a5500;
+    --neues: #dcf2d6;
+    --neues-rand: #2c7a35;
     --gefahr: #ffe0da;
     --vaterseite: #8a5200;
     --mutterseite: #5c1f78;
@@ -235,6 +243,8 @@
     --frau-rand: #9c5340;
     --warten: #fbeeb9;
     --warten-rand: #94700f;
+    --neues: #dcf2d6;
+    --neues-rand: #2c7a35;
     --gefahr: #fadfd4;
     --vaterseite: #8d5a0a;
     --mutterseite: #75447f;
@@ -272,6 +282,8 @@
     --frau-rand: #a2516a;
     --warten: #fdf2c4;
     --warten-rand: #94700f;
+    --neues: #dcf2d6;
+    --neues-rand: #2c7a35;
     --gefahr: #fbe2e0;
     --vaterseite: #95600a;
     --mutterseite: #7b3f94;
@@ -309,6 +321,8 @@
     --frau-rand: #a0505a;
     --warten: #fcecba;
     --warten-rand: #94690f;
+    --neues: #dcf2d6;
+    --neues-rand: #2c7a35;
     --gefahr: #fbe0cf;
     --vaterseite: #8f5f05;
     --mutterseite: #6b4594;
@@ -346,6 +360,8 @@
     --frau-rand: #a14f77;
     --warten: #fcf0c6;
     --warten-rand: #90700f;
+    --neues: #dcf2d6;
+    --neues-rand: #2c7a35;
     --gefahr: #fbe1e4;
     --vaterseite: #8d6000;
     --mutterseite: #8b3a9c;
@@ -383,6 +399,8 @@
     --frau-rand: #94553c;
     --warten: #f6e2a4;
     --warten-rand: #8c660d;
+    --neues: #dcf2d6;
+    --neues-rand: #2c7a35;
     --gefahr: #f4d5c1;
     --vaterseite: #855300;
     --mutterseite: #6e4468;
@@ -420,6 +438,8 @@
     --frau-rand: #dc9bb9;
     --warten: #42391d;
     --warten-rand: #d6ae49;
+    --neues: #1f4229;
+    --neues-rand: #7fd08c;
     --gefahr: #4a2730;
     --vaterseite: #e0a83f;
     --mutterseite: #c596e0;
@@ -489,6 +509,8 @@
   --color-baumlinie: var(--baumlinie);
   --color-warten: var(--warten);
   --color-warten-rand: var(--warten-rand);
+  --color-neues: var(--neues);
+  --color-neues-rand: var(--neues-rand);
   --color-gefahr: var(--gefahr);
   --color-vaterseite: var(--vaterseite);
   --color-mutterseite: var(--mutterseite);

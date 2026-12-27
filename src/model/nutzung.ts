@@ -79,6 +79,8 @@ const SEITEN: [muster: string, name: string][] = [
   ["/mehr", "Mehr"],
   ["/luecken", "Lücken und Fehler"],
   ["/teilen/:id?", "Familien-Link"],
+  ["/teilen/mitbau/:id", "Mitbau-Link"],
+  ["/mitbau/:id", "Neues vom Mitbauen"],
   ["/bearbeiter", "Gemeinsam bearbeiten"],
   ["/bitten/:id", "Um Ergänzung bitten"],
   ["/ergaenzungen", "Ergänzungen"],

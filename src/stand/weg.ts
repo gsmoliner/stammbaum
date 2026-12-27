@@ -101,6 +101,7 @@ function beschreibe(baum: Stammbaum, adresse: string): string | undefined {
     :     pfad.startsWith("/verwandt") ? "Zurück zu „Wie sind wir verwandt?“"
     : pfad.startsWith("/kette") ? "Zurück zur Händedruck-Kette"
     : hof ? `Zurück zum Hof ${hof}`
+    : pfad.startsWith("/mitbau/") ? "Zurück zum Durchsehen"
     : pfad.startsWith("/film") ? "Zurück zum Familienfilm"
     : undefined
   );

@@ -38,10 +38,10 @@ export function Personenkopf({ person }: { person: Person }) {
         </div>
         {/* Am Handy ist neben dem Bild zu wenig Platz für lange Bezeichnungen. */}
         {schild && stamm && <Schild text={schild} ziel={stamm.id === person.id ? undefined : `/verwandt/${stamm.id}/${person.id}`} className="col-span-2 -my-1 justify-self-start @min-[30rem]:hidden" />}
-        {(weg.length > 0 || person.lebt) && (
+        {(weg.length > 0 || person.lebt || person.nurGeburt) && (
           <div className="col-span-2 min-w-0 @min-[38rem]:col-span-1 @min-[38rem]:col-start-2">
             {weg.length > 0 && <Lebensweg stationen={weg} />}
-            {person.lebt && <p className="mt-3 text-muted-foreground">Hier zeigt der Link nur Name, Foto und Verwandtschaft.</p>}
+            {(person.lebt || person.nurGeburt) && <p className="mt-3 text-muted-foreground">Hier zeigt der Link nur {person.nurGeburt ? "Name, Foto, Geburtsdatum" : "Name, Foto"} und Verwandtschaft.</p>}
           </div>
         )}
         <Knoepfe person={person} className="col-span-2 *:flex-1 @min-[38rem]:hidden" />

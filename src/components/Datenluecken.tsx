@@ -9,7 +9,8 @@ import { useStand } from "@/stand/kontext";
 export function Datenluecken({ person }: { person: Person }) {
   const { mitbauen } = useStand();
   const beitraege = useBeitraege();
-  if (!mitbauen || person.lebt) return null;
+  const fuelle = mitbauen?.fuelle;
+  if (!fuelle || person.lebt) return null;
   const felder = beitraege.filter((b) => b.personId === person.id).flatMap((b) => Object.keys(b.angaben.felder));
   const fehlt = [
     ...(!ereignis(person, "geburt")?.datum && !felder.includes("geburtsdatum") ? [["geburt", "Geburtsdatum"] as const] : []),
@@ -19,7 +20,7 @@ export function Datenluecken({ person }: { person: Person }) {
   return (
     <div className="flex flex-wrap gap-2 *:flex-1">
       {fehlt.map(([art, text]) => (
-        <Button key={art} variant="outline" className="border-dashed border-input bg-card" onClick={() => mitbauen.fuelle({ person, art })}><Plus aria-hidden="true" />{text}</Button>
+        <Button key={art} variant="outline" className="border-dashed border-input bg-card" onClick={() => fuelle({ person, art })}><Plus aria-hidden="true" />{text}</Button>
       ))}
     </div>
   );

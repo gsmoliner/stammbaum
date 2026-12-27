@@ -8,7 +8,8 @@ export class FalscherSpeicher implements Speicher {
     return this.daten.get(schluessel)?.wert ?? null;
   }
   async getWithMetadata(schluessel: string) {
-    return { value: null, metadata: this.daten.get(schluessel)?.metadata ?? null };
+    const da = this.daten.get(schluessel);
+    return { value: da ? new Response(da.wert).body : null, metadata: da?.metadata ?? null };
   }
   async put(schluessel: string, wert: ArrayBuffer, { expirationTtl, metadata }: { expirationTtl: number; metadata?: unknown }) {
     this.daten.set(schluessel, { wert, ttl: expirationTtl, metadata });

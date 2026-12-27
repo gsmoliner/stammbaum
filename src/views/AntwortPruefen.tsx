@@ -4,31 +4,16 @@ import { Link, useNavigate, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { OffeneAntwort } from "@/drive/ergaenzungen";
-import { verkleinere } from "@/lib/bild";
+import { zeichne, type Bild } from "@/lib/fremdbilder";
 import { kurzName, lebensjahre, vollerName } from "@/model/abfragen";
 import { neueId, type Urheber } from "@/model/bearbeiten";
-import { leseDatum, zeigeDatum } from "@/model/datum";
-import { FELDER, jetzigerWert, uebernimm, vorschlaege, type Ehe, type Personenantwort, type Vorschlag } from "@/model/ergaenzung";
+import { jetzigerWert, uebernimm, vorschlaege, type Personenantwort, type Vorschlag } from "@/model/ergaenzung";
 import { wasUebernommen } from "@/model/beitrag";
-import { ROLLEN, type NochJemand } from "@/model/nochjemand";
+import type { NochJemand } from "@/model/nochjemand";
+import { beschreibe } from "@/model/vorschlagstext";
 import { fuegeFotosHinzu } from "@/model/fotos";
 import type { Person, Stammbaum } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
-
-const datum = (d: string) => { const gelesen = leseDatum(d); return gelesen && zeigeDatum(gelesen); };
-const zeile = (z: Ehe) => [[z.vorname, z.nachname].filter(Boolean).join(" "), datum(z.datum), z.ort].filter(Boolean).join(" · ");
-
-function beschreibe(v: Vorschlag): { titel: string; neu: string } {
-  if (v.art === "ehe") return { titel: "Hochzeit", neu: zeile(v.ehe) };
-  if (v.art === "name") return { titel: v.wessen === "person" ? "Nachname nach der Heirat" : `Nachname nach der Heirat, ${v.von ?? "Partnerin oder Partner"}`, neu: v.name };
-  if (v.art === "kind") return { titel: "Kind", neu: zeile(v.kind) };
-  if (v.art === "nochJemand") {
-    const { rolle, vorname, nachname, geburt, tod, andere } = v.wer;
-    const neu = [[vorname, nachname].filter(Boolean).join(" ") || "Ohne Namen", geburt && `geboren ${datum(geburt)}`, tod && `gestorben ${datum(tod)}`, andere && "aus einer anderen Beziehung"];
-    return { titel: `Fehlt vielleicht: ${ROLLEN[rolle].name}`, neu: neu.filter(Boolean).join(" · ") };
-  }
-  return { titel: FELDER[v.feld], neu: v.feld.endsWith("datum") ? datum(v.neu)! : v.neu };
-}
 
 /** Antwort eines Verwandten: jede Angabe einzeln übernehmen oder weglassen. */
 export function AntwortPruefen() {
@@ -67,26 +52,6 @@ export function AntwortPruefen() {
       )}
     </div>
   );
-}
-
-interface Bild {
-  id: string;
-  blob: Blob;
-  adresse: string;
-}
-
-/** Neu gezeichnet bleibt nur ein Bild übrig, gleich was in der Datei steckt. */
-async function zeichne(fotos: Map<string, Blob>): Promise<Bild[]> {
-  const bilder: Bild[] = [];
-  for (const [id, roh] of fotos) {
-    try {
-      const blob = await verkleinere(roh);
-      bilder.push({ id, blob, adresse: URL.createObjectURL(blob) });
-    } catch {
-      // Kein lesbares Bild: weglassen.
-    }
-  }
-  return bilder;
 }
 
 function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAntwort; bilder: Bild[] }) {
@@ -284,7 +249,8 @@ interface ZeileProps {
 
 function Zeile({ vorschlag, person, an, brauchtHochzeit, ziel, onAn, onZiel, sichtbar, onSichtbar }: ZeileProps) {
   const { baum } = useStand();
-  const { titel, neu } = beschreibe(vorschlag);
+  const { titel: was, neu } = beschreibe(vorschlag);
+  const titel = vorschlag.art === "nochJemand" ? `Fehlt vielleicht: ${was}` : was;
   const alt = jetzigerWert(baum, baum.personen[person.id] ?? person, { vorschlag, ziel });
   const haengtAn = vorschlag.art === "feld" && vorschlag.feld === "geschichte";
   const unmoeglich = vorschlag.art !== "feld" && !vorschlag.ziele.length;

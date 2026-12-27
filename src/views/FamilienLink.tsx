@@ -1,4 +1,4 @@
-import { Copy, KeyRound, Printer, RefreshCw, Share2, Unlink } from "lucide-react";
+import { Copy, KeyRound, Printer, RefreshCw, Share2, Unlink, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { PersonenSuche } from "@/components/PersonenSuche";
@@ -19,7 +19,8 @@ import { hakeAb } from "@/lib/ersteschritte";
 import { cn } from "@/lib/utils";
 import { passwortVorschlag } from "@/lib/passwort";
 import { kurzName, lebtVielleicht } from "@/model/abfragen";
-import { stufeFuer, type Lebende } from "@/model/auszug";
+import { stufeFuer, zeigtGeburtstage, type Lebende } from "@/model/auszug";
+import type { Mitbauer } from "@/model/mitbau";
 import { hindernisFuerGaeste } from "@/model/dokumente";
 import { bitteLesen } from "@/model/lesevorsicht";
 import { titelVon } from "@/model/titel";
@@ -73,6 +74,8 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   /** Geänderte Geschichten, deren neue Fassung der Link zeigen soll. */
   const [bestaetigt, setzeBestaetigt] = useState<ReadonlySet<string>>(new Set());
   const [stufe, setzeStufe] = useState<Lebende>("name");
+  // Bei einem neuen Link ein; ein bestehender ohne diese Angabe bleibt, wie er ist.
+  const [geburtstage, setzeGeburtstage] = useState(true);
   const [ausgenommen, setzeAusgenommen] = useState<string[]>([]);
   const [vorschlaege, setzeVorschlaege] = useState(true);
   /** Ob der Briefkasten verbunden ist; `undefined`, solange das nicht bekannt ist. */
@@ -97,6 +100,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
           setzeGeschichten(new Set(da.geschichten));
           setzeVorfahren(!!da.zweig?.vorfahren);
           setzeStufe(da.lebende ?? "name");
+          setzeGeburtstage(zeigtGeburtstage(da));
           setzeAusgenommen(da.ausgenommen ?? []);
           setzeVorschlaege(da.vorschlaege !== false);
         }
@@ -135,7 +139,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   const fehlt = !!zweigId && !(zweigId in baum.personen);
   const versteckt = !!zweigId && !!ganzer.personen[zweigId]?.verborgen;
   const zeigtDokumente = new Set(personen.flatMap((p) => p.dokumentIds ?? []));
-  const veraendert = !!link && (passwort !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || stufe !== (link.lebende ?? "name") || vorschlaege !== (link.vorschlaege !== false) ||
+  const veraendert = !!link && (passwort !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || stufe !== (link.lebende ?? "name") || geburtstage !== zeigtGeburtstage(link) || vorschlaege !== (link.vorschlaege !== false) ||
     ungleich(ausgenommen, link.ausgenommen ?? []) || ungleich([...freie], link.geschichten) || neueFassung.length > 0);
   const tu = async (arbeit: () => Promise<string>) => {
     setzeWartet(true);
@@ -154,7 +158,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
       const frei = [...freie];
       // Ohne neue Freigabe bleibt es bei der bisherigen Fassung. Alles andere gilt so, wie es jetzt dasteht.
       const texte = Object.fromEntries(geaenderte.filter((p) => !bestaetigt.has(p.id)).map((p) => [p.id, link!.texte![p.id]!]));
-      setzeLink(await zugang.speichere({ passwort: passwort.trim(), geschichten: frei, texte, zweig, lebende: stufe, ausgenommen: ausgenommen.filter((id) => id in baum.personen), ...(!vorschlaege && { vorschlaege }) }));
+      setzeLink(await zugang.speichere({ passwort: passwort.trim(), geschichten: frei, texte, zweig, lebende: stufe, ...(geburtstage && { geburtstage }), ausgenommen: ausgenommen.filter((id) => id in baum.personen), ...(!vorschlaege && { vorschlaege }) }));
       setzeGeschichten(new Set(frei));
       setzeBestaetigt(new Set());
       setzePasswort(passwort.trim());
@@ -176,6 +180,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
         ) : (<>
         <GeaenderteWahl personen={geaenderte} bisher={link?.texte ?? {}} vorsicht={vorsicht} frei={bestaetigt} onFrei={setzeBestaetigt} />
         {!zweigId && <Zweige alle={zugang.alle} />}
+        {!zweigId && <Mitbauende alle={zugang.alle} />}
         {zweigId && (
           <Kasten titel="Wer gezeigt wird">
             <div className="flex min-h-11 items-center gap-3">
@@ -194,7 +199,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
             <li><strong>Dokumente</strong> nur, wenn du sie auf der Personenkarte einzeln freigibst. Derzeit: {Object.values(baum.medien).filter((m) => m.dokument?.frei && zeigtDokumente.has(m.id) && !hindernisFuerGaeste(baum, m)).length}.</li>
           </ul>
         </Kasten>
-        <Lebendewahl lebende={lebende} stufe={stufe} onStufe={setzeStufe} ausgenommen={ausgenommen} onAusgenommen={setzeAusgenommen} />
+        <Lebendewahl lebende={lebende} stufe={stufe} geburtstage={geburtstage} onWahl={(s, g) => { setzeStufe(s); setzeGeburtstage(g); }} ausgenommen={ausgenommen} onAusgenommen={setzeAusgenommen} />
         <Geschichtenwahl personen={mitGeschichte} vorsicht={vorsicht} frei={freie} onFrei={setzeGeschichten} />
         <Kasten titel="Vorschläge von Gästen">
           <div className="flex min-h-11 items-center gap-3">
@@ -258,7 +263,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   );
 }
 
-function Teilen({ link, titel }: { link: Familienlink; titel: string }) {
+export function Teilen({ link, titel }: { link: Familienlink; titel: string }) {
   const adresse = adresseVon(link);
   return (
     <section aria-label="Link weitergeben" className="mt-6 rounded-xl border-2 border-primary bg-card p-5 text-center shadow-sm print:mt-0 print:border-4 print:border-double print:px-10 print:py-16 print:shadow-none">
@@ -276,7 +281,7 @@ function Teilen({ link, titel }: { link: Familienlink; titel: string }) {
   );
 }
 
-function Weitergeben({ link, titel, className, children }: { link: Familienlink; titel: string; className?: string; children?: ReactNode }) {
+export function Weitergeben({ link, titel, className, children }: { link: Familienlink; titel: string; className?: string; children?: ReactNode }) {
   const adresse = adresseVon(link);
   const [kopiert, setzeKopiert] = useState("");
   const kopiere = async () => {
@@ -292,7 +297,7 @@ function Weitergeben({ link, titel, className, children }: { link: Familienlink;
       <div className={cn("flex flex-wrap gap-2", className)}>
         <Button onClick={() => void kopiere()}><Copy aria-hidden="true" />Link kopieren</Button>
         {"share" in navigator && (
-          <Button variant="outline" onClick={() => void navigator.share({ title: titel, text: `${titel} zum Ansehen. Das Passwort sage ich dir extra.`, url: adresse }).catch(() => {})}>
+          <Button variant="outline" onClick={() => void navigator.share({ title: titel, text: `${titel}${link.mitbau ? " zum Mitbauen" : " zum Ansehen"}. Das Passwort sage ich dir extra.`, url: adresse }).catch(() => {})}>
             <Share2 aria-hidden="true" />Verschicken
           </Button>
         )}
@@ -300,6 +305,26 @@ function Weitergeben({ link, titel, className, children }: { link: Familienlink;
       </div>
       <p role="status" className="mt-1 wrap-anywhere">{kopiert}</p>
     </>
+  );
+}
+
+/** Bestehende Mitbau-Links und der Weg zu einem neuen. */
+function Mitbauende({ alle }: { alle: DriveZugang["familienlink"]["alle"] }) {
+  const [liste, setzeListe] = useState<Mitbauer[]>([]);
+  const [laden] = useState(() => alle);
+  useEffect(() => {
+    laden().then((links) => setzeListe(links.flatMap((l) => l.mitbau ?? []))).catch(() => {});
+  }, [laden]);
+  return (
+    <Kasten titel="Mitbau-Link für Vertraute">
+      <p>Für jemanden, dem du vertraust, etwa Bruder oder Schwester: ganze Zweige samt Fotos eintragen, ohne Google-Konto. In den Stammbaum kommt alles erst, wenn du es durchgesehen hast.</p>
+      <ul className="mt-2">
+        {liste.map(({ id, name }) => (
+          <li key={id}><Link to={`/teilen/mitbau/${id}`} className="flex min-h-11 items-center text-primary underline underline-offset-4">Mitbau-Link für {name}</Link></li>
+        ))}
+      </ul>
+      <Button asChild variant="outline" className="mt-2"><Link to="/teilen/mitbau/neu"><UserPlus aria-hidden="true" />Neuer Mitbau-Link</Link></Button>
+    </Kasten>
   );
 }
 

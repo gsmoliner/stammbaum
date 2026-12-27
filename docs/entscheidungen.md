@@ -273,3 +273,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-27 | „Erste Schritte“ und Hinweise merkt sich das Gerät, nicht die Datei | Kein neues Datenformat, und beim Hauptnutzer erscheint nichts von selbst. Am zweiten Gerät fehlt die Liste, bis man sie in den „Einstellungen“ holt. |
 | 2026-12-27 | Im geführten Anfang heißt das Feld „Nachname bei Geburt“ | Der Stammbaum führt den Geburtsnamen. Nur „Nachname“ verleitet Verheiratete zum Ehenamen, dann passen Eltern und Geschwister nicht dazu. |
 | 2026-12-27 | Vorgabe „Unser Ahnenbuch“ für neue Stammbäume, die alte gilt nach Entstehungstag weiter | „Alois’ Ahnenbuch“ gehört dem Hauptnutzer; seine Daten bleiben unverändert. |
+| 2026-12-27 | Neue Familien-Links zeigen Geburtsdaten von Lebenden, bestehende erst auf Wunsch | Wunsch des Eigentümers. Schon verteilte Links sollen nicht plötzlich mehr verraten. |
+| 2026-12-27 | Eigener Mitbau-Link je Person statt mehr Rechte im Familien-Link | Er zeigt mehr und nimmt mehr an. Einzeln abschaltbar, und es ist klar, von wem etwas kommt. |
+| 2026-12-27 | Auch über den Mitbau-Link kommt nichts von selbst hinein | Der Eigentümer will sehen, was neu ist. Neues geht dafür mit einem Klick hinein, Geändertes und mögliche Doppelte nur einzeln. |
+| 2026-12-27 | Kennungen neuer Personen ergeben sich aus dem Brief | Nur so passen Einträge, die auf einem noch ungeprüften aufbauen, auch nach dem Übernehmen. Ein zweiter Versuch trägt nichts doppelt ein. |
+| 2026-12-27 | Ohne Code des Briefkastens kein Mitbau-Link, und der Code steht nie darin | Er öffnet Briefkasten und Auswertung zugleich. |
