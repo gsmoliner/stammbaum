@@ -11,12 +11,12 @@ import { useStand } from "@/stand/kontext";
 export function NutzungHinweis() {
   const { drive } = useStand();
   const einstellung = useEinstellung();
-  if (!drive?.email || drive.geteiltVon || !einstellung?.an || einstellung.gesehen) return null;
+  if (!drive?.email || drive.geteiltVon || !einstellung?.an || einstellung.gesehen === 2) return null;
   return (
     <section aria-label="Hinweis zur Nutzung" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b bg-accent px-4 py-2 print:hidden">
       <p className="flex min-w-0 flex-[1_1_20rem] items-start gap-3 leading-snug">
         <ChartNoAxesColumn aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
-        <span>Die App merkt sich, wie sie bedient wird, damit sie einfacher werden kann. Keine Namen und keine Inhalte.</span>
+        <span>Die App merkt sich, wie sie bedient wird, damit sie einfacher werden kann: Klicks, Mausbewegungen und Pausen. Keine Namen und nichts, was du eintippst.</span>
       </p>
       <div className="flex flex-wrap gap-2">
         <Button onClick={verstanden}>Verstanden</Button>
@@ -36,7 +36,7 @@ export function NutzungSchalter() {
         <Switch id={id} checked={an} onCheckedChange={stelleEin} />
         <Label htmlFor={id} className="text-base">{an ? "Bedienung wird aufgezeichnet" : "Bedienung wird nicht aufgezeichnet"}</Label>
       </div>
-      <p className="mt-2 text-muted-foreground">Beim Ausschalten wird gelöscht, was von diesem Gerät schon aufgezeichnet ist.</p>
+      <p className="mt-2 text-muted-foreground">Dazu gehören Klicks, Mausbewegungen, Rollen, Pausen und welche Felder ausgefüllt werden, aber nie Namen oder was darin steht. Beim Ausschalten wird gelöscht, was von diesem Gerät schon aufgezeichnet ist.</p>
       <Button asChild variant="outline" className="mt-4">
         <Link to="/auswertung">
           <ChartNoAxesColumn aria-hidden="true" />

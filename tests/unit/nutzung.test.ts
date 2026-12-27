@@ -4,10 +4,11 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { onRequest } from "../../functions/api/nutzung/[[weg]]";
 import { CODE, FalscherSpeicher } from "../kasten";
 import { GOOGLE } from "@/config";
-import { dieserStammbaum, liesEinstellung, merke, schalteMitschrift, stammbaumkennung, stelleEin, waehleStammbaum } from "@/lib/nutzung";
+import { dieserStammbaum, liesEinstellung, merke, sammle, schalteMitschrift, stammbaumkennung, stelleEin, waehleStammbaum } from "@/lib/nutzung";
 import { ordneZu } from "@/model/aufzeichnung";
+import { BESCHRIFTUNGEN } from "@/model/beschriftungen";
 import { KNOEPFE } from "@/model/knoepfe";
-import { alsText, bekannt, geraetestand, seitenname, stammbaeume, werteAus, type Ereignis, type Tag, type Vorschlag } from "@/model/nutzung";
+import { alsAnalyse, alsText, bekannt, geraetestand, seitenname, stammbaeume, werteAus, type Ereignis, type Tag, type Vorschlag } from "@/model/nutzung";
 
 const GERAET = "abcdefghijklmnopqrstuv";
 const geraet = { art: "Computer", breite: 1440, hoehe: 900, groesse: "mittel", farben: "hell", app: true, version: "0.40.0" } as const;
@@ -37,11 +38,16 @@ function dienst(env: object = {}) {
       }),
       env: { BRIEFKASTEN: speicher, BRIEFKASTEN_CODE: CODE, ...env },
     });
-  return { speicher, rufe, status: async (...a: Parameters<typeof rufe>) => (await rufe(...a)).status };
+  /** Wie die App: zuerst die Übersicht, dann jeden Tag einzeln. */
+  const alles = async () => {
+    const { tage, vorschlaege } = (await (await rufe("GET", "", { code: CODE })).json()) as { tage: (Tag & { weg: string })[]; vorschlaege: { id: string; stammbaum?: string }[] };
+    return { tage: await Promise.all(tage.map(async ({ weg, ...t }) => ({ ...t, inhalt: (await (await rufe("GET", `/tag/${weg}`, { code: CODE })).json()) as Tag["inhalt"] }))), vorschlaege };
+  };
+  return { speicher, rufe, alles, status: async (...a: Parameters<typeof rufe>) => (await rufe(...a)).status };
 }
 
 test("Dienst: schreiben nur mit Anmeldung an dieser App, lesen nur mit Code, abgelegt verschlüsselt für 30 Tage", async () => {
-  const { speicher, rufe, status } = dienst();
+  const { speicher, status, alles } = dienst();
   const weg = `/tag/${GERAET}/2026-12-24`;
   for (const token of [undefined, "kaputt", "fremd"]) expect(await status("PUT", weg, { token, inhalt: "{}" })).toBe(401);
   expect(await status("PUT", weg, { token: "gut", inhalt: '{"v":1,"probe":"geheim"}' })).toBe(204);
@@ -52,7 +58,8 @@ test("Dienst: schreiben nur mit Anmeldung an dieser App, lesen nur mit Code, abg
 
   expect(await status("GET", "", { code: "falsch" })).toBe(401);
   expect(await status("GET", "", { token: "gut" })).toBe(401);
-  expect(await (await rufe("GET", "", { code: CODE })).json()).toEqual({
+  expect(await status("GET", weg, { token: "gut" })).toBe(401);
+  expect(await alles()).toEqual({
     tage: [{ geraet: GERAET, datum: "2026-12-24", inhalt: { v: 1, probe: "geheim" } }],
     vorschlaege: [{ id: GERAET, inhalt: { text: "Größer bitte" } }],
   });
@@ -69,18 +76,22 @@ test("Dienst: Grenzen, falsche Wege, neuer Code, Bitten des Briefkastens bleiben
   expect(await status("PUT", `/vorschlag/${GERAET}`, { token: "gut", inhalt: "x".repeat(20_001) })).toBe(413);
   expect(await status("PUT", `/tag/${GERAET}`, { token: "gut", inhalt: "{}" })).toBe(404);
   expect(await status("PUT", "/tag/kurz/2026-12-24", { token: "gut", inhalt: "{}" })).toBe(404);
-  expect(await status("GET", `/tag/${GERAET}/2026-12-24`, { code: CODE })).toBe(405);
+  expect(await status("GET", `/tag/${GERAET}/2026-12-24`, { code: CODE })).toBe(404);
+  expect(await status("GET", `/vorschlag/${GERAET}`, { code: CODE })).toBe(405);
   await rufe("PUT", `/tag/${GERAET}/2026-12-24`, { token: "gut", inhalt: "{}" });
   const neu = "ein-anderer-code-0123456789";
   const antwort = await onRequest({ request: new Request("https://x.example/api/nutzung", { headers: { "X-Code": neu } }), env: { BRIEFKASTEN: speicher, BRIEFKASTEN_CODE: neu } });
-  expect(await antwort.json()).toEqual({ tage: [], vorschlaege: [] });
+  // Mit dem neuen Code ist Älteres nicht mehr lesbar.
+  const { tage } = (await antwort.json()) as { tage: { weg: string }[] };
+  const alter = await onRequest({ request: new Request(`https://x.example/api/nutzung/tag/${tage[0]!.weg}`, { headers: { "X-Code": neu } }), env: { BRIEFKASTEN: speicher, BRIEFKASTEN_CODE: neu } });
+  expect(alter.status).toBe(404);
   await rufe("DELETE", `/geraet/${GERAET}`, { token: "gut" });
   expect([...speicher.daten.keys()]).toEqual([`bitte:${GERAET}`]);
   expect(await dienst({ BRIEFKASTEN: undefined }).status("GET", "", { code: CODE })).toBe(503);
 });
 
 test("Dienst: alles löschen nur mit Code, nur Protokoll und Vorschläge, Gelöschtes kommt nicht zurück", async () => {
-  const { speicher, rufe, status } = dienst();
+  const { speicher, rufe, status, alles } = dienst();
   const fremde = ["bitte", "antwort", "familie", "brief", "lesen-auftrag", "lesen-bild", "lesen-antwort"].map((art) => `${art}:${GERAET}`);
   for (const name of fremde) await speicher.put(name, bytes("x").buffer, { expirationTtl: 1 });
   const zweites = GERAET.toUpperCase();
@@ -98,12 +109,23 @@ test("Dienst: alles löschen nur mit Code, nur Protokoll und Vorschläge, Gelös
   expect([...speicher.daten.keys()].sort()).toEqual([...fremde, "nutzung-geleert"].sort());
 
   // Ein anderes Gerät schickt den ganzen Tag noch einmal, zuerst nur Altes, dann mit etwas Neuem.
-  const tage = async () => ((await (await rufe("GET", "", { code: CODE })).json()) as { tage: Tag[] }).tage;
+  const tage = async () => (await alles()).tage;
   expect(await status("PUT", weg, { token: "gut", inhalt: tag(jetzt - 5000) })).toBe(204);
   expect(await tage()).toEqual([]);
   const neu = Date.now() + 5000;
   expect(await status("PUT", weg, { token: "gut", inhalt: tag(jetzt - 5000, neu) })).toBe(204);
   expect((await tage()).map((t) => t.inhalt.ereignisse.map((e) => e.z))).toEqual([[neu]]);
+
+  // Verkleinertes kürzt der Dienst nicht selbst; das Gerät erfährt, bis wohin es kürzen soll.
+  const gepackt = (ab: number) =>
+    onRequest({
+      request: new Request(`https://x.example/api/nutzung${weg}`, { method: "PUT", headers: { Authorization: "Bearer gut", "Content-Length": "3", "X-Ab": String(ab) }, body: new Uint8Array([0x1f, 0x8b, 8]) }),
+      env: { BRIEFKASTEN: speicher, BRIEFKASTEN_CODE: CODE },
+    });
+  const abgelehnt = await gepackt(jetzt - 5000);
+  expect(abgelehnt.status).toBe(409);
+  expect(Number(abgelehnt.headers.get("X-Geleert"))).toBeGreaterThanOrEqual(jetzt);
+  expect((await gepackt(neu)).status).toBe(204);
 });
 
 const [A, B] = ["A".repeat(22), "B".repeat(22)] as const;
@@ -111,7 +133,7 @@ const [G1, G2, G3] = ["1".repeat(22), "2".repeat(22), "3".repeat(22)] as const;
 const sendung = (...zeiten: number[]) => JSON.stringify({ v: 1, geraet, ereignisse: zeiten.map((z) => ({ z, a: "seite", w: "Startseite" })) });
 
 test("Dienst: je Stammbaum getrennt, Früheres nur zugeordnet, wo das Gerät eindeutig ist", async () => {
-  const { rufe, status } = dienst();
+  const { rufe, status, alles } = dienst();
   const lege = (weg: string, inhalt = sendung(1)) => rufe("PUT", weg, { token: "gut", inhalt });
   await lege(`/tag/${G1}/2026-12-25`);
   await lege(`/tag/${G1}/2026-12-26/${A}`);
@@ -121,7 +143,6 @@ test("Dienst: je Stammbaum getrennt, Früheres nur zugeordnet, wo das Gerät ein
   await lege(`/tag/${G3}/2026-12-25`);
   await lege(`/vorschlag/${G1}/${B}`, "{}");
   await lege(`/vorschlag/${G2}`, "{}");
-  const alles = async () => (await (await rufe("GET", "", { code: CODE })).json()) as { tage: Tag[]; vorschlaege: { id: string; stammbaum?: string }[] };
   const kurz = async () => (await alles()).tage.map((t) => `${t.geraet[0]} ${t.datum.slice(8)} ${t.stammbaum?.[0] ?? "-"}`).sort();
   expect(await kurz()).toEqual(["1 25 A", "1 26 A", "2 25 -", "2 26 A", "2 26 B", "3 25 -"]);
   expect((await alles()).vorschlaege.map((v) => v.stammbaum)).toEqual([B, undefined]);
@@ -163,7 +184,7 @@ test("Kennung des Stammbaums: überall dieselbe, ohne die Datei zu verraten", as
 });
 
 test("Mitschrift: Tage je Stammbaum, vorher Aufgezeichnetes gehört zum angelegten", async () => {
-  const tage = () => Object.entries(JSON.parse(localStorage.getItem("nutzung-tage") ?? "{}") as Record<string, { offen: boolean; ereignisse: { w: string }[] }>).map(([k, t]) => [k, t.ereignisse.map((x) => x.w)]);
+  const tage = () => sammle() ?? Object.entries(JSON.parse(localStorage.getItem("nutzung-tage") ?? "{}") as Record<string, { offen: boolean; ereignisse: { w: string }[] }>).map(([k, t]) => [k, t.ereignisse.map((x) => x.w)]);
   const heute = new Date().toLocaleDateString("sv-SE");
   const alt = (offen: boolean) => ({ offen, ereignisse: [{ z: 1, a: "seite", w: "Alt" }] });
   localStorage.setItem("nutzung-tage", JSON.stringify({ "2026-01-01": alt(false), "2026-01-02": alt(true) }));
@@ -199,18 +220,28 @@ test("Nichts aus dem Stammbaum: Adressen und Beschriftungen nur aus festen Liste
   expect(bekannt("Vater hinzufügen für Anna Muster")).toBe("Vater hinzufügen");
   expect(bekannt("Ergänzungen (2 neu)")).toBe("Ergänzungen");
   expect(bekannt("Alle 40 anzeigen")).toBe("Alle anzeigen");
+  expect(bekannt("31 Personen übernehmen")).toBe("Personen übernehmen");
+  expect(bekannt("Anna Muster entfernen")).toBe("… entfernen");
+  expect(bekannt("Details zu Anna Muster")).toBe("Details zu");
+  expect(bekannt("Vater\nvon Anna")).toBe("Vater");
+  expect(bekannt("")).toBeUndefined();
+  expect(seitenname("/anfang")).toBe("Geführter Anfang: Du");
+  expect(seitenname("/anfang/eltern")).toBe("Geführter Anfang: Eltern");
+  expect(seitenname("/anfang/Muster")).toBe("Geführter Anfang: Du");
 });
 
 test("Jede Beschriftung der Liste steht wirklich im Code", () => {
   const quellen = (ordner: string): string =>
-    readdirSync(ordner, { withFileTypes: true }).map((d) => (d.isDirectory() ? quellen(join(ordner, d.name)) : /\.tsx$|^(schaubilder|anfang|abfragen)\.ts$/.test(d.name) ? readFileSync(join(ordner, d.name), "utf8") : "")).join("\n");
+    readdirSync(ordner, { withFileTypes: true }).map((d) => (d.isDirectory() ? quellen(join(ordner, d.name)) : /\.tsx$|^(schaubilder|anfang|abfragen|luecken)\.ts$/.test(d.name) ? readFileSync(join(ordner, d.name), "utf8") : "")).join("\n");
   const alles = quellen("src").replace(/\s+/g, " ");
   // „Vater hinzufügen“ und Ähnliches setzt der Code zusammen, ebenso „Alle 40 anzeigen“.
+  const nirgends = (liste: Iterable<string>) => [...liste].filter((k) => !alles.includes(k));
+  expect(nirgends(BESCHRIFTUNGEN)).toEqual([]);
   expect([...KNOEPFE].filter((k) => !alles.includes(k) && !k.endsWith(" hinzufügen") && k !== "Alle anzeigen")).toEqual([]);
 });
 
 test("Mitschrift nur im eigenen Stammbaum und bis zum Ausschalten", () => {
-  const anzahl = () => Object.values(JSON.parse(localStorage.getItem("nutzung-tage") ?? "{}") as Record<string, { ereignisse: unknown[] }>).flatMap((t) => t.ereignisse).length;
+  const anzahl = () => sammle() ?? Object.values(JSON.parse(localStorage.getItem("nutzung-tage") ?? "{}") as Record<string, { ereignisse: unknown[] }>).flatMap((t) => t.ereignisse).length;
   merke("seite", "Startseite");
   expect(liesEinstellung()).toBeUndefined();
   schalteMitschrift(true);
@@ -221,7 +252,7 @@ test("Mitschrift nur im eigenen Stammbaum und bis zum Ausschalten", () => {
   stelleEin(false);
   merke("seite", "Daten");
   expect(anzahl()).toBe(0);
-  expect(liesEinstellung()).toEqual({ an: false, gesehen: true, geraet: kennung, loeschen: true });
+  expect(liesEinstellung()).toEqual({ an: false, gesehen: 2, geraet: kennung, loeschen: true });
   // Auch beim nächsten Öffnen bleibt es aus.
   schalteMitschrift(true);
   expect(liesEinstellung()?.an).toBe(false);
@@ -267,4 +298,55 @@ test("Gerätestand: letzte Version je Gerät, verglichen mit der neuesten", () =
   // Hinkt das eigene Gerät hinterher, gilt trotzdem die neueste bekannte Version.
   expect(kurz("0.9.0")[1]![3]).toBe(false);
   expect(kurz("0.51.0")[0]![3]).toBe(false);
+});
+
+test("Auswertung: Zögern, Doppelklicks, leere Felder, suchendes Rollen, Geführter Anfang", () => {
+  const f = (sekunde: number, a: Ereignis["a"], w: string, mehr: Partial<Ereignis> = {}): Ereignis => ({ ...e(sekunde, a, w), ...mehr });
+  const tag: Tag = {
+    ...TAG,
+    inhalt: {
+      v: 1,
+      geraet,
+      ereignisse: [
+        f(0, "start", "App", { x: 1280, y: 625 }), f(0, "seite", "Geführter Anfang: Du", { n: 1 }), f(0, "anfang", "Geführter Anfang"),
+        f(20, "pause", "Maus auf Weiter", { d: 20_000 }), f(21, "pause", "Maus auf Weiter", { d: 6000 }), f(21, "maus", "Weiter", { x: 10, y: 20 }),
+        f(22, "knopf", "Weiter", { n: 1 }), f(22, "knopf", "Weiter", { n: 2, o: "Hier beginnt dein Stammbaum" }), f(22, "knopf", "Weiter", { n: 3 }),
+        f(23, "knopf", "Vergrößern", { n: 2 }),
+        f(24, "seite", "Geführter Anfang: Partner und Kinder", { n: 2 }), f(30, "feld", "Vorname", { s: "leer", d: 3000 }), f(31, "feld", "Nachname", { s: "ausgefüllt", d: 900, n: 6 }),
+        f(32, "rollen", "Seite", { x: 0, y: 80, k: 2 }), f(40, "rollen", "Seite", { x: 80, y: 0, k: 1 }), f(42, "sicht", "Seite", { l: ["Weiter"], u: ["Zurück"] }),
+        f(50, "seite", "Startseite"), f(50, "abbruch", "Geführter Anfang"),
+      ],
+    },
+  };
+  const a = werteAus([tag]);
+  expect(a.gezoegert).toEqual([{ name: "Maus auf Weiter (Geführter Anfang: Du)", anzahl: 1, sekunden: 20 }]);
+  expect(a.mehrfach).toEqual([{ name: "Weiter (Geführter Anfang: Du, Hier beginnt dein Stammbaum)", anzahl: 1 }]);
+  expect(a.knoepfe.map((k) => k.anzahl)).toEqual([1, 1]);
+  expect(a.leereFelder).toEqual([{ name: "Vorname (Geführter Anfang: Partner und Kinder)", anzahl: 1 }]);
+  expect(a.gesucht).toEqual([{ name: "Geführter Anfang: Partner und Kinder", anzahl: 1 }]);
+  expect(a.schritteAnfang).toEqual([{ name: "Du", anzahl: 1, sekunden: 24, aufgehoert: 0 }, { name: "Partner und Kinder", anzahl: 1, sekunden: 26, aufgehoert: 1 }]);
+  const text = alsText([tag], [], () => "Mama");
+  expect(text).toContain("tut 20 Sekunden nichts: Maus auf Weiter");
+  expect(text).not.toContain("undefined");
+
+  const datei = alsAnalyse([tag], [], () => "Mama");
+  const [erster] = datei.tage;
+  expect(erster).toMatchObject({ stammbaum: "Mama", geraet: 1, beginn: "2026-12-24T18:00:00.000Z" });
+  expect(erster!.ereignisse).toHaveLength(tag.inhalt.ereignisse.length);
+  const sicht = erster!.ereignisse.find(([, art]) => art === "sicht")!;
+  expect([sicht[0], datei.texte[(sicht[3] as { u: number[] }).u[0]!]]).toEqual([42_000, "Zurück"]);
+});
+
+test("Mitschrift: begrenzt, Mausbewegungen fallen zuerst weg, Angekommenes von gestern verschwindet", () => {
+  const heute = new Date().toLocaleDateString("sv-SE");
+  const ereignisse = Array.from({ length: 12_000 }, (_, z) => ({ z, a: "maus", w: "x" }));
+  localStorage.setItem("nutzung-tage", JSON.stringify({ [heute]: { offen: false, ereignisse }, "2026-01-01/b": { offen: false, ereignisse: [] } }));
+  schalteMitschrift(true);
+  merke("maus", "Weiter");
+  merke("knopf", "Weiter");
+  sammle();
+  const tage = JSON.parse(localStorage.getItem("nutzung-tage")!) as Record<string, { offen: boolean; ereignisse: Ereignis[] }>;
+  expect(Object.keys(tage)).toEqual([heute]);
+  expect(tage[heute]!.offen).toBe(true);
+  expect(tage[heute]!.ereignisse.slice(12_000).map((x) => x.a)).toEqual(["knopf"]);
 });

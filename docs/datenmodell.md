@@ -92,6 +92,8 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
 - `functions/api/nutzung/[[weg]].ts` benutzt Speicher und Code des Briefkastens: `nutzung:<Gerät>:<Datum>:<Stammbaum>` (ein Eintrag je
   Gerät, Tag und Stammbaum, wird immer ganz ersetzt) und `vorschlag:<Kennung>:<Stammbaum>`. AES-GCM, Schlüssel per HKDF aus `BRIEFKASTEN_CODE`;
   Verfall nach 30 Tagen. Nach einem Wechsel des Codes ist Älteres nicht mehr lesbar.
+- Der Inhalt eines Tages ist mit gzip verkleinert (etwa ein Fünftel), beim Schließen des Fensters unter 60 KB unverkleinert. `GET /api/nutzung` nennt nur, welche
+  Tage es gibt, dazu die Vorschläge; `GET /api/nutzung/tag/<Gerät>/<Datum>/<Stammbaum>` liefert einen Tag. Ausgepackt wird in der App.
 - Schreiben und Löschen eines Geräts nur mit einem gültigen Google-Zugang dieser App (`tokeninfo`, `aud`), Lesen nur mit Code.
 - `<Stammbaum>` sind 16 Byte der SHA-256-Prüfsumme aus der Drive-Kennung der Datei: auf jedem Gerät dieselbe, nirgends abgelegt, nicht
   zurückrechenbar. Er fehlt bei Fassungen vor der Trennung und solange noch kein Stammbaum angelegt ist. Der Dienst ergänzt ihn beim Lesen,
@@ -99,9 +101,12 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
 - `DELETE /api/nutzung/stammbaum/<Stammbaum>` (nur mit Code) löscht nur dessen Einträge und merkt den Zeitpunkt in
   `nutzung-geleert:<Stammbaum>` und `nutzung-geleert:<Gerät>`; `nutzung-mehrere:<Gerät>` hält fest, dass das Gerät bei mehreren war.
 - `DELETE /api/nutzung` (nur mit Code) löscht alle `nutzung:` und `vorschlag:` und merkt in `nutzung-geleert` den Zeitpunkt (30 Tage).
-  Geräte schicken immer den ganzen Tag; was davon älter ist, lässt der Dienst weg.
+  Geräte schicken immer den ganzen Tag; was davon älter ist, lässt der Dienst weg. Verkleinertes kürzt er nicht: Beginnt es
+  (Kopf `X-Ab`) vor dem Löschen, antwortet er mit 409 und `X-Geleert`, und das Gerät kürzt selbst.
+- Gesendet wird alle 5 Minuten, wenn es Neues gibt, und beim Verlassen, höchstens alle 2 Minuten. Je Tag höchstens 16.000 Einträge; ab 12.000
+  entfallen Mausbewegung, Sicht und Tippen ins Leere.
 - Aufbau: `Tagesprotokoll` und `Vorschlag` in `src/model/nutzung.ts`. Im Browser: `localStorage` `nutzung` (ein/aus, zufällige
-  Gerätekennung), `nutzung-tage` (noch nicht Abgeschicktes, heutiger Tag; Schlüssel `Datum/Stammbaum`), `nutzung-vorschlaege` (wartende
+  Gerätekennung), `nutzung-tage` (noch nicht Abgeschicktes, heutiger Tag; Schlüssel `Datum/Stammbaum`), `nutzung-neu` (die letzten bis zu 100 Einträge), `nutzung-vorschlaege` (wartende
   Vorschläge), `nutzung-namen` (wie der Verwalter die Stammbäume nennt, wird nie übertragen).
 
 ### Leseaufträge

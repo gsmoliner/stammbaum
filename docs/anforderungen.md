@@ -481,12 +481,16 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Bedienung aufzeichnen und Verbesserungen vorschlagen
 - Von Anfang an ein, aber nur im eigenen Stammbaum mit Google Drive; nie bei eingeladenen Bearbeitern, Gästen oder im
   Beispiel. Ein Hinweis steht auf jeder Seite, bis man „Verstanden“ oder „Ausschalten“ tippt; Schalter in den „Einstellungen“.
-- Aufgezeichnet: Seiten, Knöpfe, Dauer, begonnene und abgebrochene Abläufe, vergebliches Tippen, Suchen ohne Treffer, Fehler,
-  Gerät. Namen kommen nur aus festen Listen im Code; Unbekanntes heißt „anderer Knopf“.
+- Aufgezeichnet: Seiten, Knöpfe samt Stelle und Bereich, Doppelklicks (auch abgefangene), Felder (Dauer, Anzahl der Eingaben und Löschungen, ob leer oder
+  geändert), Mausbewegung höchstens zweimal je Sekunde, Pausen ab 5 Sekunden und worauf die Maus dabei zeigte, Rollen, was im Bild und was darunter war,
+  Fenster, Sondertasten, begonnene und abgebrochene Abläufe, Schritte im geführten Anfang, vergebliches Tippen, Suchen ohne Treffer, Meldungen, Hänger, Gerät.
+- Nie aufgezeichnet: Namen, Eingetipptes, Texte, Fotos, Kennungen aus der Adresse. Namen von Knöpfen, Feldern und Meldungen kommen nur aus festen Listen
+  im Code (`src/model/knoepfe.ts`, `src/model/beschriftungen.ts`); Unbekanntes heißt „anderer Knopf“. Dieselbe Person erscheint nur als laufende Nummer seit dem Öffnen.
+- Der Hinweis nennt die Mausbewegung; wer die erste Fassung schon weggetippt hatte, sieht ihn einmal neu.
 - „Verbesserung vorschlagen“: am Computer als Glühbirne neben „Einstellungen“, am Handy oben unter „Mehr“; mitgeschickt wird die Seite davor.
   Ohne Verbindung bleibt der Vorschlag liegen und geht später von selbst hinaus.
 - „Auswertung“ (in den „Einstellungen“) mit dem Code des Briefkastens: je Gerät Version (aktuell/veraltet) und zuletzt offen, Vorschläge, Abläufe, wo es hakt, Schritt für Schritt je Tag,
-  alles als Text kopierbar. „Alles löschen“ entfernt nach einer Rückfrage Aufzeichnungen und Vorschläge aller Geräte endgültig, einzelne Vorschläge
+  „Für die Analyse herunterladen“ speichert alles Aufgezeichnete der Auswahl als kompakte Datei mit Lesehilfe, die kurze Übersicht ist als Text kopierbar. „Alles löschen“ entfernt nach einer Rückfrage Aufzeichnungen und Vorschläge aller Geräte endgültig, einzelne Vorschläge
   gehen mit „Erledigt, löschen“ weg. Oben lässt sich ein einzelner Stammbaum auswählen; die Auswahl gilt für alles darunter, auch für Vorschläge, Kopieren
   und Löschen. Namen vergibt der Verwalter selbst, sie bleiben auf seinem Gerät. Nicht Zuordenbares steht unter „Früher“. Ergänzungen und Leseaufträge bleiben unberührt, aufgezeichnet wird weiter.
 
