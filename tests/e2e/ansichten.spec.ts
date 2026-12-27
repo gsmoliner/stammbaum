@@ -294,7 +294,7 @@ test("Heirat eintragen, dann die Verbindung lösen und aus dem Papierkorb zurüc
   await expect(page.getByText("geheiratet Mai 1990")).toBeVisible();
 });
 
-test("Baum: Alter, Verstorbene und Wohnort; Partner mit einem Klick verheiratet", async ({ page, isMobile }) => {
+test("Baum: Alter, Verstorbene und Wohnort; Partner nachträglich verheiratet", async ({ page, isMobile }) => {
   await page.goto("./#/person/p_peter");
   await page.getByRole("button", { name: "Partner/in", exact: true }).click();
   await page.getByLabel("Vorname").fill("Vera");
@@ -315,6 +315,12 @@ test("Baum: Alter, Verstorbene und Wohnort; Partner mit einem Klick verheiratet"
   }
   await pruefeLesbarkeit(page);
   await page.getByRole("button", { name: "Verheiratet", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Datum der Hochzeit").fill("1990");
+  await dialog.getByLabel("Wie hieß Vera danach?").selectOption({ label: "Muster" });
+  await pruefeLesbarkeit(page);
+  await dialog.getByRole("button", { name: "Eintragen" }).click();
+  await expect(page.getByText("später Muster").first()).toBeAttached();
   await expect(page.getByRole("button", { name: /keine Heirat eingetragen/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Rückgängig" }).click();
   await expect(page.getByRole("button", { name: /keine Heirat eingetragen/ }).first()).toBeVisible();

@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { Kaestchen, Linien } from "@/components/Baumteile";
 import { Bildnis } from "@/components/Bildnis";
 import { DatumFeld } from "@/components/DatumFeld";
+import { HeiratFragen } from "@/components/HeiratAngaben";
 import { GeschlechtWahl } from "@/components/PersonHinzufuegen";
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import { TitelAendern } from "@/components/TitelAendern";
@@ -17,12 +18,13 @@ import { useAblauf } from "@/lib/nutzung";
 import { useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import { kurzName, vollerName } from "@/model/abfragen";
-import { begonnen, eingetragen, hatNamen, kinderOhnePartner, partnerschaften, personAus, plaetze, SCHRITTE, trageEin, type Entwurf, type Platz, type Schritt } from "@/model/anfang";
+import { begonnen, eingetragen, hatNamen, kinderOhnePartner, paarZu, partnerschaften, personAus, plaetze, SCHRITTE, trageAlleEin, type Entwuerfe, type Entwurf, type Platz, type Schritt } from "@/model/anfang";
 import { berechneBaum } from "@/model/baumlayout";
 import { speicherePerson } from "@/model/bearbeiten";
 import { berechneGesamtbild } from "@/model/gesamtlayout";
 import { elternseiten } from "@/model/seiten";
 import { titelVon } from "@/model/titel";
+import type { Heiratsantwort } from "@/model/heirat";
 import type { Person, Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
@@ -30,9 +32,9 @@ import { useStand } from "@/stand/kontext";
 /** Darüber wären im ganzen Bild keine Namen mehr zu lesen. */
 const ALLE_ZEIGEN = 40;
 
-type Entwuerfe = Record<string, Entwurf>;
 /** Angefangenes bleibt, wenn jemand die Seite kurz verlässt, etwa um eine Person zu berichtigen. */
 const angefangen = new Map<string, Entwuerfe>();
+const antwortenDazu = new Map<string, Record<string, Heiratsantwort>>();
 
 /** Geführter Anfang: links eintragen, rechts wächst der Stammbaum mit. Jede Eingabe ist gleich gespeichert, aufhören geht jederzeit. */
 export function Anfang() {
@@ -43,6 +45,7 @@ export function Anfang() {
   const fertig = useAblauf("Geführter Anfang");
   const hilfe = useAnfangshilfe(baum);
   const [entwuerfe, setzeEntwuerfe] = useState<Entwuerfe>(() => angefangen.get(baum.meta.erstellt) ?? {});
+  const [antworten, setzeAntworten] = useState(() => antwortenDazu.get(baum.meta.erstellt) ?? {});
   const [gewaehlt, setzeGewaehlt] = useState<string>();
   const [fehler, setzeFehler] = useState("");
   const [runde, setzeRunde] = useState(0);
@@ -57,6 +60,10 @@ export function Anfang() {
     angefangen.set(baum.meta.erstellt, neu);
     setzeEntwuerfe(neu);
   };
+  const merkeAntworten = (neu: Record<string, Heiratsantwort>) => {
+    antwortenDazu.set(baum.meta.erstellt, neu);
+    setzeAntworten(neu);
+  };
   const gehe = (ziel: number) => {
     setzeFehler("");
     setzeGewaehlt(undefined);
@@ -67,6 +74,8 @@ export function Anfang() {
   const offen = ich ? plaetze(baum, ich, schritt, entwuerfe) : [];
   // Ist der Partner eingetragen, geht es meist mit den Kindern weiter.
   const platz = offen.find((p) => p.schluessel === gewaehlt) ?? (schritt === "familie" && ich && partnerschaften(baum, ich).length ? offen[1] : offen[0]);
+
+  const paar = platz && paarZu(baum, platz, entwuerfe);
 
   /** `false`, wenn noch ein Name fehlt. */
   const uebernimm = (liste: Platz[]): boolean => {
@@ -82,8 +91,11 @@ export function Anfang() {
       return { platz: p, entwurf, person: personAus(p, entwurf, urheber()) };
     });
     aendere(`${neue.map((n) => vollerName(n.person)).join(" und ")} hinzugefügt`, (stand, wer) =>
-      neue.reduce((s, n) => trageEin(s, n.platz, n.entwurf, n.person, wer), stand),
+      trageAlleEin(stand, neue, antworten, wer),
     );
+    // Was für den nächsten Partner gilt, ist eine neue Frage.
+    const erledigt = liste.filter((p) => p.art === "partner").map((p) => `heirat ${p.schluessel}`);
+    if (erledigt.length) merkeAntworten(Object.fromEntries(Object.entries(antworten).filter(([k]) => !erledigt.includes(k))));
     merke(Object.fromEntries(Object.entries(entwuerfe).filter(([k]) => !liste.some((p) => p.schluessel === k))));
     setzeFehler("");
     return true;
@@ -197,6 +209,7 @@ export function Anfang() {
                   sofort={!schmal}
                 />
                 <Verbindung baum={baum} ich={ich} platz={platz} entwurf={entwuerfe[platz.schluessel] ?? {}} onEntwurf={(neu) => merke({ ...entwuerfe, [platz.schluessel]: neu })} />
+                {paar && <HeiratFragen key={`${paar.schluessel} ${runde}`} paar={paar.paar} wert={antworten[paar.schluessel] ?? {}} onWert={(neu) => merkeAntworten({ ...antworten, [paar.schluessel]: neu })} />}
                 <Button type="submit" size="lg">Eintragen</Button>
               </form>
             )}
