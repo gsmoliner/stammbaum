@@ -320,8 +320,12 @@ test("Baum: Alter, Verstorbene und Wohnort; Partner nachträglich verheiratet", 
   await dialog.getByLabel("Wie hieß Vera danach?").selectOption({ label: "Muster" });
   await pruefeLesbarkeit(page);
   await dialog.getByRole("button", { name: "Eintragen" }).click();
-  await expect(page.getByText("später Muster").first()).toBeAttached();
   await expect(page.getByRole("button", { name: /keine Heirat eingetragen/ })).toHaveCount(0);
+  await page.goto("./#/person/p_peter");
+  await expect(page.getByText("geheiratet 1990")).toBeVisible();
+  await page.getByRole("link", { name: /^V?\s*Vera/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Vera Muster" })).toBeVisible();
+  await page.goto("./#/baum/p_peter");
   await page.getByRole("button", { name: "Rückgängig" }).click();
   await expect(page.getByRole("button", { name: /keine Heirat eingetragen/ }).first()).toBeVisible();
 });

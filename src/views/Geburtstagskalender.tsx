@@ -63,7 +63,7 @@ export function Geburtstagskalender() {
   const heuer = new Date().getFullYear();
 
   return (
-    <div className="kalender mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 lg:py-10 kompakt:py-5 print:m-0 print:max-w-none print:p-0">
+    <div className="kalender mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5 print:m-0 print:max-w-none print:p-0">
       <div className="print:hidden">
         <h1 className="text-3xl font-semibold sm:text-4xl">Geburtstagskalender</h1>
         <div className="mt-2 mb-6 flex flex-wrap items-center justify-between gap-3 kompakt:mb-4">

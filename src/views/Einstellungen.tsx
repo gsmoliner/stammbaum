@@ -28,7 +28,7 @@ export function Einstellungen() {
   const verbunden = !!drive && ["gespeichert", "speichert", "fehler"].includes(drive.stand);
   const eigener = !drive?.geteiltVon;
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-8 px-4 py-8 sm:px-8 lg:py-10 kompakt:gap-6 kompakt:py-5">
+    <div className="mx-auto grid w-full max-w-3xl gap-8 px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:gap-6 kompakt:py-5">
       <h1 className="text-4xl font-semibold">Einstellungen</h1>
       <Speicherampel className="lg:hidden" />
 

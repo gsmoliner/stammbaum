@@ -61,7 +61,7 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
   return (
     <div data-baumleiste="" className="@container/kopf">
       <div data-voll="" className="@container">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 flach:eng:gap-x-1">
           <div role="group" aria-label="Darstellung" className="flex flex-wrap rounded-lg border border-input bg-card p-0.5 print:hidden">
             {SCHAUBILDER.map(({ art: a, name, Symbol }) => (
               <button
@@ -69,21 +69,21 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
                 type="button"
                 aria-pressed={a === art}
                 onClick={() => void navigiere(schaubildadresse(person.id, a), { replace: true })}
-                className="flex min-h-11 schlank:min-h-[max(32px,2rem-2px)] cursor-pointer items-center justify-center gap-1.5 rounded-md px-1 text-base leading-tight font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground @min-[76rem]/kopf:px-2.5"
+                className="flex min-h-11 schlank:min-h-[max(32px,2rem-2px)] cursor-pointer items-center justify-center gap-1.5 rounded-md px-1 flach:px-[3px] text-base leading-tight font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground @min-[76rem]/kopf:px-2.5 flach:@min-[76rem]/kopf:px-2.5"
               >
                 <Symbol aria-hidden="true" className="hidden size-5 @min-[108rem]/kopf:block" />
                 {name}
               </button>
             ))}
           </div>
-          <Titel person={person} vor={titel} className="basis-[8.5rem]" />
-          <div className="flex shrink-0 items-center gap-2">
+          <Titel person={person} vor={titel} className="basis-[8.5rem] flach:eng:basis-20" />
+          <div className="flex shrink-0 items-center gap-2 flach:eng:gap-1">
             <Zahlwahl {...zahl} />
-            <Button variant="outline" className={cn(LEISTENKNOPF, "eng:px-2")} title="Andere Person" onClick={() => setzeSucht(true)}>
+            <Button variant="outline" className={cn(LEISTENKNOPF, "eng:px-2 flach:eng:has-[>svg]:px-2.5")} title="Andere Person" onClick={() => setzeSucht(true)}>
               <UserRound aria-hidden="true" /><span className={BESCHRIFTUNG}>Andere Person</span>
             </Button>
-            <Elternwahl leiste className="eng:px-2" />
-            <Button variant="outline" className={cn(LEISTENKNOPF, "eng:px-2")} title="Drucken" onClick={() => window.print()}>
+            <Elternwahl leiste className="eng:px-2 flach:eng:has-[>svg]:px-2.5" />
+            <Button variant="outline" className={cn(LEISTENKNOPF, "eng:px-2 flach:eng:has-[>svg]:px-2.5")} title="Drucken" onClick={() => window.print()}>
               <Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Drucken</span>
             </Button>
           </div>

@@ -305,11 +305,15 @@ export function Zweigknopf({ kasten: k, person, onFokus }: { kasten: Kasten; per
  * Einmal je Gerät, bis jemand eine Person anklickt oder den Hinweis schließt. Am PC unten rechts neben der Zoomleiste, am
  * Handy an der Seite der Jüngsten: Bei den Ältesten stehen „Vater hinzufügen“ und „Mutter hinzufügen“.
  */
-export function Anfangshinweis({ schmal, className }: { schmal: boolean; className?: string }) {
+export function Anfangshinweis({ schmal, flach, ohneKurze, className }: { schmal?: boolean; flach?: boolean; ohneKurze?: boolean; className?: string }) {
   const { gast, mitbauen } = useStand();
   const richtung = useRichtung();
   const offen = useHinweisOffen();
-  if (useKurzhinweise("baum")) {
+  const kurze = useKurzhinweise("baum");
+  // Bei wenig Höhe eine Zeile unter dem Bild, darin läge der Hinweis über den Kästchen.
+  if (kurze && ohneKurze) return null;
+  if (flach && kurze) return <Kurzhinweise ansicht="baum" einzeilig className={className} />;
+  if (kurze) {
     return (
       <Kurzhinweise
         ansicht="baum"
@@ -318,12 +322,20 @@ export function Anfangshinweis({ schmal, className }: { schmal: boolean; classNa
     );
   }
   if (!offen || (gast && !mitbauen)) return null;
+  if (flach) {
+    return (
+      <p data-dicht="" className={cn("flex items-center rounded-lg border bg-card pl-3 print:hidden", className)}>
+        <span className="flex-1">Person anklicken, um Verwandte hinzuzufügen</span>
+        <Button variant="ghost" size="icon" className="schlank:h-9" aria-label="Hinweis schließen" onClick={hinweisErledigt}><X /></Button>
+      </p>
+    );
+  }
   return (
     <p className={cn(
       "pointer-events-none absolute flex w-max items-center gap-1 rounded-xl border border-input bg-card py-1 pl-4 shadow-md print:hidden",
       schmal
         ? ["left-1/2 max-w-[calc(100%-1.5rem)] -translate-x-1/2", richtung === "hoch" ? "top-3" : "bottom-15"]
-        : "right-3 bottom-3 max-w-[calc(100%-20.5rem)] leading-snug max-xl:bottom-17 max-xl:max-w-[calc(100%-1.5rem)]",
+        : "right-3 bottom-3 max-w-[calc(100%-20.5rem)] leading-snug max-xl:bottom-17 max-xl:max-w-[calc(100%-1.5rem)] flach:right-2 flach:bottom-1.5 flach:max-w-[calc(100%-11rem)] flach:py-0",
       className,
     )}>
       Person {schmal ? "antippen" : "anklicken"}, um Verwandte hinzuzufügen
@@ -339,7 +351,8 @@ const PAARTEXT = { ehe: "verheiratet", partner: "keine Heirat eingetragen", getr
 /** Von wem die Farben ausgehen, gefüllt wie das Kästchen dieser Person im Bild. `text`: kürzer, wo es eng ist. */
 export function Ausgangsperson({ person, text, className }: { person: Person; text?: string; className?: string }) {
   return (
-    <span className={cn("rounded-md bg-primary px-2 py-0.5 font-semibold text-primary-foreground", className)}>
+    // `relative`: Der volle Name fürs Vorlesen ragte sonst unsichtbar über den Rand und ließe die Seite seitlich rollen.
+    <span className={cn("relative rounded-md bg-primary px-2 py-0.5 font-semibold text-primary-foreground", className)}>
       {text ? <><span aria-hidden="true" className="print:hidden">{text}</span><span className="sr-only print:not-sr-only">{kurzName(person)}</span></> : kurzName(person)}
     </span>
   );
@@ -432,9 +445,9 @@ export function Zoomleiste({ vergroessere, passeEin }: Zoom) {
     <div className="absolute bottom-3 left-3 flex cursor-default print:hidden overflow-hidden rounded-xl border border-input bg-card shadow-sm">
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Button>
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Button>
-      <Button variant="ghost" className="rounded-none border-l border-border px-4" aria-label="Ansicht zurücksetzen" onClick={passeEin}>
+      <Button variant="ghost" className="rounded-none border-l border-border px-4" aria-label="Ansicht zurücksetzen" title="Ansicht zurücksetzen" onClick={passeEin}>
         <RotateCcw aria-hidden="true" />
-        Ansicht zurücksetzen
+        <span className="flach:hidden">Ansicht zurücksetzen</span>
       </Button>
     </div>
   );
@@ -658,7 +671,7 @@ export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", fr
   return (
     <aside
       aria-label={`Details zu ${vollerName(person)}`}
-      className="overflow-y-auto border-t bg-card p-5 print:hidden max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[var(--details-unten,calc(4rem+env(safe-area-inset-bottom)))] max-lg:z-10 max-lg:max-h-[48dvh] max-lg:rounded-t-2xl max-lg:shadow-[0_-6px_24px_rgb(0_0_0/0.15)] lg:w-[min(22rem,28vw)] lg:shrink-0 lg:border-t-0 lg:border-l"
+      className="overflow-y-auto border-t bg-card p-5 flach:mt-2 flach:border-t flach:rounded-tl-xl flach:p-4 print:hidden max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[var(--details-unten,calc(4rem+env(safe-area-inset-bottom)))] max-lg:z-10 max-lg:max-h-[48dvh] max-lg:rounded-t-2xl max-lg:shadow-[0_-6px_24px_rgb(0_0_0/0.15)] lg:w-[min(22rem,28vw)] lg:shrink-0 lg:border-t-0 lg:border-l"
     >
       <div className="flex items-start gap-3">
         <Bildnis person={person} groesse="mittel" />

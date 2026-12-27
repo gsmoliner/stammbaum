@@ -24,6 +24,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useAblauf } from "@/lib/nutzung";
+import { useFlach } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import { alleOrte, EREIGNIS_NAMEN, kurzName, vollerName } from "@/model/abfragen";
 import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
@@ -197,6 +198,19 @@ function PersonFormular({ person }: { person: Person }) {
       <Input id={`${id}-${feld}`} value={form.person[feld]} onChange={(e) => setze(feld, e.target.value)} autoComplete="off" />
     </Feld>
   );
+  const flach = useFlach();
+  /** Erst nach dem Aufklappen, vorher wäre die Seite für die letzten Teile noch zu kurz. */
+  const springe = (wert: string) => {
+    setzeOffen((o) => [...new Set([...o, wert])]);
+    requestAnimationFrame(() => {
+      const teil = document.querySelector<HTMLElement>(`[data-teil="${wert}"]`);
+      if (!teil) return;
+      void Promise.allSettled(teil.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => {
+        teil.scrollIntoView({ block: "start" });
+        teil.querySelector("button")?.focus({ preventScroll: true });
+      });
+    });
+  };
   const weg = useWeg();
   // Zurück statt weiter, damit das Formular nicht im Verlauf zwischen den Seiten steht.
   const zurueck = () => void (weg.stelle > 0 ? navigiere(-1) : navigiere(`/person/${person.id}`, { replace: true }));
@@ -249,10 +263,11 @@ function PersonFormular({ person }: { person: Person }) {
   const zeilen = [...form.ereignisse].sort((a, b) => reihenfolge.indexOf(a.art) - reihenfolge.indexOf(b.art));
 
   return (
-    <form onSubmit={speichere} noValidate data-dicht className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-6 sm:px-8 lg:max-w-5xl lg:pt-5">
-      <h1 className="text-3xl leading-tight font-semibold sm:text-4xl lg:text-3xl">{vollerName(person)} bearbeiten</h1>
+    <form onSubmit={speichere} noValidate data-dicht className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-6 sm:px-8 lg:max-w-5xl lg:pt-5 flach:max-w-6xl flach:pt-3">
+      <h1 className="text-3xl leading-tight font-semibold sm:text-4xl lg:text-3xl flach:text-2xl">{vollerName(person)} bearbeiten</h1>
+      {flach && <Sprungleiste onSprung={springe} />}
 
-      <Accordion type="multiple" value={offen} onValueChange={setzeOffen} className="mt-6 mb-8 grid gap-4 lg:mt-3 lg:mb-4 lg:gap-2.5">
+      <Accordion type="multiple" value={offen} onValueChange={setzeOffen} className="mt-6 mb-8 grid gap-4 lg:mt-3 lg:mb-4 lg:gap-2.5 flach:mt-1 flach:gap-2">
         <Teil wert="name" titel="Name">
           {fehler && <p role="alert" className="mb-4 text-destructive">{fehler}</p>}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-3">
@@ -271,7 +286,7 @@ function PersonFormular({ person }: { person: Person }) {
               <p role="status" className="leading-snug font-medium empty:hidden">{neuerHof && `Legt einen neuen Hof „${neuerHof}“ an.`}</p>
             </Feld>
             {text("rufname", "Rufname")}
-            <Feld id={`${id}-weitere`} beschriftung="Weitere Namen" hinweis="Zum Beispiel: geb. Beispiel">
+            <Feld id={`${id}-weitere`} beschriftung="Weitere Namen" hinweis="Zum Beispiel: geb. Beispiel" schwebt={flach || undefined}>
               <Input
                 id={`${id}-weitere`}
                 aria-describedby={`${id}-weitere-hinweis`}
@@ -345,7 +360,7 @@ function PersonFormular({ person }: { person: Person }) {
               <Plus aria-hidden="true" />
               Weiteres Ereignis
             </Button>
-            <div className="grid gap-4 border-t pt-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-3 lg:pt-4">
+            <div className="grid gap-4 border-t pt-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-3 lg:pt-4 flach:gap-y-2 flach:pt-3">
               {text("beruf", "Beruf")}
               <div className="grid grid-cols-2 gap-4">
                 {text("berufVon", "Beruf von")}
@@ -488,12 +503,25 @@ function PersonFormular({ person }: { person: Person }) {
   );
 }
 
+const TEILE = [["name", "Name"], ["namen", "Namensänderungen"], ["leben", "Leben"], ["kirchenbuch", "Kirchenbuch"], ["geschichte", "Geschichte"], ["familie", "Familie"], ["fotos", "Fotos"], ["vertraulich", "Vertrauliches und Gäste"]] as const;
+
+/** Nur bei wenig Höhe: Dort ist das Formular mehrere Bildschirme lang. */
+function Sprungleiste({ onSprung }: { onSprung: (wert: string) => void }) {
+  return (
+    <nav aria-label="Abschnitte" className="sticky top-(--wegleiste) z-10 -mx-8 mt-1 flex flex-wrap gap-x-1 bg-background px-7 py-1">
+      {TEILE.map(([wert, name]) => (
+        <Button key={wert} type="button" variant="ghost" className="px-2.5 text-primary" onClick={() => onSprung(wert)}>{name}</Button>
+      ))}
+    </nav>
+  );
+}
+
 function Teil({ wert, titel, children }: { wert: string; titel: string; children: ReactNode }) {
   return (
-    <AccordionItem value={wert} className="rounded-xl border bg-card px-5 shadow-sm last:border-b">
-      <AccordionTrigger className="lg:py-2.5 lg:text-lg">{titel}</AccordionTrigger>
+    <AccordionItem value={wert} data-teil={wert} className="rounded-xl border bg-card px-5 shadow-sm last:border-b flach:scroll-mt-[calc(var(--wegleiste)+3.25rem)] flach:px-4">
+      <AccordionTrigger className="lg:py-2.5 lg:text-lg flach:py-2">{titel}</AccordionTrigger>
       {/* Seitlicher Rand, damit der Fokusrahmen der Felder nicht abgeschnitten wird. */}
-      <AccordionContent className="px-1 pt-1 pb-5 lg:pt-0.5 lg:pb-4">{children}</AccordionContent>
+      <AccordionContent className="px-1 pt-1 pb-5 lg:pt-0.5 lg:pb-4 flach:pb-3">{children}</AccordionContent>
     </AccordionItem>
   );
 }
@@ -618,8 +646,9 @@ function EreignisFelder({ zeile, orteId, onAendern, onEntfernen }: EreignisProps
     </Feld>
   );
   return (
-    <fieldset className="grid min-w-0 gap-4 border-t pt-4 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-2 lg:pt-3">
-      <legend className="float-left mb-1 font-serif text-lg font-semibold sm:col-span-2">{name}</legend>
+    <fieldset className="grid min-w-0 gap-4 border-t pt-4 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-2 lg:pt-3 flach:relative flach:min-h-17 flach:pl-38 flach:pt-2">
+      {/* Bei wenig Höhe links neben den Feldern statt darüber. */}
+      <legend className="float-left mb-1 font-serif text-lg font-semibold sm:col-span-2 flach:absolute flach:left-0">{name}</legend>
       {onEntfernen && (
         <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-1 lg:col-start-1 lg:self-start">
           <div className="grid flex-1 gap-1.5">
@@ -645,7 +674,7 @@ function EreignisFelder({ zeile, orteId, onAendern, onEntfernen }: EreignisProps
             </Fragment>
           ))
         : selten.length > 0 && (
-            <Button type="button" variant="ghost" className="justify-self-start px-2 text-primary lg:col-start-3 lg:row-start-1 lg:justify-self-end" onClick={() => setzeMehr(true)}>
+            <Button type="button" variant="ghost" className="justify-self-start px-2 text-primary lg:col-start-3 lg:row-start-1 lg:justify-self-end flach:absolute flach:top-9 flach:-left-2 flach:col-start-auto flach:row-start-auto" onClick={() => setzeMehr(true)}>
               <Plus aria-hidden="true" />
               Mehr Angaben<span className="sr-only"> zu {name}</span>
             </Button>

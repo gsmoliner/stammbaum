@@ -416,6 +416,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   sind die Zeilen am Computer rund 32 px hoch (rund 29 px, wenn das Menü sonst zuklappen müsste), „Person suchen“ rund 36 px; bis „Mittel“ sind dort auch die Leisten über den Bäumen rund 38 px hoch, ab „Normal“ 44 px und mehr;
   Farben Hell (Voreinstellung), Warm, Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Dunkel, Nacht, Hoher Kontrast oder wie
   das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.
+- Ist das Fenster am Computer breit, aber niedriger als 768 px, rückt alles von selbst zusammen, ohne kleinere Schrift: „Eintragen“ und
+  „Weiter“ im geführten Anfang bleiben immer sichtbar, über Baum und Schaubildern steht eine Zeile, der Baum beginnt nach Möglichkeit
+  ganz sichtbar, Hinweise stehen unter dem Bild oder neben den Knöpfen statt über Personen, beim Bearbeiten führt eine Leiste zu
+  den Abschnitten, und ist etwas nicht in Google Drive gesichert, steht das im Menü in einer Zeile mit Knopf.
 
 ### Ohne Internet
 - Je Gerät einschaltbar („Einstellungen“, „Ohne Internet“), Voreinstellung aus. Dann öffnet die App samt Stammbaum und

@@ -21,15 +21,15 @@ export function Personenkopf({ person }: { person: Person }) {
   const beiname = beinamen(person).filter((n) => !person.vulgoname || n.replace(/^(vulgo|vlg\.?)\s+/i, "") !== person.vulgoname);
 
   return (
-    <header data-dicht className="@container rounded-2xl border bg-linear-to-b from-accent to-card to-60% p-4 shadow-sm">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-5 @min-[38rem]:items-start @min-[38rem]:gap-x-5 @min-[38rem]:gap-y-3">
+    <header data-dicht className="@container rounded-2xl border bg-linear-to-b from-accent to-card to-60% p-4 shadow-sm flach:to-30% flach:px-4 flach:py-3">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-5 @min-[38rem]:items-start @min-[38rem]:gap-x-5 @min-[38rem]:gap-y-3 flach:gap-y-1.5">
         <div className="@min-[38rem]:row-span-2">
           <Bildnis person={person} groesse="kopf" />
         </div>
         <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-4">
-          <div className="min-w-0 @min-[38rem]:flex-1 @min-[38rem]:basis-64">
+          <div className="min-w-0 @min-[38rem]:flex-1 @min-[38rem]:basis-64 flach:flex flach:flex-wrap flach:items-center flach:gap-x-4 flach:gap-y-1">
             <Name person={person} />
-            <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 empty:hidden">
+            <div className="mt-1 flach:mt-0 flex flex-wrap items-center gap-x-4 gap-y-2 empty:hidden">
               {beiname.length > 0 && <p className="font-serif text-lg leading-snug text-muted-foreground italic">{beiname.join(" · ")}</p>}
               {schild && stamm && <Schild text={schild} ziel={stamm.id === person.id ? undefined : `/verwandt/${stamm.id}/${person.id}`} className="@max-[30rem]:hidden" />}
             </div>
@@ -111,7 +111,7 @@ function Lebensweg({ stationen }: { stationen: Station[] }) {
       {stationen.map((s, i) => {
         const naechste = stationen[i + 1];
         return (
-          <li key={s.id} className="relative flex min-w-0 gap-3 pb-4 last:pb-0 @min-[38rem]:flex-1 @min-[38rem]:flex-col @min-[38rem]:gap-1 @min-[38rem]:pr-4 @min-[38rem]:pb-0">
+          <li key={s.id} className="relative flex min-w-0 gap-3 pb-4 last:pb-0 @min-[38rem]:flex-1 @min-[38rem]:flex-col @min-[38rem]:gap-1 @min-[38rem]:pr-4 @min-[38rem]:pb-0 flach:gap-0">
             {naechste && (
               <span
                 aria-hidden="true"
@@ -123,7 +123,8 @@ function Lebensweg({ stationen }: { stationen: Station[] }) {
             )}
             <span aria-hidden="true" className="relative flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-primary/50 bg-card text-primary @min-[38rem]:size-7 @min-[38rem]:*:size-4">{ZEICHEN[s.zeichen]}</span>
             <div className="min-w-0 leading-snug wrap-break-word">
-              <p className="text-muted-foreground">{s.titel}</p>
+              {/* Bei wenig Höhe neben dem Zeichen; der Hintergrund unterbricht die Linie. */}
+              <p className="text-muted-foreground flach:absolute flach:top-0.5 flach:left-7 flach:bg-card flach:px-2">{s.titel}</p>
               {s.person ? (
                 <Link to={`/person/${s.person.id}`} className="-my-2.5 inline-flex min-h-11 items-center dicht:-my-1 dicht:min-h-8 font-serif text-lg leading-snug font-semibold text-primary underline decoration-1 underline-offset-4">{s.wert}</Link>
               ) : (

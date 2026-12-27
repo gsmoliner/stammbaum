@@ -38,7 +38,7 @@ export function Zahlen() {
   const sichtbar = abschnitte.filter((a) => !ausgeblendet.has(a.id));
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 lg:py-10 kompakt:py-5">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div>
           <h1 className="text-3xl font-semibold sm:text-4xl">Familie in Zahlen</h1>

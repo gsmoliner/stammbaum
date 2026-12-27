@@ -34,9 +34,11 @@ export function Willkommen({ onBeginn, onBeispiel, onAnmelden, wartet, email, fe
     return <main>{meldung}<SicherungZurueckspielen fotos={fotos} onFertig={(baum) => onBeginn(baum, [])} onAbbrechen={() => setzeEinlesen(undefined)} /></main>;
   }
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-8 lg:py-20">
-      <Logo className="mb-5 size-20" />
-      <h1 className="text-4xl font-semibold sm:text-5xl">Willkommen</h1>
+    <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-8 lg:py-20 flach:py-6">
+      <div className="flach:flex flach:items-center flach:gap-4">
+        <Logo className="mb-5 size-20 flach:mb-0 flach:size-14" />
+        <h1 className="text-4xl font-semibold sm:text-5xl flach:text-4xl">Willkommen</h1>
+      </div>
       <p className="mt-3 text-lg">{email ? "Womit soll euer Stammbaum beginnen?" : "Hier entsteht euer Stammbaum. Wie möchtest du beginnen?"}</p>
       {email && (
         <p role="status" className="mt-3">
@@ -44,7 +46,7 @@ export function Willkommen({ onBeginn, onBeispiel, onAnmelden, wartet, email, fe
         </p>
       )}
       {meldung}
-      <div className="mt-8 grid gap-3">
+      <div className="mt-8 grid gap-3 flach:mt-4 flach:gap-2 flach:*:h-11">
         {!email && (
           <Button size="lg" onClick={onAnmelden} disabled={wartet}>
             <Cloud aria-hidden="true" />
@@ -73,7 +75,7 @@ export function Willkommen({ onBeginn, onBeispiel, onAnmelden, wartet, email, fe
           Beispiel ansehen
         </Button>
       </div>
-      <p className="mt-8 text-muted-foreground">
+      <p className="mt-8 text-muted-foreground flach:mt-4">
         {email
           ? "Gespeichert wird in deinem Google Drive, im Ordner „Stammbaum“."
           : "Gibt es den Stammbaum schon, melde dich an. Ohne Anmeldung wird nur in diesem Browser gespeichert."}

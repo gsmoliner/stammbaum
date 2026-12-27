@@ -15,7 +15,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { useAusschnitt } from "@/lib/ausschnitt";
 import { merkeIch, useAnfangshilfe } from "@/lib/ersteschritte";
 import { useAblauf } from "@/lib/nutzung";
-import { useSchmal } from "@/lib/schmal";
+import { useFlach, useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import { kurzName, vollerName } from "@/model/abfragen";
 import { begonnen, eingetragen, hatNamen, kinderOhnePartner, paarZu, partnerschaften, personAus, plaetze, SCHRITTE, trageAlleEin, type Entwuerfe, type Entwurf, type Platz, type Schritt } from "@/model/anfang";
@@ -36,12 +36,17 @@ const ALLE_ZEIGEN = 40;
 const angefangen = new Map<string, Entwuerfe>();
 const antwortenDazu = new Map<string, Record<string, Heiratsantwort>>();
 
+/** Bei wenig Höhe bleibt diese Zeile unten am Rand stehen, damit „Weiter“ immer zu sehen ist. */
+const FUSS = "flach:sticky flach:bottom-0 flach:z-10 flach:-mx-4 flach:mt-3 flach:rounded-b-xl flach:border-t flach:bg-card flach:px-4 flach:py-2";
+
 /** Geführter Anfang: links eintragen, rechts wächst der Stammbaum mit. Jede Eingabe ist gleich gespeichert, aufhören geht jederzeit. */
 export function Anfang() {
   const { baum, aendere, urheber } = useStand();
   const { schritt: adresse } = useParams();
   const navigiere = useNavigate();
   const schmal = useSchmal();
+  const flach = useFlach();
+  const formular = useId();
   const fertig = useAblauf("Geführter Anfang");
   const hilfe = useAnfangshilfe(baum);
   const [entwuerfe, setzeEntwuerfe] = useState<Entwuerfe>(() => angefangen.get(baum.meta.erstellt) ?? {});
@@ -119,12 +124,12 @@ export function Anfang() {
   const name = (s: (typeof SCHRITTE)[number]) => (s.id === "du" && ich && !selbst ? kurzName(ich) : s.name);
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,29rem)_minmax(0,1fr)] lg:py-5 kompakt:gap-4 kompakt:py-4">
-      <div className="lg:col-span-2">
-        <h1 className="text-3xl font-semibold lg:text-4xl">{ich ? (selbst ? "Dein Stammbaum wächst" : "Der Stammbaum wächst") : "Hier beginnt dein Stammbaum"}</h1>
-        <p className="mt-1 text-lg text-muted-foreground">Was du einträgst, ist gleich gespeichert. Du kannst jederzeit aufhören und später weitermachen.</p>
+    <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,29rem)_minmax(0,1fr)] lg:py-5 kompakt:gap-4 kompakt:py-4 flach:gap-3 flach:py-3">
+      <div className="lg:col-span-2 flach:flex flach:flex-wrap flach:items-baseline flach:gap-x-4">
+        <h1 className="text-3xl font-semibold lg:text-4xl flach:text-2xl">{ich ? (selbst ? "Dein Stammbaum wächst" : "Der Stammbaum wächst") : "Hier beginnt dein Stammbaum"}</h1>
+        <p className="mt-1 text-lg text-muted-foreground flach:mt-0 flach:text-base">Was du einträgst, ist gleich gespeichert. Du kannst jederzeit aufhören und später weitermachen.</p>
         {ich && (
-          <nav aria-label="Schritte" className="mt-4">
+          <nav aria-label="Schritte" data-dicht={flach ? "" : undefined} className="mt-4 flach:mt-2 flach:w-full">
             <ol className="flex flex-wrap gap-2">
               {SCHRITTE.map((s, i) => {
                 const hier = i === stelle;
@@ -137,7 +142,7 @@ export function Anfang() {
                       onClick={() => gehe(i)}
                       className={cn("gap-2 border-input bg-card px-2 sm:px-3", hier && "border-primary bg-accent font-semibold")}
                     >
-                      <span aria-hidden="true" className={cn("flex size-7 shrink-0 items-center justify-center rounded-full border border-primary", da && "bg-primary text-primary-foreground")}>
+                      <span aria-hidden="true" className={cn("flex size-7 flach:size-6 shrink-0 items-center justify-center rounded-full border border-primary", da && "bg-primary text-primary-foreground")}>
                         {da ? <Check /> : i + 1}
                       </span>
                       <span className={cn(!hier && "max-sm:sr-only")}>{name(s)}</span>
@@ -151,13 +156,13 @@ export function Anfang() {
         )}
       </div>
 
-      <section aria-labelledby="frage" className="self-start rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
+      <section aria-labelledby="frage" data-dicht={flach ? "" : undefined} className="self-start rounded-xl border bg-card p-5 shadow-sm kompakt:p-4 flach:px-4 flach:pt-3 flach:pb-0">
         {!ich ? (
           <Selbst onFertig={() => gehe(1)} />
         ) : (
           <>
-            <h2 id="frage" className="text-2xl font-semibold">{frageNach(schritt, selbst ? undefined : ich)}</h2>
-            {schritt !== "du" && <p className="mt-1 leading-snug text-muted-foreground">{HINWEIS[schritt]}</p>}
+            <h2 id="frage" className="text-2xl font-semibold flach:text-xl">{frageNach(schritt, selbst ? undefined : ich)}</h2>
+            {schritt !== "du" && <p className="mt-1 leading-snug text-muted-foreground flach:mt-0">{HINWEIS[schritt]}</p>}
             <Liste personen={eingetragen(baum, ich, schritt)} />
 
             {schritt === "du" && (
@@ -177,7 +182,7 @@ export function Anfang() {
             )}
 
             {platz && (
-              <form onSubmit={trage} noValidate className="mt-4 grid gap-4 border-t pt-4">
+              <form id={formular} onSubmit={trage} noValidate className="mt-4 grid gap-4 border-t pt-4 flach:mt-2 flach:gap-2 flach:pt-3">
                 {offen.length > 1 && (
                   <div role="group" aria-label="Wen trägst du ein?" className="grid grid-cols-2 gap-2">
                     {offen.map((p) => (
@@ -190,7 +195,7 @@ export function Anfang() {
                           setzeGewaehlt(p.schluessel);
                           setzeFehler("");
                         }}
-                        className="h-auto min-h-11 flex-col gap-0 border-input bg-card px-2 py-1.5 leading-tight whitespace-normal aria-pressed:border-2 aria-pressed:border-primary aria-pressed:bg-accent"
+                        className="h-auto min-h-11 dicht:h-auto dicht:min-h-9 dicht:py-1 flex-col gap-0 border-input bg-card px-2 py-1.5 leading-tight whitespace-normal aria-pressed:border-2 aria-pressed:border-primary aria-pressed:bg-accent"
                       >
                         <span className="font-semibold">{p.wer}</span>
                         {p.dazu && <span className="font-normal">{p.dazu}</span>}
@@ -210,12 +215,13 @@ export function Anfang() {
                 />
                 <Verbindung baum={baum} ich={ich} platz={platz} entwurf={entwuerfe[platz.schluessel] ?? {}} onEntwurf={(neu) => merke({ ...entwuerfe, [platz.schluessel]: neu })} />
                 {paar && <HeiratFragen key={`${paar.schluessel} ${runde}`} paar={paar.paar} wert={antworten[paar.schluessel] ?? {}} onWert={(neu) => merkeAntworten({ ...antworten, [paar.schluessel]: neu })} />}
-                <Button type="submit" size="lg">Eintragen</Button>
+                {!flach && <Button type="submit" size="lg">Eintragen</Button>}
               </form>
             )}
 
-            <div className="mt-5 flex flex-wrap justify-between gap-3 border-t pt-4">
+            <div className={cn("mt-5 flex flex-wrap justify-between gap-3 border-t pt-4", FUSS)}>
               {stelle > 0 ? <Button variant="ghost" onClick={() => gehe(stelle - 1)}><ArrowLeft aria-hidden="true" />Zurück</Button> : <span />}
+              {platz && flach && <Button type="submit" form={formular} className="flex-1">Eintragen</Button>}
               <Button variant={platz ? "outline" : "default"} className={platz && "border-primary bg-card text-primary"} onClick={weiter}>
                 {stelle < SCHRITTE.length - 1 ? <>Weiter<ArrowRight aria-hidden="true" /></> : <><Check aria-hidden="true" />Fertig</>}
               </Button>
@@ -224,7 +230,7 @@ export function Anfang() {
         )}
       </section>
 
-      <div className="h-80 overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche lg:sticky lg:top-[calc(var(--wegleiste)+1.25rem)] lg:h-[max(24rem,calc(100dvh-var(--wegleiste)-13rem))]">
+      <div className="h-80 overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche lg:sticky lg:top-[calc(var(--wegleiste)+1.25rem)] lg:h-[max(24rem,calc(100dvh-var(--wegleiste)-13rem))] flach:top-[calc(var(--wegleiste)+0.75rem)] flach:h-[calc(100dvh-var(--wegleiste)-7.5rem)]">
         {ich ? <Vorschau baum={baum} ichId={ich.id} /> : (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
             <Sprout aria-hidden="true" className="size-14 text-primary" strokeWidth={1.5} />
@@ -270,18 +276,18 @@ function Selbst({ onFertig }: { onFertig: () => void }) {
     onFertig();
   };
   return (
-    <form onSubmit={sende} noValidate className="grid gap-4">
+    <form onSubmit={sende} noValidate className="grid gap-4 flach:gap-2.5">
       <div>
-        <h2 id="frage" className="text-2xl font-semibold">Wer bist du?</h2>
-        <p className="mt-1 leading-snug text-muted-foreground">Ein Name genügt, alles andere kann leer bleiben.</p>
+        <h2 id="frage" className="text-2xl font-semibold flach:text-xl">Wer bist du?</h2>
+        <p className="mt-1 leading-snug text-muted-foreground flach:mt-0">Ein Name genügt, alles andere kann leer bleiben.</p>
       </div>
       <Felder platz={ohneNachname} entwurf={entwurf} onEntwurf={setzeEntwurf} fehler={fehler} sofort={!schmal} />
       <p className="-mt-1 leading-snug text-muted-foreground">Einen späteren Namen, etwa nach der Heirat, trägst du auf deiner Personenseite unter „Bearbeiten“ ein.</p>
-      <div className="grid gap-1.5 border-t pt-4">
+      <div className="grid gap-1.5 border-t pt-4 flach:gap-1 flach:pt-2">
         <Label htmlFor={`${id}-titel`}>Wie soll der Stammbaum heißen?</Label>
         <Input id={`${id}-titel`} value={titel} maxLength={60} onChange={(e) => setzeTitel(e.target.value)} autoComplete="off" />
       </div>
-      <Button type="submit" size="lg">Weiter<ArrowRight aria-hidden="true" /></Button>
+      <div className={cn("grid", FUSS, "flach:mt-0")}><Button type="submit" size="lg">Weiter<ArrowRight aria-hidden="true" /></Button></div>
     </form>
   );
 }
@@ -300,7 +306,7 @@ function Felder({ platz, entwurf, onEntwurf, fehler, sofort }: FelderProps) {
   const setze = (teil: Entwurf) => onEntwurf({ ...entwurf, ...teil });
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 flach:gap-3">
         <div className="grid content-start gap-1.5">
           <Label htmlFor={`${id}-vorname`}>Vorname</Label>
           <Input
@@ -319,7 +325,7 @@ function Felder({ platz, entwurf, onEntwurf, fehler, sofort }: FelderProps) {
         </div>
       </div>
       {fehler && <p id={`${id}-fehler`} role="alert" className="text-destructive">{fehler}</p>}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 flach:gap-3">
         {!platz.geschlecht && (
           <div className="grid content-start gap-1.5">
             <Label htmlFor={`${id}-geschlecht`}>Geschlecht</Label>
@@ -367,7 +373,7 @@ function Verbindung({ baum, ich, platz, entwurf, onEntwurf }: { baum: Stammbaum;
 function Liste({ personen }: { personen: { person: Person; wort: string }[] }) {
   if (!personen.length) return null;
   return (
-    <ul className="mt-3 grid gap-1">
+    <ul className="mt-3 grid gap-1 flach:mt-2 flach:gap-0">
       {personen.map(({ person, wort }) => (
         <li key={person.id} className="flex items-center gap-3">
           <Bildnis person={person} />

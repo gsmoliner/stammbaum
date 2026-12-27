@@ -13,11 +13,12 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useAusschnitt, type Ausschnitt } from "@/lib/ausschnitt";
+import { PC } from "@/lib/baumrahmen";
 import { useBaumsicht } from "@/lib/baumsicht";
 import { schalteUeberblick, useGetrennt, useUeberblick } from "@/lib/geraeteschalter";
 import { hinweisErledigt } from "@/lib/hinweis";
 import { useRichtung } from "@/lib/richtung";
-import { useSchmal } from "@/lib/schmal";
+import { useFlach, useSchmal } from "@/lib/schmal";
 import type { Baumbild, Kasten } from "@/model/baumlayout";
 import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { cn } from "@/lib/utils";
@@ -43,6 +44,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
   const schmal = useSchmal();
   const liegend = istLiegend(richtung);
   const sicht = useBaumsicht();
+  const flach = useFlach();
   const ueberblick = useUeberblick();
   const getrennt = useGetrennt();
   // Schlüssel des Kästchens: Nach Familien getrennt kann eine Person zweimal da sein.
@@ -79,8 +81,8 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
   const legende = { seiten, bild, baum, uebrige: true };
   const zahl = `${Object.keys((mitbauen?.echt ?? baum).personen).length} Personen`;
   return (
-    <div className={schmal ? VOLLBILD : "flex h-[calc(100dvh-var(--wegleiste)-1px)]"}>
-      <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", !schmal && "gap-3 p-5")}>
+    <div className={schmal ? VOLLBILD : PC.aussen}>
+      <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", !schmal && "gap-3 p-5 flach:contents")}>
         {schmal ? (
           <Baumkopf aktiv="ganz" personId={mitteId} titel="Ganzer Stammbaum" onSuche={suche}>
             <p className="w-full">{zahl}, die ältesten {RICHTUNGEN.find((r) => r.wert === richtung)!.aelteste}</p>
@@ -100,6 +102,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
           <Baumleiste
             aktiv="ganz"
             person={mitte}
+            className={PC.leiste}
             zahl={zahl}
             erklaerung={<Legende {...legende} />}
           >
@@ -112,49 +115,52 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
             </Button>
           </Baumleiste>
         )}
-        <div className={cn("flex min-h-0 flex-1", !schmal && "gap-3", !liegend && "flex-col")}>
-          {(ueberblick || !schmal) && <Ueberblick mitteId={mitteId} schmal={schmal} liegend={liegend} bild={bild} seiten={seiten} sichtbar={sichtbar} onZeige={zeige} />}
-          <div
-            ref={flaeche}
-            role="group"
-            aria-label="Ganzer Stammbaum, mit der Maus oder dem Finger verschiebbar"
-            className={cn("relative min-h-0 min-w-0 flex-1 cursor-grab touch-none overflow-hidden bg-baumflaeche active:cursor-grabbing", !schmal && "rounded-xl border border-baumlinie/50")}
-            // Der Browser würde beim Weiterspringen mit der Tabulatortaste sonst selbst verschieben.
-            onScroll={(e) => e.currentTarget.scrollTo(0, 0)}
-          >
-            <div ref={ebene} className="absolute top-0 left-0 origin-top-left">
-              <Linien bild={bild} hervor={verfolgt} />
-              {bild.kaesten.map((k) => (
-                <Kaestchen
-                  key={k.schluessel}
-                  klein
-                  offen={mitbauen?.eigene.has(k.personId) ? mitbauen.marke(k.personId) : undefined}
-                  ohneWohnort={schmal}
-                  kasten={k}
-                  person={baum.personen[k.personId]!}
-                  seite={seiten.get(k.personId)}
-                  istMitte={k.personId === mitteId}
-                  gewaehlt={k.schluessel === gewaehltesKasten}
-                  gefunden={k.schluessel === gefunden}
-                  onKlick={() => {
-                    if (mitbauen?.eigene.has(k.personId) && !mitbauen.weiter) return mitbauen.zeige(k.personId);
-                    setzeGewaehlt(k.schluessel);
-                    setzeGefunden(undefined);
-                    hinweisErledigt();
-                    if (schmal) zeigeUeberDetails(k, KLEINER_KASTEN.hoehe);
-                  }}
-                  onFokus={() => zeige(k)}
-                />
-              ))}
-              <Elternschilder linien={bild.linien} />
-              <Paare bild={bild} onFokus={zeige} />
-              <Doppelt bild={bild} onSprung={springe} onFokus={zeige} />
-              {gewaehlt && gewaehlterKasten && <Zweigknopf kasten={gewaehlterKasten} person={gewaehlt} onFokus={zeige} />}
-              {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KLEINER_KASTEN} onNeu={hinzu} />}
+        <div className={schmal ? "contents" : PC.bild}>
+          <div className={cn("flex min-h-0 flex-1", !schmal && "gap-3 flach:gap-2", !liegend && "flex-col")}>
+            {(ueberblick || !schmal) && <Ueberblick mitteId={mitteId} schmal={schmal} liegend={liegend} bild={bild} seiten={seiten} sichtbar={sichtbar} onZeige={zeige} />}
+            <div
+              ref={flaeche}
+              role="group"
+              aria-label="Ganzer Stammbaum, mit der Maus oder dem Finger verschiebbar"
+              className={cn("relative min-h-0 min-w-0 flex-1 cursor-grab touch-none overflow-hidden bg-baumflaeche active:cursor-grabbing", !schmal && "rounded-xl border border-baumlinie/50")}
+              // Der Browser würde beim Weiterspringen mit der Tabulatortaste sonst selbst verschieben.
+              onScroll={(e) => e.currentTarget.scrollTo(0, 0)}
+            >
+              <div ref={ebene} className="absolute top-0 left-0 origin-top-left">
+                <Linien bild={bild} hervor={verfolgt} />
+                {bild.kaesten.map((k) => (
+                  <Kaestchen
+                    key={k.schluessel}
+                    klein
+                    offen={mitbauen?.eigene.has(k.personId) ? mitbauen.marke(k.personId) : undefined}
+                    ohneWohnort={schmal}
+                    kasten={k}
+                    person={baum.personen[k.personId]!}
+                    seite={seiten.get(k.personId)}
+                    istMitte={k.personId === mitteId}
+                    gewaehlt={k.schluessel === gewaehltesKasten}
+                    gefunden={k.schluessel === gefunden}
+                    onKlick={() => {
+                      if (mitbauen?.eigene.has(k.personId) && !mitbauen.weiter) return mitbauen.zeige(k.personId);
+                      setzeGewaehlt(k.schluessel);
+                      setzeGefunden(undefined);
+                      hinweisErledigt();
+                      if (schmal) zeigeUeberDetails(k, KLEINER_KASTEN.hoehe);
+                    }}
+                    onFokus={() => zeige(k)}
+                  />
+                ))}
+                <Elternschilder linien={bild.linien} />
+                <Paare bild={bild} onFokus={zeige} />
+                <Doppelt bild={bild} onSprung={springe} onFokus={zeige} />
+                {gewaehlt && gewaehlterKasten && <Zweigknopf kasten={gewaehlterKasten} person={gewaehlt} onFokus={zeige} />}
+                {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KLEINER_KASTEN} onNeu={hinzu} />}
+              </div>
+              {!flach && <Anfangshinweis schmal={schmal} />}
+              {schmal ? <Zoomknoepfe vergroessere={vergroessere} passeEin={passeEin} /> : <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />}
             </div>
-            <Anfangshinweis schmal={schmal} />
-            {schmal ? <Zoomknoepfe vergroessere={vergroessere} passeEin={passeEin} /> : <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />}
           </div>
+          {flach && <Anfangshinweis flach />}
         </div>
       </div>
       {gewaehlt && (
@@ -212,7 +218,7 @@ function Ueberblick({ mitteId, schmal, liegend, bild: { kaesten, rahmen }, seite
       style={schmal && !liegend ? { aspectRatio: rahmen.breite / rahmen.hoehe } : undefined}
       className={cn(
         "shrink-0 cursor-pointer touch-none border-baumlinie/50 bg-baumflaeche",
-        schmal ? (liegend ? "w-12 self-stretch border-r p-1" : "box-content max-h-[min(5rem,15dvh)] w-[calc(100%-0.5rem)] border-b p-1") : cn("rounded-xl border p-1.5", liegend ? "w-28 self-stretch" : "h-28 w-full"),
+        schmal ? (liegend ? "w-12 self-stretch border-r p-1" : "box-content max-h-[min(5rem,15dvh)] w-[calc(100%-0.5rem)] border-b p-1") : cn("rounded-xl border p-1.5", liegend ? "w-28 self-stretch" : "h-28 w-full flach:h-16"),
       )}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);

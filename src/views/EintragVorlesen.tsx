@@ -54,7 +54,7 @@ export function EintragVorlesen() {
     : !verbunden ? "Dafür muss der Stammbaum mit Google verbunden sein."
     : "";
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 lg:py-10 kompakt:py-5">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">Eintrag vorlesen lassen</h1>
       <p className="mt-2 text-lg">Zu <Link to={`/person/${id}`} className="font-medium text-primary underline underline-offset-4">{vollerName(person)}</Link></p>
       {drive && !grund ? (
