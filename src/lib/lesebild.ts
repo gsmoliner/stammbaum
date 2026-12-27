@@ -1,5 +1,8 @@
 import { feldZu, type Lesefeld, type Lesung } from "@/model/lesung";
 
+/** Anklickbare Zeile neben dem Foto, die das passende Feld heranholt. */
+export const FELDZEILE = "flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-lg px-2 py-1.5 text-left leading-snug outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring";
+
 /** Weiße Ziffern bleiben darauf lesbar. Fest, weil sie auf dem Foto liegen und nicht zum Farbprofil gehören. */
 export const FELDFARBEN: Record<Lesefeld["art"], string> = {
   person: "#1f7a45",

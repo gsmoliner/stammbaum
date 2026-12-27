@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.100.0 | 2026-12-27 | Funde aus der Recherche zeigen auf Wunsch gleich den Eintrag aus dem Kirchenbuch: Vorschau auf der Karte, ein Tipp öffnet ihn groß mit nummerierten Feldern, Abschrift, heutigem Deutsch und dem, was vom Stammbaum abweicht. Die Bilder kommen mit der Datei der Funde und liegen nur im eigenen Google Drive |
 | 0.98.0 | 2026-12-27 | Das Schaubild „Familientisch“ ist entfernt; alte Links darauf öffnen den Fächer derselben Person |
 | 0.97.0 | 2026-12-27 | Die Bedienung wird genauer aufgezeichnet, damit sich zeigt, wo es hakt: Mausbewegung, Pausen, Doppelklicks, Rollen, leer gelassene Felder und jeder Schritt im geführten Anfang, weiterhin ohne Namen und ohne Eingetipptes; der Hinweis dazu erscheint einmal neu. In der Auswertung gibt es „Für die Analyse herunterladen“ und neue Übersichten. Gesendet wird seltener und verkleinert |
 | 0.96.0 | 2026-12-27 | Bearbeiten neu geordnet: Eine Liste zeigt alle Abschnitte und was darin schon steht, daneben ist nur der gewählte offen; am Handy kommt zuerst die Liste. Leere Ereignisse sind jetzt Knöpfe wie „Taufe“ oder „Tod“, Beruf und Hobby haben einen eigenen Abschnitt, und bei Familie und Fotos steht, dass sie sofort gespeichert werden |

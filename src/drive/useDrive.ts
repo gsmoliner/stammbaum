@@ -6,7 +6,7 @@ import { DriveAblage } from "@/drive/ablage";
 import { erneuere, kannErneuern, kommtVonAnmeldung, ladeGoogle, zugang } from "@/drive/anmeldung";
 import * as ergaenzungen from "@/drive/ergaenzungen";
 import { aktualisiereWennNoetig, darfTeilen, kennungVon, ladeAlleLinks, ladeLink, geaenderteGeschichten, ruheNoch, schalteLinkAb, speichereLink, type GeaenderteGeschichten } from "@/drive/familienlink";
-import { aendereFunde, ladeFunde } from "@/drive/funde";
+import { aendereFunde, ladeFunde, ladeFundeintrag, legeFundeintraege } from "@/drive/funde";
 import { gleicheFotosAb, holeDatei } from "@/drive/fotos";
 import { ladeSicherung, sichere, sicherungen } from "@/drive/sicherung";
 import { BriefkastenFehler } from "@/lib/briefkasten";
@@ -290,6 +290,8 @@ export function useDrive(
             setzeFundstand(neu);
             return neu;
           },
+          legeEintraege: async (eintraege, onFortschritt) => legeFundeintraege(await ordner(), eintraege, onFortschritt),
+          eintrag: async (schluessel) => ladeFundeintrag(await ordner(), schluessel),
         },
         lesen: {
           auftraege: leseauftraege,
