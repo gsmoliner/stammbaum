@@ -94,7 +94,7 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
   );
 }
 
-/** Am Handy: Der Knopf nennt das Schaubild, das zu sehen ist, und öffnet alle acht. */
+/** Am Handy: Der Knopf nennt das Schaubild, das zu sehen ist, und öffnet alle zur Auswahl. */
 function Schaubildwahl({ art, onWahl }: { art: Art; onWahl: (art: Art) => void }) {
   const [offen, setzeOffen] = useState(false);
   const { name, Symbol } = SCHAUBILDER.find((a) => a.art === art)!;
