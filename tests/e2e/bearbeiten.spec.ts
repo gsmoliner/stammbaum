@@ -42,6 +42,8 @@ test("beim Weggehen speichern, auch wenn vorher nur im Fenster gespeichert wurde
   await page.getByRole("group", { name: "Wohnort" }).getByLabel("Ort", { exact: true }).fill("Probeort");
   await oeffneAbschnitt(page, "Familie");
   await page.locator("form").getByRole("link", { name: /Walter/ }).first().click();
+  // Erst wenn die Rückfrage da ist, wartet die Prüfung auch ihr Einblenden ab.
+  await expect(rueckfrage(page)).toBeVisible();
   await pruefeLesbarkeit(page);
   await rueckfrage(page).getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Walter/ })).toBeVisible();
