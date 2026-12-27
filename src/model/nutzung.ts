@@ -1,5 +1,7 @@
 import { matchPath } from "react-router";
 import type { Herkunft } from "@/model/aufzeichnung";
+import { SCHRITTE } from "@/model/anfang";
+import { BESCHRIFTUNGEN, HINTEN, VORNE } from "@/model/beschriftungen";
 import { KNOEPFE } from "@/model/knoepfe";
 
 /**
@@ -7,14 +9,30 @@ import { KNOEPFE } from "@/model/knoepfe";
  * Listen im Code, nie aus dem Stammbaum: keine Namen, Suchwörter, Texte und keine Kennungen aus der Adresse.
  */
 export type Art =
+  | "start"
   | "seite"
   | "knopf"
+  /** Auf etwas getippt, das nichts tut. */
+  | "tipp"
   /** Mehrmals auf etwas getippt, das nichts tut. */
   | "leer"
+  /** Rechte Maustaste. */
+  | "rechts"
+  | "feld"
+  | "taste"
+  | "fenster"
   | "anfang"
   | "fertig"
   | "abbruch"
   | "fehler"
+  /** Länger nichts getan. */
+  | "pause"
+  | "rollen"
+  /** Die App hat eine Weile nicht reagiert. */
+  | "haengt"
+  | "groesse"
+  | "maus"
+  | "sicht"
   /** Fenster in den Hintergrund gelegt und wieder geholt. */
   | "weg"
   | "da";
@@ -23,11 +41,33 @@ export interface Ereignis {
   /** Zeitpunkt in Millisekunden. */
   z: number;
   a: Art;
-  /** Seite, Knopf, Ablauf oder Fehlerart. */
+  /** Seite, Knopf, Feld, Ablauf oder Fehlerart. */
   w: string;
   /** Bei „seite“: über „Zurück“ gekommen. */
   r?: 1;
+  /** Wo in der Seite, etwa „Fenster Partner/in hinzufügen“. */
+  o?: string;
+  /** Stelle im Fenster, bei „start“ und „groesse“ dessen Maße, bei „rollen“ y in Prozent. */
+  x?: number;
+  y?: number;
+  /** Dauer in Millisekunden. */
+  d?: number;
+  /** Klicks kurz hintereinander, Eingaben im Feld, laufende Nummer der Seite oder Vergrößerung in Prozent. */
+  n?: number;
+  /** Im Feld: davon gelöscht. Beim Rollen: Richtungswechsel. */
+  k?: number;
+  /** Zustand danach: auf, zu, an, aus, leer, ausgefüllt, geändert, unverändert. */
+  s?: string;
+  /** Bei „sicht“: Knöpfe und Felder im Bild und darunter. */
+  l?: string[];
+  u?: string[];
 }
+
+/** Zusätzlich zu Art und Name. */
+export type Angaben = Omit<Ereignis, "z" | "a" | "w">;
+
+/** Nur für die Analyse: zu viel und zu klein, um es zu lesen, und als Erstes entbehrlich, wenn der Platz knapp wird. */
+export const FEIN: ReadonlySet<Art> = new Set(["maus", "sicht", "tipp"]);
 
 export interface Geraet {
   art: "Computer" | "Handy" | "Tablet";
@@ -54,9 +94,11 @@ export interface Vorschlag {
   geraet: Geraet;
 }
 
+const ANFANG = "Geführter Anfang";
+
 const SEITEN: [muster: string, name: string][] = [
   ["/", "Startseite"],
-  ["/anfang/:schritt?", "Geführter Anfang"],
+  ["/anfang/:schritt?", ANFANG],
   ["/person/:id", "Personenkarte"],
   ["/person/:id/bearbeiten", "Person bearbeiten"],
   ["/baum/alle", "Ganzer Stammbaum"],
@@ -104,18 +146,22 @@ const SEITEN: [muster: string, name: string][] = [
 ];
 
 /** Name der Seite ohne alles, was in der Adresse steht. */
-export const seitenname = (pfad: string) => SEITEN.find(([muster]) => matchPath(muster, pfad))?.[1] ?? "Andere Seite";
+export function seitenname(pfad: string): string {
+  const name = SEITEN.find(([muster]) => matchPath(muster, pfad))?.[1] ?? "Andere Seite";
+  if (name !== ANFANG) return name;
+  const schritt = matchPath("/anfang/:schritt", pfad)?.params.schritt;
+  return `${ANFANG}: ${(SCHRITTE.find((s) => s.id === schritt) ?? SCHRITTE[0]!).name}`;
+}
 
-const MIT_NAMEN = [
-  "Großvater", "Großmutter",
-  "2× im Bild,", "Vater hinzufügen", "Mutter hinzufügen", "Kind hinzufügen", "Partner/in hinzufügen",
-  "Eltern anzeigen", "Alle Kinder anzeigen", "Partner anzeigen", "Zweig zeigen", "Weitere Vorfahren", "Mögliche Vorfahren", "Möglicher Vater", "Mögliche Mutter", "Alter heute", "Schaubild wählen",
-];
-
-/** Beschriftung, wenn sie wörtlich im Code steht. */
+/** Beschriftung, wenn sie wörtlich im Code steht; von „Anna Muster entfernen“ bleibt „… entfernen“. */
 export function bekannt(text: string): string | undefined {
-  const rein = text.replace(/\s+/g, " ").replace(/\s*\(\d+[^)]*\)$/, "").replace(/^Alle \d+ /, "Alle ").trim();
-  return KNOEPFE.has(rein) ? rein : MIT_NAMEN.find((h) => rein.startsWith(`${h} `) || rein.startsWith(`${h}: `));
+  const rein = text.replace(/\s+/g, " ").replace(/\s*\(\d+[^)]*\)$/, "").replace(/^Alle \d+ /, "Alle ").replace(/^\d+ /, "").replace(/ ?, schon eingetragen$/, "").trim();
+  if (!rein) return undefined;
+  if (KNOEPFE.has(rein) || BESCHRIFTUNGEN.has(rein)) return rein;
+  const vorne = VORNE.filter((h) => rein.startsWith(`${h} `) || rein.startsWith(`${h}: `)).sort((a, b) => b.length - a.length)[0];
+  if (vorne) return vorne;
+  const hinten = HINTEN.find((h) => rein.endsWith(` ${h}`));
+  return hinten && `… ${hinten}`;
 }
 
 // --- Auswertung ---
@@ -143,10 +189,28 @@ export interface Auswertung {
   ablaeufe: { name: string; fertig: number; abgebrochen: number; sekunden?: number }[];
   /** Häufige Wege von einer Seite zur nächsten. */
   wege: Zaehlung[];
+  /** Lange nichts getan, obwohl die App offen war; dazu, worauf die Maus zeigte. */
+  gezoegert: (Zaehlung & { sekunden: number })[];
+  /** Doppelt oder noch öfter kurz hintereinander geklickt. */
+  mehrfach: Zaehlung[];
+  /** Felder, die leer verlassen wurden. */
+  leereFelder: Zaehlung[];
+  /** Seiten, auf denen suchend hinauf und hinunter gerollt wurde. */
+  gesucht: Zaehlung[];
+  haengt: Zaehlung[];
+  /** Geführter Anfang Schritt für Schritt. */
+  schritteAnfang: { name: string; anzahl: number; sekunden: number; aufgehoert: number }[];
 }
 
 const PAUSE = 2 * 60_000;
 const GLEICH = 6000;
+/** Kürzer überlegt man eben, länger hat man die App nur offen gelassen. */
+const ZOEGERN = [10_000, PAUSE] as const;
+/** So viele Richtungswechsel beim Rollen in dieser Zeit gelten als Suchen. */
+const [WECHSEL, SUCHZEIT] = [3, 20_000];
+
+/** Hier klickt man absichtlich schnell. */
+const ABSICHT: ReadonlySet<string> = new Set(["Vergrößern", "Verkleinern", "Vorige Person", "Nächste Person", "Voriger Monat", "Nächster Monat", "Voriges Jahr", "Nächstes Jahr"]);
 
 class Zaehler {
   private stand = new Map<string, number>();
@@ -159,12 +223,17 @@ class Zaehler {
 
 export function werteAus(tage: Tag[]): Auswertung {
   const [seiten, knoepfe, gleichZurueck, leer, fehler, zeit, wege, fertig, abbruch] = Array.from({ length: 9 }, () => new Zaehler()) as [Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler];
+  const [gezoegert, zoegerzeit, mehrfach, leereFelder, gesucht, haengt, aufgehoert] = Array.from({ length: 7 }, () => new Zaehler()) as [Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler];
   const dauern = new Map<string, number[]>();
   let gesamt = 0;
   for (const { inhalt } of tage) {
     let seite: Ereignis | undefined;
     let vorher: Ereignis | undefined;
     const offen = new Map<string, number>();
+    let klick: Ereignis | undefined;
+    // Beim Verlassen kann die nächste Seite schon vor dem Abbruch stehen.
+    let imAnfang: string | undefined;
+    let wechsel: { z: number; k: number }[] = [];
     for (const e of [...inhalt.ereignisse].sort((a, b) => a.z - b.z)) {
       // Im Hintergrund vergeht Zeit, in der niemand etwas tut.
       const vergangen = vorher && vorher.a !== "weg" ? e.z - vorher.z : 0;
@@ -173,15 +242,44 @@ export function werteAus(tage: Tag[]): Auswertung {
         if (seite) zeit.zaehle(seite.w, vergangen);
       }
       const wo = seite?.w ?? "Andere Seite";
+      if (seite?.w.startsWith(ANFANG)) imAnfang = seite.w;
       switch (e.a) {
         case "seite":
           seiten.zaehle(e.w);
           if (seite && e.r && e.z - seite.z < GLEICH) gleichZurueck.zaehle(seite.w);
           if (seite && !e.r && seite.w !== e.w) wege.zaehle(`${seite.w} → ${e.w}`);
           seite = e;
+          wechsel = [];
           break;
-        case "knopf":
-          knoepfe.zaehle(`${e.w} (${wo})`);
+        case "knopf": {
+          const name = `${e.w} (${e.o ? `${wo}, ${e.o}` : wo})`;
+          // Der zweite Klick eines Doppelklicks ist keine zweite Benutzung.
+          if (!e.n || e.n < 2) knoepfe.zaehle(name);
+          // Je Folge einmal, nicht je Klick.
+          else if (ABSICHT.has(e.w)) knoepfe.zaehle(name);
+          else if (e.n === 2 || klick?.w !== e.w) mehrfach.zaehle(name);
+          klick = e;
+          break;
+        }
+        case "pause":
+          if (e.d !== undefined && e.d >= ZOEGERN[0] && e.d <= ZOEGERN[1]) {
+            const name = `${e.w} (${wo})`;
+            gezoegert.zaehle(name);
+            zoegerzeit.zaehle(name, e.d);
+          }
+          break;
+        case "feld":
+          if (e.s === "leer") leereFelder.zaehle(`${e.w} (${wo})`);
+          break;
+        case "rollen":
+          wechsel = [...wechsel.filter((r) => e.z - r.z < SUCHZEIT), { z: e.z, k: e.k ?? 0 }];
+          if (wechsel.reduce((summe, r) => summe + r.k, 0) >= WECHSEL) {
+            gesucht.zaehle(wo);
+            wechsel = [];
+          }
+          break;
+        case "haengt":
+          haengt.zaehle(wo);
           break;
         case "leer":
           leer.zaehle(`${e.w} (${wo})`);
@@ -195,6 +293,7 @@ export function werteAus(tage: Tag[]): Auswertung {
         case "fertig":
         case "abbruch": {
           (e.a === "fertig" ? fertig : abbruch).zaehle(e.w);
+          if (e.a === "abbruch" && e.w === ANFANG) aufgehoert.zaehle(imAnfang ?? wo);
           const seit = offen.get(e.w);
           if (e.a === "fertig" && seit !== undefined) dauern.set(e.w, [...(dauern.get(e.w) ?? []), e.z - seit]);
           offen.delete(e.w);
@@ -220,26 +319,45 @@ export function werteAus(tage: Tag[]): Auswertung {
       })
       .sort((a, b) => b.abgebrochen - a.abgebrochen || b.fertig - a.fertig),
     wege: wege.liste(),
+    gezoegert: gezoegert.liste().map((g) => ({ ...g, sekunden: Math.round(zoegerzeit.hole(g.name) / g.anzahl / 1000) })),
+    mehrfach: mehrfach.liste(),
+    leereFelder: leereFelder.liste(),
+    gesucht: gesucht.liste(),
+    haengt: haengt.liste(),
+    schritteAnfang: SCHRITTE.map(({ name }) => ({ name, voll: `${ANFANG}: ${name}` }))
+      .filter(({ voll }) => seiten.hole(voll))
+      .map(({ name, voll }) => ({ name, anzahl: seiten.hole(voll), sekunden: Math.round(zeit.hole(voll) / 1000), aufgehoert: aufgehoert.hole(voll) })),
   };
 }
 
 const uhr = (z: number) => new Date(z).toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
-const SATZ: Record<Art, (w: string) => string> = {
-  seite: (w) => `Seite: ${w}`,
-  knopf: (w) => `tippt auf: ${w}`,
-  leer: (w) => `tippt vergeblich auf: ${w}`,
-  anfang: (w) => `beginnt: ${w}`,
-  fertig: (w) => `fertig: ${w}`,
-  abbruch: (w) => `abgebrochen: ${w}`,
-  fehler: (w) => `Fehler: ${w}`,
+const sek = (e: Ereignis) => `${Math.round((e.d ?? 0) / 1000)} Sekunden`;
+
+const SATZ: Record<Exclude<Art, "maus" | "sicht" | "tipp">, (e: Ereignis) => string> = {
+  start: () => "öffnet die App",
+  seite: (e) => `Seite: ${e.w}${e.r ? " (über „Zurück“)" : ""}`,
+  knopf: (e) => `tippt auf: ${e.w}${e.s ? `, ${e.s}` : ""}${e.n && e.n > 1 ? ` (${e.n}. Klick)` : ""}${e.o ? ` · ${e.o}` : ""}`,
+  leer: (e) => `tippt vergeblich auf: ${e.w}`,
+  rechts: (e) => `rechte Maustaste auf: ${e.w}`,
+  feld: (e) => `Feld: ${e.w}, ${e.s ?? ""}, ${sek(e)}`,
+  taste: (e) => `Taste: ${e.w}`,
+  fenster: (e) => `Fenster ${e.s ?? ""}: ${e.w}`,
+  anfang: (e) => `beginnt: ${e.w}`,
+  fertig: (e) => `fertig: ${e.w}`,
+  abbruch: (e) => `abgebrochen: ${e.w}`,
+  fehler: (e) => `Fehler: ${e.w}`,
+  pause: (e) => `tut ${sek(e)} nichts: ${e.w}`,
+  rollen: (e) => `rollt bis ${e.y ?? 0} %`,
+  haengt: (e) => `App hängt ${sek(e)}`,
+  groesse: (e) => `Fenstergröße ${e.x} × ${e.y}`,
   weg: () => "verlässt die App",
   da: () => "kommt zurück",
 };
 
-/** Ein Tag Schritt für Schritt. */
+/** Ein Tag Schritt für Schritt, ohne die Einzelheiten für die Analyse. */
 export const schritte = (tag: Tagesprotokoll) =>
-  tag.ereignisse.map((e) => `${uhr(e.z)} ${SATZ[e.a]?.(e.w) ?? ""}${e.a === "seite" && e.r ? " (über „Zurück“)" : ""}`);
+  tag.ereignisse.flatMap((e) => (e.a in SATZ ? [`${uhr(e.z)} ${SATZ[e.a as keyof typeof SATZ](e)}`] : []));
 
 const beschreibeGeraet = (g: Geraet) =>
   `${g.art}${g.app ? ", als App" : ""}, ${g.breite} × ${g.hoehe}, Größe „${g.groesse}“, Farben „${g.farben}“, Version ${g.version}`;
@@ -289,9 +407,68 @@ export function alsText(tage: Tag[], vorschlaege: { stammbaum?: string; inhalt: 
     ...liste("Vergeblich getippt", a.leer.map(zaehlung)),
     ...liste("Gleich wieder zurück", a.gleichZurueck.map(zaehlung)),
     ...liste("Fehler", a.fehler.map(zaehlung)),
+    ...liste("Gezögert", a.gezoegert.map((g) => `${zaehlung(g)}, je ${g.sekunden} Sekunden`)),
+    ...liste("Doppelt oder öfter geklickt", a.mehrfach.map(zaehlung)),
+    ...liste("Felder leer gelassen", a.leereFelder.map(zaehlung)),
+    ...liste("Suchend gerollt", a.gesucht.map(zaehlung)),
+    ...liste("App hat gehangen", a.haengt.map(zaehlung)),
+    ...liste(ANFANG, a.schritteAnfang.map((s) => `${s.name}: ${s.anzahl}× geöffnet, ${s.sekunden} Sekunden, ${s.aufgehoert}× hier aufgehört`)),
     ...liste("Seiten", a.seiten.map((s) => `${zaehlung(s)}, ${s.minuten} Minuten`)),
     ...liste("Knöpfe", a.knoepfe.map(zaehlung)),
     ...liste("Wege", a.wege.map(zaehlung)),
     ...tage.flatMap((t) => liste(`${t.datum}, ${nenne(t.stammbaum)}, ${beschreibeGeraet(t.inhalt.geraet)}`, schritte(t.inhalt))),
   ].join("\n");
+}
+
+/** So steht es auch in der Datei, damit sie ohne den Code zu verstehen ist. */
+const LESEHILFE = {
+  zweck: "Bedienung der Stammbaum-App zum Auswerten. Enthält keine Namen von Personen und nichts Eingetipptes.",
+  zeile: "[Millisekunden seit „beginn“ des Tages, Art, Nummer in „texte“, weitere Angaben]",
+  arten: {
+    start: "App geöffnet; x, y Fenstergröße, n Vergrößerung in %",
+    seite: "Seite geöffnet; r=1 über „Zurück“, n laufende Nummer der Adresse seit dem Öffnen (gleiche Nummer = wieder dieselbe Person oder Seite)",
+    knopf: "geklickt; x, y Stelle, n ab 2 = weiterer Klick kurz hintereinander (die App kann ihn abgefangen haben), s Zustand danach",
+    tipp: "auf etwas geklickt, das nichts tut", leer: "dasselbe zum zweiten Mal an derselben Stelle", rechts: "rechte Maustaste",
+    feld: "Feld verlassen; d Dauer, n Eingaben, k davon Löschungen, s Ergebnis", taste: "Sondertaste oder Tastenkürzel, nie Buchstaben",
+    fenster: "Fenster auf oder zu", anfang: "Ablauf begonnen", fertig: "Ablauf fertig", abbruch: "Ablauf verlassen", fehler: "Meldung oder Störung",
+    pause: "d Millisekunden nichts getan, endet zu diesem Zeitpunkt; worauf die Maus zeigte oder welches Feld offen war",
+    rollen: "gerollt; x von, y bis in %, k Richtungswechsel", haengt: "App hat d Millisekunden nicht reagiert", groesse: "neue Fenstergröße, n Vergrößerung in %",
+    maus: "Stelle der Maus, höchstens zweimal je Sekunde, nur bei Bewegung", sicht: "l im Bild, u darunter (×n = mehrere gleiche)",
+    weg: "App verlassen", da: "zurückgekommen",
+  },
+  angaben: "o ist der Bereich der Seite. o, l und u sind Nummern in „texte“. Fehlt etwas, war es nicht bekannt. Ältere Fassungen der App zeichneten nur Seiten, Knöpfe, Abläufe und Fehler auf.",
+};
+
+/** Für die Analyse: alles, platzsparend, mit Lesehilfe. */
+export function alsAnalyse(tage: Tag[], vorschlaege: { stammbaum?: string; inhalt: Vorschlag }[], nenne: (stammbaum?: string) => string) {
+  const texte = new Map<string, number>();
+  const nummer = (text: string) => {
+    if (!texte.has(text)) texte.set(text, texte.size);
+    return texte.get(text)!;
+  };
+  const geraete = [...new Set(tage.map((t) => t.geraet))];
+  const inhalt = [...tage]
+    .sort((a, b) => a.datum.localeCompare(b.datum))
+    .map((t) => {
+      const ereignisse = [...t.inhalt.ereignisse].sort((a, b) => a.z - b.z);
+      const beginn = ereignisse[0]?.z ?? 0;
+      return {
+        stammbaum: nenne(t.stammbaum),
+        geraet: geraete.indexOf(t.geraet) + 1,
+        datum: t.datum,
+        angaben: t.inhalt.geraet,
+        beginn: new Date(beginn).toISOString(),
+        ereignisse: ereignisse.map(({ z, a, w, o, l, u, ...rest }) => {
+          const mehr = { ...rest, ...(o && { o: nummer(o) }), ...(l && { l: l.map(nummer) }), ...(u && { u: u.map(nummer) }) };
+          return [z - beginn, a, nummer(w), ...(Object.keys(mehr).length ? [mehr] : [])];
+        }),
+      };
+    });
+  return {
+    lesehilfe: LESEHILFE,
+    uebersicht: werteAus(tage),
+    vorschlaege: vorschlaege.map((v) => ({ stammbaum: nenne(v.stammbaum), ...v.inhalt })),
+    texte: [...texte.keys()],
+    tage: inhalt,
+  };
 }

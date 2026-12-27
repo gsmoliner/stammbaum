@@ -21,11 +21,13 @@ const GELEERT = "nutzung-geleert";
 /** Geräte, die bei mehreren Stammbäumen waren, von denen einer gelöscht ist. */
 const MEHRERE = "nutzung-mehrere:";
 
-const antworte = (status: number, inhalt?: unknown) =>
-  new Response(inhalt === undefined ? null : JSON.stringify(inhalt), {
+const antworte = (status: number, inhalt?: unknown, kopf?: Record<string, string>) => antworteRoh(status, inhalt === undefined ? null : JSON.stringify(inhalt), kopf);
+
+const antworteRoh = (status: number, inhalt: string | ArrayBuffer | null, kopf?: Record<string, string>) =>
+  new Response(inhalt, {
     status,
     // Am ersten Kopf erkennt die App, dass es das Protokoll an dieser Adresse gibt.
-    headers: { "X-Nutzung": "1", "Cache-Control": "no-store", "Content-Type": "application/json", "X-Content-Type-Options": "nosniff" },
+    headers: { "X-Nutzung": "1", "Cache-Control": "no-store", "Content-Type": "application/json", "X-Content-Type-Options": "nosniff", ...kopf },
   });
 
 interface Aufruf {
@@ -50,7 +52,7 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
   const verwalter = () => gleich(request.headers.get("X-Code") ?? "", code);
 
   if (!weg && request.method === "GET") {
-    return (await verwalter()) ? antworte(200, await alles(kasten, code)) : antworte(401);
+    return (await verwalter()) ? antworte(200, await uebersicht(kasten, code)) : antworte(401);
   }
   if (!weg && request.method === "DELETE") {
     if (!(await verwalter())) return antworte(401);
@@ -67,11 +69,24 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
       if (!inhalt) return antworte(413);
       const ohneBaum = art === "tag" ? `nutzung:${id}:${datum}` : `vorschlag:${id}`;
       const name = mitBaum(ohneBaum);
-      const bleibt = art === "tag" ? ohneGeloeschtes(inhalt, await geleertUm(kasten, code, baum ?? id)) : inhalt;
+      const geleert = art === "tag" ? await geleertUm(kasten, code, baum ?? id) : 0;
+      if (geleert && istGepackt(inhalt)) {
+        // Auspacken und Kürzen wäre hier zu viel Arbeit. Das Gerät sagt, wann der Tag beginnt, und kürzt selbst.
+        if (!(Number(request.headers.get("X-Ab")) > geleert)) return antworte(409, undefined, { "X-Geleert": String(geleert) });
+      }
+      const bleibt = art === "tag" && !istGepackt(inhalt) ? ohneGeloeschtes(inhalt, geleert) : inhalt;
       if (bleibt) await kasten.put(name, await verschluessle(bleibt, code, name), { expirationTtl: FRIST });
       // Was am selben Tag schon ohne Stammbaum kam, steckt in dieser Sendung mit drin und zählte sonst doppelt.
       if (art === "tag" && baum && (await kasten.get(ohneBaum, "arrayBuffer"))) await kasten.delete(ohneBaum);
       return antworte(204);
+    }
+    case "GET tag": {
+      if (!(await verwalter())) return antworte(401);
+      const name = mitBaum(`nutzung:${id}:${datum}`);
+      const geheim = await kasten.get(name, "arrayBuffer");
+      // Mit einem früheren Code Abgelegtes ist nicht mehr lesbar.
+      const inhalt = geheim && (await oeffne(geheim, code, name).catch(() => undefined));
+      return inhalt ? antworteRoh(200, inhalt, { "Content-Type": "application/octet-stream" }) : antworte(404);
     }
     case "DELETE geraet": {
       if (!(await angemeldet(request))) return antworte(401);
@@ -156,8 +171,15 @@ function ohneGeloeschtes(inhalt: ArrayBuffer, geleert: number): ArrayBuffer | un
   return ereignisse?.length ? (bytes(JSON.stringify({ ...tag, ereignisse })).buffer as ArrayBuffer) : undefined;
 }
 
-async function alles(kasten: Speicher, code: string) {
-  const oeffne = async (name: string): Promise<unknown> => {
+/** Mit gzip verkleinert, erkennbar an den ersten beiden Bytes. */
+function istGepackt(inhalt: ArrayBuffer): boolean {
+  const [a, b] = new Uint8Array(inhalt);
+  return a === 0x1f && b === 0x8b;
+}
+
+/** Vorschläge samt Text, von den Tagen nur, welche es gibt: Alle auf einmal zu öffnen, schaffte der kostenlose Dienst nicht. */
+async function uebersicht(kasten: Speicher, code: string) {
+  const oeffneText = async (name: string): Promise<unknown> => {
     const geheim = await kasten.get(name, "arrayBuffer");
     if (!geheim) return undefined;
     try {
@@ -169,9 +191,9 @@ async function alles(kasten: Speicher, code: string) {
   };
   const [tage, vorschlaege] = await Promise.all([zugeordnet(kasten), namen(kasten, "vorschlag:")]);
   const mitInhalt = async <T extends { name: string }>(liste: T[]) =>
-    (await Promise.all(liste.map(async ({ name, ...angaben }) => ({ ...angaben, inhalt: await oeffne(name) })))).filter((e) => e.inhalt !== undefined);
+    (await Promise.all(liste.map(async ({ name, ...angaben }) => ({ ...angaben, inhalt: await oeffneText(name) })))).filter((e) => e.inhalt !== undefined);
   return {
-    tage: await mitInhalt(tage),
+    tage: tage.map(({ name, ...angaben }) => ({ ...angaben, weg: name.split(":").slice(1).join("/") })),
     vorschlaege: await mitInhalt(
       vorschlaege.map((name) => {
         const [, id, stammbaum] = name.split(":");

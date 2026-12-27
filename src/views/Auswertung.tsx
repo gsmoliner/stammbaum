@@ -1,4 +1,4 @@
-import { ClipboardCopy, RefreshCw, Trash2 } from "lucide-react";
+import { ClipboardCopy, FileDown, RefreshCw, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { BriefkastenCode } from "@/components/BriefkastenCode";
 import {
@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { speichereDatei, tagesstempel } from "@/lib/ausgabe";
 import { briefkasten } from "@/lib/briefkasten";
 import { dieserStammbaum, erledigeVorschlag, hole, liesEinstellung, liesNamen, loescheAlles, loescheStammbaum, NutzungFehler, speichereNamen, type Protokolle } from "@/lib/nutzung";
-import { alsText, beschreibeGeraet, geraetestand, schritte, stammbaeume, werteAus, type Zaehlung } from "@/model/nutzung";
+import { alsAnalyse, alsText, beschreibeGeraet, geraetestand, schritte, stammbaeume, werteAus, type Zaehlung } from "@/model/nutzung";
 import { useStand } from "@/stand/kontext";
 import { version } from "../../package.json";
 
@@ -158,6 +159,11 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
           </div>
         )}
         <Button variant="outline" onClick={() => void lade()}><RefreshCw aria-hidden="true" />Neu laden</Button>
+        {tage.length + vorschlaege.length > 0 && (
+          <Button onClick={() => speichereDatei(new Blob([JSON.stringify(alsAnalyse(tage, vorschlaege, nenne))], { type: "application/json" }), `bedienung-${tagesstempel()}.json`)}>
+            <FileDown aria-hidden="true" />Für die Analyse herunterladen
+          </Button>
+        )}
         <Button
           variant="outline"
           onClick={() =>
@@ -268,10 +274,28 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
               <p className="text-muted-foreground">Noch nichts begonnen.</p>
             )}
           </Teil>
+          {a.schritteAnfang.length > 0 && (
+            <Teil titel="Geführter Anfang">
+              <table className="w-full text-left">
+                <thead><tr className="border-b"><th className="py-1.5 pr-3">Schritt</th><th className="pr-3">Geöffnet</th><th className="pr-3">Dauer</th><th>Aufgehört</th></tr></thead>
+                <tbody>
+                  {a.schritteAnfang.map((s) => (
+                    <tr key={s.name} className="border-b last:border-0">
+                      <td className="py-1.5 pr-3 font-medium">{s.name}</td><td className="pr-3">{s.anzahl}</td><td className="pr-3">{s.sekunden} s</td><td>{s.aufgehoert}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Teil>
+          )}
           <div className="grid gap-x-6 md:grid-cols-2">
+            <Liste titel="Gezögert" zeilen={a.gezoegert.map((g) => ({ ...g, name: `${g.name} · je ${g.sekunden} s` }))} />
+            <Liste titel="Doppelt oder öfter geklickt" zeilen={a.mehrfach} />
             <Liste titel="Vergeblich getippt" zeilen={a.leer} />
             <Liste titel="Gleich wieder zurück" zeilen={a.gleichZurueck} />
             <Liste titel="Fehler und Suchen ohne Treffer" zeilen={a.fehler} />
+            <Liste titel="Felder leer gelassen" zeilen={a.leereFelder} />
+            <Liste titel="Suchend gerollt" zeilen={a.gesucht} />
             <Liste titel="Seiten" zeilen={a.seiten.map((s) => ({ ...s, name: `${s.name} · ${s.minuten} min` }))} />
             <Liste titel="Knöpfe" zeilen={a.knoepfe} />
             <Liste titel="Häufige Wege" zeilen={a.wege} />

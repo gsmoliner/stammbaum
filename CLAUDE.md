@@ -50,7 +50,7 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
   `src/config.ts`. Der API-Schlüssel ist in Google Cloud auf die Pages-Adresse, die Picker-API und die
   Drive-API (Lesen über den Familien-Link) beschränkt.
 - Kein Tracking, keine Analyse-Dienste (einzige Ausnahme: das eigene Bedienprotokoll `functions/api/nutzung`, nur beim
-  Eigentümer, mit sichtbarem Hinweis, abschaltbar, nie mit Angaben aus dem Stammbaum; neue Knöpfe in `src/model/knoepfe.ts`), keine Schriften oder Skripte von fremden Servern zur Laufzeit
+  Eigentümer, mit sichtbarem Hinweis, abschaltbar, nie mit Angaben aus dem Stammbaum; neue Knöpfe in `src/model/knoepfe.ts`, neue Felder und Fenster in `src/model/beschriftungen.ts`), keine Schriften oder Skripte von fremden Servern zur Laufzeit
   (Schriften selbst ausliefern). Einzige Ausnahmen: Google-Anmeldung/Drive/Picker, die Kartenkacheln und der Briefkasten
   (eigene Adresse, `functions/`).
 

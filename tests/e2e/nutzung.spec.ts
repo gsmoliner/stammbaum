@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { onRequest } from "../../functions/api/nutzung/[[weg]]";
 import { GOOGLE } from "../../src/config";
@@ -35,7 +36,26 @@ async function beginne(page: Page, google: FalschesGoogle) {
   await expect.poll(() => google.finde(/^stammbaum-.*\.ged$/).length).toBe(1);
 }
 
-const mitschrift = (page: Page) => page.evaluate(() => localStorage.getItem("nutzung-tage") ?? "");
+/** Wie in src/model/nutzung.ts, dessen Kürzel „@/“ hier nicht gilt. */
+interface Ereignis {
+  a: string;
+  w: string;
+  o?: string;
+  x?: number;
+  d?: number;
+  n?: number;
+  s?: string;
+  l?: string[];
+  u?: string[];
+}
+
+const mitschrift = (page: Page) => page.evaluate(() => (localStorage.getItem("nutzung-tage") ?? "") + (localStorage.getItem("nutzung-neu") ?? ""));
+const ereignisse = (page: Page): Promise<Ereignis[]> =>
+  page.evaluate(() => {
+    const lies = (schluessel: string) => JSON.parse(localStorage.getItem(schluessel) ?? "{}") as object;
+    const tage = Object.values(lies("nutzung-tage")) as { ereignisse: Ereignis[] }[];
+    return [...tage.flatMap((t) => t.ereignisse), ...((lies("nutzung-neu") as { ereignisse?: Ereignis[] }).ereignisse ?? [])];
+  });
 
 test("Bedienung aufzeichnen: Hinweis, nichts aus dem Stammbaum, Vorschlag, Auswertung, Ausschalten", async ({ page, context, isMobile }) => {
   const google = new FalschesGoogle();
@@ -46,7 +66,7 @@ test("Bedienung aufzeichnen: Hinweis, nichts aus dem Stammbaum, Vorschlag, Auswe
   await beginne(page, google);
 
   const hinweis = page.getByRole("region", { name: "Hinweis zur Nutzung" });
-  await expect(hinweis).toContainText("merkt sich, wie sie bedient wird");
+  await expect(hinweis).toContainText("Klicks, Mausbewegungen und Pausen");
   await pruefeLesbarkeit(page);
   await page.goto("./#/anzeige");
   await expect(hinweis).toBeVisible();
@@ -187,6 +207,94 @@ test("Auswertung je Stammbaum: auswählen, benennen, einzeln löschen", async ({
   await expect(wahl.locator("option")).toHaveText(["Alle", "Stammbaum 1 (gerade geöffnet)", "Früher"]);
   expect(namen()).toHaveLength(2);
   expect([...kasten.speicher.daten.keys()].some((k) => k.startsWith("vorschlag:"))).toBe(false);
+});
+
+test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Analyse", async ({ page, context, isMobile }) => {
+  test.setTimeout(60_000);
+  const google = new FalschesGoogle();
+  const kasten = new Briefkasten();
+  await google.richteEin(context);
+  await kasten.richteEin(context);
+  await richteNutzungEin(context, kasten);
+  await beginne(page, google);
+  // Wer die erste Fassung des Hinweises schon kannte, sieht die neue noch einmal.
+  await page.evaluate(() => localStorage.setItem("nutzung", JSON.stringify({ ...(JSON.parse(localStorage.getItem("nutzung")!) as object), gesehen: true })));
+  await page.reload();
+  await page.getByRole("button", { name: "Verstanden" }).click();
+
+  const feld = await suchfeld(page);
+  await feld.fill("Peter Muster");
+  await page.getByRole("option", { name: /Peter Muster/ }).first().click();
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).first().click();
+  const vorname = page.getByLabel("Vorname", { exact: true });
+  await vorname.fill("Geheimerich");
+  await vorname.press("Tab");
+  const speichern = page.getByRole("button", { name: "Speichern", exact: true }).filter({ visible: true }).first();
+  if (!isMobile) await speichern.hover();
+  await page.waitForTimeout(6000);
+  await page.mouse.wheel(0, 600);
+  await expect.poll(async () => (await ereignisse(page)).filter((e) => e.a === "rollen").length).toBeGreaterThan(0);
+  // Der zweite Klick zählt auch dann, wenn die App ihn abfängt.
+  const teil = page.locator("[data-teil] button[aria-expanded]").last();
+  await teil.dblclick();
+  const alle = await ereignisse(page);
+  const von = (a: Ereignis["a"]) => alle.filter((e) => e.a === a);
+  expect(von("start")[0]!.x).toBeGreaterThan(0);
+  expect(von("feld").find((e) => e.w === "Vorname")).toMatchObject({ s: "geändert", n: 1 });
+  expect(von("taste").map((e) => e.w)).toContain("Tab");
+  expect(von("pause").some((e) => e.d! >= 5000 && (isMobile || e.w === "Maus auf Speichern"))).toBe(true);
+  expect(von("knopf").some((e) => e.n === 2)).toBe(true);
+  expect(von("knopf").some((e) => e.s === "auf" || e.s === "zu")).toBe(true);
+  expect(von("sicht").some((e) => e.l!.includes("Vorname") && e.u?.length)).toBe(true);
+  if (!isMobile) expect(von("maus").some((e) => e.w === "Speichern" && e.x! > 0)).toBe(true);
+  expect(JSON.stringify(alle)).not.toMatch(/Geheimerich|Peter|Muster/);
+
+  await speichern.click();
+  await page.reload();
+  // Verkleinert unterwegs, in der Auswertung wieder lesbar.
+  await expect.poll(() => [...kasten.speicher.daten.keys()].some((k) => k.startsWith("nutzung:"))).toBe(true);
+  await page.goto("./#/auswertung");
+  await page.getByLabel("Code des Briefkastens").fill(CODE);
+  await page.getByRole("button", { name: "Verbinden" }).click();
+  await expect(page.getByRole("heading", { name: "Doppelt oder öfter geklickt" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  const [datei] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Für die Analyse herunterladen" }).click()]);
+  expect(datei.suggestedFilename()).toMatch(/^bedienung-\d{4}-\d\d-\d\d\.json$/);
+  const inhalt = readFileSync(await datei.path(), "utf8");
+  const { lesehilfe, texte, tage } = JSON.parse(inhalt) as { lesehilfe: { arten: object }; texte: string[]; tage: { ereignisse: [number, string, number, object?][] }[] };
+  expect(tage[0]!.ereignisse.length).toBeGreaterThan(20);
+  for (const [zeit, art, text] of tage[0]!.ereignisse) {
+    expect(zeit).toBeGreaterThanOrEqual(0);
+    expect(Object.keys(lesehilfe.arten)).toContain(art);
+    expect(texte[text]).toBeTruthy();
+  }
+  expect(inhalt).not.toMatch(/Geheimerich|Peter|Anna/);
+});
+
+test("Kein Name aus dem Stammbaum, egal welche Seite offen ist", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  const google = new FalschesGoogle();
+  await google.richteEin(context);
+  await beginne(page, google);
+  await page.getByRole("button", { name: "Verstanden" }).click();
+  await page.goto("./#/personen");
+  const person = (await page.locator('a[href^="#/person/"]').first().getAttribute("href"))!.split("/")[2]!;
+  const seiten = [
+    "", "person/%", "person/%/bearbeiten", "baum/%", "baum/alle", "personen", "verwandt/%", "aelteste/%", "faecher/%", "zeitleiste/%", "karte", "buch/%", "geburtstage", "fotowand", "zahlen",
+    "kette/%", "mehr", "luecken", "teilen", "bearbeiter", "bitten/%", "ergaenzungen", "funde", "vorlesen/%", "verlauf", "vulgonamen", "hoefe", "orte", "einstellungen", "fotos", "anfang", "anfang/eltern",
+  ];
+  for (const seite of seiten) {
+    await page.goto(`./#/${seite.replace("%", person)}`);
+    await expect(page.locator("main")).toBeVisible();
+    // Erst wenn auch aufgenommen ist, was auf der Seite steht.
+    await expect.poll(async () => (await ereignisse(page)).findLast((e) => e.a === "seite" || e.a === "sicht")?.a, { message: seite }).toBe("sicht");
+  }
+  const alle = await ereignisse(page);
+  const texte = [...new Set(alle.flatMap((e) => [e.w, e.o ?? "", ...(e.l ?? []), ...(e.u ?? [])]))];
+  if (process.env.ZEIGE_NAMEN) console.log(alle.filter((e) => e.a === "seite" || e.a === "sicht").map((e) => (e.a === "seite" ? `\n## ${e.w}` : `${e.w}: ${[...(e.l ?? []), "||", ...(e.u ?? [])].join(" | ")}`)).join("\n"));
+  const namen = new Set([...readFileSync("tests/fixtures/familie-muster.ged", "utf8").matchAll(/^\d (?:NAME|GIVN|SURN|PLAC|NICK|_MARNM) (.+)$/gm)].flatMap((t) => t[1]!.split(/[\s/,]+/)).filter((w) => w.length > 3 && !/^(Familie|Stammbaum)$/.test(w)));
+  expect(namen.size).toBeGreaterThan(20);
+  expect(texte.filter((t) => t.split(/[^\p{L}]+/u).some((w) => namen.has(w)))).toEqual([]);
 });
 
 test("Im Beispiel wird nichts aufgezeichnet", async ({ page }) => {
