@@ -267,3 +267,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-27 | „Wie verwandt?“ nimmt bei gleicher Länge den leiblichen Weg | Der andere steht darunter. Ist der Weg über Adoptiveltern kürzer, geht er vor. |
 | 2026-12-27 | Gäste sehen Stief-, Adoptiv- und Pflegeeltern nur, wenn Kind und Eltern verstorben sind | Die Angabe betrifft beide. Bei Lebenden bleibt das Paar aus dem Baum ohne Zusatz stehen. |
 | 2026-12-27 | Der Schalter „Stief-, Adoptiv- und Pflegeeltern zeigen“ erscheint im Baum erst, wenn es solche Eltern gibt | Sonst täte er nichts und nähme Platz. Unter „Anzeige“ steht er immer. |
+| 2026-12-27 | Aufzeichnung je Stammbaum getrennt, Kennung als Prüfsumme der Drive-Kennung | Auf allen Geräten gleich, ohne etwas in den Stammbaum zu schreiben; der Dienst erfährt weder Namen noch Datei. |
+| 2026-12-27 | Früheres nur zuordnen, wenn das Gerät bei einem einzigen Stammbaum vorkommt | Sonst wäre es geraten. Der Rest steht unter „Früher“ und verfällt nach 30 Tagen. |

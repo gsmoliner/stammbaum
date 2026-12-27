@@ -1,10 +1,11 @@
 import { GOOGLE } from "../../../src/config";
+import { ordneZu } from "../../../src/model/aufzeichnung";
 import { gleich, KUERZESTER_CODE, lies, type Speicher, type Umgebung } from "../briefkasten/[[weg]]";
 
 /**
  * Nutzungsprotokoll und Verbesserungsvorschläge, läuft bei Cloudflare Pages unter /api/nutzung (docs/datenmodell.md).
  * Mitbenutzt werden Speicher und Code des Briefkastens. Schreiben darf nur, wer gerade mit dieser App bei Google
- * angemeldet ist; lesen und alles löschen nur, wer den Code hat. Abgelegt wird verschlüsselt, und nach 30 Tagen verfällt es von selbst.
+ * angemeldet ist; lesen und Aufzeichnungen löschen nur, wer den Code hat. Abgelegt wird verschlüsselt, und nach 30 Tagen verfällt es von selbst.
  */
 
 const FRIST = 30 * 24 * 60 * 60;
@@ -12,8 +13,13 @@ const GROESSTER_TAG = 400_000;
 const GROESSTER_VORSCHLAG = 20_000;
 const PRUEFUNG = "https://oauth2.googleapis.com/tokeninfo";
 const NONCE = 12;
-/** Wann zuletzt alles gelöscht wurde. Der Name liegt außerhalb von „nutzung:“, damit er nicht als Tag gilt. */
+/**
+ * Wann zuletzt alles gelöscht wurde, mit `:<Kennung>` nur für einen Stammbaum oder ein Gerät. Der Name liegt außerhalb
+ * von „nutzung:“, damit er nicht als Tag gilt.
+ */
 const GELEERT = "nutzung-geleert";
+/** Geräte, die bei mehreren Stammbäumen waren, von denen einer gelöscht ist. */
+const MEHRERE = "nutzung-mehrere:";
 
 const antworte = (status: number, inhalt?: unknown) =>
   new Response(inhalt === undefined ? null : JSON.stringify(inhalt), {
@@ -40,7 +46,7 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
   const { BRIEFKASTEN: kasten, BRIEFKASTEN_CODE: code } = env;
   if (typeof kasten?.list !== "function" || !code || code.length < KUERZESTER_CODE) return antworte(503);
   const weg = new URL(request.url).pathname.replace(/^\/api\/nutzung\/?/, "");
-  const [, art, id, datum] = /^(tag|vorschlag|geraet)\/([\w-]{22})(?:\/(\d{4}-\d\d-\d\d))?$/.exec(weg) ?? [];
+  const [, art, id, datum, baum] = /^(tag|vorschlag|geraet|stammbaum)\/([\w-]{22})(?:\/(\d{4}-\d\d-\d\d))?(?:\/([\w-]{22}))?$/.exec(weg) ?? [];
   const verwalter = () => gleich(request.headers.get("X-Code") ?? "", code);
 
   if (!weg && request.method === "GET") {
@@ -51,16 +57,20 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
     await leere(kasten, code);
     return antworte(204);
   }
-  if (!id || (art === "tag") !== !!datum) return antworte(404);
+  if (!id || (art === "tag") !== !!datum || (baum && art !== "tag" && art !== "vorschlag")) return antworte(404);
+  const mitBaum = (name: string) => (baum ? `${name}:${baum}` : name);
   switch (`${request.method} ${art}`) {
     case "PUT tag":
     case "PUT vorschlag": {
       if (!(await angemeldet(request))) return antworte(401);
       const inhalt = await lies(request, art === "tag" ? GROESSTER_TAG : GROESSTER_VORSCHLAG);
       if (!inhalt) return antworte(413);
-      const name = art === "tag" ? `nutzung:${id}:${datum}` : `vorschlag:${id}`;
-      const bleibt = art === "tag" ? ohneGeloeschtes(inhalt, await geleertUm(kasten, code)) : inhalt;
+      const ohneBaum = art === "tag" ? `nutzung:${id}:${datum}` : `vorschlag:${id}`;
+      const name = mitBaum(ohneBaum);
+      const bleibt = art === "tag" ? ohneGeloeschtes(inhalt, await geleertUm(kasten, code, baum ?? id)) : inhalt;
       if (bleibt) await kasten.put(name, await verschluessle(bleibt, code, name), { expirationTtl: FRIST });
+      // Was am selben Tag schon ohne Stammbaum kam, steckt in dieser Sendung mit drin und zählte sonst doppelt.
+      if (art === "tag" && baum && (await kasten.get(ohneBaum, "arrayBuffer"))) await kasten.delete(ohneBaum);
       return antworte(204);
     }
     case "DELETE geraet": {
@@ -70,7 +80,11 @@ async function bearbeite({ request, env }: Aufruf): Promise<Response> {
     }
     case "DELETE vorschlag":
       if (!(await verwalter())) return antworte(401);
-      await kasten.delete(`vorschlag:${id}`);
+      await kasten.delete(mitBaum(`vorschlag:${id}`));
+      return antworte(204);
+    case "DELETE stammbaum":
+      if (!(await verwalter())) return antworte(401);
+      await leereStammbaum(kasten, code, id);
       return antworte(204);
     default:
       return antworte(405);
@@ -91,20 +105,47 @@ export async function namen(kasten: Speicher, prefix: string): Promise<string[]>
 /** Löscht Protokoll und Vorschläge aller Geräte. Was sonst im Briefkasten liegt, hat andere Namen und bleibt. */
 async function leere(kasten: Speicher, code: string) {
   // Zuerst der Zeitpunkt: Was ein Gerät währenddessen schickt, wird dann schon gekürzt.
-  await kasten.put(GELEERT, await verschluessle(bytes(String(Date.now())).buffer as ArrayBuffer, code, GELEERT), { expirationTtl: FRIST });
+  await merkeGeleert(kasten, code, GELEERT);
   const liste = await Promise.all([namen(kasten, "nutzung:"), namen(kasten, "vorschlag:")]);
   await Promise.all(liste.flat().map((name) => kasten.delete(name)));
 }
 
-async function geleertUm(kasten: Speicher, code: string): Promise<number> {
-  const geheim = await kasten.get(GELEERT, "arrayBuffer");
-  if (!geheim) return 0;
-  try {
-    return Number(await entschluessle(geheim, code, GELEERT));
-  } catch {
-    // Mit einem früheren Code abgelegt.
-    return 0;
+const merkeGeleert = async (kasten: Speicher, code: string, name: string) =>
+  kasten.put(name, await verschluessle(bytes(String(Date.now())).buffer as ArrayBuffer, code, name), { expirationTtl: FRIST });
+
+/** Alle Tage mit ihrem Stammbaum, auch dem erschlossenen. */
+async function zugeordnet(kasten: Speicher) {
+  const [tage, mehrere] = await Promise.all([namen(kasten, "nutzung:"), namen(kasten, MEHRERE)]);
+  const eintraege = tage.map((name) => {
+    const [, geraet, datum, stammbaum] = name.split(":") as [string, string, string, string?];
+    return { name, geraet, datum, ...(stammbaum && { stammbaum }) };
+  });
+  return ordneZu(eintraege, mehrere.map((name) => name.slice(MEHRERE.length)));
+}
+
+/** Löscht Protokoll und Vorschläge eines Stammbaums, samt dem, was ihm nur über das Gerät zugeordnet ist. */
+async function leereStammbaum(kasten: Speicher, code: string, stammbaum: string) {
+  await merkeGeleert(kasten, code, `${GELEERT}:${stammbaum}`);
+  const tage = await zugeordnet(kasten);
+  const [seine, andere] = [tage.filter((t) => t.stammbaum === stammbaum), tage.filter((t) => t.stammbaum !== stammbaum)];
+  for (const geraet of new Set(seine.map((t) => t.geraet))) {
+    // Bleibt vom Gerät etwas übrig, darf dessen Altes danach nicht dem zweiten Stammbaum zufallen.
+    if (andere.some((t) => t.geraet === geraet)) await kasten.put(MEHRERE + geraet, new ArrayBuffer(1), { expirationTtl: FRIST });
+    // Sonst könnte eine ältere Fassung der App das Gelöschte ohne Stammbaum noch einmal schicken.
+    else await merkeGeleert(kasten, code, `${GELEERT}:${geraet}`);
   }
+  const vorschlaege = (await namen(kasten, "vorschlag:")).filter((name) => name.endsWith(`:${stammbaum}`));
+  await Promise.all([...seine.map((t) => t.name), ...vorschlaege].map((name) => kasten.delete(name)));
+}
+
+/** Der spätere Zeitpunkt: alles gelöscht oder nur, was zu dieser Kennung gehört. */
+async function geleertUm(kasten: Speicher, code: string, kennung: string): Promise<number> {
+  const zeiten = [GELEERT, `${GELEERT}:${kennung}`].map(async (name) => {
+    const geheim = await kasten.get(name, "arrayBuffer");
+    // Mit einem früheren Code Abgelegtes ist nicht mehr lesbar.
+    return geheim ? entschluessle(geheim, code, name).then(Number, () => 0) : 0;
+  });
+  return Math.max(...(await Promise.all(zeiten)));
 }
 
 /** Geräte schicken immer den ganzen Tag; ohne das Kürzen käme Gelöschtes damit zurück. Nichts, wenn nichts übrig bleibt. */
@@ -126,12 +167,17 @@ async function alles(kasten: Speicher, code: string) {
       return undefined;
     }
   };
-  const [tage, vorschlaege] = await Promise.all([namen(kasten, "nutzung:"), namen(kasten, "vorschlag:")]);
-  const mitInhalt = async <T>(liste: string[], angaben: (teile: string[]) => T) =>
-    (await Promise.all(liste.map(async (name) => ({ ...angaben(name.split(":")), inhalt: await oeffne(name) })))).filter((e) => e.inhalt !== undefined);
+  const [tage, vorschlaege] = await Promise.all([zugeordnet(kasten), namen(kasten, "vorschlag:")]);
+  const mitInhalt = async <T extends { name: string }>(liste: T[]) =>
+    (await Promise.all(liste.map(async ({ name, ...angaben }) => ({ ...angaben, inhalt: await oeffne(name) })))).filter((e) => e.inhalt !== undefined);
   return {
-    tage: await mitInhalt(tage, ([, geraet, datum]) => ({ geraet, datum })),
-    vorschlaege: await mitInhalt(vorschlaege, ([, id]) => ({ id })),
+    tage: await mitInhalt(tage),
+    vorschlaege: await mitInhalt(
+      vorschlaege.map((name) => {
+        const [, id, stammbaum] = name.split(":");
+        return { name, id, ...(stammbaum && { stammbaum }) };
+      }),
+    ),
   };
 }
 

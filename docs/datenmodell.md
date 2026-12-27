@@ -82,14 +82,20 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
   was es auslässt.
 
 ### Bedienprotokoll und Vorschläge
-- `functions/api/nutzung/[[weg]].ts` benutzt Speicher und Code des Briefkastens: `nutzung:<Gerät>:<Datum>` (ein Eintrag je
-  Gerät und Tag, wird immer ganz ersetzt) und `vorschlag:<Kennung>`. AES-GCM, Schlüssel per HKDF aus `BRIEFKASTEN_CODE`;
+- `functions/api/nutzung/[[weg]].ts` benutzt Speicher und Code des Briefkastens: `nutzung:<Gerät>:<Datum>:<Stammbaum>` (ein Eintrag je
+  Gerät, Tag und Stammbaum, wird immer ganz ersetzt) und `vorschlag:<Kennung>:<Stammbaum>`. AES-GCM, Schlüssel per HKDF aus `BRIEFKASTEN_CODE`;
   Verfall nach 30 Tagen. Nach einem Wechsel des Codes ist Älteres nicht mehr lesbar.
 - Schreiben und Löschen eines Geräts nur mit einem gültigen Google-Zugang dieser App (`tokeninfo`, `aud`), Lesen nur mit Code.
+- `<Stammbaum>` sind 16 Byte der SHA-256-Prüfsumme aus der Drive-Kennung der Datei: auf jedem Gerät dieselbe, nirgends abgelegt, nicht
+  zurückrechenbar. Er fehlt bei Fassungen vor der Trennung und solange noch kein Stammbaum angelegt ist. Der Dienst ergänzt ihn beim Lesen,
+  wenn das Gerät nur bei einem einzigen vorkommt (`ordneZu`, `src/model/aufzeichnung.ts`); alles andere zeigt die Auswertung als „Früher“.
+- `DELETE /api/nutzung/stammbaum/<Stammbaum>` (nur mit Code) löscht nur dessen Einträge und merkt den Zeitpunkt in
+  `nutzung-geleert:<Stammbaum>` und `nutzung-geleert:<Gerät>`; `nutzung-mehrere:<Gerät>` hält fest, dass das Gerät bei mehreren war.
 - `DELETE /api/nutzung` (nur mit Code) löscht alle `nutzung:` und `vorschlag:` und merkt in `nutzung-geleert` den Zeitpunkt (30 Tage).
   Geräte schicken immer den ganzen Tag; was davon älter ist, lässt der Dienst weg.
 - Aufbau: `Tagesprotokoll` und `Vorschlag` in `src/model/nutzung.ts`. Im Browser: `localStorage` `nutzung` (ein/aus, zufällige
-  Gerätekennung), `nutzung-tage` (noch nicht Abgeschicktes, heutiger Tag), `nutzung-vorschlaege` (wartende Vorschläge).
+  Gerätekennung), `nutzung-tage` (noch nicht Abgeschicktes, heutiger Tag; Schlüssel `Datum/Stammbaum`), `nutzung-vorschlaege` (wartende
+  Vorschläge), `nutzung-namen` (wie der Verwalter die Stammbäume nennt, wird nie übertragen).
 
 ### Leseaufträge
 - `functions/api/lesen/[[weg]].ts`, im Speicher des Briefkastens: `lesen-bild:<Kennung>` (JPEG, längste Seite 2400 px),

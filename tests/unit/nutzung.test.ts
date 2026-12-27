@@ -4,9 +4,10 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { onRequest } from "../../functions/api/nutzung/[[weg]]";
 import { CODE, FalscherSpeicher } from "../kasten";
 import { GOOGLE } from "@/config";
-import { liesEinstellung, merke, schalteMitschrift, stelleEin } from "@/lib/nutzung";
+import { dieserStammbaum, liesEinstellung, merke, schalteMitschrift, stammbaumkennung, stelleEin, waehleStammbaum } from "@/lib/nutzung";
+import { ordneZu } from "@/model/aufzeichnung";
 import { KNOEPFE } from "@/model/knoepfe";
-import { alsText, bekannt, geraetestand, seitenname, werteAus, type Ereignis, type Tag, type Vorschlag } from "@/model/nutzung";
+import { alsText, bekannt, geraetestand, seitenname, stammbaeume, werteAus, type Ereignis, type Tag, type Vorschlag } from "@/model/nutzung";
 
 const GERAET = "abcdefghijklmnopqrstuv";
 const geraet = { art: "Computer", breite: 1440, hoehe: 900, groesse: "mittel", farben: "hell", app: true, version: "0.40.0" } as const;
@@ -20,6 +21,7 @@ beforeEach(() => {
   }));
 });
 afterEach(() => {
+  void waehleStammbaum(undefined);
   schalteMitschrift(false);
   vi.unstubAllGlobals();
 });
@@ -104,6 +106,89 @@ test("Dienst: alles löschen nur mit Code, nur Protokoll und Vorschläge, Gelös
   expect((await tage()).map((t) => t.inhalt.ereignisse.map((e) => e.z))).toEqual([[neu]]);
 });
 
+const [A, B] = ["A".repeat(22), "B".repeat(22)] as const;
+const [G1, G2, G3] = ["1".repeat(22), "2".repeat(22), "3".repeat(22)] as const;
+const sendung = (...zeiten: number[]) => JSON.stringify({ v: 1, geraet, ereignisse: zeiten.map((z) => ({ z, a: "seite", w: "Startseite" })) });
+
+test("Dienst: je Stammbaum getrennt, Früheres nur zugeordnet, wo das Gerät eindeutig ist", async () => {
+  const { rufe, status } = dienst();
+  const lege = (weg: string, inhalt = sendung(1)) => rufe("PUT", weg, { token: "gut", inhalt });
+  await lege(`/tag/${G1}/2026-12-25`);
+  await lege(`/tag/${G1}/2026-12-26/${A}`);
+  await lege(`/tag/${G2}/2026-12-25`);
+  await lege(`/tag/${G2}/2026-12-26/${A}`);
+  await lege(`/tag/${G2}/2026-12-26/${B}`);
+  await lege(`/tag/${G3}/2026-12-25`);
+  await lege(`/vorschlag/${G1}/${B}`, "{}");
+  await lege(`/vorschlag/${G2}`, "{}");
+  const alles = async () => (await (await rufe("GET", "", { code: CODE })).json()) as { tage: Tag[]; vorschlaege: { id: string; stammbaum?: string }[] };
+  const kurz = async () => (await alles()).tage.map((t) => `${t.geraet[0]} ${t.datum.slice(8)} ${t.stammbaum?.[0] ?? "-"}`).sort();
+  expect(await kurz()).toEqual(["1 25 A", "1 26 A", "2 25 -", "2 26 A", "2 26 B", "3 25 -"]);
+  expect((await alles()).vorschlaege.map((v) => v.stammbaum)).toEqual([B, undefined]);
+
+  // Kommt derselbe Tag später mit Stammbaum, ersetzt er den ohne.
+  await lege(`/tag/${G3}/2026-12-25/${B}`);
+  expect(await kurz()).toContain("3 25 B");
+  expect(await kurz()).toHaveLength(6);
+
+  for (const zugang of [{}, { code: "falsch" }, { token: "gut" }]) expect(await status("DELETE", `/stammbaum/${A}`, zugang)).toBe(401);
+  expect(await status("DELETE", `/stammbaum/${A}`, { code: CODE })).toBe(204);
+  // Das Alte vom zweiten Gerät war nicht eindeutig und fällt danach nicht dem anderen Stammbaum zu.
+  expect(await kurz()).toEqual(["2 25 -", "2 26 B", "3 25 B"]);
+  // Gelöschtes kommt nicht zurück, weder mit noch ohne Stammbaum; der andere ist nicht betroffen.
+  const spaeter = Date.now() + 5000;
+  await lege(`/tag/${G1}/2026-12-26/${A}`, sendung(1, spaeter));
+  await lege(`/tag/${G1}/2026-12-25`);
+  await lege(`/tag/${G2}/2026-12-26/${B}`, sendung(1, 2));
+  expect((await alles()).tage.map((t) => [t.geraet[0], t.inhalt.ereignisse.length]).sort()).toEqual([["1", 1], ["2", 1], ["2", 2], ["3", 1]]);
+
+  expect(await status("DELETE", `/vorschlag/${G1}/${B}`, { code: CODE })).toBe(204);
+  expect((await alles()).vorschlaege.map((v) => v.id)).toEqual([G2]);
+  expect(await status("DELETE", `/geraet/${G2}`, { token: "gut" })).toBe(204);
+  expect(await kurz()).toEqual(["1 26 A", "3 25 B"]);
+  expect(await status("DELETE", `/geraet/${G2}/${A}`, { token: "gut" })).toBe(404);
+});
+
+test("Zuordnen und Reihenfolge der Stammbäume", () => {
+  expect(ordneZu([{ geraet: "g" }, { geraet: "g", stammbaum: "a" }], ["g"])[0]).toEqual({ geraet: "g" });
+  const tag = (stammbaum: string, datum: string) => ({ ...TAG, stammbaum, datum });
+  expect(stammbaeume([tag("b", "2026-12-26"), tag("a", "2026-12-26"), tag("c", "2026-12-20"), { ...TAG }], [])).toEqual(["c", "a", "b"]);
+});
+
+test("Kennung des Stammbaums: überall dieselbe, ohne die Datei zu verraten", async () => {
+  const kennung = await stammbaumkennung("datei-1");
+  expect(kennung).toMatch(/^[\w-]{22}$/);
+  expect(await stammbaumkennung("datei-1")).toBe(kennung);
+  expect(await stammbaumkennung("datei-2")).not.toBe(kennung);
+});
+
+test("Mitschrift: Tage je Stammbaum, vorher Aufgezeichnetes gehört zum angelegten", async () => {
+  const tage = () => Object.entries(JSON.parse(localStorage.getItem("nutzung-tage") ?? "{}") as Record<string, { offen: boolean; ereignisse: { w: string }[] }>).map(([k, t]) => [k, t.ereignisse.map((x) => x.w)]);
+  const heute = new Date().toLocaleDateString("sv-SE");
+  const alt = (offen: boolean) => ({ offen, ereignisse: [{ z: 1, a: "seite", w: "Alt" }] });
+  localStorage.setItem("nutzung-tage", JSON.stringify({ "2026-01-01": alt(false), "2026-01-02": alt(true) }));
+  schalteMitschrift(true);
+  merke("seite", "Anfang");
+  expect(tage().at(-1)).toEqual([heute, ["Anfang"]]);
+  await waehleStammbaum("eins");
+  const eins = dieserStammbaum()!;
+  merke("seite", "Danach");
+  expect(tage()).toEqual([[`2026-01-02/${eins}`, ["Alt"]], [`${heute}/${eins}`, ["Anfang", "Danach"]]]);
+
+  // Schnell gewechselt: Es gilt der zuletzt geöffnete.
+  await Promise.all([waehleStammbaum("eins"), waehleStammbaum("zwei")]);
+  expect(dieserStammbaum()).toBe(await stammbaumkennung("zwei"));
+  merke("seite", "Zwei");
+  expect(tage().at(-1)).toEqual([`${heute}/${dieserStammbaum()}`, ["Zwei"]]);
+
+  // Im geteilten Stammbaum eines anderen wird nichts einsortiert.
+  await waehleStammbaum(undefined);
+  merke("seite", "Offen");
+  schalteMitschrift(false);
+  await waehleStammbaum("fremd");
+  expect(tage().at(-1)).toEqual([heute, ["Offen"]]);
+});
+
 test("Nichts aus dem Stammbaum: Adressen und Beschriftungen nur aus festen Listen", () => {
   expect(seitenname("/person/I123")).toBe("Personenkarte");
   expect(seitenname("/person/I123/bearbeiten")).toBe("Person bearbeiten");
@@ -170,8 +255,8 @@ test("Auswertung: Abläufe, vergebliches Tippen, gleich zurück, tätige Zeit", 
   expect(a.fehler).toEqual([{ name: "Suche ohne Treffer (Startseite)", anzahl: 1 }]);
   expect(a.wege.map((w) => w.name)).toEqual(["Startseite → Personenkarte", "Startseite → Stammbaum"]);
   const vorschlag: Vorschlag = { v: 1, text: "Größere Fotos", zeit: "2026-12-24T18:00:00Z", seite: "Personenkarte", geraet };
-  const text = alsText([TAG], [vorschlag]);
-  for (const teil of ["Größere Fotos", "1× fertig, 1× abgebrochen", "tippt vergeblich auf: Bild", "(über „Zurück“)"]) expect(text).toContain(teil);
+  const text = alsText([{ ...TAG, stammbaum: "x" }], [{ inhalt: vorschlag }], (b) => (b ? "Mama" : "Früher"));
+  for (const teil of ["2026-12-24, Früher, Seite „Personenkarte“, Computer: Größere Fotos", "2026-12-24, Mama, Computer", "1× fertig, 1× abgebrochen", "tippt vergeblich auf: Bild", "(über „Zurück“)"]) expect(text).toContain(teil);
 });
 
 test("Gerätestand: letzte Version je Gerät, verglichen mit der neuesten", () => {
