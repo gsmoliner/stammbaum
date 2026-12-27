@@ -29,7 +29,7 @@ async function beginneMitMuster(page: Page, google: FalschesGoogle) {
   await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
   await page.getByLabel("Datei").setInputFiles(DATEI);
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
-  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
+  await expect(titel(page, "Unser Ahnenbuch")).toBeVisible();
   await expect.poll(() => vornamen(google).length).toBe(31);
 }
 
@@ -52,6 +52,22 @@ test("anmelden, einlesen, ändern: alles liegt in Drive samt erster Sicherung", 
   await status(page, "Verbunden mit opa@example.org");
   await expect(page.getByRole("button", { name: /^Sicherung vom .* wiederherstellen$/ })).toBeVisible();
   await pruefeLesbarkeit(page);
+});
+
+test("anmelden und leer beginnen: der geführte Anfang landet gleich in Drive", async ({ page, google }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Mit Google anmelden" }).click();
+  await status(page, "Du bist als opa@example.org angemeldet");
+  await page.getByRole("button", { name: "Leer beginnen" }).click();
+  await expect(titel(page, "Hier beginnt dein Stammbaum")).toBeVisible();
+  await page.getByLabel("Vorname").fill("Hanna");
+  await page.getByLabel("Wie soll der Stammbaum heißen?").fill("Unser Stammbaum");
+  await page.getByRole("button", { name: "Weiter", exact: true }).click();
+  await expect.poll(() => vornamen(google)).toEqual(["Hanna"]);
+  expect(inDrive(google)!.meta.titel).toBe("Unser Stammbaum");
+  await page.goto("./#/");
+  await expect(page.getByRole("region", { name: "Erste Schritte" })).toContainText("1 von 8 geschafft");
+  await expect(page.getByRole("checkbox", { name: "In Google Drive sichern: erledigt" })).toBeChecked();
 });
 
 test("zweites Gerät lädt den Stand, Änderungen kommen beim ersten an", async ({ page, google, browser }) => {
@@ -291,7 +307,7 @@ test("Alles herunterladen: eine Datei mit allem, Erinnerung nach 30 Tagen", asyn
   await status(page, "Die Datei liegt jetzt bei deinen Downloads.");
   await status(page, /^Zuletzt am /);
   await page.goto("./#/");
-  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
+  await expect(titel(page, "Unser Ahnenbuch")).toBeVisible();
   await expect(page.getByRole("region", { name: "Erinnerung" })).toBeHidden();
 });
 
@@ -317,7 +333,7 @@ test("gelöschte Datei: es entsteht kein zweiter Stammbaum", async ({ page, goog
   await page.reload();
   await status(page, "Der Stammbaum liegt nicht mehr in Google Drive.");
   expect(google.finde("stammbaum.json")).toHaveLength(0);
-  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
+  await expect(titel(page, "Unser Ahnenbuch")).toBeVisible();
 });
 
 test("Vulgonamen: Umstellung meldet sich, sichert vorher, einzeln zurücknehmbar; Hof auswählen", async ({ page, google }) => {

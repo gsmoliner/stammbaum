@@ -8,6 +8,7 @@ import { AnmeldungFehlt, kommtVonAnmeldung, ladeGoogle } from "@/drive/anmeldung
 import { driveUmgebung } from "@/drive/umgebung";
 import type { Hinweis } from "@/gedcom/import";
 import { oeffneBestand } from "@/lib/bestand";
+import { beginneAnfangshilfe } from "@/lib/ersteschritte";
 import { gastAmGeraet, gastImFenster } from "@/lib/gast";
 import { hashMitPruefliste, zieheUm } from "@/lib/umzug";
 import { behalteFotos } from "@/model/fotos";
@@ -21,6 +22,7 @@ import { Mitbauen } from "@/stand/Mitbauen";
 import { StandAnbieter } from "@/stand/StandAnbieter";
 import { Anzeigeseite } from "@/views/Anzeigeseite";
 import { AntwortPruefen } from "@/views/AntwortPruefen";
+import { Anfang } from "@/views/Anfang";
 import { Aelteste } from "@/views/Aelteste";
 import { AllePersonen } from "@/views/AllePersonen";
 import { Auswertung } from "@/views/Auswertung";
@@ -204,13 +206,15 @@ function Eigener({ onBeispiel, onGast }: { onBeispiel: () => void; onGast: (date
   }, [fortsetzen]);
 
   const beginne = async (baum: Stammbaum, hinweise: Hinweis[]) => {
+    const neu = !Object.keys(baum.personen).length;
     try {
       const version = await browserAblage.speichere(baum, undefined);
       await pruefliste.speichere(hinweise);
       // Bitte an den Browser, die Daten bei Platzmangel nicht von selbst zu löschen.
       void navigator.storage?.persist?.();
+      if (neu) beginneAnfangshilfe(baum);
       setzeSitzung(oeffne(baum, version, hinweise));
-      void navigiere("/");
+      void navigiere(neu ? "/anfang" : "/");
     } catch {
       setzeSitzung({ art: "leer", fehler: "Das Speichern hat nicht geklappt. Bitte lade die Seite neu und versuche es noch einmal." });
     }
@@ -309,6 +313,7 @@ function Ansichten() {
           {!gast && (
             <>
               <Route path="/person/:id/bearbeiten" element={<Bearbeiten />} />
+              <Route path="/anfang/:schritt?" element={<Anfang />} />
               <Route path="/hoefe" element={<Hoefe />} />
               <Route path="/hof/:name" element={<Hofseite />} />
               <Route path="/geburtstage" element={<Geburtstagskalender />} />

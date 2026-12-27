@@ -1,6 +1,6 @@
-import { ALargeSmall, ArchiveRestore, ChevronDown, Download, Eye, FileInput, History, UserPlus } from "lucide-react";
+import { ALargeSmall, ArchiveRestore, ChevronDown, Download, Eye, FileInput, History, ListChecks, UserPlus } from "lucide-react";
 import { useId, useSyncExternalStore, type ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Aktualisieren } from "@/components/Aktualisieren";
 import { AllesHerunterladen } from "@/components/AllesHerunterladen";
 import { AufDiesemGeraet } from "@/components/AufDiesemGeraet";
@@ -13,6 +13,7 @@ import { Speicherampel } from "@/components/Speicherampel";
 import { TitelAendern } from "@/components/TitelAendern";
 import { Button } from "@/components/ui/button";
 import { ladeAlsDatei } from "@/lib/ausgabe";
+import { beginneAnfangshilfe } from "@/lib/ersteschritte";
 import { offlineMoeglich } from "@/lib/offline";
 import { cn } from "@/lib/utils";
 import { ohneVertrauliches } from "@/model/verborgen";
@@ -22,6 +23,7 @@ import { useGemerkt } from "@/stand/weg";
 /** Alles, was man selten braucht, auf einer Seite in vier Gruppen. */
 export function Einstellungen() {
   const { baum, beispiel, wechsle, speicherstand, drive, fotos } = useStand();
+  const navigiere = useNavigate();
   const offeneFotos = useSyncExternalStore(fotos.beobachte, fotos.anzahlOffen);
   const verbunden = !!drive && ["gespeichert", "speichert", "fehler"].includes(drive.stand);
   const eigener = !drive?.geteiltVon;
@@ -103,6 +105,19 @@ export function Einstellungen() {
         <Abschnitt titel="Neuester Stand" text="Holt die neueste Version der App und die letzten Änderungen. Das macht die App sonst von selbst." daneben>
           <Aktualisieren variant="outline" />
         </Abschnitt>
+        {!beispiel && eigener && (
+          <Abschnitt titel="Erste Schritte" text="Zeigt die Liste für den Anfang auf der Startseite und die kurzen Hinweise im Stammbaum noch einmal." daneben>
+            <Button
+              variant="outline"
+              onClick={() => {
+                beginneAnfangshilfe(baum);
+                void navigiere("/");
+              }}
+            >
+              <ListChecks aria-hidden="true" />Noch einmal zeigen
+            </Button>
+          </Abschnitt>
+        )}
         {!beispiel && offlineMoeglich() && (
           <Abschnitt titel="Ohne Internet" text="Öffnet den Stammbaum samt Fotos auch unterwegs. Was du änderst, geht nach Google Drive, sobald du wieder verbunden bist. Schalte es nur auf deinen eigenen Geräten ein.">
             <OhneInternet />
