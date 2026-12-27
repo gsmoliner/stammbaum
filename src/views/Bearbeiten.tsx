@@ -26,10 +26,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAblauf } from "@/lib/nutzung";
 import { useFlach } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
-import { alleOrte, EREIGNIS_NAMEN, vollerName } from "@/model/abfragen";
+import { alleOrte, EREIGNIS_NAMEN, kurzName, vollerName } from "@/model/abfragen";
 import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { pruefeLink } from "@/model/kirchenbuch";
+import { offeneHochzeiten, trageHeiratEin } from "@/model/heirat";
 import { ANLAESSE } from "@/model/namen";
 import { hofnamen } from "@/model/hoefe";
 import { ohneVlg } from "@/model/vulgo";
@@ -50,7 +51,14 @@ type Formular = {
   ereignisse: Zeile[];
   kirchenbuch: Required<Kirchenbucheintrag>[];
 };
-type Namenszeile = { id: string; name: string; anlass: NamensAnlass | ""; datumText: string };
+type Namenszeile = {
+  id: string;
+  name: string;
+  anlass: NamensAnlass | "";
+  datumText: string;
+  /** Familie, in der die Hochzeit mit eingetragen wird; leer heißt nein, ohne Angabe gilt der Vorschlag. */
+  hochzeit?: string;
+};
 
 const namenszeile = ({ id, name, anlass, datum }: Namensaenderung): Namenszeile => ({ id, name, anlass: anlass ?? "", datumText: datum?.text ?? "" });
 
@@ -233,6 +241,15 @@ function PersonFormular({ person }: { person: Person }) {
     void (schritte ? navigiere(schritte) : navigiere(`/person/${person.id}`, { replace: true }));
   };
 
+  const hochzeiten = offeneHochzeiten(baum, person);
+  /** Vorgeschlagen wird die Hochzeit nur bei einem eben erst eingetragenen Namen und wenn klar ist, mit wem. */
+  const hochzeitZu = (n: Namenszeile): string => {
+    if (n.anlass !== "heirat") return "";
+    const vorher = anfang.namen.some((a) => a.id === n.id && a.anlass === "heirat");
+    const id = n.hochzeit ?? (hochzeiten.eindeutig && !vorher ? hochzeiten.offen[0]!.familieId : "");
+    return hochzeiten.offen.some((h) => h.familieId === id) ? id : "";
+  };
+
   /** `false`, wenn noch etwas fehlt; die Meldung steht dann beim Feld. */
   const sichere = (): boolean => {
     const fehlt = (abschnitt: string) => {
@@ -254,7 +271,10 @@ function PersonFormular({ person }: { person: Person }) {
     if (geaendert) {
       aendere("Gespeichert", (stand, urheber) =>
         // Verwandte können inzwischen ergänzt worden sein, daher vom aktuellen Stand ausgehen.
-        speicherePerson(stand, wendeAn(stand.personen[person.id]!, form), urheber),
+        form.namen.reduce((b, n) => {
+          const familieId = n.name.trim() ? hochzeitZu(n) : "";
+          return familieId ? trageHeiratEin(b, familieId, urheber, { datum: n.datumText }) : b;
+        }, speicherePerson(stand, wendeAn(stand.personen[person.id]!, form), urheber)),
       );
     }
     fertig();
@@ -330,6 +350,8 @@ function PersonFormular({ person }: { person: Person }) {
                 key={n.id}
                 nummer={i + 1}
                 zeile={n}
+                hochzeiten={n.anlass === "heirat" ? hochzeiten : undefined}
+                hochzeit={hochzeitZu(n)}
                 onAendern={(felder) => setzeName(n.id, felder)}
                 onEntfernen={() => setzeForm((f) => ({ ...f, namen: f.namen.filter((x) => x.id !== n.id) }))}
               />
@@ -575,7 +597,16 @@ function Feld({ id, beschriftung, hinweis, schwebt, className, children }: FeldP
   );
 }
 
-function Namensfelder({ nummer, zeile, onAendern, onEntfernen }: { nummer: number; zeile: Namenszeile; onAendern: (felder: Partial<Namenszeile>) => void; onEntfernen: () => void }) {
+interface NamensfelderProps {
+  nummer: number;
+  zeile: Namenszeile;
+  hochzeiten?: ReturnType<typeof offeneHochzeiten>;
+  hochzeit: string;
+  onAendern: (felder: Partial<Namenszeile>) => void;
+  onEntfernen: () => void;
+}
+
+function Namensfelder({ nummer, zeile, hochzeiten, hochzeit, onAendern, onEntfernen }: NamensfelderProps) {
   const id = useId();
   return (
     <fieldset className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-3 lg:pt-3">
@@ -593,6 +624,20 @@ function Namensfelder({ nummer, zeile, onAendern, onEntfernen }: { nummer: numbe
       <Button type="button" variant="ghost" className="self-end justify-self-start" aria-label={`${zeile.name || "Namensänderung"} entfernen`} onClick={onEntfernen}>
         <X aria-hidden="true" />Entfernen
       </Button>
+      {hochzeiten?.eindeutig && (
+        <Label className="min-h-11 items-center gap-3 text-base leading-snug font-normal sm:col-span-full">
+          <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={!!hochzeit} onChange={(e) => onAendern({ hochzeit: e.target.checked ? hochzeiten.offen[0]!.familieId : "" })} />
+          Hochzeit mit {kurzName(hochzeiten.offen[0]!.partner)} auch eintragen{zeile.datumText.trim() && ", mit demselben Datum"}
+        </Label>
+      )}
+      {hochzeiten && !hochzeiten.eindeutig && hochzeiten.offen.length > 0 && (
+        <Feld id={`${id}-hochzeit`} beschriftung="Hochzeit auch eintragen">
+          <NativeSelect id={`${id}-hochzeit`} value={hochzeit} onChange={(e) => onAendern({ hochzeit: e.target.value })}>
+            <NativeSelectOption value="">Nein, nur den Namen</NativeSelectOption>
+            {hochzeiten.offen.map(({ familieId, partner }) => <NativeSelectOption key={familieId} value={familieId}>Mit {kurzName(partner)}</NativeSelectOption>)}
+          </NativeSelect>
+        </Feld>
+      )}
     </fieldset>
   );
 }

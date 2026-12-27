@@ -70,3 +70,69 @@ test("Heirat eintragen fragt nach dem Namen, nimmt nichts an und fragt bei beste
   await dialog.getByRole("group", { name: "Heirat" }).getByLabel("Datum").fill("1991");
   await expect(dialog.getByLabel(/danach\?$/)).toHaveCount(0);
 });
+
+test("„Verheiratet?“ gleich beim Partner und beim zweiten Elternteil", async ({ page }) => {
+  await page.goto("./#/person/p_monika");
+  await page.getByRole("button", { name: "Partner/in", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Vorname").fill("Emil");
+  await dialog.getByLabel("Nachname").fill("Beispiel");
+  await expect(dialog.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(dialog.getByLabel("Datum der Hochzeit")).toHaveCount(0);
+  await dialog.getByRole("group", { name: "Sind oder waren Monika und Emil verheiratet?" }).getByLabel("Ja").check();
+  await dialog.getByLabel("Datum der Hochzeit").fill("Mai 1990");
+  await dialog.getByLabel("Ort der Hochzeit").fill("Musterstadt");
+  await dialog.getByLabel("Wie hieß Monika danach?").selectOption({ label: "Beispiel" });
+  await pruefeLesbarkeit(page);
+  await dialog.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Dr\. Monika Beispiel, geb\. / })).toBeVisible();
+  await expect(page.getByText("geheiratet Mai 1990 · Musterstadt")).toBeVisible();
+  // Ein Schritt zurück nimmt alles zusammen zurück.
+  await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).not.toContainText("Beispiel");
+  await expect(page.getByRole("link", { name: /Emil Beispiel/ })).toHaveCount(0);
+
+  await page.goto("./#/person/p_johann");
+  await page.getByRole("button", { name: "Vater", exact: true }).click();
+  await dialog.getByLabel("Vorname").fill("Matthias");
+  await expect(dialog.getByRole("radio")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await page.getByRole("button", { name: "Mutter", exact: true }).click();
+  // Auch bei jemandem, der schon im Stammbaum steht, kommt die Frage vor dem Eintragen.
+  await dialog.getByRole("button", { name: "Schon eingetragene Person wählen" }).click();
+  await dialog.getByRole("combobox", { name: "Person suchen" }).fill("Hermine");
+  await page.getByRole("option", { name: /Hermine/ }).first().click();
+  await dialog.getByRole("group", { name: "Sind oder waren Matthias und Hermine verheiratet?" }).getByLabel("Ja").check();
+  await pruefeLesbarkeit(page);
+  await dialog.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(page.getByRole("link", { name: /Hermine/ }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "keine Heirat eingetragen" })).toHaveCount(0);
+});
+
+test("Name durch Heirat trägt die Hochzeit mit ein, außer man will es nicht", async ({ page }) => {
+  await page.goto("./#/person/p_monika");
+  await page.getByRole("button", { name: "Partner/in", exact: true }).click();
+  await page.getByRole("dialog").getByLabel("Vorname").fill("Emil");
+  await page.getByRole("dialog").getByLabel("Nachname").fill("Beispiel");
+  await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(page.getByRole("button", { name: "keine Heirat eingetragen" })).toBeVisible();
+  await page.goto("./#/person/p_monika/bearbeiten");
+  await page.getByRole("button", { name: "Namensänderungen" }).click();
+  await page.getByRole("button", { name: "Anderen Namen hinzufügen" }).click();
+  const zeile = page.getByRole("group", { name: "Namensänderung 1" });
+  const haken = zeile.getByRole("checkbox", { name: /^Hochzeit mit Emil Beispiel auch eintragen/ });
+  await zeile.getByLabel("Neuer Nachname").fill("Beispiel");
+  await expect(haken).toHaveCount(0);
+  await zeile.getByLabel("Anlass").selectOption("Heirat");
+  await zeile.getByLabel("Datum", { exact: true }).fill("1990");
+  await expect(haken).toBeChecked();
+  await haken.uncheck();
+  await expect(haken).not.toBeChecked();
+  await haken.check();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByText("geheiratet 1990")).toBeVisible();
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
+  await expect(zeile).toBeVisible();
+  await expect(haken).toHaveCount(0);
+});

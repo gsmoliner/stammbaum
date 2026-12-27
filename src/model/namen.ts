@@ -22,7 +22,7 @@ const GEBOREN = /^geb\.?\s+(.+)$/i;
 export const istGeburtsname = (weiterer: string) => GEBOREN.test(weiterer);
 
 /** Der Name nach der letzten Änderung; ohne vergleichbares Datum gilt die Reihenfolge der Liste. */
-export function spaetererName(p: Person): string | undefined {
+export function spaetererName(p: Pick<Person, "namen">): string | undefined {
   let letzte: Namensaenderung | undefined;
   for (const n of p.namen ?? []) {
     if (n.anlass === "schreibweise") continue;
@@ -90,8 +90,10 @@ export interface Namenswahl {
   name?: string;
 }
 
+export type NameBisher = Pick<Person, "nachname" | "namen">;
+
 /** Was nach der Heirat in Frage kommt. Eine Vermutung stellt die App nicht an. */
-export function wahlNachHeirat(p: Person, partner: Person): Namenswahl[] {
+export function wahlNachHeirat(p: NameBisher, partner: NameBisher): Namenswahl[] {
   const eigener = ohneZusatz(spaetererName(p) ?? p.nachname);
   const anderer = ohneZusatz(spaetererName(partner) ?? partner.nachname);
   const verschieden = anderer && anderer !== eigener;

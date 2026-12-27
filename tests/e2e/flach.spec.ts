@@ -43,6 +43,10 @@ test("Niedriges Fenster: im geführten Anfang ist „Weiter“ in jedem Schritt 
   await page.getByLabel("Vorname").fill("Josef");
   await page.getByRole("button", { name: "Eintragen", exact: true }).click();
   await page.getByLabel("Vorname").fill("Anna");
+  await page.getByLabel("Ja", { exact: true }).check();
+  await expect(page.getByLabel("Wie hieß Anna danach?")).toBeInViewport({ ratio: 1 });
+  await expect(weiter).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Eintragen", exact: true })).toBeInViewport({ ratio: 1 });
   await page.getByLabel("Vorname").press("Enter");
   await expect(page.getByText("Mutter und Vater stehen schon da.")).toBeVisible();
   await expect(weiter).toBeInViewport({ ratio: 1 });
