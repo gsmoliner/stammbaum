@@ -6,12 +6,21 @@ import type { Person } from "@/model/typen";
 
 /** So lang läuft ein Balken aus, wenn Anfang oder Ende nicht genau bekannt sind. */
 const AUSLAUF = 6;
+/** Halbe Breite der Altersangabe samt Abstand. */
+const PLATZ = 26;
 const FARBEN = { m: "fill-mann stroke-mann-rand", w: "fill-frau stroke-frau-rand", u: "fill-neutral stroke-neutral-rand" };
 const VERLAUF = { m: "text-mann-rand", w: "text-frau-rand", u: "text-neutral-rand" };
 /** Lesbar auch über Linien. */
 const HOF = { paintOrder: "stroke", stroke: "var(--baumflaeche)", strokeWidth: 5, strokeLinejoin: "round" } as const;
 
-export function Lebenslinien({ bild, onWahl }: { bild: Lebensbild; onWahl: (p: Person) => void }) {
+interface Props {
+  bild: Lebensbild;
+  onWahl: (p: Person) => void;
+  /** An dieser Stelle steht auf den Balken das Alter; dort weichen die Namen aus. */
+  marke?: number;
+}
+
+export function Lebenslinien({ bild, onWahl, marke }: Props) {
   const kennung = useId();
   const { hoehe } = lebensrahmen(bild);
   const { von, bis } = bild.jahre;
@@ -49,19 +58,23 @@ export function Lebenslinien({ bild, onWahl }: { bild: Lebensbild; onWahl: (p: P
       {bild.abstammung.map(({ schluessel, jahr, von: a, bis: b, gestrichelt }) => (
         <path key={schluessel} d={`M${xVon(bild, jahr)},${yVon(a)}V${yVon(b)}`} strokeWidth={gestrichelt ? 3 : 2} strokeDasharray={gestrichelt && "8 5"} className="stroke-baumlinie" />
       ))}
-      {bild.linien.map((l) => <Balken key={l.person.id} bild={bild} linie={l} kennung={kennung} onWahl={onWahl} />)}
+      {bild.linien.map((l) => <Balken key={l.person.id} bild={bild} linie={l} kennung={kennung} onWahl={onWahl} marke={marke} />)}
     </>
   );
 }
 
-function Balken({ bild, linie: l, kennung, onWahl }: { bild: Lebensbild; linie: Lebenslinie; kennung: string; onWahl: (p: Person) => void }) {
+function Balken({ bild, linie: l, kennung, onWahl, marke }: Props & { linie: Lebenslinie; kennung: string }) {
   const { person } = l;
   const [name, jahre] = [kurzName(person), lebensjahre(person)];
   const [x, y] = [xVon(bild, l.von), yVon(l.zeile) - BALKEN / 2];
   const breite = Math.max(4, (l.bis - l.von) * JAHR);
   const auslauf = AUSLAUF * JAHR;
-  const passt = breite >= name.length * 8.4 + jahre.length * 7.2 + 28;
-  const textX = passt ? x + 10 : x + breite + (l.bisOffen ? auslauf : 0) + 8;
+  const schrift = name.length * 8.4 + jahre.length * 7.2;
+  const verdeckt = marke !== undefined && marke >= x && marke <= x + breite && marke < x + 10 + schrift + PLATZ;
+  const beginn = verdeckt ? marke + PLATZ : x + 10;
+  const passt = beginn + schrift + 18 <= x + breite;
+  const daneben = x + breite + (l.bisOffen ? auslauf : 0) + 8;
+  const textX = passt ? beginn : verdeckt ? Math.max(beginn, daneben) : daneben;
   const verlauf = (seite: "von" | "bis") => `url(#${kennung}${person.geschlecht}${seite})`;
   return (
     <g

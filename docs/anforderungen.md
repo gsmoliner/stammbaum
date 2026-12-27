@@ -222,8 +222,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     wird jeder einmal, „Im Baum suchen“ führt zur Stelle bei den Eltern. Das Poster druckt die gewählte Ansicht.
 - **Schaubilder** (so heißt der Menüpunkt), beginnt mit dem **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
   - Über jedem steht dieselbe Zeile wie beim Stammbaum: Umschalter, „von [Name]“ grün hinterlegt, Zahl der Generationen
-    oder Plätze (bei „Namen“: welche Vornamen zählen), „Andere Person“, „Drucken“. Beim Wechseln ändert nichts davon seinen Platz, Hinweise stehen unter dem Bild.
-    Am Handy nennt ein Knopf das gewählte Schaubild und öffnet die Auswahl aller sieben.
+    (bei „Namen“: welche Vornamen zählen, bei „Wanderung“: Ahnen, Familie oder alle), „Andere Person“, „Drucken“. Beim Wechseln ändert nichts davon seinen Platz, Hinweise stehen unter dem Bild.
+    Am Handy nennt ein Knopf das gewählte Schaubild und öffnet die Auswahl aller acht.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
     die väterliche Seite links und die mütterliche rechts. Am Handy hochkant: das Paar links untereinander, alle
     Vorfahren rechts davon.
@@ -232,7 +232,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   - **Lebenslinien:** Vorfahren und Nachkommen (1–6 Generationen) als Balken über ihre Lebensjahre, bei der Geburt mit den
     Eltern verbunden. Wer nie zugleich mit der gewählten Person gelebt hat, ist blasser. Unbekanntes wird nicht geraten:
     Der Balken reicht bis zum letzten bekannten Ereignis und läuft dann aus; wer gar keine Jahreszahl hat, fehlt, ein
-    Satz nennt die Zahl.
+    Satz nennt die Zahl. **Weltgeschichte** (Schalter darunter, zu Beginn an, je Gerät gemerkt): elf Ereignisse als Marken
+    über den Jahren, Kriege als Streifen. Ein Klick darauf schreibt auf jeden Balken, wie alt die Person damals war; der
+    Satz unter dem Bild nennt die Jüngsten und Ältesten. Die Marken bleiben beim Verschieben oben sichtbar.
   - **Herkunft:** Orte der Vorfahren je Generation als Strom, der bei der Person endet. Jeder Elternteil zählt halb so
     viel wie das Kind, die Farbe zeigt, wo ein Strom entspringt (beim jeweils ältesten bekannten Vorfahren). Es zählt der
     Geburtsort, sonst Taufe, Wohnort, Firmung, Tod oder Begräbnis; ein Ort zeigt auf Wunsch, wer dahintersteht.
@@ -240,6 +242,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     mit Abspielen stellt alle auf dasselbe Alter. Jede Karte nennt das Jahr, ob verheiratet, verwitwet oder geschieden,
     Kinder und Eltern und was gerade in diesem Lebensjahr geschah, darunter das ganze Leben als Strich. Verstorbene
     verblassen. Fehlt der Tod, endet die Karte beim letzten bekannten Ereignis; ohne Geburtsjahr fehlt sie.
+  - **Wanderung:** Straßenkarte, auf der die Geburten der Reihe nach ablaufen. Zu jeder wachsen Linien von den
+    Geburtsorten des Vaters (blau) und der Mutter (orange) zum Ort des Kindes, der Ausschnitt geht von selbst mit. Text
+    daneben: wer, wann, wo und wie weit entfernt. Abspielen, Geburt für Geburt weiter, Zeitregler; wer die Karte selbst
+    verschiebt, kommt mit „Wieder mitfahren“ zurück. Ein Ort zeigt, wer dort zur Welt kam. Es zählt der Geburts-, sonst der Taufort;
+    ist nur ein Land bekannt, ist die Linie gestrichelt. Wer fehlt, wird gezählt, mit Verweis auf „Karte der Orte“.
   - **Namen („Namenserbe“):** der ganze Stammbaum als blasse Punkte, die Ältesten oben. Wer den gewählten Vornamen trägt,
     leuchtet auf; eine volle Linie führt von Vater oder Mutter gleichen Namens herab, eine gestrichelte von Großeltern
     oder Urgroßeltern. Daneben alle Vornamen mit Anzahl und die verschwundenen (seit 60 Jahren kein Kind mehr). Es zählt
