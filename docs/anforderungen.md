@@ -422,6 +422,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Auf der Personenkarte Verstorbener, nicht für Gäste: öffnet die Suche von FamilySearch in einem neuen Fenster, vorausgefüllt mit
   erstem Vornamen, Geburtsnamen (ohne Vulgonamen), einem Zeitraum um das Geburtsjahr (sonst Sterbejahr) und „Kärnten, Österreich“ als
   beliebigem Ort. Unscharfe Daten suchen weiter. Dort lässt sich alles ändern.
+- Häkchen „Eltern und Ehepartner mitsuchen“, voreingestellt aus, gemerkt je Gerät: schickt auch Vater, Mutter und den ersten Ehepartner mit,
+  damit bei häufigen Namen weniger Treffer mit anderen Eltern kommen. Wer noch leben könnte, wird nie mitgeschickt; ist sonst niemand
+  eingetragen, fehlt das Häkchen.
 - Ohne Anmeldung zeigt FamilySearch nur einen kleinen Teil der Treffer oder gar keine; das steht unter dem Knopf.
 - Die App bekommt nichts zurück und übernimmt nichts. Früher gemerkte Links zu WikiTree bleiben in der vertraulichen Notiz.
 

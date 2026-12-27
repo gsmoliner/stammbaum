@@ -246,4 +246,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-27 | Jahresansicht der Geburtstage als Listen je Monat statt als kleine Kalender mit Punkten | Bei Punkten müsste man jeden Tag anklicken, um zu sehen, wer es ist. |
 | 2026-12-27 | „Person suchen“ statt „Schnellsuche“ mit „Strg+K“ | Vom Verwalter gewünscht. Der Hinweis auf die Taste sagt dem Hauptnutzer nichts; sie funktioniert weiter. |
 | 2026-12-27 | Die Hofzeile auf der Personenkarte wird aus der Hofseite abgeleitet, nicht eigens gespeichert | Jede Angabe steht nur an einer Stelle und kann sich nicht widersprechen. |
+| 2026-12-27 | Eltern und Ehepartner ohne eigene Lebensdaten gelten als verstorben, wenn Geburt des Kindes, Heirat oder Tod des Partners über 110 Jahre her sind | Gerade bei alten Vorfahren fehlen die Daten oft; ohne diese Regel fielen sie aus der Suche. |
+| 2026-12-27 | Heißt eine Frau wie ihr Mann, geht an FamilySearch nur ihr Vorname | Dann ist es vermutlich der Ehename; in den Kirchenbüchern steht der Geburtsname. |
+| 2026-12-27 | Eltern und Ehepartner nur auf Wunsch mitsuchen | Eine Probe mit Konto: 1.134 statt 1.222 Treffer, und ein passender Eintrag stand nicht mehr unter den ersten. Vermutlich, weil der Vater dort abgekürzt ist („And“). |
 | 2026-12-27 | Der Hinweis „… Rückgängig“ steht am PC in der Leiste oben statt unten im Menü | Unten nahm er dem Menü Höhe weg, und die Gruppen klappten zu. Darübergelegt verdeckte er dauerhaft Menüpunkte. |
