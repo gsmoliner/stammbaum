@@ -65,7 +65,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Einstellungen", "Entdecken", "Zeigen", "Zeigen und teilen", "Personen", "Anzeige ändern", "Selten gebraucht", "Zuletzt angesehen", "Mehr zu dieser Person",
   "Aussehen", "Speichern und Sichern", "App und Gerät", "Größe und Farben", "Neuester Stand",
   "In die Mitte stellen", "Nur diesen Zweig zeigen", "Hinweis schließen",
-  "Funde aus der Recherche", "Funde ansehen", "Alle Funde", "Alle anzeigen", "Später", "Verwerfen", "Link merken", "Noch einmal vorlegen", "Jemand anderer ist gemeint",
+  "Funde aus der Recherche", "Eintrag mit Abschrift ansehen", "Funde ansehen", "Alle Funde", "Alle anzeigen", "Später", "Verwerfen", "Link merken", "Noch einmal vorlegen", "Jemand anderer ist gemeint",
   "Geburtstagskalender", "Exportieren und drucken", "Zum Kalender", "Voriger Monat", "Voriges Jahr", "Nächstes Jahr", "Monat", "Jahr", "Als Nächstes", "Nächster Monat", "Heute", "Kalenderdatei herunterladen", "Alle auswählen", "Alle abwählen",
   "Nach Familien getrennt", "Schaubilder", "Fotowand", "Familie in Zahlen",
   "Liste ansehen", "Neu: Vulgonamen", "Neu: Hobby", "Zurücknehmen",

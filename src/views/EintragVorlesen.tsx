@@ -3,7 +3,7 @@ import { useCallback, useEffect, useId, useRef, useState, type DragEvent } from 
 import { Link, useParams } from "react-router";
 import { BriefkastenCode } from "@/components/BriefkastenCode";
 import { FotoAufnehmen } from "@/components/FotoAufnehmen";
-import { Feldnummer, Lesefoto } from "@/components/Lesefoto";
+import { Feldliste, Feldnummer, Lesefoto } from "@/components/Lesefoto";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { Vorlesen } from "@/components/Vorlesen";
 import {
@@ -16,7 +16,7 @@ import { hatMaus } from "@/lib/anzeige";
 import { speichereDatei, tagesstempel } from "@/lib/ausgabe";
 import { verkleinere } from "@/lib/bild";
 import { BriefkastenFehler } from "@/lib/briefkasten";
-import { zeichneLesebild } from "@/lib/lesebild";
+import { FELDZEILE, zeichneLesebild } from "@/lib/lesebild";
 import { LesenFehler } from "@/lib/lesen";
 import { cn } from "@/lib/utils";
 import { kurzName, lebtVielleicht, vollerName } from "@/model/abfragen";
@@ -293,7 +293,6 @@ const merkeNein = (id: string, liste: string[]) => {
 };
 const vergissNein = (id: string) => localStorage.removeItem(NEIN + id);
 
-const ZEILE = "flex min-h-11 w-full cursor-pointer items-start gap-3 rounded-lg px-2 py-1.5 text-left leading-snug outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring";
 const BILDFEHLER = {
   "": "",
   ablegen: "Das Bild ließ sich nicht ablegen. Bitte versuche es noch einmal; deine bestätigten Angaben sind schon eingetragen.",
@@ -409,19 +408,7 @@ function Antwort({ person, auftrag, lesen }: { person: Person; auftrag: Leseauft
             <>
               <h3 className="mt-6 font-serif text-2xl font-semibold">Was wo steht</h3>
               <p className="mt-1">Tippe auf eine Zeile, dann zeigt das Bild die Stelle.</p>
-              <ol className="-mx-2 mt-2 grid gap-1">
-                {felder.map((f, i) => (
-                  <li key={i}>
-                    <button type="button" aria-pressed={auswahl === i} onClick={() => waehle(i)} className={cn(ZEILE, auswahl === i && "bg-accent")}>
-                      <Feldnummer stelle={i} art={f.art} />
-                      <span className="min-w-0 wrap-break-word">
-                        <span className="block font-semibold">{f.titel}</span>
-                        <span className="block whitespace-pre-line">{f.text}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ol>
+              <Feldliste felder={felder} auswahl={auswahl} onAuswahl={waehle} />
             </>
           )}
 
@@ -441,7 +428,7 @@ function Antwort({ person, auftrag, lesen }: { person: Person; auftrag: Leseauft
                 <li key={p.id} aria-label={p.titel} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
                   <div className="min-w-60 flex-1 leading-snug">
                     {stelle === undefined ? angabe : (
-                      <button type="button" aria-pressed={auswahl === stelle} onClick={() => waehle(stelle)} className={cn(ZEILE, "-mx-2 w-[calc(100%+1rem)]", auswahl === stelle && "bg-accent")}>
+                      <button type="button" aria-pressed={auswahl === stelle} onClick={() => waehle(stelle)} className={cn(FELDZEILE, "-mx-2 w-[calc(100%+1rem)]", auswahl === stelle && "bg-accent")}>
                         <Feldnummer stelle={stelle} art={felder[stelle]!.art} />
                         {angabe}
                         <span className="sr-only">Im Bild zeigen</span>

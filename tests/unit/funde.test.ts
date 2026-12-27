@@ -26,7 +26,7 @@ function nimm(b: Stammbaum, s: Fundstand, kurz: string, { ziel, zeilen }: { ziel
   expect(verknuepfungsfehler(neu)).toEqual([]);
   return [neu, entscheide(s, f.id, { art: "uebernommen", zeit, personId: personNach(wahl) }), personNach(wahl)];
 }
-const mit = (funde: object[], bekannte: object = datei.bekannte) => ({ ...datei, bekannte, funde });
+const mit = (funde: object[], bekannte: object = datei.bekannte) => ({ ...datei, eintraege: undefined, bekannte, funde });
 const vater = (mehr: object = {}) => ({ ...datei.funde[0], ...mehr });
 
 test("Einlesen: Beispiel vollständig, WikiTree nur als Link", () => {
@@ -261,4 +261,30 @@ test("An der Lücke: nur, was jetzt zu entscheiden ist, und nur bei fehlenden El
   const zwei = einlesen(mit([vater(), vater({ id: "zweiter", vorname: "Lukas" })]));
   expect(dort(muster, zwei)).toEqual(["vater: Lorenz +0, Lukas +0"]);
   expect(vorschlaegeAnLuecken(b, zwei).size).toBe(0);
+});
+
+test("Bilder mit Abschrift: nur geprüft, einzeln abgelegt, Verweis nur auf Vorhandenes", () => {
+  const gut = datei.eintraege["johann-taufe"];
+  const quelle = (eintrag: string) => ({ ...datei.funde[0]!.quellen[0], eintrag });
+  const { eintraege, funde, ausgelassen } = liesFunde({
+    ...mit([vater({ quellen: ["gut", "svg", "ohne-text", "gibt-es-nicht", "constructor"].map(quelle) })]),
+    eintraege: {
+      gut: { ...gut, fremd: "x" },
+      svg: { ...gut, bild: "data:image/svg+xml;base64,AAAA" },
+      "ohne-text": { ...gut, lesung: { v: 1, lesbar: true } },
+      schmutzig: { ...gut, bild: 'data:image/jpeg;base64,AA"onerror=' },
+      riesig: { ...gut, bild: `data:image/jpeg;base64,${"A".repeat(3_000_000)}` },
+      "nicht erlaubt": gut,
+    },
+  });
+  expect(Object.keys(eintraege)).toEqual([id("gut")]);
+  expect(eintraege[id("gut")]).toEqual({ bild: gut.bild, widerspruch: gut.widerspruch, lesung: gut.lesung });
+  expect(funde[0]!.quellen.map((q) => q.eintrag)).toEqual([id("gut"), undefined, undefined, undefined, undefined]);
+  expect(ausgelassen.map((a) => a.id)).toEqual(["svg", "ohne-text", "schmutzig", "riesig", "nicht erlaubt"]);
+  // Auch an bloßen Hinweisen; nicht in der Liste der Funde selbst.
+  const hinweis = einlesen({ ...mit([{ id: "h", person: "johann", nurHinweis: true, sicherheit: "sicher", quellen: [quelle("johann-taufe")] }]), eintraege: datei.eintraege });
+  expect(fund(hinweis, "h").quellen[0]!.eintrag).toBe(id("johann-taufe"));
+  expect(JSON.stringify(hinweis)).not.toContain("base64");
+  // Dateien ohne Bilder gelten weiter.
+  expect(liesFunde(mit([vater()])).eintraege).toEqual({});
 });

@@ -1,7 +1,7 @@
 import { ZoomIn, ZoomOut } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { FELDFARBEN } from "@/lib/lesebild";
+import { FELDFARBEN, FELDZEILE } from "@/lib/lesebild";
 import { cn } from "@/lib/utils";
 import type { Lesefeld } from "@/model/lesung";
 
@@ -69,5 +69,24 @@ export function Lesefoto({ adresse, felder, auswahl, onAuswahl, className }: Pro
       </div>
       <Button variant="outline" className="mt-2" aria-pressed={gross} onClick={() => { onAuswahl(undefined); setzeGross(!gross); }}>{gross ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}{gross ? "Verkleinern" : "Vergrößern"}</Button>
     </div>
+  );
+}
+
+/** Was in welchem Feld steht. Ein Tipp auf die Zeile holt die Stelle im Foto heran. */
+export function Feldliste({ felder, auswahl, onAuswahl }: Pick<Props, "felder" | "auswahl"> & { onAuswahl: (stelle: number) => void }) {
+  return (
+    <ol className="-mx-2 mt-2 grid gap-1">
+      {felder.map((f, i) => (
+        <li key={i}>
+          <button type="button" aria-pressed={auswahl === i} onClick={() => onAuswahl(i)} className={cn(FELDZEILE, auswahl === i && "bg-accent")}>
+            <Feldnummer stelle={i} art={f.art} />
+            <span className="min-w-0 wrap-break-word">
+              <span className="block font-semibold">{f.titel}</span>
+              <span className="block whitespace-pre-line">{f.text}</span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ol>
   );
 }

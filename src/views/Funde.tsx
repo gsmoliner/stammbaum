@@ -11,9 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { kurzName, lebensjahre } from "@/model/abfragen";
 import { gruppiere, istEntschieden, KeineFunde, liesFunde, nimmAuf, ordneZu, SICHERHEIT, zaehltext, type Fund, type Fundgruppe, type Fundstand, type Sicherheit } from "@/model/funde";
-import { useStand } from "@/stand/kontext";
+import { useStand, type DriveZugang } from "@/stand/kontext";
 
 type Aendere = (wandle: (stand: Fundstand) => Fundstand) => Promise<void>;
+type LegeBilder = DriveZugang["funde"]["legeEintraege"];
 
 const bekannterName = ({ bekannt: b, zuordnung: { person } }: Fundgruppe) => (person ? kurzName(person) : [b.vorname, b.nachname].filter(Boolean).join(" "));
 const anzahl = (g: Fundgruppe, lage: string) => g.funde.filter((f) => f.lage === lage).length;
@@ -78,10 +79,10 @@ function Inhalt({ gruppe }: { gruppe?: string }) {
     );
   }
   const eine = gruppe ? gruppen.find((g) => g.schluessel === gruppe) : undefined;
-  return eine ? <Karten key={eine.schluessel} gruppe={eine} gruppen={gruppen} stand={stand} onAendere={aendere} /> : <Liste gruppen={gruppen} alle={alle} onAlle={() => setzeAlle(true)} onAendere={aendere} />;
+  return eine ? <Karten key={eine.schluessel} gruppe={eine} gruppen={gruppen} stand={stand} onAendere={aendere} /> : <Liste gruppen={gruppen} alle={alle} onAlle={() => setzeAlle(true)} onAendere={aendere} onBilder={zugang.legeEintraege} />;
 }
 
-function Liste({ gruppen, alle, onAlle, onAendere }: { gruppen: Fundgruppe[]; alle: boolean; onAlle: () => void; onAendere: Aendere }) {
+function Liste({ gruppen, alle, onAlle, onAendere, onBilder }: { gruppen: Fundgruppe[]; alle: boolean; onAlle: () => void; onAendere: Aendere; onBilder: LegeBilder }) {
   const [offene, fertige] = [gruppen.filter(zuTun), gruppen.filter((g) => !zuTun(g))];
   const funde = gruppen.flatMap((g) => g.funde);
   const entschieden = funde.filter((f) => istEntschieden(f.lage)).length;
@@ -100,7 +101,7 @@ function Liste({ gruppen, alle, onAlle, onAendere }: { gruppen: Fundgruppe[]; al
         />
       )}
       {gruppen.length > 0 && !offene.length && <p className="mt-6 text-lg font-medium">Alles durchgesehen.</p>}
-      <Einlesen onAendere={onAendere} weitere={gruppen.length > 0} />
+      <Einlesen onAendere={onAendere} onBilder={onBilder} weitere={gruppen.length > 0} />
       {fertige.length > 0 && <Gruppenliste gruppen={fertige} titel="Erledigt" />}
     </>
   );
@@ -152,18 +153,18 @@ function Gruppenliste({ gruppen, titel, unter, mehr, onMehr }: { gruppen: Fundgr
   );
 }
 
-function Einlesen({ onAendere, weitere }: { onAendere: Aendere; weitere: boolean }) {
+function Einlesen({ onAendere, onBilder, weitere }: { onAendere: Aendere; onBilder: LegeBilder; weitere: boolean }) {
   const id = useId();
   const [ergebnis, setzeErgebnis] = useState<{ text: string; ausgelassen: { id: string; grund: string }[] }>();
   const [fehler, setzeFehler] = useState("");
-  const [arbeitet, setzeArbeitet] = useState(false);
+  const [arbeitet, setzeArbeitet] = useState("");
   const waehle = async (e: ChangeEvent<HTMLInputElement>) => {
     const feld = e.target;
     const datei = feld.files?.[0];
     if (!datei) return;
     setzeFehler("");
     setzeErgebnis(undefined);
-    setzeArbeitet(true);
+    setzeArbeitet("Wird eingelesen …");
     try {
       let roh: unknown;
       try {
@@ -172,6 +173,9 @@ function Einlesen({ onAendere, weitere }: { onAendere: Aendere; weitere: boolean
         throw new KeineFunde("Das ist keine Datei mit Funden aus der Recherche.");
       }
       const gelesen = liesFunde(roh);
+      // Zuerst die Bilder: Bricht es ab, verweist kein Fund auf etwas, das fehlt.
+      await onBilder(gelesen.eintraege, (fertig, von) => setzeArbeitet(`Bild ${fertig + 1} von ${von} wird gespeichert …`));
+      setzeArbeitet("Wird eingelesen …");
       let neu: Fund[] = [];
       let entfernt = 0;
       await onAendere((alt) => {
@@ -179,12 +183,13 @@ function Einlesen({ onAendere, weitere }: { onAendere: Aendere; weitere: boolean
         [neu, entfernt] = [auf.neu, auf.entfernt];
         return auf.stand;
       });
-      const teile = [zaehltext(neu) || "Nichts Neues", entfernt > 0 && `${entfernt} nicht mehr aktuell`].filter(Boolean);
+      const bilder = Object.keys(gelesen.eintraege).length;
+      const teile = [zaehltext(neu) || "Nichts Neues", bilder > 0 && (bilder === 1 ? "1 Bild mit Abschrift" : `${bilder} Bilder mit Abschrift`), entfernt > 0 && `${entfernt} nicht mehr aktuell`].filter(Boolean);
       setzeErgebnis({ text: `Eingelesen: ${teile.join(", ")}.`, ausgelassen: gelesen.ausgelassen });
     } catch (e) {
       setzeFehler(e instanceof KeineFunde ? e.message : "Google Drive ist gerade nicht erreichbar. Bitte versuche es noch einmal.");
     }
-    setzeArbeitet(false);
+    setzeArbeitet("");
     // Damit sich dieselbe Datei erneut wählen lässt.
     feld.value = "";
   };
@@ -196,13 +201,13 @@ function Einlesen({ onAendere, weitere }: { onAendere: Aendere; weitere: boolean
       <Input
         id={`${id}-datei`}
         type="file"
-        disabled={arbeitet}
+        disabled={!!arbeitet}
         onChange={(e) => void waehle(e)}
         aria-describedby={fehler ? `${id}-fehler` : undefined}
         className="mt-1.5 h-14 bg-card py-2 file:mr-3 file:h-9 file:rounded-md file:bg-secondary file:px-3 file:text-base"
       />
       {fehler && <p id={`${id}-fehler`} role="alert" className="mt-2 font-medium text-destructive">{fehler}</p>}
-      <p role="status" className={ergebnis || arbeitet ? "mt-2 font-medium" : undefined}>{arbeitet ? "Wird eingelesen …" : ergebnis?.text}</p>
+      <p role="status" className={ergebnis || arbeitet ? "mt-2 font-medium" : undefined}>{arbeitet || ergebnis?.text}</p>
       {!!ergebnis?.ausgelassen.length && (
         <details>
           <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring">Nicht angenommen: {ergebnis.ausgelassen.length}</summary>
