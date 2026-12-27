@@ -234,9 +234,11 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   }
   // Der zweite Klick zählt auch dann, wenn die App ihn abfängt.
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).first().dblclick();
-  // Am Handy steht zuerst nur die Liste der Abschnitte.
-  if (isMobile) await page.getByRole("button", { name: "Name", exact: true }).click();
   const vorname = page.getByLabel("Vorname", { exact: true });
+  // Am Handy kann zuerst nur die Liste der Abschnitte dastehen.
+  const abschnitt = page.getByRole("button", { name: "Name", exact: true });
+  await expect(vorname.or(abschnitt).first()).toBeVisible();
+  if (!(await vorname.isVisible())) await abschnitt.click();
   await vorname.fill("Geheimerich");
   await vorname.press("Tab");
   const speichern = page.getByRole("button", { name: "Speichern", exact: true }).filter({ visible: true }).first();
