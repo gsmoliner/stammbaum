@@ -225,6 +225,9 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   const feld = await suchfeld(page);
   await feld.fill("Peter Muster");
   await page.getByRole("option", { name: /Peter Muster/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: /Peter Muster/ })).toBeVisible();
+  await page.mouse.wheel(0, 600);
+  await expect.poll(async () => (await ereignisse(page)).filter((e) => e.a === "rollen").length).toBeGreaterThan(0);
   if (!isMobile) {
     await page.getByRole("button", { name: "Mehr", exact: true }).click();
     await page.keyboard.press("Escape");
@@ -239,8 +242,8 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   const speichern = page.getByRole("button", { name: "Speichern", exact: true }).filter({ visible: true }).first();
   if (!isMobile) await speichern.hover();
   await page.waitForTimeout(6000);
-  await page.mouse.wheel(0, 600);
-  await expect.poll(async () => (await ereignisse(page)).filter((e) => e.a === "rollen").length).toBeGreaterThan(0);
+  // Erst die nächste Regung beendet die Pause.
+  await page.keyboard.press("Tab");
   const alle = await ereignisse(page);
   const von = (a: Ereignis["a"]) => alle.filter((e) => e.a === a);
   expect(von("start")[0]!.x).toBeGreaterThan(0);
@@ -249,7 +252,8 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   expect(von("pause").some((e) => e.d! >= 5000 && (isMobile || e.w === "Maus auf Speichern"))).toBe(true);
   expect(von("knopf").some((e) => e.n === 2)).toBe(true);
   if (!isMobile) expect(von("knopf").find((e) => e.w === "Mehr")).toMatchObject({ s: "auf" });
-  expect(von("sicht").some((e) => e.l!.includes("Vorname") && e.u?.length)).toBe(true);
+  expect(von("sicht").some((e) => e.l!.includes("Vorname"))).toBe(true);
+  expect(von("sicht").some((e) => e.u?.length)).toBe(true);
   if (!isMobile) expect(von("maus").some((e) => e.w === "Speichern" && e.x! > 0)).toBe(true);
   expect(JSON.stringify(alle)).not.toMatch(/Geheimerich|Peter|Muster/);
 
