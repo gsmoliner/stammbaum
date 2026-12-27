@@ -117,6 +117,13 @@ export function zurueckZiel(baum: Stammbaum, { halte, stelle }: Weg): { text: st
   return undefined;
 }
 
+/** Aus einem Formular hinaus. Es kann mehrmals hintereinander im Verlauf stehen, etwa nach einem Doppelklick auf „Bearbeiten“. */
+export function schritteHinaus({ halte, stelle }: Weg): number | undefined {
+  const formular = halte[stelle]?.pfad.split("?")[0];
+  for (let i = stelle - 1; i >= 0; i--) if (halte[i]!.pfad.split("?")[0] !== formular) return i - stelle;
+  return undefined;
+}
+
 export const WegKontext = createContext<Weg>({ halte: [], stelle: -1, spur: [] });
 export const useWeg = () => useContext(WegKontext);
 

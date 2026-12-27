@@ -173,7 +173,7 @@ test("zwei Geräte ändern zugleich: Verschiedenes kommt zusammen, bei Widerspru
   await pruefeAmpel(page, "In Google Drive gesichert");
 
   const beruf = async (text: string) => {
-    await page.getByRole("link", { name: "Bearbeiten" }).click();
+    await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
     await page.getByRole("textbox", { name: "Beruf", exact: true }).fill(text);
     await page.getByRole("button", { name: "Speichern" }).filter({ visible: true }).first().click();
     await expect(titel(page, "Lena")).toBeVisible();
@@ -388,7 +388,7 @@ test("Hobby: kommt vom Beruf in ein eigenes Feld, meldet sich und lässt sich zu
   await hinweis.getByRole("link", { name: "Peter Muster" }).click();
   const lebenslauf = page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name: "Lebenslauf" }) }).last();
   await expect(lebenslauf.locator("dt", { hasText: "Hobby" }).locator("+ dd")).toHaveText("Drachenbau");
-  await page.getByRole("main").getByRole("link", { name: "Bearbeiten" }).filter({ visible: true }).click();
+  await page.getByRole("main").getByRole("link", { name: "Bearbeiten", exact: true }).filter({ visible: true }).click();
   await expect(page.getByLabel("Hobby")).toHaveValue("Drachenbau");
   await pruefeLesbarkeit(page);
   await page.goto("./#/");

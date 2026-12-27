@@ -9,7 +9,7 @@ test("Kirchenbuch: Links eintragen, ansehen, entfernen", async ({ page }) => {
   const knopf = page.getByRole("link", { name: "Im Kirchenbuch ansehen" });
   await expect(knopf).toHaveCount(0);
 
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await page.getByRole("button", { name: "Kirchenbuch", exact: true }).click();
   await page.getByRole("button", { name: "Link hinzufügen" }).click();
   const erster = page.getByRole("group", { name: "Kirchenbuch 1" });
@@ -30,7 +30,7 @@ test("Kirchenbuch: Links eintragen, ansehen, entfernen", async ({ page }) => {
   await knopf.first().scrollIntoViewIfNeeded();
   if (process.env.BILDER) await page.screenshot({ path: `${process.env.BILDER}/${test.info().project.name}-ansehen.png` });
 
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await page.getByRole("button", { name: "Taufe 1887, Musterdorf entfernen" }).click();
   if (process.env.BILDER) await page.screenshot({ path: `${process.env.BILDER}/${test.info().project.name}-bearbeiten.png` });
   await page.getByRole("button", { name: "Speichern" }).click();
