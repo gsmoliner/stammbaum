@@ -24,7 +24,7 @@ export function Fotowand() {
   const fehlen = alle.length - wand.length;
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 lg:py-10 kompakt:py-5">
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Fotowand</h1>
       <p className="mt-2 text-lg">
         {wand.length === 0 ? "Hier erscheinen alle Fotos der Familie. Noch ist keines da."

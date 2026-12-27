@@ -142,10 +142,10 @@ export function Personenkarte() {
   const links = !!geschichte || (voll.kurz && !!lebenslauf);
 
   return (
-    <article className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-5">
+    <article className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-5 flach:py-3">
       <Kurzhinweise ansicht="person" className="mb-4" />
       <Personenkopf person={person} />
-      <Aktionszeile person={person} className="mt-2 max-lg:hidden print:hidden" />
+      <Aktionszeile person={person} className="mt-2 max-lg:hidden print:hidden flach:mt-1" />
 
       {!gast && (person.vertraulich || person.vermoegen || person.verborgen) && (
         <section aria-label="Vertraulich" className="mt-6 rounded-xl border-2 border-dashed border-input bg-card p-5 print:hidden">
@@ -166,12 +166,12 @@ export function Personenkarte() {
         </section>
       )}
 
-      {voll.fotos && <div className="mt-8 kompakt:mt-5 lg:mt-2">{fotos}</div>}
+      {voll.fotos && <div className="mt-8 kompakt:mt-5 lg:mt-2 flach:mt-1">{fotos}</div>}
       {voll.dokumente && <div className="mt-6 kompakt:mt-4 lg:mt-3">{dokumente}</div>}
 
       {/* Am Handy untereinander. Am PC links die Geschichte und leere Kästen zum Hinzufügen, bei kurzer Geschichte auch der
           Lebenslauf. Die letzte Zeile nimmt auf, was links länger ist. */}
-      <div className={cn("mt-6 grid items-start gap-6 kompakt:mt-4 kompakt:gap-4 lg:mt-4 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_23rem]", voll.kurz ? "lg:grid-rows-[auto_1fr]" : "lg:grid-rows-[auto_auto_1fr]")}>
+      <div className={cn("mt-6 grid items-start gap-6 kompakt:mt-4 kompakt:gap-4 lg:mt-4 lg:gap-4 flach:mt-1 flach:gap-3 lg:grid-cols-[minmax(0,1fr)_23rem]", voll.kurz ? "lg:grid-rows-[auto_1fr]" : "lg:grid-rows-[auto_auto_1fr]")}>
         <Abschnitt titel="Familie" className={links ? "lg:col-start-2" : undefined}>
           <Angehoerige person={person} />
         </Abschnitt>
@@ -201,8 +201,8 @@ export function Personenkarte() {
 
 function Abschnitt({ titel, aktion, className = "", children }: { titel: string; aktion?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={`rounded-xl border bg-card p-5 shadow-sm kompakt:p-4 lg:px-5 lg:py-4 ${className}`}>
-      <div data-dicht className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 lg:mb-3">
+    <section className={`rounded-xl border bg-card p-5 shadow-sm kompakt:p-4 lg:px-5 lg:py-4 flach:py-3 ${className}`}>
+      <div data-dicht className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 lg:mb-3 flach:mb-2">
         <h2 className="text-2xl font-semibold lg:text-xl">{titel}</h2>
         {aktion}
       </div>

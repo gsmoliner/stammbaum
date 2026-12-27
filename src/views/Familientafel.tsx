@@ -49,7 +49,7 @@ export function Familientafel({ person, jahr, onJahr }: { person: Person; jahr: 
   const waehle = (p: Person) => void navigiere(schaubildadresse(p.id, "tisch"));
   const zahl = { name: "Plätze", kurz: "Pl.", wahl: [8, 12, 16, 24, 32], wert: plaetze, onWert: setzePlaetze };
   return (
-    <div className="flex flex-col gap-3 p-3 max-lg:gap-2 max-lg:pt-2 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 print:h-auto">
+    <div className="flex flex-col gap-3 p-3 max-lg:gap-2 max-lg:pt-2 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 flach:gap-2 flach:p-3 print:h-auto">
       <Schaubildkopf person={person} art="tisch" titel="Familientisch" zahl={zahl} />
       <div className="sticky top-(--kopfzeile) lg:top-0 z-10 -mx-1 bg-background px-1 py-1 print:hidden">
         <Zeitregler name="Jahr" von={von} bis={bis} wert={gezeigt} onWert={onJahr} takt={TAKT} />

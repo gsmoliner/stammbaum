@@ -147,7 +147,7 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
   const zurueck = <Link to={`/person/${person.id}`}>Zurück zu {name}</Link>;
   if (lage === "fertig") {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
         <h1 ref={kopf} tabIndex={-1} className="text-3xl font-semibold outline-none sm:text-4xl">Vielen Dank!</h1>
         <p className="mt-3 flex items-start gap-2 text-lg"><Check aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />Dein Vorschlag ist unterwegs. Er wird noch angesehen, bevor er in den Stammbaum kommt.</p>
         <EigeneBeitraege person={person} className="mt-5" />
@@ -184,7 +184,7 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 kompakt:py-5">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">Etwas zu {name}</h1>
       <form onSubmit={(e) => void sende(e)} className="mt-4 grid gap-5">
         <div className="grid gap-1.5">

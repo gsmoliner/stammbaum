@@ -108,14 +108,14 @@ export function Familienansicht({ person, vorigeId }: Props) {
   if (eltern.length === 1 && eltern[0]!.geschlecht === "w") plaetze.reverse();
 
   return (
-    <div className="flex-1 bg-baumflaeche p-3 pb-6 sm:max-lg:px-[max(0.75rem,calc(50%-18rem))] lg:px-4 lg:pt-4 xl:px-5 xl:pt-5">
+    <div className="flex-1 bg-baumflaeche p-3 pb-6 sm:max-lg:px-[max(0.75rem,calc(50%-18rem))] lg:px-4 lg:pt-4 xl:px-5 xl:pt-5 flach:px-3 flach:pt-2">
       {schmal ? (
         <>
           <h1 className="sr-only">Stammbaum von {kurzName(person)}</h1>
           <Baumumschalter aktiv="familie" personId={person.id} className="mb-3" />
         </>
       ) : (
-        <div className="mb-5"><Baumleiste aktiv="familie" person={person}><Elternwahl leiste /></Baumleiste></div>
+        <div className="mb-5 flach:mb-3"><Baumleiste aktiv="familie" person={person}><Elternwahl leiste /></Baumleiste></div>
       )}
       <Kurzhinweise ansicht="familie" className="mx-auto mb-4 max-w-xl" />
       <Wegzeile />

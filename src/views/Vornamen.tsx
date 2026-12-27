@@ -60,7 +60,7 @@ export function Vornamen({ person }: { person: Person }) {
 
   const zahl = { name: "Vornamen", kurz: "", wahl: [1, 2], wert: vornamen, onWert: setzeVornamen, text: (n: number) => (n > 1 ? "alle" : "erster") };
   return (
-    <div className="flex flex-col gap-3 p-3 max-lg:gap-2 max-lg:pt-2 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 print:h-auto">
+    <div className="flex flex-col gap-3 p-3 max-lg:gap-2 max-lg:pt-2 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 flach:gap-2 flach:p-3 print:h-auto">
       <Schaubildkopf person={person} art="namen" titel="Namenserbe" zahl={zahl} />
       <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[17rem_1fr] print:block">
         <Namensliste
