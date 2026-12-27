@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Familientisch } from "@/components/Familientisch";
-import { Schaubildkopf, Zahlwahl } from "@/components/Schaubildkopf";
+import { Schaubildkopf } from "@/components/Schaubildkopf";
 import { Zeitregler } from "@/components/Zeitregler";
 import { schaubildadresse } from "@/lib/schaubilder";
 import { useSchmal } from "@/lib/schmal";
@@ -49,9 +49,9 @@ export function Familientafel({ person, jahr, onJahr }: { person: Person; jahr: 
   const waehle = (p: Person) => void navigiere(schaubildadresse(p.id, "tisch"));
   const zahl = { name: "Plätze", kurz: "Pl.", wahl: [8, 12, 16, 24, 32], wert: plaetze, onWert: setzePlaetze };
   return (
-    <div className="flex flex-col gap-3 p-3 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 print:h-auto">
+    <div className="flex flex-col gap-3 p-3 max-lg:gap-2 max-lg:pt-2 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 print:h-auto">
       <Schaubildkopf person={person} art="tisch" titel="Familientisch" zahl={zahl} />
-      <div className="sticky top-0 z-10 -mx-1 bg-background px-1 py-1 print:hidden">
+      <div className="sticky top-(--kopfzeile) lg:top-0 z-10 -mx-1 bg-background px-1 py-1 print:hidden">
         <Zeitregler name="Jahr" von={von} bis={bis} wert={gezeigt} onWert={onJahr} takt={TAKT} />
       </div>
       {/* Am Computer rollt nur der Inhalt: Ein Rollbalken an der ganzen Seite verschöbe die Knöpfe darüber. */}
@@ -59,10 +59,7 @@ export function Familientafel({ person, jahr, onJahr }: { person: Person; jahr: 
         <div ref={feld} className="shrink-0 druckflaeche relative overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche">
           {breite > 0 && <Familientisch tafel={tafel} jahr={gezeigt} mitte={person} breite={breite} hochkant={breite < QUER_AB} wie={(p) => namen.get(p.id) ?? ""} onWahl={waehle} />}
         </div>
-        <div className="flex items-center gap-x-4 gap-y-2 max-sm:flex-wrap">
-          <p className="mr-auto text-lg">{satz}</p>
-          {schmal && <Zahlwahl {...zahl} />}
-        </div>
+        <p className="text-lg">{satz}</p>
         <p className="text-muted-foreground">
           Wer nebeneinander dieselbe Farbe unter dem Stuhl hat, gehört zu einer Familie. Kleine Stühle sind Kinder, ein gestrichelter Stuhl steht für jemanden, der in diesem Jahr gestorben ist.
         </p>

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router";
 import { GleichesAlter, Zeichenerklaerung } from "@/components/GleichesAlter";
-import { Schaubildkopf, Zahlwahl } from "@/components/Schaubildkopf";
+import { Schaubildkopf } from "@/components/Schaubildkopf";
 import { Zeitregler } from "@/components/Zeitregler";
 import { Button } from "@/components/ui/button";
 import { schaubildadresse } from "@/lib/schaubilder";
@@ -25,10 +25,10 @@ export function ImGleichenAlter({ person, alter, onAlter }: { person: Person; al
   const waehle = (p: Person) => void navigiere(schaubildadresse(p.id, "alter"));
   const zahl = { name: "Generationen", kurz: "Gen.", wahl: [1, 2, 3, 4, 5], wert: generationen, onWert: setzeGenerationen };
   return (
-    <div className="flex flex-col gap-3 p-3 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 print:h-auto">
+    <div className="flex flex-col gap-3 p-3 max-lg:gap-2 max-lg:pt-2 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 print:h-auto">
       <Schaubildkopf person={person} art="alter" titel="Vorfahren im gleichen Alter" zahl={zahl} />
       {/* Bleibt beim Rollen oben, sonst sähe man beim Schieben die unteren Karten nicht. */}
-      <div className="sticky top-0 z-10 -mx-1 bg-background px-1 py-1 print:hidden">
+      <div className="sticky top-(--kopfzeile) lg:top-0 z-10 -mx-1 bg-background px-1 py-1 print:hidden">
         <Zeitregler name="Alter" von={0} bis={HOECHSTES} wert={alter} onWert={onAlter} takt={TAKT} einheit="Jahre" />
       </div>
       {/* Am Computer rollt nur der Inhalt: Ein Rollbalken an der ganzen Seite verschöbe die Knöpfe darüber. */}
@@ -38,7 +38,6 @@ export function ImGleichenAlter({ person, alter, onAlter }: { person: Person; al
           {heute !== undefined && heute <= HOECHSTES && (
             <Button variant="outline" className="border-input bg-card print:hidden" onClick={() => onAlter(heute)}>Alter heute: {heute}</Button>
           )}
-          {schmal && <Zahlwahl {...zahl} />}
         </div>
         <GleichesAlter bild={bild} alter={alter} onWahl={waehle} />
         <Zeichenerklaerung />

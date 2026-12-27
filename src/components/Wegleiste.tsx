@@ -1,4 +1,5 @@
 import { ArrowLeft, ChevronRight, UserStar } from "lucide-react";
+import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { LetzteAenderung } from "@/components/LetzteAenderung";
 import { Button } from "@/components/ui/button";
@@ -8,36 +9,42 @@ import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
 import { imBaum, personAus, useWeg, zurueckZiel } from "@/stand/weg";
 
-/** Immer an derselben Stelle: zurück, die letzten Personen, heim zur Stammperson. */
-export function Wegleiste({ mitAenderung }: { mitAenderung?: boolean }) {
-  const { baum, letzteAenderung } = useStand();
+/** Wohin es von hier aus zurück und heim geht; ohne `start` ist noch niemand eingetragen. */
+function useWegziele() {
+  const { baum } = useStand();
   const weg = useWeg();
-  const navigiere = useNavigate();
   const { pathname } = useLocation();
-  const zurueck = zurueckZiel(baum, weg);
   const start = startpersonId(baum);
-  const aenderung = mitAenderung && <LetzteAenderung inLeiste className="min-w-0 rounded-md bg-accent pl-3" />;
-  // Auch wenn die letzte Person gelöscht wurde, muss das rückgängig zu machen sein.
-  if (!start) return aenderung || null;
   // Wer im Stammbaum unterwegs ist, bleibt im Stammbaum.
   const ziel = (id: string) => (imBaum(pathname) ? `/baum/${id}` : `/person/${id}`);
+  // Wer schon dort ist, braucht den Knopf nicht.
+  const heim = start && pathname !== ziel(start) && pathname !== "/baum" ? { ziel: ziel(start), text: `Zur Stammperson ${kurzName(baum.personen[start]!)}` } : undefined;
+  return { baum, weg, pathname, zurueck: start ? zurueckZiel(baum, weg) : undefined, start, ziel, heim };
+}
+
+/** Am PC immer an derselben Stelle: zurück, die letzten Personen, heim zur Stammperson. */
+export function Wegleiste() {
+  const { letzteAenderung } = useStand();
+  const navigiere = useNavigate();
+  const { baum, weg, pathname, zurueck, start, ziel, heim } = useWegziele();
+  const aenderung = <LetzteAenderung inLeiste className="min-w-0 rounded-md bg-accent pl-3" />;
+  // Auch wenn die letzte Person gelöscht wurde, muss das rückgängig zu machen sein.
+  if (!start) return aenderung;
   const hier = pathname === "/baum" ? start : personAus(pathname);
   const spur = weg.spur.flatMap((id) => baum.personen[id] ?? []);
 
   return (
-    <nav aria-label="Weg" className="flex h-(--wegleiste) items-center gap-2 px-1 lg:px-5">
+    <nav aria-label="Weg" className="flex h-(--wegleiste) items-center gap-2 px-5">
       {zurueck && (
-        <Button variant="ghost" className="min-w-0 shrink justify-start px-2 text-primary schlank:h-9 lg:max-w-[45%]" aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
+        <Button variant="ghost" className="min-w-0 max-w-[45%] shrink justify-start px-2 text-primary schlank:h-9" aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
           <ArrowLeft aria-hidden="true" />
-          <span className="truncate max-lg:hidden">{zurueck.text}</span>
-          {/* Am Handy ist nur Platz für den Namen, und der ist das Wichtige. */}
-          <span className="truncate lg:hidden">{zurueck.text.replace(/^Zurück zu( den|[mr])? ((Stammbaum|Schaubildern|Zeitleiste) von |ganzen )?/, "")}</span>
+          <span className="truncate">{zurueck.text}</span>
         </Button>
       )}
       {aenderung}
       {/* Neben dem Hinweis blieben von den Namen auf den meisten Schirmen nur die Pfeile übrig. */}
       {spur.length > 1 && (
-        <ol aria-label="Zuletzt besucht" className={cn("flex min-w-0 flex-1 items-center justify-end overflow-hidden max-lg:hidden", mitAenderung && letzteAenderung && "max-2xl:hidden")}>
+        <ol aria-label="Zuletzt besucht" className={cn("flex min-w-0 flex-1 items-center justify-end overflow-hidden", letzteAenderung && "max-2xl:hidden")}>
           {spur.map((p, i) => (
             <li key={p.id} className="flex min-w-0 items-center">
               {i > 0 && <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
@@ -52,16 +59,40 @@ export function Wegleiste({ mitAenderung }: { mitAenderung?: boolean }) {
           ))}
         </ol>
       )}
-      {/* Wer schon dort ist, braucht den Knopf nicht. */}
-      {pathname !== ziel(start) && pathname !== "/baum" && (
-        <Button asChild variant="outline" className="ml-auto border-input bg-card schlank:h-9 max-lg:px-3">
-          <Link to={ziel(start)} aria-label={`Zur Stammperson ${kurzName(baum.personen[start]!)}`}>
-            <UserStar aria-hidden="true" />
-            <span className="max-lg:hidden">Zur Stammperson</span>
-            <span className="lg:hidden">Stammperson</span>
-          </Link>
+      {heim && (
+        <Button asChild variant="outline" className="ml-auto border-input bg-card schlank:h-9">
+          <Link to={heim.ziel} aria-label={heim.text}><UserStar aria-hidden="true" />Zur Stammperson</Link>
         </Button>
       )}
     </nav>
+  );
+}
+
+/** Dasselbe in der Kopfzeile am Handy. Auf der Startseite und ohne Rückweg bekommt die Suche den Platz. */
+export function Handyweg({ suche }: { suche: (mitRueckweg: boolean) => ReactNode }) {
+  const navigiere = useNavigate();
+  const { pathname, zurueck: vorher, heim } = useWegziele();
+  const zurueck = pathname === "/" ? undefined : vorher;
+  return (
+    <>
+      {!zurueck && suche(false)}
+      {(zurueck || heim) && (
+        <nav aria-label="Weg" className={cn("flex items-center gap-2", zurueck && "min-w-0 flex-1")}>
+          {zurueck && (
+            <Button variant="ghost" className="mr-auto -ml-2 min-w-0 shrink justify-start px-2 text-primary" aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
+              <ArrowLeft aria-hidden="true" />
+              {/* Hier ist nur Platz für den Namen, und der ist das Wichtige. */}
+              <span className="truncate">{zurueck.text.replace(/^Zurück zu( den|[mr])? ((Stammbaum|Schaubildern|Zeitleiste) von |ganzen )?/, "")}</span>
+            </Button>
+          )}
+          {heim && (
+            <Button asChild variant="outline" size="icon" className="border-input bg-card">
+              <Link to={heim.ziel} aria-label={heim.text} title="Zur Stammperson"><UserStar aria-hidden="true" /></Link>
+            </Button>
+          )}
+        </nav>
+      )}
+      {zurueck && suche(true)}
+    </>
   );
 }

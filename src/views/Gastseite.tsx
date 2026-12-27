@@ -51,7 +51,7 @@ export function Gastseite() {
             <Bildnis person={person} groesse="mittel" />
             <p className="font-serif text-xl font-semibold">{kurzName(person)}</p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 max-sm:grid">
             <Button asChild><Link to={`/baum/${person.id}`}><Network aria-hidden="true" />Mein Stammbaum</Link></Button>
             <Button asChild variant="outline"><Link to={`/verwandt/${person.id}/-`}><Waypoints aria-hidden="true" />Wie bin ich verwandt mit …?</Link></Button>
             <Button asChild variant="outline"><Link to={`/diashow/${person.id}`}><GalleryHorizontalEnd aria-hidden="true" />Diashow</Link></Button>

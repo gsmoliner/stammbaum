@@ -715,14 +715,25 @@ test("Fächer: Antippen stellt den Vorfahren in die Mitte, gedruckt eine Seite",
   expect(await seiten()).toBe(1);
 });
 
+/** Am PC ein Knopf in der Zeile, am Handy hinter der Auswahl. */
+async function waehleSchaubild(page: Page, name: string) {
+  const auswahl = page.getByRole("button", { name: /^Schaubild wählen/ });
+  const knopf = page.getByRole("group", { name: "Darstellung" }).getByRole("button", { name, exact: true });
+  await auswahl.or(knopf).first().waitFor();
+  const amHandy = (await auswahl.count()) > 0;
+  if (amHandy) await auswahl.click();
+  await knopf.click();
+  if (amHandy) await expect(auswahl).toHaveAccessibleName(`Schaubild wählen: ${name}`);
+}
+
 test("Fächer: Darstellung wechseln, die nächste Person behält sie", async ({ page }) => {
   await page.goto("./#/faecher/p_friedrich");
-  const art = page.getByRole("group", { name: "Darstellung" });
-  await art.getByRole("button", { name: "Leiter" }).click();
+  await waehleSchaubild(page, "Leiter");
   await expect(page.getByRole("heading", { level: 1, name: "Vorfahren von Friedrich Muster" })).toBeVisible();
   await page.getByRole("group", { name: /^Leiter der Vorfahren/ }).getByRole("button", { name: /^Gertrude Muster/ }).click();
-  await expect(art.getByRole("button", { name: "Leiter" })).toHaveAttribute("aria-pressed", "true");
-  await art.getByRole("button", { name: "Doppelfächer" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Vorfahren von Gertrude Muster" })).toBeVisible();
+  await expect(page.getByRole("group", { name: /^Leiter der Vorfahren/ })).toBeVisible();
+  await waehleSchaubild(page, "Doppelfächer");
   await expect(page.getByRole("heading", { level: 1, name: /^Vorfahren und Nachkommen von Gertrude/ })).toBeVisible();
   await expect(page.getByRole("group", { name: /^Doppelfächer/ }).getByRole("button", { name: /^Peter Muster/ })).toBeAttached();
   const bild = page.getByRole("group", { name: /^Doppelfächer/ });
@@ -794,8 +805,33 @@ test("Namenserbe: von wem jemand den Namen hat, Suche und Umschalter", async ({ 
   await expect(page.getByText("Kein solcher Name.")).toBeVisible();
 });
 
+test("Schaubilder am Handy: Auswahl in einer Zeile, alles über den Reitern, beim Wechseln springt nichts", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Am PC stehen alle acht Knöpfe in der Zeile.");
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("./#/faecher/p_friedrich");
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const kopf = page.locator("[data-baumleiste]");
+  const lage = () => kopf.evaluate((k) => JSON.stringify([...k.querySelectorAll("button, select, h1"), k].map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y, r.width, r.height].map(Math.round))));
+  const anfang = await lage();
+  const reiter = (await page.getByRole("navigation", { name: "Hauptmenü" }).filter({ visible: true }).boundingBox())!.y;
+  for (const name of ["Leiter", "Herkunft", "Doppelfächer", "Lebenslinien", "Im gleichen Alter", "Familientisch", "Namen", "Fächer"]) {
+    await waehleSchaubild(page, name);
+    await expect.poll(lage).toBe(anfang);
+    const bild = page.getByRole("group", { name: /mit der Maus oder dem Finger verschiebbar$/ });
+    if (!(await bild.count())) continue;
+    const { y, height } = (await bild.boundingBox())!;
+    expect(height).toBeGreaterThan(300);
+    expect(y + height).toBeLessThan(reiter);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  }
+  await page.getByRole("button", { name: /^Schaubild wählen/ }).click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Fächer", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await pruefeLesbarkeit(page);
+});
+
 test("Schaubilder: beim Wechseln bleiben alle Knöpfe und das Bild an ihrem Platz", async ({ page, isMobile }) => {
-  for (const breite of isMobile ? [360] : [1100, 1420, 1600, 1920]) {
+  test.skip(isMobile, "Am Handy steht die Auswahl in einem Fenster.");
+  for (const breite of [1100, 1420, 1600, 1920]) {
     await page.setViewportSize({ width: breite, height: 860 });
     await page.goto("./#/faecher/p_friedrich");
     const knoepfe = page.getByRole("group", { name: "Darstellung" }).getByRole("button");
@@ -1080,7 +1116,7 @@ test("Handy: Einstellungen im Baum einer Person mit Richtung, Zeichenerklärung 
   await expect(liste).toHaveCount(0);
 });
 
-test("Handy: Fächer, Ring und Doppelfächer sind zu Beginn ganz zu sehen, die Leiste verdeckt nichts", async ({ page, isMobile }) => {
+test("Handy: Fächer, Leiter, Doppelfächer und Herkunft sind zu Beginn ganz zu sehen, die Leiste verdeckt nichts", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Am Computer beginnt die Ansicht näher");
   await page.setViewportSize({ width: 360, height: 620 });
   for (const art of ["faecher", "leiter", "doppel", "leben", "herkunft"]) {
@@ -1089,13 +1125,12 @@ test("Handy: Fächer, Ring und Doppelfächer sind zu Beginn ganz zu sehen, die L
     await expect(flaeche).toBeVisible();
     const f = (await flaeche.boundingBox())!;
     const leiste = (await page.getByRole("button", { name: "Ansicht zurücksetzen" }).boundingBox())!;
-    expect(leiste.y).toBeGreaterThanOrEqual(f.y + f.height);
-    if (art === "leiter" || art === "leben") continue;
+    if (art === "leben") continue;
     const b = (await flaeche.locator("svg").first().boundingBox())!;
     expect(b.x).toBeGreaterThanOrEqual(f.x);
     expect(b.y).toBeGreaterThanOrEqual(f.y);
     expect(b.x + b.width).toBeLessThanOrEqual(f.x + f.width);
-    expect(b.y + b.height).toBeLessThanOrEqual(f.y + f.height);
+    expect(b.y + b.height).toBeLessThanOrEqual(leiste.y);
   }
 });
 

@@ -35,11 +35,15 @@
   }
 }
 
-/* Höhe der Leiste „Zurück zu …“; Ansichten, die den Schirm füllen, rechnen damit. */
+/*
+ * Was fest am Rand steht; Ansichten, die den Schirm füllen, rechnen damit. Am PC nur die Leiste „Zurück zu …“, am Handy
+ * die Kopfzeile oben und die Reiter unten.
+ */
 :root {
-  --wegleiste: 3.5rem;
+  --kopfzeile: calc(3.75rem + 1px);
+  --reiter: calc(4rem + 1px + env(safe-area-inset-bottom));
   &:where([data-groesse="kompakt"], [data-groesse="klein"]) {
-    --wegleiste: 3rem;
+    --reiter: calc(3.5rem + 1px + env(safe-area-inset-bottom));
   }
   @media (width >= 64rem) {
     --wegleiste: 3rem;

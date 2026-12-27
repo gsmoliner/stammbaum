@@ -2,13 +2,13 @@ import type { ZoomTransform } from "d3";
 import { useMemo, useState, type ReactNode } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { Leiter } from "@/components/Ahnenbilder";
-import { Zoomleiste } from "@/components/Baumteile";
+import { KNOPFREIHE, Zoomknoepfe, Zoomleiste } from "@/components/Baumteile";
 import { Feld } from "@/components/Faecherfeld";
 import { Herkunft } from "@/components/Herkunft";
 import { Lebenslinien } from "@/components/Lebenslinien";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonenZeile } from "@/components/PersonenZeile";
-import { Schaubildkopf, Zahlwahl } from "@/components/Schaubildkopf";
+import { Schaubildkopf } from "@/components/Schaubildkopf";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { druckmass, useAusschnitt } from "@/lib/ausschnitt";
@@ -84,7 +84,7 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
   const partner = moegliche.find((p) => p.id === partnerId) ?? moegliche[0];
   const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${art}`);
   const waehle = (p: Person) => void navigiere(schaubildadresse(p.id, art));
-  const { rahmen, inhalt, mitte: gesetzt, satz, gestrichelt } = useMemo(() => zeichne(baum, person, partner, art, generationen), [baum, person, partner, art, generationen]);
+  const { rahmen, inhalt, mitte: gesetzt, satz, gestrichelt } = useMemo(() => zeichne(baum, person, partner, art, generationen, schmal), [baum, person, partner, art, generationen, schmal]);
   const bild = useMemo(() => {
     const mitte = gesetzt ?? (art === "faecher" ? { x: 0, y: rahmen.y / 2 } : { x: 0, y: 0 });
     return { kaesten: [], linien: [], rahmen, mitte };
@@ -92,20 +92,20 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
   const { flaeche, ebene, passeEin, vergroessere } = useAusschnitt(bild, {
     gemerkt,
     ...(schmal
-      // Am Handy ist zu Beginn alles zu sehen, zum Lesen zoomt man hinein. Leiter und Lebenslinien wären so nur ein Strich.
-      ? { kleinster: 0.05, startgroesse: art === "leiter" || art === "leben" ? 0.6 : 0, rand: 8, unten: 8 }
+      // Am Handy ist zu Beginn alles zu sehen, zum Lesen zoomt man hinein. Bei Leiter und Lebenslinien wäre so kein Name mehr zu lesen.
+      ? { kleinster: 0.05, startgroesse: { leiter: 0.35, leben: 0.5 }[art as string] ?? 0, rand: 8, unten: KNOPFREIHE }
       : { kleinster: ["doppel", "leben"].includes(art) ? 0.1 : 0.2, startgroesse: ansicht.start }),
   });
   const zahl = { name: "Generationen", kurz: "Gen.", wahl: ansicht.generationen.wahl, wert: generationen, onWert: setzeGenerationen };
 
   return (
-    <div className="flex min-h-[calc(100dvh-11.75rem)] print:min-h-0 flex-col gap-3 p-3 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5">
+    <div className="flex min-h-[calc(100dvh-var(--kopfzeile)-var(--reiter))] print:min-h-0 flex-col gap-3 p-3 max-lg:gap-2 max-lg:pt-2 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5">
       <Schaubildkopf person={person} art={art} titel={ansicht.titel} zahl={zahl} />
       <div
         ref={flaeche}
         role="group"
         aria-label={`${ansicht.flaeche}, mit der Maus oder dem Finger verschiebbar`}
-        className="druckflaeche relative min-h-[max(38dvh,12rem)] flex-1 lg:min-h-0 cursor-grab touch-none overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche active:cursor-grabbing"
+        className="druckflaeche relative min-h-56 flex-1 lg:min-h-0 cursor-grab touch-none overflow-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche active:cursor-grabbing"
         onScroll={(e) => e.currentTarget.scrollTo(0, 0)}
       >
         <div
@@ -123,14 +123,8 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
             {inhalt(waehle, setzeStation)}
           </svg>
         </div>
-        {!schmal && <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />}
+        {schmal ? <Zoomknoepfe vergroessere={vergroessere} passeEin={passeEin} /> : <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />}
       </div>
-      {schmal && (
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Zahlwahl {...zahl} />
-          <Zoomleiste unter vergroessere={vergroessere} passeEin={passeEin} />
-        </div>
-      )}
       {/* Unter dem Bild, damit es in jeder Ansicht an derselben Stelle beginnt. */}
       <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 print:hidden">
         {moegliche.length > 1 && (
@@ -138,7 +132,7 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
             {moegliche.map((p) => <NativeSelectOption key={p.id} value={p.id}>mit {kurzName(p)}</NativeSelectOption>)}
           </NativeSelect>
         )}
-        <p className="min-w-0 flex-1 text-lg leading-snug">{satz}{gestrichelt && " Gestrichelt: Stief-, Adoptiv- oder Pflegeeltern."}</p>
+        <p className="min-w-0 flex-1 text-lg leading-snug max-lg:text-base">{satz}{gestrichelt && " Gestrichelt: Stief-, Adoptiv- oder Pflegeeltern."}</p>
       </div>
       <Stationsliste station={station} onZu={() => setzeStation(undefined)} />
     </div>
@@ -174,7 +168,7 @@ interface Zeichnung {
   gestrichelt?: boolean;
 }
 
-function zeichne(baum: Stammbaum, person: Person, partner: Person | undefined, art: Flaechenart, generationen: number): Zeichnung {
+function zeichne(baum: Stammbaum, person: Person, partner: Person | undefined, art: Flaechenart, generationen: number, schmal: boolean): Zeichnung {
   if (art === "leben") {
     const bild = berechneLebenslinien(baum, person, generationen);
     const andere = bild.linien.filter((l) => l.rolle !== "mitte");
@@ -191,11 +185,11 @@ function zeichne(baum: Stammbaum, person: Person, partner: Person | undefined, a
     return { rahmen: herkunftsrahmen(bild), inhalt: (_, zeigeStation) => <Herkunft bild={bild} onStation={zeigeStation} />, satz: "Je breiter der Strom, desto mehr Vorfahren kommen von dort. Wähle einen Ort, um zu sehen, wer." };
   }
   if (art === "leiter") {
-    const { schilder, linien, rahmen } = berechneLeiter(baum, person, partner, generationen);
-    const satz = partner
+    const { schilder, linien, rahmen, mitte } = berechneLeiter(baum, person, partner, generationen, schmal);
+    const satz = schmal ? "Nach rechts geht es zu den Eltern, der Vater steht immer über der Mutter." : partner
       ? `Links die Vorfahren von ${kurzName(person)}, rechts die von ${kurzName(partner)}.`
       : "Links die Vorfahren des Vaters, rechts die der Mutter.";
-    return { rahmen, satz, gestrichelt: schilder.some((s) => s.wort), inhalt: (waehle) => <Leiter schilder={schilder} linien={linien} onWahl={waehle} /> };
+    return { rahmen, mitte, satz, gestrichelt: schilder.some((s) => s.wort), inhalt: (waehle) => <Leiter schilder={schilder} linien={linien} onWahl={waehle} /> };
   }
   if (art === "doppel") {
     const { oben, unten, radius } = berechneDoppelfaecher(baum, person, generationen);
@@ -220,7 +214,8 @@ function zeichne(baum: Stammbaum, person: Person, partner: Person | undefined, a
     const schrift: Faecherfeld["schrift"] = !g ? "mitte" : g < RADIAL_AB ? "bogen" : "strahl";
     return { ...s, generation: g, von: -Math.PI / 2 + platz * breite, bis: -Math.PI / 2 + (platz + 1) * breite, innen: RADIEN[g]!, aussen: RADIEN[g + 1]!, schrift };
   });
-  const r = RADIEN[generationen + 1]!;
+  // Nur so weit, wie etwas eingetragen ist; sonst wäre der Fächer bei wenigen Vorfahren winzig.
+  const r = RADIEN[Math.max(...felder.map((f) => f.generation)) + 1]!;
   return {
     rahmen: { x: -r, y: -r, breite: 2 * r, hoehe: r + 8 },
     satz: "Innen die Eltern, nach außen mit jedem Bogen eine Generation weiter zurück. Ein Klick stellt jemanden in die Mitte.",

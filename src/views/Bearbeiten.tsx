@@ -428,7 +428,7 @@ function PersonFormular({ person }: { person: Person }) {
         Person löschen
       </Button>
 
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-auto flex gap-2 border-t bg-background px-4 py-3 max-sm:*:flex-1 sm:-mx-8 sm:px-8 lg:bottom-0 lg:py-2">
+      <div className="sticky bottom-(--reiter) z-10 -mx-4 mt-auto flex gap-2 border-t bg-background px-4 py-3 max-sm:*:flex-1 sm:-mx-8 sm:px-8 lg:bottom-0 lg:py-2">
         <Button type="submit" size="lg">Speichern</Button>
         <Button type="button" size="lg" variant="outline" className="border-input bg-card" onClick={() => (geaendert ? setzeAbbruch(true) : zurueck())}>Abbrechen</Button>
       </div>

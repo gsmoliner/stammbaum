@@ -12,7 +12,7 @@ import type { Person } from "@/model/typen";
 
 /** Am Handy über der ganzen Oberfläche bis auf die Reiter unten, sonst bliebe für das Bild nur ein Drittel. */
 export const VOLLBILD =
-  "fixed inset-x-0 top-0 bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-30 flex flex-col bg-background kompakt:bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] kompakt:[--details-unten:calc(3.5rem+env(safe-area-inset-bottom))]";
+  "fixed inset-x-0 top-0 bottom-(--reiter) z-30 flex flex-col bg-background kompakt:[--details-unten:calc(3.5rem+env(safe-area-inset-bottom))]";
 
 interface KopfProps {
   aktiv: "baum" | "ganz";

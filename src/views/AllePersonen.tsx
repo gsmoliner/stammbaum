@@ -4,6 +4,7 @@ import { PersonenZeile } from "@/components/PersonenZeile";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { cn } from "@/lib/utils";
 import { nachAnfangsbuchstaben, nachnamen } from "@/model/uebersicht";
 import { vulgonamen } from "@/model/vulgo";
 import { useStand } from "@/stand/kontext";
@@ -48,8 +49,8 @@ export function AllePersonen() {
           </ul>
         </section>
       )}
-      <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3">
-        <div className="grid w-full gap-1.5 sm:w-80">
+      <div className="mt-6 grid grid-cols-2 items-end gap-3 kompakt:mt-4 sm:flex sm:flex-wrap sm:gap-x-6">
+        <div className={cn("grid min-w-0 gap-1.5 sm:w-80", !hoefe.length && "max-sm:col-span-2")}>
           <Label htmlFor={`${id}-name`}>Nachname</Label>
           <NativeSelect
             id={`${id}-name`}
@@ -63,7 +64,7 @@ export function AllePersonen() {
           </NativeSelect>
         </div>
         {hoefe.length > 0 && (
-          <div className="grid w-full gap-1.5 sm:w-80">
+          <div className="grid min-w-0 gap-1.5 sm:w-80">
             <Label htmlFor={`${id}-hof`}>Vulgoname (Hof)</Label>
             <NativeSelect id={`${id}-hof`} value={hof} onChange={(e) => filtere("hof", e.target.value)}>
               <NativeSelectOption value="">Alle Höfe</NativeSelectOption>
@@ -73,11 +74,11 @@ export function AllePersonen() {
             </NativeSelect>
           </div>
         )}
-        <p role="status" className="pb-2 text-muted-foreground">{anzahl === 1 ? "1 Person" : `${anzahl} Personen`}</p>
+        <p role="status" className="text-muted-foreground max-sm:col-span-2 sm:pb-2">{anzahl === 1 ? "1 Person" : `${anzahl} Personen`}</p>
       </div>
 
       {abschnitte.length > 1 && (
-        <div role="group" aria-label="Zum Buchstaben springen" className="mt-4 flex flex-wrap gap-1">
+        <div role="group" aria-label="Zum Buchstaben springen" className="mt-4 flex flex-wrap gap-1 max-sm:mt-2">
           {abschnitte.map(({ buchstabe }) => (
             <Button
               key={buchstabe}
@@ -100,7 +101,7 @@ export function AllePersonen() {
 
       {abschnitte.map(({ buchstabe, personen: liste }) => (
         <section key={buchstabe} aria-labelledby={`${id}-${buchstabe}`} className="mt-6">
-          <h2 id={`${id}-${buchstabe}`} tabIndex={-1} className="scroll-mt-32 border-b pb-1 text-2xl font-semibold outline-none lg:scroll-mt-18">
+          <h2 id={`${id}-${buchstabe}`} tabIndex={-1} className="scroll-mt-[calc(var(--kopfzeile)+0.5rem)] border-b pb-1 text-2xl font-semibold outline-none lg:scroll-mt-18">
             {buchstabe === "?" ? "Ohne Nachnamen" : buchstabe}
           </h2>
           <ul className="-mx-2 mt-2 grid sm:grid-cols-2">

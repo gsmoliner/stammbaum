@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Namenserbe } from "@/components/Namenserbe";
-import { Schaubildkopf, Zahlwahl } from "@/components/Schaubildkopf";
+import { Schaubildkopf } from "@/components/Schaubildkopf";
 import { Input } from "@/components/ui/input";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
 import { useSchmal } from "@/lib/schmal";
@@ -60,7 +60,7 @@ export function Vornamen({ person }: { person: Person }) {
 
   const zahl = { name: "Vornamen", kurz: "", wahl: [1, 2], wert: vornamen, onWert: setzeVornamen, text: (n: number) => (n > 1 ? "alle" : "erster") };
   return (
-    <div className="flex flex-col gap-3 p-3 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 print:h-auto">
+    <div className="flex flex-col gap-3 p-3 max-lg:gap-2 max-lg:pt-2 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 print:h-auto">
       <Schaubildkopf person={person} art="namen" titel="Namenserbe" zahl={zahl} />
       <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[17rem_1fr] print:block">
         <Namensliste
@@ -71,7 +71,6 @@ export function Vornamen({ person }: { person: Person }) {
             setzeAntippt(undefined);
           }}
         />
-        {schmal && <Zahlwahl {...zahl} />}
         <div className="flex min-h-0 min-w-0 flex-col gap-2 lg:overflow-y-auto print:overflow-visible">
           {name && <Kopf name={name} erben={erben} />}
           <div ref={feld} style={{ minHeight: `${schmal ? HANDYHOEHE : MINDESTHOEHE}rem` }} className="druckflaeche print:h-[30rem]! overflow-x-auto overflow-y-hidden rounded-xl border border-baumlinie/50 bg-baumflaeche max-lg:shrink-0 lg:flex-1 lg:shrink-0 print:border-0">

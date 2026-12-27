@@ -10,7 +10,7 @@ import { NutzungHinweis } from "@/components/Nutzung";
 import { SuchDialog } from "@/components/PersonenSuche";
 import { Speicherampel, Speicherzeichen } from "@/components/Speicherampel";
 import { VerbesserungVorschlagen } from "@/components/Verbesserung";
-import { Wegleiste } from "@/components/Wegleiste";
+import { Handyweg, Wegleiste } from "@/components/Wegleiste";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { titelVon } from "@/model/titel";
@@ -62,22 +62,26 @@ export function Rahmen({ children }: { children: ReactNode }) {
           <Zugang className="shrink-0 px-2" />
         </aside>
 
-        <div className="flex min-w-0 flex-col pb-20 lg:pb-0 print:pb-0">
-          <header className="sticky top-0 z-20 border-b bg-leiste px-3 py-2 lg:hidden print:hidden">
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                className="min-w-0 flex-1 justify-start border-input bg-card font-normal text-muted-foreground"
-                onClick={() => setzeSucheOffen(true)}
-              >
-                <Search aria-hidden="true" />
-                Person suchen
-              </Button>
-              <Speicherzeichen />
-            </div>
-            <div className="-mb-2"><Wegleiste /></div>
+        <div className="flex min-w-0 flex-col pb-(--reiter) max-lg:min-h-dvh lg:pb-0 print:min-h-0 print:pb-0">
+          {/* Eine Zeile, damit für den Inhalt mehr bleibt. Mit Rückweg ist von der Suche nur die Lupe da, wie über dem Baum. */}
+          <header className="sticky top-0 z-20 flex h-(--kopfzeile) items-center gap-2 border-b bg-leiste px-3 lg:hidden print:hidden">
+            <Handyweg
+              suche={(mitRueckweg) => (
+                <Button
+                  variant="outline"
+                  size={mitRueckweg ? "icon" : "default"}
+                  aria-label="Person suchen"
+                  className={cn("border-input bg-card", !mitRueckweg && "min-w-0 flex-1 justify-start font-normal text-muted-foreground")}
+                  onClick={() => setzeSucheOffen(true)}
+                >
+                  <Search aria-hidden="true" />
+                  {!mitRueckweg && "Person suchen"}
+                </Button>
+              )}
+            />
+            <Speicherzeichen />
           </header>
-          <div className="sticky top-0 z-20 border-b bg-background max-lg:hidden print:hidden"><Wegleiste mitAenderung /></div>
+          <div className="sticky top-0 z-20 border-b bg-background max-lg:hidden print:hidden"><Wegleiste /></div>
           <NeueFassung />
           <NutzungHinweis />
           <Speicherampel nurRot className="m-3 mb-0 lg:hidden print:hidden" />

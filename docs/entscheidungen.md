@@ -278,3 +278,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-27 | Auch über den Mitbau-Link kommt nichts von selbst hinein | Der Eigentümer will sehen, was neu ist. Neues geht dafür mit einem Klick hinein, Geändertes und mögliche Doppelte nur einzeln. |
 | 2026-12-27 | Kennungen neuer Personen ergeben sich aus dem Brief | Nur so passen Einträge, die auf einem noch ungeprüften aufbauen, auch nach dem Übernehmen. Ein zweiter Versuch trägt nichts doppelt ein. |
 | 2026-12-27 | Ohne Code des Briefkastens kein Mitbau-Link, und der Code steht nie darin | Er öffnet Briefkasten und Auswertung zugleich. |
+| 2026-12-27 | Am Handy oben eine Zeile statt zwei, Suche und Stammperson dort nur als Zeichen | Vom Verwalter gewünscht: mehr Platz für den Inhalt. „Zurück“ behält den Namen, weil er am meisten sagt; die Lupe steht über dem Baum schon genauso. |
+| 2026-12-27 | Schaubilder am Handy über einen Knopf mit Auswahlfenster statt acht Knöpfen | Sie brauchten fast ein Drittel der Höhe. Ein Tipp mehr, dafür ist das Bild ganz zu sehen. Seitlich rollende Knöpfe hätten die hinteren versteckt. |
+| 2026-12-27 | Leiter am Handy hochkant, alle Vorfahren rechts vom Paar | Links und rechts vom Paar braucht sie doppelt so viel Breite und war abgeschnitten. |

@@ -18,6 +18,8 @@ export interface Leiterbild {
   /** Linienzüge von einer Person zu ihren Eltern. */
   linien: string[];
   rahmen: { x: number; y: number; breite: number; hoehe: number };
+  /** Die Person oder die Mitte zwischen den beiden. */
+  mitte: { x: number; y: number };
 }
 
 interface Knoten {
@@ -44,11 +46,13 @@ export const partnerVon = (baum: Stammbaum, person: Person): Person[] => [
 
 /**
  * Leiter: in der Mitte das Paar, links die Vorfahren von ihm, rechts die von ihr, je Generation eine Spalte. Ohne
- * Partner steht die Person allein, links die Seite des Vaters, rechts die der Mutter.
+ * Partner steht die Person allein, links die Seite des Vaters, rechts die der Mutter. `hochkant` fürs Handy: Das Paar
+ * steht links untereinander und alle Vorfahren rechts davon, das braucht nur halb so viel Breite.
  */
-export function berechneLeiter(baum: Stammbaum, person: Person, partner: Person | undefined, generationen: number): Leiterbild {
+export function berechneLeiter(baum: Stammbaum, person: Person, partner: Person | undefined, generationen: number, hochkant = false): Leiterbild {
   const schilder: Schild[] = [];
   const linien: string[] = [];
+  const mitte = { x: 0, y: 0 };
   const setze = (k: Knoten, x: number, y: number) => schilder.push({ schluessel: k.weg, person: k.person, x, y, ...(k.wort && { wort: k.wort }) });
 
   /** Verteilt einen Ast untereinander; liefert die Höhe seines ersten Schilds und die nächste freie Zeile. */
@@ -90,12 +94,21 @@ export function berechneLeiter(baum: Stammbaum, person: Person, partner: Person 
     // Er links, sie rechts; sagt das Geschlecht nichts, bleibt die gewählte Person links.
     const tausche = person.geschlecht === "w" && partner.geschlecht !== "w" ? true : person.geschlecht !== "m" && partner.geschlecht === "m";
     const [links, rechts] = (tausche ? [partner, person] : [person, partner]).map((p, i) => vorfahrenbaum(baum, p, generationen, i ? "r" : "l"));
-    const versatz = SCHILD.breite / 2 + 12;
-    setze(links!, -versatz, 0);
-    setze(rechts!, versatz, 0);
-    linien.push(`M-12,0H12`);
-    seite(links!.aeste, -1, -versatz);
-    seite(rechts!.aeste, 1, versatz);
+    if (hochkant) {
+      const oben = verteile(links!, 1, 0, 0);
+      const unten = verteile(rechts!, 1, 0, oben.frei + 12);
+      linien.push(`M0,${oben.y + SCHILD.hoehe / 2}V${unten.y - SCHILD.hoehe / 2}`);
+      mitte.y = (oben.y + unten.y) / 2;
+    } else {
+      const versatz = SCHILD.breite / 2 + 12;
+      setze(links!, -versatz, 0);
+      setze(rechts!, versatz, 0);
+      linien.push(`M-12,0H12`);
+      seite(links!.aeste, -1, -versatz);
+      seite(rechts!.aeste, 1, versatz);
+    }
+  } else if (hochkant) {
+    mitte.y = verteile(vorfahrenbaum(baum, person, generationen, "m"), 1, 0, 0).y;
   } else {
     const k = vorfahrenbaum(baum, person, generationen, "m");
     setze(k, 0, 0);
@@ -104,5 +117,5 @@ export function berechneLeiter(baum: Stammbaum, person: Person, partner: Person 
   }
   const [xs, ys] = [schilder.map((s) => s.x), schilder.map((s) => s.y)];
   const [x, y] = [Math.min(...xs) - SCHILD.breite / 2, Math.min(...ys) - SCHILD.hoehe / 2];
-  return { schilder, linien, rahmen: { x, y, breite: Math.max(...xs) + SCHILD.breite / 2 - x, hoehe: Math.max(...ys) + SCHILD.hoehe / 2 - y } };
+  return { schilder, linien, mitte, rahmen: { x, y, breite: Math.max(...xs) + SCHILD.breite / 2 - x, hoehe: Math.max(...ys) + SCHILD.hoehe / 2 - y } };
 }
