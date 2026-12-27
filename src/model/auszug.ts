@@ -33,14 +33,25 @@ export type Lebende = "name" | "daten" | "alles";
 export interface Gastregeln {
   /** Fehlt bei älteren Links: „name“. */
   lebende?: Lebende;
+  /** Zu „name“ auch das Geburtsdatum. Eigenes Feld, damit eine ältere, noch offene Fassung der App weniger zeigt und nicht mehr. */
+  geburtstage?: true;
   /** Lebende, von denen immer nur Name, Foto und Verwandtschaft erscheinen. */
   ausgenommen?: string[];
 }
+
+/** Ob der Link überhaupt Geburtsdaten von Lebenden zeigt. */
+export const zeigtGeburtstage = ({ lebende = "name", geburtstage }: Gastregeln): boolean => !!geburtstage || lebende !== "name";
 
 /** Bei welcher Stufe der Link diese Person zeigt; bei Verstorbenen `undefined`. */
 export function stufeFuer(person: Person, { lebende = "name", ausgenommen = [] }: Gastregeln, jahr?: number): Lebende | undefined {
   if (!lebtVielleicht(person, jahr)) return undefined;
   return ausgenommen.includes(person.id) ? "name" : lebende;
+}
+
+/** Geburtsdatum ohne Ort. Frei Geschriebenes bleibt weg, darin könnte mehr stehen. */
+function nurGeburtsdatum(p: Person, { geburtstage, ausgenommen = [] }: Gastregeln): Ereignis[] {
+  const e = geburtstage && !ausgenommen.includes(p.id) ? ereignis(p, "geburt") : undefined;
+  return e?.datum && e.datum.art !== "freitext" ? [{ id: e.id, art: e.art, datum: e.datum }] : [];
 }
 
 /** Nur Tag und Ort: Uhrzeit, Adresse und Paten braucht bei Lebenden niemand. */
@@ -96,6 +107,7 @@ export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr
       familienIds: p.familienIds,
     };
     const foto = hauptfoto(p);
+    const geburt = nurGeburtsdatum(p, regeln);
     personen[p.id] = ohneLeere<Person>(
       lebend.has(p.id)
         ? {
@@ -103,7 +115,7 @@ export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr
             medienIds: foto ? [foto] : [],
             hauptfotoId: foto,
             ...(stufeFuer(p, regeln, jahr) === "name"
-              ? { lebt: true, ereignisse: [] }
+              ? geburt.length ? { nurGeburt: true, ereignisse: geburt } : { lebt: true, ereignisse: [] }
               : { beruf: p.beruf, ereignisse: nurTagUndOrt(ereignis(p, "geburt")) }),
             notiz: stufeFuer(p, regeln, jahr) === "alles" && geschichten.has(p.id) ? p.notiz : undefined,
           }

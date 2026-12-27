@@ -338,7 +338,7 @@ export function Zugang({ className }: { className?: string }) {
   return (
     <div className={className}>
       <p className="leading-snug text-muted-foreground">
-        {gast ? "Du liest über einen Familien-Link. Ändern kann nur, wer den Stammbaum führt." : "Beispiel mit erfundenen Daten. Änderungen werden nicht gespeichert."}
+        {gast ? gast.mitbau ? "Du baust über einen Mitbau-Link mit. Übernommen wird, was in der Familie durchgesehen ist." : "Du liest über einen Familien-Link. Ändern kann nur, wer den Stammbaum führt." : "Beispiel mit erfundenen Daten. Änderungen werden nicht gespeichert."}
       </p>
       <Button variant="outline" className="mt-2 w-full border-input bg-card" onClick={wechsle}>{gast ? "Verlassen" : "Beispiel beenden"}</Button>
     </div>

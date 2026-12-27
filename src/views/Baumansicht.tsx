@@ -6,8 +6,9 @@ import { Anfangshinweis, Details, Elternschilder, Ergaenzen, Kaestchen, KNOPFREI
 import { Baumkopf, Baumleiste, Baumsuche, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
 import { Elternwahl } from "@/components/Elternwahl";
 import { VorschlagDialog } from "@/components/Lueckenvorschlag";
+import { ImBaumHinzufuegen } from "@/components/ImBaumHinzufuegen";
 import { NichtGefunden } from "@/components/NichtGefunden";
-import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
+import type { Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -35,7 +36,7 @@ import { Familienansicht } from "@/views/Familienansicht";
 
 export function Baumansicht() {
   const { id } = useParams();
-  const { baum } = useStand();
+  const { baum, gast, mitbauen } = useStand();
   const schmal = useSchmal();
   const richtung = useRichtung();
   const form = useBaumform();
@@ -48,6 +49,9 @@ export function Baumansicht() {
   if (mitten.jetzt !== mitteId) setzeMitten({ jetzt: mitteId, vorige: mitten.jetzt });
   const mitte = baum.personen[mitteId];
   if (!mitte) return <NichtGefunden />;
+  // Wer noch nicht übernommen ist, hat beim Eigentümer keinen eigenen Stammbaum, nur einen Platz zum Durchsehen.
+  const wartet = !gast && mitbauen?.eigene.get(mitteId);
+  if (wartet) return <Navigate to={`/mitbau/${wartet}`} replace />;
   // key: Mit einer neuen Mitte beginnt die Ansicht frisch, samt Ausschnitt und Auswahl.
   if (!gross && (schmal || form === "familie")) return <Familienansicht key={mitteId} person={mitte} vorigeId={mitten.vorige} />;
   return <Baum key={`${mitteId} ${schmal} ${richtung}`} richtung={richtung} mitteId={mitteId} vollbild={schmal} />;
@@ -145,13 +149,13 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
                 kasten={k}
                 ohneWohnort={vollbild}
                 person={baum.personen[k.personId]!}
-                offen={eigene?.has(k.personId)}
+                offen={eigene?.has(k.personId) ? mitbauen!.marke(k.personId) : undefined}
                 seite={seiten.get(k.personId)}
                 istMitte={!k.fehlt && k.personId === mitteId}
                 gewaehlt={!k.fehlt && k.personId === gewaehltId}
                 vorschlag={k.fehlt && vorschlaege.get(k.personId)?.[k.fehlt]?.[0]}
                 onKlick={() =>
-                  eigene?.has(k.personId) ? mitbauen!.zeige(k.personId)
+                  eigene?.has(k.personId) && !mitbauen!.weiter && !k.fehlt ? mitbauen!.zeige(k.personId)
                     : k.fehlt
                     ? (vorschlaege.get(k.personId)?.[k.fehlt] ? setzePruefe : hinzu)({ person: baum.personen[k.personId]!, art: k.fehlt })
                     : (setzeGewaehltId(k.personId), hinweisErledigt())
@@ -192,7 +196,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
         />
       )}
       {pruefe && <VorschlagDialog person={pruefe.person} rolle={pruefe.art} onZu={() => setzePruefe(undefined)} onSelbst={() => setzeNeu(pruefe)} />}
-      {neu && <PersonHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
+      {neu && <ImBaumHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
     </div>
   );
 }

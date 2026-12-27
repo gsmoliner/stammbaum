@@ -5,6 +5,7 @@ import { entpackeAntwort } from "@/lib/ergaenzungspaket";
 import type { Schlitz } from "@/lib/paket";
 import { entsiegle, istGeheimnis, kennungAus, neuesGeheimnis, neuesPaar, verschliesseBitte } from "@/lib/umschlag";
 import type { Neuigkeit } from "@/model/beitrag";
+import type { Entscheidung, Mitbauer, Sendung } from "@/model/mitbau";
 import { AndereFassung, type Antwort, type Formular, type Formularperson } from "@/model/ergaenzung";
 
 /**
@@ -30,13 +31,21 @@ export interface Anfrage {
   /** Angesehen und übernommen oder verworfen. Danach noch 30 Tage nachzulesen. */
   erledigt?: string;
   /** Vorschlag aus einem Familien-Link statt Antwort auf eine Bitte; `geheim` ist dann die Kennung des Briefs. */
-  vorschlag?: { von?: string; postfach: string };
+  /** `mitbau`: kommt über den Mitbau-Link dieser Person. */
+  vorschlag?: { von?: string; postfach: string; mitbau?: Mitbauer };
+  /** Nur beim Mitbau-Link: je Angabe, was schon entschieden ist. */
+  entschieden?: Record<string, Entscheidung>;
+  /** Der Absender hat es selbst zurückgezogen. */
+  zurueckgenommen?: true;
 }
 
 /** Schlitz im Briefkasten für die Gäste eines Familien-Links. */
 export interface Postfach {
-  /** Fehlt beim Link für alles. */
+  /** Kennung des Links, siehe `kennungVon`; fehlt beim Link für alles. */
   zweig?: string;
+  mitbau?: Mitbauer;
+  /** Nur beim Mitbau-Link: Vorgeschlagene, die es schon gab, mit ihrer Kennung im Stammbaum. */
+  gleich?: Record<string, string>;
   kennung: string;
   oeffentlich: string;
   privat: JsonWebKey;
@@ -71,6 +80,8 @@ export interface OffeneAntwort {
 }
 
 export const wartet = (a: Anfrage) => !!a.antwort && !a.erledigt;
+/** Eine Antwort oder ein einzelner Vorschlag; was über einen Mitbau-Link kommt, hat eine eigene Seite. */
+export const wartetEinzeln = (a: Anfrage) => wartet(a) && !a.vorschlag?.mitbau;
 export const abgelaufen = (a: Anfrage) => !a.antwort && Date.parse(a.endet) < Date.now();
 
 const LEER: Ergaenzungen = { schemaVersion: 1, anfragen: [] };
@@ -162,16 +173,18 @@ const offenesPostfach = (stand: Ergaenzungen, zweig?: string) => stand.postfaech
  * Schlitz für die Gäste eines Links. Ohne eingerichteten Briefkasten oder ohne Netz gibt es keinen, und der Link
  * entsteht trotzdem; die App versucht es beim nächsten Aktualisieren wieder.
  */
-export async function postfachFuer(ordner: string, zweig?: string): Promise<Schlitz | undefined> {
+export async function postfachFuer(ordner: string, zweig?: string, mitbau?: Mitbauer): Promise<Schlitz | undefined> {
   const stand = await lade(ordner);
   const schlitz = ({ kennung, oeffentlich }: Postfach): Schlitz => ({ kennung, schluessel: oeffentlich });
   const da = offenesPostfach(stand, zweig);
   if (da) return schlitz(da);
   if (!stand.code) return undefined;
   const { oeffentlich, privat } = await neuesPaar();
-  const neu: Postfach = { ...(zweig && { zweig }), kennung: neuesGeheimnis(), oeffentlich, privat, erneuert: new Date().toISOString() };
+  // Mit einem neuen Passwort gibt es einen neuen Schlitz, aber dieselben Personen.
+  const gleich = mitbau && gleicheVon(stand, mitbau.id);
+  const neu: Postfach = { ...(zweig && { zweig }), ...(mitbau && { mitbau, gleich }), kennung: neuesGeheimnis(), oeffentlich, privat, erneuert: new Date().toISOString() };
   try {
-    await briefkasten.oeffneSchlitz(neu.kennung, stand.code);
+    await briefkasten.oeffneSchlitz(neu.kennung, stand.code, !!mitbau);
   } catch {
     return undefined;
   }
@@ -193,10 +206,11 @@ export async function schliessePostfach(ordner: string, zweig?: string): Promise
 async function leere(ordner: string, p: Postfach, code: string): Promise<void> {
   if (p.geschlossen) await briefkasten.schliesseSchlitz(p.kennung, code);
   else if (Date.parse(p.erneuert) + FRIST < Date.now()) {
-    await briefkasten.oeffneSchlitz(p.kennung, code);
+    await briefkasten.oeffneSchlitz(p.kennung, code, !!p.mitbau);
     const erneuert = new Date().toISOString();
     await aendere(ordner, (s) => ({ ...s, postfaecher: s.postfaecher?.map((x) => (x.kennung === p.kennung ? { ...x, erneuert } : x)) }));
   }
+  const zurueck: { brief: string; welcher: string }[] = [];
   for (const brief of await briefkasten.briefe(p.kennung, code)) {
     if (!istGeheimnis(brief)) continue;
     if (!(await lade(ordner)).anfragen.some((a) => a.geheim === brief)) {
@@ -209,21 +223,35 @@ async function leere(ordner: string, p: Postfach, code: string): Promise<void> {
         // Dafür ist nur diese App zu alt: liegen lassen. Unlesbares kommt weg.
         if (e instanceof AndereFassung) continue;
       }
+      if (antwort?.zurueck && p.mitbau) {
+        zurueck.push({ brief, welcher: antwort.zurueck });
+        continue;
+      }
       if (antwort) {
         const { personId = "", von } = antwort;
         const datei = await ladeHoch({ name: `ergaenzung-${brief}.bin`, parents: [ordner] }, new Blob([daten], { type: "application/octet-stream" }), "");
         const zeit = new Date().toISOString();
         const anfrage: Anfrage = {
           geheim: brief, personIds: [personId], erstellt: zeit, endet: zeit, privat: p.privat,
-          antwort: { dateiId: datei.id, zeit, geleert: true }, vorschlag: { ...(von && { von }), postfach: p.kennung },
+          antwort: { dateiId: datei.id, zeit, geleert: true }, vorschlag: { ...(von && { von }), postfach: p.kennung, ...(p.mitbau && { mitbau: p.mitbau }) },
         };
         await aendere(ordner, (s) => (s.anfragen.some((a) => a.geheim === brief) ? s : { ...s, anfragen: [...s.anfragen, anfrage] }));
       }
     }
     await briefkasten.entferneBrief(p.kennung, brief, code);
   }
+  // Erst wenn alles abgeholt ist. Fehlt der gemeinte Brief noch, bleibt der Zuruf bis zum nächsten Mal liegen.
+  for (const { brief, welcher } of zurueck) {
+    const vonHier = (a: Anfrage) => a.geheim === welcher && a.vorschlag?.mitbau?.id === p.mitbau!.id;
+    if (!(await lade(ordner)).anfragen.some(vonHier)) continue;
+    // Schon Übernommenes bleibt; darüber entscheidet nur noch der Eigentümer.
+    await aendere(ordner, (s) => ({ ...s, anfragen: s.anfragen.map((a) => (vonHier(a) && !a.erledigt ? { ...a, erledigt: new Date().toISOString(), zurueckgenommen: true as const } : a)) }));
+    await briefkasten.entferneBrief(p.kennung, brief, code);
+  }
   // Einen Tag Nachlauf für Briefe, die beim Abschalten gerade unterwegs waren.
-  if (p.geschlossen && Date.parse(p.geschlossen) + TAG < Date.now()) {
+  // Was von einem Mitbau-Link noch wartet, braucht die Zuordnungen weiter.
+  const brauchtNoch = async () => !!p.mitbau && (await lade(ordner)).anfragen.some((a) => wartet(a) && a.vorschlag?.mitbau?.id === p.mitbau!.id);
+  if (p.geschlossen && Date.parse(p.geschlossen) + TAG < Date.now() && !(await brauchtNoch())) {
     await aendere(ordner, (s) => ({ ...s, postfaecher: s.postfaecher?.filter((x) => x.kennung !== p.kennung) }));
   }
 }
@@ -252,6 +280,81 @@ export async function oeffne(ordner: string, geheim: string): Promise<OffeneAntw
   const daten = await entsiegle(await inhaltRoh(anfrage.antwort.dateiId), anfrage.privat, anfrage.vorschlag?.postfach ?? (await kennungAus(geheim)));
   return { anfrage, ...entpackeAntwort(daten) };
 }
+
+/** Alles, was eine vertraute Person geschickt hat und noch wartet. */
+export interface Vertrauter extends Mitbauer {
+  gleich: Record<string, string>;
+  sendungen: Sendung[];
+  /** Je Brief die Bilder darin, noch so, wie sie ankamen. */
+  fotos: Map<string, Map<string, Blob>>;
+}
+
+/** Zuordnungen aus allen Schlitzen dieses Links, auch aus denen vor einem neuen Passwort. */
+export const gleicheVon = ({ postfaecher = [] }: Ergaenzungen, id: string): Record<string, string> =>
+  Object.assign({}, ...postfaecher.filter((p) => p.mitbau?.id === id).map((p) => p.gleich)) as Record<string, string>;
+
+/** Schon geöffnete Briefe; sie ändern sich nicht mehr. */
+const geoeffnet = new Map<string, Promise<OffeneAntwort>>();
+
+export async function ladeVertraute(ordner: string, stand: Ergaenzungen): Promise<Vertrauter[]> {
+  const alle = new Map<string, Vertrauter>();
+  for (const a of stand.anfragen) {
+    const mitbau = a.vorschlag?.mitbau;
+    if (!mitbau || !wartet(a)) continue;
+    let offen: OffeneAntwort;
+    try {
+      if (!geoeffnet.has(a.geheim)) geoeffnet.set(a.geheim, oeffne(ordner, a.geheim));
+      offen = await geoeffnet.get(a.geheim)!;
+    } catch {
+      // Beim nächsten Mal wieder versuchen; das Übrige soll nicht daran hängen.
+      geoeffnet.delete(a.geheim);
+      continue;
+    }
+    const v: Vertrauter = alle.get(mitbau.id) ?? { ...mitbau, gleich: gleicheVon(stand, mitbau.id), sendungen: [], fotos: new Map() };
+    alle.set(mitbau.id, v);
+    const { zeit, personId = "", hinweis, quelle, personen } = offen.antwort;
+    if (!personen[0]) continue;
+    v.sendungen.push({ brief: a.geheim, zeit, personId, angaben: personen[0], ...(hinweis && { hinweis }), ...(quelle && { quelle }), ...(a.entschieden && { entschieden: a.entschieden }) });
+    v.fotos.set(a.geheim, offen.fotos);
+  }
+  return [...alle.values()];
+}
+
+export interface Entscheide {
+  /** Je Brief und Angabe. */
+  entschieden: Record<string, Record<string, Entscheidung>>;
+  /** Briefe, in denen nichts mehr offen ist. */
+  fertig: string[];
+  gleich: Record<string, string>;
+  neuigkeiten: Beitragsvermerk[];
+}
+
+export const entscheide = (ordner: string, mitbauId: string, { entschieden, fertig, gleich, neuigkeiten }: Entscheide) =>
+  aendere(ordner, (stand) => ({
+    ...stand,
+    anfragen: stand.anfragen.map((a) => {
+      if (a.vorschlag?.mitbau?.id !== mitbauId || (!entschieden[a.geheim] && !fertig.includes(a.geheim))) return a;
+      return { ...a, entschieden: { ...a.entschieden, ...entschieden[a.geheim] }, ...(fertig.includes(a.geheim) && { erledigt: new Date().toISOString() }) };
+    }),
+    postfaecher: stand.postfaecher?.map((p) => (p.mitbau?.id === mitbauId ? { ...p, gleich: { ...p.gleich, ...gleich } } : p)),
+    ...(neuigkeiten.length > 0 && {
+      neuigkeiten: [...(stand.neuigkeiten ?? []).filter((n) => !neuigkeiten.some((x) => x.brief === n.brief)), ...neuigkeiten].slice(-NEUIGKEITEN),
+    }),
+  }));
+
+/** Erledigtes noch einmal durchsehen, etwa nach einem versehentlichen „Ablehnen“. Was schon im Stammbaum steht, kommt nicht wieder. */
+export const legeNochmalVor = (ordner: string, brief: string) =>
+  aendere(ordner, (stand) => ({
+    ...stand,
+    anfragen: stand.anfragen.map((a) => {
+      if (a.geheim !== brief || a.zurueckgenommen) return a;
+      const rest = { ...a };
+      delete rest.erledigt;
+      delete rest.entschieden;
+      const uebernommen = Object.entries(a.entschieden ?? {}).filter(([, was]) => was === "ja");
+      return { ...rest, ...(uebernommen.length > 0 && { entschieden: Object.fromEntries(uebernommen) }) };
+    }),
+  }));
 
 /** So viele Beiträge zeigt der Link höchstens. */
 const NEUIGKEITEN = 30;

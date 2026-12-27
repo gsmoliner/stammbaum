@@ -267,3 +267,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-27 | „Wie verwandt?“ nimmt bei gleicher Länge den leiblichen Weg | Der andere steht darunter. Ist der Weg über Adoptiveltern kürzer, geht er vor. |
 | 2026-12-27 | Gäste sehen Stief-, Adoptiv- und Pflegeeltern nur, wenn Kind und Eltern verstorben sind | Die Angabe betrifft beide. Bei Lebenden bleibt das Paar aus dem Baum ohne Zusatz stehen. |
 | 2026-12-27 | Der Schalter „Stief-, Adoptiv- und Pflegeeltern zeigen“ erscheint im Baum erst, wenn es solche Eltern gibt | Sonst täte er nichts und nähme Platz. Unter „Anzeige“ steht er immer. |
+| 2026-12-27 | Neue Familien-Links zeigen Geburtsdaten von Lebenden, bestehende erst auf Wunsch | Wunsch des Eigentümers. Schon verteilte Links sollen nicht plötzlich mehr verraten. |
+| 2026-12-27 | Eigener Mitbau-Link je Person statt mehr Rechte im Familien-Link | Er zeigt mehr und nimmt mehr an. Einzeln abschaltbar, und es ist klar, von wem etwas kommt. |
+| 2026-12-27 | Auch über den Mitbau-Link kommt nichts von selbst hinein | Der Eigentümer will sehen, was neu ist. Neues geht dafür mit einem Klick hinein, Geändertes und mögliche Doppelte nur einzeln. |
+| 2026-12-27 | Kennungen neuer Personen ergeben sich aus dem Brief | Nur so passen Einträge, die auf einem noch ungeprüften aufbauen, auch nach dem Übernehmen. Ein zweiter Versuch trägt nichts doppelt ein. |
+| 2026-12-27 | Ohne Code des Briefkastens kein Mitbau-Link, und der Code steht nie darin | Er öffnet Briefkasten und Auswertung zugleich. |

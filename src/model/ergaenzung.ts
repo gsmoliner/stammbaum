@@ -92,6 +92,8 @@ export interface Antwort {
   personId?: string;
   von?: string;
   quelle?: string;
+  /** Nur im Mitbau-Link: nimmt diesen früheren Brief zurück. */
+  zurueck?: string;
 }
 
 export const HOECHSTENS_FOTOS = 5;
@@ -207,7 +209,7 @@ export function liesAntwort(roh: unknown): Antwort {
   const ehen = (w: unknown) => liste(w, HOECHSTENS_ZEILEN).map((e): Ehe => ({ ...zeile(e), ...danach(e, "nameDanach"), ...danach(e, "partnerDanach") })).filter(ausgefuellt);
   const alles = objekt(roh);
   if (alles.schemaVersion !== 1) throw new AndereFassung("Antwort einer anderen Fassung der App");
-  const dazu = Object.fromEntries((["personId", "von", "quelle"] as const).map((f) => [f, text(alles[f])] as const).filter(([, wert]) => wert));
+  const dazu = Object.fromEntries((["personId", "von", "quelle", "zurueck"] as const).map((f) => [f, text(alles[f])] as const).filter(([, wert]) => wert));
   return {
     schemaVersion: 1,
     ...dazu,

@@ -10,7 +10,8 @@ import { Elternwahl } from "@/components/Elternwahl";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
 import { VorschlagDialog, Vorschlagsinhalt } from "@/components/Lueckenvorschlag";
 import { PersonenZeile } from "@/components/PersonenZeile";
-import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
+import { ImBaumHinzufuegen } from "@/components/ImBaumHinzufuegen";
+import type { Bezug } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
@@ -71,8 +72,8 @@ export function Familienansicht({ person, vorigeId }: Props) {
   const weitere = familien.filter((f) => f !== offen);
 
   // Gäste kommen sonst nur über die Eltern dorthin; die sind oft gerade die Lücke.
-  const mitGeschwistern = !!mitbauen && !person.elternNichtHier;
-  const geschwisterfeld = mitGeschwistern && <Ergaenzen art="geschwister" onKlick={() => mitbauen!.fuelle({ person, art: "geschwister" })} />;
+  const mitGeschwistern = !!mitbauen?.fuelle && !person.elternNichtHier;
+  const geschwisterfeld = mitGeschwistern && <Ergaenzen art="geschwister" onKlick={() => mitbauen!.fuelle!({ person, art: "geschwister" })} />;
   const geschwistertitel = geschwister.length === 1 ? "1 Geschwister" : `${geschwister.length} Geschwister`;
   const geschwisterliste = <Personenliste personen={geschwister.map((g) => ({ person: g.person, zusatz: g.art && geschwisterwort(g) }))} vorigeId={vorigeId} />;
 
@@ -207,7 +208,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
         </div>
       </div>
       {pruefe && <VorschlagDialog person={person} rolle={pruefe} onZu={() => setzePruefe(undefined)} onSelbst={() => setzeNeu({ person, art: pruefe })} />}
-      {neu && <PersonHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
+      {neu && <ImBaumHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
     </div>
   );
 }
@@ -305,16 +306,17 @@ const Strich = ({ art }: { art?: Paarart }) => (
 
 function Elternkarte({ person, wort, markiert }: { person: Person; wort?: string; markiert: boolean }) {
   const { baum, mitbauen } = useStand();
-  if (mitbauen?.eigene.has(person.id)) {
+  const marke = mitbauen?.eigene.has(person.id) && mitbauen.marke(person.id);
+  if (marke && !mitbauen?.weiter) {
     return (
       <button
         type="button"
-        onClick={() => mitbauen.zeige(person.id)}
+        onClick={() => mitbauen!.zeige(person.id)}
         className="flex size-full min-h-32 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-baumlinie p-2 text-center outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <span className="max-w-full font-serif text-lg leading-tight font-semibold wrap-break-word hyphens-auto">{kurzName(person)}</span>
         <span className="leading-tight">{kastenzeile(person)}</span>
-        <span className="leading-tight text-muted-foreground">von dir, wird geprüft</span>
+        <span className="leading-tight text-muted-foreground">{marke}</span>
       </button>
     );
   }
@@ -325,12 +327,14 @@ function Elternkarte({ person, wort, markiert }: { person: Person; wort?: string
         "relative flex size-full min-h-32 flex-col items-center gap-1 border-2 p-2 text-center shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
         geschlechtsfarbe(person.geschlecht, istVerstorben(person)),
         person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-xl",
+        marke && "border-dashed border-baumlinie bg-baumflaeche shadow-none",
         markiert && "animate-woher",
       )}
     >
       <Bildnis person={person} />
       <span className="max-w-full font-serif text-lg leading-tight font-semibold wrap-break-word hyphens-auto">{kurzName(person)}</span>
       <span className="leading-tight">{kastenzeile(person)}</span>
+      {marke && <span className="leading-tight">{marke}</span>}
       {wort && <span className="rounded-full border-2 border-dashed border-baumlinie bg-card px-2 leading-snug">{wort}</span>}
       {elternVon(baum, person).length > 0 && <Weiter hoch className="absolute top-2 right-2" />}
     </Link>

@@ -97,6 +97,6 @@ export function wasUebernommen(auswahl: { vorschlag: Vorschlag; verborgen?: bool
 export function neuigkeitenFuer(gezeigt: Stammbaum, alle: Neuigkeit[]): Neuigkeit[] {
   return alle.flatMap(({ zeit, von, personId, was }) => {
     const person = gezeigt.personen[personId];
-    return person ? [{ zeit, von, personId, was: person.lebt ? ["Angaben"] : was }] : [];
+    return person ? [{ zeit, von, personId, was: person.lebt || person.nurGeburt ? ["Angaben"] : was }] : [];
   });
 }

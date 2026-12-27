@@ -20,7 +20,7 @@ function kontrast(a: string, b: string): number {
 
 const GRUENDE = ["background", "card", "leiste", "muted"];
 const SCHRIFT: [string, string[]][] = [
-  ["foreground", [...GRUENDE, "popover", "secondary", "accent", "warten", "gefahr", "mann", "frau", "neutral", "baumflaeche"]],
+  ["foreground", [...GRUENDE, "popover", "secondary", "accent", "warten", "neues", "gefahr", "mann", "frau", "neutral", "baumflaeche"]],
   ["muted-foreground", [...GRUENDE, "accent", "baumflaeche"]],
   ["primary", [...GRUENDE, "accent"]],
   ["primary-foreground", ["primary"]],
@@ -34,6 +34,7 @@ const LINIEN: [string, string[]][] = [
   ["mann-rand", ["baumflaeche", "mann", "card"]],
   ["frau-rand", ["baumflaeche", "frau", "card"]],
   ["neutral-rand", ["baumflaeche", "neutral"]],
+  ["neues-rand", ["baumflaeche", "neues", "card"]],
   ["vaterseite", ["baumflaeche", "card"]],
   ["mutterseite", ["baumflaeche", "card"]],
   ["beideseiten", ["baumflaeche", "card"]],

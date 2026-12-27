@@ -40,9 +40,9 @@ export function Gast({ dateiId, onVerlassen, children }: Props) {
       const paket = entpacke(await oeffneTresor(tresor.current, mit));
       const bekannt = [gastImFenster(), gastAmGeraet()].find((g) => g?.dateiId === dateiId);
       merkeGast({ dateiId, passwort: mit, ich: bekannt?.ich }, dauerhaft);
-      const { baum, zeit, schlitz, erledigt, neuigkeiten } = paket;
+      const { baum, zeit, schlitz, erledigt, neuigkeiten, mitbau } = paket;
       raeumeBeitraegeAuf(erledigt);
-      setzeOffen({ baum, fotos: await fotosAus(paket), gast: { zeit, schlitz, neuigkeiten } });
+      setzeOffen({ baum, fotos: await fotosAus(paket), gast: { zeit, schlitz, neuigkeiten, mitbau } });
       if (window.location.hash.startsWith("#/f/")) void navigiere("/", { replace: true });
     } catch (e) {
       setzeFehler(

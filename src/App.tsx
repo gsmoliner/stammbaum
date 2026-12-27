@@ -35,6 +35,8 @@ import { Gast } from "@/views/Gast";
 import { Gastseite } from "@/views/Gastseite";
 import { Luecken } from "@/views/Luecken";
 import { Mehr } from "@/views/Mehr";
+import { MitbauLink } from "@/views/MitbauLink";
+import { MitbauPruefen } from "@/views/MitbauPruefen";
 import { Orte } from "@/views/Orte";
 import { Personenkarte } from "@/views/Personenkarte";
 import { Pruefliste } from "@/views/Pruefliste";
@@ -281,7 +283,7 @@ function Meldung({ titel, children }: { titel: string; children: ReactNode }) {
 
 function Ansichten() {
   const { beispiel, gast } = useStand();
-  return (
+  const seiten = (
     <Rahmen>
       <Suspense fallback={<Laedt />}>
         <Routes>
@@ -314,6 +316,8 @@ function Ansichten() {
               <Route path="/geburtstage" element={<Geburtstagskalender />} />
               <Route path="/luecken" element={<Luecken />} />
               <Route path="/teilen/:id?" element={<FamilienLink />} />
+              <Route path="/teilen/mitbau/:id" element={<MitbauLink />} />
+              <Route path="/mitbau/:id" element={<MitbauPruefen />} />
               <Route path="/bitten/:id" element={<Bitten />} />
               <Route path="/ergaenzungen" element={<Ergaenzungen />} />
               <Route path="/ergaenzungen/:geheim" element={<AntwortPruefen />} />
@@ -338,6 +342,8 @@ function Ansichten() {
       </Suspense>
     </Rahmen>
   );
+  // Wer mitbaut, arbeitet auf jeder Seite mit seinen neuen Personen weiter, nicht nur im Stammbaum.
+  return gast?.mitbau ? <Mitbauen>{seiten}</Mitbauen> : seiten;
 }
 
 function NeuEinlesen() {

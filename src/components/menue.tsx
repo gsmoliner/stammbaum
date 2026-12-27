@@ -1,5 +1,6 @@
 import { BookOpen, CalendarDays, ChartColumn, ChartGantt, Clapperboard, Fan, GalleryHorizontalEnd, Handshake, House, ImagePlus, Images, Inbox, ListChecks, MapPinned, SearchCheck, Share2, Waypoints } from "lucide-react";
 import type { ReactNode } from "react";
+import { useVertraute } from "@/lib/vertraute";
 import { useStand } from "@/stand/kontext";
 
 export interface Menueeintrag {
@@ -21,7 +22,7 @@ export interface Menuegruppe {
 export function useMenuegruppen(): Menuegruppe[] {
   const { hinweise, gast, drive } = useStand();
   const eigener = !gast && !drive?.geteiltVon;
-  const neue = drive?.ergaenzungen.neue ?? 0;
+  const neue = (drive?.ergaenzungen.neue ?? 0) + useVertraute().length;
   const gruppen: { titel: string; neu?: string; inhalt: string; punkte: (Menueeintrag | false)[] }[] = [
     {
       titel: "Entdecken",

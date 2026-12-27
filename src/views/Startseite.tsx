@@ -1,4 +1,4 @@
-import { BookOpenText, ChartColumn, Images, Inbox, Network, ScanText, UserPlus, UserRoundPen, UserStar } from "lucide-react";
+import { BookOpenText, ChartColumn, Images, Inbox, Network, ScanText, UserPlus, UserRoundPen, UsersRound, UserStar } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
@@ -13,6 +13,7 @@ import { HobbyHinweis } from "@/components/HobbyHinweis";
 import { VulgoHinweis } from "@/components/VulgoHinweis";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useVertraute } from "@/lib/vertraute";
 import { kurzName, lebenszeile, vollerName } from "@/model/abfragen";
 import { titelVon } from "@/model/titel";
 import { useStand } from "@/stand/kontext";
@@ -30,6 +31,7 @@ function Kennzeichen() {
 export function Startseite() {
   const { baum, zuletzt, aendere, drive, beispiel } = useStand();
   const antworten = drive?.ergaenzungen.neue ?? 0;
+  const vertraute = useVertraute();
   const navigiere = useNavigate();
   const [neu, setzeNeu] = useState(false);
   const [wahl, setzeWahl] = useState(false);
@@ -65,6 +67,14 @@ export function Startseite() {
           <Button asChild><Link to="/ergaenzungen">Ansehen</Link></Button>
         </p>
       )}
+
+      {vertraute.map(({ id, name, kurz }) => (
+        <p key={id} className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border-2 border-primary bg-card p-4 text-lg">
+          <UsersRound aria-hidden="true" className="size-6 shrink-0 text-primary" />
+          <span className="min-w-60 flex-1"><strong>Neu von {name}:</strong> {kurz}</span>
+          <Button asChild><Link to={`/mitbau/${id}`} aria-label={`Neues von ${name} ansehen`}>Ansehen</Link></Button>
+        </p>
+      ))}
 
       {drive?.lesen.auftraege.filter((a) => a.lesung && baum.personen[a.auftrag.personId]).map(({ id, auftrag }) => (
         <p key={id} className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border-2 border-primary bg-card p-4 text-lg">

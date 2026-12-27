@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { merkeBeitrag } from "@/lib/beitraege";
+import { merkeBeitrag, vergissBeitrag } from "@/lib/beitraege";
 import { verkleinere } from "@/lib/bild";
 import { briefkasten, BriefkastenFehler } from "@/lib/briefkasten";
 import { packeAntwort } from "@/lib/ergaenzungspaket";
 import { gastImFenster } from "@/lib/gast";
 import type { Schlitz } from "@/lib/paket";
-import { versiegle } from "@/lib/umschlag";
+import { neuesGeheimnis, versiegle } from "@/lib/umschlag";
 import { kurzName } from "@/model/abfragen";
 import type { Personenantwort } from "@/model/ergaenzung";
 import type { Stammbaum } from "@/model/typen";
@@ -53,14 +53,24 @@ export function vorschlagsfehler(fehler: unknown): string {
     : "Das Abschicken hat nicht geklappt. Deine Eingaben sind noch da, bitte versuche es noch einmal.";
 }
 
+/** Nimmt einen eigenen Eintrag samt allem, was daran hängt, wieder zurück. Geht nur im Mitbau-Link. */
+export async function nimmZurueck(schlitz: Schlitz, briefe: string[]): Promise<void> {
+  for (const zurueck of briefe) {
+    const paket = await packeAntwort({ schemaVersion: 1, zeit: new Date().toISOString(), zurueck, hinweis: "", personen: [] }, new Map());
+    await briefkasten.schickeBrief(schlitz.kennung, neuesGeheimnis(), await versiegle(paket, schlitz.schluessel, schlitz.kennung));
+    vergissBeitrag(zurueck);
+  }
+}
+
 /** Wer zu mehreren Personen etwas weiß, schreibt den Namen nur einmal. */
 const VON = "vorschlag-von";
 
 /** Name des Gasts: zuletzt eingetragen, sonst der, den er unter „Wer bist du?“ gewählt hat. */
-export function useAbsender(baum: Stammbaum): [string, (von: string) => void] {
+export function useAbsender(baum: Stammbaum, fest?: string): [string, (von: string) => void] {
   const [von, setzeVon] = useState(() => {
     const selbst = baum.personen[gastImFenster()?.ich ?? ""];
     return sessionStorage.getItem(VON) ?? (selbst ? kurzName(selbst) : "");
   });
-  return [von, (neu) => { sessionStorage.setItem(VON, neu); setzeVon(neu); }];
+  // Der Mitbau-Link gehört schon jemandem.
+  return [fest ?? von, (neu) => { sessionStorage.setItem(VON, neu); setzeVon(neu); }];
 }

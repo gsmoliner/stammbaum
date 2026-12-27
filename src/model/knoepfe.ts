@@ -3,6 +3,7 @@
  * den Namen einer Person enthalten und heißt dort „anderer Knopf“. Neue Knöpfe hier ergänzen.
  */
 export const KNOEPFE: ReadonlySet<string> = new Set([
+  "Mitbau-Link für Vertraute", "Neuer Mitbau-Link", "Geburtsdaten von Lebenden zeigen", "Beim Mitbauen abgelehnt", "Noch einmal vorlegen", "Vielleicht schon im Stammbaum", "Ohne Platz im Stammbaum", "Rest ablehnen", "Ablehnen", "Gelesen", "Weglegen", "Zurücknehmen",
   "Leiblich, adoptiv, Stief- oder Pflegeeltern", "Stief-, Adoptiv- und Pflegeeltern zeigen", "Weiterer Vater", "Weitere Mutter", "Weitere Eltern lösen",
   "Abbrechen", "Abschalten", "Abschicken", "Abspielen", "abwählen", "Aktualisieren", "Alle", "Alle Änderungen zeigen",
   "Alle Bitten ansehen", "Alle Personen", "Alles herunterladen", "Alles löschen", "Alles als Text kopieren", "Endgültig löschen", "Erledigt, löschen", "Als App installieren", "Als Poster drucken",

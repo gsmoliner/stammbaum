@@ -1,19 +1,27 @@
 import { GOOGLE } from "@/config";
 import { DriveFehler } from "@/drive/anmeldung";
 import { angaben, gibOeffentlichFrei, inDenPapierkorb, inhalt, JSON_ART, ladeHoch, loesche, suche } from "@/drive/dateien";
-import { lade as ladeErgaenzungen, postfachFuer, rueckmeldung, schliessePostfach } from "@/drive/ergaenzungen";
+import { lade as ladeErgaenzungen, gleicheVon, postfachFuer, rueckmeldung, schliessePostfach } from "@/drive/ergaenzungen";
 import { verkleinere } from "@/lib/bild";
+import { BriefkastenFehler } from "@/lib/briefkasten";
 import { packe } from "@/lib/paket";
 import { verschliesse } from "@/lib/tresor";
 import { auszug, type Gastregeln } from "@/model/auszug";
 import { neuigkeitenFuer } from "@/model/beitrag";
+import type { Mitbauer } from "@/model/mitbau";
 import type { Stammbaum } from "@/model/typen";
 import { schneideZu, type Zweig } from "@/model/zweig";
 import type { Fotos } from "@/speicher/fotos";
 
 /** Ein Link für alles und je einer für jeden geteilten Zweig, erkennbar an der Kennung der Person. */
-const name = (endung: "bin" | "json", zweig?: string) => `familien-link${zweig ? `-${zweig}` : ""}.${endung}`;
-const ANGABEN = /^familien-link(-.+)?\.json$/;
+const name = (endung: "bin" | "json", kennung?: string) =>
+  kennung?.startsWith(MITBAU) ? `mitbau-link-${kennung.slice(MITBAU.length)}.${endung}` : `familien-link${kennung ? `-${kennung}` : ""}.${endung}`;
+/** Anderer Anfang als beim Familien-Link: Eine ältere, noch offene Fassung der App hielte die Datei sonst für den Link für alles. */
+const ANGABEN = /^(familien-link(-.+)?|mitbau-link-.+)\.json$/;
+const MITBAU = "mitbau-";
+export const kennungFuerMitbau = (id: string) => MITBAU + id;
+/** Welcher Link: nichts für alles, die Person bei einem Zweig, `mitbau-…` bei einem Mitbau-Link. */
+export const kennungVon = ({ zweig, mitbau }: Pick<Familienlink, "zweig" | "mitbau">) => (mitbau ? kennungFuerMitbau(mitbau.id) : zweig?.personId);
 /** Kleiner als in der App: Der Link wird meist am Handy unterwegs geöffnet. */
 const LAENGSTE_SEITE = 1000;
 /** Bei Urkunden muss die Schrift lesbar bleiben. */
@@ -32,6 +40,8 @@ export interface Familienlink extends Gastregeln {
   texte?: Record<string, string>;
   /** Zeigt nur diesen Teil; fehlt beim Link für alles. */
   zweig?: Zweig;
+  /** Für eine vertraute Person, die mitbaut. Geschichten zeigt er dieselben wie der Familien-Link. */
+  mitbau?: Mitbauer;
   /** `false`: Gäste können nichts vorschlagen. */
   vorschlaege?: false;
   /** Kennung des Schlitzes im Briefkasten, den der Link kennt; fehlt, solange der Briefkasten nicht verbunden ist. */
@@ -83,6 +93,13 @@ export function mitFreigegebenen(baum: Stammbaum, geschichten: string[], alte: R
   return { baum: { ...baum, personen }, texte };
 }
 
+const geschichtenVon = (link?: Familienlink): Pick<Familienlink, "geschichten" | "texte"> => ({ geschichten: link?.geschichten ?? [], texte: link?.texte });
+/** Nur Geschichten, die der Mitbau-Link auch zeigen könnte: Eine inzwischen gelöschte zählt nicht. */
+const gleicheGeschichten = (soll: Pick<Familienlink, "texte">, { texte = {} }: Familienlink) => {
+  const eintraege = Object.entries(soll.texte ?? {});
+  return eintraege.length === Object.keys(texte).length && eintraege.every(([id, text]) => texte[id] === text);
+};
+
 export async function ladeAlleLinks(ordner: string): Promise<Familienlink[]> {
   const dateien = (await suche({ ordner })).filter((d) => ANGABEN.test(d.name));
   return Promise.all(dateien.map(async (d) => JSON.parse(await inhalt(d.id)) as Familienlink));
@@ -94,12 +111,15 @@ export async function speichereLink(
   baum: Stammbaum,
   fotos: Fotos,
   holeDatei: (medienId: string) => Promise<Blob | undefined>,
-  { passwort, geschichten, texte: alteTexte, zweig, lebende, ausgenommen, vorschlaege }: Linkangaben,
+  angabenZumLink: Linkangaben,
   fassung?: string,
 ): Promise<Familienlink> {
+  const { passwort, zweig, lebende, geburtstage, ausgenommen, vorschlaege, mitbau } = angabenZumLink;
+  const { geschichten, texte: alteTexte } = mitbau ? geschichtenVon(await ladeLink(ordner)) : angabenZumLink;
+  const kennung = kennungVon(angabenZumLink);
   await fotos.oeffne();
   const { baum: freigegeben, texte } = mitFreigegebenen(baum, geschichten, alteTexte);
-  const alles = auszug(freigegeben, new Set(geschichten), undefined, { lebende, ausgenommen });
+  const alles = auszug(freigegeben, new Set(geschichten), undefined, { lebende, geburtstage, ausgenommen });
   // Erst danach zuschneiden: Ob ein Foto oder Dokument auch Lebende betrifft, entscheidet der ganze Stammbaum.
   const gezeigt = zweig ? schneideZu(alles, zweig) : alles;
   const bilder = new Map<string, Blob>();
@@ -113,19 +133,23 @@ export async function speichereLink(
     else if (e) bilder.set(id, await verkleinere(e.klein, dokument ? SCHRIFTSTUECK : LAENGSTE_SEITE));
   }
   const zeit = new Date().toISOString();
-  const alt = await ladeLink(ordner, zweig?.personId);
+  const alt = await ladeLink(ordner, kennung);
   // Mit einem neuen Passwort auch ein neuer Schlitz: Wer nur das alte kennt, soll nichts mehr einwerfen.
-  if (vorschlaege === false || (alt && alt.passwort !== passwort)) await schliessePostfach(ordner, zweig?.personId);
-  const schlitz = vorschlaege === false ? undefined : await postfachFuer(ordner, zweig?.personId);
-  const { erledigt, neuigkeiten, stempel } = rueckmeldung(await ladeErgaenzungen(ordner));
-  const tresor = await verschliesse(await packe({ baum: gezeigt, zeit, fotos: bilder, schlitz, erledigt, neuigkeiten: neuigkeitenFuer(gezeigt, neuigkeiten) }), passwort);
+  if (vorschlaege === false || (alt && alt.passwort !== passwort)) await schliessePostfach(ordner, kennung);
+  const schlitz = vorschlaege === false ? undefined : await postfachFuer(ordner, kennung, mitbau);
+  if (mitbau && !schlitz) throw new BriefkastenFehler("fehlt");
+  const ergaenzungen = await ladeErgaenzungen(ordner);
+  const { erledigt, neuigkeiten, stempel } = rueckmeldung(ergaenzungen);
+  // Nur, wen der Link zeigt: Sonst verriete er Kennungen von Ausgeblendeten.
+  const gleich = mitbau && Object.fromEntries(Object.entries(gleicheVon(ergaenzungen, mitbau.id)).filter(([, id]) => id in gezeigt.personen));
+  const tresor = await verschliesse(await packe({ baum: gezeigt, zeit, fotos: bilder, schlitz, erledigt, neuigkeiten: neuigkeitenFuer(gezeigt, neuigkeiten), ...(mitbau && gleich && { mitbau: { name: mitbau.name, gleich } }) }), passwort);
 
   const daten = new Blob([tresor], { type: "application/octet-stream" });
-  const datei = await ladeHoch(alt ? {} : { name: name("bin", zweig?.personId), parents: [ordner] }, daten, daten.type, alt?.dateiId);
-  const link: Familienlink = { dateiId: datei.id, passwort, geschichten: Object.keys(texte), texte, ...(zweig && { zweig }), ...(lebende && { lebende }), ...(ausgenommen?.length && { ausgenommen }), ...(vorschlaege === false && { vorschlaege }), ...(schlitz && { schlitz: schlitz.kennung }), beitraege: stempel, zeit, ...(fassung && { fassung }) };
-  const [vorhanden] = await suche({ name: name("json", zweig?.personId), ordner });
+  const datei = await ladeHoch(alt ? {} : { name: name("bin", kennung), parents: [ordner] }, daten, daten.type, alt?.dateiId);
+  const link: Familienlink = { dateiId: datei.id, passwort, geschichten: Object.keys(texte), texte, ...(zweig && { zweig }), ...(mitbau && { mitbau }), ...(lebende && { lebende }), ...(geburtstage && { geburtstage }), ...(ausgenommen?.length && { ausgenommen }), ...(vorschlaege === false && { vorschlaege }), ...(schlitz && { schlitz: schlitz.kennung }), beitraege: stempel, zeit, ...(fassung && { fassung }) };
+  const [vorhanden] = await suche({ name: name("json", kennung), ordner });
   // Erst merken, dann freigeben: Sonst könnte eine öffentliche Datei zurückbleiben, von der die App nichts weiß.
-  await ladeHoch(vorhanden ? {} : { name: name("json", zweig?.personId), parents: [ordner] }, JSON.stringify(link), JSON_ART, vorhanden?.id);
+  await ladeHoch(vorhanden ? {} : { name: name("json", kennung), parents: [ordner] }, JSON.stringify(link), JSON_ART, vorhanden?.id);
   // Auch beim Aktualisieren: Vielleicht scheiterte die Freigabe beim ersten Mal.
   await gibOeffentlichFrei(datei.id);
   return link;
@@ -151,7 +175,10 @@ export async function aktualisiereWennNoetig(
   holeDatei: (medienId: string) => Promise<Blob | undefined>,
 ): Promise<GeaenderteGeschichten[]> {
   const alle = await ladeAlleLinks(ordner);
+  const allgemein = alle.find((l) => !kennungVon(l));
   const offen = alle
+    // Der Mitbau-Link folgt dem Familien-Link, dort wird gefragt.
+    .filter((link) => !link.mitbau)
     .map((link) => ({ ...(link.zweig && { zweig: link.zweig.personId }), personen: geaenderteGeschichten(baum, link) }))
     .filter(({ personen }) => personen.length);
   // Ältere Links kennen die freigegebenen Fassungen noch nicht und merken sie sich hier.
@@ -159,11 +186,13 @@ export async function aktualisiereWennNoetig(
   const stempel = alle.length ? rueckmeldung(await ladeErgaenzungen(ordner)).stempel : "";
   for (const link of alle) {
     // Schon verteilte Links bekommen den Knopf für Vorschläge, sobald der Briefkasten verbunden ist.
-    const knopfFehlt = async () => link.vorschlaege !== false && !link.schlitz && !!(await postfachFuer(ordner, link.zweig?.personId));
-    if (link.fassung !== fassung || !link.texte || link.beitraege !== stempel || (await knopfFehlt())) veraltet.push(link);
+    const knopfFehlt = async () => link.vorschlaege !== false && !link.schlitz && !!(await postfachFuer(ordner, kennungVon(link), link.mitbau));
+    const andereGeschichten = !!link.mitbau && !gleicheGeschichten(geschichtenVon(allgemein), link);
+    if (link.fassung !== fassung || !link.texte || link.beitraege !== stempel || andereGeschichten || (await knopfFehlt())) veraltet.push(link);
   }
   if (!veraltet.length || (await angaben(stammbaumDatei)).headRevisionId !== fassung) return offen;
-  for (const link of veraltet) {
+  // Der Familien-Link zuerst, denn die Mitbau-Links übernehmen dessen Geschichten.
+  for (const link of veraltet.sort((a, b) => Number(!!a.mitbau) - Number(!!b.mitbau))) {
     // Ohne die Person gibt es keinen Zweig mehr; der Link bleibt, wie er war, bis ihn jemand abschaltet.
     if (link.zweig && !(link.zweig.personId in baum.personen)) continue;
     await speichereLink(ordner, baum, fotos, holeDatei, link, fassung);

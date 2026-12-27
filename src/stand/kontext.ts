@@ -1,12 +1,12 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
 import type { Fernzustand } from "@/drive/abgleich";
 import type { Bearbeiter } from "@/drive/bearbeiter";
-import type { Ergaenzungen, Anfrage, NeueAnfrage, OffeneAntwort } from "@/drive/ergaenzungen";
+import type { Ergaenzungen, Anfrage, Entscheide, NeueAnfrage, OffeneAntwort, Vertrauter } from "@/drive/ergaenzungen";
 import type { Familienlink, GeaenderteGeschichten, Linkangaben } from "@/drive/familienlink";
 import type { Sicherung } from "@/drive/sicherung";
 import type { Hinweis } from "@/gedcom/import";
-import type { Schlitz } from "@/lib/paket";
-import type { Beitrag, Neuigkeit } from "@/model/beitrag";
+import type { Mitbauangaben, Schlitz } from "@/lib/paket";
+import type { Neuigkeit } from "@/model/beitrag";
 import type { Urheber, Verwandtschaft } from "@/model/bearbeiten";
 import type { Fundstand } from "@/model/funde";
 import type { Auftrag, Leseauftrag } from "@/model/lesung";
@@ -35,18 +35,20 @@ export interface DriveZugang extends Fernzustand {
   familienlink: {
     /** Geschichten, die auf eine neue Freigabe warten, soweit schon nachgesehen. */
     geaenderte: GeaenderteGeschichten[];
-    /** `undefined`, solange es keinen gibt. Mit Person: der Link für ihren Zweig. */
-    lade: (zweig?: string) => Promise<Familienlink | undefined>;
-    /** Der Link für alles und die Links für einzelne Zweige. */
+    /** `undefined`, solange es keinen gibt. `kennung` wie bei `kennungVon`; ohne sie der Link für alles. */
+    lade: (kennung?: string) => Promise<Familienlink | undefined>;
+    /** Der Link für alles, die Links für einzelne Zweige und die Mitbau-Links. */
     alle: () => Promise<Familienlink[]>;
     speichere: (angaben: Linkangaben) => Promise<Familienlink>;
-    schalteAb: (zweig?: string) => Promise<void>;
+    schalteAb: (kennung?: string) => Promise<void>;
     /** Nur der Eigentümer der Daten darf teilen. */
     darf: () => Promise<boolean>;
   };
   ergaenzungen: {
     /** Antworten, die noch niemand angesehen hat, soweit schon abgeholt. */
     neue: number;
+    /** Was über Mitbau-Links gekommen ist und noch wartet, je Person. */
+    vertraute: Vertrauter[];
     /** `undefined`, wenn der Stammbaum jemand anderem gehört: Nur der Eigentümer verschickt Bitten. */
     lade: () => Promise<Ergaenzungen | undefined>;
     /** Prüft den Code beim Briefkasten und merkt ihn sich. */
@@ -57,6 +59,8 @@ export interface DriveZugang extends Fernzustand {
     oeffne: (geheim: string) => Promise<OffeneAntwort>;
     /** `neuigkeit`: was Gäste unter „Neu in der Familie“ davon sehen. */
     erledige: (geheim: string, neuigkeit?: Neuigkeit) => Promise<void>;
+    entscheide: (mitbauId: string, was: Entscheide) => Promise<void>;
+    legeNochmalVor: (brief: string) => Promise<Ergaenzungen>;
     entferneNeuigkeit: (brief: string) => Promise<Ergaenzungen>;
     zieheZurueck: (geheim: string) => Promise<Ergaenzungen>;
   };
@@ -83,12 +87,16 @@ export interface DriveZugang extends Fernzustand {
 export interface Mitbauen {
   /** Der Stammbaum ohne die eigenen Vorschläge. */
   echt: Stammbaum;
-  /** Selbst vorgeschlagene Personen, noch nicht übernommen. */
-  eigene: ReadonlyMap<string, Beitrag>;
-  /** Fenster zum Eintragen an einer Lücke. */
-  fuelle: (luecke: Luecke) => void;
-  /** Zeigt, was der Gast zu dieser Person geschickt hat. */
+  /** Vorgeschlagene Personen, noch nicht übernommen, und aus welchem Brief sie kommen. */
+  eigene: ReadonlyMap<string, string>;
+  /** Was in ihrem Kästchen steht. */
+  marke: (eigenId: string) => string;
+  /** Fenster zum Eintragen an einer Lücke; nur bei Gästen, der Eigentümer trägt selbst ein. */
+  fuelle?: (luecke: Luecke) => void;
+  /** Zeigt, was zu dieser Person geschickt wurde. */
   zeige: (eigenId: string) => void;
+  /** Mitbau-Link: Auch an vorgeschlagenen Personen geht es weiter, sie lassen sich wählen wie alle anderen. */
+  weiter?: true;
 }
 
 /** Was an einer Stelle fehlt. */
@@ -116,8 +124,8 @@ export interface Stand {
   /** Erfundene Familie zum Ausprobieren; nichts davon wird gespeichert. */
   beispiel: boolean;
   /** Gesetzt, wenn jemand über den Familien-Link nur liest; `zeit` ist der Stand der Daten, `schlitz` nimmt Vorschläge an. */
-  gast?: { zeit: string; schlitz?: Schlitz; neuigkeiten?: Neuigkeit[] };
-  /** Nur im Stammbaum eines Gasts, der etwas vorschlagen kann: `baum` enthält dort auch, was er selbst geschickt hat. */
+  gast?: { zeit: string; schlitz?: Schlitz; neuigkeiten?: Neuigkeit[]; mitbau?: Mitbauangaben };
+  /** Wo Vorgeschlagenes gestrichelt mit zu sehen ist: `baum` enthält es dort. */
   mitbauen?: Mitbauen;
   /** Zwischen Beispiel und eigenem Stammbaum wechseln. */
   wechsle: () => void;

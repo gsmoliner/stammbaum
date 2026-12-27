@@ -61,6 +61,13 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
   - Beim Gast: `beitraege-<Datei-ID>` im `localStorage`, ohne „Auf diesem Gerät merken“ im `sessionStorage`; „Verlassen“ löscht es.
   - `elternNichtHier` an einer Person (nur im Auszug): Die Eltern sind eingetragen, liegen aber außerhalb des Zweigs.
   - `familieId` bei einer fehlenden Person: in welcher Partnerschaft das Kind angetippt wurde. Kommt von außen und reiht nur die Vorschläge.
+  - **Mitbau-Link:** `mitbau-link-<id>.json/.bin`, aufgebaut wie der Familien-Link, dazu `mitbau: { id, name }`. Eigener Dateianfang, weil eine
+    ältere Fassung der App ihn sonst für den Link für alles hielte. Der Schlitz trägt bei Cloudflare die Metadaten `vertraut` (Brief bis 8 MB, 200 Briefe
+    und 60 MB je Tag); setzen kann sie nur, wer den Code hat. Der Code steht weder im Link noch im Paket.
+  - Briefe bauen aufeinander auf (`laufe` in `src/model/mitbau.ts`): Eine neue Person heißt überall `p_<Brief>_<Angabe>`, eine neue Familie `f_…`,
+    ein Foto `m_…`, auch nach dem Übernehmen. `gleich` im Postfach ordnet Vorgeschlagene, die es schon gab, der vorhandenen Person zu.
+  - An der Anfrage: `vorschlag.mitbau`, `entschieden` (je Angabe `ja` oder `nein`), `zurueckgenommen`. Ein Brief mit `zurueck` nimmt einen früheren zurück.
+  - `nurGeburt` an einer Person (nur im Auszug): Von dieser Lebenden zeigt der Link das Geburtsdatum, sonst nichts.
   - Nach dem Abschalten nimmt der Schlitz nichts mehr an; die App leert ihn noch einen Tag lang.
 - Abholen: erst in Drive ablegen, dann im Briefkasten löschen. Damit gilt auch der Link nicht mehr.
 - Namen nach der Heirat stehen in der Antwort als `nameDanach` und `partnerDanach`; `=` heißt „Wie bisher“. Beide Felder

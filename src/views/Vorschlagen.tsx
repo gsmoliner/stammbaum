@@ -16,7 +16,7 @@ import type { Schlitz } from "@/lib/paket";
 import { neuesGeheimnis } from "@/lib/umschlag";
 import { schickeVorschlag, useAbsender, vorschlagsfehler } from "@/lib/vorschlag";
 import { kurzName } from "@/model/abfragen";
-import { ausgefuellt, bisher, FELDER, HOECHSTENS_FOTOS_GAST, leereAntwort, LEERE_ZEILE, type Feld, type Personenantwort } from "@/model/ergaenzung";
+import { ausgefuellt, bisher, FELDER, HOECHSTENS_FOTOS, HOECHSTENS_FOTOS_GAST, leereAntwort, LEERE_ZEILE, type Feld, type Personenantwort } from "@/model/ergaenzung";
 import { LEERE_PERSON, nochJemandDa } from "@/model/nochjemand";
 import type { Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
@@ -65,11 +65,12 @@ export function Vorschlagen({ schlitz }: { schlitz: Schlitz }) {
 }
 
 function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
-  const { baum } = useStand();
+  const { baum, gast } = useStand();
+  const mitbau = gast?.mitbau;
   const speicher = `vorschlag-${schlitz.kennung}-${person.id}`;
   const [entwurf, setzeEntwurf] = useState(() => liesEntwurf(speicher));
   const ich = gastImFenster()?.ich;
-  const [von, setzeVon] = useAbsender(baum);
+  const [von, setzeVon] = useAbsender(baum, mitbau?.name);
   const [bilder, setzeBilder] = useState<Bilder>({});
   const [lage, setzeLage] = useState<"offen" | "sendet" | "fertig">("offen");
   const [meldung, setzeMeldung] = useState("");
@@ -90,7 +91,9 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
   const name = kurzName(person);
   const { angaben, offen } = entwurf;
   const aendere = (neu: Partial<Personenantwort>) => setzeEntwurf((e) => ({ ...e, angaben: { ...e.angaben, ...neu } }));
-  const teile = (Object.keys(TEILE) as Teil[]).filter((t) => t !== "tod" || person.id !== ich);
+  const hoechstens = mitbau ? HOECHSTENS_FOTOS : HOECHSTENS_FOTOS_GAST;
+  // Beim Mitbauen steht für Kinder „+“ im Stammbaum und hier „Fehlende Person“.
+  const teile = (Object.keys(TEILE) as Teil[]).filter((t) => (t !== "tod" || person.id !== ich) && (t !== "kinder" || !mitbau));
   const schalte = (teil: Teil) =>
     setzeEntwurf((e) => {
       if (e.offen.includes(teil)) return { ...e, offen: e.offen.filter((t) => t !== teil) };
@@ -209,8 +212,8 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
               <NochJemandFelder name={name} du={false} siehtStammbaum zeilen={angaben.nochJemand} onZeilen={(nochJemand) => aendere({ nochJemand })} />
             ) : t === "fotos" ? (
               <>
-                <Fotowahl name={name} fotos={angaben.fotos} onFotos={(fotos) => aendere({ fotos })} bilder={bilder} onBilder={setzeBilder} hoechstens={HOECHSTENS_FOTOS_GAST} />
-                <p className="mt-2 text-muted-foreground">Höchstens {HOECHSTENS_FOTOS_GAST} Fotos auf einmal. Bitte nur solche, auf denen alle einverstanden wären.</p>
+                <Fotowahl name={name} fotos={angaben.fotos} onFotos={(fotos) => aendere({ fotos })} bilder={bilder} onBilder={setzeBilder} hoechstens={hoechstens} />
+                <p className="mt-2 text-muted-foreground">Höchstens {hoechstens} Fotos auf einmal. Bitte nur solche, auf denen alle einverstanden wären.</p>
               </>
             ) : (
               <>
@@ -221,7 +224,7 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
           </section>
         ))}
         <div className="grid gap-4 sm:grid-cols-2">
-          <Textfeld beschriftung="Dein Name" wert={von} onWert={setzeVon} />
+          {!mitbau && <Textfeld beschriftung="Dein Name" wert={von} onWert={setzeVon} />}
           <Textfeld beschriftung="Woher weißt du das? (freiwillig)" wert={entwurf.quelle} onWert={(quelle) => setzeEntwurf({ ...entwurf, quelle })} />
         </div>
         <div>
