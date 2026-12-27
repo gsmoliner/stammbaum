@@ -306,3 +306,31 @@ test("Startseite am Laptop: ohne Rollen bis zu den Gedenktagen, nur ein Suchfeld
   await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).click();
   await expect(page.getByLabel("Titel", { exact: true })).toHaveValue("Familie Muster");
 });
+
+test("Der Hinweis „Rückgängig“ kommt und geht, ohne dass sich das Menü bewegt", async ({ page, isMobile }) => {
+  test.skip(isMobile, "nur am PC");
+  const menue = menueLinks(page);
+  // Erst nach zwei gezeichneten Bildern: Vorher hat das Menü die neue Höhe noch gar nicht gemessen.
+  const lage = () => menue.evaluate(async (el) => {
+    for (let i = 0; i < 2; i++) await new Promise((weiter) => requestAnimationFrame(() => setTimeout(weiter)));
+    return [el, ...el.querySelectorAll("a, button, [role=group]")].map((e) => JSON.stringify(e.getBoundingClientRect()));
+  });
+  const rueckgaengig = page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true });
+  await page.goto("./#/einstellungen");
+  await expect(menue.getByRole("link", { name: "Startseite" })).toBeVisible();
+  // Darunter ist auch die Höhe, bei der gerade noch alles offen ist.
+  for (let hoehe = 1000; hoehe >= 760; hoehe -= 40) {
+    await page.setViewportSize({ width: 1300, height: hoehe });
+    // Bis sich das Menü an die neue Höhe angepasst hat.
+    let vorher = await lage();
+    await expect.poll(async () => { const alt = vorher; vorher = await lage(); return vorher.join() === alt.join(); }, { intervals: [200] }).toBe(true);
+    await page.getByLabel("Titel", { exact: true }).fill("Ahnen");
+    await page.getByRole("button", { name: "Speichern", exact: true }).click();
+    await expect(rueckgaengig).toBeInViewport({ ratio: 1 });
+    expect(await lage(), `${hoehe} mit Hinweis`).toEqual(vorher);
+    if (hoehe === 1000) await pruefeLesbarkeit(page);
+    await rueckgaengig.click();
+    await expect(rueckgaengig).toHaveCount(0);
+    expect(await lage(), `${hoehe} ohne Hinweis`).toEqual(vorher);
+  }
+});

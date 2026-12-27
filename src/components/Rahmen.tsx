@@ -1,7 +1,8 @@
-import { ALargeSmall, ChevronDown, House, Menu, Network, Search, Settings, Undo2, UsersRound } from "lucide-react";
+import { ALargeSmall, ChevronDown, House, Menu, Network, Search, Settings, UsersRound } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { Aktualisieren, NeueFassung, WurdeAktualisiert } from "@/components/Aktualisieren";
+import { LetzteAenderung } from "@/components/LetzteAenderung";
 import { Logo } from "@/components/Logo";
 import { useMenuegruppen, type Menuegruppe } from "@/components/menue";
 import { Mitschrift } from "@/components/Mitschrift";
@@ -58,7 +59,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
             </Button>
           )}
           <Seitenmenue />
-          <Speicherstatus className="shrink-0 px-2" />
+          <Zugang className="shrink-0 px-2" />
         </aside>
 
         <div className="flex min-w-0 flex-col pb-20 lg:pb-0 print:pb-0">
@@ -76,11 +77,11 @@ export function Rahmen({ children }: { children: ReactNode }) {
             </div>
             <div className="-mb-2"><Wegleiste /></div>
           </header>
-          <div className="sticky top-0 z-20 border-b bg-background max-lg:hidden print:hidden"><Wegleiste /></div>
+          <div className="sticky top-0 z-20 border-b bg-background max-lg:hidden print:hidden"><Wegleiste mitAenderung /></div>
           <NeueFassung />
           <NutzungHinweis />
           <Speicherampel nurRot className="m-3 mb-0 lg:hidden print:hidden" />
-          <Speicherstatus nurNachAenderung className="border-b bg-accent px-4 py-1 lg:hidden print:hidden" />
+          <LetzteAenderung className="border-b bg-accent px-4 py-1 lg:hidden print:hidden" />
           <main className="flex flex-1 flex-col">{children}</main>
         </div>
 
@@ -330,39 +331,16 @@ function Reiter({ ziel, aktivBei, symbol, children }: PunktProps) {
   );
 }
 
-/** Rückgängig nach jeder Änderung; dazu, wo man ist, wenn nichts gespeichert wird. */
-export function Speicherstatus({ className, nurNachAenderung }: { className?: string; nurNachAenderung?: boolean }) {
-  const { letzteAenderung, rueckgaengig, beispiel, gast, wechsle } = useStand();
-  const leer = !letzteAenderung && (nurNachAenderung || (!beispiel && !gast));
+/** Wo man ist, wenn nichts gespeichert wird: Beispiel oder Familien-Link. */
+export function Zugang({ className }: { className?: string }) {
+  const { beispiel, gast, wechsle } = useStand();
+  if (!beispiel && !gast) return null;
   return (
-    // Leer bleibt der Bereich zum Vorlesen da, nimmt in der Seitenleiste aber keinen Abstand ein.
-    <div className={leer ? "absolute" : className}>
-      {/* Nur die Meldung vorlesen, nicht die Schaltflächen darunter. */}
-      <div role="status">
-        {letzteAenderung && (
-          <div className="flex flex-wrap items-center gap-x-1">
-            <span>{letzteAenderung} ·</span>
-            <Button variant="link" className="h-11 px-1 underline" onClick={rueckgaengig}>
-              <Undo2 aria-hidden="true" />
-              Rückgängig
-            </Button>
-          </div>
-        )}
-      </div>
-      {!nurNachAenderung && gast && (
-        <>
-          <p className="leading-snug text-muted-foreground">Du liest über einen Familien-Link. Ändern kann nur, wer den Stammbaum führt.</p>
-          <Button variant="outline" className="mt-2 w-full border-input bg-card" onClick={wechsle}>Verlassen</Button>
-        </>
-      )}
-      {!nurNachAenderung && beispiel && (
-        <>
-          <p className="leading-snug text-muted-foreground">
-            Beispiel mit erfundenen Daten. Änderungen werden nicht gespeichert.
-          </p>
-          <Button variant="outline" className="mt-2 w-full border-input bg-card" onClick={wechsle}>Beispiel beenden</Button>
-        </>
-      )}
+    <div className={className}>
+      <p className="leading-snug text-muted-foreground">
+        {gast ? "Du liest über einen Familien-Link. Ändern kann nur, wer den Stammbaum führt." : "Beispiel mit erfundenen Daten. Änderungen werden nicht gespeichert."}
+      </p>
+      <Button variant="outline" className="mt-2 w-full border-input bg-card" onClick={wechsle}>{gast ? "Verlassen" : "Beispiel beenden"}</Button>
     </div>
   );
 }
