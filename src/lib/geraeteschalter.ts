@@ -36,3 +36,6 @@ export const { schalte: schalteGetrennt, useAn: useGetrennt } = erstelleSchalter
 
 /** Ob am Computer unter der Kopfzeile die Zeichenerklärung steht. */
 export const { schalte: schalteErklaerung, useAn: useErklaerung } = erstelleSchalter("zeichenerklaerung", false);
+
+/** Ob die Suche bei FamilySearch auch die Namen von Eltern und Ehepartner mitschickt. Aus, weil dort sonst Einträge mit abgekürzten Namen wegfallen. */
+export const { schalte: schalteMitVerwandten, useAn: useMitVerwandten } = erstelleSchalter("familysearch-verwandte", false);
