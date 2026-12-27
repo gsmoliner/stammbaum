@@ -26,6 +26,12 @@ async function oeffnePerson(page: Page, name: string) {
   await expect(page.getByRole("heading", { level: 1, name: new RegExp(name) })).toBeVisible();
 }
 
+/** Am PC steckt der Punkt unter „Mehr“. */
+async function oeffneBitte(page: Page) {
+  if (!test.info().project.use.isMobile) await page.getByRole("main").getByRole("button", { name: "Mehr", exact: true }).click();
+  await page.getByRole("link", { name: "Um Ergänzung bitten" }).click();
+}
+
 test("Ergänzung: bitten, ohne Anmeldung ausfüllen, prüfen, übernehmen", async ({ page, context, browser }) => {
   const google = new FalschesGoogle();
   const kasten = new Briefkasten();
@@ -34,7 +40,7 @@ test("Ergänzung: bitten, ohne Anmeldung ausfüllen, prüfen, übernehmen", asyn
   await beginne(page, google);
 
   await oeffnePerson(page, "Peter Muster");
-  await page.getByRole("link", { name: "Um Ergänzung bitten" }).click();
+  await oeffneBitte(page);
   await page.getByLabel("Code des Briefkastens").fill("zu-kurz");
   await page.getByRole("button", { name: "Code anzeigen" }).click();
   await expect(page.getByLabel("Code des Briefkastens")).toHaveAttribute("type", "text");
@@ -125,7 +131,7 @@ test("Ergänzung: zurückziehen, und ohne Briefkasten eine klare Meldung", async
   await google.richteEin(context);
   await beginne(page, google);
   await oeffnePerson(page, "Peter Muster");
-  await page.getByRole("link", { name: "Um Ergänzung bitten" }).click();
+  await oeffneBitte(page);
   await page.getByLabel("Code des Briefkastens").fill(CODE);
   await page.getByRole("button", { name: "Verbinden" }).click();
   await expect(page.getByRole("alert")).toContainText("noch keinen Briefkasten");
@@ -152,7 +158,7 @@ test("Ergänzung: fehlende Verwandte vorschlagen, prüfen, vor Gästen verbergen
   await kasten.richteEin(context);
   await beginne(page, google);
   await oeffnePerson(page, "Peter Muster");
-  await page.getByRole("link", { name: "Um Ergänzung bitten" }).click();
+  await oeffneBitte(page);
   await page.getByLabel("Code des Briefkastens").fill(CODE);
   await page.getByRole("button", { name: "Verbinden" }).click();
   await page.getByRole("button", { name: "Link erstellen" }).click();
@@ -238,7 +244,7 @@ test("Ergänzung: Name nach der Heirat, bei neuer und bei eingetragener Hochzeit
   const gast = await fremdes.newPage();
   const bitte = async (name: string, code = false) => {
     await oeffnePerson(page, name);
-    await page.getByRole("link", { name: "Um Ergänzung bitten" }).click();
+    await oeffneBitte(page);
     if (code) {
       await page.getByLabel("Code des Briefkastens").fill(CODE);
       await page.getByRole("button", { name: "Verbinden" }).click();

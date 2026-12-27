@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { pruefeLesbarkeit } from "./lesbarkeit";
 import { suchfeld } from "./suche";
 
@@ -192,7 +192,33 @@ test("Personenkarte am PC: ohne lange Geschichte steht der Lebenslauf links nebe
   await page.goto("./#/person/p_ignaz");
   const x = async (name: string) => (await page.getByRole("heading", { level: 2, name, exact: true }).boundingBox())!.x;
   for (const name of ["Lebensgeschichte", "Lebenslauf", "Fotos"]) expect(await x(name)).toBeLessThan((await x("Familie")) - 300);
-  expect(Math.abs((await x("Mehr zu dieser Person")) - (await x("Familie")))).toBeLessThan(2);
+  const y = async (el: Locator) => (await el.boundingBox())!.y;
+  const zeile = page.getByRole("region", { name: "Mehr zu dieser Person" });
+  expect(await y(zeile)).toBeGreaterThan(await y(page.locator("article > header")));
+  expect(await y(zeile)).toBeLessThan(await y(page.getByRole("heading", { level: 2, name: "Familie", exact: true })));
+  // Ohne Fotos bleibt eine Zeile: Überschrift und Knöpfe nebeneinander.
+  const fotos = page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name: "Fotos", exact: true }) });
+  expect((await fotos.boundingBox())!.height).toBeLessThan(80);
+  await zeile.getByRole("button", { name: "Mehr", exact: true }).click();
+  await expect(page.getByRole("dialog").getByRole("link", { name: "Änderungen" })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("Bearbeiten: der Hinweis zum Vulgonamen erscheint nur im Feld und verschiebt nichts", async ({ page }) => {
+  await page.goto("./#/person/p_peter/bearbeiten");
+  const hinweis = page.getByText(/^Ordnet die Person dem Hof zu/);
+  const rufname = page.getByLabel("Rufname");
+  await expect(rufname).toBeVisible();
+  await expect(hinweis).toBeHidden();
+  const vorher = (await rufname.boundingBox())!.y;
+  await page.getByLabel("Vulgoname (Hofname)").focus();
+  await expect(hinweis).toBeVisible();
+  expect((await rufname.boundingBox())!.y).toBe(vorher);
+  await pruefeLesbarkeit(page);
+  await rufname.focus();
+  await expect(hinweis).toBeHidden();
 });
 
 test("Alte Adresse „Daten“ führt zu den Einstellungen, Seltenes ist zugeklappt", async ({ page }) => {
@@ -591,7 +617,7 @@ test("Handy: Familienansicht, Antippen rückt in die Mitte, großer Baum im Voll
 
 test("Wie sind wir verwandt: von der Karte aus wählen, tauschen", async ({ page }) => {
   await page.goto("./#/person/p_peter");
-  await page.getByRole("link", { name: "Wie sind wir verwandt?" }).click();
+  await page.getByRole("main").getByRole("link", { name: /^Wie (sind wir )?verwandt\?$/ }).click();
   await page.getByRole("button", { name: /^Erste Person/ }).click();
   await page.getByRole("dialog").getByRole("combobox").fill("Rosa Mus");
   await page.getByRole("option", { name: /Rosa Muster/ }).click();
@@ -886,10 +912,11 @@ test("Karte: Orte suchen, prüfen, übernehmen und den Rest selbst zuordnen", as
   await expect(page.getByRole("heading", { level: 1, name: "Wo liegt „Hinterskizze“?" })).toBeVisible();
 });
 
-test("Änderungen je Person mit altem und neuem Wert", async ({ page }) => {
+test("Änderungen je Person mit altem und neuem Wert", async ({ page, isMobile }) => {
   await page.goto("./#/person/p_andreas/bearbeiten");
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
   await page.getByRole("button", { name: "Speichern" }).click();
+  if (!isMobile) await page.getByRole("main").getByRole("button", { name: "Mehr", exact: true }).click();
   await page.getByRole("link", { name: "Änderungen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^Änderungen bei Andreas/ })).toBeVisible();
   await expect(page.getByText("Beruf: leer → Tischler")).toBeVisible();

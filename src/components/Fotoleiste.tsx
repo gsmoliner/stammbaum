@@ -2,8 +2,10 @@ import { ImageOff, ImagePlus } from "lucide-react";
 import { useId, useState } from "react";
 import { FotoAufnehmen } from "@/components/FotoAufnehmen";
 import { FotoDialog } from "@/components/FotoDialog";
+import { Leistenkopf } from "@/components/Leistenkopf";
 import { Button } from "@/components/ui/button";
 import { verkleinere } from "@/lib/bild";
+import { cn } from "@/lib/utils";
 import { vollerName } from "@/model/abfragen";
 import { neueId } from "@/model/bearbeiten";
 import { fuegeFotosHinzu } from "@/model/fotos";
@@ -12,8 +14,8 @@ import type { Medium, Person } from "@/model/typen";
 import type { Fotoeintrag } from "@/speicher/fotos";
 import { useFoto, useStand } from "@/stand/kontext";
 
-/** Fotos einer Person oder eines Hofs, antippbar, und das Hinzufügen neuer. */
-export function Fotoleiste({ person, hof = "" }: { person: Person; hof?: never } | { person?: never; hof: string }) {
+/** Fotos einer Person oder eines Hofs, antippbar, und das Hinzufügen neuer. Mit `titel` stehen die Knöpfe neben der Überschrift. */
+export function Fotoleiste({ person, hof = "", titel }: { titel?: string } & ({ person: Person; hof?: never } | { person?: never; hof: string })) {
   const { baum, fotos, aendere, gast } = useStand();
   const id = useId();
   const [offenId, setzeOffenId] = useState<string>();
@@ -47,41 +49,43 @@ export function Fotoleiste({ person, hof = "" }: { person: Person; hof?: never }
     setzeMeldung(nicht.length ? `Dieses Bildformat kennt der Browser nicht: ${nicht.join(", ")}` : "");
   };
 
+  const knoepfe = !gast && (
+    <div className="flex flex-wrap gap-3">
+      <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
+        <label htmlFor={`${id}-datei`} className="cursor-pointer">
+          <ImagePlus aria-hidden="true" />
+          Foto hinzufügen
+          <input
+            id={`${id}-datei`}
+            type="file"
+            accept="image/*"
+            multiple
+            className="sr-only"
+            // Sonst bliebe dieselbe Datei beim zweiten Mal unbemerkt.
+            onClick={(e) => (e.currentTarget.value = "")}
+            onChange={(e) => void nimm([...(e.target.files ?? [])])}
+          />
+        </label>
+      </Button>
+      <FotoAufnehmen onDatei={(d) => void nimm([d])} />
+    </div>
+  );
+
   return (
-    <div>
+    <div className="grid grid-cols-1 gap-4 lg:gap-3">
+      <Leistenkopf titel={titel} knoepfe={knoepfe} />
       {medien.length > 0 && (
-        <ul className="mb-4 flex flex-wrap gap-3">
-          {medien.map((m) => <li key={m.id}><Vorschaubild medium={m} von={person ? `von ${vollerName(person)}` : `vom Hof ${hof}`} onKlick={() => setzeOffenId(m.id)} /></li>)}
+        <ul className="flex flex-wrap gap-3">
+          {medien.map((m) => <li key={m.id}><Vorschaubild medium={m} von={person ? `von ${vollerName(person)}` : `vom Hof ${hof}`} klein={!!person} onKlick={() => setzeOffenId(m.id)} /></li>)}
         </ul>
       )}
-      {!gast && (
-        <div className="flex flex-wrap gap-3">
-          <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
-            <label htmlFor={`${id}-datei`} className="cursor-pointer">
-              <ImagePlus aria-hidden="true" />
-              Foto hinzufügen
-              <input
-                id={`${id}-datei`}
-                type="file"
-                accept="image/*"
-                multiple
-                className="sr-only"
-                // Sonst bliebe dieselbe Datei beim zweiten Mal unbemerkt.
-                onClick={(e) => (e.currentTarget.value = "")}
-                onChange={(e) => void nimm([...(e.target.files ?? [])])}
-              />
-            </label>
-          </Button>
-          <FotoAufnehmen onDatei={(d) => void nimm([d])} />
-        </div>
-      )}
-      {meldung && <p role="status" className="mt-3">{meldung}</p>}
+      {meldung && <p role="status">{meldung}</p>}
       {offenId && <FotoDialog medienId={offenId} onZu={() => setzeOffenId(undefined)} />}
     </div>
   );
 }
 
-function Vorschaubild({ medium, von, onKlick }: { medium: Medium; von: string; onKlick: () => void }) {
+function Vorschaubild({ medium, von, klein, onKlick }: { medium: Medium; von: string; klein: boolean; onKlick: () => void }) {
   const adresse = useFoto(medium.id);
   const name = medium.titel ?? `Foto ${von}`;
   return (
@@ -89,7 +93,7 @@ function Vorschaubild({ medium, von, onKlick }: { medium: Medium; von: string; o
       type="button"
       onClick={onKlick}
       aria-label={adresse ? `${name} ansehen` : `Fehlendes Bild ${medium.dateiname}`}
-      className="flex h-36 min-w-24 cursor-pointer items-center justify-center overflow-hidden rounded-lg border bg-muted outline-none hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring"
+      className={cn("flex h-36 min-w-24 cursor-pointer items-center justify-center overflow-hidden rounded-lg border bg-muted outline-none hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring", klein && "lg:h-24 lg:min-w-18")}
     >
       {adresse ? (
         <img src={adresse} alt="" className="h-full max-w-64 object-cover" />

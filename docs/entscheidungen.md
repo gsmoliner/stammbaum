@@ -255,3 +255,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-27 | Heißt eine Frau wie ihr Mann, geht an FamilySearch nur ihr Vorname | Dann ist es vermutlich der Ehename; in den Kirchenbüchern steht der Geburtsname. |
 | 2026-12-27 | Eltern und Ehepartner nur auf Wunsch mitsuchen | Eine Probe mit Konto: 1.134 statt 1.222 Treffer, und ein passender Eintrag stand nicht mehr unter den ersten. Vermutlich, weil der Vater dort abgekürzt ist („And“). |
 | 2026-12-27 | Der Hinweis „… Rückgängig“ steht am PC in der Leiste oben statt unten im Menü | Unten nahm er dem Menü Höhe weg, und die Gruppen klappten zu. Darübergelegt verdeckte er dauerhaft Menüpunkte. |
+| 2026-12-27 | Personenseite und Bearbeiten am PC flacher, Lesetext bleibt gleich groß | Vom Verwalter gewünscht. Kleiner werden nur Überschriften, Abstände und mit der Maus die Klickflächen (Variante `dicht`); wer die Anzeige größer stellt, behält große Knöpfe. |
+| 2026-12-27 | „Mehr zu dieser Person“ am PC als Zeile unter dem Kopf statt im Kasten für Fotos | Es hat mit Fotos nichts zu tun und wäre dort nicht zu finden. |
+| 2026-12-27 | Der Hinweis zum Vulgonamen schwebt über dem Formular | Schöbe er die Felder darunter weg, ginge ein Klick daneben. |

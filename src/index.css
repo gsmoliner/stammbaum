@@ -20,6 +20,9 @@
 /* Zusätzlich bei einer kleineren Größe: schmale Knöpfe über den Bäumen. Wer größer stellt, soll auch größere Knöpfe haben. */
 @custom-variant schlank (&:where([data-maus]:where([data-groesse="kompakt"], [data-groesse="klein"], [data-groesse="mittel"]) *));
 
+/* Dieselben Bedingungen in Bereichen mit `data-dicht`: Felder und Knöpfe niedriger, am Handy bleiben sie groß zum Tippen. */
+@custom-variant dicht (&:where([data-maus]:where([data-groesse="kompakt"], [data-groesse="klein"], [data-groesse="mittel"]) [data-dicht] *));
+
 /* Zu wenig Platz in der Leiste über den Bäumen; mit dem Schalter „Nach Familien getrennt“ schon früher. */
 @custom-variant eng {
   @container (width < 72rem) {

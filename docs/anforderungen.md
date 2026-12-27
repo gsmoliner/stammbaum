@@ -80,6 +80,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Personenkarte
 - **Kopf:** großes Bild (oder Initiale), Name mit Hofname, Rufname, darunter der Lebensweg als Linie mit Geburt, höchstens zwei Partnerschaften und Tod
   mit Alter oder heutigem Alter; am PC nebeneinander, am Handy untereinander. Nur zwei Knöpfe: „Bearbeiten“ und „Stammbaum“.
+- **Am PC niedrig:** Unter dem Kopf steht eine schlanke Zeile mit „Wie verwandt?“, „Älteste Vorfahren“, „Diashow“, „Drucken“ und bei Verstorbenen „FamilySearch“,
+  Selteneres unter „Mehr“; am Handy bleibt dafür der Kasten „Mehr zu dieser Person“ ganz unten. Fotos und Dokumente haben ihre Knöpfe
+  neben der Überschrift, ohne Inhalt sind sie nur eine Zeile.
 - **Schildchen** „Urgroßvater von Friedrich“: was die Person für die Stammperson ist; führt zu „Wie sind wir verwandt?“.
 - Reihenfolge: vorhandene Fotos und Dokumente, dann Familie, Lebensgeschichte und Lebenslauf; leere Kästen für Fotos und
   Dokumente ganz unten.
@@ -111,6 +114,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 
 ### Bearbeiten
 - Ein Formular je Person, gegliedert in aufklappbare Abschnitte (Name · Leben · Familie · Geschichte · Fotos).
+- Am PC drei Felder nebeneinander, bei den Größen bis „Mittel“ niedrigere Felder und Knöpfe; am Handy bleiben sie groß zum Tippen.
 - Aus der Personenkarte direkt: „Vater/Mutter/Partner/Kind hinzufügen“ (neue oder vorhandene Person).
 - **Unscharfe Daten** frei eingeben: „1922“, „4.5.1922“, „um 1900“, „vor 1750“, „zwischen 1800 und 1810“,
   Freitext. Die App erkennt das Format und zeigt, wie sie es verstanden hat.
