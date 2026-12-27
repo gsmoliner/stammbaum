@@ -138,6 +138,22 @@ function Uebersicht({ zugang, children }: { zugang: DriveZugang["ergaenzungen"];
         </Kasten>
       )}
       {children}
+      {!!stand.neuigkeiten?.length && (
+        <Kasten titel="Neu in der Familie">
+          <p className="text-muted-foreground">Das sehen Gäste auf ihrer Startseite, nur zu Personen in ihrem Link.</p>
+          <ul className="mt-2 divide-y">
+            {[...stand.neuigkeiten].reverse().map((n) => {
+              const person = baum.personen[n.personId];
+              return (
+                <li key={n.brief} className="flex flex-wrap items-center justify-between gap-2 py-1">
+                  <span className="min-w-0 wrap-break-word"><strong>{n.von}</strong> bei {person ? kurzName(person) : "gelöschter Person"}: {n.was.join(", ")}</span>
+                  <Button variant="ghost" className="px-2" disabled={arbeitet} aria-label={`Eintrag von ${n.von} entfernen`} onClick={() => void tu(() => zugang.entferneNeuigkeit(n.brief))}>Entfernen</Button>
+                </li>
+              );
+            })}
+          </ul>
+        </Kasten>
+      )}
       {erledigte.length > 0 && (
         <Kasten titel="Erledigt">
           <p className="text-muted-foreground">Hier kannst du noch 30 Tage nachlesen.</p>

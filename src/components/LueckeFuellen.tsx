@@ -1,0 +1,141 @@
+import { useId, useRef, useState, type FormEvent } from "react";
+import { DatumFeld } from "@/components/DatumFeld";
+import { Textfeld } from "@/components/Textfeld";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import type { Schlitz } from "@/lib/paket";
+import { neuesGeheimnis } from "@/lib/umschlag";
+import { schickeVorschlag, useAbsender, vorschlagsfehler } from "@/lib/vorschlag";
+import { familienVon, kurzName, partnerIn } from "@/model/abfragen";
+import { leereAntwort, type Personenantwort } from "@/model/ergaenzung";
+import { LEERE_PERSON, ROLLEN, type Rolle } from "@/model/nochjemand";
+import type { Person, Stammbaum } from "@/model/typen";
+import type { Luecke } from "@/stand/kontext";
+
+const TITEL: Record<Luecke["art"], string> = {
+  vater: "Vater eintragen", mutter: "Mutter eintragen", partner: "Partner/in eintragen", kind: "Kind eintragen", geschwister: "Geschwister eintragen",
+  geburt: "Geburt eintragen", tod: "Todestag eintragen",
+};
+
+function rollen({ art, person }: Luecke): Rolle[] {
+  if (art === "vater" || art === "mutter") return [art];
+  if (art === "partner") return person.geschlecht === "w" ? ["partner", "partnerin"] : ["partnerin", "partner"];
+  if (art === "kind") return ["tochter", "sohn"];
+  return art === "geschwister" ? ["schwester", "bruder"] : [];
+}
+
+interface Props {
+  luecke: Luecke;
+  /** Der Stammbaum, wie ihn der Eigentümer kennt. */
+  baum: Stammbaum;
+  schlitz: Schlitz;
+  onZu: () => void;
+  onFertig: () => void;
+}
+
+/** Fenster für Gäste: genau das eintragen, was an dieser Stelle fehlt. Geht als Vorschlag an den Eigentümer. */
+export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) {
+  const { art, person } = luecke;
+  const id = useId();
+  const auswahl = rollen(luecke);
+  const [rolle, setzeRolle] = useState<Rolle | "">(auswahl.length === 1 ? auswahl[0]! : "");
+  const [vorname, setzeVorname] = useState("");
+  const [nachname, setzeNachname] = useState(art === "vater" || art === "kind" || art === "geschwister" ? person.nachname : "");
+  const [datum, setzeDatum] = useState("");
+  const [tod, setzeTod] = useState("");
+  const [ort, setzeOrt] = useState("");
+  const [quelle, setzeQuelle] = useState("");
+  const [von, setzeVon] = useAbsender(baum);
+  // Selbst vorgeschlagene Partnerschaften kennt der Eigentümer noch nicht.
+  const familien = art === "kind" ? familienVon(baum, baum.personen[person.id] ?? person) : [];
+  const [familieId, setzeFamilieId] = useState(() => (luecke.familieId && baum.familien[luecke.familieId] ? luecke.familieId : (familien.at(-1)?.id ?? "")));
+  const [sendet, setzeSendet] = useState(false);
+  const [fehler, setzeFehler] = useState("");
+  const brief = useRef("");
+  const nurDatum = !auswahl.length;
+
+  const sende = async (e: FormEvent) => {
+    e.preventDefault();
+    if (nurDatum ? !datum.trim() && !ort.trim() : !vorname.trim() && !nachname.trim()) {
+      return setzeFehler(nurDatum ? "Bitte trag ein Datum oder einen Ort ein." : "Bitte trag zumindest einen Vornamen oder Nachnamen ein.");
+    }
+    if (!nurDatum && !rolle) return setzeFehler("Bitte wähle noch, wer das ist.");
+    if (!von.trim()) return setzeFehler("Bitte schreib noch deinen Namen dazu.");
+    setzeSendet(true);
+    setzeFehler("");
+    const angaben: Personenantwort = leereAntwort();
+    if (nurDatum) {
+      const [d, o] = art === "tod" ? (["sterbedatum", "sterbeort"] as const) : (["geburtsdatum", "geburtsort"] as const);
+      angaben.felder = { ...(datum.trim() && { [d]: datum.trim() }), ...(ort.trim() && { [o]: ort.trim() }) };
+    } else {
+      angaben.nochJemand = [{ ...LEERE_PERSON, rolle: rolle as Rolle, vorname: vorname.trim(), nachname: nachname.trim(), geburt: datum.trim(), tod: tod.trim(), ...(familieId && { familieId }) }];
+    }
+    try {
+      brief.current ||= neuesGeheimnis();
+      await schickeVorschlag(schlitz, brief.current, { personId: person.id, von: von.trim(), quelle: quelle.trim(), hinweis: "", angaben });
+      onFertig();
+    } catch (grund) {
+      setzeFehler(vorschlagsfehler(grund));
+      setzeSendet(false);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(offen) => !offen && onZu()}>
+      <DialogContent className="sm:max-w-xl">
+        <DialogTitle>{TITEL[art]}</DialogTitle>
+        <DialogDescription>Für {kurzName(person)}. Trag ein, was du weißt, der Rest bleibt leer.</DialogDescription>
+        <form onSubmit={(e) => void sende(e)} onChange={() => setzeFehler("")} noValidate className="grid gap-4">
+          {auswahl.length > 1 && (
+            <fieldset>
+              <legend className="mb-1.5 font-medium">Wer ist das?</legend>
+              <div className="flex flex-wrap gap-x-6">
+                {auswahl.map((r) => (
+                  <Label key={r} className="min-h-11 text-base font-normal">
+                    <input type="radio" name={`${id}-rolle`} className="size-5 accent-primary" checked={rolle === r} onChange={() => setzeRolle(r)} />
+                    {ROLLEN[r].name}
+                  </Label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {familien.length > 1 && (
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${id}-familie`}>Anderer Elternteil</Label>
+              <NativeSelect id={`${id}-familie`} value={familieId} onChange={(e) => setzeFamilieId(e.target.value)}>
+                {familien.map((f) => {
+                  const partner: Person | undefined = partnerIn(baum, f, person);
+                  return <NativeSelectOption key={f.id} value={f.id}>{partner ? kurzName(partner) : "Unbekannt"}</NativeSelectOption>;
+                })}
+              </NativeSelect>
+            </div>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {nurDatum ? (
+              <>
+                <DatumFeld beschriftung={art === "tod" ? "Sterbedatum" : "Geburtsdatum"} wert={datum} onWert={setzeDatum} />
+                <Textfeld beschriftung={art === "tod" ? "Sterbeort" : "Geburtsort"} wert={ort} onWert={setzeOrt} />
+              </>
+            ) : (
+              <>
+                <Textfeld beschriftung="Vorname" wert={vorname} onWert={setzeVorname} />
+                <Textfeld beschriftung={art === "mutter" ? "Nachname bei der Geburt" : "Nachname"} wert={nachname} onWert={setzeNachname} />
+                <DatumFeld beschriftung="Geburtsdatum" wert={datum} onWert={setzeDatum} />
+                <DatumFeld beschriftung="Sterbedatum" wert={tod} onWert={setzeTod} />
+              </>
+            )}
+            <Textfeld beschriftung="Woher weißt du das? (freiwillig)" wert={quelle} onWert={setzeQuelle} />
+            <Textfeld beschriftung="Dein Name" wert={von} onWert={setzeVon} />
+          </div>
+          <div>
+            <Button type="submit" size="lg" disabled={sendet}>{sendet ? "Wird geschickt …" : "Abschicken"}</Button>
+            <p role="alert" className="mt-2 font-medium text-destructive empty:hidden">{fehler}</p>
+            <p className="mt-2 leading-snug text-muted-foreground">Du siehst es gleich gestrichelt im Stammbaum. Alle anderen sehen es, sobald es geprüft ist. Dein Name steht dann unter „Neu in der Familie“.</p>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

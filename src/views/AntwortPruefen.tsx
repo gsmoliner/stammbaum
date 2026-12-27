@@ -9,6 +9,7 @@ import { kurzName, lebensjahre, vollerName } from "@/model/abfragen";
 import { neueId, type Urheber } from "@/model/bearbeiten";
 import { leseDatum, zeigeDatum } from "@/model/datum";
 import { FELDER, jetzigerWert, uebernimm, vorschlaege, type Ehe, type Personenantwort, type Vorschlag } from "@/model/ergaenzung";
+import { wasUebernommen } from "@/model/beitrag";
 import { ROLLEN, type NochJemand } from "@/model/nochjemand";
 import { fuegeFotosHinzu } from "@/model/fotos";
 import type { Person, Stammbaum } from "@/model/typen";
@@ -103,13 +104,15 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
   );
   const [ziele, setzeZiele] = useState<Record<string, string>>({});
   const zielVon = (personId: string, v: Vorschlag) => (v.art === "feld" ? undefined : (ziele[`${personId} ${(v.art === "name" && v.zu) || v.id}`] ?? v.ziele[0]?.wert));
+  // Ein Gast sieht den Stammbaum und hat die Lücke angetippt. Gibt es niemand Ähnlichen, genügt ein Klick zum Übernehmen.
+  const fuelltLuecke = (v: Vorschlag & { art: "nochJemand" }) => !!anfrage.vorschlag && !v.aehnliche.length && !v.wer.vertraulich && !!v.ziele[0]?.wert.startsWith("neu");
   // Vorgewählt ist nur, was eine Lücke füllt. Ein neues Kind neben vorhandenen könnte doppelt sein.
   const [an, setzeAn] = useState<ReadonlySet<string>>(
     () =>
       new Set(
         teile.flatMap(({ person, inhalt, liste }) => [
           ...liste
-            .filter((v) => v.art !== "nochJemand" && !(v.art !== "feld" && !v.ziele.length) && !jetzigerWert(anfang, person, { vorschlag: v, ziel: v.art === "feld" ? undefined : v.ziele[0]!.wert }) && !(v.art !== "feld" && v.ziele.length > 1 && v.ziele[0]!.wert.startsWith("neu")) && !(v.art === "name" && !v.zu && v.ziele.length > 1))
+            .filter((v) => v.art === "nochJemand" ? fuelltLuecke(v) : !(v.art !== "feld" && !v.ziele.length) && !jetzigerWert(anfang, person, { vorschlag: v, ziel: v.art === "feld" ? undefined : v.ziele[0]!.wert }) && !(v.art !== "feld" && v.ziele.length > 1 && v.ziele[0]!.wert.startsWith("neu")) && !(v.art === "name" && !v.zu && v.ziele.length > 1))
             .map((v) => `${person.id} ${v.id}`),
           ...inhalt.fotos.map((f) => `${person.id} ${f}`),
         ]),
@@ -118,6 +121,7 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
   // Wer Vertrauliches dazuschreibt, meint meist auch, dass es nicht jeder sehen soll.
   const [sichtbar, setzeSichtbar] = useState<Record<string, boolean>>({});
   const siehtMan = (schluessel: string, v: Vorschlag) => sichtbar[schluessel] ?? !(v.art === "nochJemand" && v.wer.vertraulich);
+  const [nennen, setzeNennen] = useState(true);
   const [fehler, setzeFehler] = useState("");
   const [wartet, setzeWartet] = useState(false);
   const schalte = (schluessel: string) => {
@@ -168,7 +172,15 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
           ),
         );
       }
-      await drive!.ergaenzungen.erledige(anfrage.geheim);
+      const von = antwort.von;
+      const was = teile.flatMap(({ person, inhalt, liste }) =>
+        wasUebernommen(
+          gewaehlteVon(person.id, liste).map((v) => ({ vorschlag: v, verborgen: !siehtMan(`${person.id} ${v.id}`, v) })),
+          bilderVon(inhalt).filter((b) => an.has(`${person.id} ${b.id}`)).length,
+        ),
+      );
+      const neu = uebernehmen && nennen && anfrage.vorschlag && von && erste && was.length > 0;
+      await drive!.ergaenzungen.erledige(anfrage.geheim, neu ? { zeit: new Date().toISOString(), von, personId: erste.id, was } : undefined);
       void navigiere(uebernehmen && erste ? `/person/${erste.id}` : "/ergaenzungen");
     } catch {
       setzeFehler(
@@ -239,6 +251,12 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
           <p className="whitespace-pre-line wrap-break-word">{antwort.hinweis}</p>
           {anfrage.vorschlag && erste && <Button asChild variant="outline" className="mt-3"><Link to={`/person/${erste.id}/bearbeiten`}>Selbst eintragen</Link></Button>}
         </section>
+      )}
+      {anfrage.vorschlag && antwort.von && (
+        <label className="mt-6 flex min-h-11 cursor-pointer items-center gap-3 leading-snug">
+          <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={nennen} onChange={(e) => setzeNennen(e.target.checked)} />
+          <span className="min-w-0 wrap-break-word">„{antwort.von}“ bei den Gästen unter „Neu in der Familie“ nennen</span>
+        </label>
       )}
       <div className="mt-6 flex flex-wrap gap-3">
         <Button size="lg" disabled={wartet || !anzahl} onClick={() => void fertig(true)}><Check aria-hidden="true" />{anzahl === 1 ? "1 Angabe übernehmen" : `${anzahl} Angaben übernehmen`}</Button>

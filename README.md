@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.84.0 | 2026-12-27 | Mitbauen im Familien-Link: Gäste tragen Fehlendes direkt im Stammbaum über das „+“ ein und sehen es gleich gestrichelt, alle anderen erst, wenn es der Eigentümer mit einem Klick übernommen hat. Bis zu 3 Fotos können mit, und „Neu in der Familie“ zeigt Gästen, was zuletzt dazugekommen ist |
 | 0.83.0 | 2026-12-27 | „Bei FamilySearch suchen“: Auf Wunsch gehen auch die Namen verstorbener Eltern und Ehepartner mit; das Häkchen ist von Anfang an aus, das Gerät merkt sich die Wahl |
 | 0.82.0 | 2026-12-27 | „Familie in Zahlen“ zeigt mehr: längste Ehen, Alter bei der Hochzeit, meiste Nachkommen, häufigste Nachnamen und Geburtsorte, Geburtstage nach Monat und kleine Rekorde; mit „Anpassen“ wählt man je Gerät, was zu sehen ist. „Fotowand“ und „Familie in Zahlen“ stehen auch am Computer im Menü unter „Zeigen und teilen“; wird es knapp, rücken die Menüzeilen zusammen, bevor etwas zuklappt |
 | 0.81.0 | 2026-12-27 | Neues Schaubild „Namen“ (Namenserbe): Wer einen Vornamen trägt, leuchtet im ganzen Stammbaum auf, Linien zeigen, wie er von Eltern, Großeltern oder Urgroßeltern weiterging; daneben alle Vornamen mit Anzahl und die verschwundenen |

@@ -23,8 +23,10 @@ const GROESSTE_BITTE = 50_000;
 const GROESSTE_ANTWORT = 8_000_000;
 /** Wer den Link hat, darf sich verbessern, aber nicht den Speicher eines Tages verbrauchen. */
 const HOECHSTENS = 20;
-/** Vorschläge aus dem Familien-Link sind nur Text. */
-const GROESSTER_BRIEF = 100_000;
+/** Vorschlag aus dem Familien-Link, mit höchstens drei verkleinerten Fotos. */
+export const GROESSTER_BRIEF = 3_000_000;
+/** Je Link und Tag. Auch wenn 30 Tage niemand abholt, bleibt der Gratis-Speicher (1 GB) so frei. */
+export const MENGE_AM_TAG = 25_000_000;
 /** Je Link und Tag, damit niemand mit dem Passwort das Tageslimit des Speichers aufbraucht. */
 export const BRIEFE_AM_TAG = 50;
 const TAG = 24 * 60 * 60;
@@ -129,13 +131,16 @@ async function familie(request: Request, kasten: Speicher, eigentuemer: () => Pr
     const zahl = `zahl:${id}:${new Date().toISOString().slice(0, 10)}`;
     const bisher = await kasten.getWithMetadata(zahl, "stream");
     await bisher.value?.cancel();
-    const mal = ((bisher.metadata as { mal?: number } | null)?.mal ?? 0) + 1;
+    const gezaehlt = bisher.metadata as { mal?: number; menge?: number } | null;
+    const mal = (gezaehlt?.mal ?? 0) + 1;
     if (mal > BRIEFE_AM_TAG) return antworte(429);
     const inhalt = await lies(request, GROESSTER_BRIEF);
     if (!inhalt) return antworte(413);
+    const menge = (gezaehlt?.menge ?? 0) + inhalt.byteLength;
+    if (menge > MENGE_AM_TAG) return antworte(429);
     await kasten.put(`brief:${id}:${brief}`, inhalt, { expirationTtl: FRIST });
     try {
-      await kasten.put(zahl, new ArrayBuffer(1), { expirationTtl: 2 * TAG, metadata: { mal } });
+      await kasten.put(zahl, new ArrayBuffer(1), { expirationTtl: 2 * TAG, metadata: { mal, menge } });
     } catch {
       // Zwei zugleich: Der Brief liegt schon da, nur gezählt ist er nicht.
     }

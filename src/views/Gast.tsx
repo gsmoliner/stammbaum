@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { holeTresor, LinkUngueltig } from "@/drive/familienlink";
+import { raeumeBeitraegeAuf, vergissBeitraege } from "@/lib/beitraege";
 import { gastAmGeraet, gastImFenster, merkeGast, vergissGast } from "@/lib/gast";
-import { entpacke, NeuereFassung, type Paket, type Schlitz } from "@/lib/paket";
+import { entpacke, NeuereFassung, type Paket } from "@/lib/paket";
 import { FalschesPasswort, oeffneTresor } from "@/lib/tresor";
 import type { Stammbaum } from "@/model/typen";
+import type { Stand } from "@/stand/kontext";
 import { Fotos } from "@/speicher/fotos";
 import { StandAnbieter } from "@/stand/StandAnbieter";
 
@@ -23,7 +25,7 @@ interface Props {
 /** Öffnet einen Familien-Link: Passwort fragen, entschlüsseln, zum Lesen anzeigen. Ohne Google-Anmeldung. */
 export function Gast({ dateiId, onVerlassen, children }: Props) {
   const navigiere = useNavigate();
-  const [offen, setzeOffen] = useState<{ baum: Stammbaum; zeit: string; fotos: Fotos; schlitz?: Schlitz }>();
+  const [offen, setzeOffen] = useState<{ baum: Stammbaum; fotos: Fotos; gast: NonNullable<Stand["gast"]> }>();
   const [passwort, setzePasswort] = useState("");
   const [merken, setzeMerken] = useState(true);
   const [wartet, setzeWartet] = useState(false);
@@ -38,7 +40,9 @@ export function Gast({ dateiId, onVerlassen, children }: Props) {
       const paket = entpacke(await oeffneTresor(tresor.current, mit));
       const bekannt = [gastImFenster(), gastAmGeraet()].find((g) => g?.dateiId === dateiId);
       merkeGast({ dateiId, passwort: mit, ich: bekannt?.ich }, dauerhaft);
-      setzeOffen({ baum: paket.baum, zeit: paket.zeit, fotos: await fotosAus(paket), schlitz: paket.schlitz });
+      const { baum, zeit, schlitz, erledigt, neuigkeiten } = paket;
+      raeumeBeitraegeAuf(erledigt);
+      setzeOffen({ baum, fotos: await fotosAus(paket), gast: { zeit, schlitz, neuigkeiten } });
       if (window.location.hash.startsWith("#/f/")) void navigiere("/", { replace: true });
     } catch (e) {
       setzeFehler(
@@ -59,9 +63,14 @@ export function Gast({ dateiId, onVerlassen, children }: Props) {
     if (bekannt) void beginn.current(bekannt.passwort!, geraet?.passwort === bekannt.passwort);
   }, [dateiId]);
 
+  const verlasse = () => {
+    vergissBeitraege();
+    vergissGast();
+    onVerlassen();
+  };
   if (offen) {
     return (
-      <StandAnbieter key={dateiId} anfang={offen.baum} fotos={offen.fotos} gast={{ zeit: offen.zeit, schlitz: offen.schlitz }} onWechsel={() => { vergissGast(); onVerlassen(); }}>
+      <StandAnbieter key={dateiId} anfang={offen.baum} fotos={offen.fotos} gast={offen.gast} onWechsel={verlasse}>
         {children}
       </StandAnbieter>
     );
@@ -88,7 +97,7 @@ export function Gast({ dateiId, onVerlassen, children }: Props) {
         <Button type="submit" size="lg" disabled={wartet}>{wartet ? "Wird geöffnet …" : "Stammbaum öffnen"}</Button>
         {fehler && <p role="alert" className="font-medium text-destructive">{fehler}</p>}
       </form>
-      <Button variant="ghost" className="mt-4 px-2" onClick={() => { vergissGast(); onVerlassen(); }}>Zum eigenen Stammbaum</Button>
+      <Button variant="ghost" className="mt-4 px-2" onClick={verlasse}>Zum eigenen Stammbaum</Button>
       <DatenschutzLink className="mt-4" />
     </main>
   );

@@ -6,10 +6,11 @@ import type { Familienlink, GeaenderteGeschichten, Linkangaben } from "@/drive/f
 import type { Sicherung } from "@/drive/sicherung";
 import type { Hinweis } from "@/gedcom/import";
 import type { Schlitz } from "@/lib/paket";
-import type { Urheber } from "@/model/bearbeiten";
+import type { Beitrag, Neuigkeit } from "@/model/beitrag";
+import type { Urheber, Verwandtschaft } from "@/model/bearbeiten";
 import type { Fundstand } from "@/model/funde";
 import type { Auftrag, Leseauftrag } from "@/model/lesung";
-import type { Stammbaum } from "@/model/typen";
+import type { Person, Stammbaum } from "@/model/typen";
 import type { Fotos } from "@/speicher/fotos";
 import type { Speicherstand } from "@/speicher/schreiber";
 
@@ -54,7 +55,9 @@ export interface DriveZugang extends Fernzustand {
     /** Holt neue Antworten aus dem Briefkasten nach Google Drive. */
     hole: () => Promise<Ergaenzungen>;
     oeffne: (geheim: string) => Promise<OffeneAntwort>;
-    erledige: (geheim: string) => Promise<void>;
+    /** `neuigkeit`: was Gäste unter „Neu in der Familie“ davon sehen. */
+    erledige: (geheim: string, neuigkeit?: Neuigkeit) => Promise<void>;
+    entferneNeuigkeit: (brief: string) => Promise<Ergaenzungen>;
     zieheZurueck: (geheim: string) => Promise<Ergaenzungen>;
   };
   /** Funde aus einer Recherche, noch nicht im Stammbaum. */
@@ -77,6 +80,24 @@ export interface DriveZugang extends Fernzustand {
   };
 }
 
+export interface Mitbauen {
+  /** Der Stammbaum ohne die eigenen Vorschläge. */
+  echt: Stammbaum;
+  /** Selbst vorgeschlagene Personen, noch nicht übernommen. */
+  eigene: ReadonlyMap<string, Beitrag>;
+  /** Fenster zum Eintragen an einer Lücke. */
+  fuelle: (luecke: Luecke) => void;
+  /** Zeigt, was der Gast zu dieser Person geschickt hat. */
+  zeige: (eigenId: string) => void;
+}
+
+/** Was an einer Stelle fehlt. */
+export interface Luecke {
+  person: Person;
+  art: Verwandtschaft | "geschwister" | "geburt" | "tod";
+  familieId?: string;
+}
+
 export interface Stand {
   baum: Stammbaum;
   /** Text der letzten Änderung, solange sie sich rückgängig machen lässt. */
@@ -95,7 +116,9 @@ export interface Stand {
   /** Erfundene Familie zum Ausprobieren; nichts davon wird gespeichert. */
   beispiel: boolean;
   /** Gesetzt, wenn jemand über den Familien-Link nur liest; `zeit` ist der Stand der Daten, `schlitz` nimmt Vorschläge an. */
-  gast?: { zeit: string; schlitz?: Schlitz };
+  gast?: { zeit: string; schlitz?: Schlitz; neuigkeiten?: Neuigkeit[] };
+  /** Nur im Stammbaum eines Gasts, der etwas vorschlagen kann: `baum` enthält dort auch, was er selbst geschickt hat. */
+  mitbauen?: Mitbauen;
   /** Zwischen Beispiel und eigenem Stammbaum wechseln. */
   wechsle: () => void;
   speicherstand: Speicherstand;

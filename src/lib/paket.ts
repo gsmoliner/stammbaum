@@ -1,4 +1,5 @@
 import { verbinde } from "@/lib/tresor";
+import type { Neuigkeit } from "@/model/beitrag";
 import type { Stammbaum } from "@/model/typen";
 
 /** Wohin Vorschläge von Gästen gehen: Kennung im Briefkasten und öffentlicher Schlüssel, mit dem nur der Eigentümer sie öffnet. */
@@ -12,6 +13,10 @@ export interface Paket {
   baum: Stammbaum;
   /** Fehlt, wenn Gäste nichts vorschlagen können. */
   schlitz?: Schlitz;
+  /** Vorschläge, über die schon entschieden ist. */
+  erledigt?: string[];
+  /** Für „Neu in der Familie“, die ältesten zuerst. */
+  neuigkeiten?: Neuigkeit[];
   /** Zeitpunkt der Erstellung. */
   zeit: string;
   fotos: Map<string, Blob>;
@@ -22,14 +27,16 @@ interface Kopf {
   zeit: string;
   baum: Stammbaum;
   schlitz?: Schlitz;
+  erledigt?: string[];
+  neuigkeiten?: Neuigkeit[];
   /** Kennung, Art und Länge in der Reihenfolge der Bilddaten. */
   fotos: [string, string, number][];
 }
 
 /** Länge des Kopfs (4 Bytes), Kopf als JSON, dann die Bilder hintereinander. */
-export async function packe({ baum, zeit, fotos, schlitz }: Paket): Promise<Uint8Array<ArrayBuffer>> {
+export async function packe({ baum, zeit, fotos, schlitz, erledigt, neuigkeiten }: Paket): Promise<Uint8Array<ArrayBuffer>> {
   const bilder = await Promise.all([...fotos].map(async ([id, b]) => [id, b.type, new Uint8Array(await b.arrayBuffer())] as const));
-  const kopf: Kopf = { schemaVersion: 1, zeit, baum, ...(schlitz && { schlitz }), fotos: bilder.map(([id, art, daten]) => [id, art, daten.length]) };
+  const kopf: Kopf = { schemaVersion: 1, zeit, baum, ...(schlitz && { schlitz }), ...(erledigt?.length && { erledigt }), ...(neuigkeiten?.length && { neuigkeiten }), fotos: bilder.map(([id, art, daten]) => [id, art, daten.length]) };
   const text = new TextEncoder().encode(JSON.stringify(kopf));
   const laenge = new Uint8Array(4);
   new DataView(laenge.buffer).setUint32(0, text.length);
@@ -50,5 +57,5 @@ export function entpacke(daten: Uint8Array<ArrayBuffer>): Paket {
     fotos.set(id, new Blob([daten.subarray(stelle, stelle + groesse)], { type: art }));
     stelle += groesse;
   }
-  return { baum: kopf.baum, zeit: kopf.zeit, fotos, ...(kopf.schlitz && { schlitz: kopf.schlitz }) };
+  return { baum: kopf.baum, zeit: kopf.zeit, fotos, ...(kopf.schlitz && { schlitz: kopf.schlitz }), ...(kopf.erledigt && { erledigt: kopf.erledigt }), ...(kopf.neuigkeiten && { neuigkeiten: kopf.neuigkeiten }) };
 }

@@ -34,7 +34,8 @@ interface Props {
 
 export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "Name eingeben …", autoFocus, merken, ohne, stammpersonZuerst, passt }: Props) {
   const stand = useContext(StandKontext);
-  const baum = vorgabe ?? stand?.baum;
+  // Wen ein Gast erst vorgeschlagen hat, der hat noch keine eigene Seite.
+  const baum = vorgabe ?? stand?.mitbauen?.echt ?? stand?.baum;
   const [gemerkt, merke] = useGemerkt("suche", "");
   const [text, setzeText] = useState(merken ? gemerkt : "");
   const [imFeld, setzeImFeld] = useState(false);
