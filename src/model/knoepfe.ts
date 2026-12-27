@@ -5,7 +5,7 @@
 export const KNOEPFE: ReadonlySet<string> = new Set([
   "Leiblich, adoptiv, Stief- oder Pflegeeltern", "Stief-, Adoptiv- und Pflegeeltern zeigen", "Weiterer Vater", "Weitere Mutter", "Weitere Eltern lösen",
   "Abbrechen", "Abschalten", "Abschicken", "Abspielen", "abwählen", "Aktualisieren", "Alle", "Alle Änderungen zeigen",
-  "Alle Bitten ansehen", "Alle Personen", "Alles herunterladen", "Alles löschen", "Alles als Text kopieren", "Endgültig löschen", "Erledigt, löschen", "Als App installieren", "Als Poster drucken",
+  "Alle Bitten ansehen", "Alle Personen", "Alles herunterladen", "Alles löschen", "Aufzeichnung löschen", "Alles als Text kopieren", "Endgültig löschen", "Erledigt, löschen", "Als App installieren", "Als Poster drucken",
   "Ältere Änderungen", "Älteste Vorfahren", "Am frühesten geboren", "Am frühesten geboren und am weitesten zurück",
   "Am weitesten zurück", "Andere Fassung laden", "Andere Person",
   "Andere Person suchen", "Anderen Namen hinzufügen", "Anderer Vorschlag", "Anderes Konto", "Änderungen",

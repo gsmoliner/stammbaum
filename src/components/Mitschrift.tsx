@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router";
-import { merke, schalteMitschrift, sende } from "@/lib/nutzung";
+import { merke, schalteMitschrift, sende, waehleStammbaum } from "@/lib/nutzung";
 import { bekannt, seitenname } from "@/model/nutzung";
 import { useStand } from "@/stand/kontext";
 
@@ -18,6 +18,12 @@ export function Mitschrift() {
     schalteMitschrift(eigener);
     return () => schalteMitschrift(false);
   }, [eigener]);
+
+  const dateiId = drive?.dateiId;
+  useEffect(() => {
+    void waehleStammbaum(dateiId);
+    return () => void waehleStammbaum(undefined);
+  }, [dateiId]);
 
   const erste = useRef(true);
   useEffect(() => {

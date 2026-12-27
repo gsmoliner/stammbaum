@@ -25,6 +25,8 @@ export interface Fernzustand {
   ganz?: true;
   /** Wem der Stammbaum gehört, wenn hier nur mitgearbeitet wird. */
   geteiltVon?: string;
+  /** Datei in der Ferne, sobald es sie gibt. */
+  dateiId?: string;
 }
 
 export interface Fernablage extends Ablage {
@@ -89,8 +91,9 @@ export class Abgleich {
     const offen = this.fern ? this.fern.baum !== this.aktuell : this.lokal.baum !== this.aktuell || this.verbindung?.lokal !== this.lokal.version;
     const { zeit, bis } = this.gesichert ?? {};
     const anzahl = offen && bis !== undefined ? this.aktuell.verlauf.filter((v) => v.zeit > bis).length : 0;
-    const { von } = this.verbindung?.geteilt ?? {};
-    return { ...this.zustand, offen, ...(von && { geteiltVon: von }), ...(anzahl && { anzahl }), ...(zeit && { gesichert: zeit }) };
+    const { dateiId, geteilt } = this.verbindung ?? {};
+    const { von } = geteilt ?? {};
+    return { ...this.zustand, offen, ...(von && { geteiltVon: von }), ...(dateiId && { dateiId }), ...(anzahl && { anzahl }), ...(zeit && { gesichert: zeit }) };
   }
 
   /** `uebernimm` tauscht den angezeigten Stammbaum gegen eine neuere Fassung aus der Ferne. */
