@@ -1,10 +1,10 @@
 import { Network, Pencil, Sprout, TreeDeciduous, UserStar, Waypoints } from "lucide-react";
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { vulgozusatz } from "@/model/abfragen";
+import { kurzName, vulgozusatz } from "@/model/abfragen";
 import { beinamen, nameMitGeburtsname } from "@/model/namen";
 import { lebensweg, schildchen, type Station } from "@/model/personenkopf";
 import type { Person } from "@/model/typen";
@@ -20,33 +20,81 @@ export function Personenkopf({ person }: { person: Person }) {
   // Der Hofname steht schon in der Überschrift; in alten Daten kommt er zusätzlich als weiterer Name vor.
   const beiname = beinamen(person).filter((n) => !person.vulgoname || n.replace(/^(vulgo|vlg\.?)\s+/i, "") !== person.vulgoname);
 
+  const kopf = useRef<HTMLElement>(null);
+  const vorbei = useVorbei(kopf);
+
   return (
-    <header data-dicht className="@container rounded-2xl border bg-linear-to-b from-accent to-card to-60% p-4 shadow-sm flach:to-30% flach:px-4 flach:py-3">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-5 @min-[38rem]:items-start @min-[38rem]:gap-x-5 @min-[38rem]:gap-y-3 flach:gap-y-1.5">
-        <div className="@min-[38rem]:row-span-2">
-          <Bildnis person={person} groesse="kopf" />
-        </div>
-        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-4">
-          <div className="min-w-0 @min-[38rem]:flex-1 @min-[38rem]:basis-64 flach:flex flach:flex-wrap flach:items-center flach:gap-x-4 flach:gap-y-1">
-            <Name person={person} />
-            <div className="mt-1 flach:mt-0 flex flex-wrap items-center gap-x-4 gap-y-2 empty:hidden">
-              {beiname.length > 0 && <p className="font-serif text-lg leading-snug text-muted-foreground italic">{beiname.join(" · ")}</p>}
-              {schild && stamm && <Schild text={schild} ziel={stamm.id === person.id ? undefined : `/verwandt/${stamm.id}/${person.id}`} className="@max-[30rem]:hidden" />}
+    <>
+      {vorbei && <Mitgehend person={person} />}
+      <header ref={kopf} data-dicht className="@container rounded-2xl border bg-linear-to-b from-accent to-card to-60% p-4 shadow-sm flach:to-30% flach:px-4 flach:py-3">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-5 @min-[38rem]:items-start @min-[38rem]:gap-x-5 @min-[38rem]:gap-y-3 flach:gap-y-1.5">
+          <div className="@min-[38rem]:row-span-2">
+            <Bildnis person={person} groesse="kopf" />
+          </div>
+          <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-4">
+            <div className="min-w-0 @min-[38rem]:flex-1 @min-[38rem]:basis-64 flach:flex flach:flex-wrap flach:items-center flach:gap-x-4 flach:gap-y-1">
+              <Name person={person} />
+              <div className="mt-1 flach:mt-0 flex flex-wrap items-center gap-x-4 gap-y-2 empty:hidden">
+                {beiname.length > 0 && <p className="font-serif text-lg leading-snug text-muted-foreground italic">{beiname.join(" · ")}</p>}
+                {schild && stamm && <Schild text={schild} ziel={stamm.id === person.id ? undefined : `/verwandt/${stamm.id}/${person.id}`} className="@max-[30rem]:hidden" />}
+              </div>
             </div>
+            <Knoepfe person={person} className="@max-[38rem]:hidden" />
           </div>
-          <Knoepfe person={person} className="@max-[38rem]:hidden" />
+          {/* Am Handy ist neben dem Bild zu wenig Platz für lange Bezeichnungen. */}
+          {schild && stamm && <Schild text={schild} ziel={stamm.id === person.id ? undefined : `/verwandt/${stamm.id}/${person.id}`} className="col-span-2 -my-1 justify-self-start @min-[30rem]:hidden" />}
+          {(weg.length > 0 || person.lebt || person.nurGeburt) && (
+            <div className="col-span-2 min-w-0 @min-[38rem]:col-span-1 @min-[38rem]:col-start-2">
+              {weg.length > 0 && <Lebensweg stationen={weg} />}
+              {(person.lebt || person.nurGeburt) && <p className="mt-3 text-muted-foreground">Hier zeigt der Link nur {person.nurGeburt ? "Name, Foto, Geburtsdatum" : "Name, Foto"} und Verwandtschaft.</p>}
+            </div>
+          )}
+          <Knoepfe person={person} className="col-span-2 *:flex-1 @min-[38rem]:hidden" />
         </div>
-        {/* Am Handy ist neben dem Bild zu wenig Platz für lange Bezeichnungen. */}
-        {schild && stamm && <Schild text={schild} ziel={stamm.id === person.id ? undefined : `/verwandt/${stamm.id}/${person.id}`} className="col-span-2 -my-1 justify-self-start @min-[30rem]:hidden" />}
-        {(weg.length > 0 || person.lebt || person.nurGeburt) && (
-          <div className="col-span-2 min-w-0 @min-[38rem]:col-span-1 @min-[38rem]:col-start-2">
-            {weg.length > 0 && <Lebensweg stationen={weg} />}
-            {(person.lebt || person.nurGeburt) && <p className="mt-3 text-muted-foreground">Hier zeigt der Link nur {person.nurGeburt ? "Name, Foto, Geburtsdatum" : "Name, Foto"} und Verwandtschaft.</p>}
-          </div>
+      </header>
+    </>
+  );
+}
+
+/** Ob die Knöpfe im Kopf nach oben aus dem Bild gerollt sind. Es gibt sie zweimal, je nach Breite ist einer ausgeblendet. */
+function useVorbei(kopf: RefObject<HTMLElement | null>): boolean {
+  const [vorbei, setzeVorbei] = useState(false);
+  useEffect(() => {
+    const oben = new Map<Element, boolean>();
+    const waechter = new IntersectionObserver(
+      (alle) => {
+        for (const e of alle) oben.set(e.target, !e.isIntersecting && e.boundingClientRect.height > 0 && e.boundingClientRect.top < RAND);
+        setzeVorbei([...oben.values()].some(Boolean));
+      },
+      // Unter der festen Zeile ganz oben ist nichts mehr zu sehen.
+      { rootMargin: `-${RAND}px 0px 0px` },
+    );
+    kopf.current?.querySelectorAll("[data-kopfknoepfe]").forEach((k) => waechter.observe(k));
+    return () => waechter.disconnect();
+  }, [kopf]);
+  return vorbei;
+}
+const RAND = 56;
+
+/** Schmale Leiste, solange der Kopf nicht zu sehen ist: wer das ist, und „Bearbeiten“. Ohne eigene Höhe, damit nichts springt. */
+function Mitgehend({ person }: { person: Person }) {
+  const { gast } = useStand();
+  const name = kurzName(person);
+  return (
+    <div className={cn("sticky top-(--kopfzeile) z-10 h-0 lg:top-[calc(var(--wegleiste)+1px)] print:hidden", gast && "max-lg:hidden")}>
+      <div data-dicht role="group" aria-label={name} className="absolute inset-x-0 top-0 flex items-center gap-3 rounded-b-xl border border-t-0 bg-card px-3 py-1.5 shadow-md max-sm:-mx-4 max-sm:rounded-none flach:py-1">
+        <Bildnis person={person} groesse="winzig" />
+        <p className="min-w-0 flex-1 truncate font-serif text-lg font-semibold">{name}</p>
+        {!gast && (
+          <Button asChild className="max-lg:px-3">
+            <Link to={`/person/${person.id}/bearbeiten`} data-knopf="Bearbeiten" aria-label={`Bearbeiten: ${name}`}><Pencil aria-hidden="true" /><span className="max-lg:hidden">Bearbeiten</span></Link>
+          </Button>
         )}
-        <Knoepfe person={person} className="col-span-2 *:flex-1 @min-[38rem]:hidden" />
+        <Button asChild variant="outline" className="border-input bg-card max-lg:hidden">
+          <Link to={`/baum/${person.id}`} data-knopf="Stammbaum" aria-label={`Stammbaum: ${name}`}><Network aria-hidden="true" />Stammbaum</Link>
+        </Button>
       </div>
-    </header>
+    </div>
   );
 }
 
@@ -74,7 +122,7 @@ function Schild({ text, ziel, className }: { text: string; ziel?: string; classN
 function Knoepfe({ person, className }: { person: Person; className?: string }) {
   const { gast } = useStand();
   return (
-    <div className={cn("flex gap-2 print:hidden", className)}>
+    <div data-kopfknoepfe className={cn("flex gap-2 print:hidden", className)}>
       {!gast && (
         <Button asChild>
           <Link to={`/person/${person.id}/bearbeiten`}><Pencil aria-hidden="true" />Bearbeiten</Link>
@@ -126,7 +174,7 @@ function Lebensweg({ stationen }: { stationen: Station[] }) {
               {/* Bei wenig Höhe neben dem Zeichen; der Hintergrund unterbricht die Linie. */}
               <p className="text-muted-foreground flach:absolute flach:top-0.5 flach:left-7 flach:bg-card flach:px-2">{s.titel}</p>
               {s.person ? (
-                <Link to={`/person/${s.person.id}`} className="-my-2.5 inline-flex min-h-11 items-center dicht:-my-1 dicht:min-h-8 font-serif text-lg leading-snug font-semibold text-primary underline decoration-1 underline-offset-4">{s.wert}</Link>
+                <Link to={`/person/${s.person.id}`} className="-my-3 inline-block py-3 dicht:-my-1.5 dicht:py-1.5 font-serif text-lg leading-snug font-semibold text-primary underline decoration-1 underline-offset-4">{s.wert}</Link>
               ) : (
                 <p className="font-serif text-lg leading-snug font-semibold">{s.wert}</p>
               )}

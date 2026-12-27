@@ -10,13 +10,13 @@ const rueckfrage = (page: Page) => page.getByRole("alertdialog", { name: "Änder
 test("von der Lebensgeschichte direkt ins Eingabefeld, vom Lebenslauf zum Abschnitt „Leben“", async ({ page }) => {
   await page.goto("./#/person/p_maria");
   await page.getByRole("link", { name: "Lebensgeschichte bearbeiten" }).click();
-  const feld = page.getByLabel("Lebensgeschichte", { exact: true });
+  const feld = page.getByRole("textbox", { name: "Lebensgeschichte" });
   await expect(feld).toBeFocused();
-  await expect(kopf(page, "Geschichte")).toBeInViewport({ ratio: 1 });
+  await expect(kopf(page, "Lebensgeschichte")).toBeInViewport({ ratio: 1 });
   await page.keyboard.type(" Nachsatz.");
   await expect(feld).toHaveValue(/ Nachsatz\.$/);
   await pruefeLesbarkeit(page);
-  await page.getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("button", { name: "Fertig", exact: true }).click();
   await expect(page.getByText(/ Nachsatz\.$/)).toBeVisible();
 
   await page.getByRole("link", { name: "Lebenslauf bearbeiten" }).click();
@@ -77,9 +77,9 @@ test("ein Doppelklick zählt einmal, außer beim Blättern", async ({ page, isMo
   await page.getByRole("button", { name: "Weiteres Ereignis" }).dblclick();
   await expect(page.locator("form fieldset")).toHaveCount(zeilen + 1);
 
-  await oeffneAbschnitt(page, "Beruf und Hobby");
+  await oeffneAbschnitt(page, "Beruf, Hobby, Religion");
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
-  await page.getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("button", { name: "Fertig", exact: true }).click();
   await expect(page).toHaveURL(/#\/person\/p_andreas$/);
   await page.getByRole("button", { name: "Zurück zu „Alle Personen“" }).dblclick();
   await expect(page).toHaveURL(/#\/personen$/);
@@ -117,7 +117,102 @@ test("die Liste zeigt, was eingetragen ist; Ereignisse kommen mit einem Knopf da
   await expect(page.getByText("Wird sofort gespeichert")).toBeVisible();
   await oeffneAbschnitt(page, "Leben");
   await expect(taufe.getByLabel("Datum")).toHaveValue("1962");
-  await page.getByRole("button", { name: "Speichern" }).click();
+  await page.getByRole("button", { name: "Fertig", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Andreas/ })).toBeVisible();
   await expect(page.getByText("Taufe", { exact: true })).toBeVisible();
+});
+
+test("mit „Weiter“ durch alle Abschnitte: jeder Schritt speichert, Rückgängig kommt auch im Formular an", async ({ page }) => {
+  await page.goto("./#/person/p_andreas/bearbeiten?abschnitt=name");
+  const weiter = page.getByRole("button", { name: /^Weiter: / });
+  await page.getByLabel("Rufname").fill("Anderl");
+  await page.getByRole("button", { name: "Anderen Namen hinzufügen" }).click();
+  await page.getByLabel("Datum", { exact: true }).fill("1990");
+  // Fehlt etwas, geht es nicht weiter, und man sieht, was.
+  await weiter.click();
+  await expect(page.getByRole("alert").filter({ hasText: "neuen Namen" })).toBeInViewport();
+  await page.getByLabel("Neuer Nachname").fill("Probename");
+  await pruefeLesbarkeit(page);
+  await weiter.click();
+  await expect(kopf(page, "Leben")).toBeFocused();
+  await expect(kopf(page, "Leben")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true })).toBeVisible();
+  // Gespeichert ist gespeichert: Weggehen fragt nicht mehr, und der neue Name steht nur einmal da.
+  await oeffneAbschnitt(page, "Name");
+  await expect(page.getByLabel("Neuer Nachname")).toHaveCount(1);
+  await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).click();
+  await expect(page.getByLabel("Neuer Nachname")).toHaveCount(0);
+  await expect(page.getByLabel("Rufname")).toHaveValue("");
+  await page.getByLabel("Rufname").fill("Anderl");
+  for (const name of ["Leben", "Familie", "Beruf, Hobby, Religion", "Fotos", "Lebensgeschichte", "Kirchenbuch", "Vertrauliches und Gäste"]) {
+    await page.getByRole("button", { name: `Weiter: ${name}` }).click();
+    await expect(kopf(page, name)).toBeInViewport({ ratio: 1 });
+  }
+  await expect(weiter).toHaveCount(0);
+  await page.getByRole("button", { name: "Abbrechen" }).click();
+  await expect(page).toHaveURL(/#\/person\/p_andreas$/);
+  await expect(page.getByText(/Anderl/).first()).toBeVisible();
+});
+
+test("Familie: fehlendes „Vater oder Mutter“ beheben, Geschwister dazu und ordnen", async ({ page, isMobile }) => {
+  await page.goto("./#/person/p_friedrich/bearbeiten?abschnitt=name");
+  await page.getByLabel("Geschlecht").selectOption({ label: "Nicht angegeben" });
+  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.goto("./#/person/p_peter/bearbeiten?abschnitt=familie");
+  const teil = page.getByRole("region", { name: "Familie", exact: true });
+  await expect(teil.getByRole("link", { name: /Friedrich.*Elternteil/ })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  const knopf = teil.getByRole("group", { name: /Vater oder Mutter\?$/ }).getByRole("button", { name: /^Vater: / });
+  if (!isMobile) expect(await knopf.evaluate((k) => getComputedStyle(k).cursor)).toBe("pointer");
+  await knopf.click();
+  await expect(teil.getByRole("link", { name: /Friedrich.*Vater/ })).toBeVisible();
+  await expect(teil.getByRole("group", { name: /Vater oder Mutter\?$/ })).toHaveCount(0);
+
+  await teil.getByRole("button", { name: "Geschwister", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Geschwister hinzufügen" });
+  await expect(dialog.getByText(/^Für .*Peter/)).toBeVisible();
+  await expect(dialog.getByLabel("Nachname")).toHaveValue("Muster");
+  await dialog.getByLabel("Vorname").fill("Quirin");
+  await pruefeLesbarkeit(page);
+  await dialog.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  const links = teil.getByRole("link", { name: /Quirin/ });
+  await expect(links).toBeVisible();
+  await teil.getByRole("button", { name: /^Geschwister ordnen: / }).click();
+  const ordnen = page.getByRole("dialog");
+  await expect(ordnen.getByRole("button", { name: /lösen/ })).toHaveCount(0);
+  await ordnen.getByRole("button", { name: /^Quirin.* nach oben/ }).click();
+  await pruefeLesbarkeit(page);
+  await ordnen.getByRole("button", { name: "Speichern" }).click();
+  await expect(ordnen).toHaveCount(0);
+});
+
+test("Personenseite: „Bearbeiten“ geht beim Rollen mit und steht bei jedem Kasten", async ({ page }) => {
+  await page.goto("./#/person/p_maria");
+  const leiste = page.getByRole("link", { name: /^Bearbeiten: Maria/ });
+  await expect(page.getByRole("link", { name: "Bearbeiten", exact: true })).toBeInViewport();
+  await expect(leiste).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(leiste).toBeInViewport({ ratio: 1 });
+  await pruefeLesbarkeit(page);
+  await leiste.click();
+  await expect(page).toHaveURL(/#\/person\/p_maria\/bearbeiten/);
+  for (const [name, abschnitt] of [["Familie bearbeiten", "Familie"], ["Beruf, Hobby, Religion bearbeiten", "Beruf, Hobby, Religion"]] as const) {
+    await page.goto("./#/person/p_maria");
+    await page.getByRole("link", { name, exact: true }).click();
+    await expect(kopf(page, abschnitt)).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("Lebensweg: Ein langer Partnername überdeckt das Hochzeitsdatum nicht", async ({ page }) => {
+  await page.goto("./#/person/p_friedrich/bearbeiten?abschnitt=name");
+  await page.getByLabel("Nachname", { exact: true }).fill("Mustermann-Beispielhuber von Probendorf am Musterberg");
+  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.goto("./#/person/p_gertrude");
+  const station = page.getByRole("list", { name: "Lebensweg" }).getByRole("listitem").filter({ hasText: "Beispielhuber" });
+  const name = station.getByRole("link");
+  const darunter = station.locator("p").last();
+  await expect(name).toBeVisible();
+  const lage = await name.evaluate((n) => ({ unten: Math.max(...[...n.getClientRects()].map((r) => r.bottom)) - parseFloat(getComputedStyle(n).paddingBottom), hoehe: n.getBoundingClientRect().height }));
+  expect(lage.hoehe).toBeGreaterThan(55);
+  expect((await darunter.boundingBox())!.y).toBeGreaterThanOrEqual(lage.unten - 1);
 });

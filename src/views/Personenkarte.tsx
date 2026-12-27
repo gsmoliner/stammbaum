@@ -50,7 +50,7 @@ export function Personenkarte() {
   // Besitz geht Gäste nichts an.
   const hoefe = gast ? [] : hofzeilen(baum, id);
   const gelesen = drive?.lesen.auftraege.some((a) => a.lesung && a.auftrag.personId === id);
-  const fotos = (!gast || person.medienIds.length > 0) && <Leiste id="fotos"><Fotoleiste person={person} titel="Fotos" /></Leiste>;
+  const fotos = (!gast || person.medienIds.length > 0) && <Leiste id="fotos"><Fotoleiste person={person} titel="Fotos" aktion={<Aendern id={id} abschnitt="fotos" name="Fotos bearbeiten" />} /></Leiste>;
   const dokumente = (!gast || !!person.dokumentIds?.length) && <Leiste id="dokumente"><Dokumente person={person} titel="Dokumente" /></Leiste>;
 
   const geschichte = (!gast || person.notiz) && (
@@ -120,6 +120,11 @@ export function Personenkarte() {
           ))}
         </dl>
       )}
+      {!gast && (
+        <div data-dicht className="-mt-2 mb-3 -ml-2 flex">
+          <Aendern id={id} abschnitt="beruf" name="Beruf, Hobby, Religion bearbeiten" text="Beruf, Hobby, Religion" className="mr-auto ml-0" />
+        </div>
+      )}
       <Ereignisliste ereignisse={person.ereignisse} />
       <Kirchenbuch person={person} />
       {drive && !drive.geteiltVon && !lebtVielleicht(person) && (
@@ -172,7 +177,7 @@ export function Personenkarte() {
       {/* Am Handy untereinander. Am PC links die Geschichte und leere Kästen zum Hinzufügen, bei kurzer Geschichte auch der
           Lebenslauf. Die letzte Zeile nimmt auf, was links länger ist. */}
       <div className={cn("mt-6 grid items-start gap-6 kompakt:mt-4 kompakt:gap-4 lg:mt-4 lg:gap-4 flach:mt-1 flach:gap-3 lg:grid-cols-[minmax(0,1fr)_23rem]", voll.kurz ? "lg:grid-rows-[auto_1fr]" : "lg:grid-rows-[auto_auto_1fr]")}>
-        <Abschnitt titel="Familie" className={links ? "lg:col-start-2" : undefined}>
+        <Abschnitt titel="Familie" aktion={!gast && <Aendern id={id} abschnitt="familie" name="Familie bearbeiten" />} className={links ? "lg:col-start-2" : undefined}>
           <Angehoerige person={person} />
         </Abschnitt>
         {links && (
@@ -212,10 +217,10 @@ function Abschnitt({ titel, aktion, className = "", children }: { titel: string;
 }
 
 /** Führt beim Bearbeiten gleich an die richtige Stelle. */
-function Aendern({ id, abschnitt, name }: { id: string; abschnitt: string; name: string }) {
+function Aendern({ id, abschnitt, name, text = "Bearbeiten", className }: { id: string; abschnitt: string; name: string; text?: string; className?: string }) {
   return (
-    <Button asChild variant="ghost" className="ml-auto px-2 text-primary has-[>svg]:px-2 print:hidden">
-      <Link to={`/person/${id}/bearbeiten?abschnitt=${abschnitt}`} aria-label={name}><Pencil aria-hidden="true" />Bearbeiten</Link>
+    <Button asChild variant="ghost" className={cn("ml-auto px-2 text-primary has-[>svg]:px-2 print:hidden", className)}>
+      <Link to={`/person/${id}/bearbeiten?abschnitt=${abschnitt}`} aria-label={name}><Pencil aria-hidden="true" />{text}</Link>
     </Button>
   );
 }

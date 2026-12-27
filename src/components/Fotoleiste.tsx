@@ -1,5 +1,5 @@
 import { ImageOff, ImagePlus } from "lucide-react";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { FotoAufnehmen } from "@/components/FotoAufnehmen";
 import { FotoDialog } from "@/components/FotoDialog";
 import { Leistenkopf } from "@/components/Leistenkopf";
@@ -14,8 +14,8 @@ import type { Medium, Person } from "@/model/typen";
 import type { Fotoeintrag } from "@/speicher/fotos";
 import { useFoto, useStand } from "@/stand/kontext";
 
-/** Fotos einer Person oder eines Hofs, antippbar, und das Hinzufügen neuer. Mit `titel` stehen die Knöpfe neben der Überschrift. */
-export function Fotoleiste({ person, hof = "", titel }: { titel?: string } & ({ person: Person; hof?: never } | { person?: never; hof: string })) {
+/** Fotos einer Person oder eines Hofs, antippbar, und das Hinzufügen neuer. Mit `titel` stehen die Knöpfe neben der Überschrift, `aktion` dahinter, sobald es Fotos gibt. */
+export function Fotoleiste({ person, hof = "", titel, aktion }: { titel?: string; aktion?: ReactNode } & ({ person: Person; hof?: never } | { person?: never; hof: string })) {
   const { baum, fotos, aendere, gast } = useStand();
   const id = useId();
   const [offenId, setzeOffenId] = useState<string>();
@@ -68,6 +68,7 @@ export function Fotoleiste({ person, hof = "", titel }: { titel?: string } & ({ 
         </label>
       </Button>
       <FotoAufnehmen onDatei={(d) => void nimm([d])} />
+      {medien.length > 0 && aktion}
     </div>
   );
 

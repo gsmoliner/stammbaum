@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Plus, Trash2, X } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Plus, Trash2, X } from "lucide-react";
 import { Fragment, useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
 import { useBlocker, useNavigate, useParams, useSearchParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -38,6 +38,8 @@ import { useStand } from "@/stand/kontext";
 import { schritteHinaus, useWeg } from "@/stand/weg";
 
 const FESTE: EreignisArt[] = ["geburt", "taufe", "tod", "begraebnis"];
+/** Was am häufigsten fehlt, zuerst. */
+const KNOPFFOLGE: EreignisArt[] = ["geburt", "tod", "taufe", "begraebnis"];
 const WEITERE: EreignisArt[] = ["firmung", "wohnort", "sonstiges"];
 
 type Zeile = Omit<Ereignis, "datum"> & { datumText: string };
@@ -61,14 +63,36 @@ type Namenszeile = {
 
 const namenszeile = ({ id, name, anlass, datum }: Namensaenderung): Namenszeile => ({ id, name, anlass: anlass ?? "", datumText: datum?.text ?? "" });
 
+const gleich = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Die Person hat sich geändert, während das Formular offen ist: durch ein Fenster darin, „Rückgängig“ oder ein anderes
+ * Gerät. Angefangenes bleibt, alles Übrige zeigt den neuen Stand.
+ */
+function zieheNach(f: Formular, anfang: Formular, neu: Formular, vorher: Person, person: Person): Formular {
+  const angaben = Object.entries(neu.person).map(([feld, wert]) => {
+    const k = feld as keyof Formular["person"];
+    return [k, gleich(f.person[k], anfang.person[k]) ? wert : f.person[k]];
+  });
+  const nimm = <K extends keyof Formular>(k: K): Formular[K] => (gleich(f[k], anfang[k]) ? neu[k] : f[k]);
+  return {
+    person: Object.fromEntries(angaben) as Formular["person"],
+    sichtbar: nimm("sichtbar"),
+    weitereNamen: nimm("weitereNamen"),
+    ereignisse: nimm("ereignisse"),
+    kirchenbuch: nimm("kirchenbuch"),
+    namen: gleich(f.namen, anfang.namen) ? neu.namen : zieheNamenNach(f.namen, vorher.namen, person.namen),
+  };
+}
+
 /** Eine Heirat, die im selben Formular eingetragen wird, ergänzt Namen; Angefangenes im Formular bleibt. */
-function zieheNach(f: Formular, alt: Namensaenderung[] = [], neu: Namensaenderung[] = []): Formular {
-  const bleibt = f.namen.flatMap((z) => {
+function zieheNamenNach(zeilen: Namenszeile[], alt: Namensaenderung[] = [], neu: Namensaenderung[] = []): Namenszeile[] {
+  const bleibt = zeilen.flatMap((z) => {
     const [vorher, jetzt] = [alt, neu].map((liste) => liste.find((n) => n.id === z.id));
-    if (JSON.stringify(vorher) === JSON.stringify(jetzt)) return z;
+    if (gleich(vorher, jetzt)) return z;
     return jetzt ? namenszeile(jetzt) : [];
   });
-  return { ...f, namen: [...bleibt, ...neu.filter((n) => !alt.some((a) => a.id === n.id)).map(namenszeile)] };
+  return [...bleibt, ...neu.filter((n) => !alt.some((a) => a.id === n.id) && !zeilen.some((z) => z.id === n.id)).map(namenszeile)];
 }
 
 function ausPerson(p: Person): Formular {
@@ -168,11 +192,15 @@ function PersonFormular({ person }: { person: Person }) {
   const fertig = useAblauf("Person bearbeiten");
   const [anfang, setzeAnfang] = useState(() => ausPerson(person));
   const [form, setzeForm] = useState(anfang);
-  const [namen, setzeNamen] = useState(person.namen);
-  if (namen !== person.namen) {
-    setzeNamen(person.namen);
-    setzeAnfang((f) => zieheNach(f, namen, person.namen));
-    setzeForm((f) => zieheNach(f, namen, person.namen));
+  const [stand, setzeStand] = useState(person);
+  /** Eben mit „Weiter“ gespeichert: Das Formular beginnt mit dem gespeicherten Stand neu. */
+  const [frisch, setzeFrisch] = useState(false);
+  if (stand !== person) {
+    const neu = ausPerson(person);
+    setzeStand(person);
+    setzeAnfang(neu);
+    setzeForm(frisch ? neu : zieheNach(form, anfang, neu, stand, person));
+    setzeFrisch(false);
   }
   const schmal = useSchmal();
   const gesucht = TEILE.find(([wert]) => wert === suche.get("abschnitt"))?.[0];
@@ -184,7 +212,7 @@ function PersonFormular({ person }: { person: Person }) {
   const [fehler, setzeFehler] = useState("");
   const [fehlerNamen, setzeFehlerNamen] = useState("");
   const [fehlerKirchenbuch, setzeFehlerKirchenbuch] = useState("");
-  const geaendert = JSON.stringify(ohneNeueLeere(form, anfang)) !== JSON.stringify(anfang);
+  const geaendert = !gleich(ohneNeueLeere(form, anfang), anfang);
 
   // Als Ref, weil direkt nach dem Speichern weggeführt wird, bevor der neue Zustand gezeichnet ist.
   const darfWeg = useRef(false);
@@ -224,6 +252,7 @@ function PersonFormular({ person }: { person: Person }) {
   const kopf = useRef<HTMLHeadingElement>(null);
   const geschichte = useRef<HTMLTextAreaElement>(null);
   const beimOeffnen = useRef(true);
+  const weitergegangen = useRef(false);
   useEffect(() => {
     const feld = beimOeffnen.current && gesucht === "geschichte" && geschichte.current;
     beimOeffnen.current = false;
@@ -233,8 +262,15 @@ function PersonFormular({ person }: { person: Person }) {
       feld.setSelectionRange(feld.value.length, feld.value.length);
       feld.scrollTop = feld.scrollHeight;
       feld.scrollIntoView({ block: "nearest" });
-    } else if (gesucht && schmal) kopf.current?.focus({ preventScroll: true });
+    } else if (gesucht && (schmal || weitergegangen.current)) kopf.current?.focus({ preventScroll: true });
+    if (weitergegangen.current) window.scrollTo({ top: 0 });
+    weitergegangen.current = false;
   }, [gesucht, schmal]);
+  const rahmen = useRef<HTMLFormElement>(null);
+  const [gemeldet, setzeGemeldet] = useState(0);
+  useEffect(() => {
+    if (gemeldet) rahmen.current?.querySelector("[role=alert]")?.scrollIntoView({ block: "center" });
+  }, [gemeldet, gesucht]);
   // Zurück statt weiter, damit das Formular nicht im Verlauf zwischen den Seiten steht.
   const zurueck = () => {
     const schritte = schritteHinaus(weg);
@@ -251,7 +287,7 @@ function PersonFormular({ person }: { person: Person }) {
   };
 
   /** Der Abschnitt, in dem noch etwas fehlt; die Meldung steht dann dort. */
-  const pruefe = (): Abschnitt | undefined => {
+  const sucheFehler = (): Abschnitt | undefined => {
     setzeFehler("");
     setzeFehlerNamen("");
     setzeFehlerKirchenbuch("");
@@ -261,13 +297,22 @@ function PersonFormular({ person }: { person: Person }) {
     }
     if (form.namen.some((n) => !n.name.trim() && (n.anlass || n.datumText.trim()))) {
       setzeFehlerNamen("Bitte den neuen Namen eingeben oder die Zeile entfernen.");
-      return "namen";
+      return "name";
     }
     if (form.kirchenbuch.some((k) => (k.link.trim() || k.titel.trim()) && !pruefeLink(k.link))) {
       setzeFehlerKirchenbuch("Bitte bei jedem Eintrag die ganze Internetadresse einfügen, zum Beispiel https://data.matricula-online.eu/…, oder ihn entfernen.");
       return "kirchenbuch";
     }
     return undefined;
+  };
+  /** Fehlt etwas, geht es dorthin statt weiter. */
+  const pruefe = (): boolean => {
+    const fehlt = sucheFehler();
+    if (!fehlt) return true;
+    // Im selben Abschnitt nicht neu aufrufen, sonst rollte die Seite von der Meldung wieder weg.
+    if (fehlt !== abschnitt) zeige(fehlt);
+    setzeGemeldet((n) => n + 1);
+    return false;
   };
   const sichere = () => {
     if (geaendert) {
@@ -280,13 +325,20 @@ function PersonFormular({ person }: { person: Person }) {
       );
     }
     fertig();
-    darfWeg.current = true;
+  };
+  const naechster = TEILE[TEILE.findIndex(([wert]) => wert === abschnitt) + 1];
+  const geheWeiter = () => {
+    if (!naechster || !pruefe()) return;
+    if (geaendert) setzeFrisch(true);
+    sichere();
+    weitergegangen.current = true;
+    zeige(naechster[0]);
   };
   const speichere = (e: FormEvent) => {
     e.preventDefault();
-    const fehlt = pruefe();
-    if (fehlt) return zeige(fehlt);
+    if (!pruefe()) return;
     sichere();
+    darfWeg.current = true;
     zurueck();
   };
   const bleibe = () => {
@@ -304,10 +356,16 @@ function PersonFormular({ person }: { person: Person }) {
     setzeForm((f) => ({ ...f, ereignisse: [...f.ereignisse, { id: neu, art, datumText: "" }] }));
     setzeNeuesEreignis(neu);
   };
+  const weiter = abschnitt && naechster && (
+    <Button type="button" size="lg" data-knopf="Weiter" onClick={geheWeiter}>
+      Weiter: {naechster[1]}
+      <ArrowRight aria-hidden="true" />
+    </Button>
+  );
   const zeilen = [...form.ereignisse].sort((a, b) => reihenfolge.indexOf(a.art) - reihenfolge.indexOf(b.art));
 
   return (
-    <form onSubmit={speichere} noValidate data-dicht className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-6 sm:px-8 lg:max-w-6xl lg:pt-5 flach:pt-3">
+    <form ref={rahmen} onSubmit={speichere} noValidate data-dicht className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-6 sm:px-8 lg:max-w-6xl lg:pt-5 flach:pt-3">
       <h1 className="text-2xl leading-tight font-semibold sm:text-3xl flach:text-2xl">{vollerName(person)} bearbeiten</h1>
 
       <div className="mt-4 mb-6 grid items-start gap-4 lg:mt-3 lg:mb-4 lg:grid-cols-[15rem_minmax(0,1fr)] flach:mt-2 flach:mb-2">
@@ -331,6 +389,10 @@ function PersonFormular({ person }: { person: Person }) {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3">
             {text("vorname", "Vorname")}
             {text("nachname", "Nachname")}
+            <Feld id={`${id}-geschlecht`} beschriftung="Geschlecht">
+              <GeschlechtWahl id={`${id}-geschlecht`} wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
+            </Feld>
+            {text("rufname", "Rufname")}
             <Feld id={`${id}-vulgoname`} beschriftung="Vulgoname (Hofname)" hinweis="Ordnet die Person dem Hof zu. Ohne „vlg.“, zum Beispiel: Lindenhofer" schwebt={!neuerHof}>
               <Input
                 id={`${id}-vulgoname`}
@@ -343,7 +405,6 @@ function PersonFormular({ person }: { person: Person }) {
               <datalist id={`${id}-hoefe`}>{hoefe.map((h) => <option key={h} value={h} />)}</datalist>
               <p role="status" className="leading-snug font-medium empty:hidden">{neuerHof && `Legt einen neuen Hof „${neuerHof}“ an.`}</p>
             </Feld>
-            {text("rufname", "Rufname")}
             <Feld id={`${id}-weitere`} beschriftung="Weitere Namen" hinweis="Zum Beispiel: geb. Beispiel" schwebt={flach || undefined}>
               <Input
                 id={`${id}-weitere`}
@@ -353,21 +414,14 @@ function PersonFormular({ person }: { person: Person }) {
                 autoComplete="off"
               />
             </Feld>
-            <div className="contents">
-              {text("titel", "Titel")}
-              <Feld id={`${id}-geschlecht`} beschriftung="Geschlecht">
-                <GeschlechtWahl id={`${id}-geschlecht`} wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
-              </Feld>
-            </div>
+            {text("titel", "Titel")}
           </div>
-        </Teil>
-
-        <Teil wert="namen" aktiv={abschnitt} kopf={kopf}>
-          {fehlerNamen && <p role="alert" className="mb-4 text-destructive">{fehlerNamen}</p>}
-          <div className="grid gap-6 lg:gap-4">
-            <p className="leading-snug text-muted-foreground">
-              Zum Beispiel nach einer Heirat, der Reihe nach. Im Stammbaum bleibt der Name von oben stehen, am besten der Geburtsname.
-            </p>
+          <section aria-labelledby={`${id}-spaeter`} className="mt-5 grid gap-4 border-t pt-4 lg:mt-4 lg:gap-3 lg:pt-3">
+            <div>
+              <h3 id={`${id}-spaeter`} className="font-serif text-lg font-semibold">Namensänderungen</h3>
+              <p className="leading-snug text-muted-foreground">Zum Beispiel nach einer Heirat, der Reihe nach. Im Stammbaum bleibt der Name von oben stehen, am besten der Geburtsname.</p>
+            </div>
+            {fehlerNamen && <p role="alert" className="text-destructive">{fehlerNamen}</p>}
             {form.namen.map((n, i) => (
               <Namensfelder
                 key={n.id}
@@ -389,7 +443,7 @@ function PersonFormular({ person }: { person: Person }) {
               <Plus aria-hidden="true" />
               Anderen Namen hinzufügen
             </Button>
-          </div>
+          </section>
         </Teil>
 
         <Teil wert="leben" aktiv={abschnitt} kopf={kopf}>
@@ -410,7 +464,7 @@ function PersonFormular({ person }: { person: Person }) {
               />
             ))}
             <div className="flex flex-wrap gap-2">
-              {FESTE.filter((art) => !form.ereignisse.some((e) => e.art === art)).map((art) => (
+              {KNOPFFOLGE.filter((art) => !form.ereignisse.some((e) => e.art === art)).map((art) => (
                 <Button key={art} type="button" variant="outline" className="border-dashed border-input bg-card" data-einmal onClick={() => fuegeHinzu(art)}>
                   <Plus aria-hidden="true" />
                   {EREIGNIS_NAMEN[art]}
@@ -526,11 +580,14 @@ function PersonFormular({ person }: { person: Person }) {
             </Feld>
           </div>
         </Teil>
+        {schmal && weiter}
       </div>
 
-      <div className="sticky bottom-(--reiter) z-10 -mx-4 mt-auto flex gap-2 border-t bg-background px-4 py-3 max-sm:*:flex-1 sm:-mx-8 sm:px-8 lg:bottom-0 lg:py-2">
-        <Button type="submit" size="lg">Speichern</Button>
-        <Button type="button" size="lg" variant="outline" className="border-input bg-card" onClick={() => (geaendert ? setzeAbbruch(true) : zurueck())}>Abbrechen</Button>
+      <div className="sticky bottom-(--reiter) z-10 -mx-4 mt-auto flex flex-wrap items-center gap-2 border-t bg-background px-4 py-3 max-sm:*:flex-1 sm:-mx-8 sm:px-8 lg:bottom-0 lg:py-2">
+        {!schmal && weiter}
+        <Button type="submit" size="lg" variant={weiter ? "outline" : "default"} className={weiter ? "border-input bg-card" : undefined}>Fertig</Button>
+        <Button type="button" size="lg" variant="ghost" onClick={() => (geaendert ? setzeAbbruch(true) : zurueck())}>Abbrechen</Button>
+        <p className="text-muted-foreground max-lg:hidden">{weiter ? "„Weiter“ und „Fertig“ speichern." : "„Fertig“ speichert."}</p>
       </div>
 
       <Rueckfrage
@@ -538,12 +595,9 @@ function PersonFormular({ person }: { person: Person }) {
         titel="Änderungen speichern?"
         text="Du hast etwas geändert, aber noch nicht gespeichert."
         onSpeichern={() => {
-          const fehlt = pruefe();
-          if (fehlt) {
-            bleibe();
-            return zeige(fehlt);
-          }
+          if (!pruefe()) return bleibe();
           sichere();
+          darfWeg.current = true;
           if (sperre.state === "blocked") return sperre.proceed();
           zurueck();
         }}
@@ -573,9 +627,10 @@ function PersonFormular({ person }: { person: Person }) {
   );
 }
 
+/** Vom Wichtigsten zum Seltensten; „Weiter“ geht in dieser Reihenfolge durch. */
 const TEILE = [
-  ["name", "Name"], ["leben", "Leben"], ["familie", "Familie"], ["geschichte", "Geschichte"], ["fotos", "Fotos"], ["beruf", "Beruf und Hobby"],
-  ["namen", "Namensänderungen"], ["kirchenbuch", "Kirchenbuch"], ["vertraulich", "Vertrauliches und Gäste"],
+  ["name", "Name"], ["leben", "Leben"], ["familie", "Familie"], ["beruf", "Beruf, Hobby, Religion"], ["fotos", "Fotos"], ["geschichte", "Lebensgeschichte"],
+  ["kirchenbuch", "Kirchenbuch"], ["vertraulich", "Vertrauliches und Gäste"],
 ] as const;
 type Abschnitt = (typeof TEILE)[number][0];
 
@@ -587,8 +642,9 @@ function kurzfassung(f: Formular, person: Person, baum: Stammbaum): Record<Absch
   const familien = familienVon(baum, person);
   const gefuellt = ({ id, art, ...rest }: Zeile) => person.ereignisse.some((e) => e.id === id) || (!!art && Object.values(rest).some((wert) => wert?.trim()));
   const ereignisse = f.ereignisse.filter(gefuellt).map((e) => EREIGNIS_NAMEN[e.art]);
+  const spaeter = f.namen.map((n) => n.name.trim()).filter(Boolean).join(", ");
   return {
-    name: [p.vorname, p.nachname].join(" ").trim(),
+    name: [[p.vorname, p.nachname].join(" ").trim(), spaeter && `später ${spaeter}`].filter(Boolean).join(", "),
     leben: [...new Set(ereignisse)].join(", "),
     familie: [
       anzahl(elternVon(baum, person).length, "Elternteil", "Eltern"),
@@ -598,7 +654,6 @@ function kurzfassung(f: Formular, person: Person, baum: Stammbaum): Record<Absch
     geschichte: p.notiz.trim().slice(0, 60),
     fotos: anzahl(person.medienIds.length, "Foto", "Fotos"),
     beruf: [p.beruf, p.hobby, p.ausbildung, p.religion].map((t) => t.trim()).filter(Boolean).join(", "),
-    namen: f.namen.map((n) => n.name.trim()).filter(Boolean).join(", "),
     kirchenbuch: anzahl(f.kirchenbuch.filter((k) => k.link.trim()).length, "Link", "Links"),
     vertraulich: [!f.sichtbar && "Für Gäste verborgen", p.vertraulich.trim() && "Notiz", p.vermoegen.trim() && "Vermögen"].filter(Boolean).join(", "),
   };
@@ -622,6 +677,7 @@ function Abschnittsliste({ aktiv, kurz, onWahl }: { aktiv?: Abschnitt; kurz: Rec
             <span className="block font-semibold">{name}</span>
             <span id={`${id}-${wert}`} aria-hidden="true" className="block truncate text-muted-foreground group-aria-[current]:text-primary-foreground">{kurz[wert] || "Noch leer"}</span>
           </span>
+          {kurz[wert] && <Check aria-hidden="true" className="size-5 shrink-0 text-primary group-aria-[current]:text-primary-foreground" />}
           <ChevronRight aria-hidden="true" className="size-5 shrink-0 lg:hidden" />
         </button>
       ))}
