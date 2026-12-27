@@ -36,7 +36,7 @@ import { hofnamen } from "@/model/hoefe";
 import { ohneVlg } from "@/model/vulgo";
 import type { Ereignis, EreignisArt, Kirchenbucheintrag, Namensaenderung, NamensAnlass, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
-import { useWeg } from "@/stand/weg";
+import { schritteHinaus, useWeg } from "@/stand/weg";
 
 const FESTE: EreignisArt[] = ["geburt", "taufe", "tod", "begraebnis"];
 const WEITERE: EreignisArt[] = ["firmung", "wohnort", "sonstiges"];
@@ -107,6 +107,17 @@ function ausPerson(p: Person): Formular {
   };
 }
 
+/** Eine eben hinzugefügte, leer gebliebene Zeile ist keine Änderung: Beim Speichern fiele sie ohnehin weg. */
+function ohneNeueLeere(f: Formular, anfang: Formular): Formular {
+  const zaehlt = <T extends { id: string }>(alt: T[], leer: (z: T) => boolean) => (z: T) => alt.some((a) => a.id === z.id) || !leer(z);
+  return {
+    ...f,
+    namen: f.namen.filter(zaehlt(anfang.namen, (n) => !n.name.trim() && !n.anlass && !n.datumText.trim())),
+    ereignisse: f.ereignisse.filter(zaehlt(anfang.ereignisse, (e) => Object.entries(e).every(([feld, wert]) => feld === "id" || feld === "art" || !wert?.trim()))),
+    kirchenbuch: f.kirchenbuch.filter(zaehlt(anfang.kirchenbuch, (k) => !k.link.trim() && !k.titel.trim())),
+  };
+}
+
 function wendeAn(p: Person, f: Formular): Person {
   const { geschlecht, vorname, nachname, ...freiwillig } = f.person;
   freiwillig.vulgoname = ohneVlg(freiwillig.vulgoname);
@@ -170,7 +181,7 @@ function PersonFormular({ person }: { person: Person }) {
   const [fehler, setzeFehler] = useState("");
   const [fehlerNamen, setzeFehlerNamen] = useState("");
   const [fehlerKirchenbuch, setzeFehlerKirchenbuch] = useState("");
-  const geaendert = JSON.stringify(form) !== JSON.stringify(anfang);
+  const geaendert = JSON.stringify(ohneNeueLeere(form, anfang)) !== JSON.stringify(anfang);
 
   // Als Ref, weil direkt nach dem Speichern weggeführt wird, bevor der neue Zustand gezeichnet ist.
   const darfWeg = useRef(false);
@@ -200,20 +211,35 @@ function PersonFormular({ person }: { person: Person }) {
   );
   const flach = useFlach();
   /** Erst nach dem Aufklappen, vorher wäre die Seite für die letzten Teile noch zu kurz. */
-  const springe = (wert: string) => {
-    setzeOffen((o) => [...new Set([...o, wert])]);
-    requestAnimationFrame(() => {
+  const rolle = (wert: string, insFeld = false) =>
+    void requestAnimationFrame(() => {
       const teil = document.querySelector<HTMLElement>(`[data-teil="${wert}"]`);
       if (!teil) return;
       void Promise.allSettled(teil.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => {
         teil.scrollIntoView({ block: "start" });
-        teil.querySelector("button")?.focus({ preventScroll: true });
+        const feld = insFeld && teil.querySelector("textarea");
+        if (!feld) return teil.querySelector("button")?.focus({ preventScroll: true });
+        // Weitergeschrieben wird am Ende.
+        feld.focus({ preventScroll: true });
+        feld.setSelectionRange(feld.value.length, feld.value.length);
+        feld.scrollTop = feld.scrollHeight;
       });
     });
+  const springe = (wert: string) => {
+    setzeOffen((o) => [...new Set([...o, wert])]);
+    rolle(wert);
   };
+  const gesucht = suche.get("abschnitt");
+  useEffect(() => {
+    if (gesucht) rolle(gesucht, gesucht === "geschichte");
+    // Nur beim Öffnen, sonst spränge die Seite beim Schreiben.
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const weg = useWeg();
   // Zurück statt weiter, damit das Formular nicht im Verlauf zwischen den Seiten steht.
-  const zurueck = () => void (weg.stelle > 0 ? navigiere(-1) : navigiere(`/person/${person.id}`, { replace: true }));
+  const zurueck = () => {
+    const schritte = schritteHinaus(weg);
+    void (schritte ? navigiere(schritte) : navigiere(`/person/${person.id}`, { replace: true }));
+  };
 
   const hochzeiten = offeneHochzeiten(baum, person);
   /** Vorgeschlagen wird die Hochzeit nur bei einem eben erst eingetragenen Namen und wenn klar ist, mit wem. */
@@ -224,22 +250,23 @@ function PersonFormular({ person }: { person: Person }) {
     return hochzeiten.offen.some((h) => h.familieId === id) ? id : "";
   };
 
-  const speichere = (e: FormEvent) => {
-    e.preventDefault();
+  /** `false`, wenn noch etwas fehlt; die Meldung steht dann beim Feld. */
+  const sichere = (): boolean => {
+    const fehlt = (abschnitt: string) => {
+      springe(abschnitt);
+      return false;
+    };
     if (!form.person.vorname.trim() && !form.person.nachname.trim()) {
       setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
-      setzeOffen((o) => [...new Set([...o, "name"])]);
-      return;
+      return fehlt("name");
     }
     if (form.namen.some((n) => !n.name.trim() && (n.anlass || n.datumText.trim()))) {
       setzeFehlerNamen("Bitte den neuen Namen eingeben oder die Zeile entfernen.");
-      setzeOffen((o) => [...new Set([...o, "namen"])]);
-      return;
+      return fehlt("namen");
     }
     if (form.kirchenbuch.some((k) => (k.link.trim() || k.titel.trim()) && !pruefeLink(k.link))) {
       setzeFehlerKirchenbuch("Bitte bei jedem Eintrag die ganze Internetadresse einfügen, zum Beispiel https://data.matricula-online.eu/…, oder ihn entfernen.");
-      setzeOffen((o) => [...new Set([...o, "kirchenbuch"])]);
-      return;
+      return fehlt("kirchenbuch");
     }
     if (geaendert) {
       aendere("Gespeichert", (stand, urheber) =>
@@ -252,7 +279,15 @@ function PersonFormular({ person }: { person: Person }) {
     }
     fertig();
     darfWeg.current = true;
-    zurueck();
+    return true;
+  };
+  const speichere = (e: FormEvent) => {
+    e.preventDefault();
+    if (sichere()) zurueck();
+  };
+  const bleibe = () => {
+    setzeAbbruch(false);
+    sperre.reset?.();
   };
 
   const reihenfolge = [...FESTE.slice(0, 2), ...WEITERE, ...FESTE.slice(2)];
@@ -325,6 +360,7 @@ function PersonFormular({ person }: { person: Person }) {
               type="button"
               variant="outline"
               className="justify-self-start border-dashed border-input bg-card"
+              data-einmal
               onClick={() => setzeForm((f) => ({ ...f, namen: [...f.namen, { id: neueId("n"), name: "", anlass: "", datumText: "" }] }))}
             >
               <Plus aria-hidden="true" />
@@ -353,6 +389,7 @@ function PersonFormular({ person }: { person: Person }) {
               type="button"
               variant="outline"
               className="justify-self-start border-dashed border-input bg-card"
+              data-einmal
               onClick={() =>
                 setzeForm((f) => ({ ...f, ereignisse: [...f.ereignisse, { id: neueId("e"), art: "wohnort", datumText: "" }] }))
               }
@@ -411,6 +448,7 @@ function PersonFormular({ person }: { person: Person }) {
               type="button"
               variant="outline"
               className="justify-self-start border-dashed border-input bg-card"
+              data-einmal
               onClick={() => setzeForm((f) => ({ ...f, kirchenbuch: [...f.kirchenbuch, { id: neueId("k"), link: "", titel: "" }] }))}
             >
               <Plus aria-hidden="true" />
@@ -472,8 +510,13 @@ function PersonFormular({ person }: { person: Person }) {
 
       <Rueckfrage
         offen={abbruch || sperre.state === "blocked"}
-        titel="Änderungen verwerfen?"
+        titel="Änderungen speichern?"
         text="Du hast etwas geändert, aber noch nicht gespeichert."
+        onSpeichern={() => {
+          if (!sichere()) return bleibe();
+          if (sperre.state === "blocked") return sperre.proceed();
+          zurueck();
+        }}
         ja="Verwerfen"
         nein="Weiter bearbeiten"
         onJa={() => {
@@ -481,10 +524,7 @@ function PersonFormular({ person }: { person: Person }) {
           darfWeg.current = true;
           zurueck();
         }}
-        onNein={() => {
-          setzeAbbruch(false);
-          sperre.reset?.();
-        }}
+        onNein={bleibe}
       />
       <Rueckfrage
         offen={loeschen}
@@ -518,7 +558,7 @@ function Sprungleiste({ onSprung }: { onSprung: (wert: string) => void }) {
 
 function Teil({ wert, titel, children }: { wert: string; titel: string; children: ReactNode }) {
   return (
-    <AccordionItem value={wert} data-teil={wert} className="rounded-xl border bg-card px-5 shadow-sm last:border-b flach:scroll-mt-[calc(var(--wegleiste)+3.25rem)] flach:px-4">
+    <AccordionItem value={wert} data-teil={wert} className="rounded-xl border bg-card px-5 shadow-sm last:border-b scroll-mt-[calc(var(--kopfzeile)+0.75rem)] lg:scroll-mt-[calc(var(--wegleiste)+0.75rem)] flach:scroll-mt-[calc(var(--wegleiste)+3.25rem)] flach:px-4">
       <AccordionTrigger className="lg:py-2.5 lg:text-lg flach:py-2">{titel}</AccordionTrigger>
       {/* Seitlicher Rand, damit der Fokusrahmen der Felder nicht abgeschnitten wird. */}
       <AccordionContent className="px-1 pt-1 pb-5 lg:pt-0.5 lg:pb-4 flach:pb-3">{children}</AccordionContent>
@@ -683,7 +723,7 @@ function EreignisFelder({ zeile, orteId, onAendern, onEntfernen }: EreignisProps
   );
 }
 
-function Rueckfrage(p: { offen: boolean; titel: string; text: string; ja: string; nein: string; onJa: () => void; onNein: () => void }) {
+function Rueckfrage(p: { offen: boolean; titel: string; text: string; ja: string; nein: string; onSpeichern?: () => void; onJa: () => void; onNein: () => void }) {
   // Auch „Ja“ schließt den Dialog. Das darf nicht als „Nein“ gelten, sonst hielte es das Zurückgehen wieder auf.
   const ja = useRef(false);
   const schliesse = (offen: boolean) => {
@@ -700,7 +740,8 @@ function Rueckfrage(p: { offen: boolean; titel: string; text: string; ja: string
         <AlertDialogFooter>
           <AlertDialogCancel>{p.nein}</AlertDialogCancel>
           <AlertDialogAction
-            variant="destructive"
+            variant={p.onSpeichern ? "ghost" : "destructive"}
+            className={p.onSpeichern && "text-destructive hover:text-destructive"}
             onClick={() => {
               ja.current = true;
               p.onJa();
@@ -708,6 +749,16 @@ function Rueckfrage(p: { offen: boolean; titel: string; text: string; ja: string
           >
             {p.ja}
           </AlertDialogAction>
+          {p.onSpeichern && (
+            <AlertDialogAction
+              onClick={() => {
+                ja.current = true;
+                p.onSpeichern!();
+              }}
+            >
+              Speichern
+            </AlertDialogAction>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

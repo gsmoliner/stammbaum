@@ -124,6 +124,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Braucht den verbundenen Briefkasten und die Einrichtung in `docs/einrichtung.md`, 2c.
 
 ### Bearbeiten
+- Auf der Personenkarte haben „Lebensgeschichte“ und „Lebenslauf“ je einen Knopf „Bearbeiten“. Er führt gleich zum Abschnitt, bei der
+  Geschichte mit dem Cursor ans Ende des Textes; ebenso „Geschichte erzählen“ und „Etwas erzählen“ unter „Erste Schritte“.
+- Wer mit ungespeicherten Änderungen weggeht, wird gefragt: „Speichern“ (Hauptknopf), „Weiter bearbeiten“ oder „Verwerfen“. Eine eben
+  hinzugefügte, leere Zeile zählt nicht als Änderung.
+- **Doppelklick zählt einmal** bei Links, „Zurück“, Aufklappern, Umschaltern und Knöpfen, die eine Zeile hinzufügen. Der zweite Klick trifft auch nichts,
+  was nach dem ersten neu an der Stelle steht. Pfeile zum Blättern und Vergrößern nehmen jeden Klick.
 - Ein Formular je Person, gegliedert in aufklappbare Abschnitte (Name · Leben · Familie · Geschichte · Fotos).
 - Am PC drei Felder nebeneinander, bei den Größen bis „Mittel“ niedrigere Felder und Knöpfe; am Handy bleiben sie groß zum Tippen.
 - Aus der Personenkarte direkt: „Vater/Mutter/Partner/Kind hinzufügen“ (neue oder vorhandene Person).

@@ -36,7 +36,7 @@ export function Wegleiste() {
   return (
     <nav aria-label="Weg" className="flex h-(--wegleiste) items-center gap-2 px-5">
       {zurueck && (
-        <Button variant="ghost" className="min-w-0 max-w-[45%] shrink justify-start px-2 text-primary schlank:h-9" aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
+        <Button variant="ghost" className="min-w-0 max-w-[45%] shrink justify-start px-2 text-primary schlank:h-9" data-einmal aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
           <ArrowLeft aria-hidden="true" />
           <span className="truncate">{zurueck.text}</span>
         </Button>
@@ -79,7 +79,7 @@ export function Handyweg({ suche }: { suche: (mitRueckweg: boolean) => ReactNode
       {(zurueck || heim) && (
         <nav aria-label="Weg" className={cn("flex items-center gap-2", zurueck && "min-w-0 flex-1")}>
           {zurueck && (
-            <Button variant="ghost" className="mr-auto -ml-2 min-w-0 shrink justify-start px-2 text-primary" aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
+            <Button variant="ghost" className="mr-auto -ml-2 min-w-0 shrink justify-start px-2 text-primary" data-einmal aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
               <ArrowLeft aria-hidden="true" />
               {/* Hier ist nur Platz für den Namen, und der ist das Wichtige. */}
               <span className="truncate">{zurueck.text.replace(/^Zurück zu( den|[mr])? ((Stammbaum|Schaubildern|Zeitleiste) von |ganzen )?/, "")}</span>

@@ -70,7 +70,7 @@ test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page
   await (await suchfeld(gast)).fill(wer);
   await gast.getByRole("option").first().click();
   await expect(gast.getByRole("heading", { name: "Lebensgeschichte" })).toBeVisible();
-  await expect(gast.getByRole("link", { name: "Bearbeiten" })).toHaveCount(0);
+  await expect(gast.getByRole("link", { name: "Bearbeiten", exact: true })).toHaveCount(0);
   await expect(gast.getByRole("button", { name: /hinzufügen|Heirat|Notiz/ })).toHaveCount(0);
   await pruefeLesbarkeit(gast);
   const person = gast.url();
@@ -130,8 +130,8 @@ test("Familien-Link folgt Änderungen nach fünf Minuten Ruhe, auch denen von an
     const vorher = fassung();
     await page.goto("./#/personen");
     await page.getByRole("main").getByRole("link", { name: new RegExp(`^${wer}`) }).first().click();
-    await page.getByRole("link", { name: "Bearbeiten" }).first().click();
-    await page.getByLabel("Lebensgeschichte").fill(text);
+    await page.getByRole("link", { name: "Bearbeiten", exact: true }).first().click();
+    await page.getByLabel("Lebensgeschichte", { exact: true }).fill(text);
     await page.getByRole("button", { name: "Speichern" }).first().click();
     await expect(page.getByRole("heading", { level: 1, name: wer })).toBeVisible();
     await expect.poll(async () => { await page.clock.fastForward(1000); return fassung(); }).not.toBe(vorher);
