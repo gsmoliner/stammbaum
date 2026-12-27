@@ -1,8 +1,8 @@
-import { Check, ImagePlus, Trash2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { DatumFeld } from "@/components/DatumFeld";
-import { FotoAufnehmen } from "@/components/FotoAufnehmen";
+import { Fotowahl, type Bilder } from "@/components/Fotowahl";
 import { HeiratsnameFeld } from "@/components/HeiratsnameFeld";
 import { NochJemandFelder } from "@/components/NochJemandFelder";
 import { Textfeld } from "@/components/Textfeld";
@@ -10,15 +10,11 @@ import { Zeilen } from "@/components/Zeilen";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { verkleinere } from "@/lib/bild";
 import { briefkasten, BriefkastenFehler } from "@/lib/briefkasten";
 import { packeAntwort } from "@/lib/ergaenzungspaket";
 import { istGeheimnis, kennungAus, oeffneBitte, versiegle } from "@/lib/umschlag";
-import { ausgefuellt, FELDER, HOECHSTENS_FOTOS, leereAntwort, type Feld, type Formular, type Formularperson, type Personenantwort } from "@/model/ergaenzung";
+import { ausgefuellt, FELDER, leereAntwort, type Feld, type Formular, type Formularperson, type Personenantwort } from "@/model/ergaenzung";
 import { nochJemandDa } from "@/model/nochjemand";
-
-type Bilder = Record<string, { blob: Blob; adresse: string }>;
-
 
 /** Seite für Verwandte: fehlende Angaben eintragen und zurückschicken. Ohne Anmeldung und ohne Einblick in den Stammbaum. */
 export function Ergaenzen({ geheim }: { geheim: string }) {
@@ -211,66 +207,6 @@ function Abschnitt({ person, erste, einzige, wert, onWert, bilder, onBilder }: A
 }
 
 const HINWEISE: Partial<Record<Feld, string>> = { wohnort: "Nur der Ort, keine Adresse", geburtsname: "Der Name vor der ersten Heirat" };
-
-function Fotowahl({ name, fotos, onFotos, bilder, onBilder }: { name: string; fotos: string[]; onFotos: (fotos: string[]) => void; bilder: Bilder; onBilder: AbschnittProps["onBilder"] }) {
-  const id = useId();
-  const [meldung, setzeMeldung] = useState("");
-  const nimm = async (dateien: File[]) => {
-    if (!dateien.length) return;
-    const passen = dateien.slice(0, HOECHSTENS_FOTOS - fotos.length);
-    setzeMeldung("Fotos werden vorbereitet …");
-    const neue: Bilder = {};
-    let nicht = 0;
-    for (const datei of passen) {
-      try {
-        const blob = await verkleinere(datei);
-        neue[`b${crypto.getRandomValues(new Uint32Array(2)).join("")}`] = { blob, adresse: URL.createObjectURL(blob) };
-      } catch {
-        nicht++;
-      }
-    }
-    onBilder((alt) => ({ ...alt, ...neue }));
-    onFotos([...fotos, ...Object.keys(neue)]);
-    setzeMeldung(nicht ? "Ein Bildformat kennt der Browser nicht." : dateien.length > passen.length ? `Höchstens ${HOECHSTENS_FOTOS} Fotos auf einmal.` : "");
-  };
-  return (
-    <div>
-      <h3 className="mb-2 text-xl font-semibold">Fotos</h3>
-      {fotos.length > 0 && (
-        <ul className="mb-3 flex flex-wrap gap-3">
-          {fotos.map((f, i) => (
-            <li key={f} className="grid justify-items-center gap-1">
-              <img src={bilder[f]?.adresse} alt={`Foto ${i + 1} zu ${name}`} className="h-32 max-w-48 rounded-lg border object-cover" />
-              <Button type="button" variant="ghost" className="px-2" aria-label={`Foto ${i + 1} entfernen`} onClick={() => onFotos(fotos.filter((x) => x !== f))}><Trash2 aria-hidden="true" />Entfernen</Button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {fotos.length < HOECHSTENS_FOTOS && (
-        <div className="flex flex-wrap gap-3">
-          <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
-            <label htmlFor={id} className="cursor-pointer">
-              <ImagePlus aria-hidden="true" />
-              Foto dazugeben
-              <input
-                id={id}
-                type="file"
-                accept="image/*"
-                multiple
-                className="sr-only"
-                // Sonst bliebe dieselbe Datei beim zweiten Mal unbemerkt.
-                onClick={(e) => (e.currentTarget.value = "")}
-                onChange={(e) => void nimm([...(e.target.files ?? [])])}
-              />
-            </label>
-          </Button>
-          <FotoAufnehmen zusatz={`zu ${name}`} onDatei={(d) => void nimm([d])} />
-        </div>
-      )}
-      <p role="status" className="mt-2">{meldung}</p>
-    </div>
-  );
-}
 
 function Seite({ titel, kopf, children }: { titel: string; kopf?: React.Ref<HTMLHeadingElement>; children: ReactNode }) {
   return (

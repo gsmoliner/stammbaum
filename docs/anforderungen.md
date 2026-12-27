@@ -165,7 +165,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Ergänzen im Stammbaum:** Für jede angeklickte Person gilt dasselbe: „+ Vater“ und „+ Mutter“, soweit sie fehlen, je
   Partnerschaft „+ Kind“ (beide Eltern gleich eingetragen), ohne Partner auch „+ Partner/in“. Nahe der Mitte stehen für
   fehlende Eltern leere Felder. Ein Hinweis erklärt das einmal je Gerät, bis zum ersten Klick auf eine Person. In der Familienansicht am Handy stehen sie unter den
-  Kindern. Gäste sehen nichts davon.
+  Kindern. Gäste sehen davon nur etwas, wenn der Link Vorschläge annimmt (siehe „Mitbauen“).
 - **Weitere Vorfahren:** Gezeichnet werden drei Generationen zurück. Wo noch jemand eingetragen ist, steht am Rand
   „weitere Vorfahren“; jeder Klick zeigt zwei Generationen mehr. „Ansicht zurücksetzen“ klappt wieder zu.
 - **Pfeile am Kästchen** zeigen, wo noch jemand eingetragen, aber nicht zu sehen ist: Eltern auf der Seite der Vorfahren,
@@ -325,10 +325,19 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Vorschläge von Gästen:** Ganz unten auf jeder Personenkarte steht eine einzige Zeile „Etwas ergänzen oder berichtigen“;
   mehr nicht, damit die Karte am Handy nicht überladen wird. Dahinter ein kurzes Formular: ein Textfeld, der eigene Name, auf
   Wunsch die Quelle. Genaue Angaben (Name, Geburt, Tod, Hochzeit, Kinder, fehlende Person, Beruf, Wohnort, Geschichte) klappen
-  einzeln auf. Nur Text, keine Fotos, keine Frage nach Krankheiten, kein Google-Konto.
+  einzeln auf, dazu bis zu 3 Fotos. Keine Frage nach Krankheiten, kein Google-Konto.
   - Der Eigentümer findet alles unter „Ergänzungen“, neu neben bisher, und übernimmt jede Angabe einzeln.
-  - Je Link abschaltbar, Voreinstellung ein. Höchstens 50 Vorschläge je Link und Tag. Ein neues Passwort sperrt auch
+  - Je Link abschaltbar, Voreinstellung ein. Höchstens 50 Vorschläge und 25 MB je Link und Tag. Ein neues Passwort sperrt auch
     Vorschläge von jenen aus, die nur das alte kennen.
+  - **Mitbauen:** Im Stammbaum steht für Gäste an den Lücken dasselbe „+“ wie beim Eigentümer (Vater, Mutter, Partner/in, Kind),
+    in der Familienansicht auch „Geschwister“, bei Verstorbenen das fehlende Geburts- oder Sterbedatum. Von Lebenden, die der Link nur mit Namen zeigt,
+    fragt er kein Datum. In einem Zweig-Link gibt es kein „+“, wo die Eltern nur abgeschnitten sind.
+  - Der eigene Eintrag steht sofort gestrichelt da, „von dir, wird geprüft“, nur auf diesem Gerät und nur in den Stammbaum-Ansichten; auf der
+    Personenkarte als Kasten. Er verschwindet, sobald der Eigentümer entschieden hat und der Link neu ist, spätestens nach 60 Tagen.
+  - Beim Eigentümer ist eine so vorgeschlagene Person schon angehakt, wenn es niemand Ähnlichen gibt und nichts Vertrauliches dabei steht.
+  - **„Neu in der Familie“** auf der Startseite der Gäste: wer bei wem welche Art von Angabe beigetragen hat, nie der Wert, nur zu Personen
+    in diesem Link, bei Lebenden mit Namen allein nur „Angaben“. Der Eigentümer kann das Nennen abwählen und Einträge unter „Ergänzungen“ entfernen.
+  - Kein gleichzeitiges Bearbeiten: Was Gäste schicken, ändert nie von selbst etwas.
   - Braucht den verbundenen Briefkasten. Schon verteilte Links bekommen die Zeile danach von selbst, ohne neue Adresse.
 
 ### Ergänzungen von Verwandten
@@ -342,7 +351,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   eingetragenen Hochzeiten einmal eigens (nicht bei Männern, nur ohne eingetragenen Namen). Voreingestellt ist „Weiß ich
   nicht“. Beim Prüfen ist er ein eigener Vorschlag und wird zur Namensänderung mit Anlass Heirat und Datum der Hochzeit.
 - **„Da fehlt noch jemand?“** Im selben Formular lassen sich fehlende nächste Verwandte vorschlagen (Geschwister, Kinder,
-  Partner, Eltern) mit Namen, Daten, „Woher weißt du das?“ und einem vertraulichen Feld. Neue Personen sind nie
+  Partner, Eltern) mit Namen, Daten, „Woher weißt du das?“ und einem vertraulichen Feld. Neue Personen sind hier nie
   vorgewählt. Die App nennt Personen, die es schon sein könnten, und lässt wählen, wohin die neue gehört.
 - Ein Kind aus einer anderen Beziehung erscheint wie jedes andere Kind, ohne Zusatz.
 - Gibt es nur an der Adresse bei Cloudflare, weil dort der Briefkasten läuft.

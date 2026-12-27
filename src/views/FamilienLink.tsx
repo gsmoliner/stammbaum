@@ -199,7 +199,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
             <Switch id="vorschlaege" checked={vorschlaege} onCheckedChange={setzeVorschlaege} />
             <Label htmlFor="vorschlaege" className="flex min-h-11 items-center text-base">Gäste können Ergänzungen vorschlagen</Label>
           </div>
-          <p>Ganz unten auf jeder Personenkarte steht dann „Etwas ergänzen oder berichtigen“. Was Gäste schicken, kommt zu dir unter „Ergänzungen“. In den Stammbaum kommt nur, was du dort übernimmst.</p>
+          <p>Im Stammbaum sehen Gäste dann „+“ an den Lücken, und ganz unten auf jeder Personenkarte steht „Etwas ergänzen oder berichtigen“, auch für Fotos. Was sie schicken, kommt zu dir unter „Ergänzungen“. In den Stammbaum kommt nur, was du dort übernimmst.</p>
           {link && vorschlaege && briefkasten && !link.schlitz && <p className="mt-2 font-medium">Der Link hat die Zeile noch nicht. Tippe unten auf „{veraendert ? "Änderungen übernehmen" : "Jetzt aktualisieren"}“.</p>}
         </Kasten>
         {vorschlaege && briefkasten === false && ergaenzungen && (

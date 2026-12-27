@@ -34,6 +34,8 @@ export interface NochJemand {
   andere: boolean;
   /** Nur für die Bearbeiter des Stammbaums. */
   vertraulich: string;
+  /** Bei einem Kind aus dem Baum heraus: in welcher Partnerschaft. */
+  familieId?: string;
 }
 
 export const LEERE_PERSON: NochJemand = { rolle: "bruder", vorname: "", nachname: "", geburt: "", tod: "", quelle: "", andere: false, vertraulich: "" };
@@ -54,11 +56,12 @@ export function liesNochJemand(o: Record<string, unknown>, text: (w: unknown, n?
     quelle: text(o.quelle),
     andere: o.andere === true,
     vertraulich: text(o.vertraulich, LAENGSTES_VERTRAULICHES),
+    ...(text(o.familieId) && { familieId: text(o.familieId) }),
   };
   return nochJemandDa(n) ? n : undefined;
 }
 
-function verwandteAls(baum: Stammbaum, person: Person, art: Art): Person[] {
+export function verwandteAls(baum: Stammbaum, person: Person, art: Art): Person[] {
   if (art === "elternteil") return elternVon(baum, person);
   if (art === "geschwister") return geschwisterVon(baum, person).map((g) => g.person);
   return familienVon(baum, person).flatMap((f) => (art === "kind" ? kinderVon(baum, f) : (partnerIn(baum, f, person) ?? [])));
@@ -121,7 +124,7 @@ function neueZiele(baum: Stammbaum, person: Person, n: NochJemand): Ziel[] {
     const gleich = { wert: "neu", name: eltern.length ? "Neu, gleiche Eltern" : "Neu, Eltern noch unbekannt" };
     return [gleich, ...(eltern.length > 1 ? eltern.map((e) => ({ wert: `neu-bei:${e.id}`, name: `Neu, nur Kind von ${kurzName(e)}` })) : [])];
   }
-  const familien = familienVon(baum, person).map((f) => {
+  const familien = familienVon(baum, person).sort((a, b) => Number(b.id === n.familieId) - Number(a.id === n.familieId)).map((f) => {
     const partner = partnerIn(baum, f, person);
     return { wert: `neu:${f.id}`, name: `Neu, Kind mit ${partner ? kurzName(partner) : "Unbekannt"}` };
   });

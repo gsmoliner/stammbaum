@@ -49,12 +49,18 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
 - Briefkasten (`functions/api/briefkasten/[[weg]].ts`, Cloudflare KV): `bitte:<Kennung>` und `antwort:<Kennung>`, beide
   verfallen nach 30 Tagen. Schreiben ohne Code geht nur zu einer offenen Bitte, höchstens 20 Mal und 8 MB.
 - **Vorschläge aus dem Familien-Link:** Je Link ein Schlitz `familie:<Kennung>` (ein Jahr, die App des Eigentümers verlängert
-  ihn monatlich), darin je Vorschlag `brief:<Kennung>:<Brief>` (30 Tage, höchstens 100 kB) und je Tag ein Zähler
-  `zahl:<Kennung>:<Datum>` (höchstens 50). Kennung und öffentlicher Schlüssel stehen verschlüsselt in `familien-link.bin`
+  ihn monatlich), darin je Vorschlag `brief:<Kennung>:<Brief>` (30 Tage, höchstens 3 MB) und je Tag ein Zähler
+  `zahl:<Kennung>:<Datum>` (höchstens 50 und zusammen 25 MB). Kennung und öffentlicher Schlüssel stehen verschlüsselt in `familien-link.bin`
   (`schlitz`), die Kennung auch in `familien-link.json`; `vorschlaege: false` dort heißt abgeschaltet.
   - `ergaenzungen.json` führt dazu `postfaecher` mit den privaten Schlüsseln. Abgeholte Briefe stehen unter `anfragen` mit
     `vorschlag: { von?, postfach }`; `geheim` ist dort die Kennung des Briefs. Die Antwort trägt zusätzlich `personId`, `von`
     und `quelle`. Alles freiwillige Felder, daher bleibt es bei `schemaVersion` 1.
+  - `neuigkeiten` in `ergaenzungen.json`: übernommene Beiträge für „Neu in der Familie“ (`brief`, `zeit`, `von`, `personId`, `was`), die
+    letzten 30. Der Link enthält sie ohne `brief`, dazu `erledigt` (Kennungen entschiedener Briefe). `beitraege` in `familien-link.json`
+    merkt, welchen Stand davon der Link kennt; weicht er ab, wird der Link erneuert.
+  - Beim Gast: `beitraege-<Datei-ID>` im `localStorage`, ohne „Auf diesem Gerät merken“ im `sessionStorage`; „Verlassen“ löscht es.
+  - `elternNichtHier` an einer Person (nur im Auszug): Die Eltern sind eingetragen, liegen aber außerhalb des Zweigs.
+  - `familieId` bei einer fehlenden Person: in welcher Partnerschaft das Kind angetippt wurde. Kommt von außen und reiht nur die Vorschläge.
   - Nach dem Abschalten nimmt der Schlitz nichts mehr an; die App leert ihn noch einen Tag lang.
 - Abholen: erst in Drive ablegen, dann im Briefkasten löschen. Damit gilt auch der Link nicht mehr.
 - Namen nach der Heirat stehen in der Antwort als `nameDanach` und `partnerDanach`; `=` heißt „Wie bisher“. Beide Felder

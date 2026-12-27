@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
 import { Gedenktage } from "@/components/Gedenktage";
 import { Logo } from "@/components/Logo";
+import { Neuigkeiten } from "@/components/Neuigkeiten";
 import { PersonenSuche } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
 import { gastImFenster, merkeIch } from "@/lib/gast";
@@ -72,6 +73,7 @@ export function Gastseite() {
           <PersonenSuche merken onWahl={(p) => void navigiere(`/person/${p.id}`)} />
         </section>
       )}
+      <Neuigkeiten />
       <Gedenktage />
     </div>
   );

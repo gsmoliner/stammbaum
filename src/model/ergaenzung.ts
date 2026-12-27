@@ -95,6 +95,8 @@ export interface Antwort {
 }
 
 export const HOECHSTENS_FOTOS = 5;
+/** Bei einem Vorschlag aus dem Familien-Link: Den Link kann jemand Fremder haben. */
+export const HOECHSTENS_FOTOS_GAST = 3;
 
 /** Bisheriger Wert eines Felds, so wie ihn der Eigentümer liest. */
 export function bisher(p: Person, feld: Feld): string | undefined {

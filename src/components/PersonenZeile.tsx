@@ -1,16 +1,27 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
+import { cn } from "@/lib/utils";
 import { kurzName, lebensjahre } from "@/model/abfragen";
 import type { Person } from "@/model/typen";
+import { StandKontext } from "@/stand/kontext";
+
+const ZEILE = "flex min-h-14 items-center gap-3 rounded-lg px-2 py-1.5 kompakt:min-h-12 kompakt:py-1 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring";
 
 /** Antippbare Zeile mit Bild, Name und Lebensjahren, `ende` steht ganz rechts. */
 export function PersonenZeile({ person, zusatz, ziel, ende }: { person: Person; zusatz?: ReactNode; ziel?: string; ende?: ReactNode }) {
+  // Beim Einlesen gibt es noch keinen geöffneten Stammbaum.
+  const mitbauen = useContext(StandKontext)?.mitbauen;
+  if (mitbauen?.eigene.has(person.id)) {
+    return (
+      <button type="button" onClick={() => mitbauen.zeige(person.id)} className={cn(ZEILE, "w-full cursor-pointer border-2 border-dashed border-baumlinie text-left")}>
+        <Bildnis person={person} />
+        <PersonenAngaben person={person} zusatz="von dir, wird geprüft" />
+      </button>
+    );
+  }
   return (
-    <Link
-      to={ziel ?? `/person/${person.id}`}
-      className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-1.5 kompakt:min-h-12 kompakt:py-1 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
-    >
+    <Link to={ziel ?? `/person/${person.id}`} className={ZEILE}>
       <Bildnis person={person} />
       <PersonenAngaben person={person} zusatz={zusatz} />
       {ende}

@@ -4,6 +4,7 @@ import { briefkasten, BriefkastenFehler } from "@/lib/briefkasten";
 import { entpackeAntwort } from "@/lib/ergaenzungspaket";
 import type { Schlitz } from "@/lib/paket";
 import { entsiegle, istGeheimnis, kennungAus, neuesGeheimnis, neuesPaar, verschliesseBitte } from "@/lib/umschlag";
+import type { Neuigkeit } from "@/model/beitrag";
 import { AndereFassung, type Antwort, type Formular, type Formularperson } from "@/model/ergaenzung";
 
 /**
@@ -45,12 +46,17 @@ export interface Postfach {
   geschlossen?: string;
 }
 
+/** Für „Neu in der Familie“; `brief` nur hier, zum Entfernen. */
+export type Beitragsvermerk = Neuigkeit & { brief: string };
+
 export interface Ergaenzungen {
   schemaVersion: 1;
   /** Zugang zum Briefkasten, derselbe wie in den Einstellungen bei Cloudflare. */
   code?: string;
   anfragen: Anfrage[];
   postfaecher?: Postfach[];
+  /** Übernommene Vorschläge von Gästen, die ältesten zuerst. */
+  neuigkeiten?: Beitragsvermerk[];
 }
 
 export interface NeueAnfrage {
@@ -247,8 +253,25 @@ export async function oeffne(ordner: string, geheim: string): Promise<OffeneAntw
   return { anfrage, ...entpackeAntwort(daten) };
 }
 
-export const erledige = (ordner: string, geheim: string) =>
-  aendere(ordner, (stand) => mitAnfrage(stand, geheim, { erledigt: new Date().toISOString() }));
+/** So viele Beiträge zeigt der Link höchstens. */
+const NEUIGKEITEN = 30;
+
+export const erledige = (ordner: string, geheim: string, neuigkeit?: Neuigkeit) =>
+  aendere(ordner, (stand) => ({
+    ...mitAnfrage(stand, geheim, { erledigt: new Date().toISOString() }),
+    ...(neuigkeit && { neuigkeiten: [...(stand.neuigkeiten ?? []).filter((n) => n.brief !== geheim), { ...neuigkeit, brief: geheim }].slice(-NEUIGKEITEN) }),
+  }));
+
+export const entferneNeuigkeit = (ordner: string, brief: string) =>
+  aendere(ordner, (stand) => ({ ...stand, neuigkeiten: stand.neuigkeiten?.filter((n) => n.brief !== brief) }));
+
+/** Was der Link den Gästen über ihre Vorschläge sagt. */
+export function rueckmeldung({ anfragen, neuigkeiten = [] }: Ergaenzungen) {
+  const erledigt = anfragen.filter((a) => a.vorschlag && a.erledigt).map((a) => a.geheim);
+  // Daran ist zu erkennen, ob ein Link veraltet ist.
+  const stempel = [erledigt.length, erledigt.at(-1), neuigkeiten.length, neuigkeiten.at(-1)?.brief].join(" ");
+  return { erledigt, neuigkeiten, stempel };
+}
 
 export async function zieheZurueck(ordner: string, geheim: string): Promise<Ergaenzungen> {
   const { code } = await lade(ordner);

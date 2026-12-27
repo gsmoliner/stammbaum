@@ -3,6 +3,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Dokumente } from "@/components/Dokumente";
+import { EigeneBeitraege } from "@/components/EigeneBeitraege";
 import { FamilysearchSuche } from "@/components/FamilysearchSuche";
 import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
@@ -216,6 +217,7 @@ export function Personenkarte() {
         </Abschnitt>
       </div>
 
+      <EigeneBeitraege person={person} className="mt-6 kompakt:mt-4" />
       {/* Bewusst nur eine Zeile ganz unten: Die Karte ist am Handy zum Lesen da. */}
       {gast?.schlitz && (
         <p className="mt-4 text-center print:hidden">

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { BRIEFE_AM_TAG, onRequest } from "../../functions/api/briefkasten/[[weg]]";
+import { BRIEFE_AM_TAG, GROESSTER_BRIEF, MENGE_AM_TAG, onRequest } from "../../functions/api/briefkasten/[[weg]]";
 import { CODE, FalscherSpeicher } from "../kasten";
 import { entpackeAntwort, packeAntwort } from "@/lib/ergaenzungspaket";
 import { entsiegle, istGeheimnis, kennungAus, neuesGeheimnis, neuesPaar, oeffneBitte, UmschlagDefekt, verschliesseBitte, versiegle } from "@/lib/umschlag";
@@ -116,7 +116,7 @@ test("Schlitz eines Familien-Links: viele werfen ein, nur der Eigentümer holt a
   expect(await status("PUT", schlitz, { code: CODE })).toBe(204);
   expect(await status("PUT", `${schlitz}/${brief(1)}`, { inhalt: "eins" })).toBe(204);
   expect(await status("PUT", `${schlitz}/${brief(2)}`, { inhalt: "zwei" })).toBe(204);
-  expect(await status("PUT", `${schlitz}/${brief(3)}`, { inhalt: "x".repeat(100_001) })).toBe(413);
+  expect(await status("PUT", `${schlitz}/${brief(3)}`, { inhalt: "x".repeat(GROESSTER_BRIEF + 1) })).toBe(413);
   for (const weg of [schlitz, `${schlitz}/${brief(1)}`]) for (const methode of ["GET", "DELETE"]) expect(await status(methode, weg)).toBe(401);
   expect(await (await rufe("GET", schlitz, { code: CODE })).json()).toEqual([brief(1), brief(2)]);
   expect(await (await rufe("GET", `${schlitz}/${brief(1)}`, { code: CODE })).text()).toBe("eins");
@@ -130,6 +130,17 @@ test("Schlitz eines Familien-Links: viele werfen ein, nur der Eigentümer holt a
   expect(await status("DELETE", schlitz, { code: CODE })).toBe(204);
   expect(await status("PUT", `${schlitz}/${brief(99)}`, { inhalt: "x" })).toBe(404);
   expect(await status("GET", `${schlitz}/${brief(2)}`, { code: CODE })).toBe(200);
+});
+
+test("Vorschläge mit Fotos: je Link und Tag nur eine begrenzte Menge", async () => {
+  const { rufe } = kasten();
+  const schlitz = `/familie/${ID}`;
+  await rufe("PUT", schlitz, { code: CODE });
+  const gross = "x".repeat(GROESSTER_BRIEF);
+  const status = [];
+  for (let i = 0; i <= Math.floor(MENGE_AM_TAG / GROESSTER_BRIEF); i++) status.push((await rufe("PUT", `${schlitz}/${String(i).padStart(22, "0")}`, { inhalt: gross })).status);
+  expect(status.at(-1)).toBe(429);
+  expect(status.slice(0, -1).every((s) => s === 204)).toBe(true);
 });
 
 test("Vorschlag aus dem Familien-Link: Namen berichtigen, Absender und Quelle, nichts Fremdes", () => {
