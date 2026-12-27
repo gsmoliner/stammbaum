@@ -298,3 +298,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-27 | Ändert sich die Person, während das Formular offen ist, übernimmt es alles, was dort nicht angefangen ist | Sonst stünde nach „Weiter“ und „Rückgängig“ noch das Zurückgenommene im Formular. |
 | 2026-12-27 | In der Familie ein Fenster je Thema statt eines für alles | Die langen Beschriftungen sagten nicht, was sich öffnet, und „Lösen“ stand neben Heirat und Notiz. |
 | 2026-12-27 | Die Hand als Mauszeiger kommt aus einer Regel in `src/index.css` | Tailwind zeigt bei Knöpfen den Pfeil; einzeln gesetzt, fehlte sie bei den meisten. |
+| 2026-12-27 | „Familientisch“ wieder entfernt | Der Verwalter fand ihn ohne Nutzen. Alte Links öffnen den Fächer derselben Person. |

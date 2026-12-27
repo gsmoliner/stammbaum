@@ -230,7 +230,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Schaubilder** (so heißt der Menüpunkt), beginnt mit dem **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
   - Über jedem steht dieselbe Zeile wie beim Stammbaum: Umschalter, „von [Name]“ grün hinterlegt, Zahl der Generationen
     oder Plätze (bei „Namen“: welche Vornamen zählen), „Andere Person“, „Drucken“. Beim Wechseln ändert nichts davon seinen Platz, Hinweise stehen unter dem Bild.
-    Am Handy nennt ein Knopf das gewählte Schaubild und öffnet die Auswahl aller acht.
+    Am Handy nennt ein Knopf das gewählte Schaubild und öffnet die Auswahl aller sieben.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
     die väterliche Seite links und die mütterliche rechts. Am Handy hochkant: das Paar links untereinander, alle
     Vorfahren rechts davon.
@@ -247,10 +247,6 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     mit Abspielen stellt alle auf dasselbe Alter. Jede Karte nennt das Jahr, ob verheiratet, verwitwet oder geschieden,
     Kinder und Eltern und was gerade in diesem Lebensjahr geschah, darunter das ganze Leben als Strich. Verstorbene
     verblassen. Fehlt der Tod, endet die Karte beim letzten bekannten Ereignis; ohne Geburtsjahr fehlt sie.
-  - **Familientisch:** Regler über die Jahre; die 8 bis 32 nächsten Verwandten, die laut Stammbaum in dem Jahr lebten,
-    sitzen mit ihrem Alter an einer Tafel, Familien nebeneinander in einer Farbe, Kinder auf kleineren Stühlen. Wer in
-    dem Jahr gestorben ist, hat einen leeren Stuhl. Bei wem nicht bekannt ist, ob er noch lebte, der sitzt nicht dabei,
-    ein Satz nennt die Zahl.
   - **Namen („Namenserbe“):** der ganze Stammbaum als blasse Punkte, die Ältesten oben. Wer den gewählten Vornamen trägt,
     leuchtet auf; eine volle Linie führt von Vater oder Mutter gleichen Namens herab, eine gestrichelte von Großeltern
     oder Urgroßeltern. Daneben alle Vornamen mit Anzahl und die verschwundenen (seit 60 Jahren kein Kind mehr). Es zählt

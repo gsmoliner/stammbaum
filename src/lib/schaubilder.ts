@@ -1,10 +1,8 @@
-import { Cake, ChartNoAxesGantt, Fan, Hourglass, ListTree, Signature, Utensils, Waves, type LucideIcon } from "lucide-react";
+import { Cake, ChartNoAxesGantt, Fan, Hourglass, ListTree, Signature, Waves, type LucideIcon } from "lucide-react";
 
 /** Bilder auf einer verschiebbaren Fläche. */
 export type Flaechenart = "faecher" | "leiter" | "doppel" | "leben" | "herkunft";
-/** Ansichten mit einem Regler für Alter oder Jahr. */
-export type Reglerart = "alter" | "tisch";
-export type Art = Flaechenart | Reglerart | "namen";
+export type Art = Flaechenart | "alter" | "namen";
 
 /** Alle Schaubilder in der Reihenfolge der Knöpfe. */
 export const SCHAUBILDER: { art: Art; name: string; Symbol: LucideIcon }[] = [
@@ -14,7 +12,6 @@ export const SCHAUBILDER: { art: Art; name: string; Symbol: LucideIcon }[] = [
   { art: "doppel", name: "Doppelfächer", Symbol: Hourglass },
   { art: "leben", name: "Lebenslinien", Symbol: ChartNoAxesGantt },
   { art: "alter", name: "Im gleichen Alter", Symbol: Cake },
-  { art: "tisch", name: "Familientisch", Symbol: Utensils },
   { art: "namen", name: "Namen", Symbol: Signature },
 ];
 

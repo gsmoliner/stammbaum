@@ -26,7 +26,6 @@ import type { Person, Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt, useMerkzettel } from "@/stand/weg";
-import { Familientafel } from "@/views/Familientafel";
 import { ImGleichenAlter } from "@/views/ImGleichenAlter";
 import { Vornamen } from "@/views/Vornamen";
 
@@ -43,14 +42,12 @@ export function Faecher() {
   const [suche] = useSearchParams();
   // Bis 0.71.0 gab es statt des Doppelfächers den Stern; alte Lesezeichen sollen weiter passen.
   const gewuenscht = suche.get("art") === "stern" ? "doppel" : suche.get("art");
-  // Auch „ring“ und „ringe“ gibt es seit 0.75.0 nicht mehr, dafür kommt der Fächer.
+  // Auch „ring“ und „ringe“ (bis 0.74.0) und „tisch“ (bis 0.97.0) gibt es nicht mehr, dafür kommt der Fächer.
   const art = SCHAUBILDER.find((a) => a.art === gewuenscht)?.art ?? "faecher";
-  // Hier gemerkt, damit Alter und Jahr bleiben, wenn jemand anderer in die Mitte kommt.
+  // Hier gemerkt, damit das Alter bleibt, wenn jemand anderer in die Mitte kommt.
   const [alter, setzeAlter] = useGemerkt("alter", 30);
-  const [jahr, setzeJahr] = useGemerkt("jahr", 1950);
   if (!person) return <NichtGefunden />;
   if (art === "alter") return <ImGleichenAlter key={id} person={person} alter={alter} onAlter={setzeAlter} />;
-  if (art === "tisch") return <Familientafel key={id} person={person} jahr={jahr} onJahr={setzeJahr} />;
   if (art === "namen") return <Vornamen key={id} person={person} />;
   return <Bild key={`${id} ${art}`} person={person} art={art} />;
 }

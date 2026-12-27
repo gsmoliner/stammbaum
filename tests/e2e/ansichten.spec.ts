@@ -29,7 +29,6 @@ const SEITEN = {
   Lebenslinien: "./#/faecher/p_karl?art=leben",
   Herkunft: "./#/faecher/p_peter?art=herkunft",
   "Im gleichen Alter": "./#/faecher/p_peter?art=alter",
-  Familientisch: "./#/faecher/p_peter?art=tisch",
   Namenserbe: "./#/faecher/p_peter?art=namen",
   Zeitleiste: "./#/zeitleiste/p_friedrich",
   Diashow: "./#/diashow/p_friedrich",
@@ -811,14 +810,10 @@ test("Im gleichen Alter: der Regler stellt alle auf dasselbe Alter, die nächste
   await expect(regler).toHaveValue("40");
 });
 
-test("Familientisch: nur wer in dem Jahr lebte, sitzt am Tisch", async ({ page }) => {
+test("Familientisch gibt es nicht mehr: Der alte Link öffnet den Fächer derselben Person", async ({ page }) => {
   await page.goto("./#/faecher/p_karl?art=tisch");
-  const regler = page.getByRole("slider", { name: "Jahr" });
-  await regler.fill("1941");
-  await expect(page.getByRole("button", { name: /^Johann Muster, 7[23] Jahre, Vater, in diesem Jahr gestorben/ })).toBeVisible();
-  await regler.fill("1942");
-  await expect(page.getByRole("button", { name: /^Johann Muster, .*Vater/ })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^Karl Muster, 45 Jahre/ })).toBeVisible();
+  await expect(page.getByRole("group", { name: /^Fächer der Vorfahren/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Vorfahren von Karl Muster" })).toBeVisible();
 });
 
 test("Namenserbe: von wem jemand den Namen hat, Suche und Umschalter", async ({ page }) => {
@@ -834,7 +829,7 @@ test("Namenserbe: von wem jemand den Namen hat, Suche und Umschalter", async ({ 
 });
 
 test("Schaubilder am Handy: Auswahl in einer Zeile, alles über den Reitern, beim Wechseln springt nichts", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "Am PC stehen alle acht Knöpfe in der Zeile.");
+  test.skip(!isMobile, "Am PC stehen alle sieben Knöpfe in der Zeile.");
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("./#/faecher/p_friedrich");
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -842,7 +837,7 @@ test("Schaubilder am Handy: Auswahl in einer Zeile, alles über den Reitern, bei
   const lage = () => kopf.evaluate((k) => JSON.stringify([...k.querySelectorAll("button, select, h1"), k].map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y, r.width, r.height].map(Math.round))));
   const anfang = await lage();
   const reiter = (await page.getByRole("navigation", { name: "Hauptmenü" }).filter({ visible: true }).boundingBox())!.y;
-  for (const name of ["Leiter", "Herkunft", "Doppelfächer", "Lebenslinien", "Im gleichen Alter", "Familientisch", "Namen", "Fächer"]) {
+  for (const name of ["Leiter", "Herkunft", "Doppelfächer", "Lebenslinien", "Im gleichen Alter", "Namen", "Fächer"]) {
     await waehleSchaubild(page, name);
     await expect.poll(lage).toBe(anfang);
     const bild = page.getByRole("group", { name: /mit der Maus oder dem Finger verschiebbar$/ });
@@ -863,7 +858,7 @@ test("Schaubilder: beim Wechseln bleiben alle Knöpfe und das Bild an ihrem Plat
     await page.setViewportSize({ width: breite, height: 860 });
     await page.goto("./#/faecher/p_friedrich");
     const knoepfe = page.getByRole("group", { name: "Darstellung" }).getByRole("button");
-    await expect(knoepfe).toHaveCount(8);
+    await expect(knoepfe).toHaveCount(7);
     const lage = () =>
       page.locator("[data-baumleiste]").evaluate((kopf) => {
         const stellen = [...kopf.querySelectorAll("button, select, h1"), kopf].map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y, r.width, r.height].map(Math.round));
