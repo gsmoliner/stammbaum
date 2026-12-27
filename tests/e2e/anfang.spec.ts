@@ -114,3 +114,10 @@ test("ein eingelesener Stammbaum zeigt nichts davon von selbst", async ({ page }
   await expect(page.getByText(/um Verwandte hinzuzufügen/).or(page.getByRole("navigation", { name: "Ansicht" })).first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Kurzer Hinweis" })).toBeHidden();
 });
+
+test("Höfe: Ohne einen einzigen Hof steht dort, wie einer entsteht", async ({ page }) => {
+  await beginne(page);
+  await page.goto("./#/hoefe");
+  await expect(titel(page, "Höfe")).toBeVisible();
+  await expect(page.getByText(/^Hier erscheint jeder Hof/)).toBeVisible();
+});

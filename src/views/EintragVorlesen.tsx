@@ -389,7 +389,7 @@ function Antwort({ person, auftrag, lesen }: { person: Person; auftrag: Leseauft
             felder={felder}
             auswahl={auswahl}
             onAuswahl={waehle}
-            className="sticky top-[calc(var(--wegleiste)+3.25rem)] z-10 rounded-b-lg bg-card pb-2 max-lg:-mx-3 max-lg:px-3 lg:top-[calc(var(--wegleiste)+1rem)] max-lg:[@media(height<40rem)]:static"
+            className="sticky top-(--kopfzeile) z-10 rounded-b-lg bg-card pb-2 max-lg:-mx-3 max-lg:px-3 lg:top-[calc(var(--wegleiste)+1rem)] max-lg:[@media(height<40rem)]:static"
           />
         )}
         {/* Mit der Tastatur Angesprungenes darf nicht unter dem stehenden Foto landen. */}

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useState, type CSSProperties } from "react";
 import type { Abschnitt, Hofansicht } from "@/model/hoefe";
 
 /** Auch bei Farbfehlsichtigkeit unterscheidbar; `schrift` steht darauf, gleich in allen Farbprofilen. */
@@ -32,17 +32,17 @@ export function zeitachse(hoefe: Hofansicht[]): Zeitachse | undefined {
 
 /** Breite in Punkten und Schriftgröße, damit nur Namen auf dem Band stehen, die auch hineinpassen. */
 export function useBreite() {
-  const ref = useRef<HTMLDivElement>(null);
+  // Als Zustand statt als Ref: Ohne Höfe gibt es das Element nicht, und es kann später dazukommen.
+  const [feld, ref] = useState<HTMLDivElement | null>(null);
   const [mass, setzeMass] = useState({ breite: 0, schrift: 16 });
   useLayoutEffect(() => {
-    const miss = () => {
-      if (ref.current) setzeMass({ breite: ref.current.clientWidth, schrift: parseFloat(getComputedStyle(ref.current).fontSize) });
-    };
+    if (!feld) return;
+    const miss = () => setzeMass({ breite: feld.clientWidth, schrift: parseFloat(getComputedStyle(feld).fontSize) });
     miss();
     const waechter = new ResizeObserver(miss);
-    waechter.observe(ref.current!);
+    waechter.observe(feld);
     return () => waechter.disconnect();
-  }, []);
+  }, [feld]);
   return { ref, ...mass };
 }
 

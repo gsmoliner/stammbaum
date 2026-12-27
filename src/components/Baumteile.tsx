@@ -426,15 +426,15 @@ const Musterlinie = ({ art }: { art: Zeichenart }) => (
 
 type Zoom = Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin">;
 
-/** Größer, kleiner, zurück zum Anfang. `unter`: am Handy unter dem Bild statt darin, damit nichts verdeckt ist. */
-export function Zoomleiste({ vergroessere, passeEin, unter }: Zoom & { unter?: boolean }) {
+/** Größer, kleiner, zurück zum Anfang. */
+export function Zoomleiste({ vergroessere, passeEin }: Zoom) {
   return (
-    <div className={cn(!unter && "absolute bottom-3 left-3", "flex cursor-default print:hidden overflow-hidden rounded-xl border border-input bg-card shadow-sm")}>
+    <div className="absolute bottom-3 left-3 flex cursor-default print:hidden overflow-hidden rounded-xl border border-input bg-card shadow-sm">
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Button>
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Button>
       <Button variant="ghost" className="rounded-none border-l border-border px-4" aria-label="Ansicht zurücksetzen" onClick={passeEin}>
         <RotateCcw aria-hidden="true" />
-        {!unter && "Ansicht zurücksetzen"}
+        Ansicht zurücksetzen
       </Button>
     </div>
   );

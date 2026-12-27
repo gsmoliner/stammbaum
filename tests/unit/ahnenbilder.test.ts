@@ -49,3 +49,17 @@ test("Doppelfächer: Vorfahren oben, Nachkommen unten, vollständig und ohne Üb
   expect(mitte("p_karljun")).toBeLessThan(mitte("p_friedrich"));
   expect(berechneDoppelfaecher({ ...baum, familien: {} }, p("p_karl"), 6)).toMatchObject({ unten: [], radius: { unten: 98 } });
 });
+
+test("Leiter hochkant: niemand fehlt, nichts überlappt, halb so breit, Eltern immer rechts", () => {
+  for (const [person, partner] of [[p("p_peter"), undefined], [p("p_friedrich"), partnerVon(baum, p("p_friedrich"))[0]]] as const) {
+    const quer = berechneLeiter(baum, person, partner, 4);
+    const hoch = berechneLeiter(baum, person, partner, 4, true);
+    expect(hoch.schilder.map((s) => s.person.id).sort()).toEqual(quer.schilder.map((s) => s.person.id).sort());
+    expect(hoch.linien).toHaveLength(quer.linien.length);
+    expect(hoch.rahmen.breite).toBeLessThan(quer.rahmen.breite);
+    expect(hoch.rahmen.x).toBe(-SCHILD.breite / 2);
+    for (const [i, a] of hoch.schilder.entries()) {
+      for (const b of hoch.schilder.slice(i + 1)) expect(Math.abs(a.x - b.x) >= SCHILD.breite || Math.abs(a.y - b.y) >= SCHILD.hoehe).toBe(true);
+    }
+  }
+});

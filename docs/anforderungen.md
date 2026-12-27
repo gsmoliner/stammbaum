@@ -12,7 +12,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ## Bedienung und Gestaltung
 - **PC zuerst:** Seitenleiste links (Navigation), Inhalt in der Mitte, Details rechts (ein- und ausklappbar).
 - **Handy:** eine Spalte, untere Navigationsleiste mit höchstens 4 Punkten (Start, Baum, Personen, Mehr).
-  Baumansichten am Handy nur ansehen, nicht bearbeiten.
+  Baumansichten am Handy nur ansehen, nicht bearbeiten. Oben eine einzige Zeile: „Zurück“ mit Ziel, Stammperson,
+  Lupe und Speicher-Ampel; auf der Startseite und ohne Rückweg steht statt der Lupe das Suchfeld.
 - **Menü:** „Startseite“, „Stammbaum“, „Alle Personen“ stehen oben fest in einem kräftigen Kasten ohne Titel, „Einstellungen“ unten. Dazwischen stehen drei Gruppen:
   „Entdecken“, „Zeigen und teilen“, „Ergänzen“; am Handy dieselben unter „Mehr“. Jede ist am Computer
   ein eigener Kasten mit getöntem Balken. Reicht die Höhe nicht für alle, rücken die Kästen zuerst zusammen, dann ist immer nur eine Gruppe
@@ -208,8 +209,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Schaubilder** (so heißt der Menüpunkt), beginnt mit dem **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
   - Über jedem steht dieselbe Zeile wie beim Stammbaum: Umschalter, „von [Name]“ grün hinterlegt, Zahl der Generationen
     oder Plätze (bei „Namen“: welche Vornamen zählen), „Andere Person“, „Drucken“. Beim Wechseln ändert nichts davon seinen Platz, Hinweise stehen unter dem Bild.
+    Am Handy nennt ein Knopf das gewählte Schaubild und öffnet die Auswahl aller acht.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
-    die väterliche Seite links und die mütterliche rechts.
+    die väterliche Seite links und die mütterliche rechts. Am Handy hochkant: das Paar links untereinander, alle
+    Vorfahren rechts davon.
   - **Doppelfächer:** oben die Vorfahren als Halbkreis, unten die Nachkommen; wer mehr Nachkommen hat, bekommt mehr Platz,
     die Ältesten stehen links.
   - **Lebenslinien:** Vorfahren und Nachkommen (1–6 Generationen) als Balken über ihre Lebensjahre, bei der Geburt mit den
@@ -231,8 +234,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     leuchtet auf; eine volle Linie führt von Vater oder Mutter gleichen Namens herab, eine gestrichelte von Großeltern
     oder Urgroßeltern. Daneben alle Vornamen mit Anzahl und die verschwundenen (seit 60 Jahren kein Kind mehr). Es zählt
     der erste Vorname, auf Wunsch alle. Schreibweisen wie Johannes und Johann zählen zusammen und stehen dabei.
-- Am Handy sind Fächer, Doppelfächer und Herkunft zu Beginn ganz zu sehen, Leiter und Lebenslinien beginnen
-  lesbar in der Mitte. Die Leiste zum Zoomen steht unter dem Bild.
+- Am Handy sind Fächer, Doppelfächer und Herkunft zu Beginn ganz zu sehen, die Leiter bei wenigen Generationen auch.
+  Lebenslinien beginnen lesbar in der Mitte. Bild, Hinweis und Knöpfe zum Zoomen liegen ohne Rollen über den Reitern.
 - Druckbar: „Drucken“ setzt Stammbaum und Fächer auf eine Seite A4 quer (A3 über die Skalierung im Druckdialog).
 
 ### Zeitleiste

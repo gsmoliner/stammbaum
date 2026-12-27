@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Kaestchen, Linien, Paare } from "@/components/Baumteile";
 import { Kasten } from "@/components/Kasten";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { Vertrauter } from "@/drive/ergaenzungen";
 import { zeichne } from "@/lib/fremdbilder";
+import { useSchmal } from "@/lib/schmal";
 import { kurzName, lebensjahre } from "@/model/abfragen";
 import { beitragszeilen } from "@/model/beitrag";
 import { berechneGesamtbild } from "@/model/gesamtlayout";
@@ -160,7 +161,7 @@ function Durchsicht({ vertrauter: { id, name, gleich, sendungen, fotos: roh } }:
           <Button variant="outline" disabled={wartet} onClick={() => setzeAblehnen(true)}>Rest ablehnen</Button>
         </div>
       )}
-      <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 mt-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3 shadow-lg lg:bottom-4">
+      <div className="sticky bottom-[calc(var(--reiter)+0.5rem)] z-10 mt-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-3 shadow-lg lg:bottom-4">
         <Button size="lg" disabled={wartet || !genommen.length} onClick={() => void uebernimm()}>
           <Check aria-hidden="true" />{wartet ? "Bitte warten …" : genommen.length ? `${zusammengefasst(genommen)} übernehmen` : "Nichts angehakt"}
         </Button>
@@ -284,6 +285,9 @@ function Zeile({ punkt: p, mitName, an, bild, fehlt, onAn, onZiel }: ZeileProps)
 
 /** Größer als im Überblick, damit man Namen lesen kann; Breites lässt sich schieben. */
 const MASSSTAB = 0.8;
+/** Am Handy kleiner, wenn dadurch mehr oder alles zu sehen ist; darunter wären Namen nicht mehr zu lesen. */
+const KLEINSTER = 0.55;
+const HANDYBREITE = 300;
 
 function KleinerBaum({ baum, neue, punkte }: { baum: Stammbaum; neue: ReadonlyMap<string, string>; punkte: Punkt[] }) {
   const { teil, bild } = useMemo(() => {
@@ -292,6 +296,15 @@ function KleinerBaum({ baum, neue, punkte }: { baum: Stammbaum; neue: ReadonlyMa
   }, [baum, neue]);
   const flaeche = useRef<HTMLDivElement>(null);
   const { rahmen } = bild;
+  const schmal = useSchmal();
+  const massstab = schmal ? Math.min(MASSSTAB, Math.max(KLEINSTER, HANDYBREITE / rahmen.breite)) : MASSSTAB;
+  // Ein großer Zweig passt nicht ganz hinein: beim ersten Neuen beginnen statt in einer leeren Ecke.
+  const anfang = bild.kaesten.find((k) => k.personId === [...neue.keys()][0]);
+  const [mitteX, mitteY] = anfang ? [(anfang.x - rahmen.x) * massstab, (anfang.y - rahmen.y) * massstab] : [0, 0];
+  useLayoutEffect(() => {
+    const el = flaeche.current!;
+    el.scrollTo(mitteX - el.clientWidth / 2, mitteY - el.clientHeight / 2);
+  }, [mitteX, mitteY]);
   const zeige = (personId: string): ReactNode => {
     const p = punkte.find((x) => x.neuId === personId);
     const ziel = p && document.getElementById(zeilenId(p));
@@ -302,8 +315,8 @@ function KleinerBaum({ baum, neue, punkte }: { baum: Stammbaum; neue: ReadonlyMa
   return (
     <figure className="mt-5">
       <div ref={flaeche} role="group" aria-label="Der neue Teil des Stammbaums" tabIndex={0} className="overflow-auto rounded-xl border border-baumlinie/50 bg-baumflaeche p-3 outline-none focus-visible:ring-[3px] focus-visible:ring-ring max-h-[60dvh]">
-        <div className="relative mx-auto" style={{ width: rahmen.breite * MASSSTAB, height: rahmen.hoehe * MASSSTAB }}>
-          <div className="absolute top-0 left-0 origin-top-left" style={{ transform: `scale(${MASSSTAB}) translate(${-rahmen.x}px, ${-rahmen.y}px)` }}>
+        <div className="relative mx-auto" style={{ width: rahmen.breite * massstab, height: rahmen.hoehe * massstab }}>
+          <div className="absolute top-0 left-0 origin-top-left" style={{ transform: `scale(${massstab}) translate(${-rahmen.x}px, ${-rahmen.y}px)` }}>
             <Linien bild={bild} />
             {bild.kaesten.map((k) => (
               <Kaestchen

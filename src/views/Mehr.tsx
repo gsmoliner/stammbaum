@@ -9,6 +9,7 @@ import { Speicherampel } from "@/components/Speicherampel";
 import { Zugang } from "@/components/Rahmen";
 import { VerbesserungVorschlagen } from "@/components/Verbesserung";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useStand } from "@/stand/kontext";
 
 /** Am Handy der Platz für alles, was nicht in die untere Leiste passt. */
@@ -31,10 +32,10 @@ export function Mehr() {
         </Button>
       )}
       {gruppen.map(({ titel, punkte }, i) => (
-        <section key={titel} aria-labelledby={`${id}-${i}`} className="grid gap-3 kompakt:gap-2">
-          <h2 id={`${id}-${i}`} className="mt-1 text-xl font-semibold">{titel}</h2>
-          {i === 0 && <Punkt ziel="/baum/alle" symbol={<Expand aria-hidden="true" />}>Ganzer Stammbaum</Punkt>}
-          {punkte.map((p) => <Punkt key={p.ziel} ziel={p.ziel} symbol={p.symbol}>{p.name}</Punkt>)}
+        <section key={titel} aria-labelledby={`${id}-${i}`} className="grid grid-cols-2 gap-3 kompakt:gap-2">
+          <h2 id={`${id}-${i}`} className="col-span-2 mt-1 text-xl font-semibold">{titel}</h2>
+          {i === 0 && <Punkt kachel ziel="/baum/alle" symbol={<Expand aria-hidden="true" />}>Ganzer Stammbaum</Punkt>}
+          {punkte.map((p) => <Punkt kachel key={p.ziel} ziel={p.ziel} symbol={p.symbol}>{p.name}</Punkt>)}
         </section>
       ))}
       <div className="mt-1 grid gap-3 border-t pt-4 kompakt:gap-2 kompakt:pt-3">
@@ -54,9 +55,10 @@ export function Mehr() {
   );
 }
 
-function Punkt({ ziel, symbol, children }: { ziel: string; symbol: ReactNode; children: ReactNode }) {
+/** `kachel`: zwei nebeneinander, das Symbol darüber, damit auch „Geburtstagskalender“ Platz hat. */
+function Punkt({ ziel, symbol, kachel, children }: { ziel: string; symbol: ReactNode; kachel?: boolean; children: ReactNode }) {
   return (
-    <Button asChild size="lg" variant="outline" className="border-input bg-card">
+    <Button asChild size="lg" variant="outline" className={cn("border-input bg-card", kachel && "h-auto min-h-18 min-w-0 flex-col gap-1 px-1 py-2 text-center text-base leading-tight whitespace-normal has-[>svg]:px-1")}>
       <Link to={ziel}>{symbol}{children}</Link>
     </Button>
   );
