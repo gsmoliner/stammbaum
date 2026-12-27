@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import {
-  alterText, elternVon, EREIGNIS_NAMEN, familienVon, geschwisterVon, kinderVon, kurzName, lebensjahre, nachZeit, partnerIn, vollerName,
+  alterText, elternVon, EREIGNIS_NAMEN, familienVon, geschwisterVon, alleKinderVon, kurzName, lebensjahre, nachZeit, partnerIn, vollerName, weitereElternVon,
 } from "@/model/abfragen";
+import { besonderesElternwort, besonderesKindwort, geschwisterwort, titelWeitereEltern } from "@/model/elternart";
 import { buchkapitel, type Buchumfang } from "@/model/buch";
 import { heute, zeigeDatum } from "@/model/datum";
 import { hauptfoto } from "@/model/fotos";
@@ -148,24 +149,27 @@ function Eintrag({ baum, person, nummern }: { baum: Stammbaum; person: Person; n
 }
 
 function Familie({ baum, person, nummern }: { baum: Stammbaum; person: Person; nummern: Map<string, number> }) {
-  const namen = (liste: Person[]) =>
+  const namen = (liste: Person[], wort: (p: Person) => string | undefined = () => undefined) =>
     liste.map((p, i) => {
       const nr = nummern.get(p.id);
-      return <span key={p.id}>{i > 0 && ", "}{kurzName(p)}{nr && nummern.size > 1 ? ` (${nr})` : ` (${lebensjahre(p)})`}</span>;
+      return <span key={p.id}>{i > 0 && ", "}{kurzName(p)}{` (${[wort(p), nr && nummern.size > 1 ? nr : lebensjahre(p)].filter(Boolean).join(", ")})`}</span>;
     });
   const eltern = elternVon(baum, person);
-  const geschwister = geschwisterVon(baum, person).map((g) => g.person);
+  const weitere = weitereElternVon(baum, person);
+  const alsEltern = (e: Person) => besonderesElternwort(person, e);
+  const geschwister = geschwisterVon(baum, person);
   return (
     <>
-      {eltern.length > 0 && <Zeile name="Eltern">{namen(eltern)}</Zeile>}
-      {geschwister.length > 0 && <Zeile name="Geschwister">{namen(geschwister)}</Zeile>}
+      {eltern.length > 0 && <Zeile name="Eltern">{namen(eltern, alsEltern)}</Zeile>}
+      {weitere.length > 0 && <Zeile name={titelWeitereEltern(baum, person)}>{namen(weitere, alsEltern)}</Zeile>}
+      {geschwister.length > 0 && <Zeile name="Geschwister">{namen(geschwister.map((g) => g.person), (p) => geschwister.filter((g) => g.person === p && g.art).map(geschwisterwort)[0])}</Zeile>}
       {familienVon(baum, person).map((f) => {
         const partner = partnerIn(baum, f, person);
-        const kinder = kinderVon(baum, f);
+        const kinder = alleKinderVon(baum, f);
         return [
           partner && <Zeile key={`${f.id}-partner`} name={f.ereignisse.some((e) => e.art === "scheidung") ? "Geschieden von" : "Partner"}>{namen([partner])}</Zeile>,
           ...f.ereignisse.map((e) => angaben(e) && <Zeile key={e.id} name={EREIGNIS_NAMEN[e.art]}>{angaben(e)}</Zeile>),
-          kinder.length > 0 && <Zeile key={`${f.id}-kinder`} name={kinder.length === 1 ? "Kind" : "Kinder"}>{namen(kinder)}</Zeile>,
+          kinder.length > 0 && <Zeile key={`${f.id}-kinder`} name={kinder.length === 1 ? "Kind" : "Kinder"}>{namen(kinder, (k) => besonderesKindwort(k, person))}</Zeile>,
         ];
       })}
     </>

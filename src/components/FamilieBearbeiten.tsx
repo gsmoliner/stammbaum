@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { alleOrte, EREIGNIS_NAMEN, ereignis, kinderVon, kurzName, partnerIds } from "@/model/abfragen";
+import { alleOrte, EREIGNIS_NAMEN, ereignis, kinderVon, kurzName, partnerIds, weitereKinderVon } from "@/model/abfragen";
 import { aendereFamilie, neueId, speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { mitHeiratsnamen, wahlNachHeirat } from "@/model/namen";
@@ -29,6 +29,8 @@ function Formular({ familie, onZu }: { familie: Familie; onZu: () => void }) {
   const id = useId();
   const partner = partnerIds(familie).flatMap((p) => baum.personen[p] ?? []);
   const [kinder, setzeKinder] = useState(() => kinderVon(baum, familie));
+  // Diese Familie ist ihr zweites Elternpaar; die Reihenfolge der Geschwister gilt nur beim ersten.
+  const zweitkinder = weitereKinderVon(baum, familie);
   const [entfernt, setzeEntfernt] = useState<string[]>([]);
   const [notiz, setzeNotiz] = useState(familie.notiz ?? "");
   const [felder, setzeFelder] = useState(() =>
@@ -41,7 +43,7 @@ function Formular({ familie, onZu }: { familie: Familie; onZu: () => void }) {
   const neueHeirat = !vorherige?.datum && !vorherige?.ort && !!(felder.heirat.datum.trim() || felder.heirat.ort.trim());
   const [danach, setzeDanach] = useState<Record<string, string>>({});
   const namenswahl = partner.length === 2 ? partner.map((p, i) => ({ person: p, wahl: wahlNachHeirat(p, partner[1 - i]!) })) : [];
-  const uebrig = partner.length + kinder.length - entfernt.length;
+  const uebrig = partner.length + kinder.length + zweitkinder.length - entfernt.length;
 
   const speichere = (e: FormEvent) => {
     e.preventDefault();
@@ -152,10 +154,10 @@ function Formular({ familie, onZu }: { familie: Familie; onZu: () => void }) {
             <h3 id={`${id}-paar`} className="font-serif text-lg font-semibold">{partner.length > 1 ? "Paar" : "Elternteil"}</h3>
             <ul className="divide-y">{partner.map((p) => mitglied(p))}</ul>
           </section>
-          {kinder.length > 0 && (
+          {kinder.length + zweitkinder.length > 0 && (
             <section aria-labelledby={`${id}-kinder`}>
               <h3 id={`${id}-kinder`} className="font-serif text-lg font-semibold">Kinder</h3>
-              <ul className="divide-y">{kinder.map((k, i) => mitglied(k, i))}</ul>
+              <ul className="divide-y">{kinder.map((k, i) => mitglied(k, i))}{zweitkinder.map((k) => mitglied(k))}</ul>
             </section>
           )}
           <div className="grid gap-1.5">

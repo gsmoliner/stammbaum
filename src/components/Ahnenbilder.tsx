@@ -11,13 +11,14 @@ interface TafelProps {
   hoehe: number;
   transform: string;
   zeichen: number;
+  wort?: string;
   onWahl: (p: Person) => void;
 }
 
 /** Abgerundetes Schild mit Name und Jahren. */
-function Tafel({ person, breite, hoehe, transform, zeichen, onWahl }: TafelProps) {
+function Tafel({ person, breite, hoehe, transform, zeichen, wort, onWahl }: TafelProps) {
   const [name, jahre] = [kurzName(person), lebensjahre(person)];
-  const text = [name, jahre].filter(Boolean).join(", ");
+  const text = [name, jahre, wort].filter(Boolean).join(", ");
   return (
     <g
       role="button"
@@ -33,7 +34,7 @@ function Tafel({ person, breite, hoehe, transform, zeichen, onWahl }: TafelProps
       }}
     >
       <title>{text}</title>
-      <rect x={-breite / 2} y={-hoehe / 2} width={breite} height={hoehe} rx={hoehe / 2} strokeWidth={1.5} className={FARBEN[person.geschlecht]} />
+      <rect x={-breite / 2} y={-hoehe / 2} width={breite} height={hoehe} rx={hoehe / 2} strokeWidth={wort ? 3 : 1.5} strokeDasharray={wort && "9 6"} className={FARBEN[person.geschlecht]} />
       <text textAnchor="middle" className="fill-foreground">
         <tspan x={0} y={jahre ? -2 : 5} className="font-serif text-[16px] font-semibold">{kuerze(name, zeichen)} </tspan>
         {jahre && <tspan x={0} y={14} className="text-[13px]">{jahre}</tspan>}
@@ -46,8 +47,8 @@ export function Leiter({ schilder, linien, onWahl }: { schilder: Schild[]; linie
   return (
     <>
       {linien.map((d, i) => <path key={i} d={d} strokeWidth={2} className="fill-none stroke-baumlinie" />)}
-      {schilder.map(({ schluessel, person, x, y }) => (
-        <Tafel key={schluessel} person={person} {...SCHILD} transform={`translate(${x},${y})`} zeichen={20} onWahl={onWahl} />
+      {schilder.map(({ schluessel, person, x, y, wort }) => (
+        <Tafel key={schluessel} person={person} {...SCHILD} transform={`translate(${x},${y})`} zeichen={20} wort={wort} onWahl={onWahl} />
       ))}
     </>
   );

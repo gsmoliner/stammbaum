@@ -1,4 +1,4 @@
-import { elternVon, ereignis, familienVon, kinderVon, kurzName, lebensjahre } from "@/model/abfragen";
+import { alleElternVon, alleKinderVon, ereignis, familienVon, kurzName, lebensjahre, nichtLeiblich } from "@/model/abfragen";
 import { heute, jahreZwischen, sortierwert, zeigeDatum } from "@/model/datum";
 import { vereinfache } from "@/model/suche";
 import type { Datum, Person, Stammbaum } from "@/model/typen";
@@ -70,7 +70,9 @@ export function findeLuecken(baum: Stammbaum, stichtag = heute()): Fund[] {
       melde("Reihenfolge der Daten", "tod", p, `Tod (${zeigeDatum(tod!)}) vor der Geburt (${zeigeDatum(geburt!)})`, [tod!.text, geburt!.text]);
     }
 
-    for (const e of elternVon(baum, p)) {
+    for (const e of alleElternVon(baum, p)) {
+      // Ein Stiefvater kann jünger sein als eine Mutter je wäre, Adoptiveltern älter.
+      if (nichtLeiblich(p, e.id)) continue;
       const dann = ereignis(e, "geburt")?.datum;
       const alter = dann && geburt && jahreZwischen(dann, geburt);
       const zuFrueh = sicherVor(geburt, dann);
@@ -98,7 +100,7 @@ export function findeLuecken(baum: Stammbaum, stichtag = heute()): Fund[] {
       }
     }
 
-    if (!elternVon(baum, p).length && !familienVon(baum, p).some((f) => (f.partner1Id && f.partner2Id) || kinderVon(baum, f).length)) {
+    if (!alleElternVon(baum, p).length && !familienVon(baum, p).some((f) => (f.partner1Id && f.partner2Id) || alleKinderVon(baum, f).length)) {
       melde("Ohne Verbindung zur Familie", "allein", p, "Keine Eltern, Partner oder Kinder eingetragen", []);
     }
     if (!geburt) melde("Ohne Geburtsdatum", "geburt", p, "Kein Geburtsdatum eingetragen", []);
@@ -127,7 +129,7 @@ function doppelte(baum: Stammbaum, personen: Person[]): [Person, Person][] {
 
 /** Gleiche Namen vererben sich oft: Eltern und Kind sowie Personen mit klar anderen Daten sind nicht dieselben. */
 function vielleichtGleich(baum: Stammbaum, a: Person, b: Person): boolean {
-  if (elternVon(baum, a).includes(b) || elternVon(baum, b).includes(a)) return false;
+  if (alleElternVon(baum, a).includes(b) || alleElternVon(baum, b).includes(a)) return false;
   let gleich = 0;
   for (const art of ["geburt", "tod"] as const) {
     const [x, y] = [ereignis(a, art)?.datum, ereignis(b, art)?.datum];

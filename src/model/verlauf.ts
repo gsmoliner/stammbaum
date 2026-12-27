@@ -1,5 +1,5 @@
 import { EREIGNIS_NAMEN, kurzName, partnerIds, vollerName } from "@/model/abfragen";
-import type { Urheber } from "@/model/bearbeiten";
+import { elternangaben, type Urheber } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
 import { mitStellen, personenAuf } from "@/model/fotos";
 import { namenstext } from "@/model/namen";
@@ -129,6 +129,8 @@ export const NUR_NAME: Record<string, string> = {
   kinderIds: "Kinder",
   namen: "Namensänderungen",
   kirchenbuch: "Kirchenbuch",
+  weitereElternFamilieId: "Weitere Eltern",
+  elternArt: "Leiblich, adoptiv, Stief- oder Pflegeeltern",
 };
 
 const vonNach = (name: string, alt: string, neu: string) => (alt === neu ? name : `${name}: ${alt || "leer"} → ${neu || "leer"}`);
@@ -201,6 +203,8 @@ function ereignisse(alt: Ereignis[], neu: Ereignis[]): string[] {
 export const erreichbar = (verlauf: VerlaufEintrag[], stelle: number) =>
   stelle < verlauf.length - 1 && verlauf.slice(stelle + 1).every((e) => e.zurueck);
 
+const familienUm = (p: Person) => [p.elternFamilieId, p.weitereElternFamilieId, ...p.familienIds].filter((id): id is string => !!id);
+
 /** Nimmt alles nach dem Eintrag `stelle` zurück. Was dabei wegfällt, liegt danach im Papierkorb. */
 export function zurueckZu(baum: Stammbaum, stelle: number, urheber: Urheber): Stammbaum {
   if (!erreichbar(baum.verlauf, stelle)) return baum;
@@ -254,7 +258,8 @@ export function zurueckZu(baum: Stammbaum, stelle: number, urheber: Urheber): St
       ...Object.values(baum.personen).filter((p) => !(p.id in personen)).map((person) => ({
         ...eintrag,
         art: "person" as const,
-        daten: { person, familien: [person.elternFamilieId, ...person.familienIds].flatMap((id) => (id && baum.familien[id]) || []) },
+        daten: { person, familien: familienUm(person).map((id) => baum.familien[id]).filter(Boolean) },
+        ...elternangaben(baum, ...familienUm(person)),
       })),
       ...Object.values(baum.medien).filter((m) => !(m.id in medien)).map((medium) => ({
         ...eintrag,

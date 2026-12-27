@@ -45,11 +45,12 @@ export function Linien({ bild: { rahmen, linien }, grund, hervor }: LinienProps)
       viewBox={`${rahmen.x} ${rahmen.y} ${rahmen.breite} ${rahmen.hoehe}`}
     >
       <g opacity={hervor?.size ? 0.35 : undefined}>
-        {linien.map((l) => <Strich key={l.schluessel} art={l.art} d={l.pfad} grund={grund} />)}
+        {/* Durchgezogene zuletzt: Wo beide übereinander liegen, sähe sonst auch die zu leiblichen Eltern gestrichelt aus. */}
+        {[...linien].sort((a, b) => Number(!!b.gestrichelt) - Number(!!a.gestrichelt)).map((l) => <Strich key={l.schluessel} art={l.art} d={l.pfad} grund={grund} gestrichelt={l.gestrichelt} />)}
       </g>
       {hervor && hervor.size > 0 && (
         <g data-verfolgt="" className="stroke-primary">
-          {linien.filter((l) => hervor.has(l.schluessel)).map((l) => <Strich key={l.schluessel} art={l.art} d={l.pfad} grund={grund} kraeftig />)}
+          {linien.filter((l) => hervor.has(l.schluessel)).map((l) => <Strich key={l.schluessel} art={l.art} d={l.pfad} grund={grund} gestrichelt={l.gestrichelt} kraeftig />)}
         </g>
       )}
     </svg>
@@ -57,10 +58,10 @@ export function Linien({ bild: { rahmen, linien }, grund, hervor }: LinienProps)
 }
 
 /** Die Ehe als doppelte Linie: breit in der Linienfarbe, darüber schmal in der Farbe des Grundes. */
-function Strich({ art, d, grund = "var(--baumflaeche)", kraeftig }: { art: Linie["art"]; d: string; grund?: string; kraeftig?: boolean }) {
+function Strich({ art, d, grund = "var(--baumflaeche)", kraeftig, gestrichelt }: { art: Linie["art"]; d: string; grund?: string; kraeftig?: boolean; gestrichelt?: boolean }) {
   return (
     <>
-      <path d={d} {...LINIENART[art]} {...(kraeftig && art === "kind" && { strokeWidth: 6 })} />
+      <path d={d} {...LINIENART[art]} {...(gestrichelt && NICHT_LEIBLICH)} {...(kraeftig && art === "kind" && { strokeWidth: 6 })} />
       {art === "ehe" && <path d={d} strokeWidth={3} style={{ stroke: grund }} />}
     </>
   );
@@ -74,6 +75,18 @@ const LINIENART = {
   kind: { strokeWidth: 2 },
   offen: { strokeWidth: 2, strokeDasharray: "6 6" },
 };
+
+/** Zu Stief-, Adoptiv- und Pflegeeltern; etwas kräftiger als die Linie zu leiblichen, sonst verlieren sich die Striche. */
+const NICHT_LEIBLICH = { strokeWidth: 3, strokeDasharray: "10 6" };
+
+const SCHILD = "absolute flex h-[26px] w-max -translate-x-1/2 -translate-y-1/2 items-center rounded-full border-2 border-dashed border-baumlinie bg-card px-[8px] text-[18px] leading-none whitespace-nowrap text-foreground";
+
+/** „adoptiert“, „Stiefvater“ … an der gestrichelten Linie; liegt über den Kästchen, blockiert aber keinen Klick. */
+export function Elternschilder({ linien }: { linien: Linie[] }) {
+  return linien.map(({ schluessel, schild }) => schild && (
+    <span key={schluessel} data-elternart="" className={cn(SCHILD, "pointer-events-none")} style={{ left: schild.x, top: schild.y }}>{schild.text}</span>
+  ));
+}
 
 /** Die in der Ahnenforschung üblichen Zeichen: verschlungene Ringe für die Ehe, getrennte für die Scheidung. */
 const RINGE = {
@@ -361,6 +374,12 @@ export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: Le
           {PAARTEXT[art]}
         </li>
       ))}
+      {bild.linien.some((l) => l.gestrichelt) && (
+        <li className={zeile}>
+          <svg aria-hidden="true" viewBox="0 0 32 10" className="h-[10px] w-[32px] fill-none stroke-baumlinie"><Strich art="kind" gestrichelt d="M0,5H32" /></svg>
+          Stief-, Adoptiv- oder Pflegeeltern
+        </li>
+      )}
       {verstorben && (
         <li className={zeile}>
           <span aria-hidden="true" className={cn("flex h-5 w-8 items-center justify-center rounded-md border-2 leading-none", geschlechtsfarbe("m", true))}>†</span>
@@ -370,7 +389,7 @@ export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: Le
       {bild.kaesten.some((k) => k.doppelt) && (
         <li className={zeile}>
           <Doppelzeichen />
-          steht zweimal da, bei den Eltern und beim Partner
+          steht zweimal da{bild.kaesten.some((k) => k.doppelt?.hier === "partner") && ", bei den Eltern und beim Partner"}
         </li>
       )}
       {wohin.map((m) => {

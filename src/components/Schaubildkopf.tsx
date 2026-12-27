@@ -2,6 +2,7 @@ import { Printer, UserRound } from "lucide-react";
 import { useId, useState } from "react";
 import { useNavigate } from "react-router";
 import { BESCHRIFTUNG, LEISTENKNOPF, Titel } from "@/components/Baumkopf";
+import { Elternwahl } from "@/components/Elternwahl";
 import { SuchDialog } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -62,6 +63,7 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
             <Button variant="outline" className={cn(LEISTENKNOPF, "eng:px-2")} title="Andere Person" onClick={() => setzeSucht(true)}>
               <UserRound aria-hidden="true" /><span className={BESCHRIFTUNG}>Andere Person</span>
             </Button>
+            <Elternwahl leiste className="eng:px-2" />
             <Button variant="outline" className={cn(LEISTENKNOPF, "max-lg:hidden eng:px-2")} title="Drucken" onClick={() => window.print()}>
               <Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Drucken</span>
             </Button>

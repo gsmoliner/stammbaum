@@ -1,8 +1,9 @@
-import { ereignis, familienVon, kinderVon, lebtVielleicht, partnerIn } from "@/model/abfragen";
+import { ereignis, familienVon, kinderVon, lebtVielleicht, nichtLeiblich, partnerIn } from "@/model/abfragen";
 import { heute, jahreZwischen, sortierwert } from "@/model/datum";
 import { vaterUndMutter } from "@/model/seiten";
 import type { Datum, Person, Stammbaum } from "@/model/typen";
 import { blutsname } from "@/model/verwandtschaft";
+import { kindwort, mitVorsilbe } from "@/model/elternart";
 
 export const HOECHSTES = 100;
 
@@ -72,14 +73,14 @@ function lebenNachAlter(baum: Stammbaum, person: Person, generation: number): Al
     const alter = alterBei(geburt, geburtVon(kind));
     if (!erlebt(alter)) return [];
     const tod = alterBei(geburt, todVon(kind));
-    marken.push({ alter, art: "kind", text: `${{ m: "Sohn", w: "Tochter", u: "Kind" }[kind.geschlecht]} ${nenne(kind)} kommt zur Welt`.replace("  ", " ") });
+    marken.push({ alter, art: "kind", text: `${kindwort(kind, person)} ${nenne(kind)} kommt zur Welt`.replace("  ", " ") });
     return [{ person: kind, alter, ...(erlebt(tod) && { tod }) }];
   });
   const { vater, mutter } = vaterUndMutter(baum, person);
   const eltern = [mutter, vater].flatMap((e) => {
     if (!e) return [];
     const tod = alterBei(geburt, todVon(e));
-    if (erlebt(tod)) marken.push({ alter: tod, art: "elternteil", text: e === vater ? "Vater stirbt" : "Mutter stirbt" });
+    if (erlebt(tod)) marken.push({ alter: tod, art: "elternteil", text: `${mitVorsilbe(e === vater ? "Vater" : "Mutter", nichtLeiblich(person, e.id))} stirbt` });
     return [{ person: e, tod, lebtNoch: !!e.lebt || lebtVielleicht(e) }];
   });
   marken.sort((a, b) => a.alter - b.alter);

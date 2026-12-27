@@ -23,7 +23,7 @@ test("nur eine eigene Zeile, die mit „Hobby“ beginnt, zählt", () => {
 test("Umstellung: überall dasselbe Ergebnis, im Verlauf, zurücknehmbar; Eingetragenes bleibt", () => {
   const vorher = mit("p_peter", { beruf: BERUF }, mit("p_karl", { beruf: "Bauer\nHobby: Lesen", hobby: "Singen" }));
   const neu = migriere(alt(vorher, 9));
-  expect(neu.schemaVersion).toBe(10);
+  expect(neu.schemaVersion).toBe(11);
   expect(JSON.stringify(migriere(alt(JSON.parse(JSON.stringify(vorher)) as Stammbaum, 9)))).toBe(JSON.stringify(neu));
   expect(neu.personen.p_peter).toMatchObject({ beruf: "Tischler - seit 2015 in Pension", hobby: "Drachenbau - Trommler bei „Probe“" });
   expect(neu.personen.p_karl).toEqual(vorher.personen.p_karl);
@@ -41,7 +41,7 @@ test("Umstellung: überall dasselbe Ergebnis, im Verlauf, zurücknehmbar; Einget
 
 test("aus einer Fassung ohne Vulgonamen laufen beide Umstellungen", () => {
   const neu = migriere(alt(mit("p_peter", { nachname: "Muster vlg. Linde", beruf: "Hobby - Lesen" }), 7));
-  expect(neu.schemaVersion).toBe(10);
+  expect(neu.schemaVersion).toBe(11);
   expect(neu.personen.p_peter).toMatchObject({ nachname: "Muster", vulgoname: "Linde", hobby: "Lesen" });
   expect(neu.personen.p_peter).not.toHaveProperty("beruf");
   expect(neu.verlauf.slice(-2).map((e) => e.text)).toEqual([VULGO_TEXT, HOBBY_TEXT]);

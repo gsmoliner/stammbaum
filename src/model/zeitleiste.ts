@@ -1,5 +1,6 @@
-import { elternVon, ereignis, familienVon, geschwisterVon, kinderVon, kurzName, partnerIn } from "@/model/abfragen";
+import { alleElternVon, alleKinderVon, ereignis, familienVon, geschwisterVon, kurzName, partnerIn } from "@/model/abfragen";
 import { jahreZwischen, sortierwert } from "@/model/datum";
+import { elternwort, geschwisterwort, kindwort } from "@/model/elternart";
 import type { Ereignis, Geschlecht, Person, Stammbaum } from "@/model/typen";
 
 export interface Zeitpunkt {
@@ -58,11 +59,11 @@ export function zeitleiste(baum: Stammbaum, person: Person, umfang: Umfang): Zei
     for (const e of f.ereignisse) dazu(e, e.art === "scheidung" ? `Geschieden von${mit || " …"}` : `${EIGENE[e.art]}${mit && `:${mit}`}`, partner);
     if (!umfang.kinder) continue;
     if (partner) dazu(ereignis(partner, "tod"), `${nach(partner.geschlecht, "Partner", "Partnerin", "Partner/in")}${mit} gestorben`, partner);
-    for (const k of kinderVon(baum, f)) leben(k, nach(k.geschlecht, "Sohn", "Tochter", "Kind"));
+    for (const k of alleKinderVon(baum, f)) leben(k, kindwort(k, person));
   }
   if (umfang.geschwister) {
-    for (const e of elternVon(baum, person)) dazu(ereignis(e, "tod"), `${nach(e.geschlecht, "Vater", "Mutter", "Elternteil")} ${kurzName(e)} gestorben`, e);
-    for (const { person: g } of geschwisterVon(baum, person)) leben(g, nach(g.geschlecht, "Bruder", "Schwester", "Geschwister"));
+    for (const e of alleElternVon(baum, person)) dazu(ereignis(e, "tod"), `${elternwort(person, e)} ${kurzName(e)} gestorben`, e);
+    for (const g of geschwisterVon(baum, person)) leben(g.person, geschwisterwort({ ...g, halb: false }));
   }
   // Gleiches Jahr ohne Tag: Geburt zuerst, Tod und Begräbnis zuletzt.
   const rang = (e: Ereignis) => ({ geburt: 0, taufe: 1, tod: 3, begraebnis: 4 })[e.art as "geburt"] ?? 2;

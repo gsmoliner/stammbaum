@@ -1,4 +1,4 @@
-import { elternVon, nachkommenIds, vorfahrenIds } from "@/model/abfragen";
+import { alleElternVon, elternVon, nachkommenIds, vorfahrenIds } from "@/model/abfragen";
 import type { Person, Stammbaum } from "@/model/typen";
 
 export type Elternseite = "vater" | "mutter" | "beide";
@@ -23,7 +23,7 @@ export function elternseiten(baum: Stammbaum, personId: string): Map<string, Elt
     if (!elternteil) return { ahnen: new Set<string>(), alle: new Set<string>() };
     const ahnen = [elternteil.id, ...vorfahrenIds(baum, elternteil.id)];
     // Nachkommen nur der ältesten Ahnen: Darin stecken die aller jüngeren.
-    const aelteste = ahnen.filter((id) => !baum.personen[id]?.elternFamilieId || !elternVon(baum, baum.personen[id]).length);
+    const aelteste = ahnen.filter((id) => !baum.personen[id] || !alleElternVon(baum, baum.personen[id]).length);
     return { ahnen: new Set(ahnen), alle: new Set([...ahnen, ...aelteste.flatMap((id) => [...nachkommenIds(baum, id)])]) };
   };
   const [vaters, muetters] = [seite(vater), seite(mutter)];

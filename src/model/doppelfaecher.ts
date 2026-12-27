@@ -1,5 +1,6 @@
 import { ereignis, familienVon, kinderVon } from "@/model/abfragen";
 import { sortierwert } from "@/model/datum";
+import { besonderesKindwort } from "@/model/elternart";
 import { berechneFaecher } from "@/model/faecher";
 import type { Person, Stammbaum } from "@/model/typen";
 
@@ -14,6 +15,8 @@ export interface Faecherfeld {
   aussen: number;
   /** Wie der Name steht: in der Mitte, entlang der Rundung oder nach außen. */
   schrift: "mitte" | "bogen" | "strahl";
+  /** Was jemand für die Person weiter innen ist, wenn nicht leiblich verwandt. */
+  wort?: string;
 }
 
 export interface Doppelbild {
@@ -39,6 +42,7 @@ interface Knoten {
   schluessel: string;
   person?: Person;
   generation: number;
+  wort?: string;
   /** Anteil am Halbkreis, 0 ist links. */
   von: number;
   bis: number;
@@ -74,7 +78,8 @@ export function berechneDoppelfaecher(baum: Stammbaum, person: Person, generatio
     a.aeste.forEach((kind, i) => {
       const anteil = (breite * bedarf(kind, generation)) / alle;
       const schluessel = `${weg}.${i}`;
-      nachkommen.push({ schluessel, person: kind.person, generation, von: start, bis: start + anteil });
+      const wort = besonderesKindwort(kind.person, a.person);
+      nachkommen.push({ schluessel, person: kind.person, ...(wort && { wort }), generation, von: start, bis: start + anteil });
       verteile(kind, generation + 1, start, anteil, schluessel);
       start += anteil;
     });
@@ -102,7 +107,7 @@ function ringe(knoten: Knoten[], winkel: (anteil: number) => number): { felder: 
     const aussen = start + (bogen ? BOGEN : STRAHL).ring;
     davor = ring.map((k) => {
       const [a, b] = [winkel(k.von), winkel(k.bis)];
-      return { schluessel: k.schluessel, person: k.person, generation: g, von: Math.min(a, b), bis: Math.max(a, b), innen: start, aussen, schrift: quer(k, (start + aussen) / 2) ? "bogen" : "strahl" };
+      return { schluessel: k.schluessel, person: k.person, ...(k.wort && { wort: k.wort }), generation: g, von: Math.min(a, b), bis: Math.max(a, b), innen: start, aussen, schrift: quer(k, (start + aussen) / 2) ? "bogen" : "strahl" };
     });
     felder.push(...davor);
     innen = aussen;

@@ -6,11 +6,11 @@ import { PersonenAngaben, PersonenZeile } from "@/components/PersonenZeile";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { kurzName } from "@/model/abfragen";
-import type { Person } from "@/model/typen";
-import { ahnenname, blutsname, fuerBeide, paarname, type Schritt, type Verwandtschaft } from "@/model/verwandtschaft";
+import { kindwort, mitVorsilbe } from "@/model/elternart";
+import type { Elternart, Person } from "@/model/typen";
+import { ahnenname, artZwischen, blutsname, fuerBeide, paarname, type Schritt, type Verwandtschaft } from "@/model/verwandtschaft";
 import { useStand } from "@/stand/kontext";
 
-const kind = (p: Person) => blutsname(0, 1)[p.geschlecht];
 const rufname = (p: Person) => p.vorname || kurzName(p);
 
 interface Props {
@@ -65,7 +65,8 @@ interface Teile {
 }
 
 /** Oben die gemeinsamen Vorfahren, darunter Generation für Generation beide Wege und dazwischen, was die zwei sind. */
-function Zweige({ a, b, ueber: { vorfahren, zuA, zuB }, karte, auskunft }: Teile & { a: Person; b: Person; ueber: NonNullable<Verwandtschaft["ueber"]> }) {
+function Zweige({ a, b, ueber, karte, auskunft }: Teile & { a: Person; b: Person; ueber: NonNullable<Verwandtschaft["ueber"]> }) {
+  const { vorfahren, zuA, zuB } = ueber;
   const gleich = zuA.length === zuB.length;
   const titel = gleich
     ? `${ahnenname(vorfahren, zuA.length)} von beiden`
@@ -84,12 +85,12 @@ function Zweige({ a, b, ueber: { vorfahren, zuA, zuB }, karte, auskunft }: Teile
           return (
             <li key={i}>
               <div className="grid grid-cols-2 gap-x-3 sm:grid-cols-[1fr_9rem_1fr] sm:gap-x-0">
-              {x ? <Pfeil className="col-start-1">{kind(x)}</Pfeil> : null}
-              {y ? <Pfeil className="col-start-2 sm:col-start-3">{kind(y)}</Pfeil> : null}
+              {x ? <Pfeil className="col-start-1">{kindwort(x, zuA[i - 1] ?? vorfahren[0]!)}</Pfeil> : null}
+              {y ? <Pfeil className="col-start-2 sm:col-start-3">{kindwort(y, zuB[i - 1] ?? vorfahren[0]!)}</Pfeil> : null}
               {x && <div className="col-start-1 row-start-2 *:h-full max-sm:[&_button]:flex-col max-sm:[&_button]:gap-1 max-sm:[&_button]:text-center">{karte(x)}</div>}
               {y && <div className="col-start-2 row-start-2 *:h-full max-sm:[&_button]:flex-col max-sm:[&_button]:gap-1 max-sm:[&_button]:text-center sm:col-start-3">{karte(y)}</div>}
               <Zwischen einseitig={x ? (y ? undefined : "links") : "rechts"}>
-                {x && y ? paarname(x, y, i + 1) : x ? `${neben(i, zuB.length, x)} von ${rufname(b)}` : `${neben(i, zuA.length, y!)} von ${rufname(a)}`}
+                {x && y ? paarname(x, y, i + 1, { halb: ueber.geschwister.halb, art: artZwischen(ueber, i + 1, i + 1) }) : x ? `${neben(i, zuB.length, x, artZwischen(ueber, i + 1))} von ${rufname(b)}` : `${neben(i, zuA.length, y!, artZwischen(ueber, undefined, i + 1))} von ${rufname(a)}`}
               </Zwischen>
               </div>
               {auskunft(x, y)}
@@ -102,7 +103,7 @@ function Zweige({ a, b, ueber: { vorfahren, zuA, zuB }, karte, auskunft }: Teile
 }
 
 /** Ist der eine Weg kürzer: was die nächste Person im längeren für dessen Ende ist, z. B. „Neffe“. */
-const neben = (stelle: number, kurz: number, person: Person) => blutsname(kurz, stelle + 1)[person.geschlecht];
+const neben = (stelle: number, kurz: number, person: Person, art?: Elternart) => mitVorsilbe(blutsname(kurz, stelle + 1)[person.geschlecht], art);
 
 function Zwischen({ einseitig, children }: { einseitig?: "links" | "rechts"; children: ReactNode }) {
   const strich = (seite: "links" | "rechts") => (
@@ -156,7 +157,7 @@ export function Ahnenreihe({ weg }: { weg: Person[] }) {
     <ol className="mt-4 rounded-xl bg-baumflaeche p-3 sm:p-6">
       {weg.map((p, i) => (
         <li key={p.id} className="mx-auto max-w-md">
-          {i > 0 && <Pfeil>{kind(p)}</Pfeil>}
+          {i > 0 && <Pfeil>{kindwort(p, weg[i - 1]!)}</Pfeil>}
           <div className={cn("rounded-xl border bg-card shadow-sm", (i === 0 || i === weg.length - 1) && "border-2 border-primary")}>
             <PersonenZeile person={p} />
           </div>

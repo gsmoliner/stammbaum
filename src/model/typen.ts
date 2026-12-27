@@ -1,6 +1,6 @@
 /** Aufbau von stammbaum.json, siehe docs/datenmodell.md. */
 export interface Stammbaum {
-  schemaVersion: 10;
+  schemaVersion: 11;
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -31,6 +31,9 @@ export interface Basis {
 }
 
 export type Geschlecht = "m" | "w" | "u";
+
+/** Wie ein Kind zu einem Elternteil gehört, wenn es nicht leiblich ist. */
+export type Elternart = "adoptiv" | "stief" | "pflege" | "unbekannt";
 
 export type NamensAnlass = "heirat" | "scheidung" | "adoption" | "amtlich" | "schreibweise";
 
@@ -84,7 +87,12 @@ export interface Person extends Basis {
   hauptfotoId?: string;
   /** Urkunden, Briefe und Ähnliches; getrennt von den Fotos, damit sie nirgends versehentlich erscheinen. */
   dokumentIds?: string[];
+  /** Die Eltern, bei denen die Person im Baum steht. */
   elternFamilieId?: string;
+  /** Ein zweites Elternpaar, etwa die leiblichen Eltern neben den Adoptiveltern. Steht nicht in deren `kinderIds`. */
+  weitereElternFamilieId?: string;
+  /** Je Elternteil, Schlüssel ist dessen Kennung; ohne Eintrag leiblich. */
+  elternArt?: Record<string, Elternart>;
   familienIds: string[];
   /** Nur im Auszug für den Familien-Link: Von Lebenden fehlen die Daten mit Absicht. */
   lebt?: true;
@@ -198,6 +206,8 @@ export interface PapierkorbEintrag {
   von: string;
   art: "person" | "familie" | "medium" | "hof";
   daten: unknown;
+  /** Was bei Kindern über diese Eltern stand; kommt beim Wiederherstellen zurück. */
+  eltern?: Record<string, Pick<Person, "elternFamilieId" | "weitereElternFamilieId" | "elternArt">>;
 }
 
 /**

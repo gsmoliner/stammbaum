@@ -6,6 +6,7 @@ import { Baumleiste } from "@/components/Baumkopf";
 import { Baumumschalter } from "@/components/Baumumschalter";
 import { Bildnis } from "@/components/Bildnis";
 import { Datenluecken } from "@/components/Datenluecken";
+import { Elternwahl } from "@/components/Elternwahl";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
 import { VorschlagDialog, Vorschlagsinhalt } from "@/components/Lueckenvorschlag";
 import { PersonenZeile } from "@/components/PersonenZeile";
@@ -13,16 +14,18 @@ import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
+import { useBaumsicht } from "@/lib/baumsicht";
 import { useLueckenvorschlaege } from "@/lib/lueckenvorschlaege";
 import { useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import {
+  alleElternVon,
+  alleKinderVon,
   alterText,
   elternVon,
   ereignis,
   familienVon,
   geschwisterVon,
-  kinderVon,
   kurzName,
   istVerstorben,
   kastenzeile,
@@ -30,9 +33,11 @@ import {
   paarart,
   partnerIn,
   vollerName,
+  weitereElternVon,
   type Paarart,
 } from "@/model/abfragen";
 import { fehlendeEltern } from "@/model/bearbeiten";
+import { besonderesElternwort, besonderesKindwort, elternwort, geschwisterwort, hatElternangaben, titelWeitereEltern } from "@/model/elternart";
 import type { Elternrolle } from "@/model/funde";
 import type { Familie, Person } from "@/model/typen";
 import { nachkommen, zweigenden } from "@/model/wandern";
@@ -54,8 +59,12 @@ export function Familienansicht({ person, vorigeId }: Props) {
   const hinzu = mitbauen?.fuelle ?? setzeNeu;
   const [pruefe, setzePruefe] = useState<Elternrolle>();
   const vorschlaege = useLueckenvorschlaege().get(person.id);
-  const eltern = elternVon(baum, person);
-  const geschwister = geschwisterVon(baum, person);
+  const sicht = useBaumsicht();
+  // Je nach Schalter ohne die Angaben zu den Eltern; `person` selbst bleibt vollständig, denn sie wird hier auch bearbeitet.
+  const gezeigt = sicht.personen[person.id]!;
+  const eltern = elternVon(sicht, gezeigt);
+  const weitereEltern = weitereElternVon(sicht, gezeigt);
+  const geschwister = geschwisterVon(sicht, gezeigt);
   const familien = familienVon(baum, person);
   // Die jetzige oder letzte Ehe offen, die anderen zum Aufklappen.
   const offen = familien.findLast((f) => !ereignis(f, "scheidung")) ?? familien.at(-1);
@@ -65,10 +74,13 @@ export function Familienansicht({ person, vorigeId }: Props) {
   const mitGeschwistern = !!mitbauen && !person.elternNichtHier;
   const geschwisterfeld = mitGeschwistern && <Ergaenzen art="geschwister" onKlick={() => mitbauen!.fuelle({ person, art: "geschwister" })} />;
   const geschwistertitel = geschwister.length === 1 ? "1 Geschwister" : `${geschwister.length} Geschwister`;
-  const geschwisterliste = <Personenliste personen={geschwister.map((g) => g.person)} vorigeId={vorigeId} />;
+  const geschwisterliste = <Personenliste personen={geschwister.map((g) => ({ person: g.person, zusatz: g.art && geschwisterwort(g) }))} vorigeId={vorigeId} />;
+
+  // Am Handy nur dort, wo der Schalter etwas ändert; sonst stünde er unter jeder Familie.
+  const betroffen = [person, ...familien.flatMap((f) => alleKinderVon(baum, f)), ...geschwisterVon(baum, person).map((g) => g.person)].some(hatElternangaben);
 
   const plaetze: ReactNode[] = [
-    ...eltern.map((p) => <Elternkarte key={p.id} person={p} markiert={p.id === vorigeId} />),
+    ...eltern.map((p) => <Elternkarte key={p.id} person={p} wort={besonderesElternwort(gezeigt, p)} markiert={p.id === vorigeId} />),
     ...(nurLesen ? [] : fehlendeEltern(baum, person)).map((art) => vorschlaege?.[art] ? (
       <button
         key={art}
@@ -101,7 +113,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
           <Baumumschalter aktiv="familie" personId={person.id} className="mb-3" />
         </>
       ) : (
-        <div className="mb-5"><Baumleiste aktiv="familie" person={person} /></div>
+        <div className="mb-5"><Baumleiste aktiv="familie" person={person}><Elternwahl leiste /></Baumleiste></div>
       )}
       <Wegzeile />
       {/* Am PC stehen die Geschwister rechts neben der Person. Die letzte Zeile nimmt auf, was dort länger ist. */}
@@ -113,10 +125,16 @@ export function Familienansicht({ person, vorigeId }: Props) {
       >
         <div className="lg:col-start-1 lg:row-start-1">
           <h2 className="sr-only">Eltern</h2>
+          {weitereEltern.length > 0 && (
+            <section className="mb-3 rounded-xl border-2 border-dashed border-baumlinie px-2 py-1">
+              <h3 className="px-2 pt-1 font-sans font-semibold">{titelWeitereEltern(sicht, gezeigt)}</h3>
+              {weitereEltern.map((p) => <PersonenZeile key={p.id} person={p} ziel={`/baum/${p.id}`} zusatz={elternwort(gezeigt, p)} ende={alleElternVon(sicht, p).length > 0 && <Weiter hoch className="ml-auto" />} />)}
+            </section>
+          )}
           <ul className="grid grid-cols-2 gap-3">{plaetze.map((p, i) => <li key={i}>{p}</li>)}</ul>
           {plaetze.length > 0 && (
             <>
-              <div aria-hidden="true" className="mx-[25%] h-3 rounded-b-md border-x-2 border-b-2 border-baumlinie" />
+              <div aria-hidden="true" className={cn("mx-[25%] h-3 rounded-b-md border-x-2 border-b-2 border-baumlinie", eltern.length > 0 && eltern.every((e) => besonderesElternwort(gezeigt, e)) && "border-dashed")} />
               <Strich />
             </>
           )}
@@ -183,6 +201,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
               </Klappe>
             );
           })}
+          {schmal && betroffen && <Elternwahl className="mt-3" />}
           {/* Am Handy ganz unten, damit die Linie zum Partner nicht unterbrochen ist. */}
           {schmal && geschwisterfeld && <div className="mt-3">{geschwisterfeld}</div>}
         </div>
@@ -284,7 +303,7 @@ const Strich = ({ art }: { art?: Paarart }) => (
   />
 );
 
-function Elternkarte({ person, markiert }: { person: Person; markiert: boolean }) {
+function Elternkarte({ person, wort, markiert }: { person: Person; wort?: string; markiert: boolean }) {
   const { baum, mitbauen } = useStand();
   if (mitbauen?.eigene.has(person.id)) {
     return (
@@ -312,6 +331,7 @@ function Elternkarte({ person, markiert }: { person: Person; markiert: boolean }
       <Bildnis person={person} />
       <span className="max-w-full font-serif text-lg leading-tight font-semibold wrap-break-word hyphens-auto">{kurzName(person)}</span>
       <span className="leading-tight">{kastenzeile(person)}</span>
+      {wort && <span className="rounded-full border-2 border-dashed border-baumlinie bg-card px-2 leading-snug">{wort}</span>}
       {elternVon(baum, person).length > 0 && <Weiter hoch className="absolute top-2 right-2" />}
     </Link>
   );
@@ -339,7 +359,8 @@ interface FamilienblockProps {
 function Familienblock({ familie, person, vorigeId, onNeu }: FamilienblockProps) {
   const { baum, gast, mitbauen } = useStand();
   const partner = partnerIn(baum, familie, person);
-  const kinder = kinderVon(baum, familie);
+  const sicht = useBaumsicht();
+  const kinder = alleKinderVon(sicht, sicht.familien[familie.id]!);
   return (
     <>
       {partner && (
@@ -355,7 +376,7 @@ function Familienblock({ familie, person, vorigeId, onNeu }: FamilienblockProps)
       {kinder.length > 0 && (
         <>
           <h2 className="mt-4 mb-1 px-1 font-sans font-semibold">{kinder.length === 1 ? "1 Kind" : `${kinder.length} Kinder`}</h2>
-          <Personenliste personen={kinder} vorigeId={vorigeId} />
+          <Personenliste personen={kinder.map((k) => ({ person: k, zusatz: besonderesKindwort(k, person) }))} vorigeId={vorigeId} />
         </>
       )}
       {(!gast || mitbauen) && (
@@ -368,13 +389,13 @@ function Familienblock({ familie, person, vorigeId, onNeu }: FamilienblockProps)
   );
 }
 
-function Personenliste({ personen, vorigeId }: { personen: Person[]; vorigeId?: string }) {
+function Personenliste({ personen, vorigeId }: { personen: { person: Person; zusatz?: string }[]; vorigeId?: string }) {
   const { baum } = useStand();
   return (
     <ul className="ml-3 grid gap-2 border-l-2 border-baumlinie pl-3">
-      {personen.map((p) => (
+      {personen.map(({ person: p, zusatz }) => (
         <li key={p.id} className={cn("rounded-xl border bg-card shadow-sm", p.id === vorigeId && "animate-woher")}>
-          <PersonenZeile person={p} ziel={`/baum/${p.id}`} ende={nachkommen(baum, p).length > 0 && <Weiter className="ml-auto" />} />
+          <PersonenZeile person={p} ziel={`/baum/${p.id}`} zusatz={zusatz} ende={nachkommen(baum, p).length > 0 && <Weiter className="ml-auto" />} />
         </li>
       ))}
     </ul>

@@ -1,4 +1,4 @@
-import { elternVon, ereignis, familienVon, kinderVon, lebtVielleicht, partnerIds, partnerIn } from "@/model/abfragen";
+import { alleElternVon, alleKinderVon, ereignis, familienVon, lebtVielleicht, partnerIds, partnerIn } from "@/model/abfragen";
 import { MONATE } from "@/model/datum";
 import { ohneZusatz, spaetererName } from "@/model/namen";
 import type { Datum, Person, Stammbaum, Tag } from "@/model/typen";
@@ -67,11 +67,11 @@ export function naheVerwandte(baum: Stammbaum, person: Person): Set<string> {
 function blutsverwandte(baum: Stammbaum, start: Person, schritte: number, gefunden: Set<string>) {
   const hinunter = (p: Person, rest: number) => {
     gefunden.add(p.id);
-    if (rest) familienVon(baum, p).flatMap((f) => kinderVon(baum, f)).forEach((k) => hinunter(k, rest - 1));
+    if (rest) familienVon(baum, p).flatMap((f) => alleKinderVon(baum, f)).forEach((k) => hinunter(k, rest - 1));
   };
   const hinauf = (p: Person, rest: number) => {
     hinunter(p, rest);
-    if (rest) elternVon(baum, p).forEach((e) => hinauf(e, rest - 1));
+    if (rest) alleElternVon(baum, p).forEach((e) => hinauf(e, rest - 1));
   };
   hinauf(start, schritte);
 }

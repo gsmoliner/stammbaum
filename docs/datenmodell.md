@@ -121,7 +121,7 @@ Picker gewählt).
 ## stammbaum.json
 ```ts
 interface Stammbaum {
-  schemaVersion: 10;                        // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen · 6 seit 0.46.0: offene Fragen · 7 seit 0.61.0: Kirchenbuch · 8 seit 0.71.0: Vulgoname · 9 seit 0.73.0: Höfe · 10 seit 0.86.0: Hobby
+  schemaVersion: 11;                        // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen · 6 seit 0.46.0: offene Fragen · 7 seit 0.61.0: Kirchenbuch · 8 seit 0.71.0: Vulgoname · 9 seit 0.73.0: Höfe · 10 seit 0.86.0: Hobby · 11 seit 0.87.0: Art der Elternschaft
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -169,7 +169,9 @@ interface Person extends Basis {
   kirchenbuch?: { id: string; link: string; titel?: string }[];  // Seiten im Internet (`src/model/kirchenbuch.ts`); Gäste nur bei Verstorbenen
   medienIds: string[]; hauptfotoId?: string;
   dokumentIds?: string[];                       // getrennt, damit Dokumente nirgends als Foto erscheinen
-  elternFamilieId?: string;                     // Familie, in der die Person Kind ist
+  elternFamilieId?: string;                     // Familie, in der die Person Kind ist; diese Eltern stehen im Baum
+  weitereElternFamilieId?: string;              // zweites Elternpaar. Dort steht das Kind nicht in `kinderIds`
+  elternArt?: Record<string, "adoptiv" | "stief" | "pflege" | "unbekannt">; // je Elternteil; ohne Eintrag leiblich
   familienIds: string[];                        // Familien, in denen die Person Partner ist
 }
 
@@ -286,6 +288,8 @@ Umgesetzt in `src/drive/abgleich.ts` und `src/model/zusammenfuehren.ts`. Als Ver
 | `1 NOTE` (+`CONT`/`CONC`) | `Person.notiz` |
 | `OBJE 2 FILE <Pfad>`, `3 TITL`, `2 _PRIM Y` | `Medium` mit `altPfad`, `dateiname`; `_PRIM` → `hauptfotoId` |
 | `FAM HUSB/WIFE/CHIL`, `MARR`, `DIV`, `NOTE` | `Familie` |
+| `FAMC 2 PEDI adopted/foster/birth`, `CHIL 2 _FREL`/`_MREL` | `elternArt`; `_FREL`/`_MREL` je Elternteil gehen vor. Unbekanntes kommt auf die Prüfliste |
+| zweites `FAMC` | `weitereElternFamilieId`; ohne nähere Angabe mit Hinweis auf der Prüfliste |
 | `DATE (…)` | `Datum.art = "freitext"` |
 | `DATE … 3 _TEXT` | `Datum.text` (Originaleingabe, nur wenn sie vom genormten Datum abweicht) |
 | `ADOP`, `EMIG`, `GRAD` u. ä. | `art: "sonstiges"`, Bezeichnung in `notiz` |

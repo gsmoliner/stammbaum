@@ -1,4 +1,5 @@
-import { familienVon, kurzName, partnerIds } from "@/model/abfragen";
+import { alleKinderVon, familienVon, kurzName, partnerIds } from "@/model/abfragen";
+import { raeumeElternart } from "@/model/elternart";
 import { ortsschluessel } from "@/model/orte";
 import { titelVon } from "@/model/titel";
 import type { Familie, Person, Stammbaum } from "@/model/typen";
@@ -26,7 +27,7 @@ export function imZweig(baum: Stammbaum, { personId, vorfahren }: Zweig): { pers
     personen.add(id);
     for (const f of familienVon(baum, p)) {
       nimm(f);
-      f.kinderIds.forEach(hinunter);
+      alleKinderVon(baum, f).forEach((k) => hinunter(k.id));
     }
   };
   const hinauf = (id: string) => {
@@ -72,7 +73,8 @@ function schneide(baum: Stammbaum, zweig: Zweig, drin: ReturnType<typeof imZweig
         delete neu.elternFamilieId;
         neu.elternNichtHier = true;
       }
-      return [[id, neu]];
+      if (p.weitereElternFamilieId && !drin.familien.has(p.weitereElternFamilieId)) delete neu.weitereElternFamilieId;
+      return [[id, raeumeElternart(neu, baum.familien)]];
     }),
   );
   const familien = Object.fromEntries(

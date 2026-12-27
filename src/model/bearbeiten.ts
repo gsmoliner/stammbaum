@@ -1,5 +1,6 @@
-import { elternVon, familienVon, nachkommenIds, partnerIds, partnerIn, vorfahrenIds } from "@/model/abfragen";
-import type { Basis, Ereignis, Familie, Geschlecht, Person, Stammbaum } from "@/model/typen";
+import { alleElternVon, elternVon, familienVon, nachkommenIds, partnerIds, partnerIn, vorfahrenIds, weitereKinderVon } from "@/model/abfragen";
+import { raeumeElternart } from "@/model/elternart";
+import type { Basis, Elternart, Ereignis, Familie, Geschlecht, PapierkorbEintrag, Person, Stammbaum } from "@/model/typen";
 
 /** Alle Funktionen lassen den übergebenen Stand unverändert, damit „Rückgängig“ ihn wiederherstellen kann. */
 
@@ -53,7 +54,7 @@ export function moeglicheVerwandte(baum: Stammbaum, person: Person, art: Verwand
   const partner = familienVon(baum, person).map((f) => partnerIn(baum, f, person)?.id);
   if (art === "vater" || art === "mutter") {
     nachkommenIds(baum, person.id).forEach((id) => gesperrt.add(id));
-    elternVon(baum, person).forEach((p) => gesperrt.add(p.id));
+    alleElternVon(baum, person).forEach((p) => gesperrt.add(p.id));
   } else if (art === "kind") {
     vorfahrenIds(baum, person.id).forEach((id) => gesperrt.add(id));
     partner.forEach((id) => id && gesperrt.add(id));
@@ -159,7 +160,7 @@ export function verknuepfeGeschwister(baum: Stammbaum, personId: string, andere:
 }
 
 // Nur nach vorne reihen, wenn beide Geburtsdaten bekannt sind; sonst bleibt die Reihenfolge der Eingabe.
-function nachGeburt(personen: Record<string, Person>, ids: string[]): string[] {
+export function nachGeburt(personen: Record<string, Person>, ids: string[]): string[] {
   const neu = ids.at(-1)!;
   const jahr = (id: string) => {
     const von = personen[id]?.ereignisse.find((e) => e.art === "geburt")?.datum?.von;
@@ -181,10 +182,12 @@ function loeseAus(
 ) {
   const alt = familien[familieId];
   if (!alt) return;
+  // Wer hier nur das zweite Elternpaar hat, steht nicht in `kinderIds`, gehört aber dazu.
+  const zweitkinder = Object.values(personen).filter((p) => p.weitereElternFamilieId === familieId).map((p) => p.id);
   const neu = angefasst({ ...alt, kinderIds: alt.kinderIds.filter((k) => !entfernt.includes(k)) }, urheber);
   if (neu.partner1Id && entfernt.includes(neu.partner1Id)) delete neu.partner1Id;
   if (neu.partner2Id && entfernt.includes(neu.partner2Id)) delete neu.partner2Id;
-  const mitglieder = [...partnerIds(neu), ...neu.kinderIds];
+  const mitglieder = [...partnerIds(neu), ...neu.kinderIds, ...zweitkinder.filter((k) => !entfernt.includes(k))];
   const bleibt = mitglieder.length >= 2;
   if (bleibt) familien[familieId] = neu;
   else delete familien[familieId];
@@ -193,8 +196,100 @@ function loeseAus(
     if (!p) continue;
     const rest = { ...angefasst(p, urheber), familienIds: p.familienIds.filter((f) => f !== familieId) };
     if (rest.elternFamilieId === familieId) delete rest.elternFamilieId;
+    if (rest.weitereElternFamilieId === familieId) delete rest.weitereElternFamilieId;
     personen[id] = rest;
+    if (!rest.elternFamilieId && rest.weitereElternFamilieId) stelleInDenBaum(personen, familien, id, urheber);
   }
+  for (const id of new Set([...alt.kinderIds, ...zweitkinder])) {
+    const p = personen[id];
+    const sauber = p && raeumeElternart(p, familien);
+    if (sauber && sauber !== p) personen[id] = angefasst(sauber, urheber);
+  }
+}
+
+/** Fehlen die ersten Eltern, rückt das zweite Paar an ihre Stelle, damit die Person im Baum bei jemandem steht. */
+function stelleInDenBaum(personen: Record<string, Person>, familien: Record<string, Familie>, id: string, urheber: Urheber) {
+  const { weitereElternFamilieId: familieId, ...person } = personen[id]!;
+  const familie = familien[familieId!];
+  personen[id] = person;
+  if (!familie) return;
+  personen[id] = { ...person, elternFamilieId: familie.id };
+  familien[familie.id] = { ...angefasst(familie, urheber), kinderIds: nachGeburt(personen, [...familie.kinderIds, id]) };
+}
+
+const mitZeit = (baum: Stammbaum, urheber: Urheber) => ({ ...baum.meta, geaendert: urheber.zeit });
+
+/** Setzt je Elternteil, ob leiblich (`undefined`), adoptiv, Stief- oder Pflege-. Was fehlt, bleibt, wie es ist. */
+export function setzeElternart(baum: Stammbaum, kindId: string, arten: Record<string, Elternart | undefined>, urheber: Urheber): Stammbaum {
+  const kind = baum.personen[kindId];
+  if (!kind) return baum;
+  const { elternArt: bisher, ...rest } = kind;
+  const neu = Object.fromEntries(Object.entries({ ...bisher, ...arten }).filter((e): e is [string, Elternart] => !!e[1]));
+  const person = raeumeElternart(Object.keys(neu).length ? { ...rest, elternArt: neu } : rest, baum.familien);
+  if (JSON.stringify(person.elternArt ?? {}) === JSON.stringify(bisher ?? {})) return baum;
+  return { ...baum, meta: mitZeit(baum, urheber), personen: { ...baum.personen, [kindId]: angefasst(person, urheber) } };
+}
+
+/** Gibt der Person ein bestehendes Paar als zweites Elternpaar, etwa Mutter und Stiefvater. */
+export function setzeWeitereEltern(baum: Stammbaum, kindId: string, familieId: string, arten: Record<string, Elternart | undefined>, urheber: Urheber): Stammbaum {
+  const kind = baum.personen[kindId];
+  if (!kind || !baum.familien[familieId]) return baum;
+  if (!kind.elternFamilieId || kind.elternFamilieId === familieId) throw new Error("Zuerst braucht es andere Eltern.");
+  if (kind.weitereElternFamilieId) throw new Error("Es sind schon weitere Eltern eingetragen.");
+  const mit = { ...baum, meta: mitZeit(baum, urheber), personen: { ...baum.personen, [kindId]: { ...angefasst(kind, urheber), weitereElternFamilieId: familieId } } };
+  return setzeElternart(mit, kindId, arten, urheber);
+}
+
+/** Trägt `andere` ins zweite Elternpaar ein. Sind die beiden dort schon ein Paar, gilt dessen Familie, statt eine doppelte anzulegen. */
+export function ergaenzeWeitereEltern(baum: Stammbaum, kindId: string, andere: Person, rolle: "vater" | "mutter", art: Elternart | undefined, urheber: Urheber): Stammbaum {
+  const stand = andere.id in baum.personen ? baum : speicherePerson(baum, andere, urheber);
+  const kind = stand.personen[kindId];
+  if (!kind) throw new Error("Person fehlt");
+  const alt = kind.weitereElternFamilieId ? stand.familien[kind.weitereElternFamilieId] : undefined;
+  const bisher = alt ? partnerIds(alt) : [];
+  if (bisher.length >= 2) throw new Error("Es sind schon zwei weitere Elternteile eingetragen.");
+  const personen = { ...stand.personen };
+  const familien = { ...stand.familien };
+  const paar = bisher[0] && familienVon(stand, personen[andere.id]!).find((f) => partnerIds(f).includes(bisher[0]!));
+  if (alt && paar) {
+    loeseAus(personen, familien, alt.id, [kindId], urheber);
+    personen[kindId] = { ...personen[kindId]!, weitereElternFamilieId: paar.id, ...(kind.elternArt && { elternArt: kind.elternArt }) };
+  } else {
+    // Gehört die Familie auch anderen Kindern, bekämen die sonst stillschweigend einen zweiten Elternteil dazu.
+    const allein = alt && !alt.kinderIds.length && weitereKinderVon(stand, alt).length === 1 ? alt : undefined;
+    const plaetze = rolle === "vater" ? [andere.id, bisher[0]] : [bisher[0], andere.id];
+    const familie: Familie = {
+      ...(allein ? angefasst(allein, urheber) : { ...neueBasis(neueId("f"), urheber), kinderIds: [], ereignisse: [] }),
+      ...(plaetze[0] && { partner1Id: plaetze[0] }),
+      ...(plaetze[1] && { partner2Id: plaetze[1] }),
+    };
+    if (!plaetze[0]) delete familie.partner1Id;
+    if (!plaetze[1]) delete familie.partner2Id;
+    familien[familie.id] = familie;
+    for (const id of partnerIds(familie)) {
+      const p = personen[id]!;
+      if (!p.familienIds.includes(familie.id)) personen[id] = { ...angefasst(p, urheber), familienIds: [...p.familienIds, familie.id] };
+    }
+    personen[kindId] = { ...angefasst(kind, urheber), weitereElternFamilieId: familie.id };
+  }
+  return setzeElternart({ ...stand, meta: mitZeit(stand, urheber), personen, familien }, kindId, { [andere.id]: art }, urheber);
+}
+
+/** Welches der beiden Paare im Baum steht. */
+export function tauscheEltern(baum: Stammbaum, kindId: string, urheber: Urheber): Stammbaum {
+  const kind = baum.personen[kindId];
+  const [erste, zweite] = [baum.familien[kind?.elternFamilieId ?? ""], baum.familien[kind?.weitereElternFamilieId ?? ""]];
+  if (!kind || !erste || !zweite) return baum;
+  return {
+    ...baum,
+    meta: mitZeit(baum, urheber),
+    personen: { ...baum.personen, [kindId]: { ...angefasst(kind, urheber), elternFamilieId: zweite.id, weitereElternFamilieId: erste.id } },
+    familien: {
+      ...baum.familien,
+      [erste.id]: { ...angefasst(erste, urheber), kinderIds: erste.kinderIds.filter((k) => k !== kindId) },
+      [zweite.id]: { ...angefasst(zweite, urheber), kinderIds: nachGeburt(baum.personen, [...zweite.kinderIds, kindId]) },
+    },
+  };
 }
 
 export interface Familienaenderung {
@@ -231,6 +326,7 @@ export function aendereFamilie(baum: Stammbaum, familieId: string, neu: Familien
       kinderIds: [...gereiht, ...alt.kinderIds.filter((k) => !gereiht.includes(k))],
     },
   };
+  const eltern = elternangaben(baum, alt.id);
   if (neu.entfernt.length) loeseAus(personen, familien, familieId, neu.entfernt, urheber);
   const entfaellt = !familien[familieId];
   return {
@@ -239,8 +335,21 @@ export function aendereFamilie(baum: Stammbaum, familieId: string, neu: Familien
     personen,
     familien,
     papierkorb: entfaellt
-      ? [...baum.papierkorb, { geloescht: urheber.zeit, von: urheber.von, art: "familie", daten: alt }]
+      ? [...baum.papierkorb, { geloescht: urheber.zeit, von: urheber.von, art: "familie", daten: alt, ...eltern }]
       : baum.papierkorb,
+  };
+}
+
+/** Hält für den Papierkorb fest, was bei den Kindern einer Familie über ihre Eltern steht. */
+export function elternangaben(baum: Stammbaum, ...familienIds: string[]): Pick<PapierkorbEintrag, "eltern"> {
+  const kinder = Object.values(baum.personen).filter(
+    (p) => (p.elternArt || p.weitereElternFamilieId) && familienIds.some((f) => f === p.elternFamilieId || f === p.weitereElternFamilieId),
+  );
+  if (!kinder.length) return {};
+  return {
+    eltern: Object.fromEntries(
+      kinder.map(({ id, elternFamilieId, weitereElternFamilieId, elternArt }) => [id, { ...(elternFamilieId && { elternFamilieId }), ...(weitereElternFamilieId && { weitereElternFamilieId }), ...(elternArt && { elternArt }) }]),
+    ),
   };
 }
 
@@ -252,7 +361,7 @@ export function loeschePerson(baum: Stammbaum, personId: string, urheber: Urhebe
   const familien = { ...baum.familien };
   delete personen[personId];
 
-  const betroffen = [person.elternFamilieId, ...person.familienIds].filter((id): id is string => !!id);
+  const betroffen = [person.elternFamilieId, person.weitereElternFamilieId, ...person.familienIds].filter((id): id is string => !!id);
   for (const id of betroffen) loeseAus(personen, familien, id, [personId], urheber);
 
   const meta = { ...baum.meta, geaendert: urheber.zeit };
@@ -270,6 +379,7 @@ export function loeschePerson(baum: Stammbaum, personId: string, urheber: Urhebe
         von: urheber.von,
         art: "person",
         daten: { person, familien: betroffen.map((id) => baum.familien[id]) },
+        ...elternangaben(baum, ...betroffen),
       },
     ],
   };

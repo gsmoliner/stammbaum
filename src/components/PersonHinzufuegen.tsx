@@ -1,5 +1,6 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
 import { DatumFeld } from "@/components/DatumFeld";
+import { Artwahl } from "@/components/ElternBearbeiten";
 import { PersonenSuche } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -7,17 +8,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useAblauf } from "@/lib/nutzung";
-import { familienVon, partnerIn, vollerName } from "@/model/abfragen";
+import { elternVon, familienVon, nichtLeiblich, partnerIn, vollerName } from "@/model/abfragen";
 import {
+  ergaenzeWeitereEltern,
   moeglicheVerwandte,
   neueId,
   neuePerson,
+  setzeElternart,
   speicherePerson,
   verknuepfe,
   type Verwandtschaft,
 } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
-import type { Geschlecht, Person } from "@/model/typen";
+import type { Elternart, Geschlecht, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 
 const ROLLEN: Record<Verwandtschaft, string> = {
@@ -32,6 +35,8 @@ export interface Bezug {
   art: Verwandtschaft;
   /** Bei einem Kind: aus welcher Partnerschaft. Ohne Angabe ist die letzte vorausgewählt. */
   familieId?: string;
+  /** Vater oder Mutter gehört zu einem zweiten Elternpaar. */
+  weitere?: true;
 }
 
 interface Props {
@@ -53,6 +58,11 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
   );
   const [geschlecht, setzeGeschlecht] = useState<Geschlecht>(vorgabe(bezug));
   const [geburt, setzeGeburt] = useState("");
+  // Zu Adoptiveltern kommen die leiblichen dazu, sonst umgekehrt.
+  const [elternart, setzeElternwahl] = useState<Elternart | undefined>(
+    bezug?.weitere && !elternVon(baum, bezug.person).some((e) => nichtLeiblich(bezug.person, e.id)) ? "adoptiv" : undefined,
+  );
+  const rolle = bezug?.art === "vater" || bezug?.art === "mutter" ? bezug.art : undefined;
   const [fehler, setzeFehler] = useState("");
 
   const familien = bezug?.art === "kind" ? familienVon(baum, bezug.person) : [];
@@ -63,11 +73,12 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
   );
 
   const uebernimm = (person: Person) => {
-    aendere(`${vollerName(person)} hinzugefügt`, (stand, urheber) =>
-      bezug
-        ? verknuepfe(stand, bezug.person.id, person, bezug.art, urheber, familieId || undefined)
-        : speicherePerson(stand, person, urheber),
-    );
+    aendere(`${vollerName(person)} hinzugefügt`, (stand, urheber) => {
+      if (!bezug) return speicherePerson(stand, person, urheber);
+      if (rolle && bezug.weitere) return ergaenzeWeitereEltern(stand, bezug.person.id, person, rolle, elternart, urheber);
+      const neu = verknuepfe(stand, bezug.person.id, person, bezug.art, urheber, familieId || undefined);
+      return rolle && elternart ? setzeElternart(neu, bezug.person.id, { [person.id]: elternart }, urheber) : neu;
+    });
     fertig();
     onZu();
     onFertig?.(person);
@@ -98,7 +109,7 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
   return (
     <Dialog open onOpenChange={(offen) => !offen && onZu()}>
       <DialogContent className="sm:max-w-xl">
-        <DialogTitle>{bezug ? `${ROLLEN[bezug.art]} hinzufügen` : "Person hinzufügen"}</DialogTitle>
+        <DialogTitle>{bezug ? `${bezug.weitere ? "Weitere Eltern: " : ""}${ROLLEN[bezug.art]} hinzufügen` : "Person hinzufügen"}</DialogTitle>
         <DialogDescription>
           {bezug ? `Für ${vollerName(bezug.person)}. ` : ""}Weitere Angaben kannst du später ergänzen.
         </DialogDescription>
@@ -119,6 +130,13 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
                 <NativeSelectOption value="">Unbekannt</NativeSelectOption>
               )}
             </NativeSelect>
+          </div>
+        )}
+
+        {rolle && (
+          <div className="grid gap-1.5">
+            <Label htmlFor={`${id}-art`}>Verhältnis zum Kind</Label>
+            <Artwahl id={`${id}-art`} wort={ROLLEN[rolle]} wert={elternart} onWert={setzeElternwahl} />
           </div>
         )}
 

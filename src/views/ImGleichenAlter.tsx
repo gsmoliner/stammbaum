@@ -8,7 +8,7 @@ import { schaubildadresse } from "@/lib/schaubilder";
 import { useSchmal } from "@/lib/schmal";
 import { alterHeute, altersatz, berechneGleichesAlter, HOECHSTES } from "@/model/gleichesalter";
 import type { Person } from "@/model/typen";
-import { useStand } from "@/stand/kontext";
+import { useBaumsicht } from "@/lib/baumsicht";
 import { useGemerkt } from "@/stand/weg";
 
 /** Millisekunden je Lebensjahr beim Abspielen, langsam genug zum Mitlesen. */
@@ -16,7 +16,7 @@ const TAKT = 700;
 
 /** Eine Person und ihre Vorfahren, alle im selben Alter. */
 export function ImGleichenAlter({ person, alter, onAlter }: { person: Person; alter: number; onAlter: (alter: number) => void }) {
-  const { baum } = useStand();
+  const baum = useBaumsicht();
   const schmal = useSchmal();
   const navigiere = useNavigate();
   const [generationen, setzeGenerationen] = useGemerkt("generationen", schmal ? 2 : 3);

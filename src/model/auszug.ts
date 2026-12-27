@@ -1,5 +1,6 @@
 import { ereignis, lebtVielleicht, partnerIds } from "@/model/abfragen";
 import { hindernisFuerGaeste } from "@/model/dokumente";
+import { elternangabenFuerGaeste } from "@/model/elternart";
 import { hauptfoto } from "@/model/fotos";
 import { pruefeLink } from "@/model/kirchenbuch";
 import { leererStammbaum } from "@/model/leer";
@@ -7,6 +8,7 @@ import { spaetererName, verbundenMit } from "@/model/namen";
 import { ortsschluessel } from "@/model/orte";
 import { titelVon } from "@/model/titel";
 import { ohneVerborgene } from "@/model/verborgen";
+import { gleicheAn } from "@/model/zusammenfuehren";
 import type { Basis, Ereignis, Familie, Medium, Namensaenderung, Person, Stammbaum } from "@/model/typen";
 
 // Wer wann bearbeitet hat (E-Mail-Adressen!) und alte Kennungen gehen niemanden etwas an.
@@ -44,13 +46,22 @@ export function stufeFuer(person: Person, { lebende = "name", ausgenommen = [] }
 /** Nur Tag und Ort: Uhrzeit, Adresse und Paten braucht bei Lebenden niemand. */
 const nurTagUndOrt = (e: Ereignis | undefined): Ereignis[] => (e ? [ohneLeere({ id: e.id, art: e.art, datum: e.datum, ort: e.ort })] : []);
 
+/** Von Adoptiv-, Stief- und Pflegeeltern erfahren Gäste nur, wenn niemand der Beteiligten mehr lebt. */
+function ohneAngabenUeberLebende(baum: Stammbaum, lebend: ReadonlySet<string>): Stammbaum {
+  const personen = Object.fromEntries(Object.entries(baum.personen).map(([id, p]) => [id, elternangabenFuerGaeste(baum, p, (x) => lebend.has(x))]));
+  if (Object.entries(personen).every(([id, p]) => p === baum.personen[id])) return baum;
+  // Ein Paar, das nur über das zweite Elternpaar eines Kindes da war, bliebe sonst als Rätsel stehen.
+  return { ...baum, ...gleicheAn(personen, { ...baum.familien }, baum.medien) };
+}
+
 /**
  * Was der Familien-Link zeigt. Von Lebenden nur Name, ein Foto und die Verwandtschaft, außer `regeln` erlaubt mehr; von
  * Verstorbenen alles bis auf Krankheiten; Lebensgeschichten nur, wenn sie in `geschichten` einzeln freigegeben sind.
  */
 export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr?: number, regeln: Gastregeln = {}): Stammbaum {
-  const baum = ohneVerborgene(ganzer);
-  const lebend = new Set(Object.values(baum.personen).filter((p) => lebtVielleicht(p, jahr)).map((p) => p.id));
+  const sichtbar = ohneVerborgene(ganzer);
+  const lebend = new Set(Object.values(sichtbar.personen).filter((p) => lebtVielleicht(p, jahr)).map((p) => p.id));
+  const baum = ohneAngabenUeberLebende(sichtbar, lebend);
   // Nur einzeln freigegebene, und nie eines, das auch zu jemand Lebendem gehört.
   const freie = (ids: string[] = []) => {
     const frei = ids.filter((id) => baum.medien[id]?.dokument?.frei && !hindernisFuerGaeste(baum, baum.medien[id], jahr));
@@ -80,6 +91,8 @@ export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr
       namen: namen(p),
       geschlecht: p.geschlecht,
       elternFamilieId: p.elternFamilieId,
+      weitereElternFamilieId: p.weitereElternFamilieId,
+      elternArt: p.elternArt,
       familienIds: p.familienIds,
     };
     const foto = hauptfoto(p);

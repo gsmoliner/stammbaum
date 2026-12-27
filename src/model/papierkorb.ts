@@ -1,5 +1,6 @@
 import { kurzName, partnerIds } from "@/model/abfragen";
-import type { Urheber } from "@/model/bearbeiten";
+import { nachGeburt, type Urheber } from "@/model/bearbeiten";
+import { raeumeElternart } from "@/model/elternart";
 import { holeFotoZurueck, type GeloeschtesFoto } from "@/model/fotos";
 import type { Familie, Hof, PapierkorbEintrag, Person, Stammbaum } from "@/model/typen";
 
@@ -59,9 +60,15 @@ export function stelleWiederHer(baum: Stammbaum, eintrag: PapierkorbEintrag, urh
     const wieder = { ...person, rev: person.rev + 1, geaendert: urheber.zeit, geaendertVon: urheber.von, familienIds: [] };
     delete wieder.elternFamilieId;
     personen[id] = wieder;
-    for (const f of fruehere) if (f) verbinde(personen, familien, f, urheber, id);
+    const eltern = { ...eintrag.eltern, [id]: person };
+    delete wieder.weitereElternFamilieId;
+    delete wieder.elternArt;
+    // Das erste Elternpaar zuerst, sonst gälte das zweite als das für den Baum.
+    for (const f of fruehere) if (f) verbinde(personen, familien, f, urheber, eltern, id);
+    setzeElternEin(personen, familien, eltern, urheber);
   } else if (eintrag.art === "familie") {
-    verbinde(personen, familien, eintrag.daten as Familie, urheber);
+    verbinde(personen, familien, eintrag.daten as Familie, urheber, eintrag.eltern ?? {});
+    setzeElternEin(personen, familien, eintrag.eltern ?? {}, urheber);
   } else {
     const foto = eintrag.daten as GeloeschtesFoto;
     const mit = holeFotoZurueck(baum, foto, urheber);
@@ -80,6 +87,49 @@ export function stelleWiederHer(baum: Stammbaum, eintrag: PapierkorbEintrag, urh
   };
 }
 
+type Elternangaben = NonNullable<PapierkorbEintrag["eltern"]>;
+
+/** Fiel das erste Elternpaar weg, ist das zweite nachgerückt. */
+const nachgerueckt = (p: Person, frueher: Elternangaben[string]) =>
+  !!frueher.elternFamilieId && !!frueher.weitereElternFamilieId && p.elternFamilieId === frueher.weitereElternFamilieId && !p.weitereElternFamilieId;
+
+/** Wen `setzeElternEin` in dieser Familie wieder einträgt. */
+const folgen = (personen: Record<string, Person>, eltern: Elternangaben, familieId: string) =>
+  Object.entries(eltern).filter(([id, frueher]) => {
+    const p = personen[id];
+    if (!p) return false;
+    if (nachgerueckt(p, frueher)) return frueher.elternFamilieId === familieId;
+    return frueher.weitereElternFamilieId === familieId && !p.weitereElternFamilieId && p.elternFamilieId !== familieId;
+  });
+
+/** Zweites Elternpaar und Art der Eltern, soweit seither nichts anderes eingetragen wurde. */
+function setzeElternEin(personen: Record<string, Person>, familien: Record<string, Familie>, eltern: Elternangaben, urheber: Urheber) {
+  const zeit = { geaendert: urheber.zeit, geaendertVon: urheber.von };
+  const stelleUm = (familieId: string, kinder: (ids: string[]) => string[]) => {
+    const f = familien[familieId]!;
+    familien[familieId] = { ...f, ...zeit, rev: f.rev + 1, kinderIds: kinder(f.kinderIds) };
+  };
+  for (const [id, frueher] of Object.entries(eltern)) {
+    const p = personen[id];
+    if (!p) continue;
+    const neu: Person = { ...p, ...zeit, rev: p.rev + 1 };
+    const [erste, zweite] = [frueher.elternFamilieId ?? "", frueher.weitereElternFamilieId ?? ""];
+    if (nachgerueckt(p, frueher) && familien[erste]) {
+      stelleUm(zweite, (ids) => ids.filter((k) => k !== id));
+      stelleUm(erste, (ids) => nachGeburt(personen, [...ids, id]));
+      Object.assign(neu, { elternFamilieId: erste, weitereElternFamilieId: zweite });
+    } else if (familien[zweite] && !p.weitereElternFamilieId && p.elternFamilieId !== zweite) {
+      if (p.elternFamilieId) neu.weitereElternFamilieId = zweite;
+      else {
+        neu.elternFamilieId = zweite;
+        stelleUm(zweite, (ids) => nachGeburt(personen, [...ids, id]));
+      }
+    }
+    if (frueher.elternArt) neu.elternArt = { ...frueher.elternArt, ...p.elternArt };
+    personen[id] = raeumeElternart(neu, familien);
+  }
+}
+
 /**
  * Setzt eine frühere Familie wieder ein. Gibt es sie noch, kommt nur `personId` zurück. Was inzwischen anders
  * verknüpft wurde, bleibt, wie es ist.
@@ -89,6 +139,7 @@ function verbinde(
   familien: Record<string, Familie>,
   frueher: Familie,
   urheber: Urheber,
+  eltern: Elternangaben,
   personId?: string,
 ) {
   const jetzt = familien[frueher.id];
@@ -112,7 +163,7 @@ function verbinde(
     const stelle = davor ? neu.kinderIds.indexOf(davor) + 1 : 0;
     neu.kinderIds = [...neu.kinderIds.slice(0, stelle), id, ...neu.kinderIds.slice(stelle)];
   }
-  if (partnerIds(neu).length + neu.kinderIds.length < 2) return;
+  if (partnerIds(neu).length + neu.kinderIds.length + folgen(personen, eltern, neu.id).length < 2) return;
   for (const feld of ["partner1Id", "partner2Id"] as const) if (!neu[feld]) delete neu[feld];
   familien[neu.id] = neu;
   const fasseAn = (id: string, felder: Partial<Person>) => {

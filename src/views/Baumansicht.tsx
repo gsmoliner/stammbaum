@@ -2,8 +2,9 @@ import type { ZoomTransform } from "d3";
 import { Printer } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { Anfangshinweis, Details, Ergaenzen, Kaestchen, KNOPFREIHE, Linien, Legende, Paare, Pfeile, WeitereVorfahren, Zoomknoepfe, Zoomleiste } from "@/components/Baumteile";
+import { Anfangshinweis, Details, Elternschilder, Ergaenzen, Kaestchen, KNOPFREIHE, Linien, Legende, Paare, Pfeile, WeitereVorfahren, Zoomknoepfe, Zoomleiste } from "@/components/Baumteile";
 import { Baumkopf, Baumleiste, Baumsuche, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
+import { Elternwahl } from "@/components/Elternwahl";
 import { VorschlagDialog } from "@/components/Lueckenvorschlag";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useBaumform } from "@/lib/baumansicht";
+import { useBaumsicht } from "@/lib/baumsicht";
 import { letzterBaumreiter } from "@/lib/baumreiter";
 import { useGleiten } from "@/lib/gleiten";
 import { hinweisErledigt } from "@/lib/hinweis";
@@ -55,6 +57,7 @@ export function Baumansicht() {
 function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Richtung; vollbild: boolean }) {
   const { baum, gast, mitbauen } = useStand();
   const eigene = mitbauen?.eigene;
+  const sicht = useBaumsicht();
   const navigiere = useNavigate();
   const mitte = baum.personen[mitteId]!;
   const frage = vollbild ? "?gross=1" : "";
@@ -69,10 +72,10 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   const mitVorschlag = useMemo(() => new Set(vorschlaege.keys()), [vorschlaege]);
   const [aufgeklappt, setzeAufgeklappt] = useGemerkt<readonly string[]>("aufgeklappt", []);
   const bild = useMemo(
-    () => berechneBaum(baum, mitteId, { mitPartnern, nurLesen: !!gast && !eigene, gast: !!gast, offene: eigene, richtung, aufgeklappt, mitVorschlag }),
-    [baum, mitteId, mitPartnern, gast, eigene, richtung, aufgeklappt, mitVorschlag],
+    () => berechneBaum(sicht, mitteId, { mitPartnern, nurLesen: !!gast && !eigene, gast: !!gast, offene: eigene, richtung, aufgeklappt, mitVorschlag }),
+    [sicht, mitteId, mitPartnern, gast, eigene, richtung, aufgeklappt, mitVorschlag],
   );
-  const seiten = useMemo(() => elternseiten(baum, mitteId), [baum, mitteId]);
+  const seiten = useMemo(() => elternseiten(sicht, mitteId), [sicht, mitteId]);
   // Über den Rand hinaus Platz, denn „weitere Vorfahren“ steht noch vor dem äußersten Kästchen.
   const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, oben: 28, unten: KNOPFREIHE + 16 } : { gemerkt });
   // Nach dem Aufklappen rückt die Person in den Blick; muss vor `useGleiten` stehen, das vom neuen Ausschnitt ausgeht.
@@ -101,6 +104,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
         {vollbild ? (
           <Baumkopf aktiv="baum" personId={mitteId} titel={`Stammbaum von ${kurzName(mitte)}`} onSuche={suche}>
             <Richtungswahl />
+            <Elternwahl />
             <Legende person={mitte} seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />
           </Baumkopf>
         ) : (
@@ -111,6 +115,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
           >
             <Baumsuche ohne={[mitteId]} onWahl={suche} />
             <Richtungswahl leiste />
+            <Elternwahl leiste />
             <Button variant="outline" className={LEISTENKNOPF} title="Drucken" onClick={() => window.print()}>
               <Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Drucken</span>
             </Button>
@@ -154,6 +159,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
                 onFokus={() => zeige(k)}
               />
             ))}
+            <Elternschilder linien={bild.linien} />
             <Paare bild={bild} onFokus={zeige} />
             <Pfeile kaesten={mitPfeilen} frage={frage} onFokus={zeige} />
             <WeitereVorfahren

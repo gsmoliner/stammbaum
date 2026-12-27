@@ -8,20 +8,21 @@ import type { Person } from "@/model/typen";
 const FARBEN = { m: "fill-mann stroke-mann-rand", w: "fill-frau stroke-frau-rand", u: "fill-neutral stroke-neutral-rand" };
 
 /** Ein Feld in Fächer, Ring oder Doppelfächer, mit Name und Jahren. */
-export function Feld({ feld: { person, von, bis, innen, aussen, schrift }, onWahl }: { feld: Faecherfeld; onWahl: (p: Person) => void }) {
+export function Feld({ feld: { person, von, bis, innen, aussen, schrift, wort }, onWahl }: { feld: Faecherfeld; onWahl: (p: Person) => void }) {
   const pfadId = useId();
   const flaeche = arc()({ innerRadius: innen, outerRadius: aussen, startAngle: von, endAngle: bis })!;
   if (!person) return <path d={flaeche} className="fill-card/40 stroke-baumlinie/40" strokeDasharray="6 6" />;
   const name = kurzName(person);
   const jahre = lebensjahre(person);
+  const text = [name, jahre, wort].filter(Boolean).join(", ");
   const ganz = bis - von > Math.PI + 0.01;
   return (
     <g
-      {...alsKnopf(`${name}, ${jahre}`, () => onWahl(person))}
+      {...alsKnopf(text, () => onWahl(person))}
       className="cursor-pointer outline-none [&:focus-visible>path]:stroke-primary [&:focus-visible>path]:stroke-5 [&:hover>path]:brightness-95"
     >
-      <title>{`${name}, ${jahre}`}</title>
-      <path d={flaeche} strokeWidth={1.5} className={FARBEN[person.geschlecht]} />
+      <title>{text}</title>
+      <path d={flaeche} strokeWidth={wort ? 3 : 1.5} strokeDasharray={wort && "9 6"} className={FARBEN[person.geschlecht]} />
       {schrift === "mitte" ? (
         <text textAnchor="middle" className="fill-foreground font-serif text-[19px] font-semibold">
           {umbrochen(name, 15).map((z, i) => <tspan key={i} x={0} y={(ganz ? -14 : -52) + i * 21}>{z} </tspan>)}

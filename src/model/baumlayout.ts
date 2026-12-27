@@ -1,6 +1,7 @@
 import { calculateTree } from "family-chart";
-import { elternVon, familienVon, kinderVon, paarart, partnerIn, partnerIds, type Paarart } from "@/model/abfragen";
+import { alleElternVon, alleKinderVon, elternVon, familienVon, paarart, partnerIn, partnerIds, type Paarart } from "@/model/abfragen";
 import { fehlendeEltern } from "@/model/bearbeiten";
+import { elternpaare, endeVersatz, kennzeichne, reiheEltern, type Ende, type Schild } from "@/model/elternlinien";
 import { aufsBild, istLiegend, linienzug, rahmenUm, type Richtung } from "@/model/richtung";
 import type { Familie, Geschlecht, Stammbaum } from "@/model/typen";
 
@@ -32,6 +33,9 @@ export interface Linie {
   kindId?: string;
   /** Stelle für das Zeichen des Paares, in der Lücke neben einem der beiden. */
   zeichen?: { x: number; y: number; familieId: string };
+  /** Zu Adoptiv-, Stief- oder Pflegeeltern, oder es ist offen, ob sie leiblich sind. */
+  gestrichelt?: true;
+  schild?: Schild;
 }
 
 export interface Baumbild {
@@ -76,7 +80,7 @@ export function berechneBaum(
   const { quer, tief } = abstaende(richtung);
   const offen = reichweite(baum, mitteId, vorfahren, aufgeklappt);
   const vorgeschlagen = (id: string) => !nurLesen && !!mitVorschlag?.has(id);
-  const endet = (id: string) => offen.get(id) === 0 && (vorgeschlagen(id) || elternVon(baum, baum.personen[id]!).length > 0);
+  const endet = (id: string) => offen.get(id) === 0 && (vorgeschlagen(id) || alleElternVon(baum, baum.personen[id]!).length > 0);
   const daten = Object.values(baum.personen).map((p) => {
     const familien = familienVon(baum, p);
     return {
@@ -85,7 +89,7 @@ export function berechneBaum(
       rels: {
         parents: endet(p.id) ? [] : elternVon(baum, p).map((e) => e.id),
         spouses: mitPartnern ? familien.flatMap((f) => partnerIn(baum, f, p)?.id ?? []) : [],
-        children: familien.flatMap((f) => kinderVon(baum, f).map((k) => k.id)),
+        children: [...new Set(familien.flatMap((f) => alleKinderVon(baum, f).map((k) => k.id)))],
       },
     };
   });
@@ -112,6 +116,14 @@ export function berechneBaum(
     }
   }
 
+  for (const p of Object.values(baum.personen)) {
+    const { rels } = nachId.get(p.id)!;
+    if (!p.weitereElternFamilieId || endet(p.id)) continue;
+    rels.parents = reiheEltern(baum, p, rels.parents);
+    // family-chart dreht die Reihe um, wenn sie mit einer Frau beginnt; so bleibt sie, wie sie ist.
+    if (nachId.get(rels.parents[0]!)?.data.gender === "F" && nachId.get(rels.parents.at(-1)!)?.data.gender === "F") rels.parents.reverse();
+  }
+
   const knoten = calculateTree(daten, {
     main_id: mitteId,
     node_separation: quer,
@@ -136,7 +148,7 @@ export function berechneBaum(
     const neben = k.coparent ?? k.spouses?.[0] ?? k.spouse;
     const mehr: Kasten["mehr"] = [];
     // Am Rand der Vorfahren steht statt des Pfeils „weitere Vorfahren“.
-    if (d && !weiter && fehlt(elternVon(baum, baum.personen[d.id]!).map((e) => e.id))) mehr.push({ wer: "eltern", ...aufsBild(richtung, [0, -1]) });
+    if (d && !weiter && fehlt(alleElternVon(baum, baum.personen[d.id]!).map((e) => e.id))) mehr.push({ wer: "eltern", ...aufsBild(richtung, [0, -1]) });
     if (d && fehlt(d.rels.children)) mehr.push({ wer: "kinder", ...aufsBild(richtung, [0, 1]) });
     // Auf der freien Seite, nicht über dem Zeichen des Paares.
     if (mitPartnern && fehlt(partner)) mehr.push({ wer: "partner", ...aufsBild(richtung, [neben && neben.x > k.x ? -1 : 1, 0]) });
@@ -174,7 +186,7 @@ function reichweite(baum: Stammbaum, mitteId: string, vorfahren: number, aufgekl
     const r = rest === 0 && aufgeklappt.includes(id) ? WEITERE : rest;
     if ((weit.get(id) ?? -1) >= r) return;
     weit.set(id, r);
-    if (r > 0) for (const e of elternVon(baum, baum.personen[id]!)) gehe(e.id, r - 1);
+    if (r > 0) for (const e of alleElternVon(baum, baum.personen[id]!)) gehe(e.id, r - 1);
   };
   gehe(mitteId, vorfahren);
   return weit;
@@ -220,27 +232,47 @@ function zeichneLinien(
       }),
     });
   };
-  const kindlinie = (kind: Knoten, x: number, y: number, versatz: number, offen: boolean) => {
-    const knick = kind.y - tief / 2 + versatz;
-    linien.push({
-      schluessel: `kind_${schluessel(kind)}_${x}`,
-      pfad: linienzug(richtung, [[x, y], [x, knick], [kind.x, knick], [kind.x, kind.y]]),
-      art: offen ? "offen" : "kind",
+  /** Je Elternpaar eine Linie; bei zweien enden sie nebeneinander. */
+  const kindlinien = (kind: Knoten, y: number, paare: { eltern: Knoten[]; versatz: number; offen: boolean }[]) => {
+    const person = baum.personen[kind.data.id]!;
+    const mitX = paare.map((p) => ({ ...p, x: (p.eltern[0]!.x + p.eltern.at(-1)!.x) / 2 })).sort((a, b) => a.x - b.x);
+    // Nur eines der beiden Paare ist im Bild: Der Platz daneben gehört dem Pfeil zum anderen.
+    const zwei = mitX.length > 1 || elternpaare(baum, person).length > 1;
+    mitX.forEach(({ eltern, versatz, offen, x }, i) => {
+      const ende: Ende = !zwei ? 0 : mitX.length > 1 ? (i ? 1 : -1) : x > kind.x ? 1 : -1;
+      const bis = kind.x + ende * endeVersatz(richtung);
+      // Steht das Kind neben beiden Paaren, läge sonst die Linie des einen auf der des anderen.
+      const tiefer = mitX.length > 1 && (i ? mitX[0]!.x > kind.x : mitX[1]!.x < kind.x) ? 14 : 0;
+      const knick = kind.y - tief / 2 + versatz + tiefer;
+      linien.push({
+        schluessel: `kind_${schluessel(kind)}_${x}`,
+        pfad: linienzug(richtung, [[x, y], [x, knick], [bis, knick], [bis, kind.y]]),
+        art: offen ? "offen" : "kind",
+        ...(!offen && kennzeichne(richtung, KASTEN, [kind.x, kind.y], ende, person, eltern.flatMap((e) => baum.personen[e.data.id] ?? []))),
+      });
     });
   };
 
   for (const k of knoten) {
     k.spouses?.forEach((s) => paarlinie(k, s));
-    if (k.is_ancestry && k.coparent && k.x < k.coparent.x) paarlinie(k, k.coparent);
     if (k.parents?.length) {
-      const [a, b = a] = k.parents as [Knoten, Knoten?];
-      kindlinie(k, (a.x + b.x) / 2, a.y, 0, istOffen(k.data.id) || (istOffen(a.data.id) && istOffen(b.data.id)));
+      const person = baum.personen[k.data.id]!;
+      const zweites = baum.familien[person.weitereElternFamilieId ?? ""];
+      const erstes = elternVon(baum, person).map((e) => e.id);
+      const imZweiten = (e: Knoten) => !!zweites && partnerIds(zweites).includes(e.data.id);
+      // Leere Felder ergänzen das erste Paar.
+      const paare = [k.parents.filter((e) => erstes.includes(e.data.id) || !imZweiten(e)), k.parents.filter(imZweiten)].filter((p) => p.length);
+      for (const [a, b] of paare.map((p) => [...p].sort((x, y) => x.x - y.x))) if (a && b) paarlinie(a, b);
+      kindlinien(k, k.parents[0]!.y, paare.map((eltern) => ({ eltern, versatz: 0, offen: istOffen(k.data.id) || eltern.every((e) => istOffen(e.data.id)) })));
     }
     for (const kind of k.children ?? []) {
-      const nr = k.spouses?.findIndex((s) => kind.data.rels.parents.includes(s.data.id)) ?? -1;
-      const partner = k.spouses?.[nr];
-      // Kinder verschiedener Partner auf verschiedener Höhe, damit sich ihre Linien nicht überdecken.
-      kindlinie(kind, partner ? (k.x + partner.x) / 2 : k.x, k.y, nr > 0 ? 12 * nr : 0, istOffen(kind.data.id));
+      const familien = elternpaare(baum, baum.personen[kind.data.id]!).filter((f) => partnerIds(f).includes(k.data.id));
+      kindlinien(kind, k.y, familien.map((f) => {
+        const nr = k.spouses?.findIndex((s) => partnerIds(f).includes(s.data.id)) ?? -1;
+        const partner = k.spouses?.[nr];
+        // Kinder verschiedener Partner auf verschiedener Höhe, damit sich ihre Linien nicht überdecken.
+        return { eltern: partner ? [k, partner] : [k], versatz: nr > 0 ? 12 * nr : 0, offen: istOffen(kind.data.id) };
+      }));
     }
   }
   return linien;

@@ -1,6 +1,7 @@
-import { elternVon, ereignis, familienVon, kinderVon, kurzName, lebtVielleicht, partnerIn } from "@/model/abfragen";
+import { alleElternVon, alleKinderVon, elternVon, ereignis, familienVon, kurzName, lebtVielleicht, nichtLeiblich, partnerIds, partnerIn, sindVollgeschwister } from "@/model/abfragen";
 import { sortierwert } from "@/model/datum";
-import type { Geschlecht, Person, Stammbaum } from "@/model/typen";
+import { elternwort, kindwort, mitVorsilbe } from "@/model/elternart";
+import type { Elternart, Geschlecht, Person, Stammbaum } from "@/model/typen";
 
 /** Bezeichnung für Mann, Frau und unbekannt. */
 type Wort = Record<Geschlecht, string>;
@@ -14,6 +15,13 @@ export interface Schritt {
   paar?: Paar;
 }
 
+/** Was die Kinder der gemeinsamen Vorfahren füreinander sind. */
+interface Geschwister {
+  halb: boolean;
+  /** Gesetzt, wenn einer der beiden nicht leiblich zu den gemeinsamen Eltern gehört. */
+  art?: Elternart;
+}
+
 export type Paar = "verheiratet" | "getrennt" | "partner";
 
 export interface Verwandtschaft {
@@ -22,7 +30,7 @@ export interface Verwandtschaft {
   /** Der Weg von A zu B. */
   weg: Schritt[];
   /** Gemeinsame Vorfahren, mitsamt den Wegen von dort hinunter. */
-  ueber?: { vorfahren: Person[]; zuA: Person[]; zuB: Person[] };
+  ueber?: { vorfahren: Person[]; zuA: Person[]; zuB: Person[]; geschwister: Geschwister };
   /** Weitere gemeinsame Vorfahren auf anderem Weg, etwa nach einer Heirat unter Verwandten. */
   weitere?: { vorfahren: Person[]; name: string }[];
   /** Bei Verwandtschaft über eine Ehe: `verwandt` ist mit `partner` blutsverwandt, `partner` ein Paar mit `anderer`. */
@@ -60,15 +68,28 @@ export const ahnenname = (vorfahren: Person[], generationen: number): string =>
   : vorfahren.length > 1 ? ahn(generationen - 1, ELTERN).u : blutsname(generationen, 0)[vorfahren[0]!.geschlecht];
 
 /** Was zwei Personen füreinander sind, die gleich weit vom gemeinsamen Vorfahren weg sind: „Brüder“, „Cousinen“ … */
-export function paarname(x: Person, y: Person, abstand: number): string {
+export function paarname(x: Person, y: Person, abstand: number, { halb, art }: Geschwister = { halb: x.elternFamilieId !== y.elternFamilieId }): string {
   const g = x.geschlecht === y.geschlecht ? x.geschlecht : "u";
   if (abstand === 1) {
     const name = { m: "Brüder", w: "Schwestern", u: "Geschwister" }[g];
-    return x.elternFamilieId === y.elternFamilieId ? name : `Halb${name.toLowerCase()}`;
+    return halb ? `Halb${name.toLowerCase()}` : mitVorsilbe(name, art);
   }
   const grad = abstand > 2 ? ` ${abstand - 1}. Grades` : "";
-  return { m: "Cousins", w: "Cousinen", u: "Cousin und Cousine" }[g] + grad;
+  return { m: mitVorsilbe("Cousins", art), w: mitVorsilbe("Cousinen", art), u: `${mitVorsilbe("Cousin", art)} und ${mitVorsilbe("Cousine", art)}` }[g] + grad;
 }
+
+/** Welcher Schritt den Weg hinunter zu keinem leiblichen macht; `eltern` steht über dem ersten der Kinder. */
+const wegart = (eltern: Person, kinder: Person[]): Elternart | undefined => {
+  for (const [i, kind] of kinder.entries()) {
+    const art = nichtLeiblich(kind, (kinder[i - 1] ?? eltern).id);
+    if (art) return art;
+  }
+  return undefined;
+};
+
+/** Verwandt sind zwei auf beiden Wegen nur so leiblich wie der ganze Weg zwischen ihnen. */
+export const artZwischen = ({ vorfahren, zuA, zuB }: NonNullable<Verwandtschaft["ueber"]>, bisA = zuA.length, bisB = zuB.length): Elternart | undefined =>
+  wegart(vorfahren[0]!, zuA.slice(0, bisA)) ?? wegart(vorfahren[0]!, zuB.slice(0, bisB));
 
 /** „Vater“, „Großvater“, „Urgroßvater“, „Ururgroßvater“ … */
 function ahn(n: number, w: Wort): Wort {
@@ -78,12 +99,25 @@ function ahn(n: number, w: Wort): Wort {
   });
 }
 
+/** Nur leibliche Eltern oder auch Adoptiv-, Stief- und Pflegeeltern; je aus beiden Elternpaaren. */
+type Umfang = "leiblich" | "alle";
+const elternIm = (baum: Stammbaum, p: Person, umfang: Umfang): Person[] =>
+  alleElternVon(baum, p).filter((e) => umfang === "alle" || !nichtLeiblich(p, e.id));
+
+/** Zu welchem Paar beide Kinder gehören; sonst nur der eine gemeinsame Elternteil. */
+function gemeinsameEltern(baum: Stammbaum, a: Person, b: Person, elternteil: Person, umfang: Umfang): Person[] {
+  const beider = elternIm(baum, a, umfang).filter((e) => elternIm(baum, b, umfang).includes(e));
+  const familie = [a.elternFamilieId, a.weitereElternFamilieId].map((id) => baum.familien[id ?? ""]).find((f) => f && partnerIds(f).includes(elternteil.id));
+  const paar = familie ? beider.filter((e) => partnerIds(familie).includes(e.id)) : [];
+  return paar.length ? paar : [elternteil];
+}
+
 /** Vorfahren samt sich selbst, je mit dem kürzesten Weg dorthin (ohne sich selbst). */
-function ahnenwege(baum: Stammbaum, start: Person): Map<string, Person[]> {
+function ahnenwege(start: Person, eltern: (p: Person) => Person[]): Map<string, Person[]> {
   const wege = new Map<string, Person[]>([[start.id, []]]);
   const offen = [start];
   for (const p of offen) {
-    for (const e of elternVon(baum, p)) {
+    for (const e of eltern(p)) {
       if (wege.has(e.id)) continue;
       wege.set(e.id, [...wege.get(p.id)!, e]);
       offen.push(e);
@@ -93,23 +127,23 @@ function ahnenwege(baum: Stammbaum, start: Person): Map<string, Person[]> {
 }
 
 /** Alle Wege hinauf; dieselbe Person kommt mehrfach vor, wenn unter ihren Nachkommen Verwandte geheiratet haben. */
-function alleAhnenwege(baum: Stammbaum, start: Person): Person[][] {
+function alleAhnenwege(baum: Stammbaum, start: Person, umfang: Umfang): Person[][] {
   const wege: Person[][] = [[start]];
   for (const weg of wege) {
     // Fehlerhafte Daten könnten im Kreis führen.
-    for (const e of elternVon(baum, weg.at(-1)!)) if (!weg.includes(e)) wege.push([...weg, e]);
+    for (const e of elternIm(baum, weg.at(-1)!, umfang)) if (!weg.includes(e)) wege.push([...weg, e]);
   }
   return wege;
 }
 
 /** Gemeinsame Vorfahren, zu denen beide auf ganz getrennten Wegen kommen, ohne die schon genannten. */
-function andereWege(baum: Stammbaum, a: Person, b: Person, genannt: Set<string>): NonNullable<Verwandtschaft["weitere"]> {
+function andereWege(baum: Stammbaum, a: Person, b: Person, genannt: Set<string>, umfang: Umfang): NonNullable<Verwandtschaft["weitere"]> {
   const nachVorfahr = new Map<string, Person[][]>();
-  for (const weg of alleAhnenwege(baum, b)) {
+  for (const weg of alleAhnenwege(baum, b, umfang)) {
     const id = weg.at(-1)!.id;
     nachVorfahr.set(id, [...(nachVorfahr.get(id) ?? []), weg]);
   }
-  const paare = alleAhnenwege(baum, a)
+  const paare = alleAhnenwege(baum, a, umfang)
     .flatMap((wegA) => (nachVorfahr.get(wegA.at(-1)!.id) ?? []).map((wegB) => ({ wegA, wegB })))
     .filter(({ wegA, wegB }) => wegA.length > 1 && wegB.length > 1 && !wegA.slice(0, -1).some((p) => wegB.includes(p)))
     .sort((x, y) => x.wegA.length + x.wegB.length - y.wegA.length - y.wegB.length);
@@ -118,16 +152,28 @@ function andereWege(baum: Stammbaum, a: Person, b: Person, genannt: Set<string>)
     const vorfahr = wegA.at(-1)!;
     if (genannt.has(vorfahr.id)) continue;
     const [kindA, kindB] = [wegA.at(-2)!, wegB.at(-2)!];
-    const vorfahren = kindA.elternFamilieId === kindB.elternFamilieId ? elternVon(baum, kindA) : [vorfahr];
+    const vorfahren = gemeinsameEltern(baum, kindA, kindB, vorfahr, umfang);
     vorfahren.forEach((p) => genannt.add(p.id));
-    weitere.push({ vorfahren, name: blutsname(wegA.length - 1, wegB.length - 1)[b.geschlecht] });
+    const art = wegart(vorfahr, wegA.slice(0, -1).reverse()) ?? wegart(vorfahr, wegB.slice(0, -1).reverse());
+    weitere.push({ vorfahren, name: mitVorsilbe(blutsname(wegA.length - 1, wegB.length - 1)[b.geschlecht], art) });
   }
   return weitere;
 }
 
-function blutsverwandt(baum: Stammbaum, a: Person, b: Person): (Verwandtschaft & { a: number; b: number }) | undefined {
-  const wegeA = ahnenwege(baum, a);
-  const wegeB = ahnenwege(baum, b);
+type Verwandt = Verwandtschaft & { a: number; b: number; art?: Elternart };
+
+/** Über gemeinsame Vorfahren. Adoptiv-, Stief- und Pflegeeltern zählen, wo sie näher verbinden als leibliche. */
+function ueberVorfahren(baum: Stammbaum, a: Person, b: Person): Verwandt | undefined {
+  const leiblich = nachUmfang(baum, a, b, "leiblich");
+  const naeher = nachUmfang(baum, a, b, "alle");
+  if (!naeher?.art || (leiblich && naeher.a + naeher.b >= leiblich.a + leiblich.b)) return leiblich;
+  if (!leiblich) return naeher;
+  return { ...naeher, weitere: [{ vorfahren: leiblich.ueber?.vorfahren ?? [leiblich.a ? b : a], name: leiblich.name! }, ...(leiblich.weitere ?? [])] };
+}
+
+function nachUmfang(baum: Stammbaum, a: Person, b: Person, umfang: Umfang): Verwandt | undefined {
+  const wegeA = ahnenwege(a, (p) => elternIm(baum, p, umfang));
+  const wegeB = ahnenwege(b, (p) => elternIm(baum, p, umfang));
   const gemeinsam = [...wegeA].flatMap(([id, wegA]) => {
     const wegB = wegeB.get(id);
     return wegB ? [{ id, wegA, wegB, laenge: wegA.length + wegB.length }] : [];
@@ -135,23 +181,26 @@ function blutsverwandt(baum: Stammbaum, a: Person, b: Person): (Verwandtschaft &
   const naechster = gemeinsam.reduce<(typeof gemeinsam)[number] | undefined>((x, y) => (!x || y.laenge < x.laenge ? y : x), undefined);
   if (!naechster) return undefined;
   const { wegA, wegB } = naechster;
-  let name = blutsname(wegA.length, wegB.length)[b.geschlecht];
-  if (wegA.length === 1 && wegB.length === 1 && a.elternFamilieId !== b.elternFamilieId) name = `Halb${name.toLowerCase()}`;
-
   const hinunter = [b, ...wegB].reverse().slice(1);
+  const oben = [a, ...wegA].at(-1)!;
   const weg = [
     { person: a },
-    ...wegA.map((person) => ({ person, wie: blutsname(1, 0)[person.geschlecht] })),
-    ...hinunter.map((person) => ({ person, wie: blutsname(0, 1)[person.geschlecht] })),
+    ...wegA.map((person, i) => ({ person, wie: elternwort(wegA[i - 1] ?? a, person) })),
+    ...hinunter.map((person, i) => ({ person, wie: kindwort(person, hinunter[i - 1] ?? oben) })),
   ];
   // Kommen beide über dieselbe Ehe, gehört auch der andere Teil des Paares zu den gemeinsamen Vorfahren.
   const kindA = [a, ...wegA].at(-2);
   const kindB = [b, ...wegB].at(-2);
-  const paar = kindA && kindB && kindA.elternFamilieId === kindB.elternFamilieId ? elternVon(baum, kindA) : [[a, ...wegA].at(-1)!];
-  const ueber =
-    wegA.length && wegB.length ? { vorfahren: paar, zuA: [a, ...wegA.slice(0, -1)].reverse(), zuB: hinunter } : undefined;
-  const weitere = ueber ? andereWege(baum, a, b, new Set(paar.map((p) => p.id))) : [];
-  return { name, weg, ueber, ...(weitere.length && { weitere }), a: wegA.length, b: wegB.length };
+  const paar = kindA && kindB ? gemeinsameEltern(baum, kindA, kindB, oben, umfang) : [oben];
+  const zuA = [a, ...wegA.slice(0, -1)].reverse();
+  const geschwisterart = kindA && kindB && (nichtLeiblich(kindA, oben.id) ?? nichtLeiblich(kindB, oben.id));
+  const geschwister = { halb: !geschwisterart && !!kindA && !!kindB && !sindVollgeschwister(baum, kindA, kindB), art: geschwisterart };
+  const ueber = wegA.length && wegB.length ? { vorfahren: paar, zuA, zuB: hinunter, geschwister } : undefined;
+  const weitere = ueber ? andereWege(baum, a, b, new Set(paar.map((p) => p.id)), umfang) : [];
+  const art = wegart(oben, wegA.length ? zuA : []) ?? wegart(oben, hinunter);
+  const wort = blutsname(wegA.length, wegB.length)[b.geschlecht];
+  const name = wegA.length === 1 && wegB.length === 1 && geschwister.halb ? `Halb${wort.toLowerCase()}` : mitVorsilbe(wort, art);
+  return { name, weg, ueber, ...(weitere.length && { weitere }), a: wegA.length, b: wegB.length, art };
 }
 
 function partnerVon(baum: Stammbaum, person: Person): { person: Person; getrennt: boolean; paar: Paar }[] {
@@ -176,9 +225,9 @@ const ALS_PARTNER: Record<string, Wort> = {
 
 /** Wie B mit A verwandt ist: zuerst über gemeinsame Vorfahren, dann über eine Ehe, sonst über den kürzesten Weg. */
 export function verwandtschaft(baum: Stammbaum, a: Person, b: Person): Verwandtschaft | undefined {
-  const blut = blutsverwandt(baum, a, b);
-  if (blut) return blut;
+  const blut = ueberVorfahren(baum, a, b);
   const direkt = partnerVon(baum, a).find((p) => p.person.id === b.id);
+  if (blut && !(blut.art && direkt)) return blut;
   if (direkt) {
     const name = (direkt.getrennt ? FRUEHER : PARTNER)[b.geschlecht];
     return { name, weg: [{ person: a }, { person: b, wie: name, paar: direkt.paar }] };
@@ -186,7 +235,7 @@ export function verwandtschaft(baum: Stammbaum, a: Person, b: Person): Verwandts
 
   const moeglich: (Verwandtschaft & { laenge: number })[] = [];
   for (const { person: p, getrennt, paar } of partnerVon(baum, a)) {
-    const v = blutsverwandt(baum, p, b);
+    const v = ueberVorfahren(baum, p, b);
     if (!v) continue;
     const name = getrennt ? undefined : UEBER_EIGENEN_PARTNER[`${v.a} ${v.b}`]?.[b.geschlecht];
     const wie = (getrennt ? FRUEHER : PARTNER)[p.geschlecht];
@@ -194,11 +243,12 @@ export function verwandtschaft(baum: Stammbaum, a: Person, b: Person): Verwandts
     moeglich.push({ name, ehe, weg: [{ person: a }, { person: p, wie, paar }, ...v.weg.slice(1)], laenge: v.a + v.b + (getrennt ? 0.5 : 0) });
   }
   for (const { person: p, getrennt, paar } of partnerVon(baum, b)) {
-    const v = blutsverwandt(baum, a, p);
+    const v = ueberVorfahren(baum, a, p);
     if (!v) continue;
-    const name = getrennt ? undefined : ALS_PARTNER[`${v.a} ${v.b}`]?.[b.geschlecht];
+    // Wer mit dem Stiefvater ein Paar ist und nicht die Mutter, ist für das Kind niemand mit eigenem Namen.
+    const name = getrennt || (v.art === "stief" && !v.b) ? undefined : ALS_PARTNER[`${v.a} ${v.b}`]?.[b.geschlecht];
     const wie = (getrennt ? FRUEHER : PARTNER)[b.geschlecht];
-    const ehe = { verwandt: a, name: blutsverwandt(baum, p, a)!.name!, partner: p, anderer: b, paar };
+    const ehe = { verwandt: a, name: ueberVorfahren(baum, p, a)!.name!, partner: p, anderer: b, paar };
     moeglich.push({ name, ehe, weg: [...v.weg, { person: b, wie, paar }], laenge: v.a + v.b + (getrennt ? 0.5 : 0) });
   }
   if (moeglich.length) return moeglich.reduce((x, y) => (y.laenge < x.laenge ? y : x));
@@ -211,8 +261,8 @@ function kuerzesterWeg(baum: Stammbaum, a: Person, b: Person): Verwandtschaft | 
   for (const p of offen) {
     if (p.id === b.id) return { weg: wege.get(p.id)! };
     const naechste: Schritt[] = [
-      ...elternVon(baum, p).map((person) => ({ person, wie: blutsname(1, 0)[person.geschlecht] })),
-      ...familienVon(baum, p).flatMap((f) => kinderVon(baum, f)).map((person) => ({ person, wie: blutsname(0, 1)[person.geschlecht] })),
+      ...alleElternVon(baum, p).map((person) => ({ person, wie: elternwort(p, person) })),
+      ...familienVon(baum, p).flatMap((f) => alleKinderVon(baum, f)).map((person) => ({ person, wie: kindwort(person, p) })),
       ...partnerVon(baum, p).map(({ person, getrennt, paar }) => ({ person, paar, wie: (getrennt ? FRUEHER : PARTNER)[person.geschlecht] })),
     ];
     for (const s of naechste) {
@@ -242,7 +292,7 @@ export function erklaerung({ ueber, ehe }: Verwandtschaft): string | undefined {
     return `${rufnamen(verwandt)} ist ${mitArtikel(name, verwandt.geschlecht)} von ${rufnamen(partner)}, und ${verbunden}.`;
   }
   if (!ueber) return undefined;
-  const { vorfahren, zuA, zuB } = ueber;
+  const { vorfahren, zuA, zuB, geschwister } = ueber;
   const [x, y] = [zuA[0]!, zuB[0]!];
   const [a, b] = [zuA.at(-1)!, zuB.at(-1)!];
   if (zuA.length === 1 && zuB.length === 1) {
@@ -251,7 +301,7 @@ export function erklaerung({ ueber, ehe }: Verwandtschaft): string | undefined {
     return `Beide haben ${eltern}: ${rufnamen(vorfahren[0]!)}.`;
   }
   const sind = sindWaren(x, y);
-  const paar = paarname(x, y, 1);
+  const paar = paarname(x, y, 1, geschwister);
   if (zuA.length === zuB.length && x.geschlecht === y.geschlecht && x.geschlecht !== "u") {
     const einzahl = blutsname(zuA.length - 1, 0)[x.geschlecht];
     const mehrzahl = einzahl.replace(/ater$/, "äter").replace(/utter$/, "ütter");
@@ -294,7 +344,7 @@ export function aeltesteVorfahren(
   start: Person,
   seite: Seite = "alle",
 ): { fruehester?: Aeltester; weitester?: Aeltester; gleichWeit: number } {
-  const alle = [...ahnenwege(baum, start).values()]
+  const alle = [...ahnenwege(start, (p) => elternVon(baum, p)).values()]
     .filter((weg) => weg.length && (seite === "alle" || (weg[0]!.geschlecht === "w") === (seite === "mutter")))
     .map((weg): Aeltester => ({ person: weg.at(-1)!, generationen: weg.length, weg: [start, ...weg].reverse() }));
   const geboren = ({ person }: Aeltester) => {
@@ -317,7 +367,7 @@ export function begriff(v: Verwandtschaft, a: Person, b: Person): string | undef
     const weit = v.weg.length - 1;
     // Erst ab den Urgroßeltern bzw. Urenkeln muss man nachzählen.
     if (weit < 3) return undefined;
-    const vorfahr = v.name === blutsname(weit, 0)[b.geschlecht];
+    const vorfahr = v.name.toLowerCase().endsWith(blutsname(weit, 0)[b.geschlecht].toLowerCase());
     return `${rufnamen(b)} steht ${weit} Generationen ${vorfahr ? "über" : "unter"} ${rufnamen(a)}.`;
   }
   const [zuA, zuB] = [v.ueber.zuA.length, v.ueber.zuB.length];
