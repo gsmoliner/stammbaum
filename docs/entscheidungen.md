@@ -223,17 +223,22 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Schaubilder ohne Überschrift, dafür in jedem dieselbe Kopfzeile mit gleich breiten Teilen | Unterschiedlich lange Überschriften und Knöpfe, die nur manche Ansichten hatten, ließen beim Wechseln alles springen. |
 | 2026-12-26 | Im gleichen Alter: Aussagen nur aus eingetragenen Daten, sonst fehlt die Zeile | Ein fehlendes Hochzeitsdatum heißt nicht „ledig“. Der Regler zählt ganze Lebensjahre, weil oft nur das Jahr bekannt ist. |
 | 2026-12-26 | Am Familientisch sitzen nur die nächsten Verwandten, gezählt über Eltern, Kinder und Ehen | Mehr als 32 Stühle sind nicht mehr lesbar. |
+| 2026-12-26 | „Namenserbe“ als weiteres Schaubild, Schreibweisen über eine feste Liste zusammengefasst | Vom Verwalter nach einer Probe so gewünscht. Nur eindeutige Formen; ähnliche, aber eigene Namen wie Johanna oder Matthias und Matthäus bleiben getrennt. |
+| 2026-12-26 | Namenserbe sagt „heißt wie“, nicht „benannt nach“ | Belegt ist nur der gleiche Name, nicht die Absicht der Eltern. |
 | 2026-12-26 | Hofgeschichte wird beim Anzeigen geschätzt und erst nach „Stimmt so“ oder „Ändern“ gespeichert | Nichts still übernehmen. Ändern sich Lebensdaten, ziehen die Schätzungen mit; Bestätigtes bleibt. |
 | 2026-12-26 | Ein Hof hängt am Namen, nicht an einer Kennung in der Person | Der Vulgoname ist schon da. Beim Umbenennen ändert die App beides zusammen; gleichnamige Höfe lassen sich nicht unterscheiden. |
 | 2026-12-26 | Kennung eines Hofs aus seinem Namen | Zwei Geräte ohne Verbindung legen so denselben Hof nicht doppelt an. |
 | 2026-12-26 | Nur drei Familienfarben bei den Höfen, der Rest neutral | Mehr Farben sind bei Farbfehlsichtigkeit nicht mehr sicher zu unterscheiden. |
 | 2026-12-26 | Gäste sehen keine Höfe | Besitz und Vermögen gehen nur die Familie an; Teile freizugeben braucht eigene Regeln. |
 | 2026-12-26 | `schemaVersion` 9 für Höfe, obwohl nur Felder dazukamen | Eine ältere, noch offene Fassung der App würde sie beim Zusammenführen sonst verlieren und das Vermögen Gästen zeigen. |
+| 2026-12-26 | Kopf der Personenseite als Lebensweg auf einer Linie | Das Wichtigste auf einen Blick, in eigener Gestaltung statt der bei anderen Programmen üblichen dunklen Balken mit vielen Schildchen. |
+| 2026-12-26 | Das Schildchen nennt die Verwandtschaft zur Stammperson | Die App weiß nicht, wer gerade davor sitzt; die Stammperson ist überall derselbe Bezugspunkt. |
 | 2026-12-26 | Vorschläge an der Lücke zeigen nur, was sofort zu entscheiden ist | Ganze Ketten von Ungeprüftem sähen im Baum aus wie Vorfahren. Was dahinter wartet, steht als Zahl im Fenster. |
 | 2026-12-26 | „Später“ blendet den Vorschlag im Baum aus | Sonst täte der Knopf dort scheinbar nichts; in der Liste der Funde bleibt er stehen. |
 | 2026-12-26 | Funde nach dem Öffnen im Hintergrund laden, höchstens alle 10 Minuten | Der Baum soll nicht darauf warten. Entscheidungen lesen die Datei ohnehin vorher neu. |
 | 2026-12-26 | „Wie alt man wurde“ nach dem Jahrhundert des Todes, nicht der Geburt | Von den im 20. Jahrhundert Geborenen leben viele noch. Zählten nur die Verstorbenen, sähe es aus, als wären sie jung gestorben. |
-| 2026-12-26 | „Fotowand“ und „Familie in Zahlen“ am PC auf der Startseite statt im Menü links | Jede Zeile mehr lässt das Menü rund 32 Punkte Fensterhöhe früher zuklappen; mit den Höfen ist es am Laptop des Verwalters schon knapp. |
+| 2026-12-27 | „Fotowand“ und „Familie in Zahlen“ auch im Menü links; wird es knapp, rücken mit der Maus die Zeilen in den Kästen auf 1,7 rem zusammen, bevor etwas zuklappt | Der Verwalter sucht beides dort. Ohne das Zusammenrücken klappte das Menü durch die zwei Zeilen an seinem Laptop gerechnet wieder zu. |
+| 2026-12-27 | „Familie in Zahlen“: Berufe und jüngste Eltern fehlen, das Gerät merkt sich Ausgeblendetes statt Gewähltes | Berufe sind fast alle verschieden geschrieben, sehr junge Eltern sind meist Tippfehler oder heikel. So erscheinen später dazugekommene Abschnitte von selbst. |
 | 2026-12-26 | Fotowand nach dem Geburtsdatum der Personen gereiht | Ein Aufnahmedatum haben nur wenige Fotos. |
 | 2026-12-26 | Gäste tragen an der Lücke im Baum ein, sehen es selbst sofort, alle anderen erst nach Übernahme | Vom Verwalter gewünscht („Mitbauen“). Gleichzeitiges Bearbeiten bräuchte einen Server mit den Daten, und Falsches wäre sofort für alle da. |
 | 2026-12-26 | Gestricheltes nur in den Stammbaum-Ansichten, gerechnet aus einer Kopie | Fächer, Zahlen und Suche sollen nur zeigen, was wirklich eingetragen ist. |
@@ -245,3 +250,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Bei FamilySearch nur Verstorbene, Name und Jahr stehen in der Adresse | Anders lässt sich die Suche nicht vorausfüllen. Bei Lebenden gibt es den Knopf nicht. |
 | 2026-12-27 | Jahresansicht der Geburtstage als Listen je Monat statt als kleine Kalender mit Punkten | Bei Punkten müsste man jeden Tag anklicken, um zu sehen, wer es ist. |
 | 2026-12-27 | „Person suchen“ statt „Schnellsuche“ mit „Strg+K“ | Vom Verwalter gewünscht. Der Hinweis auf die Taste sagt dem Hauptnutzer nichts; sie funktioniert weiter. |
+| 2026-12-27 | Die Hofzeile auf der Personenkarte wird aus der Hofseite abgeleitet, nicht eigens gespeichert | Jede Angabe steht nur an einer Stelle und kann sich nicht widersprechen. |
+| 2026-12-27 | Eltern und Ehepartner ohne eigene Lebensdaten gelten als verstorben, wenn Geburt des Kindes, Heirat oder Tod des Partners über 110 Jahre her sind | Gerade bei alten Vorfahren fehlen die Daten oft; ohne diese Regel fielen sie aus der Suche. |
+| 2026-12-27 | Heißt eine Frau wie ihr Mann, geht an FamilySearch nur ihr Vorname | Dann ist es vermutlich der Ehename; in den Kirchenbüchern steht der Geburtsname. |
+| 2026-12-27 | Eltern und Ehepartner nur auf Wunsch mitsuchen | Eine Probe mit Konto: 1.134 statt 1.222 Treffer, und ein passender Eintrag stand nicht mehr unter den ersten. Vermutlich, weil der Vater dort abgekürzt ist („And“). |

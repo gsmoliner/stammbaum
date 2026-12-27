@@ -24,14 +24,14 @@ export async function pruefeLesbarkeit(page: Page) {
 
   // Klickflächen; Links im Fließtext sind laut WCAG ausgenommen.
   const zuSchmal = await page.evaluate(() => {
-    // Menü und „Person suchen“ am PC rücken für die Maus enger zusammen, siehe Rahmen.tsx.
+    // Menü und „Person suchen“ am PC rücken für die Maus enger zusammen, siehe Rahmen.tsx; ist das Fenster knapp, noch etwas mehr.
     const maus = document.documentElement.hasAttribute("data-maus");
     // Bei den kleineren Größen ebenso die Leisten über den Bäumen und die Jahresansicht im Geburtstagskalender (Variante `schlank`).
     const klein = ["kompakt", "klein", "mittel"].includes(document.documentElement.dataset.groesse ?? "");
     const schmal = `aside:has(nav)${klein ? ", nav[aria-label=Weg], [data-baumleiste], [data-jahresblick]" : ""}`;
     return [...document.querySelectorAll<HTMLElement>("button:not([role=switch]), nav a, li a, input:not([aria-hidden]), select")]
       // Bei Auswahlpunkten ist die ganze Beschriftung anklickbar.
-      .filter((el) => el.offsetParent && (el.closest("label") ?? el).offsetHeight < (maus && el.closest(schmal) ? 32 : 44))
+      .filter((el) => el.offsetParent && (el.closest("label") ?? el).offsetHeight < (maus && el.closest("aside nav [role=group]") ? 27 : maus && el.closest(schmal) ? 32 : 44))
       .map((el) => el.outerHTML.slice(0, 120));
   });
   expect(zuSchmal).toEqual([]);
