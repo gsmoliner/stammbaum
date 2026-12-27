@@ -62,7 +62,9 @@ function Durchsicht({ vertrauter: { id, name, gleich, sendungen, fotos: roh } }:
     for (const p of neu) (entschieden[p.brief] ??= {})[p.lokal] = was;
     for (const s of ohnePlatz) entschieden[s.brief] = { alles: "nein" };
     const nachher = laufe(danach, sendungen.map((s) => ({ ...s, entschieden: { ...s.entschieden, ...entschieden[s.brief] } })), { gleich: { ...gleich, ...dazu } });
-    const offen = new Set([...nachher.punkte, ...nachher.verwaist].map((p) => p.brief));
+    // Hochzeit und Fotos liegen in einem eigenen Brief: Mit der Person abgelehnt, haben sie keinen Platz mehr, sind aber auch entschieden.
+    const mitEntschieden = (brief: string) => { const seine = punkte.filter((p) => p.brief === brief); return seine.length > 0 && seine.every((p) => neu.includes(p)); };
+    const offen = new Set([...nachher.punkte, ...nachher.verwaist.filter((s) => !mitEntschieden(s.brief))].map((p) => p.brief));
     const fertig = sendungen.map((s) => s.brief).filter((b) => !offen.has(b) || ohnePlatz.some((s) => s.brief === b));
     await drive!.ergaenzungen.entscheide(id, { entschieden, fertig, gleich: dazu, neuigkeiten: beiPerson(neuigkeiten, name) });
   };

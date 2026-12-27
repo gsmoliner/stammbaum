@@ -39,6 +39,8 @@ test("Mitbauen: Gast füllt Lücken im Baum, sieht sie gestrichelt, Eigentümer 
   await gast.goto(adresse);
   await gast.getByLabel("Passwort").fill("haus baum wiese 12");
   await gast.getByRole("button", { name: "Stammbaum öffnen" }).click();
+  // Sonst trifft es manchmal noch das Suchfeld im Menü, und das führt zur Person statt zum Baum.
+  await expect(gast.getByRole("heading", { name: "Wer bist du?" })).toBeVisible({ timeout: 15_000 });
   await (await suchfeld(gast)).fill("Peter Mus");
   await gast.getByRole("option", { name: /Peter Muster/ }).click();
   await expect(gast).toHaveURL(/#\/baum\//);

@@ -390,6 +390,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     dem Neuen in Grün; Neues ist angehakt und geht mit einem Klick hinein, Geändertes steht darunter, alt neben neu, und wird einzeln
     angehakt. Mögliche Doppelte muss der Eigentümer zuordnen. Abgelehntes lässt sich 30 Tage lang noch einmal vorlegen.
   - Bis dahin sehen es nur der Mitbauende und der Eigentümer, gestrichelt. Der Änderungsverlauf nennt, von wem es kam, und kann es zurücknehmen.
+  - Beim „+“ für Partner und zweiten Elternteil fragt er wie beim Eigentümer nach der Heirat. Hochzeit und Namen danach stehen beim Durchsehen einzeln
+    unter der neuen Person; ohne sie gehen sie nicht. Der gewöhnliche Familien-Link fragt beim „+“ nicht danach.
   - Ohne verbundenen Briefkasten gibt es keinen Mitbau-Link. Höchstens 200 Einträge und 60 MB je Tag. Einträge kommen an, sobald die App des
     Eigentümers offen ist.
 
@@ -400,7 +402,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   verstorbenen Eltern und Großeltern. Nach Krankheiten und Todesursachen wird nicht gefragt. Bis zu 5 Fotos je Person.
 - Die Antwort steht als Vorschlag da, neu neben bisher. **Übernommen wird nur Angehaktes**, in einem Schritt und
   rückgängig machbar. Vorgewählt ist nur, was eine Lücke füllt. Danach noch 30 Tage nachzulesen.
-- **Name nach der Heirat:** Bei „Hochzeit eintragen“ fragt das Formular für beide nach dem Nachnamen danach, bei schon
+- „Hochzeit eintragen“ mit nur einem Namen gilt als „verheiratet, Näheres unbekannt“.
+- **Name nach der Heirat:** Bei „Hochzeit eintragen“ fragt das Formular, auch das im Familien-Link, für beide nach dem Nachnamen danach, bei schon
   eingetragenen Hochzeiten einmal eigens (nicht bei Männern, nur ohne eingetragenen Namen). Voreingestellt ist „Weiß ich
   nicht“. Beim Prüfen ist er ein eigener Vorschlag und wird zur Namensänderung mit Anlass Heirat und Datum der Hochzeit.
 - **„Da fehlt noch jemand?“** Im selben Formular lassen sich fehlende nächste Verwandte vorschlagen (Geschwister, Kinder,

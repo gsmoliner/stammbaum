@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { gastImFenster } from "@/lib/gast";
+import { HeiratsnameFeld } from "@/components/HeiratsnameFeld";
 import type { Schlitz } from "@/lib/paket";
 import { neuesGeheimnis } from "@/lib/umschlag";
 import { schickeVorschlag, useAbsender, vorschlagsfehler } from "@/lib/vorschlag";
@@ -205,7 +206,14 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
         {teile.filter((t) => offen.includes(t)).map((t) => (
           <section key={t} aria-label={TEILE[t].titel} className="rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
             {t === "hochzeit" ? (
-              <Zeilen titel="Hochzeit" einzeln="Partnerin oder Partner" datum="Datum der Hochzeit" ort="Ort der Hochzeit" knopf="Hochzeit eintragen" zeilen={angaben.ehen} onZeilen={(ehen) => aendere({ ehen })} />
+              <Zeilen titel="Hochzeit" einzeln="Partnerin oder Partner" datum="Datum der Hochzeit" ort="Ort der Hochzeit" knopf="Hochzeit eintragen" zeilen={angaben.ehen} onZeilen={(ehen) => aendere({ ehen })}
+                danach={(z, setzeZeile) => (
+                  <>
+                    <HeiratsnameFeld beschriftung={`Nachname von ${person.vorname || name} danach`} eigener={person.nachname} anderer={z.nachname} wert={z.nameDanach ?? ""} onWert={(nameDanach) => setzeZeile({ nameDanach })} />
+                    <HeiratsnameFeld beschriftung={`Nachname von ${z.vorname.trim() || "Partnerin oder Partner"} danach`} eigener={z.nachname} anderer={person.nachname} wert={z.partnerDanach ?? ""} onWert={(partnerDanach) => setzeZeile({ partnerDanach })} />
+                  </>
+                )}
+              />
             ) : t === "kinder" ? (
               <Zeilen titel="Kinder" einzeln="Kind" datum="Geburtsdatum" ort="Geburtsort" knopf="Kind eintragen" zeilen={angaben.kinder} onZeilen={(kinder) => aendere({ kinder })} />
             ) : t === "nochJemand" ? (
