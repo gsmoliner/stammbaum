@@ -76,7 +76,7 @@ test("Suche verzeiht Tippfehler und führt zur Person", async ({ page }) => {
 
 test("Bearbeiten: Datum wird gedeutet, gespeichert und lässt sich rückgängig machen", async ({ page }) => {
   await page.goto("./#/person/p_andreas");
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   const datum = page.getByRole("group", { name: "Geburt" }).getByLabel("Datum");
   await datum.fill("um 1961");
   await expect(page.getByText("Verstanden als „um 1961“")).toBeVisible();
@@ -89,25 +89,25 @@ test("Bearbeiten: Datum wird gedeutet, gespeichert und lässt sich rückgängig 
 
 test("ungespeicherte Änderungen gehen nicht unbemerkt verloren", async ({ page }) => {
   await page.goto("./#/person/p_andreas");
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
   await page.getByRole("button", { name: "Abbrechen" }).click();
-  await expect(page.getByRole("alertdialog", { name: "Änderungen verwerfen?" })).toBeVisible();
+  await expect(page.getByRole("alertdialog", { name: "Änderungen speichern?" })).toBeVisible();
   await page.getByRole("button", { name: "Weiter bearbeiten" }).click();
   await expect(page.getByLabel("Beruf", { exact: true })).toHaveValue("Tischler");
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await page.getByRole("button", { name: "Verwerfen" }).click();
-  await expect(page.getByRole("link", { name: "Bearbeiten" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Bearbeiten", exact: true })).toBeVisible();
 
   // Dasselbe mit dem Zurück-Knopf des Browsers.
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
   await page.goBack();
   await page.getByRole("button", { name: "Weiter bearbeiten" }).click();
   await expect(page.getByLabel("Beruf", { exact: true })).toHaveValue("Tischler");
   await page.goBack();
   await page.getByRole("button", { name: "Verwerfen" }).click();
-  await expect(page.getByRole("link", { name: "Bearbeiten" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Bearbeiten", exact: true })).toBeVisible();
 });
 
 test("Kind hinzufügen, danach löschen und wiederherstellen", async ({ page }) => {
@@ -117,7 +117,7 @@ test("Kind hinzufügen, danach löschen und wiederherstellen", async ({ page }) 
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await page.getByRole("link", { name: /Lena Muster/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Lena Muster" })).toBeVisible();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await page.getByRole("button", { name: "Person löschen" }).click();
   await page.getByRole("button", { name: "Löschen", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Familie Muster" })).toBeVisible();
@@ -571,7 +571,7 @@ test("Baum: Ausschnitt und Auswahl sind beim Zurückgehen unverändert", async (
   await bild.getByRole("button", { name: /^Friedrich Muster/ }).click();
   const vorher = await lage();
   await page.getByRole("link", { name: "Ganze Karte" }).click();
-  await expect(page.getByRole("link", { name: "Bearbeiten" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Bearbeiten", exact: true })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("link", { name: "Ganze Karte" })).toBeVisible();
   expect(await lage()).toBe(vorher);
@@ -582,7 +582,7 @@ test("nach dem Speichern führt Zurück nicht wieder ins Formular", async ({ pag
   // Den Weg merkt sich die App erst, wenn die Seite steht.
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Friedrich Muster" })).toBeVisible();
   await page.goto("./#/person/p_andreas");
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByText("Tischler")).toBeVisible();

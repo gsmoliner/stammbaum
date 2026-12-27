@@ -5,8 +5,10 @@ import { App } from "@/App";
 import { uebernimmAnmeldung } from "@/drive/anmeldung";
 import "@/index.css";
 import { richteAnzeigeEin } from "@/lib/anzeige";
+import { zaehleDoppelklickEinmal } from "@/lib/doppelklick";
 
 richteAnzeigeEin();
+zaehleDoppelklickEinmal();
 uebernimmAnmeldung();
 
 // Cloudflare zeigt die App auch unter „/*“ und anderen falsch kopierten Namen; Ordner und der Teil nach „#“ bleiben.
