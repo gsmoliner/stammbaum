@@ -74,15 +74,16 @@ test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page
   await expect(gast.getByRole("button", { name: /hinzufügen|Heirat|Notiz/ })).toHaveCount(0);
   await pruefeLesbarkeit(gast);
   const person = gast.url();
-  // Neue Links zeigen Geburtsdaten von Lebenden, daher auch den Kalender.
-  await gast.goto(gast.url().replace(/#.*/, "#/geburtstage"));
-  await expect(gast.getByRole("heading", { level: 1, name: "Geburtstagskalender" })).toBeVisible();
+  // Neue Links zeigen von Lebenden das Geburtsdatum, sonst nichts dazu.
+  await (await suchfeld(gast)).fill("Peter Mus");
+  await gast.getByRole("option", { name: /Peter Muster/ }).first().click();
+  await expect(gast.getByText("Hier zeigt der Link nur Name, Foto, Geburtsdatum und Verwandtschaft.")).toBeVisible();
   await page.getByRole("switch", { name: "Geburtsdaten von Lebenden zeigen" }).click();
   await page.getByRole("button", { name: "Änderungen übernehmen" }).click();
   await expect(page.getByText("Der Link zeigt jetzt den neuesten Stand.")).toBeVisible({ timeout: 15_000 });
   await gast.reload();
-  await expect(gast.getByRole("heading", { level: 1, name: "Hallo Peter!" })).toBeVisible({ timeout: 15_000 });
-  // Ausgeschaltet gibt es keine Geburtstage, auch nicht über die Adresse.
+  await expect(gast.getByText("Hier zeigt der Link nur Name, Foto und Verwandtschaft.")).toBeVisible({ timeout: 15_000 });
+  // Den Kalender gibt es für Gäste nie, auch nicht über die Adresse.
   await gast.goto(gast.url().replace(/#.*/, "#/geburtstage"));
   await expect(gast.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(gast.getByRole("heading", { name: "Geburtstagskalender" })).toHaveCount(0);
