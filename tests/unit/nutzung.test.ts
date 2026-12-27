@@ -203,7 +203,7 @@ test("Nichts aus dem Stammbaum: Adressen und Beschriftungen nur aus festen Liste
 
 test("Jede Beschriftung der Liste steht wirklich im Code", () => {
   const quellen = (ordner: string): string =>
-    readdirSync(ordner, { withFileTypes: true }).map((d) => (d.isDirectory() ? quellen(join(ordner, d.name)) : /\.tsx$|^schaubilder\.ts$/.test(d.name) ? readFileSync(join(ordner, d.name), "utf8") : "")).join("\n");
+    readdirSync(ordner, { withFileTypes: true }).map((d) => (d.isDirectory() ? quellen(join(ordner, d.name)) : /\.tsx$|^(schaubilder|anfang)\.ts$/.test(d.name) ? readFileSync(join(ordner, d.name), "utf8") : "")).join("\n");
   const alles = quellen("src").replace(/\s+/g, " ");
   // „Vater hinzufügen“ und Ähnliches setzt der Code zusammen, ebenso „Alle 40 anzeigen“.
   expect([...KNOEPFE].filter((k) => !alles.includes(k) && !k.endsWith(" hinzufügen") && k !== "Alle anzeigen")).toEqual([]);

@@ -54,8 +54,18 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 
 ## Funktionen erste Version (Phasen siehe Roadmap in CLAUDE.md)
 
+### Neuer Stammbaum
+- **Geführter Anfang** nach „Leer beginnen“: eine Seite, links eintragen, rechts wächst der Stammbaum mit (am Handy darunter). Schritte: du selbst
+  samt Name des Stammbaums, Partner und Kinder, Eltern, Geschwister, Großeltern. Ein Name genügt, jeder Schritt lässt sich überspringen und
+  jederzeit wieder öffnen. Jede Eingabe wird gleich gespeichert; was beim Weitergehen noch im Formular steht, wird mit eingetragen.
+- **„Erste Schritte“** auf der Startseite: Google Drive, Eltern, Geschwister und Kinder, Großeltern, Foto, Dokument, Geschichte, Familien-Link. Jeder Punkt
+  führt an die richtige Stelle. Was am Stammbaum zu erkennen ist, hakt sich selbst ab, der Rest geht von Hand; die Liste lässt sich ausblenden.
+- **Kurze Hinweise** beim ersten Öffnen von Stammbaum und Personenseite, höchstens drei je Seite, jederzeit wegklickbar.
+- Beides gilt nur auf dem Gerät und für den Stammbaum, der dort begonnen wurde. Bestehende und eingelesene Stammbäume sehen es erst nach
+  „Einstellungen“ → „Erste Schritte“ → „Noch einmal zeigen“.
+
 ### Startseite
-- Titel (Vorgabe „Alois’ Ahnenbuch“, änderbar in den „Einstellungen“; „Unser Stammbaum“ gilt als nicht gewählt), flach gehalten,
+- Titel (Vorgabe für neue Stammbäume „Unser Ahnenbuch“, änderbar in den „Einstellungen“; bei Stammbäumen, die vor dem 28.12.2026 entstanden sind, gilt „Unser Stammbaum“ als nicht gewählt und zeigt sich als „Alois’ Ahnenbuch“), flach gehalten,
   damit am Laptop die Gedenktage ohne Rollen zu sehen sind.
 - Suchfeld (am Handy nur das oben; am Computer fehlt dafür „Person suchen“ links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
 - **Vorschläge in jedem Suchfeld für Personen,** schon beim Hineinklicken: zuletzt angesehene, dann die Stammperson und ihre

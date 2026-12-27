@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { importiereGedcom, KeinGedcom, type Hinweis, type Importergebnis } from "@/gedcom/import";
 import { dekodiere } from "@/gedcom/zeilen";
-import { STANDARDTITEL, titelVon } from "@/model/titel";
+import { NEUER_TITEL, titelVon } from "@/model/titel";
 import type { Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 import { hobbyUebernahmen } from "@/model/hobby";
@@ -33,7 +33,7 @@ interface Props {
 export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
   const id = useId();
   const [ergebnis, setzeErgebnis] = useState<Importergebnis>();
-  const [titel, setzeTitel] = useState(bisher ? titelVon(bisher) : STANDARDTITEL);
+  const [titel, setzeTitel] = useState(bisher ? titelVon(bisher) : NEUER_TITEL);
   const [stammpersonId, setzeStammpersonId] = useState<string>();
   const [fehler, setzeFehler] = useState("");
   const [nachfrage, setzeNachfrage] = useState(false);
@@ -67,7 +67,7 @@ export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
   const uebernimm = () => {
     if (!ergebnis) return;
     const { baum, hinweise } = ergebnis;
-    onFertig({ ...baum, meta: { ...baum.meta, titel: titel.trim() || STANDARDTITEL, stammpersonId } }, hinweise);
+    onFertig({ ...baum, meta: { ...baum.meta, titel: titel.trim() || NEUER_TITEL, stammpersonId } }, hinweise);
   };
 
   return (

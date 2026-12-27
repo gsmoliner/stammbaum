@@ -1,5 +1,6 @@
 import { schalteOfflineAus, offlineMoeglich } from "@/lib/offline";
 import { vergissAngesehen } from "@/lib/angesehen";
+import { vergissAnfangshilfe } from "@/lib/ersteschritte";
 import { vergissNutzung } from "@/lib/nutzung";
 import { vergissZugang } from "@/drive/anmeldung";
 import { andererBestand, andererStammbaum, entferneVomGeraet, waehleBestand, type Bestand } from "@/speicher/browser";
@@ -21,6 +22,7 @@ export async function entferne(): Promise<boolean> {
   if (!anderer) {
     vergissZugang();
     vergissNutzung();
+    vergissAnfangshilfe();
     if (offlineMoeglich()) await schalteOfflineAus().catch(() => {});
   }
   oeffneBestand(anderer ? andererBestand : "eigen");

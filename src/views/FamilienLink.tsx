@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { geaenderteGeschichten, type Familienlink } from "@/drive/familienlink";
+import { hakeAb } from "@/lib/ersteschritte";
 import { cn } from "@/lib/utils";
 import { passwortVorschlag } from "@/lib/passwort";
 import { kurzName, lebtVielleicht } from "@/model/abfragen";
@@ -157,6 +158,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
       setzeGeschichten(new Set(frei));
       setzeBestaetigt(new Set());
       setzePasswort(passwort.trim());
+      hakeAb("link");
       setzeFrisch(true);
       return link ? "Der Link zeigt jetzt den neuesten Stand." : "Der Link ist fertig.";
     });

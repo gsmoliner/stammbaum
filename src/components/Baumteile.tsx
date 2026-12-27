@@ -6,10 +6,12 @@ import { Bildnis } from "@/components/Bildnis";
 import { Datenluecken } from "@/components/Datenluecken";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
 import { HeiratFrage } from "@/components/HeiratFrage";
+import { Kurzhinweise } from "@/components/Kurzhinweise";
 import type { Bezug } from "@/components/PersonHinzufuegen";
 import { Vorschlagsinhalt } from "@/components/Lueckenvorschlag";
 import { Button } from "@/components/ui/button";
 import type { useAusschnitt } from "@/lib/ausschnitt";
+import { useKurzhinweise } from "@/lib/ersteschritte";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
 import { hinweisErledigt, useHinweisOffen } from "@/lib/hinweis";
 import { useRichtung } from "@/lib/richtung";
@@ -298,13 +300,23 @@ export function Zweigknopf({ kasten: k, person, onFokus }: { kasten: Kasten; per
 }
 
 /**
+ * In einem neuen Stammbaum die kurzen Hinweise für den Anfang, sonst ein einzelner:
  * Einmal je Gerät, bis jemand eine Person anklickt oder den Hinweis schließt. Am PC unten rechts neben der Zoomleiste, am
  * Handy an der Seite der Jüngsten: Bei den Ältesten stehen „Vater hinzufügen“ und „Mutter hinzufügen“.
  */
 export function Anfangshinweis({ schmal, className }: { schmal: boolean; className?: string }) {
   const { gast, mitbauen } = useStand();
   const richtung = useRichtung();
-  if (!useHinweisOffen() || (gast && !mitbauen)) return null;
+  const offen = useHinweisOffen();
+  if (useKurzhinweise("baum")) {
+    return (
+      <Kurzhinweise
+        ansicht="baum"
+        className={cn("absolute cursor-default", schmal ? ["inset-x-3", richtung === "hoch" ? "top-3" : "bottom-15"] : "right-3 bottom-17 w-[26rem] max-w-[calc(100%-1.5rem)]", className)}
+      />
+    );
+  }
+  if (!offen || (gast && !mitbauen)) return null;
   return (
     <p className={cn(
       "pointer-events-none absolute flex w-max items-center gap-1 rounded-xl border border-input bg-card py-1 pl-4 shadow-md print:hidden",

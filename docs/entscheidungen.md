@@ -269,3 +269,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-27 | Der Schalter „Stief-, Adoptiv- und Pflegeeltern zeigen“ erscheint im Baum erst, wenn es solche Eltern gibt | Sonst täte er nichts und nähme Platz. Unter „Anzeige“ steht er immer. |
 | 2026-12-27 | Aufzeichnung je Stammbaum getrennt, Kennung als Prüfsumme der Drive-Kennung | Auf allen Geräten gleich, ohne etwas in den Stammbaum zu schreiben; der Dienst erfährt weder Namen noch Datei. |
 | 2026-12-27 | Früheres nur zuordnen, wenn das Gerät bei einem einzigen Stammbaum vorkommt | Sonst wäre es geraten. Der Rest steht unter „Früher“ und verfällt nach 30 Tagen. |
+| 2026-12-27 | Hilfe für den Anfang statt Video oder Anleitung | Beides veraltet mit jeder Version und wird kaum gelesen; so entsteht beim Lernen schon der eigene Stammbaum. |
+| 2026-12-27 | „Erste Schritte“ und Hinweise merkt sich das Gerät, nicht die Datei | Kein neues Datenformat, und beim Hauptnutzer erscheint nichts von selbst. Am zweiten Gerät fehlt die Liste, bis man sie in den „Einstellungen“ holt. |
+| 2026-12-27 | Im geführten Anfang heißt das Feld „Nachname bei Geburt“ | Der Stammbaum führt den Geburtsnamen. Nur „Nachname“ verleitet Verheiratete zum Ehenamen, dann passen Eltern und Geschwister nicht dazu. |
+| 2026-12-27 | Vorgabe „Unser Ahnenbuch“ für neue Stammbäume, die alte gilt nach Entstehungstag weiter | „Alois’ Ahnenbuch“ gehört dem Hauptnutzer; seine Daten bleiben unverändert. |
