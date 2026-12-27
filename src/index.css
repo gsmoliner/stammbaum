@@ -554,6 +554,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Die Hand über allem, was man anklicken kann; Tailwind lässt bei Knöpfen den Pfeil. */
+  :where(button, summary, select, [role="button"], [type="checkbox"], [type="radio"], [type="range"], [type="file"]):not(:disabled) {
+    cursor: pointer;
+  }
   html {
     /* 18 px Grundschrift; in Prozent, damit die Browser-Einstellung des Nutzers weiter wirkt. */
     font-size: 112.5%;

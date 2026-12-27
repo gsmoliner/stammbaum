@@ -78,11 +78,11 @@ test("Niedriges Fenster: Beim Bearbeiten bleibt die ganze Liste der Abschnitte z
   await page.goto("./#/person/p_maria/bearbeiten");
   const liste = page.getByRole("navigation", { name: "Abschnitte" });
   await expect(liste.getByRole("button", { name: "Name", exact: true })).toHaveAttribute("aria-current", "true");
-  await expect(liste.getByRole("button")).toHaveCount(9);
+  await expect(liste.getByRole("button")).toHaveCount(8);
   for (const name of ["Vertrauliches und Gäste", "Leben", "Name"]) {
     await liste.getByRole("button", { name, exact: true }).click();
     await expect(page.locator("form").getByRole("heading", { level: 2, name, exact: true })).toBeInViewport({ ratio: 1 });
     await expect(liste).toBeInViewport({ ratio: 1 });
-    await expect(page.getByRole("button", { name: "Speichern" })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Fertig", exact: true })).toBeInViewport({ ratio: 1 });
   }
 });

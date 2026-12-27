@@ -6,7 +6,7 @@ export const BESCHRIFTUNGEN: ReadonlySet<string> = new Set([
   // Felder
   "Vorname", "Nachname", "Nachname bei Geburt", "Nachname bei der Geburt", "Geschlecht", "Geburtsdatum", "Geburtsort", "Sterbedatum", "Sterbeort", "Datum", "Ort",
   "Datum der Hochzeit", "Ort der Hochzeit", "Geschieden von", "Beruf", "Religion", "Hobby", "Ausbildung", "Vulgoname (Hofname)", "Vulgoname (Hof)", "Vermögen", "Vertrauliche Notiz",
-  "Notiz zur Familie", "Heirat, Kinder, Notiz", "Neuer Nachname", "Rufname", "Paten", "Todesursache", "Beruf von", "Beruf bis", "Anlass", "Link", "Bezeichnung", "Titel", "Art", "Weitere Namen", "Von", "Bis", "Hofname", "Lage", "Besitz", "Quelle", "Woher", "Umfang", "Generationen",
+  "Notiz zur Familie", "Neuer Nachname", "Rufname", "Paten", "Todesursache", "Beruf von", "Beruf bis", "Anlass", "Link", "Bezeichnung", "Titel", "Art", "Weitere Namen", "Von", "Bis", "Hofname", "Lage", "Besitz", "Quelle", "Woher", "Umfang", "Generationen",
   "Geschichte und Notizen", "Wie übernommen?", "Wie sicher?", "Kurzer Hinweis", "Aufgenommen", "Dein Name", "Woher weißt du das?", "Woher weißt du das? (freiwillig)", "Vertraulich dazu",
   "Falls verstorben, wann?", "Sind oder waren die beiden verheiratet?", "Dein Nachname danach", "Dein Nachname nach der Heirat", "Wie soll der Stammbaum heißen?", "Name des Stammbaums",
   "Name suchen", "Eintragen als", "Verhältnis zum Kind", "Anderer Elternteil", "Schon eingetragenes Paar", "Getrennt", "Was könnte einfacher oder besser sein?", "Code des Briefkastens",
