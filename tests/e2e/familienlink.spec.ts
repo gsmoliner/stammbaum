@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { FalschesGoogle } from "./google";
+import { oeffneAbschnitt } from "./abschnitt";
 import { pruefeLesbarkeit } from "./lesbarkeit";
 import { suchfeld } from "./suche";
 
@@ -131,6 +132,7 @@ test("Familien-Link folgt Änderungen nach fünf Minuten Ruhe, auch denen von an
     await page.goto("./#/personen");
     await page.getByRole("main").getByRole("link", { name: new RegExp(`^${wer}`) }).first().click();
     await page.getByRole("link", { name: "Bearbeiten", exact: true }).first().click();
+    await oeffneAbschnitt(page, "Geschichte");
     await page.getByLabel("Lebensgeschichte", { exact: true }).fill(text);
     await page.getByRole("button", { name: "Speichern" }).first().click();
     await expect(page.getByRole("heading", { level: 1, name: wer })).toBeVisible();

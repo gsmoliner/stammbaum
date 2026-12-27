@@ -73,18 +73,16 @@ test("Niedriges Fenster: Der Baum beginnt ganz sichtbar, nichts liegt über den 
   }
 });
 
-test("Niedriges Fenster: Beim Bearbeiten führt die Leiste zu jedem Abschnitt", async ({ page }) => {
+test("Niedriges Fenster: Beim Bearbeiten bleibt die ganze Liste der Abschnitte zu sehen", async ({ page }) => {
   await beispiel(page);
   await page.goto("./#/person/p_maria/bearbeiten");
-  const leiste = page.getByRole("navigation", { name: "Abschnitte" });
-  for (const name of ["Vertrauliches und Gäste", "Kirchenbuch", "Name"]) {
-    await leiste.getByRole("button", { name, exact: true }).click();
-    const kopf = page.locator("form h2").getByRole("button", { name, exact: true });
-    await expect(kopf).toHaveAttribute("aria-expanded", "true");
-    await expect(kopf).toBeInViewport({ ratio: 1 });
-    await expect(kopf).toBeFocused();
-    await expect(leiste).toBeInViewport({ ratio: 1 });
-    const [unten, oben] = [(await leiste.boundingBox())!, (await kopf.boundingBox())!];
-    expect(oben.y).toBeGreaterThanOrEqual(unten.y + unten.height - 1);
+  const liste = page.getByRole("navigation", { name: "Abschnitte" });
+  await expect(liste.getByRole("button", { name: "Name", exact: true })).toHaveAttribute("aria-current", "true");
+  await expect(liste.getByRole("button")).toHaveCount(9);
+  for (const name of ["Vertrauliches und Gäste", "Leben", "Name"]) {
+    await liste.getByRole("button", { name, exact: true }).click();
+    await expect(page.locator("form").getByRole("heading", { level: 2, name, exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(liste).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Speichern" })).toBeInViewport({ ratio: 1 });
   }
 });

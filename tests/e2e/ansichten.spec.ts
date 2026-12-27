@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { oeffneAbschnitt } from "./abschnitt";
 import { pruefeLesbarkeit } from "./lesbarkeit";
 import { suchfeld } from "./suche";
 
@@ -77,6 +78,7 @@ test("Suche verzeiht Tippfehler und führt zur Person", async ({ page }) => {
 test("Bearbeiten: Datum wird gedeutet, gespeichert und lässt sich rückgängig machen", async ({ page }) => {
   await page.goto("./#/person/p_andreas");
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
+  await oeffneAbschnitt(page, "Leben");
   const datum = page.getByRole("group", { name: "Geburt" }).getByLabel("Datum");
   await datum.fill("um 1961");
   await expect(page.getByText("Verstanden als „um 1961“")).toBeVisible();
@@ -87,9 +89,10 @@ test("Bearbeiten: Datum wird gedeutet, gespeichert und lässt sich rückgängig 
   await expect(weg.getByText("1962", { exact: true })).toBeVisible();
 });
 
-test("ungespeicherte Änderungen gehen nicht unbemerkt verloren", async ({ page }) => {
+test("ungespeicherte Änderungen gehen nicht unbemerkt verloren", async ({ page, isMobile }) => {
   await page.goto("./#/person/p_andreas");
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
+  await oeffneAbschnitt(page, "Beruf und Hobby");
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await expect(page.getByRole("alertdialog", { name: "Änderungen speichern?" })).toBeVisible();
@@ -101,10 +104,18 @@ test("ungespeicherte Änderungen gehen nicht unbemerkt verloren", async ({ page 
 
   // Dasselbe mit dem Zurück-Knopf des Browsers.
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
+  await oeffneAbschnitt(page, "Beruf und Hobby");
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
+  // Am Handy führt der erste Schritt zurück zur Liste der Abschnitte.
+  if (isMobile) {
+    await page.goBack();
+    await expect(page.getByRole("navigation", { name: "Abschnitte" })).toBeVisible();
+  }
   await page.goBack();
   await page.getByRole("button", { name: "Weiter bearbeiten" }).click();
+  await oeffneAbschnitt(page, "Beruf und Hobby");
   await expect(page.getByLabel("Beruf", { exact: true })).toHaveValue("Tischler");
+  if (isMobile) await page.goBack();
   await page.goBack();
   await page.getByRole("button", { name: "Verwerfen" }).click();
   await expect(page.getByRole("link", { name: "Bearbeiten", exact: true })).toBeVisible();
@@ -207,7 +218,7 @@ test("Personenkarte am PC: ohne lange Geschichte steht der Lebenslauf links nebe
 });
 
 test("Bearbeiten: der Hinweis zum Vulgonamen erscheint nur im Feld und verschiebt nichts", async ({ page }) => {
-  await page.goto("./#/person/p_peter/bearbeiten");
+  await page.goto("./#/person/p_peter/bearbeiten?abschnitt=name");
   const hinweis = page.getByText(/^Ordnet die Person dem Hof zu/);
   const rufname = page.getByLabel("Rufname");
   await expect(rufname).toBeVisible();
@@ -522,7 +533,7 @@ test("PC: Der grüne Name steht in allen drei Ansichten an derselben Stelle, wir
 });
 
 test("Bearbeiten: Uhrzeit, Alter und Telefon", async ({ page }) => {
-  await page.goto("./#/person/p_ignaz/bearbeiten");
+  await page.goto("./#/person/p_ignaz/bearbeiten?abschnitt=leben");
   const tod = page.getByRole("group", { name: "Tod", exact: true });
   await tod.getByRole("button", { name: /^Mehr Angaben/ }).click();
   await tod.getByLabel("Uhrzeit").fill("07:30");
@@ -593,6 +604,7 @@ test("nach dem Speichern führt Zurück nicht wieder ins Formular", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Friedrich Muster" })).toBeVisible();
   await page.goto("./#/person/p_andreas");
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
+  await oeffneAbschnitt(page, "Beruf und Hobby");
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByText("Tischler")).toBeVisible();
@@ -967,6 +979,7 @@ test("Karte: Orte suchen, prüfen, übernehmen und den Rest selbst zuordnen", as
 
 test("Änderungen je Person mit altem und neuem Wert", async ({ page, isMobile }) => {
   await page.goto("./#/person/p_andreas/bearbeiten");
+  await oeffneAbschnitt(page, "Beruf und Hobby");
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
   await page.getByRole("button", { name: "Speichern" }).click();
   if (!isMobile) await page.getByRole("main").getByRole("button", { name: "Mehr", exact: true }).click();

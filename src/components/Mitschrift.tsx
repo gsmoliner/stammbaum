@@ -26,7 +26,11 @@ export function Mitschrift() {
   }, [dateiId]);
 
   const erste = useRef(true);
+  const zuletzt = useRef("");
   useEffect(() => {
+    // Der Wechsel zwischen den Abschnitten beim Bearbeiten ist keine neue Seite.
+    if (pathname === zuletzt.current && pathname.endsWith("/bearbeiten")) return;
+    zuletzt.current = pathname;
     merke("seite", seitenname(pathname), art === "POP" && !erste.current);
     erste.current = false;
     // Auch dieselbe Seite mit einer anderen Person ist ein Schritt.
@@ -101,7 +105,8 @@ function benenne(teil: HTMLElement): string | undefined {
   if (teil.dataset.person !== undefined) return "Person im Stammbaum";
   if (teil.matches("input, select, textarea, label, .leaflet-container")) return undefined;
   if (teil.matches("[role=option]")) return "Suchtreffer";
-  const fest = bekannt(teil.getAttribute("aria-label") ?? "") ?? bekannt(teil.innerText);
+  // `data-knopf`: Neben der Beschriftung steht dort noch etwas aus dem Stammbaum.
+  const fest = bekannt(teil.dataset.knopf ?? teil.getAttribute("aria-label") ?? "") ?? bekannt(teil.innerText);
   if (fest) return fest;
   const ziel = teil.getAttribute("href");
   if (ziel?.startsWith("#")) return `Link zu ${seitenname(ziel.slice(1).split("?")[0]!)}`;

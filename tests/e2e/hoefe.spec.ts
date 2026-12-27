@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { oeffneAbschnitt } from "./abschnitt";
 import { pruefeLesbarkeit } from "./lesbarkeit";
 
 test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("beispiel", "1")));
@@ -41,7 +42,7 @@ test("Höfe: Übersicht, Klick auf ein Band, Lücke eintragen, Vermutetes bestä
 
 test("Neuer Vulgoname ergibt einen Hof mit Vorschlägen; umbenennen, löschen, zurückholen", async ({ page }) => {
   for (const id of ["p_walter", "p_georg"]) {
-    await page.goto(`./#/person/${id}/bearbeiten`);
+    await page.goto(`./#/person/${id}/bearbeiten?abschnitt=name`);
     await page.getByLabel("Vulgoname (Hofname)").fill("vlg. Lindenhof");
     await expect(page.getByText("Legt einen neuen Hof")).toHaveCount(0);
     await page.getByLabel("Vulgoname (Hofname)").fill("Oberhof");
@@ -95,10 +96,10 @@ test("Personenkarte nennt den Hof; was auf der Hofseite geändert wird, steht au
 });
 
 test("Beruf mit Jahren und Vermögen bei der Person", async ({ page }) => {
-  await page.goto("./#/person/p_karl/bearbeiten");
+  await page.goto("./#/person/p_karl/bearbeiten?abschnitt=beruf");
   await page.getByLabel("Beruf von").fill("1928");
   await page.getByLabel("Beruf bis").fill("1960");
-  await page.getByRole("button", { name: /^Vertrauliches und Gäste/ }).click();
+  await oeffneAbschnitt(page, "Vertrauliches und Gäste");
   await page.getByLabel("Vermögen").fill("Hof und zwei Wiesen");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByText(/1928.*1960/).first()).toBeVisible();

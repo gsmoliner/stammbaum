@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { Briefkasten, CODE } from "./briefkasten";
 import { FalschesGoogle } from "./google";
+import { oeffneAbschnitt } from "./abschnitt";
 import { pruefeLesbarkeit } from "./lesbarkeit";
 import { suchfeld } from "./suche";
 
@@ -220,7 +221,7 @@ test("Ergänzung: fehlende Verwandte vorschlagen, prüfen, vor Gästen verbergen
   await expect(page.getByText(/ist 1 Person im ganzen Stammbaum/)).toBeVisible();
 
   await page.goto(`./#/person/${id}/bearbeiten`);
-  await page.getByRole("button", { name: "Vertrauliches und Gäste" }).click();
+  await oeffneAbschnitt(page, "Vertrauliches und Gäste");
   await expect(page.getByLabel("Vertrauliche Notiz")).toHaveValue(/Bitte nicht weitersagen/);
   await page.getByRole("switch", { name: "Gäste sehen diese Person" }).click();
   await pruefeLesbarkeit(page);
