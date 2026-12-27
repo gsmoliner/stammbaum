@@ -1,20 +1,20 @@
-import { BookOpen, EyeOff, FileClock, GalleryHorizontalEnd, History, Network, Pencil, Printer, ScanText, Send, Share2, Waypoints } from "lucide-react";
+import { BookOpen, EyeOff, FileClock, GalleryHorizontalEnd, History, Printer, ScanText, Send, Share2, Waypoints } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
-import { Bildnis } from "@/components/Bildnis";
 import { Dokumente } from "@/components/Dokumente";
 import { FamilysearchSuche } from "@/components/FamilysearchSuche";
 import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
+import { Personenkopf } from "@/components/Personenkopf";
 import { Vorlesen } from "@/components/Vorlesen";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { alterText, EREIGNIS_NAMEN, lebenszeile, lebtVielleicht, nachZeit } from "@/model/abfragen";
+import { EREIGNIS_NAMEN, lebtVielleicht, nachZeit } from "@/model/abfragen";
 import { zeigeDatum } from "@/model/datum";
-import { hofadresse } from "@/model/hoefe";
+import { hofadresse, hofzeilen } from "@/model/hoefe";
 import { pruefeLink } from "@/model/kirchenbuch";
-import { beinamen, nameMitGeburtsname, namensfolge } from "@/model/namen";
+import { namensfolge } from "@/model/namen";
 import type { Ereignis, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 
@@ -44,6 +44,8 @@ export function Personenkarte() {
   ).filter(([, wert]) => wert);
   const folge = namensfolge(person);
   const amHof = person.vulgoname ? Object.values(baum.personen).filter((p) => p.vulgoname === person.vulgoname).length : 0;
+  // Besitz geht Gäste nichts an.
+  const hoefe = gast ? [] : hofzeilen(baum, id);
   const gelesen = drive?.lesen.auftraege.some((a) => a.lesung && a.auftrag.personId === id);
   const fotos = (!gast || person.medienIds.length > 0) && <Abschnitt titel="Fotos"><Fotoleiste person={person} /></Abschnitt>;
   const dokumente = (!gast || !!person.dokumentIds?.length) && <Abschnitt titel="Dokumente"><Dokumente person={person} /></Abschnitt>;
@@ -69,7 +71,7 @@ export function Personenkarte() {
   );
   const lebenslauf = !person.lebt && (
     <Abschnitt titel="Lebenslauf">
-      {(angaben.length > 0 || folge.length > 0 || person.vulgoname) && (
+      {(angaben.length > 0 || folge.length > 0 || person.vulgoname || hoefe.length > 0) && (
         <dl className={cn("mb-5 grid gap-3", voll.kurz && "sm:grid-cols-2")}>
           {person.vulgoname && (
             <div>
@@ -85,6 +87,19 @@ export function Personenkarte() {
                   </>
                 )}
               </dd>
+            </div>
+          )}
+          {hoefe.length > 0 && (
+            <div>
+              <dt className="text-muted-foreground">{hoefe.length > 1 ? "Höfe" : "Hof"}</dt>
+              {hoefe.map((h) => (
+                <dd key={h.schluessel} className="leading-snug">
+                  {h.davor}{" "}
+                  <Link to={`${hofadresse(h.hof)}?wer=${encodeURIComponent(h.schluessel)}`} className="py-3 text-primary underline underline-offset-4">{h.hof}</Link>
+                  {/* Jahre nicht am Strich umbrechen. */}
+                  {h.danach.replace(" – ", "\u00a0–\u00a0")}
+                </dd>
+              ))}
             </div>
           )}
           {folge.length > 0 && (
@@ -126,32 +141,7 @@ export function Personenkarte() {
 
   return (
     <article className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-10">
-      <header className="flex flex-col gap-5 sm:flex-row sm:items-start">
-        <div className="flex min-w-0 flex-1 items-start gap-4 sm:gap-6">
-          <Bildnis person={person} groesse="gross" />
-          <div className="min-w-0">
-            <h1 className="text-3xl leading-tight font-semibold wrap-break-word sm:text-4xl">{nameMitGeburtsname(person)}</h1>
-            <Beinamen person={person} />
-            <div className="mt-2 leading-relaxed">
-              {(["geburt", "tod"] as const).map((art) => {
-                const zeile = lebenszeile(person, art);
-                return zeile && <p key={art}>{zeile}</p>;
-              })}
-              <p className="text-muted-foreground">{person.lebt ? "Hier zeigt der Link nur Name, Foto und Verwandtschaft." : alterText(person)}</p>
-            </div>
-          </div>
-        </div>
-        <div className="flex gap-2 max-sm:*:flex-1">
-          {!gast && (
-            <Button asChild>
-              <Link to={`/person/${id}/bearbeiten`}><Pencil aria-hidden="true" />Bearbeiten</Link>
-            </Button>
-          )}
-          <Button asChild variant="outline" className="border-input bg-card">
-            <Link to={`/baum/${id}`}><Network aria-hidden="true" />Stammbaum</Link>
-          </Button>
-        </div>
-      </header>
+      <Personenkopf person={person} />
 
       {!gast && (person.vertraulich || person.vermoegen || person.verborgen) && (
         <section aria-label="Vertraulich" className="mt-6 rounded-xl border-2 border-dashed border-input bg-card p-5 print:hidden">
@@ -234,11 +224,6 @@ export function Personenkarte() {
       )}
     </article>
   );
-}
-
-function Beinamen({ person }: { person: Person }) {
-  const teile = beinamen(person);
-  return teile.length ? <p className="mt-1 font-serif text-lg text-muted-foreground italic">{teile.join(" · ")}</p> : null;
 }
 
 function Abschnitt({ titel, className = "", children }: { titel: string; className?: string; children: ReactNode }) {

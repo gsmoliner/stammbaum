@@ -47,7 +47,7 @@ export function Startseite() {
           <p className="text-lg text-muted-foreground">
             {Object.keys(baum.personen).length} Personen · {Object.keys(baum.familien).length} Familien
           </p>
-          {/* Am Handy steht beides unter „Mehr“. */}
+          {/* Am Handy fehlt dafür der Platz, dort steht beides unter „Mehr“. */}
           {[["/fotowand", Images, "Fotowand"] as const, ["/zahlen", ChartColumn, "Familie in Zahlen"] as const].map(([ziel, Symbol, name]) => (
             <Link key={ziel} to={ziel} className="flex min-h-11 items-center gap-1.5 rounded-md px-1 font-medium text-primary underline underline-offset-4 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring max-lg:hidden">
               <Symbol aria-hidden="true" className="size-5" />

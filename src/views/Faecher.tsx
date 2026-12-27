@@ -27,6 +27,7 @@ import { useStand } from "@/stand/kontext";
 import { useGemerkt, useMerkzettel } from "@/stand/weg";
 import { Familientafel } from "@/views/Familientafel";
 import { ImGleichenAlter } from "@/views/ImGleichenAlter";
+import { Vornamen } from "@/views/Vornamen";
 
 /** Fächer: innen Bögen mit Schrift entlang der Rundung, ab dieser Generation Schrift nach außen. */
 const RADIAL_AB = 4;
@@ -48,6 +49,7 @@ export function Faecher() {
   if (!person) return <NichtGefunden />;
   if (art === "alter") return <ImGleichenAlter key={id} person={person} alter={alter} onAlter={setzeAlter} />;
   if (art === "tisch") return <Familientafel key={id} person={person} jahr={jahr} onJahr={setzeJahr} />;
+  if (art === "namen") return <Vornamen key={id} person={person} />;
   return <Bild key={`${id} ${art}`} person={person} art={art} />;
 }
 

@@ -30,7 +30,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Ecken. Männer/Frauen im Baum mit zarter Farbunterscheidung (nicht nur Farbe: zusätzlich Symbol oder Rahmen).
 - **Hell und dunkel** (System folgt, umschaltbar).
 - **Sprache:** Deutsch (Österreich). Daten als „4. Mai 1922“, Monate mit „Jänner“.
-- **Schnellsuche** immer erreichbar (Strg+K am PC, Suchfeld oben am Handy), findet Personen auch mit
+- **„Person suchen“** immer erreichbar (am PC im Menü links, am Handy oben; die Taste Strg+K geht auch, steht aber nirgends), findet Personen auch mit
   Tippfehlern und alten Schreibweisen (ß/ss, ä/ae, Vulgonamen).
 - **Heute in der Familie** (Startseite): Geburts-, Hochzeits- und Todestage von heute und den nächsten sieben Tagen,
   nur aus vollständigen, genauen Daten; Hochzeitstage geschiedener Paare nicht. Am Handy zuerst drei Einträge.
@@ -57,7 +57,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Startseite
 - Titel (Vorgabe „Alois’ Ahnenbuch“, änderbar in den „Einstellungen“; „Unser Stammbaum“ gilt als nicht gewählt), flach gehalten,
   damit am Laptop die Gedenktage ohne Rollen zu sehen sind.
-- Suchfeld (am Handy nur das oben; am Computer fehlt dafür die Schnellsuche links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
+- Suchfeld (am Handy nur das oben; am Computer fehlt dafür „Person suchen“ links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
 - **Vorschläge in jedem Suchfeld für Personen,** schon beim Hineinklicken: zuletzt angesehene, dann die Stammperson und ihre
   nahe Familie, höchstens acht, mit Foto, Name und Lebensjahren; ganz unten „Alle Personen anzeigen“ zum Blättern. Bei „Wie
   verwandt?“ steht für die erste Person die Stammperson oben. Wer gerade gezeigt wird oder schon gewählt ist, wird nicht
@@ -78,7 +78,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Liste von A bis Z nach Nachnamen, Filter nach einem Nachnamen, Sprung zum Buchstaben.
 
 ### Personenkarte
-- Kopf: Foto (oder Initiale), Name, Rufname, Lebensdaten („* 1892 Ort · † 1976 Ort“), Alter.
+- **Kopf:** großes Bild (oder Initiale), Name mit Hofname, Rufname, darunter der Lebensweg als Linie mit Geburt, höchstens zwei Partnerschaften und Tod
+  mit Alter oder heutigem Alter; am PC nebeneinander, am Handy untereinander. Nur zwei Knöpfe: „Bearbeiten“ und „Stammbaum“.
+- **Schildchen** „Urgroßvater von Friedrich“: was die Person für die Stammperson ist; führt zu „Wie sind wir verwandt?“.
 - Reihenfolge: vorhandene Fotos und Dokumente, dann Familie, Lebensgeschichte und Lebenslauf; leere Kästen für Fotos und
   Dokumente ganz unten.
 - Familie: Eltern, Partner (mit Heirat/Scheidung), Kinder, Geschwister – alles antippbar zur Navigation.
@@ -126,7 +128,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   und „Ganzer Stammbaum“ sind gleich aufgebaut: bis auf die Reiter unten im Vollbild, oben eine Zeile mit Umschalter, Lupe und
   Einstellungen (Richtung, Zeichenerklärung samt Pfeilen), Zoom rechts unten.
 - **Im Baum suchen** (Handy: Lupe, Computer: Knopf beim Umschalter): Im ganzen Stammbaum springt das Bild zur Person und
-  markiert sie, die Details bleiben zu. Im Baum einer Person rückt die gefundene in die Mitte. Die Schnellsuche führt weiter
+  markiert sie, die Details bleiben zu. Im Baum einer Person rückt die gefundene in die Mitte. „Person suchen“ führt weiter
   zur Personenkarte.
 - **Am Computer** schaltet man über dem Bild zwischen „Baum“, „Familie“ (wie am Handy, Geschwister rechts neben der Person) und
   „Ganzer Stammbaum“ um. Voreingestellt ist „Baum“, jedes Gerät merkt sich die letzte Wahl. Alles steht in einer Zeile:
@@ -183,7 +185,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     wird jeder einmal, „Im Baum suchen“ führt zur Stelle bei den Eltern. Das Poster druckt die gewählte Ansicht.
 - **Schaubilder** (so heißt der Menüpunkt), beginnt mit dem **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
   - Über jedem steht dieselbe Zeile wie beim Stammbaum: Umschalter, „von [Name]“ grün hinterlegt, Zahl der Generationen
-    oder Plätze, „Andere Person“, „Drucken“. Beim Wechseln ändert nichts davon seinen Platz, Hinweise stehen unter dem Bild.
+    oder Plätze (bei „Namen“: welche Vornamen zählen), „Andere Person“, „Drucken“. Beim Wechseln ändert nichts davon seinen Platz, Hinweise stehen unter dem Bild.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
     die väterliche Seite links und die mütterliche rechts.
   - **Doppelfächer:** oben die Vorfahren als Halbkreis, unten die Nachkommen; wer mehr Nachkommen hat, bekommt mehr Platz,
@@ -203,6 +205,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     sitzen mit ihrem Alter an einer Tafel, Familien nebeneinander in einer Farbe, Kinder auf kleineren Stühlen. Wer in
     dem Jahr gestorben ist, hat einen leeren Stuhl. Bei wem nicht bekannt ist, ob er noch lebte, der sitzt nicht dabei,
     ein Satz nennt die Zahl.
+  - **Namen („Namenserbe“):** der ganze Stammbaum als blasse Punkte, die Ältesten oben. Wer den gewählten Vornamen trägt,
+    leuchtet auf; eine volle Linie führt von Vater oder Mutter gleichen Namens herab, eine gestrichelte von Großeltern
+    oder Urgroßeltern. Daneben alle Vornamen mit Anzahl und die verschwundenen (seit 60 Jahren kein Kind mehr). Es zählt
+    der erste Vorname, auf Wunsch alle. Schreibweisen wie Johannes und Johann zählen zusammen und stehen dabei.
 - Am Handy sind Fächer, Doppelfächer und Herkunft zu Beginn ganz zu sehen, Leiter und Lebenslinien beginnen
   lesbar in der Mitte. Die Leiste zum Zoomen steht unter dem Bild.
 - Druckbar: „Drucken“ setzt Stammbaum und Fächer auf eine Seite A4 quer (A3 über die Skalierung im Druckdialog).
@@ -252,15 +258,19 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Der 29. Februar steht in Jahren ohne Schalttag am 1. März, wie auf der Startseite.
 
 ### Fotowand
-- Am PC von der Startseite aus, am Handy unter „Mehr“, bei Gästen im Menü: alle Fotos auf einer Seite, die früh Geborenen zuerst, mit Namen und Titel. Dokumente
+- Im Menü unter „Zeigen und teilen“, am PC auch von der Startseite aus: alle Fotos auf einer Seite, die früh Geborenen zuerst, mit Namen und Titel. Dokumente
   fehlen. Ein Klick führt zur Person; sind mehrere darauf, fragt ein Fenster mit dem großen Bild, zu wem.
 - Danach kommen Fotos, die nur zu einem Hof gehören; sie führen zum Hof. Fotos ohne beides stehen am Schluss und öffnen das Fenster zum Zuordnen. Fehlt zu Fotonamen das Bild, steht dabei, bei wie vielen.
 
 ### Familie in Zahlen
-- Am PC von der Startseite aus, am Handy unter „Mehr“, bei Gästen im Menü: je drei älteste Lebende und längste Leben, die
-  häufigsten ersten Vornamen, die größten Geschwisterscharen, das durchschnittliche Alter beim Tod je Jahrhundert.
-- Gerechnet wird nur mit brauchbaren Angaben: Alter über 110 gelten als Tippfehler, ein Jahrhundert braucht drei Personen.
-  Abschnitte ohne Angaben entfallen. Für Gäste ausgeblendete Personen fehlen.
+- Im Menü unter „Zeigen und teilen“, am PC auch von der Startseite aus: älteste Lebende, längste Leben, Alter beim Tod je
+  Jahrhundert, längste Ehen, Alter bei der Hochzeit je Zeit, kleine Rekorde (Altersunterschied, ältester Vater, Zwillinge),
+  größte Geschwisterscharen, meiste Nachkommen (je Linie einmal), häufigste Vornamen, Nachnamen und Geburtsorte, Geburtstage
+  je Monat samt dem häufigsten Tag.
+- „Anpassen“ blendet Abschnitte aus und wieder ein; das merkt sich jedes Gerät.
+- Gerechnet wird nur mit brauchbaren Angaben: Alter über 110, Hochzeiten unter 14 und Ehen über 85 Jahre gelten als
+  Tippfehler, ein Durchschnitt braucht drei Personen. Abschnitte ohne Angaben entfallen. Für Gäste ausgeblendete Personen
+  fehlen.
 
 ### Diashow
 - Vollbild für den Fernseher: Personen mit Foto, Lebensdaten und Auszug der Geschichte als Diashow,
@@ -351,7 +361,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Voreingestellt ist am Handy Kompakt (Schrift 16 px, weniger Abstand, Tippflächen mindestens 44 px), am Computer
   Mittel (17 px), am Tablet Normal (18 px). Ein Laptop mit Touchscreen und Maus gilt als Computer, spätestens
   sobald sich die Maus einmal bewegt hat. Im Menü links
-  sind die Zeilen am Computer rund 32 px hoch, die Schnellsuche rund 36 px; bis „Mittel“ sind dort auch die Leisten über den Bäumen rund 38 px hoch, ab „Normal“ 44 px und mehr;
+  sind die Zeilen am Computer rund 32 px hoch (rund 29 px, wenn das Menü sonst zuklappen müsste), „Person suchen“ rund 36 px; bis „Mittel“ sind dort auch die Leisten über den Bäumen rund 38 px hoch, ab „Normal“ 44 px und mehr;
   Farben Hell (Voreinstellung), Warm, Wald, Alpenblau, Weinrot, Lavendel, Altes Foto, Dunkel, Nacht, Hoher Kontrast oder wie
   das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.
 
@@ -368,7 +378,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   einem Fenster mit dem Bild der Webcam (Auslösen, „Noch einmal“, Übernehmen). Nach dem Schließen ist sie aus.
 
 ### Vulgoname (Hofname)
-- Eigenes Feld beim Bearbeiten. Überall, wo der Name steht, folgt er dem Nachnamen: „Anna Muster vlg. Hofbauer“. Die Suche findet beides.
+- Eigenes Feld beim Bearbeiten, ordnet die Person einem Hof zu; bei einem unbekannten Namen steht darunter „Legt einen neuen Hof an“. Überall, wo der Name steht, folgt er dem Nachnamen: „Anna Muster vlg. Hofbauer“. Die Suche findet beides.
 - „Alle Personen“ lässt sich auf einen Hof einschränken; von der Personenkarte führt „alle 7 Personen“ dorthin.
 - Hofnamen im Nachnamen („vlg.“, „vulgo“) übernimmt die App beim Umstellen und beim Einlesen von selbst. Steht dahinter noch anderes
   (Zahl, Beistrich, „geb.“), bleibt der Name unverändert. Die Startseite weist einmal darauf hin; die Liste zeigt jede Änderung, jede ist
@@ -382,6 +392,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   den Grund; „Stimmt so“ oder „Ändern“ macht daraus einen Eintrag, „Gehört nicht hierher“ blendet den Vorschlag aus. Lücken bleiben offen.
 - Auch Leute außerhalb des Stammbaums lassen sich eintragen. Umbenennen ändert den Vulgonamen bei allen Personen vom Hof.
 - Löschen kommt in den Papierkorb. Lebensgeschichten wertet die App nicht aus.
+- Die Personenkarte nennt den Hof („Hatte den Hof Lindenhof, 1928 – 1960, von den Eltern übernommen“), Geschätztes mit „vermutlich“. Geändert wird nur auf der
+  Seite des Hofs.
 - Bei der Person: Beruf mit „von“ und „bis“, „Vermögen“ als freier Text.
 - Gäste sehen weder Höfe noch Vermögen. Die Datei für andere Programme enthält die Höfe nicht, die Sicherung schon.
 
@@ -434,6 +446,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Ist nicht eindeutig, wer im Stammbaum gemeint ist, fragt die App. Mögliche Doppelte nennt sie; ist ein Vater oder eine Mutter schon
   eingetragen, kommt kein zweiter dazu.
 - Von WikiTree nur Hinweise mit Link. Wer noch leben könnte, wird nicht angenommen.
+- **An der Lücke:** Fehlt ein Elternteil und gibt es einen Fund dazu, steht genau dort ein gestricheltes Feld („Mögliche Mutter“, Name,
+  Jahre, wie sicher, „Prüfen“): im Baum, unter „Familie“, auf der Personenseite und in den Details neben dem ganzen Stammbaum. „Prüfen“
+  öffnet dieselbe Karte in einem Fenster, dazu „Selbst eintragen“. Nach dem Übernehmen kommen die Eltern des Neuen an die Reihe.
+- „Später“ und „Verwerfen“ machen die Stelle wieder frei; Zurückgestelltes bleibt in der Liste. Im Baum enden Zweige mit Vorschlägen
+  am Bildrand mit „mögliche Vorfahren“ zum Aufklappen. Gedruckt bleibt das Feld leer. Gäste und Bearbeiter sehen keine Vorschläge.
 
 ### Sicherung
 - Beim Start prüfen: letzte Sicherung älter als 7 Tage → neue Sicherung (`Sicherungen/` in Drive, GEDCOM +

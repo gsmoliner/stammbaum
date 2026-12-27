@@ -1,0 +1,142 @@
+import { Network, Pencil, Sprout, TreeDeciduous, UserStar, Waypoints } from "lucide-react";
+import { useMemo, type ReactNode } from "react";
+import { Link } from "react-router";
+import { Bildnis } from "@/components/Bildnis";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { vulgozusatz } from "@/model/abfragen";
+import { beinamen, nameMitGeburtsname } from "@/model/namen";
+import { lebensweg, schildchen, type Station } from "@/model/personenkopf";
+import type { Person } from "@/model/typen";
+import { startpersonId } from "@/model/uebersicht";
+import { useStand } from "@/stand/kontext";
+
+/** Wer das ist, auf einen Blick: Bild, Name, Verwandtschaft und der Lebensweg von der Geburt bis zum Tod oder heute. */
+export function Personenkopf({ person }: { person: Person }) {
+  const { baum, gast } = useStand();
+  const stamm = baum.personen[startpersonId(baum) ?? ""];
+  const schild = useMemo(() => stamm && schildchen(baum, stamm, person), [baum, stamm, person]);
+  const weg = lebensweg(baum, person, !!gast);
+  // Der Hofname steht schon in der Überschrift; in alten Daten kommt er zusätzlich als weiterer Name vor.
+  const beiname = beinamen(person).filter((n) => !person.vulgoname || n.replace(/^(vulgo|vlg\.?)\s+/i, "") !== person.vulgoname);
+
+  return (
+    <header className="@container rounded-2xl border bg-linear-to-b from-accent to-card to-60% p-4 shadow-sm sm:p-6">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-5 @min-[44rem]:items-start @min-[44rem]:gap-x-8">
+        <div className="@min-[44rem]:row-span-2">
+          <Bildnis person={person} groesse="kopf" />
+        </div>
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-4">
+          <div className="min-w-0 @min-[44rem]:flex-1 @min-[44rem]:basis-80">
+            <Name person={person} />
+            {beiname.length > 0 && <p className="mt-1 font-serif text-lg leading-snug text-muted-foreground italic">{beiname.join(" · ")}</p>}
+            {schild && stamm && <Schild text={schild} ziel={stamm.id === person.id ? undefined : `/verwandt/${stamm.id}/${person.id}`} className="mt-3 @max-[30rem]:hidden" />}
+          </div>
+          <Knoepfe person={person} className="@max-[44rem]:hidden" />
+        </div>
+        {/* Am Handy ist neben dem Bild zu wenig Platz für lange Bezeichnungen. */}
+        {schild && stamm && <Schild text={schild} ziel={stamm.id === person.id ? undefined : `/verwandt/${stamm.id}/${person.id}`} className="col-span-2 -my-1 justify-self-start @min-[30rem]:hidden" />}
+        {(weg.length > 0 || person.lebt) && (
+          <div className="col-span-2 min-w-0 @min-[44rem]:col-span-1 @min-[44rem]:col-start-2">
+            {weg.length > 0 && <Lebensweg stationen={weg} />}
+            {person.lebt && <p className="mt-3 text-muted-foreground">Hier zeigt der Link nur Name, Foto und Verwandtschaft.</p>}
+          </div>
+        )}
+        <Knoepfe person={person} className="col-span-2 *:flex-1 @min-[44rem]:hidden" />
+      </div>
+    </header>
+  );
+}
+
+/** Der Hofname steht in einer eigenen Farbe, bleibt aber Teil der Überschrift. */
+function Name({ person }: { person: Person }) {
+  const name = nameMitGeburtsname(person);
+  const vulgo = vulgozusatz(person);
+  const [vorher, nachher] = vulgo ? [name.slice(0, name.lastIndexOf(vulgo)), name.slice(name.lastIndexOf(vulgo) + vulgo.length)] : [name, ""];
+  return (
+    <h1 className="text-3xl leading-tight font-semibold wrap-break-word @min-[44rem]:text-[2.6rem]">
+      {vorher}
+      {vulgo && <span className="inline-block max-w-full text-[0.8em] font-normal text-primary italic">{vulgo}</span>}
+      {nachher}
+    </h1>
+  );
+}
+
+function Schild({ text, ziel, className }: { text: string; ziel?: string; className?: string }) {
+  const form = cn("inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-primary/40 bg-card px-3 py-1.5 leading-snug font-medium text-primary", className);
+  const Bild = ziel ? Waypoints : UserStar;
+  const inhalt = <><Bild aria-hidden="true" className="size-5 shrink-0" />{text}</>;
+  return ziel ? <Link to={ziel} className={cn(form, "outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring")}>{inhalt}</Link> : <p className={form}>{inhalt}</p>;
+}
+
+function Knoepfe({ person, className }: { person: Person; className?: string }) {
+  const { gast } = useStand();
+  return (
+    <div className={cn("flex gap-2 print:hidden", className)}>
+      {!gast && (
+        <Button asChild>
+          <Link to={`/person/${person.id}/bearbeiten`}><Pencil aria-hidden="true" />Bearbeiten</Link>
+        </Button>
+      )}
+      <Button asChild variant="outline" className="border-input bg-card">
+        <Link to={`/baum/${person.id}`}><Network aria-hidden="true" />Stammbaum</Link>
+      </Button>
+    </div>
+  );
+}
+
+const ZEICHEN: Record<Station["zeichen"], ReactNode> = {
+  geburt: <Sprout className="size-5" />,
+  // Zwei Ringe; das Zeichen ⚭ fehlt in vielen Schriften.
+  paar: (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
+      <circle cx="8.5" cy="12" r="5.5" />
+      <circle cx="15.5" cy="12" r="5.5" />
+    </svg>
+  ),
+  tod: (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M12 3v18M7 8.5h10" />
+    </svg>
+  ),
+  heute: <TreeDeciduous className="size-5" />,
+};
+
+/** Eine Linie mit den Stationen, am PC nebeneinander, am Handy untereinander. */
+function Lebensweg({ stationen }: { stationen: Station[] }) {
+  return (
+    <ol aria-label="Lebensweg" className="flex flex-col @min-[44rem]:flex-row">
+      {stationen.map((s, i) => {
+        const naechste = stationen[i + 1];
+        return (
+          <li key={s.id} className="relative flex min-w-0 gap-3 pb-4 last:pb-0 @min-[44rem]:flex-1 @min-[44rem]:flex-col @min-[44rem]:gap-2 @min-[44rem]:pr-4 @min-[44rem]:pb-0">
+            {naechste && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute top-9 bottom-0 left-[1.0625rem] border-l-2 border-primary/50 @min-[44rem]:top-[1.0625rem] @min-[44rem]:right-0 @min-[44rem]:bottom-auto @min-[44rem]:left-9 @min-[44rem]:border-t-2 @min-[44rem]:border-l-0",
+                  naechste.zeichen === "heute" && "border-dashed",
+                )}
+              />
+            )}
+            <span aria-hidden="true" className="relative flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-primary/50 bg-card text-primary">{ZEICHEN[s.zeichen]}</span>
+            <div className="min-w-0 leading-snug wrap-break-word">
+              <p className="text-muted-foreground">{s.titel}</p>
+              {s.person ? (
+                <Link to={`/person/${s.person.id}`} className="-my-2.5 inline-flex min-h-11 items-center font-serif text-lg leading-snug font-semibold text-primary underline decoration-1 underline-offset-4">{s.wert}</Link>
+              ) : (
+                <p className="font-serif text-lg leading-snug font-semibold">{s.wert}</p>
+              )}
+              {/* Am Handy in einer Zeile, damit die Familie nicht zu weit nach unten rückt. */}
+              <p>
+                {s.weiteres.map((w) => (
+                  <span key={w} className="not-first:before:content-['_·_'] @min-[44rem]:block @min-[44rem]:not-first:before:content-none">{w}</span>
+                ))}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
