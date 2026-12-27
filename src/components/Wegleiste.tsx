@@ -52,13 +52,16 @@ export function Wegleiste({ mitAenderung }: { mitAenderung?: boolean }) {
           ))}
         </ol>
       )}
-      <Button asChild variant="outline" className="ml-auto border-input bg-card schlank:h-9 max-lg:px-3">
-        <Link to={ziel(start)} aria-label={`Zur Stammperson ${kurzName(baum.personen[start]!)}`}>
-          <UserStar aria-hidden="true" />
-          <span className="max-lg:hidden">Zur Stammperson</span>
-          <span className="lg:hidden">Stammperson</span>
-        </Link>
-      </Button>
+      {/* Wer schon dort ist, braucht den Knopf nicht. */}
+      {pathname !== ziel(start) && pathname !== "/baum" && (
+        <Button asChild variant="outline" className="ml-auto border-input bg-card schlank:h-9 max-lg:px-3">
+          <Link to={ziel(start)} aria-label={`Zur Stammperson ${kurzName(baum.personen[start]!)}`}>
+            <UserStar aria-hidden="true" />
+            <span className="max-lg:hidden">Zur Stammperson</span>
+            <span className="lg:hidden">Stammperson</span>
+          </Link>
+        </Button>
+      )}
     </nav>
   );
 }

@@ -94,6 +94,7 @@ export function exportiereGedcom(baum: Stammbaum, version: string): string {
     feld(1, "OCCU", p.beruf);
     feld(1, "_BERUF_VON", p.berufVon);
     feld(1, "_BERUF_BIS", p.berufBis);
+    feld(1, "_HOBBY", p.hobby);
     feld(1, "EDUC", p.ausbildung);
     feld(1, "RELI", p.religion);
     feld(1, "NOTE", p.notiz);

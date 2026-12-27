@@ -258,3 +258,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-27 | Personenseite und Bearbeiten am PC flacher, Lesetext bleibt gleich groß | Vom Verwalter gewünscht. Kleiner werden nur Überschriften, Abstände und mit der Maus die Klickflächen (Variante `dicht`); wer die Anzeige größer stellt, behält große Knöpfe. |
 | 2026-12-27 | „Mehr zu dieser Person“ am PC als Zeile unter dem Kopf statt im Kasten für Fotos | Es hat mit Fotos nichts zu tun und wäre dort nicht zu finden. |
 | 2026-12-27 | Der Hinweis zum Vulgonamen schwebt über dem Formular | Schöbe er die Felder darunter weg, ginge ein Klick daneben. |
+| 2026-12-27 | Hobby nur aus einer eigenen Zeile „Hobby …“ beim Beruf übernehmen, nicht aus der Lebensgeschichte | Dort steht es in ganzen Sätzen; herausgelöst wäre es geraten. |
+| 2026-12-27 | `schemaVersion` 10 für das Hobby, Gäste sehen es bei Lebenden nicht | Eine ältere, noch offene Fassung verlöre das Feld beim Zusammenführen. Die Freigabe für Lebende nennt nur den Beruf. |
+| 2026-12-27 | „Zur Stammperson“ fehlt, wenn man schon dort ist | Der Knopf täte nichts. |

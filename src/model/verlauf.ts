@@ -112,6 +112,7 @@ export const FELDER: Record<string, string> = {
   beruf: "Beruf",
   berufVon: "Beruf von",
   berufBis: "Beruf bis",
+  hobby: "Hobby",
   ausbildung: "Ausbildung",
   religion: "Religion",
 };

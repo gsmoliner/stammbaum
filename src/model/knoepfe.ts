@@ -65,7 +65,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Funde aus der Recherche", "Funde ansehen", "Alle Funde", "Alle anzeigen", "Später", "Verwerfen", "Link merken", "Noch einmal vorlegen", "Jemand anderer ist gemeint",
   "Geburtstagskalender", "Exportieren und drucken", "Zum Kalender", "Voriger Monat", "Voriges Jahr", "Nächstes Jahr", "Monat", "Jahr", "Als Nächstes", "Nächster Monat", "Heute", "Kalenderdatei herunterladen", "Alle auswählen", "Alle abwählen",
   "Nach Familien getrennt", "Schaubilder", "Fotowand", "Familie in Zahlen",
-  "Liste ansehen", "Neu: Vulgonamen",
+  "Liste ansehen", "Neu: Vulgonamen", "Neu: Hobby", "Zurücknehmen",
   "Doppelfächer", "Lebenslinien", "Herkunft", "Im gleichen Alter", "Familientisch", "Namen", "Alle Namen", "Verschwunden",
   "Höfe", "Zu allen Höfen", "Stimmt so", "Ändern", "Eintragen", "Jemanden eintragen", "Zur Person", "Wer hatte den Hof?", "Der Hof", "Verbunden mit", "Gehört nicht hierher", "Eingetragenes löschen", "Wieder vorschlagen", "Nicht im Stammbaum",
   "Neu in der Familie",

@@ -130,6 +130,7 @@ function Eintrag({ baum, person, nummern }: { baum: Stammbaum; person: Person; n
         {nachZeit(person.ereignisse).filter((e) => e.art === "tod" || angaben(e)).map((e) => <Zeile key={e.id} name={EREIGNIS_NAMEN[e.art]}>{angaben(e)}</Zeile>)}
         {folge.length > 0 && <Zeile name="Namen">{folge.map((n) => (n.dazu ? `${n.name} (${n.dazu})` : n.name)).join(", ")}</Zeile>}
         {person.beruf && <Zeile name="Beruf">{person.beruf}{(person.berufVon || person.berufBis) && ` (${person.berufVon ?? "?"} – ${person.berufBis ?? "?"})`}</Zeile>}
+        {person.hobby && <Zeile name="Hobby">{person.hobby}</Zeile>}
         {person.ausbildung && <Zeile name="Ausbildung">{person.ausbildung}</Zeile>}
         {person.religion && <Zeile name="Religion">{person.religion}</Zeile>}
         <Familie baum={baum} person={person} nummern={nummern} />

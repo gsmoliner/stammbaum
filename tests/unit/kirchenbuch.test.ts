@@ -34,7 +34,7 @@ test("Umstellung holt Links aus der Notiz, die Notiz bleibt", () => {
   ].join("\n");
   const alt = { ...mit(baum, "p_karl", { vertraulich: notiz }), schemaVersion: 6 } as unknown as Parameters<typeof migriere>[0];
   const neu = migriere(alt);
-  expect(neu.schemaVersion).toBe(9);
+  expect(neu.schemaVersion).toBe(10);
   expect(neu.personen.p_karl).toMatchObject({ vertraulich: notiz, kirchenbuch: [{ link: SEITE, titel: "Taufbuch Beispielbach 1860–1875, Seite 41, Nr. 7" }] });
   expect(neu.personen.p_karl!.kirchenbuch).toHaveLength(1);
   expect(migriere(alt)).toEqual(neu);

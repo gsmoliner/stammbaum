@@ -88,7 +88,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Dokumente ganz unten.
 - Familie: Eltern, Partner (mit Heirat/Scheidung), Kinder, Geschwister – alles antippbar zur Navigation.
 - Lebensgeschichte (lange Notiz, gut lesbar gesetzt), Ereignisse (Geburt, Taufe mit Paten, Firmung, Heirat,
-  Tod mit Ursache, Begräbnis, Wohnorte), Beruf, Ausbildung, Religion, Titel, Fotos.
+  Tod mit Ursache, Begräbnis, Wohnorte), Beruf, Hobby, Ausbildung, Religion, Titel, Fotos.
 - **Dokumente:** Urkunden, Briefe, Sterbebilder und Tonaufnahmen als Bild, PDF oder Tondatei (höchstens 50 MB), mit
   Titel, Art, Datum und allen Personen, zu denen sie gehören. Ansehen, anhören, löschen über den Papierkorb.
   Gäste sehen ein Dokument nur nach Einzelfreigabe, und nie, wenn es auch zu jemand Lebendem gehört.
@@ -120,6 +120,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Freitext. Die App erkennt das Format und zeigt, wie sie es verstanden hat.
 - Orte mit Vorschlägen aus bereits verwendeten Orten.
 - Familie: Heirat, Scheidung und Notiz, Kinder umreihen, falsche Verknüpfungen lösen (die Person bleibt).
+- **Hobby** hat ein eigenes Feld. Stand es als eigene Zeile „Hobby …“ beim Beruf, übernimmt es die App einmal von selbst; die Startseite sagt es und
+  bietet „Zurücknehmen“ an. Gäste sehen es nur bei Verstorbenen.
 - Selten gebrauchte Angaben (Uhrzeit, Alter, Telefon, Anmerkung) erst nach „Mehr Angaben“.
 - Löschen nur mit Bestätigung, landet im Papierkorb („Einstellungen“), 30 Tage zurückholbar samt Verknüpfungen.
 

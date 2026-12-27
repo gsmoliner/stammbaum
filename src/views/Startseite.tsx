@@ -9,6 +9,7 @@ import { PersonenSuche, SuchDialog } from "@/components/PersonenSuche";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { Sicherungserinnerung } from "@/components/Sicherungserinnerung";
+import { HobbyHinweis } from "@/components/HobbyHinweis";
 import { VulgoHinweis } from "@/components/VulgoHinweis";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -84,6 +85,7 @@ export function Startseite() {
       ))}
 
       {!beispiel && <VulgoHinweis />}
+      {!beispiel && <HobbyHinweis />}
       {!beispiel && <Sicherungserinnerung />}
 
       {/* Darunter steht dieselbe Suche schon oben auf jeder Seite. */}

@@ -41,7 +41,7 @@ const WEITERE: EreignisArt[] = ["firmung", "wohnort", "sonstiges"];
 
 type Zeile = Omit<Ereignis, "datum"> & { datumText: string };
 type Formular = {
-  person: Pick<Person, "geschlecht"> & Record<"titel" | "vorname" | "nachname" | "vulgoname" | "rufname" | "beruf" | "berufVon" | "berufBis" | "vermoegen" | "ausbildung" | "religion" | "notiz" | "vertraulich", string>;
+  person: Pick<Person, "geschlecht"> & Record<"titel" | "vorname" | "nachname" | "vulgoname" | "rufname" | "beruf" | "berufVon" | "berufBis" | "hobby" | "vermoegen" | "ausbildung" | "religion" | "notiz" | "vertraulich", string>;
   /** Gäste sehen die Person. */
   sichtbar: boolean;
   weitereNamen: string;
@@ -83,6 +83,7 @@ function ausPerson(p: Person): Formular {
       beruf: p.beruf ?? "",
       berufVon: p.berufVon ?? "",
       berufBis: p.berufBis ?? "",
+      hobby: p.hobby ?? "",
       vermoegen: p.vermoegen ?? "",
       ausbildung: p.ausbildung ?? "",
       religion: p.religion ?? "",
@@ -329,7 +330,10 @@ function PersonFormular({ person }: { person: Person }) {
                 {text("berufBis", "Beruf bis")}
               </div>
               {text("religion", "Religion")}
-              <Feld id={`${id}-ausbildung`} beschriftung="Ausbildung" className="sm:col-span-full">
+              <Feld id={`${id}-hobby`} beschriftung="Hobby">
+                <Textarea id={`${id}-hobby`} value={form.person.hobby} onChange={(e) => setze("hobby", e.target.value)} />
+              </Feld>
+              <Feld id={`${id}-ausbildung`} beschriftung="Ausbildung" className="sm:col-span-2">
                 <Textarea
                   id={`${id}-ausbildung`}
                   value={form.person.ausbildung}

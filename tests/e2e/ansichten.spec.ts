@@ -551,7 +551,14 @@ test("zurückfinden: Knopf mit Namen, Filter, Rollposition und Spur", async ({ p
     await weg.getByRole("list").getByRole("link", { name: "Friedrich Muster" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Friedrich Muster" })).toBeVisible();
   }
+  if (!isMobile) {
+    // Dort angekommen, täte der Knopf nichts.
+    await expect(weg.getByRole("link", { name: /^Zur Stammperson/ })).toHaveCount(0);
+    await page.goBack();
+  }
   await weg.getByRole("link", { name: /^Zur Stammperson/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Friedrich Muster" })).toBeVisible();
+  await expect(weg.getByRole("link", { name: /^Zur Stammperson/ })).toHaveCount(0);
   await expect(weg.getByRole("button", { name: /^Zurück zu / })).toBeVisible();
 });
 

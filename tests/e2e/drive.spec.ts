@@ -357,6 +357,30 @@ test("Vulgonamen: Umstellung meldet sich, sichert vorher, einzeln zurücknehmbar
   await expect(hinweis).toHaveCount(0);
 });
 
+test("Hobby: kommt vom Beruf in ein eigenes Feld, meldet sich und lässt sich zurücknehmen", async ({ page, google }) => {
+  await beginneMitMuster(page, google);
+  await expect.poll(() => google.finde(/^stammbaum-.*\.(json|ged)$/).length).toBe(2);
+  const datei = google.finde("stammbaum.json")[0]!;
+  const alt = JSON.parse(datei.inhalt) as { personen: Record<string, { vorname: string; beruf?: string }> };
+  const peter = Object.values(alt.personen).find((p) => p.vorname === "Peter")!;
+  peter.beruf = "Tischler\nHobby - Drachenbau";
+  google.aendere(datei.id, JSON.stringify({ ...alt, schemaVersion: 9 }));
+  await page.reload();
+  const hinweis = page.getByRole("region", { name: "Neu: Hobby" });
+  await expect(hinweis).toContainText("Peter Muster");
+  await pruefeLesbarkeit(page);
+  await hinweis.getByRole("link", { name: "Peter Muster" }).click();
+  const lebenslauf = page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name: "Lebenslauf" }) }).last();
+  await expect(lebenslauf.locator("dt", { hasText: "Hobby" }).locator("+ dd")).toHaveText("Drachenbau");
+  await page.getByRole("main").getByRole("link", { name: "Bearbeiten" }).filter({ visible: true }).click();
+  await expect(page.getByLabel("Hobby")).toHaveValue("Drachenbau");
+  await pruefeLesbarkeit(page);
+  await page.goto("./#/");
+  await hinweis.getByRole("button", { name: "Zurücknehmen" }).click();
+  await expect(hinweis).toHaveCount(0);
+  await expect.poll(() => google.finde("stammbaum.json")[0]!.inhalt).toContain("Hobby - Drachenbau");
+});
+
 test("Vulgoname beim Bearbeiten, mitgetipptes „vlg.“ zählt nicht", async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem("beispiel", "1"));
   await page.goto("./#/person/p_monika/bearbeiten");
