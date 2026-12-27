@@ -32,7 +32,14 @@ test("geführter Anfang bis zu den Großeltern, „Erste Schritte“ und Hinweis
   await page.getByRole("button", { name: "Weiter", exact: true }).click();
 
   await frage(page, "Hast du Partner und Kinder?");
-  await trage(page, "Paul", "Beispiel");
+  await page.getByLabel("Vorname").fill("Paul");
+  await page.getByLabel("Nachname bei Geburt").fill("Beispiel");
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await page.getByLabel("Ja", { exact: true }).check();
+  await page.getByLabel("Datum der Hochzeit").fill("1985");
+  await page.getByLabel("Wie hieß Hanna danach?").selectOption({ label: "Beispiel" });
+  await pruefeLesbarkeit(page);
+  await trage(page, "Paul");
   await page.getByRole("button", { name: "Kind", exact: true }).and(page.locator("[aria-pressed=true]")).waitFor();
   await expect(page.getByLabel("Anderer Elternteil")).toHaveValue(/^f_/);
   await trage(page, "Tom");
@@ -44,14 +51,17 @@ test("geführter Anfang bis zu den Großeltern, „Erste Schritte“ und Hinweis
   await trage(page, "Josef");
   // Angefangenes bleibt beim Berichtigen stehen und geht mit „Weiter“ nicht verloren.
   await page.getByLabel("Vorname").fill("Anna");
+  await page.getByRole("group", { name: "Sind oder waren Josef und Anna verheiratet?" }).getByLabel("Ja", { exact: true }).check();
   await page.getByRole("link", { name: "Josef Muster bearbeiten" }).click();
   await expect(page).toHaveURL(/bearbeiten$/);
   await page.goBack();
   await expect(page.getByLabel("Vorname")).toHaveValue("Anna");
+  await expect(page.getByLabel("Ja", { exact: true })).toBeChecked();
   await page.getByRole("button", { name: "Weiter", exact: true }).click();
   await frage(page, "Hast du Geschwister?");
   await page.getByRole("button", { name: "Weiter", exact: true }).click();
   await frage(page, "Wer sind deine Großeltern?");
+  await expect(page.getByRole("radio")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Großmutter/ })).toHaveCount(2);
   await page.getByRole("button", { name: /Mutter von Anna/ }).click();
   await trage(page, "Rosa");
@@ -70,6 +80,7 @@ test("geführter Anfang bis zu den Großeltern, „Erste Schritte“ und Hinweis
   await page.getByRole("dialog").getByRole("combobox").fill("Josef");
   await page.getByRole("option", { name: /Josef/ }).first().click();
   await expect(titel(page, "Josef Muster")).toBeVisible();
+  await expect(page.getByText("geheiratet", { exact: true })).toBeVisible();
   await expect(page.getByText("Dokument hinzufügen")).toBeInViewport();
   const hinweis = page.getByRole("region", { name: "Kurzer Hinweis" });
   await expect(hinweis).toContainText("1 von 3");

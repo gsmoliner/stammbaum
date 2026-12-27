@@ -127,6 +127,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Ein Formular je Person, gegliedert in aufklappbare Abschnitte (Name · Leben · Familie · Geschichte · Fotos).
 - Am PC drei Felder nebeneinander, bei den Größen bis „Mittel“ niedrigere Felder und Knöpfe; am Handy bleiben sie groß zum Tippen.
 - Aus der Personenkarte direkt: „Vater/Mutter/Partner/Kind hinzufügen“ (neue oder vorhandene Person).
+- **Heirat gleich mitfragen:** Beim Partner und beim zweiten Elternteil steht „Sind oder waren … verheiratet?“ mit Ja, Nein, Weiß ich nicht, ohne
+  Vorauswahl. Bei „Ja“ kommen Datum, Ort und „Wie hieß … danach?“ für beide dazu, alles freiwillig. Gilt im geführten Anfang, beim „+“ im
+  Baum, auf der Personenseite und beim Bearbeiten, auch wenn man eine schon eingetragene Person wählt. „Nein“ und „Weiß ich nicht“ werden nicht gespeichert, das Paar steht
+  weiter mit „keine Heirat eingetragen“ da. Eine schon eingetragene Hochzeit überschreibt die Frage nie.
 - **Unscharfe Daten** frei eingeben: „1922“, „4.5.1922“, „um 1900“, „vor 1750“, „zwischen 1800 und 1810“,
   Freitext. Die App erkennt das Format und zeigt, wie sie es verstanden hat.
 - Orte mit Vorschlägen aus bereits verwendeten Orten.
@@ -171,7 +175,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Verstorbene haben ein gedämpftes Kästchen. Am Computer dazu der letzte Wohnort, nur der Ort ohne Straße; am Handy steht
   er auf der Personenkarte.
 - Verheiratete Paare: doppelte Linie mit verschlungenen Ringen (⚭). Partner ohne eingetragene Heirat: gestrichelte Linie,
-  ein Klick auf das Zeichen fragt nach und trägt „Verheiratet“ ein, mit oder ohne Datum.
+  ein Klick auf das Zeichen fragt nach und trägt „Verheiratet“ ein, auf Wunsch mit Datum, Ort und den Namen danach.
 - **Zeichenerklärung** am Computer auf Knopfdruck unter der Kopfzeile, zu Beginn geschlossen, je Gerät gemerkt; auf dem
   Ausdruck steht sie immer.
 - **Die Person, von der die Farben ausgehen,** hat als einzige ein gefülltes Kästchen in der Hauptfarbe, ebenso ihr Name in
@@ -454,6 +458,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Änderung, andere Schreibweise oder nicht bekannt), Datum; mehrere möglich. „Weitere Namen“ bleibt für alles Freie.
 - Wird bei einem Paar eine Heirat neu eingetragen, fragt der Dialog für beide „Wie hieß … danach?“: wie bisher, Name des
   anderen, Doppelname oder nicht bekannt. Nichts ist vorausgewählt; bestehende Paare bleiben unverändert.
+- Beim Anlass „Heirat“ steht „Hochzeit mit … auch eintragen, mit demselben Datum“ dabei, wenn dort noch keine Hochzeit steht. Angehakt ist es nur bei
+  einem neuen Eintrag und wenn es genau einen Partner gibt; bei mehreren wählt man aus.
 - Personenkarte und Familienbuch zeigen „Anna Beispiel, geb. Muster“ und alle Namen der Reihe nach. Im Baum bleibt der
   Name im Stammbaum groß; Suche und Listen kennen auch die späteren Namen.
 - Der Familien-Link zeigt von Lebenden nur den heutigen Namen, ohne Anlass und Datum; ebenso ohne beides, wenn jemand

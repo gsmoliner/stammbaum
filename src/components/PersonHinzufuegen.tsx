@@ -1,6 +1,8 @@
 import { useId, useMemo, useState, type FormEvent } from "react";
 import { DatumFeld } from "@/components/DatumFeld";
 import { Artwahl } from "@/components/ElternBearbeiten";
+import { HeiratFragen } from "@/components/HeiratAngaben";
+import { PersonenAngaben } from "@/components/PersonenZeile";
 import { PersonenSuche } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -8,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useAblauf } from "@/lib/nutzung";
-import { elternVon, familienVon, nichtLeiblich, partnerIn, vollerName } from "@/model/abfragen";
+import { elternVon, familienVon, ereignis, nichtLeiblich, partnerIds, partnerIn, vollerName } from "@/model/abfragen";
 import {
   ergaenzeWeitereEltern,
   moeglicheVerwandte,
@@ -20,7 +22,8 @@ import {
   type Verwandtschaft,
 } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
-import type { Elternart, Geschlecht, Person } from "@/model/typen";
+import { uebernimmAntwort, type Heiratsantwort } from "@/model/heirat";
+import type { Elternart, Geschlecht, Person, Stammbaum } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 
 const ROLLEN: Record<Verwandtschaft, string> = {
@@ -72,12 +75,23 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
     [baum, bezug],
   );
 
+  const gegenueber = bezug && zweiterPartner(baum, bezug);
+  const [heirat, setzeHeirat] = useState<Heiratsantwort>({});
+  // Bei einem Paar kommt vor dem Eintragen noch die Frage nach der Heirat.
+  const [gewaehlt, setzeGewaehlt] = useState<Person>();
+  const waehle = (person: Person) => {
+    const schonPaar = gegenueber && familienVon(baum, person).some((f) => partnerIds(f).includes(gegenueber.id) && (ereignis(f, "heirat") || ereignis(f, "scheidung")));
+    if (gegenueber && !schonPaar) setzeGewaehlt(person);
+    else uebernimm(person);
+  };
+
   const uebernimm = (person: Person) => {
     aendere(`${vollerName(person)} hinzugefügt`, (stand, urheber) => {
       if (!bezug) return speicherePerson(stand, person, urheber);
-      if (rolle && bezug.weitere) return ergaenzeWeitereEltern(stand, bezug.person.id, person, rolle, elternart, urheber);
+      const mitHeirat = (neu: Stammbaum) => (gegenueber ? uebernimmAntwort(neu, gegenueber.id, person.id, heirat, urheber) : neu);
+      if (rolle && bezug.weitere) return mitHeirat(ergaenzeWeitereEltern(stand, bezug.person.id, person, rolle, elternart, urheber));
       const neu = verknuepfe(stand, bezug.person.id, person, bezug.art, urheber, familieId || undefined);
-      return rolle && elternart ? setzeElternart(neu, bezug.person.id, { [person.id]: elternart }, urheber) : neu;
+      return mitHeirat(rolle && elternart ? setzeElternart(neu, bezug.person.id, { [person.id]: elternart }, urheber) : neu);
     });
     fertig();
     onZu();
@@ -108,7 +122,7 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
 
   return (
     <Dialog open onOpenChange={(offen) => !offen && onZu()}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
         <DialogTitle>{bezug ? `${bezug.weitere ? "Weitere Eltern: " : ""}${ROLLEN[bezug.art]} hinzufügen` : "Person hinzufügen"}</DialogTitle>
         <DialogDescription>
           {bezug ? `Für ${vollerName(bezug.person)}. ` : ""}Weitere Angaben kannst du später ergänzen.
@@ -140,9 +154,16 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
           </div>
         )}
 
-        {vorhandene ? (
+        {gewaehlt && gegenueber ? (
           <>
-            <PersonenSuche auswahl={auswahl} onWahl={uebernimm} autoFocus platzhalter="Schon eingetragene Person suchen …" />
+            <PersonenAngaben person={gewaehlt} />
+            <HeiratFragen paar={[gegenueber, gewaehlt]} wert={heirat} onWert={setzeHeirat} />
+            <Button size="lg" onClick={() => uebernimm(gewaehlt)}>Hinzufügen</Button>
+            <Button variant="outline" onClick={() => setzeGewaehlt(undefined)}>Andere Person wählen</Button>
+          </>
+        ) : vorhandene ? (
+          <>
+            <PersonenSuche auswahl={auswahl} onWahl={waehle} autoFocus platzhalter="Schon eingetragene Person suchen …" />
             <Button variant="outline" onClick={() => setzeVorhandene(false)}>Stattdessen neue Person eingeben</Button>
           </>
         ) : (
@@ -177,6 +198,7 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
               </div>
               <DatumFeld beschriftung="Geburtsdatum" wert={geburt} onWert={setzeGeburt} />
             </div>
+            {gegenueber && <HeiratFragen paar={[gegenueber, { vorname, nachname }]} wert={heirat} onWert={setzeHeirat} />}
             <Button type="submit" size="lg">Hinzufügen</Button>
             {bezug && auswahl.length > 0 && (
               <Button type="button" variant="outline" onClick={() => setzeVorhandene(true)}>
@@ -188,6 +210,16 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
       </DialogContent>
     </Dialog>
   );
+}
+
+/** Mit wem die neue Person ein Paar bildet: beim Partner die Person selbst, bei einem Elternteil der andere. */
+function zweiterPartner(baum: Stammbaum, { person, art, weitere }: Bezug): Person | undefined {
+  if (art === "partner") return person;
+  if (art === "kind") return undefined;
+  const familie = baum.familien[(weitere ? person.weitereElternFamilieId : person.elternFamilieId) ?? ""];
+  if (!familie || ereignis(familie, "heirat") || ereignis(familie, "scheidung")) return undefined;
+  const [einziger, ...rest] = partnerIds(familie);
+  return einziger && !rest.length ? baum.personen[einziger] : undefined;
 }
 
 function vorgabe(bezug: Props["bezug"]): Geschlecht {
