@@ -31,7 +31,7 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
     funde: [...funde.funde, { ...funde.funde[0], id: "franz-vater", zu: "fremd", vorname: "Urban", nachname: "Beispiel" }, { id: "ohne", zu: "johann", rolle: "vater", vorname: "X", sicherheit: "sicher" }],
   };
   await lies(mehr);
-  await expect(page.getByText("Eingelesen: 4 neue Vorfahren und 2 Angaben.")).toBeVisible();
+  await expect(page.getByText("Eingelesen: 4 neue Vorfahren und 2 Angaben, 1 Bild mit Abschrift.")).toBeVisible();
   await page.getByText("Nicht angenommen: 1").click();
   await expect(page.getByText("ohne: Quelle fehlt")).toBeVisible();
   await expect(page.getByRole("heading", { name: "4 neue Vorfahren und 2 Angaben zu 3 Personen" })).toBeVisible();
@@ -96,7 +96,7 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
   await expect(page.getByText(/Hinweis zu Theresia.*Übernommen/)).toBeVisible();
   await page.getByRole("link", { name: "Alle Funde" }).click();
   await lies(mehr);
-  await expect(page.getByText("Eingelesen: Nichts Neues.")).toBeVisible();
+  await expect(page.getByText("Eingelesen: Nichts Neues, 1 Bild mit Abschrift.")).toBeVisible();
   await expect(page.getByText("3 von 6 entschieden · 1 für später")).toBeVisible();
   await expect(page.getByRole("link", { name: /Theresia Muster.*noch 1 von 2/ })).toBeVisible();
 
@@ -146,4 +146,55 @@ test("Funde: lange Liste zeigt zuerst zehn Personen", async ({ page, context }) 
   await zeilen.nth(11).click();
   await page.getByRole("link", { name: "Alle Funde" }).click();
   await expect(zeilen).toHaveCount(12);
+});
+
+test("Funde: Bild aus dem Kirchenbuch mit Abschrift", async ({ page, context }, info) => {
+  const google = new FalschesGoogle();
+  await google.richteEin(context);
+  await page.goto("./");
+  await page.getByRole("button", { name: "Mit Google anmelden" }).click();
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles("tests/fixtures/familie-muster.ged");
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
+  await page.goto("./#/funde");
+  await page.getByLabel("Datei mit den Funden").setInputFiles("tests/fixtures/funde-muster.json");
+  await expect(page.getByText(/^Eingelesen: .*1 Bild mit Abschrift/)).toBeVisible();
+  // Das Bild liegt für sich, sonst müsste es bei jeder Entscheidung mit.
+  expect(google.finde("fund-2026-12~johann-taufe.json")).toHaveLength(1);
+  expect(google.finde("funde.json")[0]!.inhalt).not.toContain("base64");
+
+  await page.getByRole("link", { name: /^J?.*Johann Muster/ }).click();
+  const vorschau = page.getByRole("button", { name: /^Eintrag mit Abschrift ansehen/ });
+  // Geladen wird erst, was in Sicht kommt.
+  const quelle = page.getByRole("link", { name: /Taufbuch Beispielbach/ });
+  await quelle.scrollIntoViewIfNeeded();
+  await expect(vorschau).toHaveCount(1);
+  await pruefeLesbarkeit(page);
+  await page.screenshot({ path: info.outputPath("karte.png"), fullPage: true });
+  await vorschau.click();
+  const fenster = page.getByRole("dialog", { name: "Taufbuch Beispielbach 1868, Nr. 7" });
+  await expect(fenster).toContainText("Im Buch steht als Tauftag der 15. März");
+  await expect(fenster).toContainText("Seine Eltern sind Lorenz Muster");
+  await expect(fenster).toContainText("Bei [?] ist die Schrift nicht sicher zu lesen.");
+  await expect(fenster.getByRole("img", { name: "Foto des Eintrags" })).toBeVisible();
+  await expect(fenster.getByRole("link", { name: "Im Kirchenbuch ansehen, neues Fenster" })).toHaveAttribute("href", /taufbuch-41$/);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: info.outputPath("fenster.png") });
+  await pruefeLesbarkeit(page);
+  const mutter = fenster.getByRole("button", { name: /Mutter/ });
+  await mutter.click();
+  await expect(mutter).toHaveAttribute("aria-pressed", "true");
+  await pruefeLesbarkeit(page);
+  await page.screenshot({ path: info.outputPath("gewaehlt.png") });
+  await page.keyboard.press("Escape");
+  await expect(vorschau).toBeFocused();
+
+  // Fehlt das Bild in Drive, bleibt der Fund bedienbar.
+  google.dateien = google.dateien.filter((d) => !d.name.startsWith("fund-"));
+  await page.reload();
+  await expect(quelle).toBeVisible({ timeout: 15_000 });
+  await quelle.scrollIntoViewIfNeeded();
+  await expect(page.getByText("Das Bild dazu liegt nicht mehr in Google Drive.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Übernehmen" }).first()).toBeEnabled();
 });

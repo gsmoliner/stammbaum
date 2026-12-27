@@ -1,6 +1,7 @@
 import { Check, Clock, ExternalLink, X } from "lucide-react";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
+import { Kirchenbuchbild } from "@/components/Kirchenbuchbild";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
@@ -262,7 +263,7 @@ function Punkte({ titel, symbol, saetze }: { titel: string; symbol: ReactNode; s
   );
 }
 
-function Beleg({ quelle: { titel, link, text } }: { quelle: Quelle }) {
+function Beleg({ quelle: { titel, link, text, eintrag } }: { quelle: Quelle }) {
   return (
     <li className="min-w-0 wrap-break-word">
       {link ? (
@@ -271,6 +272,7 @@ function Beleg({ quelle: { titel, link, text } }: { quelle: Quelle }) {
         </a>
       ) : <p>{titel}</p>}
       {text && <p className="border-l-4 pl-3 whitespace-pre-line italic">{text}</p>}
+      {eintrag && <Kirchenbuchbild key={eintrag} schluessel={eintrag} titel={titel} link={link} />}
     </li>
   );
 }

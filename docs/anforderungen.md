@@ -519,6 +519,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   (nur zum Ansehen), daneben „Fund sicher“, „Fund wahrscheinlich“ oder „Fund unsicher“.
 - Je Fund eine Karte: wer es ist, wo er im Stammbaum stünde (kleine Skizze), was eingetragen würde, was passt und was abweicht,
   Quelle mit Link, eingestuft als sicher, wahrscheinlich oder unsicher.
+- **Bild aus dem Kirchenbuch:** Liegt eines dabei, steht unter der Quelle eine Vorschau. „Eintrag mit Abschrift ansehen“ zeigt ihn groß mit
+  nummerierten Feldern, dem Widerspruch zum Stammbaum, heutigem Deutsch und der Abschrift; ein Tipp auf eine Zeile holt die Stelle heran.
+  Unsicher Gelesenes trägt [?]. Bearbeiter und Gäste sehen die Bilder nie, beim Übernehmen kommen sie nicht in den Stammbaum.
 - **„Übernehmen“, „Später“ oder „Verwerfen“.** Vorher kommt nichts in den Stammbaum. Vorgewählt ist nur, was eine Lücke füllt; sonst steht
   der bisherige Wert daneben. Verworfenes kommt nicht wieder, lässt sich aber noch einmal vorlegen.
 - Ganze Ketten: Die Eltern eines Gefundenen kommen erst dran, wenn er übernommen ist, und entfallen, wenn er verworfen wird.

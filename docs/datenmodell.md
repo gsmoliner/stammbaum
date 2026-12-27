@@ -13,6 +13,7 @@ Stammbaum/                      ← von der App angelegt; dieser Ordner wird fü
 ├── ergaenzungen.json           ← Bitten an Verwandte, private Schlüssel, Code des Briefkastens; nur für den Eigentümer
 ├── ergaenzung-….bin            ← abgeholte Antworten, verschlüsselt; bis 30 Tage nach dem Bearbeiten
 ├── funde.json                  ← Funde einer Recherche und was darüber entschieden ist; nur für den Eigentümer
+├── fund-<recherche>~<id>.json  ← dazu je ein Bild aus dem Kirchenbuch mit Abschrift, erst beim Ansehen geladen
 ├── Fotos/                      ← Originale in voller Größe unter ihrem Dateinamen
 ├── Dokumente/                  ← Originale der Dokumente, ebenso
 └── Sicherungen/
@@ -83,6 +84,10 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
   `stand`, `bekannte` (Personen im Stammbaum, nur zum Wiederfinden) und `funde`. Jeder Fund ist eine Person: entweder neu mit `zu` und
   `rolle` (Bezug ist ein Bekannter oder ein anderer Fund) oder eine Ergänzung mit `person`. Dazu `angaben`, `heirat`, `sicherheit`,
   `passt`, `abweichend`, `anmerkung`, `quellen`; `nurHinweis` für einen bloßen Link.
+- **Bilder mit Abschrift** (freiwillig): `eintraege` in der Datei, je Schlüssel `{ bild, widerspruch?, lesung }` mit `bild` als `data:`-Adresse
+  (JPEG, PNG oder WebP, höchstens 3 Millionen Zeichen) und `lesung` wie bei den Leseaufträgen (`liesLesung`); die Abschrift steht in `felder`, heutiges
+  Deutsch in `text`. Eine Quelle verweist mit `eintrag` darauf, mehrere dürfen dasselbe Bild meinen. In Drive liegt jedes in
+  `fund-<recherche>~<id>.json`; `appProperties.pruefsumme` (SHA-256) erspart das neue Hochladen. Zuerst die Bilder, dann `funde.json`. Eine ältere App übergeht beides.
 - „Abweichung“ in der Übersicht wird berechnet (`weichtAb`): Datum oder Ort einer Ergänzung widerspricht dem Stammbaum, oder es gibt einen
   Hinweis mit Anmerkung. Gibt es zur Person selbst nichts, zählt bei den Eltern der Wortlaut „im Stammbaum steht …“ oder „im Stammbaum der <Datum>“ in `abweichend`.
 - Eine spätere Datei mit derselben `recherche` ersetzt die frühere, Entscheidungen bleiben. `liesFunde` übernimmt nur Bekanntes und nennt,

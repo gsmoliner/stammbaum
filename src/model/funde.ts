@@ -5,6 +5,7 @@ import { trageEin, type Ziel } from "@/model/ergaenzung";
 import { istKirchenbuch, mitKirchenbuch } from "@/model/kirchenbuch";
 import { alleNachnamen, mitHeiratsnamen, ohneZusatz } from "@/model/namen";
 import { aehnliche, LEERE_PERSON, ROLLEN, vorschlagNochJemand, type NochJemand, type Rolle } from "@/model/nochjemand";
+import { liesLesung, UngueltigeLesung, type Lesung } from "@/model/lesung";
 import { gleicherVorname, vereinfache } from "@/model/suche";
 import type { Datum, EreignisArt, Familie, Geschlecht, Person, Stammbaum } from "@/model/typen";
 
@@ -51,6 +52,18 @@ export interface Quelle {
   link?: string;
   /** Abschrift. */
   text?: string;
+  /** Schlüssel des Bildes mit Abschrift, `Recherche:Kennung`. */
+  eintrag?: string;
+}
+
+/** Bild eines Eintrags im Kirchenbuch mit Abschrift. Liegt in Drive je in einer eigenen Datei, damit `funde.json` klein bleibt. */
+export interface Fundeintrag {
+  /** Als `data:`-Adresse. */
+  bild: string;
+  /** Was der Eintrag anders sagt als der Stammbaum. */
+  widerspruch?: string;
+  /** `felder` sind die Abschrift, `text` ist heutiges Deutsch. */
+  lesung: Lesung;
 }
 
 export interface Fund {
@@ -81,6 +94,7 @@ export interface Funddatei {
   stand: string;
   bekannte: Record<string, Bekannt>;
   funde: Fund[];
+  eintraege: Record<string, Fundeintrag>;
   /** Was die App nicht annimmt, und warum. */
   ausgelassen: { id: string; grund: string }[];
 }
@@ -113,6 +127,10 @@ export class KeineFunde extends Error {
 const SATZ = 500;
 const LANG = 4000;
 const HOECHSTENS_FUNDE = 2000;
+const HOECHSTENS_EINTRAEGE = 200;
+/** Zeichen der `data:`-Adresse, also gut 2 MB Bild. */
+const GROESSTES_BILD = 3_000_000;
+const BILDART = /^data:image\/(jpeg|png|webp);base64,/;
 const KENNUNG = /^[\w.-]{1,60}$/;
 
 const istWikitree = (link: string | undefined) => !!link && /(^|\.)wikitree\.com$/.test(new URL(link).hostname);
@@ -166,6 +184,24 @@ export function liesFunde(roh: unknown): Funddatei {
     if (jahr) geboren.set(voll(id), jahr);
   }
 
+  const eintraege: Record<string, Fundeintrag> = {};
+  for (const [id, w] of Object.entries(objekt(alles.eintraege)).slice(0, HOECHSTENS_EINTRAEGE)) {
+    const { bild, widerspruch, lesung } = objekt(w);
+    const weg = (grund: string) => void ausgelassen.push({ id: id.slice(0, 60), grund: `Bild mit Abschrift: ${grund}` });
+    if (!KENNUNG.test(id)) { weg("Kennung enthält unerlaubte Zeichen"); continue; }
+    const art = typeof bild === "string" ? BILDART.exec(bild)?.[0] : undefined;
+    if (typeof bild !== "string" || !art || /[^A-Za-z0-9+/=]/.test(bild.slice(art.length))) { weg("Bild fehlt oder ist unbrauchbar"); continue; }
+    if (bild.length > GROESSTES_BILD) { weg("Bild ist zu groß"); continue; }
+    try {
+      const gelesen = liesLesung(lesung);
+      if (!gelesen.lesbar) { weg("Abschrift fehlt"); continue; }
+      eintraege[voll(id)] = { bild, ...wenn("widerspruch", text(widerspruch, 2 * SATZ)), lesung: gelesen };
+    } catch (e) {
+      if (!(e instanceof UngueltigeLesung)) throw e;
+      weg(e.message);
+    }
+  }
+
   const gelesen = new Map<string, Fund>();
   for (const w of liste(alles.funde, HOECHSTENS_FUNDE)) {
     const o = objekt(w);
@@ -174,11 +210,13 @@ export function liesFunde(roh: unknown): Funddatei {
     if (!KENNUNG.test(id)) { weg("Kennung fehlt oder enthält unerlaubte Zeichen"); continue; }
     if (gelesen.has(voll(id)) || Object.hasOwn(bekannte, voll(id))) { weg("Kennung kommt zweimal vor"); continue; }
     const quellen = liste(o.quellen, 20).flatMap((q): Quelle[] => {
-      const { titel, link, text: abschrift } = objekt(q);
+      const { titel, link, text: abschrift, eintrag } = objekt(q);
       const adresse = text(link, 2000);
       const gueltig = URL.canParse(adresse) && new URL(adresse).protocol === "https:";
       const t = text(titel, SATZ) || (gueltig ? new URL(adresse).hostname : "");
-      return t ? [{ titel: t, ...(gueltig && { link: adresse }), ...wenn("text", text(abschrift, LANG)) }] : [];
+      const schluessel = voll(text(eintrag));
+      const mitBild = Object.hasOwn(eintraege, schluessel);
+      return t ? [{ titel: t, ...(gueltig && { link: adresse }), ...wenn("text", text(abschrift, LANG)), ...(mitBild && { eintrag: schluessel }) }] : [];
     });
     if (!quellen.length) { weg("Quelle fehlt"); continue; }
     const sicherheit = text(o.sicherheit);
@@ -190,7 +228,7 @@ export function liesFunde(roh: unknown): Funddatei {
     if (nurHinweis) {
       const bezug = person || zu;
       if (!bezug) { weg("Es fehlt, zu wem der Hinweis gehört"); continue; }
-      const ohneText = quellen.map(({ text: abschrift, ...q }) => (abschrift && !istWikitree(q.link) ? { ...q, text: abschrift } : q));
+      const ohneText = quellen.map(({ titel, link, ...mehr }) => ({ titel, link, ...(!istWikitree(link) && mehr) }));
       const dazu = quellen.some((q) => istWikitree(q.link)) ? {} : wenn("anmerkung", text(o.anmerkung, LANG));
       gelesen.set(voll(id), { ...grund, quellen: ohneText, person: voll(bezug), vorname: "", nachname: "", angaben: {}, passt: [], abweichend: [], ...dazu, nurHinweis: true });
       continue;
@@ -255,7 +293,7 @@ export function liesFunde(roh: unknown): Funddatei {
   }
   ausgelassen.push(...offen.map((f) => ({ id: f.id.slice(recherche.length + 1), grund: "Die Person, zu der es gehört, fehlt in der Datei" })));
   const reihe = [...gelesen.keys()];
-  return { recherche, stand: text(alles.stand), bekannte, funde: funde.sort((a, b) => reihe.indexOf(a.id) - reihe.indexOf(b.id)), ausgelassen };
+  return { recherche, stand: text(alles.stand), bekannte, eintraege, funde: funde.sort((a, b) => reihe.indexOf(a.id) - reihe.indexOf(b.id)), ausgelassen };
 }
 
 /** Woran sich derselbe Fund einer anderen Recherche erkennen lässt. */
