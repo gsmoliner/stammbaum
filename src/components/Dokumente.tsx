@@ -2,6 +2,7 @@ import { AudioLines, FilePlus2, FileText, Image, Mail } from "lucide-react";
 import { useId, useState } from "react";
 import { DokumentDialog } from "@/components/DokumentDialog";
 import { FotoAufnehmen } from "@/components/FotoAufnehmen";
+import { Leistenkopf } from "@/components/Leistenkopf";
 import { Button } from "@/components/ui/button";
 import { verkleinere } from "@/lib/bild";
 import { neueId } from "@/model/bearbeiten";
@@ -15,7 +16,7 @@ import { useStand } from "@/stand/kontext";
 const LAENGSTE_SEITE = 2400;
 
 /** Urkunden, Briefe, Sterbebilder und Tonaufnahmen einer Person. */
-export function Dokumente({ person }: { person: Person }) {
+export function Dokumente({ person, titel }: { person: Person; titel?: string }) {
   const { baum, fotos, aendere, gast, drive } = useStand();
   const id = useId();
   const [offen, setzeOffen] = useState<{ id: string; neu?: boolean }>();
@@ -49,10 +50,35 @@ export function Dokumente({ person }: { person: Person }) {
     setzeMeldung(fehler);
   };
 
+  const knoepfe = !gast && (
+    <div className="flex flex-wrap gap-3">
+      <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
+        <label htmlFor={`${id}-datei`} className="cursor-pointer">
+          <FilePlus2 aria-hidden="true" />
+          Dokument hinzufügen
+          <input
+            id={`${id}-datei`}
+            type="file"
+            accept="image/*,application/pdf,audio/*,.m4a,.opus,.amr"
+            className="sr-only"
+            // Sonst bliebe dieselbe Datei beim zweiten Mal unbemerkt.
+            onClick={(e) => (e.currentTarget.value = "")}
+            onChange={(e) => {
+              const [datei] = e.target.files ?? [];
+              if (datei) void nimm(datei);
+            }}
+          />
+        </label>
+      </Button>
+      <FotoAufnehmen zusatz="für Dokumente" onDatei={(d) => void nimm(d)} />
+    </div>
+  );
+
   return (
-    <div>
+    <div className="grid grid-cols-1 gap-4 lg:gap-3">
+      <Leistenkopf titel={titel} knoepfe={knoepfe} />
       {liste.length > 0 && (
-        <ul className="-mx-2 mb-4 grid gap-x-4 sm:grid-cols-2">
+        <ul className="-mx-2 grid gap-x-4 sm:grid-cols-2">
           {liste.map((m) => (
             <li key={m.id}>
               <button
@@ -70,30 +96,7 @@ export function Dokumente({ person }: { person: Person }) {
           ))}
         </ul>
       )}
-      {!gast && (
-        <div className="flex flex-wrap gap-3">
-          <Button asChild variant="outline" className="border-dashed border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
-            <label htmlFor={`${id}-datei`} className="cursor-pointer">
-              <FilePlus2 aria-hidden="true" />
-              Dokument hinzufügen
-              <input
-                id={`${id}-datei`}
-                type="file"
-                accept="image/*,application/pdf,audio/*,.m4a,.opus,.amr"
-                className="sr-only"
-                // Sonst bliebe dieselbe Datei beim zweiten Mal unbemerkt.
-                onClick={(e) => (e.currentTarget.value = "")}
-                onChange={(e) => {
-                  const [datei] = e.target.files ?? [];
-                  if (datei) void nimm(datei);
-                }}
-              />
-            </label>
-          </Button>
-          <FotoAufnehmen zusatz="für Dokumente" onDatei={(d) => void nimm(d)} />
-        </div>
-      )}
-      {meldung && <p role="status" className="mt-3">{meldung}</p>}
+      {meldung && <p role="status">{meldung}</p>}
       {offen && <DokumentDialog medienId={offen.id} neu={offen.neu} onZu={() => setzeOffen(undefined)} />}
     </div>
   );

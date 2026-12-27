@@ -24,6 +24,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useAblauf } from "@/lib/nutzung";
+import { cn } from "@/lib/utils";
 import { alleOrte, EREIGNIS_NAMEN, vollerName } from "@/model/abfragen";
 import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
@@ -227,16 +228,16 @@ function PersonFormular({ person }: { person: Person }) {
   const zeilen = [...form.ereignisse].sort((a, b) => reihenfolge.indexOf(a.art) - reihenfolge.indexOf(b.art));
 
   return (
-    <form onSubmit={speichere} noValidate className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-6 sm:px-8 lg:pt-10">
-      <h1 className="text-3xl leading-tight font-semibold sm:text-4xl">{vollerName(person)} bearbeiten</h1>
+    <form onSubmit={speichere} noValidate data-dicht className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-6 sm:px-8 lg:max-w-5xl lg:pt-5">
+      <h1 className="text-3xl leading-tight font-semibold sm:text-4xl lg:text-3xl">{vollerName(person)} bearbeiten</h1>
 
-      <Accordion type="multiple" value={offen} onValueChange={setzeOffen} className="mt-6 mb-8 grid gap-4">
+      <Accordion type="multiple" value={offen} onValueChange={setzeOffen} className="mt-6 mb-8 grid gap-4 lg:mt-3 lg:mb-4 lg:gap-2.5">
         <Teil wert="name" titel="Name">
           {fehler && <p role="alert" className="mb-4 text-destructive">{fehler}</p>}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-3">
             {text("vorname", "Vorname")}
             {text("nachname", "Nachname")}
-            <Feld id={`${id}-vulgoname`} beschriftung="Vulgoname (Hofname)" hinweis="Ordnet die Person dem Hof zu. Ohne „vlg.“, zum Beispiel: Lindenhofer">
+            <Feld id={`${id}-vulgoname`} beschriftung="Vulgoname (Hofname)" hinweis="Ordnet die Person dem Hof zu. Ohne „vlg.“, zum Beispiel: Lindenhofer" schwebt={!neuerHof}>
               <Input
                 id={`${id}-vulgoname`}
                 aria-describedby={`${id}-vulgoname-hinweis`}
@@ -249,7 +250,6 @@ function PersonFormular({ person }: { person: Person }) {
               <p role="status" className="leading-snug font-medium empty:hidden">{neuerHof && `Legt einen neuen Hof „${neuerHof}“ an.`}</p>
             </Feld>
             {text("rufname", "Rufname")}
-            {text("titel", "Titel")}
             <Feld id={`${id}-weitere`} beschriftung="Weitere Namen" hinweis="Zum Beispiel: geb. Beispiel">
               <Input
                 id={`${id}-weitere`}
@@ -259,15 +259,18 @@ function PersonFormular({ person }: { person: Person }) {
                 autoComplete="off"
               />
             </Feld>
-            <Feld id={`${id}-geschlecht`} beschriftung="Geschlecht">
-              <GeschlechtWahl id={`${id}-geschlecht`} wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
-            </Feld>
+            <div className="contents lg:grid lg:grid-cols-[2fr_3fr] lg:gap-4">
+              {text("titel", "Titel")}
+              <Feld id={`${id}-geschlecht`} beschriftung="Geschlecht">
+                <GeschlechtWahl id={`${id}-geschlecht`} wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
+              </Feld>
+            </div>
           </div>
         </Teil>
 
         <Teil wert="namen" titel="Namensänderungen">
           {fehlerNamen && <p role="alert" className="mb-4 text-destructive">{fehlerNamen}</p>}
-          <div className="grid gap-6">
+          <div className="grid gap-6 lg:gap-4">
             <p className="leading-snug text-muted-foreground">
               Zum Beispiel nach einer Heirat, der Reihe nach. Im Stammbaum bleibt der Name von oben stehen, am besten der Geburtsname.
             </p>
@@ -294,7 +297,7 @@ function PersonFormular({ person }: { person: Person }) {
 
         <Teil wert="leben" titel="Leben">
           <datalist id={`${id}-orte`}>{alleOrte(baum).map((o) => <option key={o} value={o} />)}</datalist>
-          <div className="grid gap-6">
+          <div className="grid gap-6 lg:gap-4">
             {zeilen.map((e) => (
               <EreignisFelder
                 key={e.id}
@@ -319,14 +322,14 @@ function PersonFormular({ person }: { person: Person }) {
               <Plus aria-hidden="true" />
               Weiteres Ereignis
             </Button>
-            <div className="grid gap-4 border-t pt-6 sm:grid-cols-2">
+            <div className="grid gap-4 border-t pt-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-3 lg:pt-4">
               {text("beruf", "Beruf")}
               <div className="grid grid-cols-2 gap-4">
                 {text("berufVon", "Beruf von")}
                 {text("berufBis", "Beruf bis")}
               </div>
               {text("religion", "Religion")}
-              <Feld id={`${id}-ausbildung`} beschriftung="Ausbildung" className="sm:col-span-2">
+              <Feld id={`${id}-ausbildung`} beschriftung="Ausbildung" className="sm:col-span-full">
                 <Textarea
                   id={`${id}-ausbildung`}
                   value={form.person.ausbildung}
@@ -339,12 +342,12 @@ function PersonFormular({ person }: { person: Person }) {
 
         <Teil wert="kirchenbuch" titel="Kirchenbuch">
           {fehlerKirchenbuch && <p role="alert" className="mb-4 text-destructive">{fehlerKirchenbuch}</p>}
-          <div className="grid gap-6">
+          <div className="grid gap-6 lg:gap-4">
             <p className="leading-snug text-muted-foreground">
               Links zu Seiten im Kirchenbuch, etwa bei Matricula: für Taufe, Hochzeit oder Tod. Bei Verstorbenen sehen auch Gäste den Link und die Bezeichnung.
             </p>
             {form.kirchenbuch.map((k, i) => (
-              <fieldset key={k.id} className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2">
+              <fieldset key={k.id} className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-3 lg:pt-3">
                 <legend className="sr-only">Kirchenbuch {i + 1}</legend>
                 <Feld id={`${id}-${k.id}-link`} beschriftung="Link" className="sm:col-span-2">
                   <Input id={`${id}-${k.id}-link`} type="url" inputMode="url" value={k.link} onChange={(e) => setzeKirchenbuch(k.id, { link: e.target.value })} autoComplete="off" />
@@ -396,7 +399,7 @@ function PersonFormular({ person }: { person: Person }) {
         </Teil>
 
         <Teil wert="vertraulich" titel="Vertrauliches und Gäste">
-          <div className="grid gap-5">
+          <div className="grid gap-5 lg:gap-4">
             <div>
               <div className="flex min-h-11 items-center gap-3">
                 <Switch id={`${id}-sichtbar`} aria-describedby={`${id}-sichtbar-hinweis`} checked={form.sichtbar} onCheckedChange={(sichtbar) => setzeForm((f) => ({ ...f, sichtbar }))} />
@@ -416,12 +419,12 @@ function PersonFormular({ person }: { person: Person }) {
         </Teil>
       </Accordion>
 
-      <Button type="button" variant="ghost" className="mb-8 self-start text-destructive hover:text-destructive" onClick={() => setzeLoeschen(true)}>
+      <Button type="button" variant="ghost" className="mb-8 self-start text-destructive lg:mb-4 hover:text-destructive" onClick={() => setzeLoeschen(true)}>
         <Trash2 aria-hidden="true" />
         Person löschen
       </Button>
 
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-auto flex gap-2 border-t bg-background px-4 py-3 max-sm:*:flex-1 sm:-mx-8 sm:px-8 lg:bottom-0">
+      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-auto flex gap-2 border-t bg-background px-4 py-3 max-sm:*:flex-1 sm:-mx-8 sm:px-8 lg:bottom-0 lg:py-2">
         <Button type="submit" size="lg">Speichern</Button>
         <Button type="button" size="lg" variant="outline" className="border-input bg-card" onClick={() => (geaendert ? setzeAbbruch(true) : zurueck())}>Abbrechen</Button>
       </div>
@@ -462,19 +465,40 @@ function PersonFormular({ person }: { person: Person }) {
 function Teil({ wert, titel, children }: { wert: string; titel: string; children: ReactNode }) {
   return (
     <AccordionItem value={wert} className="rounded-xl border bg-card px-5 shadow-sm last:border-b">
-      <AccordionTrigger>{titel}</AccordionTrigger>
+      <AccordionTrigger className="lg:py-2.5 lg:text-lg">{titel}</AccordionTrigger>
       {/* Seitlicher Rand, damit der Fokusrahmen der Felder nicht abgeschnitten wird. */}
-      <AccordionContent className="px-1 pt-1 pb-5">{children}</AccordionContent>
+      <AccordionContent className="px-1 pt-1 pb-5 lg:pt-0.5 lg:pb-4">{children}</AccordionContent>
     </AccordionItem>
   );
 }
 
-function Feld({ id, beschriftung, hinweis, className = "", children }: { id: string; beschriftung: string; hinweis?: string; className?: string; children: ReactNode }) {
+interface FeldProps {
+  id: string;
+  beschriftung: string;
+  hinweis?: string;
+  /** Der Hinweis erscheint nur, solange das Feld benutzt wird, und verschiebt dabei nichts. */
+  schwebt?: boolean;
+  className?: string;
+  children: ReactNode;
+}
+
+function Feld({ id, beschriftung, hinweis, schwebt, className, children }: FeldProps) {
   return (
-    <div className={`grid content-start gap-1.5 ${className}`}>
+    <div className={cn("group/feld relative grid content-start gap-1.5", className)}>
       <Label htmlFor={id}>{beschriftung}</Label>
       {children}
-      {hinweis && <p id={`${id}-hinweis`} className="leading-snug text-muted-foreground">{hinweis}</p>}
+      {hinweis && (
+        <p
+          id={`${id}-hinweis`}
+          className={cn(
+            "leading-snug text-muted-foreground",
+            schwebt !== undefined && "pointer-events-none absolute inset-x-0 top-full z-10 mt-1 hidden rounded-md border bg-popover px-3 py-2 shadow-md",
+            schwebt && "group-focus-within/feld:block",
+          )}
+        >
+          {hinweis}
+        </p>
+      )}
     </div>
   );
 }
@@ -482,7 +506,7 @@ function Feld({ id, beschriftung, hinweis, className = "", children }: { id: str
 function Namensfelder({ nummer, zeile, onAendern, onEntfernen }: { nummer: number; zeile: Namenszeile; onAendern: (felder: Partial<Namenszeile>) => void; onEntfernen: () => void }) {
   const id = useId();
   return (
-    <fieldset className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2">
+    <fieldset className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-3 lg:pt-3">
       <legend className="sr-only">Namensänderung {nummer}</legend>
       <Feld id={`${id}-name`} beschriftung="Neuer Nachname">
         <Input id={`${id}-name`} value={zeile.name} onChange={(e) => onAendern({ name: e.target.value })} autoComplete="off" />
@@ -545,10 +569,10 @@ function EreignisFelder({ zeile, orteId, onAendern, onEntfernen }: EreignisProps
     </Feld>
   );
   return (
-    <fieldset className="grid min-w-0 gap-4 border-t pt-4 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-2">
+    <fieldset className="grid min-w-0 gap-4 border-t pt-4 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-2 lg:pt-3">
       <legend className="float-left mb-1 font-serif text-lg font-semibold sm:col-span-2">{name}</legend>
       {onEntfernen && (
-        <div className="flex items-end gap-2 sm:col-span-2">
+        <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-1 lg:col-start-1 lg:self-start">
           <div className="grid flex-1 gap-1.5">
             <Label htmlFor={`${id}-art`}>Art</Label>
             <NativeSelect id={`${id}-art`} value={zeile.art} onChange={(e) => onAendern({ art: e.target.value as EreignisArt })}>
@@ -572,7 +596,7 @@ function EreignisFelder({ zeile, orteId, onAendern, onEntfernen }: EreignisProps
             </Fragment>
           ))
         : selten.length > 0 && (
-            <Button type="button" variant="ghost" className="justify-self-start px-2 text-primary" onClick={() => setzeMehr(true)}>
+            <Button type="button" variant="ghost" className="justify-self-start px-2 text-primary lg:col-start-3 lg:row-start-1 lg:justify-self-end" onClick={() => setzeMehr(true)}>
               <Plus aria-hidden="true" />
               Mehr Angaben<span className="sr-only"> zu {name}</span>
             </Button>

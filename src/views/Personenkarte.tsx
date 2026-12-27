@@ -1,12 +1,12 @@
-import { BookOpen, EyeOff, FileClock, GalleryHorizontalEnd, History, Printer, ScanText, Send, Share2, Waypoints } from "lucide-react";
+import { BookOpen, EyeOff, ScanText } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Dokumente } from "@/components/Dokumente";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
-import { FamilysearchSuche } from "@/components/FamilysearchSuche";
 import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
+import { Aktionsliste, Aktionszeile } from "@/components/Personenaktionen";
 import { Personenkopf } from "@/components/Personenkopf";
 import { Vorlesen } from "@/components/Vorlesen";
 import { Button } from "@/components/ui/button";
@@ -48,8 +48,8 @@ export function Personenkarte() {
   // Besitz geht Gäste nichts an.
   const hoefe = gast ? [] : hofzeilen(baum, id);
   const gelesen = drive?.lesen.auftraege.some((a) => a.lesung && a.auftrag.personId === id);
-  const fotos = (!gast || person.medienIds.length > 0) && <Abschnitt titel="Fotos"><Fotoleiste person={person} /></Abschnitt>;
-  const dokumente = (!gast || !!person.dokumentIds?.length) && <Abschnitt titel="Dokumente"><Dokumente person={person} /></Abschnitt>;
+  const fotos = (!gast || person.medienIds.length > 0) && <Leiste><Fotoleiste person={person} titel="Fotos" /></Leiste>;
+  const dokumente = (!gast || !!person.dokumentIds?.length) && <Leiste><Dokumente person={person} titel="Dokumente" /></Leiste>;
 
   const geschichte = (!gast || person.notiz) && (
     <Abschnitt titel="Lebensgeschichte" className="lg:p-8">
@@ -133,7 +133,7 @@ export function Personenkarte() {
   );
   const leere = !gast && (!voll.fotos || !voll.dokumente) && (
     // Am Handy erst nach dem Lebenslauf, auch wenn der bei langer Geschichte in der rechten Spalte steht.
-    <div className="grid items-start gap-6 max-lg:order-1 kompakt:gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-6 max-lg:order-1 kompakt:gap-4 lg:gap-3">
       {!voll.fotos && fotos}
       {!voll.dokumente && dokumente}
     </div>
@@ -141,8 +141,9 @@ export function Personenkarte() {
   const links = !!geschichte || (voll.kurz && !!lebenslauf);
 
   return (
-    <article className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-10">
+    <article className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-5">
       <Personenkopf person={person} />
+      <Aktionszeile person={person} className="mt-2 max-lg:hidden print:hidden" />
 
       {!gast && (person.vertraulich || person.vermoegen || person.verborgen) && (
         <section aria-label="Vertraulich" className="mt-6 rounded-xl border-2 border-dashed border-input bg-card p-5 print:hidden">
@@ -163,57 +164,25 @@ export function Personenkarte() {
         </section>
       )}
 
-      {voll.fotos && <div className="mt-8 kompakt:mt-5">{fotos}</div>}
-      {voll.dokumente && <div className="mt-6 kompakt:mt-4">{dokumente}</div>}
+      {voll.fotos && <div className="mt-8 kompakt:mt-5 lg:mt-2">{fotos}</div>}
+      {voll.dokumente && <div className="mt-6 kompakt:mt-4 lg:mt-3">{dokumente}</div>}
 
       {/* Am Handy untereinander. Am PC links die Geschichte und leere Kästen zum Hinzufügen, bei kurzer Geschichte auch der
           Lebenslauf. Die letzte Zeile nimmt auf, was links länger ist. */}
-      <div className={cn("mt-6 grid items-start gap-6 kompakt:mt-4 kompakt:gap-4 lg:grid-cols-[minmax(0,1fr)_23rem]", voll.kurz ? "lg:grid-rows-[auto_1fr]" : "lg:grid-rows-[auto_auto_1fr]")}>
+      <div className={cn("mt-6 grid items-start gap-6 kompakt:mt-4 kompakt:gap-4 lg:mt-4 lg:gap-4 lg:grid-cols-[minmax(0,1fr)_23rem]", voll.kurz ? "lg:grid-rows-[auto_1fr]" : "lg:grid-rows-[auto_auto_1fr]")}>
         <Abschnitt titel="Familie" className={links ? "lg:col-start-2" : undefined}>
           <Angehoerige person={person} />
         </Abschnitt>
         {links && (
-          <div className={cn("grid min-w-0 grid-cols-1 gap-6 kompakt:gap-4 max-lg:contents lg:col-start-1 lg:row-start-1", voll.kurz ? "lg:row-span-2" : "lg:row-span-3")}>
+          <div className={cn("grid min-w-0 grid-cols-1 gap-6 kompakt:gap-4 max-lg:contents lg:gap-4 lg:col-start-1 lg:row-start-1", voll.kurz ? "lg:row-span-2" : "lg:row-span-3")}>
             {geschichte}
             {voll.kurz && lebenslauf}
             {leere}
           </div>
         )}
         {!voll.kurz && lebenslauf && <div className="min-w-0 lg:col-start-2">{lebenslauf}</div>}
-        <Abschnitt titel="Mehr zu dieser Person" className="max-lg:order-2 print:hidden lg:col-start-2">
-          <div className="-my-2 grid justify-items-start">
-        <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-          <Link to={`/verwandt/-/${id}`}><Waypoints aria-hidden="true" />Wie sind wir verwandt?</Link>
-        </Button>
-        {person.elternFamilieId && (
-          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-            <Link to={`/aelteste/${id}`}><History aria-hidden="true" />Älteste Vorfahren</Link>
-          </Button>
-        )}
-        <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-          <Link to={`/diashow/${id}`}><GalleryHorizontalEnd aria-hidden="true" />Diashow</Link>
-        </Button>
-        <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-          <Link to={`/buch/${id}?umfang=person`}><Printer aria-hidden="true" />Drucken</Link>
-        </Button>
-        {!gast && (
-          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-            <Link to={`/verlauf?person=${id}`}><FileClock aria-hidden="true" />Änderungen</Link>
-          </Button>
-        )}
-        {/* Namen und Jahr gehen beim Klick an eine fremde Seite; das sollen Lebende selbst entscheiden. */}
-        {!gast && !lebtVielleicht(person) && <FamilysearchSuche person={person} />}
-        {drive && !drive.geteiltVon && (
-          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-            <Link to={`/bitten/${id}`}><Send aria-hidden="true" />Um Ergänzung bitten</Link>
-          </Button>
-        )}
-        {drive && !drive.geteiltVon && (
-          <Button asChild variant="ghost" className="-ml-2 px-2 text-primary">
-            <Link to={`/teilen/${id}`}><Share2 aria-hidden="true" />Zweig teilen</Link>
-          </Button>
-        )}
-          </div>
+        <Abschnitt titel="Mehr zu dieser Person" className="order-2 lg:hidden print:hidden">
+          <Aktionsliste person={person} />
         </Abschnitt>
       </div>
 
@@ -235,6 +204,11 @@ function Abschnitt({ titel, className = "", children }: { titel: string; classNa
       {children}
     </section>
   );
+}
+
+/** Fotos und Dokumente: am PC niedriger, ihre Überschrift steht mit den Knöpfen in einer Zeile. */
+function Leiste({ children }: { children: ReactNode }) {
+  return <section data-dicht className="rounded-xl border bg-card p-5 shadow-sm kompakt:p-4 lg:px-5 lg:py-3">{children}</section>;
 }
 
 function Kirchenbuch({ person }: { person: Person }) {

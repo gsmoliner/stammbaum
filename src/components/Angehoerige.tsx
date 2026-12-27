@@ -139,7 +139,7 @@ export function Paarangaben({ familie }: { familie: Familie }) {
   return (
     <>
       {fehlt && (
-        <Button type="button" variant="ghost" className="ml-14 h-auto min-h-11 px-2 py-1 text-left font-normal whitespace-normal text-muted-foreground underline underline-offset-4" onClick={() => setzeFrage(true)}>
+        <Button type="button" variant="ghost" className="ml-14 h-auto min-h-11 dicht:h-auto dicht:min-h-9 px-2 py-1 text-left font-normal whitespace-normal text-muted-foreground underline underline-offset-4" onClick={() => setzeFrage(true)}>
           keine Heirat eingetragen
         </Button>
       )}
