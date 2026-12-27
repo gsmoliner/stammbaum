@@ -5,7 +5,7 @@ test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("b
 
 const SEITEN = [
   "", "person/p_maria", "person/p_maria/bearbeiten", "baum/p_friedrich", "baum/p_friedrich?gross=1", "baum/alle", "personen", "verwandt/p_peter/p_rosa",
-  "aelteste/p_peter", "faecher/p_peter", "faecher/p_peter?art=doppel", "faecher/p_peter?art=leben", "faecher/p_peter?art=herkunft", "faecher/p_peter?art=alter", "faecher/p_peter?art=tisch", "zeitleiste/p_friedrich", "diashow/p_friedrich", "film/p_peter", "kette/p_peter", "fotowand", "zahlen", "karte", "hoefe", "hof/Lindenhof", "luecken", "buch", "orte", "verlauf", "teilen", "mehr", "daten", "anzeige",
+  "aelteste/p_peter", "faecher/p_peter", "faecher/p_peter?art=doppel", "faecher/p_peter?art=leben", "faecher/p_peter?art=herkunft", "faecher/p_peter?art=alter", "faecher/p_peter?art=tisch", "faecher/p_peter?art=namen", "zeitleiste/p_friedrich", "diashow/p_friedrich", "film/p_peter", "kette/p_peter", "fotowand", "zahlen", "karte", "hoefe", "hof/Lindenhof", "luecken", "buch", "orte", "verlauf", "teilen", "mehr", "daten", "anzeige",
 ];
 const schriftgroesse = (page: Page) => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
 const grund = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -114,6 +114,13 @@ test("Menü links kommt ohne Rollen aus: hoch ganz offen, niedrig mit einer offe
   await expect(menue.getByRole("group", { name: "Entdecken" })).toHaveCSS("border-top-width", "1px");
   await expect(punkt("Zeitleiste")).toBeVisible();
   await expect(punkt("Lücken und Fehler")).toBeVisible();
+
+  // Etwas niedriger rücken erst die Zeilen zusammen, bevor etwas zuklappt.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(async () => (await punkt("Zeitleiste").boundingBox())!.height).toBeLessThan(30);
+  await expect(menue.getByRole("button", { name: "Entdecken" })).toHaveCount(0);
+  expect(await zuRollen(page)).toBeLessThanOrEqual(0);
+  await pruefeLesbarkeit(page);
 
   // Zugeklappte Gruppen sagen, was darin steckt, solange dafür Platz ist.
   await page.setViewportSize({ width: 1257, height: 780 });
@@ -303,7 +310,11 @@ test("Startseite am Laptop: ohne Rollen bis zu den Gedenktagen, nur ein Suchfeld
 test("Der Hinweis „Rückgängig“ kommt und geht, ohne dass sich das Menü bewegt", async ({ page, isMobile }) => {
   test.skip(isMobile, "nur am PC");
   const menue = menueLinks(page);
-  const lage = () => menue.evaluate((el) => [el, ...el.querySelectorAll("a, button, [role=group]")].map((e) => JSON.stringify(e.getBoundingClientRect())));
+  // Erst nach zwei gezeichneten Bildern: Vorher hat das Menü die neue Höhe noch gar nicht gemessen.
+  const lage = () => menue.evaluate(async (el) => {
+    for (let i = 0; i < 2; i++) await new Promise((weiter) => requestAnimationFrame(() => setTimeout(weiter)));
+    return [el, ...el.querySelectorAll("a, button, [role=group]")].map((e) => JSON.stringify(e.getBoundingClientRect()));
+  });
   const rueckgaengig = page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true });
   await page.goto("./#/einstellungen");
   await expect(menue.getByRole("link", { name: "Startseite" })).toBeVisible();

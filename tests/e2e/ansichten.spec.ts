@@ -29,6 +29,7 @@ const SEITEN = {
   Herkunft: "./#/faecher/p_peter?art=herkunft",
   "Im gleichen Alter": "./#/faecher/p_peter?art=alter",
   Familientisch: "./#/faecher/p_peter?art=tisch",
+  Namenserbe: "./#/faecher/p_peter?art=namen",
   Zeitleiste: "./#/zeitleiste/p_friedrich",
   Diashow: "./#/diashow/p_friedrich",
   Familienfilm: "./#/film/p_peter",
@@ -80,9 +81,10 @@ test("Bearbeiten: Datum wird gedeutet, gespeichert und lässt sich rückgängig 
   await datum.fill("um 1961");
   await expect(page.getByText("Verstanden als „um 1961“")).toBeVisible();
   await page.getByRole("button", { name: "Speichern" }).click();
-  await expect(page.getByText("* um 1961 · Beispielbach")).toBeVisible();
+  const weg = page.getByRole("list", { name: "Lebensweg" });
+  await expect(weg.getByText("um 1961", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).click();
-  await expect(page.getByText("* 1962 · Beispielbach")).toBeVisible();
+  await expect(weg.getByText("1962", { exact: true })).toBeVisible();
 });
 
 test("ungespeicherte Änderungen gehen nicht unbemerkt verloren", async ({ page }) => {
@@ -167,6 +169,22 @@ test("Alle Personen: zuletzt angesehene oben, beim Zurückgehen steht man an der
   await menue.getByRole("link", { name: /^Start/ }).click();
   await punkt.click();
   await expect(zuletzt.getByRole("listitem")).toHaveCount(2);
+});
+
+test("Kopf der Person: Schildchen führt zum Weg, Partnerin zur nächsten Person", async ({ page }) => {
+  await page.goto("./#/person/p_johann");
+  const kopf = page.locator("article > header");
+  await expect(kopf.getByRole("list", { name: "Lebensweg" }).getByRole("listitem")).toHaveText([/Geboren14. März 1868/, /Verheiratet mitTheresia Muster/, /Gestorben2. November 1941.*wurde 73 Jahre alt/]);
+  await kopf.getByRole("link", { name: "Großvater von Friedrich" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Wie sind wir verwandt?" })).toBeVisible();
+  await page.goBack();
+  await kopf.getByRole("link", { name: "Theresia Muster" }).click();
+  await expect(kopf.getByRole("link", { name: "Großmutter von Friedrich" })).toBeVisible();
+  // Die Stammperson ist mit sich selbst nicht verwandt.
+  await page.goto("./#/person/p_friedrich");
+  await expect(kopf.getByText("Stammperson", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(kopf.getByRole("link", { name: "Stammperson" })).toHaveCount(0);
+  await expect(kopf.getByText("Heute", { exact: true })).toBeVisible();
 });
 
 test("Personenkarte am PC: ohne lange Geschichte steht der Lebenslauf links neben der Familie", async ({ page, isMobile }) => {
@@ -731,12 +749,24 @@ test("Familientisch: nur wer in dem Jahr lebte, sitzt am Tisch", async ({ page }
   await expect(page.getByRole("button", { name: /^Karl Muster, 45 Jahre/ })).toBeVisible();
 });
 
+test("Namenserbe: von wem jemand den Namen hat, Suche und Umschalter", async ({ page }) => {
+  await page.goto("./#/faecher/p_peter?art=namen");
+  const namen = page.getByRole("list", { name: "Vornamen" }).getByRole("button");
+  await expect(namen.filter({ hasText: "Peter" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("textbox", { name: "Name suchen" }).fill("joh");
+  await namen.filter({ hasText: /^Johann\d/ }).click();
+  await page.getByRole("button", { name: /^Johann Muster, / }).first().press("Enter");
+  await expect(page.getByRole("link", { name: "Johann Muster" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Name suchen" }).fill("gibtsnicht");
+  await expect(page.getByText("Kein solcher Name.")).toBeVisible();
+});
+
 test("Schaubilder: beim Wechseln bleiben alle Knöpfe und das Bild an ihrem Platz", async ({ page, isMobile }) => {
   for (const breite of isMobile ? [360] : [1100, 1420, 1600, 1920]) {
     await page.setViewportSize({ width: breite, height: 860 });
     await page.goto("./#/faecher/p_friedrich");
     const knoepfe = page.getByRole("group", { name: "Darstellung" }).getByRole("button");
-    await expect(knoepfe).toHaveCount(7);
+    await expect(knoepfe).toHaveCount(8);
     const lage = () =>
       page.locator("[data-baumleiste]").evaluate((kopf) => {
         const stellen = [...kopf.querySelectorAll("button, select, h1"), kopf].map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y, r.width, r.height].map(Math.round));
@@ -1192,8 +1222,9 @@ test("Wie verwandt?: zuerst die Stammperson, die schon gewählte wird nicht noch
 
 test("Familie in Zahlen: Älteste, Vornamen, Alter und Geschwister, mit Weg zur Person", async ({ page, isMobile }) => {
   await page.clock.setFixedTime(new Date(2026, 5, 20, 12));
-  // Im Menü links ist dafür kein Platz, dort führt die Startseite hin.
   await page.goto(isMobile ? "./#/mehr" : "./");
+  // Am PC führen das Menü und die Startseite hin.
+  if (!isMobile) await expect(page.getByRole("complementary").getByRole("link", { name: "Familie in Zahlen" })).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: "Familie in Zahlen" }).click();
   const kasten = (name: string) => page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name }) });
   await expect(kasten("Älteste Lebende").getByRole("link").first()).toContainText("Rudolf Motiv");
@@ -1205,4 +1236,28 @@ test("Familie in Zahlen: Älteste, Vornamen, Alter und Geschwister, mit Weg zur 
   await expect(page.getByRole("heading", { level: 1, name: "Rudolf Motiv" })).toBeVisible();
   await page.getByRole("button", { name: /Zurück zu „Familie in Zahlen“/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Familie in Zahlen" })).toBeVisible();
+});
+
+test("Familie in Zahlen: „Anpassen“ blendet Abschnitte aus, das Gerät merkt es sich", async ({ page }) => {
+  await page.goto("./#/zahlen");
+  const ueberschrift = (name: string) => page.getByRole("heading", { level: 2, name, exact: true });
+  for (const name of ["Längste Ehen", "Häufigste Nachnamen", "Geburtstage nach Monat"]) await expect(ueberschrift(name)).toBeVisible();
+  await page.getByRole("button", { name: "Anpassen" }).click();
+  await pruefeLesbarkeit(page);
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("switch", { name: "Häufigste Nachnamen" }).click();
+  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await expect(ueberschrift("Häufigste Nachnamen")).toHaveCount(0);
+  await page.reload();
+  await expect(ueberschrift("Längste Ehen")).toBeVisible();
+  await expect(ueberschrift("Häufigste Nachnamen")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Anpassen" }).click();
+  for (const schalter of await dialog.getByRole("switch", { checked: true }).all().then((alle) => alle.reverse())) await schalter.click();
+  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await expect(page.getByText("Alles ist ausgeblendet.")).toBeVisible();
+  await page.getByRole("button", { name: "Anpassen" }).click();
+  await dialog.getByRole("switch", { name: "Häufigste Nachnamen" }).click();
+  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await expect(ueberschrift("Häufigste Nachnamen")).toBeVisible();
 });

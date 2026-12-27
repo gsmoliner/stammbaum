@@ -438,6 +438,8 @@
   --ort-4: #f2a600;
   --ort-5: #ee7fac;
   --ort-6: #008a17;
+  /* Wer im Schaubild „Namenserbe“ den gewählten Namen trägt. */
+  --erbe: #c26a00;
 }
 @media screen {
   [data-farben="dunkel"],
@@ -448,10 +450,12 @@
     --ort-4: #d28e05;
     --ort-5: #e24d8b;
     --ort-6: #0aac23;
+    --erbe: #ffb545;
   }
 }
 
 @theme inline {
+  --color-erbe: var(--erbe);
   --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
   --font-serif: "Source Serif 4 Variable", Georgia, serif;
   --radius-sm: calc(var(--radius) - 4px);

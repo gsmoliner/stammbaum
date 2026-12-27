@@ -50,7 +50,7 @@ const UNBEKANNT = "Ort unbekannt";
 const REIHENFOLGE: EreignisArt[] = ["geburt", "taufe", "wohnort", "firmung", "tod", "begraebnis"];
 
 /** Nur der Ort selbst: „Musterdorf 7 vlg. Muster, Land“ → „Musterdorf“. */
-function ortsname(angabe: string): string {
+export function ortsname(angabe: string): string {
   return suchtext(angabe).split(",")[0]!.replace(/\s+vlg\b.*$/i, "").trim();
 }
 

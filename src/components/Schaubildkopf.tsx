@@ -15,6 +15,8 @@ export interface Zahl {
   name: string;
   /** Steht im Kopf hinter der Zahl, weil dort für den Namen kein Platz ist. */
   kurz: string;
+  /** Eigene Beschriftung statt der Zahl. */
+  text?: (wert: number) => string;
   wahl: number[];
   wert: number;
   onWert: (wert: number) => void;
@@ -47,14 +49,14 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
                 type="button"
                 aria-pressed={a === art}
                 onClick={() => void navigiere(schaubildadresse(person.id, a), { replace: true })}
-                className="flex min-h-11 schlank:min-h-[max(32px,2rem-2px)] cursor-pointer items-center justify-center gap-1.5 rounded-md px-1.5 text-base leading-tight font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground max-sm:col-span-3 max-sm:px-0.5 max-sm:nth-[-n+3]:col-span-2 @min-[76rem]/kopf:px-2.5"
+                className="flex min-h-11 schlank:min-h-[max(32px,2rem-2px)] cursor-pointer items-center justify-center gap-1.5 rounded-md px-1 text-base leading-tight font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground max-sm:col-span-3 max-sm:px-0.5 max-sm:nth-[-n+3]:col-span-2 max-sm:nth-[n+6]:col-span-2 @min-[76rem]/kopf:px-2.5"
               >
                 <Symbol aria-hidden="true" className="hidden size-5 @min-[108rem]/kopf:block" />
                 {name}
               </button>
             ))}
           </div>
-          <Titel person={person} vor={titel} className="basis-[9rem]" />
+          <Titel person={person} vor={titel} className="basis-[8.5rem]" />
           <div className="flex shrink-0 items-center gap-2">
             {!schmal && <Zahlwahl {...zahl} imKopf />}
             <Button variant="outline" className={cn(LEISTENKNOPF, "eng:px-2")} title="Andere Person" onClick={() => setzeSucht(true)}>
@@ -72,13 +74,13 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
 }
 
 /** „Generationen“ oder „Plätze“; im Kopf immer gleich breit. Am Handy steht sie beim Bild. */
-export function Zahlwahl({ name, kurz, wahl, wert, onWert, imKopf }: Zahl & { imKopf?: boolean }) {
+export function Zahlwahl({ name, kurz, text, wahl, wert, onWert, imKopf }: Zahl & { imKopf?: boolean }) {
   const feld = useId();
   return (
     <div className="flex shrink-0 items-center gap-2 print:hidden">
       <Label htmlFor={feld} className={cn("text-base", imKopf && "sr-only")}>{name}</Label>
       <NativeSelect id={feld} title={name} className={cn(imKopf && "w-[5.75rem] schlank:h-9")} value={wert} onChange={(e) => onWert(Number(e.target.value))}>
-        {wahl.map((n) => <NativeSelectOption key={n} value={n}>{n}{imKopf && ` ${kurz}`}</NativeSelectOption>)}
+        {wahl.map((n) => <NativeSelectOption key={n} value={n}>{text ? text(n) : imKopf ? `${n} ${kurz}` : n}</NativeSelectOption>)}
       </NativeSelect>
     </div>
   );
