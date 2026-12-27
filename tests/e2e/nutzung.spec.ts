@@ -225,7 +225,14 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   const feld = await suchfeld(page);
   await feld.fill("Peter Muster");
   await page.getByRole("option", { name: /Peter Muster/ }).first().click();
-  await page.getByRole("link", { name: "Bearbeiten", exact: true }).first().click();
+  if (!isMobile) {
+    await page.getByRole("button", { name: "Mehr", exact: true }).click();
+    await page.keyboard.press("Escape");
+  }
+  // Der zweite Klick zählt auch dann, wenn die App ihn abfängt.
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).first().dblclick();
+  // Am Handy steht zuerst nur die Liste der Abschnitte.
+  if (isMobile) await page.getByRole("button", { name: "Name", exact: true }).click();
   const vorname = page.getByLabel("Vorname", { exact: true });
   await vorname.fill("Geheimerich");
   await vorname.press("Tab");
@@ -234,9 +241,6 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   await page.waitForTimeout(6000);
   await page.mouse.wheel(0, 600);
   await expect.poll(async () => (await ereignisse(page)).filter((e) => e.a === "rollen").length).toBeGreaterThan(0);
-  // Der zweite Klick zählt auch dann, wenn die App ihn abfängt.
-  const teil = page.locator("[data-teil] button[aria-expanded]").last();
-  await teil.dblclick();
   const alle = await ereignisse(page);
   const von = (a: Ereignis["a"]) => alle.filter((e) => e.a === a);
   expect(von("start")[0]!.x).toBeGreaterThan(0);
@@ -244,7 +248,7 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   expect(von("taste").map((e) => e.w)).toContain("Tab");
   expect(von("pause").some((e) => e.d! >= 5000 && (isMobile || e.w === "Maus auf Speichern"))).toBe(true);
   expect(von("knopf").some((e) => e.n === 2)).toBe(true);
-  expect(von("knopf").some((e) => e.s === "auf" || e.s === "zu")).toBe(true);
+  if (!isMobile) expect(von("knopf").find((e) => e.w === "Mehr")).toMatchObject({ s: "auf" });
   expect(von("sicht").some((e) => e.l!.includes("Vorname") && e.u?.length)).toBe(true);
   if (!isMobile) expect(von("maus").some((e) => e.w === "Speichern" && e.x! > 0)).toBe(true);
   expect(JSON.stringify(alle)).not.toMatch(/Geheimerich|Peter|Muster/);

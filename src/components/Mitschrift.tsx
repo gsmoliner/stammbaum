@@ -34,8 +34,8 @@ export function Mitschrift() {
   const besucht = useRef(new Map<string, number>());
   useEffect(() => {
     if (!an) return;
-    // Manche Seiten schreiben ihre Einstellung in die Adresse; das ist kein Schritt.
-    if (art === "REPLACE" && hier.current === pathname) return;
+    // Einstellungen und Abschnitte einer Seite stehen hinter dem Pfad; ihr Wechsel ist keine neue Seite.
+    if (hier.current === pathname) return neueSeite();
     hier.current = pathname;
     const nummern = besucht.current;
     const erste = !nummern.size;

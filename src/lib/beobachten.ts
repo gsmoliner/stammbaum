@@ -181,7 +181,7 @@ function beobachteRollen(hoere: Hoere) {
   });
 }
 
-/** Zustand nach dem Klick; gelesen wird er davor, denn umgeschaltet wird erst danach. */
+/** Zustand nach dem Klick; gelesen wird er davor. Menüs öffnen sich schon beim Drücken, deshalb zählt der Stand davor. */
 function danach(teil: HTMLElement): string | undefined {
   const [auf, an] = [teil.getAttribute("aria-expanded"), teil.getAttribute("aria-pressed") ?? teil.getAttribute("aria-checked")];
   if (auf) return auf === "true" ? "zu" : "auf";
@@ -193,6 +193,11 @@ function danach(teil: HTMLElement): string | undefined {
 
 function beobachteTippen(hoere: Hoere) {
   let letztes = { zeit: 0, x: 0, y: 0, mal: 0 };
+  let gedrueckt: { teil: Element; s?: string } | undefined;
+  hoere("pointerdown", (e) => {
+    const teil = e.target instanceof Element && e.target.closest<HTMLElement>(BEDIENBAR);
+    gedrueckt = teil && !teil.matches("input") ? { teil, s: danach(teil) } : undefined;
+  });
   hoere("click", (e) => {
     const ziel = e.target instanceof Element ? e.target : undefined;
     if (!ziel) return;
@@ -201,7 +206,7 @@ function beobachteTippen(hoere: Hoere) {
     if (teil) {
       // Ein Klick auf die Beschriftung kommt beim Feld noch einmal an; Textfelder meldet das Verlassen.
       if (teil.matches("label") || teil.matches(FELD)) return;
-      const [n, s, o] = [e.detail, danach(teil), ortVon(teil)];
+      const [n, s, o] = [e.detail, gedrueckt?.teil === teil ? gedrueckt.s : danach(teil), ortVon(teil)];
       return merke("knopf", benenne(teil), { ...stelle, ...(n > 1 ? { n } : s && { s }), ...(o && { o }) });
     }
     const name = benenneFlaeche(ziel);

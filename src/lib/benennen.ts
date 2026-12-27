@@ -21,7 +21,8 @@ function ersterBekannte(texte: (string | null)[]): string | undefined {
 }
 
 function ausTexten(teil: HTMLElement): string | undefined {
-  return ersterBekannte([teil.getAttribute("aria-label"), ...[...verweis(teil), ...beschriftungen(teil)].map(text)]);
+  // `data-knopf`: Neben der Beschriftung steht dort noch etwas aus dem Stammbaum.
+  return ersterBekannte([teil.dataset.knopf ?? null, teil.getAttribute("aria-label"), ...[...verweis(teil), ...beschriftungen(teil)].map(text)]);
 }
 
 export function benenne(teil: HTMLElement): string {
