@@ -130,7 +130,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   hinzugefügte, leere Zeile zählt nicht als Änderung.
 - **Doppelklick zählt einmal** bei Links, „Zurück“, Aufklappern, Umschaltern und Knöpfen, die eine Zeile hinzufügen. Der zweite Klick trifft auch nichts,
   was nach dem ersten neu an der Stelle steht. Pfeile zum Blättern und Vergrößern nehmen jeden Klick.
-- Ein Formular je Person, gegliedert in aufklappbare Abschnitte (Name · Leben · Familie · Geschichte · Fotos).
+- Ein Formular je Person, gezeigt wird immer nur ein Abschnitt (Name · Leben · Familie · Geschichte · Fotos · Beruf und Hobby ·
+  Namensänderungen · Kirchenbuch · Vertrauliches und Gäste). Die Liste der Abschnitte steht am PC links und nennt je Abschnitt, was
+  schon eingetragen ist, sonst „Noch leer“; am Handy kommt zuerst die Liste, „Alle Abschnitte“ führt dorthin zurück.
+- Eingaben bleiben beim Wechseln stehen, „Speichern“ gilt für alle Abschnitte. Bei Familie und Fotos steht „Wird sofort gespeichert“.
+- Unter „Leben“ stehen die Geburt und was eingetragen ist; Taufe, Tod, Begräbnis und weitere Ereignisse kommen mit einem Knopf dazu.
 - Am PC drei Felder nebeneinander, bei den Größen bis „Mittel“ niedrigere Felder und Knöpfe; am Handy bleiben sie groß zum Tippen.
 - Aus der Personenkarte direkt: „Vater/Mutter/Partner/Kind hinzufügen“ (neue oder vorhandene Person).
 - **Heirat gleich mitfragen:** Beim Partner und beim zweiten Elternteil steht „Sind oder waren … verheiratet?“ mit Ja, Nein, Weiß ich nicht, ohne
@@ -424,8 +428,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   das Gerät, je mit kleiner Vorschau. „Altes Foto“ tönt auch Bildnisse, die gespeicherten Fotos bleiben unverändert. Gedruckt wird immer hell.
 - Ist das Fenster am Computer breit, aber niedriger als 768 px, rückt alles von selbst zusammen, ohne kleinere Schrift: „Eintragen“ und
   „Weiter“ im geführten Anfang bleiben immer sichtbar, über Baum und Schaubildern steht eine Zeile, der Baum beginnt nach Möglichkeit
-  ganz sichtbar, Hinweise stehen unter dem Bild oder neben den Knöpfen statt über Personen, beim Bearbeiten führt eine Leiste zu
-  den Abschnitten, und ist etwas nicht in Google Drive gesichert, steht das im Menü in einer Zeile mit Knopf.
+  ganz sichtbar, Hinweise stehen unter dem Bild oder neben den Knöpfen statt über Personen, beim Bearbeiten ist die ganze Liste
+  der Abschnitte zu sehen, und ist etwas nicht in Google Drive gesichert, steht das im Menü in einer Zeile mit Knopf.
 
 ### Ohne Internet
 - Je Gerät einschaltbar („Einstellungen“, „Ohne Internet“), Voreinstellung aus. Dann öffnet die App samt Stammbaum und

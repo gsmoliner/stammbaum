@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { oeffneAbschnitt } from "./abschnitt";
 import { pruefeLesbarkeit } from "./lesbarkeit";
 
 test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("beispiel", "1")));
 
 test("Namensänderung eintragen: Personenkarte, Suche, Buch und Rückgängig", async ({ page }) => {
   await page.goto("./#/person/p_monika/bearbeiten");
-  await page.getByRole("button", { name: "Namensänderungen" }).click();
+  await oeffneAbschnitt(page, "Namensänderungen");
   await page.getByRole("button", { name: "Anderen Namen hinzufügen" }).click();
   const zeile = page.getByRole("group", { name: "Namensänderung 1" });
   await zeile.getByLabel("Anlass").selectOption("Heirat");
@@ -31,6 +32,7 @@ test("Namensänderung eintragen: Personenkarte, Suche, Buch und Rückgängig", a
   await expect(page.getByRole("option")).toContainText("später Zwetschkenbaum");
   await page.keyboard.press("Enter");
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
+  await oeffneAbschnitt(page, "Namensänderungen");
   await page.getByRole("button", { name: "Zwetschkenbaum entfernen" }).click();
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { level: 1 })).not.toContainText("Zwetschkenbaum");
@@ -40,10 +42,11 @@ test("Namensänderung eintragen: Personenkarte, Suche, Buch und Rückgängig", a
 
 test("Heirat eintragen fragt nach dem Namen, nimmt nichts an und fragt bei bestehenden Paaren nicht", async ({ page }) => {
   await page.goto("./#/person/p_monika/bearbeiten");
-  await page.getByRole("button", { name: "Namensänderungen" }).click();
+  await oeffneAbschnitt(page, "Namensänderungen");
   // Der Dialog liegt über dem offenen Formular: Dessen Angefangenes darf den neuen Namen nicht wieder löschen.
+  await oeffneAbschnitt(page, "Beruf und Hobby");
   await page.getByLabel("Beruf", { exact: true }).fill("Tischlerin");
-  await page.getByRole("button", { name: "Familie", exact: true }).click();
+  await oeffneAbschnitt(page, "Familie");
   await page.getByRole("button", { name: "Partner/in", exact: true }).click();
   await page.getByRole("dialog").getByLabel("Vorname").fill("Emil");
   await page.getByRole("dialog").getByLabel("Nachname").fill("Beispiel");
@@ -58,6 +61,7 @@ test("Heirat eintragen fragt nach dem Namen, nimmt nichts an und fragt bei beste
   await pruefeLesbarkeit(page);
   await frage.selectOption({ label: "Beispiel" });
   await dialog.getByRole("button", { name: "Speichern" }).click();
+  await oeffneAbschnitt(page, "Namensänderungen");
   await expect(page.getByRole("group", { name: "Namensänderung 1" }).getByLabel("Neuer Nachname")).toHaveValue("Beispiel");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^Dr\. Monika Beispiel, geb\. / })).toBeVisible();
@@ -117,7 +121,7 @@ test("Name durch Heirat trägt die Hochzeit mit ein, außer man will es nicht", 
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect(page.getByRole("button", { name: "keine Heirat eingetragen" })).toBeVisible();
   await page.goto("./#/person/p_monika/bearbeiten");
-  await page.getByRole("button", { name: "Namensänderungen" }).click();
+  await oeffneAbschnitt(page, "Namensänderungen");
   await page.getByRole("button", { name: "Anderen Namen hinzufügen" }).click();
   const zeile = page.getByRole("group", { name: "Namensänderung 1" });
   const haken = zeile.getByRole("checkbox", { name: /^Hochzeit mit Emil Beispiel auch eintragen/ });
@@ -133,6 +137,7 @@ test("Name durch Heirat trägt die Hochzeit mit ein, außer man will es nicht", 
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByText("geheiratet 1990")).toBeVisible();
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
+  await oeffneAbschnitt(page, "Namensänderungen");
   await expect(zeile).toBeVisible();
   await expect(haken).toHaveCount(0);
 });
