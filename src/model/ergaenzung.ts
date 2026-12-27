@@ -392,7 +392,9 @@ export function uebernimm(baum: Stammbaum, personId: string, auswahl: Auswahl[],
     const familie = stand.familien[familieId];
     if (!familie) continue;
     familieZu.set(v.id, familieId);
-    const ereignisse = trageEin(familie.ereignisse, "heirat", { datum: leseDatum(v.ehe.datum), ort: v.ehe.ort });
+    const mitAngaben = trageEin(familie.ereignisse, "heirat", { datum: leseDatum(v.ehe.datum), ort: v.ehe.ort });
+    // „Verheiratet, Näheres unbekannt“ ist auch eine Angabe.
+    const ereignisse = mitAngaben.some((e) => e.art === "heirat") ? mitAngaben : [{ id: neueId("e"), art: "heirat" as const }, ...mitAngaben];
     stand = aendereFamilie(stand, familieId, { ereignisse, notiz: familie.notiz, kinderIds: familie.kinderIds, entfernt: [] }, wer);
   }
 

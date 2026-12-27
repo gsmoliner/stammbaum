@@ -6,8 +6,9 @@ import { elternVon, ereignis } from "@/model/abfragen";
 import { auszug } from "@/model/auszug";
 import { leereAntwort, type Personenantwort } from "@/model/ergaenzung";
 import { anschliessende, laufe, moegliche, umgebung, vorgewaehlt, zusammengefasst, type Lauf, type Sendung } from "@/model/mitbau";
+import { hochzeitZumSchicken } from "@/model/heirat";
 import { LEERE_PERSON, type NochJemand } from "@/model/nochjemand";
-import { fehlendeEltern } from "@/model/bearbeiten";
+import { fehlendeEltern, neuePerson, verknuepfe } from "@/model/bearbeiten";
 import { CODE, FalscherSpeicher } from "../kasten";
 import { baum, urheber, verknuepfungsfehler } from "./muster";
 
@@ -147,4 +148,36 @@ test("Mitbau-Angaben und Zurücknehmen kommen unverändert an", async () => {
   const zeit = "2026-12-27T12:00:00.000Z";
   expect(entpacke(await packe({ baum, zeit, fotos: new Map(), mitbau })).mitbau).toEqual(mitbau);
   expect(entpackeAntwort(await packeAntwort({ schemaVersion: 1, zeit, zurueck: "abc", hinweis: "", personen: [] }, new Map())).antwort).toMatchObject({ zurueck: "abc", personen: [] });
+});
+
+test("Heirat gleich mitgeschickt: eigener Punkt, hängt an der neuen Person, Namen einzeln", () => {
+  const vater = neuePerson({ vorname: "Alois", nachname: "Probst", geschlecht: "m" }, urheber);
+  const mitVater = verknuepfe(baum, ohneMutter.id, vater, "vater", urheber);
+  const neu = { nachname: "Neuhaus" };
+  const ehe = hochzeitZumSchicken(vater, neu, { verheiratet: "ja", datum: "1825", danach: ["doppelt0", "partner"] })!;
+  expect(hochzeitZumSchicken(vater, neu, { verheiratet: "nein", datum: "1825" })).toBeUndefined();
+  const briefe = [jemand("a", ohneMutter.id, { rolle: "mutter", vorname: "Berta", ...neu }), sendung("b", "p_a_noch0", { ehen: [ehe] })];
+  const vorschau = laufe(mitVater, briefe);
+  expect(vorschau.punkte.map((p) => [p.titel, p.art])).toEqual([["Mutter", "person"], ["Hochzeit", "neu"], ["Nachname nach der Heirat", "neu"], [`Nachname nach der Heirat, ${vater.vorname}`, "neu"]]);
+  // Wer schon im Stammbaum steht, behält in der Vorschau seinen Namen.
+  expect(vorschau.baum.personen[vater.id]!.namen).toBeUndefined();
+  expect([...moegliche(vorschau.punkte, new Set(vorschau.punkte.slice(1).map((p) => p.id)))]).toEqual([]);
+
+  const { baum: danach } = laufe(mitVater, briefe, { nimm: alles(vorschau), wer: urheber });
+  const familie = danach.familien[danach.personen[ohneMutter.id]!.elternFamilieId!]!;
+  expect(ereignis(familie, "heirat")?.datum?.text).toBe("1825");
+  expect(danach.personen.p_a_noch0!.namen).toMatchObject([{ name: vater.nachname, anlass: "heirat", datum: { text: "1825" } }]);
+  expect(danach.personen[vater.id]!.namen).toMatchObject([{ name: `${vater.nachname}-Neuhaus` }]);
+  expect(Object.keys(danach.personen)).toHaveLength(Object.keys(mitVater.personen).length + 1);
+});
+
+test("Heirat ohne Näheres zwischen zwei Neuen", () => {
+  const [a, b, c] = zweig();
+  const zacharias = laufe(baum, [a!, b!]).baum.personen.p_b_noch0!;
+  const briefe = [a!, b!, jemand("e", "p_a_noch0", { rolle: "mutter", vorname: "Rosa", nachname: "Quendler" }), sendung("f", "p_e_noch0", { ehen: [hochzeitZumSchicken(zacharias, { nachname: "Quendler" }, { verheiratet: "ja" })!] }), c!];
+  const vorschau = laufe(baum, briefe);
+  expect(vorschau.punkte.find((p) => p.titel === "Hochzeit")!.braucht).toEqual(expect.arrayContaining(["e noch0", "b noch0"]));
+  const { baum: danach } = laufe(baum, briefe, { nimm: alles(vorschau), wer: urheber });
+  expect(ereignis(danach.familien[danach.personen.p_a_noch0!.elternFamilieId!]!, "heirat")).toMatchObject({ art: "heirat" });
+  expect(verknuepfungsfehler(danach)).toEqual([]);
 });
