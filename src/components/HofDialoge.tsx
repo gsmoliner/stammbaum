@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { leseDatum } from "@/model/datum";
 import { alleHoefe, entferneBesitzer, nameAmHof, speichereBesitzer, speichereHof, UEBERGABEN, type Abschnitt, type Hofansicht } from "@/model/hoefe";
 import type { Besitzer } from "@/model/typen";
+import { ohneVlg } from "@/model/vulgo";
 import { useStand } from "@/stand/kontext";
 
 function Feld({ id, beschriftung, hinweis, children }: { id: string; beschriftung: string; hinweis?: string; children: ReactNode }) {
@@ -134,7 +135,7 @@ export function HofDialog({ ansicht: { name: hof, hof: alt, lage: geschaetzt }, 
 
   const speichere = (e: FormEvent) => {
     e.preventDefault();
-    const name = form.name.replace(/^\s*(vlg|vulgo)\b\.?\s*/i, "").trim();
+    const name = ohneVlg(form.name);
     if (!name) return setzeFehler("Bitte einen Hofnamen eingeben.");
     if (name !== hof && alleHoefe(baum).some((h) => h.name === name)) return setzeFehler(`Einen Hof „${name}“ gibt es schon.`);
     const text = (t: string) => t.trim() || undefined;

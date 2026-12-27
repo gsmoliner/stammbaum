@@ -242,3 +242,4 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-26 | Bei FamilySearch nur Verstorbene, Name und Jahr stehen in der Adresse | Anders lässt sich die Suche nicht vorausfüllen. Bei Lebenden gibt es den Knopf nicht. |
 | 2026-12-27 | Jahresansicht der Geburtstage als Listen je Monat statt als kleine Kalender mit Punkten | Bei Punkten müsste man jeden Tag anklicken, um zu sehen, wer es ist. |
 | 2026-12-27 | „Person suchen“ statt „Schnellsuche“ mit „Strg+K“ | Vom Verwalter gewünscht. Der Hinweis auf die Taste sagt dem Hauptnutzer nichts; sie funktioniert weiter. |
+| 2026-12-27 | Die Hofzeile auf der Personenkarte wird aus der Hofseite abgeleitet, nicht eigens gespeichert | Jede Angabe steht nur an einer Stelle und kann sich nicht widersprechen. |

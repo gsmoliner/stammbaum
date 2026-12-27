@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { EREIGNIS_NAMEN, lebtVielleicht, nachZeit } from "@/model/abfragen";
 import { zeigeDatum } from "@/model/datum";
 import { familysearchLink } from "@/model/familysearch";
-import { hofadresse } from "@/model/hoefe";
+import { hofadresse, hofzeilen } from "@/model/hoefe";
 import { pruefeLink } from "@/model/kirchenbuch";
 import { namensfolge } from "@/model/namen";
 import type { Ereignis, Person } from "@/model/typen";
@@ -46,6 +46,8 @@ export function Personenkarte() {
   // Name und Jahr gehen beim Klick an eine fremde Seite; das sollen Lebende selbst entscheiden.
   const familysearch = !gast && !lebtVielleicht(person) ? familysearchLink(person) : undefined;
   const amHof = person.vulgoname ? Object.values(baum.personen).filter((p) => p.vulgoname === person.vulgoname).length : 0;
+  // Besitz geht Gäste nichts an.
+  const hoefe = gast ? [] : hofzeilen(baum, id);
   const gelesen = drive?.lesen.auftraege.some((a) => a.lesung && a.auftrag.personId === id);
   const fotos = (!gast || person.medienIds.length > 0) && <Abschnitt titel="Fotos"><Fotoleiste person={person} /></Abschnitt>;
   const dokumente = (!gast || !!person.dokumentIds?.length) && <Abschnitt titel="Dokumente"><Dokumente person={person} /></Abschnitt>;
@@ -71,7 +73,7 @@ export function Personenkarte() {
   );
   const lebenslauf = !person.lebt && (
     <Abschnitt titel="Lebenslauf">
-      {(angaben.length > 0 || folge.length > 0 || person.vulgoname) && (
+      {(angaben.length > 0 || folge.length > 0 || person.vulgoname || hoefe.length > 0) && (
         <dl className={cn("mb-5 grid gap-3", voll.kurz && "sm:grid-cols-2")}>
           {person.vulgoname && (
             <div>
@@ -87,6 +89,19 @@ export function Personenkarte() {
                   </>
                 )}
               </dd>
+            </div>
+          )}
+          {hoefe.length > 0 && (
+            <div>
+              <dt className="text-muted-foreground">{hoefe.length > 1 ? "Höfe" : "Hof"}</dt>
+              {hoefe.map((h) => (
+                <dd key={h.schluessel} className="leading-snug">
+                  {h.davor}{" "}
+                  <Link to={`${hofadresse(h.hof)}?wer=${encodeURIComponent(h.schluessel)}`} className="py-3 text-primary underline underline-offset-4">{h.hof}</Link>
+                  {/* Jahre nicht am Strich umbrechen. */}
+                  {h.danach.replace(" – ", "\u00a0–\u00a0")}
+                </dd>
+              ))}
             </div>
           )}
           {folge.length > 0 && (

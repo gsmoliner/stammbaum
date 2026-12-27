@@ -370,7 +370,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   einem Fenster mit dem Bild der Webcam (Auslösen, „Noch einmal“, Übernehmen). Nach dem Schließen ist sie aus.
 
 ### Vulgoname (Hofname)
-- Eigenes Feld beim Bearbeiten. Überall, wo der Name steht, folgt er dem Nachnamen: „Anna Muster vlg. Hofbauer“. Die Suche findet beides.
+- Eigenes Feld beim Bearbeiten, ordnet die Person einem Hof zu; bei einem unbekannten Namen steht darunter „Legt einen neuen Hof an“. Überall, wo der Name steht, folgt er dem Nachnamen: „Anna Muster vlg. Hofbauer“. Die Suche findet beides.
 - „Alle Personen“ lässt sich auf einen Hof einschränken; von der Personenkarte führt „alle 7 Personen“ dorthin.
 - Hofnamen im Nachnamen („vlg.“, „vulgo“) übernimmt die App beim Umstellen und beim Einlesen von selbst. Steht dahinter noch anderes
   (Zahl, Beistrich, „geb.“), bleibt der Name unverändert. Die Startseite weist einmal darauf hin; die Liste zeigt jede Änderung, jede ist
@@ -384,6 +384,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   den Grund; „Stimmt so“ oder „Ändern“ macht daraus einen Eintrag, „Gehört nicht hierher“ blendet den Vorschlag aus. Lücken bleiben offen.
 - Auch Leute außerhalb des Stammbaums lassen sich eintragen. Umbenennen ändert den Vulgonamen bei allen Personen vom Hof.
 - Löschen kommt in den Papierkorb. Lebensgeschichten wertet die App nicht aus.
+- Die Personenkarte nennt den Hof („Hatte den Hof Lindenhof, 1928 – 1960, von den Eltern übernommen“), Geschätztes mit „vermutlich“. Geändert wird nur auf der
+  Seite des Hofs.
 - Bei der Person: Beruf mit „von“ und „bis“, „Vermögen“ als freier Text.
 - Gäste sehen weder Höfe noch Vermögen. Die Datei für andere Programme enthält die Höfe nicht, die Sicherung schon.
 
