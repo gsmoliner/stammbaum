@@ -30,6 +30,7 @@ const SEITEN = {
   Herkunft: "./#/faecher/p_peter?art=herkunft",
   "Im gleichen Alter": "./#/faecher/p_peter?art=alter",
   "Wanderung ohne Orte": "./#/faecher/p_peter?art=wanderung",
+  "Gesichter ohne Fotos": "./#/faecher/p_peter?art=gesichter",
   Namenserbe: "./#/faecher/p_peter?art=namen",
   Zeitleiste: "./#/zeitleiste/p_friedrich",
   Diashow: "./#/diashow/p_friedrich",
@@ -830,7 +831,7 @@ test("Namenserbe: von wem jemand den Namen hat, Suche und Umschalter", async ({ 
 });
 
 test("Schaubilder am Handy: Auswahl in einer Zeile, alles über den Reitern, beim Wechseln springt nichts", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "Am PC stehen alle acht Knöpfe in der Zeile.");
+  test.skip(!isMobile, "Am PC stehen alle neun Knöpfe in der Zeile.");
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("./#/faecher/p_friedrich");
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -838,7 +839,7 @@ test("Schaubilder am Handy: Auswahl in einer Zeile, alles über den Reitern, bei
   const lage = () => kopf.evaluate((k) => JSON.stringify([...k.querySelectorAll("button, select, h1"), k].map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y, r.width, r.height].map(Math.round))));
   const anfang = await lage();
   const reiter = (await page.getByRole("navigation", { name: "Hauptmenü" }).filter({ visible: true }).boundingBox())!.y;
-  for (const name of ["Leiter", "Herkunft", "Doppelfächer", "Lebenslinien", "Im gleichen Alter", "Wanderung", "Namen", "Fächer"]) {
+  for (const name of ["Leiter", "Herkunft", "Doppelfächer", "Lebenslinien", "Gleich alt", "Wanderung", "Gesichter", "Namen", "Fächer"]) {
     await waehleSchaubild(page, name);
     await expect.poll(lage).toBe(anfang);
     const bild = page.getByRole("group", { name: /mit der Maus oder dem Finger verschiebbar$/ });
@@ -859,7 +860,7 @@ test("Schaubilder: beim Wechseln bleiben alle Knöpfe und das Bild an ihrem Plat
     await page.setViewportSize({ width: breite, height: 860 });
     await page.goto("./#/faecher/p_friedrich");
     const knoepfe = page.getByRole("group", { name: "Darstellung" }).getByRole("button");
-    await expect(knoepfe).toHaveCount(8);
+    await expect(knoepfe).toHaveCount(9);
     const lage = () =>
       page.locator("[data-baumleiste]").evaluate((kopf) => {
         const stellen = [...kopf.querySelectorAll("button, select, h1"), kopf].map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y, r.width, r.height].map(Math.round));
@@ -958,6 +959,34 @@ test("Lebenslinien: Weltgeschichte zeigt das Alter von damals und lässt sich au
   await expect(marke).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole("switch", { name: "Weltgeschichte" })).not.toBeChecked();
+});
+
+test("Gesichter: Fotos aus zwei Generationen, zwei davon groß im Vergleich, nichts verlässt das Gerät", async ({ page }) => {
+  const fremd: string[] = [];
+  const fehler: string[] = [];
+  page.on("request", (r) => void (/^https?:/.test(r.url()) && new URL(r.url()).hostname !== "localhost" && fremd.push(r.url())));
+  page.on("pageerror", (e) => fehler.push(e.message));
+  const bild = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  for (const id of ["p_friedrich", "p_karl"]) {
+    await page.goto(`./#/person/${id}`);
+    await page.getByLabel("Foto hinzufügen").setInputFiles({ name: `${id}.png`, mimeType: "image/png", buffer: bild });
+    await expect(page.getByRole("status").filter({ hasText: "Foto hinzugefügt" }).first()).toBeAttached();
+  }
+  const gewichte = page.waitForResponse((r) => r.url().includes("tiny_face_detector") && r.ok());
+  await page.evaluate(() => (location.hash = "#/faecher/p_friedrich?art=gesichter"));
+  await gewichte;
+  await expect(page.getByText("Tippe zwei Gesichter an")).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByText("Ab hier gibt es noch keine Fotos.")).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: /^Friedrich Muster/ }).last().click();
+  await page.getByRole("button", { name: /^Karl Muster/ }).last().click();
+  const fenster = page.getByRole("dialog", { name: "Wer sieht wem ähnlich?" });
+  await expect(fenster.getByRole("img")).toHaveCount(2);
+  await pruefeLesbarkeit(page);
+  await fenster.getByRole("button", { name: "In die Mitte" }).click();
+  await expect(page).toHaveURL(/p_karl\?art=gesichter$/);
+  expect(fremd).toEqual([]);
+  expect(fehler).toEqual([]);
 });
 
 test("Offene Fragen: merken, zur Person, abhaken, wieder zeigen", async ({ page }) => {

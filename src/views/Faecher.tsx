@@ -32,6 +32,7 @@ import { startpersonId } from "@/model/uebersicht";
 import { kopfhoehe, weltsatz, type Weltereignis } from "@/model/weltgeschichte";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt, useMerkzettel } from "@/stand/weg";
+import { Gesichter } from "@/views/Gesichter";
 import { ImGleichenAlter } from "@/views/ImGleichenAlter";
 import { Vornamen } from "@/views/Vornamen";
 import { Wanderung } from "@/views/Wanderung";
@@ -57,6 +58,7 @@ export function Faecher() {
   if (art === "alter") return <ImGleichenAlter key={id} person={person} alter={alter} onAlter={setzeAlter} />;
   if (art === "namen") return <Vornamen key={id} person={person} />;
   if (art === "wanderung") return <Wanderung key={id} person={person} />;
+  if (art === "gesichter") return <Gesichter key={id} person={person} />;
   return <Bild key={`${id} ${art}`} person={person} art={art} />;
 }
 
