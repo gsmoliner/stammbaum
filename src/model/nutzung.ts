@@ -269,7 +269,8 @@ export function werteAus(tage: Tag[]): Auswertung {
           }
           break;
         case "feld":
-          if (e.s === "leer") leereFelder.zaehle(`${e.w} (${wo})`);
+          // Wer nur mit der Tabulatortaste durchgeht, hat nicht überlegt.
+          if (e.s === "leer" && (e.d ?? 0) >= 1000) leereFelder.zaehle(`${e.w} (${wo})`);
           break;
         case "rollen":
           wechsel = [...wechsel.filter((r) => e.z - r.z < SUCHZEIT), { z: e.z, k: e.k ?? 0 }];

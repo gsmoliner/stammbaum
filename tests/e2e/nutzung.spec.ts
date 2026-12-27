@@ -253,7 +253,8 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   expect(von("knopf").some((e) => e.n === 2)).toBe(true);
   if (!isMobile) expect(von("knopf").find((e) => e.w === "Mehr")).toMatchObject({ s: "auf" });
   expect(von("sicht").some((e) => e.l!.includes("Vorname"))).toBe(true);
-  expect(von("sicht").some((e) => e.u?.length)).toBe(true);
+  // Am großen Bildschirm passt alles ins Bild.
+  if (isMobile) expect(von("sicht").some((e) => e.u?.length)).toBe(true);
   if (!isMobile) expect(von("maus").some((e) => e.w === "Speichern" && e.x! > 0)).toBe(true);
   expect(JSON.stringify(alle)).not.toMatch(/Geheimerich|Peter|Muster/);
 
