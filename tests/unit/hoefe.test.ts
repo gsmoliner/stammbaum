@@ -4,7 +4,7 @@ import { importiereGedcom } from "@/gedcom/import";
 import { auszug } from "@/model/auszug";
 import { speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
-import { alleHoefe, alsEintrag, entferneBesitzer, farbenFuer, hofansicht, hofVon, loescheHof, speichereBesitzer, speichereHof, verbindungen } from "@/model/hoefe";
+import { alleHoefe, alsEintrag, entferneBesitzer, farbenFuer, hofansicht, hofVon, hofzeilen, loescheHof, speichereBesitzer, speichereHof, verbindungen } from "@/model/hoefe";
 import { migriere } from "@/model/migration";
 import { stelleWiederHer } from "@/model/papierkorb";
 import type { Person, Stammbaum } from "@/model/typen";
@@ -48,6 +48,19 @@ describe("Ansicht eines Hofs", () => {
     const wieder = speichereBesitzer(ohne, "Oberhof", alsEintrag(zweiter!, JAHR), urheber);
     expect(hofVon(wieder, "Oberhof")!.keineBesitzer).toBeUndefined();
   });
+});
+
+test("Personenkarte: Eingetragenes sicher, Geschätztes „vermutlich“, aus Sicht der Person", () => {
+  const satz = (b: Stammbaum, id: string) => hofzeilen(b, id, JAHR).map((z) => `${z.davor} ${z.hof}${z.danach}`);
+  expect(satz(baum, "p_karl")).toEqual(["Hatte den Hof Lindenhof, 1928 – 1960, von den Eltern übernommen"]);
+  expect(satz(baum, "p_leopold")).toEqual(["Hatte vermutlich den Hof Lindenhof, um 1960 – 1999, von den Schwiegereltern übernommen"]);
+  expect(satz(baum, "p_rosa")).toEqual([]);
+  // Auf zwei Höfen, einmal eingetragen, einmal geschätzt.
+  expect(satz(amHof, "p_johann")).toHaveLength(2);
+  const heute = speichereBesitzer(baum, "Neuhof", { id: "b", personId: "p_peter", name: "Peter", von: leseDatum("1995") }, urheber);
+  expect(satz(heute, "p_peter")).toEqual(["Hat den Hof Neuhof, seit 1995"]);
+  const ohneJahre = speichereBesitzer(baum, "Neuhof", { id: "b", personId: "p_peter", name: "Peter", wie: "gekauft" }, urheber);
+  expect(satz(ohneJahre, "p_peter")).toEqual(["Hatte den Hof Neuhof, gekauft"]);
 });
 
 test("Verbindungen: Wer auf dem einen Hof daheim ist und auf den anderen kommt", () => {

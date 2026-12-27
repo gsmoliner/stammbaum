@@ -57,6 +57,9 @@ export function nimmVulgoZurueck(baum: Stammbaum, { person, vorher }: Uebernahme
   return jetzt ? speicherePerson(baum, { ...jetzt, nachname: vorher, vulgoname: undefined }, urheber) : baum;
 }
 
+/** Wer „vlg.“ mittippt, soll es nicht doppelt lesen. */
+export const ohneVlg = (eingabe: string) => eingabe.replace(/^\s*(vlg|vulgo)\b\.?\s*/i, "").trim();
+
 /** Hofnamen mit Anzahl, alphabetisch. */
 export function vulgonamen(personen: Person[]): { name: string; anzahl: number }[] {
   const zahl = new Map<string, number>();
