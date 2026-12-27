@@ -1,4 +1,4 @@
-import { elternVon, kurzName, partnerIds } from "@/model/abfragen";
+import { elternVon, kurzName, partnerIds, partnerIn } from "@/model/abfragen";
 import type { Beitrag } from "@/model/beitrag";
 import type { Urheber } from "@/model/bearbeiten";
 import { jetzigerWert, uebernimm, vorschlaege, type Vorschlag, type Ziel } from "@/model/ergaenzung";
@@ -151,7 +151,16 @@ export function laufe(echt: Stammbaum, sendungen: Sendung[], { gleich = {}, wahl
       }
       if (legtAn) p.neuId = neuId;
 
-      const drin = nimm ? nimm.has(p.id) : legtAn || !(personId in echt.personen);
+      // Ein Name für jemanden, den es schon gibt: In der Vorschau bleibt er, wie er ist, und Vorhandenes gilt als Änderung.
+      const familie = v.art === "name" && v.wessen === "partner" ? stand.familien[p.ziel ?? ""] : undefined;
+      const partner = familie && partnerIn(stand, familie, person);
+      const beiVorhandenem = !!partner && partner.id in echt.personen;
+      if (beiVorhandenem && !(personId in echt.personen)) {
+        const alt = jetzigerWert(stand, person, { vorschlag: v, ziel: p.ziel });
+        if (alt) Object.assign(p, { art: "geaendert", alt });
+      }
+
+      const drin = nimm ? nimm.has(p.id) : legtAn || (!(personId in echt.personen) && !beiVorhandenem);
       if (p.unmoeglich) {
         merke(p);
         continue;

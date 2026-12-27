@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { DatumFeld } from "@/components/DatumFeld";
 import { Fotowahl, type Bilder } from "@/components/Fotowahl";
+import { HeiratFragen } from "@/components/HeiratAngaben";
 import { Textfeld } from "@/components/Textfeld";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -11,6 +12,7 @@ import { neuesGeheimnis } from "@/lib/umschlag";
 import { schickeVorschlag, useAbsender, vorschlagsfehler } from "@/lib/vorschlag";
 import { familienVon, kurzName, partnerIn } from "@/model/abfragen";
 import { leereAntwort, type Personenantwort } from "@/model/ergaenzung";
+import { hochzeitZumSchicken, zweiterPartner, type Heiratsantwort } from "@/model/heirat";
 import { LEERE_PERSON, ROLLEN, type Rolle } from "@/model/nochjemand";
 import type { Person, Stammbaum } from "@/model/typen";
 import { useStand, type Luecke } from "@/stand/kontext";
@@ -51,6 +53,9 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
   const mitbau = useStand().gast?.mitbau;
   const [von, setzeVon] = useAbsender(baum, mitbau?.name);
   const [fotos, setzeFotos] = useState<string[]>([]);
+  // Nur beim Mitbauen: Sonst kennt der Eigentümer die neue Person noch nicht, an der die Hochzeit hängt.
+  const gegenueber = mitbau ? zweiterPartner(baum, baum.personen[person.id] ?? person, art) : undefined;
+  const [heirat, setzeHeirat] = useState<Heiratsantwort>({});
   const [bilder, setzeBilder] = useState<Bilder>({});
   // Selbst vorgeschlagene Partnerschaften kennt der Eigentümer noch nicht.
   const familien = art === "kind" ? familienVon(baum, baum.personen[person.id] ?? person) : [];
@@ -58,7 +63,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
   const [sendet, setzeSendet] = useState(false);
   const [fehler, setzeFehler] = useState("");
   const brief = useRef("");
-  const fotobrief = useRef("");
+  const dazubrief = useRef("");
   const nurDatum = !auswahl.length;
 
   const sende = async (e: FormEvent) => {
@@ -80,12 +85,13 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
     try {
       brief.current ||= neuesGeheimnis();
       await schickeVorschlag(schlitz, brief.current, { personId: person.id, von: von.trim(), quelle: quelle.trim(), hinweis: "", angaben });
-      if (fotos.length) {
-        // Die Fotos gehören zur neuen Person, daher ein zweiter Brief, der an den ersten anschließt.
-        fotobrief.current ||= neuesGeheimnis();
+      const hochzeit = gegenueber && hochzeitZumSchicken(gegenueber, { nachname: nachname.trim() }, heirat);
+      if (fotos.length || hochzeit) {
+        // Fotos und Hochzeit gehören zur neuen Person, daher ein zweiter Brief, der an den ersten anschließt.
+        dazubrief.current ||= neuesGeheimnis();
         await schickeVorschlag(
-          schlitz, fotobrief.current,
-          { personId: `p_${brief.current}_noch0`, von: von.trim(), quelle: "", hinweis: "", angaben: { ...leereAntwort(), fotos } },
+          schlitz, dazubrief.current,
+          { personId: `p_${brief.current}_noch0`, von: von.trim(), quelle: "", hinweis: "", angaben: { ...leereAntwort(), fotos, ...(hochzeit && { ehen: [hochzeit] }) } },
           new Map(fotos.map((f) => [f, bilder[f]!.blob])),
         );
       }
@@ -143,6 +149,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
             <Textfeld beschriftung="Woher weißt du das? (freiwillig)" wert={quelle} onWert={setzeQuelle} />
             {!mitbau && <Textfeld beschriftung="Dein Name" wert={von} onWert={setzeVon} />}
           </div>
+          {gegenueber && <HeiratFragen paar={[gegenueber, { vorname, nachname }]} wert={heirat} onWert={setzeHeirat} />}
           {mitbau && !nurDatum && <Fotowahl name={vorname.trim() || "dieser Person"} fotos={fotos} onFotos={setzeFotos} bilder={bilder} onBilder={setzeBilder} />}
           <div>
             <Button type="submit" size="lg" disabled={sendet}>{sendet ? "Wird geschickt …" : "Abschicken"}</Button>
