@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.81.0 | 2026-12-27 | Neues Schaubild „Namen“ (Namenserbe): Wer einen Vornamen trägt, leuchtet im ganzen Stammbaum auf, Linien zeigen, wie er von Eltern, Großeltern oder Urgroßeltern weiterging; daneben alle Vornamen mit Anzahl und die verschwundenen |
 | 0.80.0 | 2026-12-27 | Die Personenkarte nennt den Hof: „Hatte den Hof …“ mit Jahren und Übernahme, ein Klick führt auf die Seite des Hofs; Geschätztes steht mit „vermutlich“ da, Gäste sehen die Zeile nicht. Beim Vulgonamen steht jetzt, dass er die Person einem Hof zuordnet, und bei einem unbekannten Namen „Legt einen neuen Hof an“ |
 | 0.79.0 | 2026-12-27 | Neuer Kopf der Personenseite: großes Bild, Name mit Hofname und der Lebensweg auf einer Linie, von der Geburt über die Partner bis zum Tod mit Alter oder bis heute. Ein Schildchen wie „Urgroßvater von Friedrich“ sagt, was jemand für die Stammperson ist, und führt zum genauen Weg |
 | 0.78.0 | 2026-12-27 | Vorschläge direkt an der Lücke: Fehlt ein Elternteil und gibt es einen Fund aus der Recherche dazu, steht im Baum, unter „Familie“ und auf der Personenseite ein gestricheltes Feld mit Name, Jahren und „Prüfen“; ein Fenster zeigt Begründung und Quelle zum Übernehmen, Aufheben für später oder Verwerfen. Danach kommen die Eltern des Neuen an die Reihe. Gäste sehen nichts davon |

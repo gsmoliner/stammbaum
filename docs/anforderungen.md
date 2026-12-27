@@ -185,7 +185,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     wird jeder einmal, „Im Baum suchen“ führt zur Stelle bei den Eltern. Das Poster druckt die gewählte Ansicht.
 - **Schaubilder** (so heißt der Menüpunkt), beginnt mit dem **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
   - Über jedem steht dieselbe Zeile wie beim Stammbaum: Umschalter, „von [Name]“ grün hinterlegt, Zahl der Generationen
-    oder Plätze, „Andere Person“, „Drucken“. Beim Wechseln ändert nichts davon seinen Platz, Hinweise stehen unter dem Bild.
+    oder Plätze (bei „Namen“: welche Vornamen zählen), „Andere Person“, „Drucken“. Beim Wechseln ändert nichts davon seinen Platz, Hinweise stehen unter dem Bild.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
     die väterliche Seite links und die mütterliche rechts.
   - **Doppelfächer:** oben die Vorfahren als Halbkreis, unten die Nachkommen; wer mehr Nachkommen hat, bekommt mehr Platz,
@@ -205,6 +205,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     sitzen mit ihrem Alter an einer Tafel, Familien nebeneinander in einer Farbe, Kinder auf kleineren Stühlen. Wer in
     dem Jahr gestorben ist, hat einen leeren Stuhl. Bei wem nicht bekannt ist, ob er noch lebte, der sitzt nicht dabei,
     ein Satz nennt die Zahl.
+  - **Namen („Namenserbe“):** der ganze Stammbaum als blasse Punkte, die Ältesten oben. Wer den gewählten Vornamen trägt,
+    leuchtet auf; eine volle Linie führt von Vater oder Mutter gleichen Namens herab, eine gestrichelte von Großeltern
+    oder Urgroßeltern. Daneben alle Vornamen mit Anzahl und die verschwundenen (seit 60 Jahren kein Kind mehr). Es zählt
+    der erste Vorname, auf Wunsch alle. Schreibweisen wie Johannes und Johann zählen zusammen und stehen dabei.
 - Am Handy sind Fächer, Doppelfächer und Herkunft zu Beginn ganz zu sehen, Leiter und Lebenslinien beginnen
   lesbar in der Mitte. Die Leiste zum Zoomen steht unter dem Bild.
 - Druckbar: „Drucken“ setzt Stammbaum und Fächer auf eine Seite A4 quer (A3 über die Skalierung im Druckdialog).

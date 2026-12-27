@@ -29,6 +29,7 @@ const SEITEN = {
   Herkunft: "./#/faecher/p_peter?art=herkunft",
   "Im gleichen Alter": "./#/faecher/p_peter?art=alter",
   Familientisch: "./#/faecher/p_peter?art=tisch",
+  Namenserbe: "./#/faecher/p_peter?art=namen",
   Zeitleiste: "./#/zeitleiste/p_friedrich",
   Diashow: "./#/diashow/p_friedrich",
   Familienfilm: "./#/film/p_peter",
@@ -748,12 +749,24 @@ test("Familientisch: nur wer in dem Jahr lebte, sitzt am Tisch", async ({ page }
   await expect(page.getByRole("button", { name: /^Karl Muster, 45 Jahre/ })).toBeVisible();
 });
 
+test("Namenserbe: von wem jemand den Namen hat, Suche und Umschalter", async ({ page }) => {
+  await page.goto("./#/faecher/p_peter?art=namen");
+  const namen = page.getByRole("list", { name: "Vornamen" }).getByRole("button");
+  await expect(namen.filter({ hasText: "Peter" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("textbox", { name: "Name suchen" }).fill("joh");
+  await namen.filter({ hasText: /^Johann\d/ }).click();
+  await page.getByRole("button", { name: /^Johann Muster, / }).first().press("Enter");
+  await expect(page.getByRole("link", { name: "Johann Muster" })).toBeVisible();
+  await page.getByRole("textbox", { name: "Name suchen" }).fill("gibtsnicht");
+  await expect(page.getByText("Kein solcher Name.")).toBeVisible();
+});
+
 test("Schaubilder: beim Wechseln bleiben alle Knöpfe und das Bild an ihrem Platz", async ({ page, isMobile }) => {
   for (const breite of isMobile ? [360] : [1100, 1420, 1600, 1920]) {
     await page.setViewportSize({ width: breite, height: 860 });
     await page.goto("./#/faecher/p_friedrich");
     const knoepfe = page.getByRole("group", { name: "Darstellung" }).getByRole("button");
-    await expect(knoepfe).toHaveCount(7);
+    await expect(knoepfe).toHaveCount(8);
     const lage = () =>
       page.locator("[data-baumleiste]").evaluate((kopf) => {
         const stellen = [...kopf.querySelectorAll("button, select, h1"), kopf].map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y, r.width, r.height].map(Math.round));
