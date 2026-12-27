@@ -5,7 +5,7 @@ test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("b
 
 const dialog = (page: Page) => page.getByRole("dialog");
 const familie = (page: Page) => page.getByRole("main");
-const oeffne = (page: Page) => page.getByRole("button", { name: "Leiblich, adoptiv, Stief- oder Pflegeeltern" }).click();
+const oeffne = (page: Page) => page.getByRole("button", { name: "Art der Elternschaft" }).click();
 
 /** Peter: Die zweite Frau des Vaters ist seine Stiefmutter. */
 async function stiefmutter(page: Page) {

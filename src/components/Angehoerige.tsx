@@ -1,7 +1,7 @@
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Unlink } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { ElternBearbeiten } from "@/components/ElternBearbeiten";
-import { FamilieBearbeiten } from "@/components/FamilieBearbeiten";
+import { FamilieBearbeiten, type Familienthema } from "@/components/FamilieBearbeiten";
 import { HeiratFrage } from "@/components/HeiratFrage";
 import { VorschlagDialog, Vorschlagsinhalt } from "@/components/Lueckenvorschlag";
 import { PersonenZeile } from "@/components/PersonenZeile";
@@ -9,8 +9,8 @@ import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
 import { useLueckenvorschlaege } from "@/lib/lueckenvorschlaege";
 import { useBaumsicht } from "@/lib/baumsicht";
-import { alleKinderVon, elternVon, ereignis, familienVon, geschwisterVon, paarart, partnerIn, weitereElternVon } from "@/model/abfragen";
-import { fehlendeEltern, type Verwandtschaft } from "@/model/bearbeiten";
+import { alleKinderVon, elternVon, ereignis, familienVon, geschwisterVon, kinderVon, kurzName, paarart, paarname, partnerIds, partnerIn, weitereElternVon } from "@/model/abfragen";
+import { fehlendeEltern, speicherePerson, type Verwandtschaft } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
 import { elternwort, geschwisterwort, kindwort, mitUnklarem, titelWeitereEltern } from "@/model/elternart";
 import type { Elternrolle } from "@/model/funde";
@@ -29,37 +29,54 @@ export function Angehoerige({ person: echt, kompakt }: { person: Person; kompakt
   const baum = kompakt ? sicht : stand.baum;
   const person = baum.personen[echt.id] ?? echt;
   const nurLesen = kompakt || !!gast;
-  const [neu, setzeNeu] = useState<Omit<Bezug, "person">>();
+  const [neu, setzeNeu] = useState<Partial<Bezug> & Pick<Bezug, "art">>();
   const [elternOffen, setzeElternOffen] = useState(false);
   const [pruefe, setzePruefe] = useState<Elternrolle>();
   const vorschlaege = useLueckenvorschlaege().get(person.id);
-  const [familieOffen, setzeFamilieOffen] = useState<string>();
+  const [familieOffen, setzeFamilieOffen] = useState<{ familieId: string; thema: Familienthema }>();
   const eltern = elternVon(baum, person);
   const weitereEltern = weitereElternVon(baum, person);
   const familien = familienVon(baum, person);
   const geschwister = geschwisterVon(baum, person);
-  const hinzu = (art: Verwandtschaft, text: string) => (
-    <Button key={art} type="button" variant="outline" className="border-dashed border-input bg-card" onClick={() => setzeNeu({ art })}>
+  const hinzu = (art: Verwandtschaft, text: string, mehr?: Partial<Bezug>) => (
+    <Button key={text} type="button" variant="outline" className="border-dashed border-input bg-card" onClick={() => setzeNeu({ art, ...mehr })}>
       <Plus aria-hidden="true" />
       {text}
     </Button>
   );
 
-  const aendern = (familieId: string, text: string) =>
+  const aendern = (familieId: string, thema: Familienthema, text: string) => (
+    // Dieselben Knöpfe gibt es bei Eltern und Partnern; vorgelesen steht dabei, für wen.
+    <Button key={text} type="button" variant="ghost" className="px-2 text-primary" data-knopf={text} aria-label={`${text}: ${paarname(baum, familieId) || "Familie"}`} onClick={() => setzeFamilieOffen({ familieId, thema })}>
+      <Pencil aria-hidden="true" />
+      {text}
+    </Button>
+  );
+  const paarknoepfe = (familieId: string) => [
+    partnerIds(baum.familien[familieId]!).length > 1 && aendern(familieId, "heirat", "Heirat"),
+    aendern(familieId, "notiz", "Notiz"),
+  ];
+  const ordnen = (familieId: string, text: string) => !nurLesen && kinderVon(baum, baum.familien[familieId]!).length > 1 && aendern(familieId, "kinder", text);
+  /** Steht abseits neben der Überschrift, damit man es nicht statt „Heirat“ oder „Notiz“ trifft. */
+  const loesen = (familieId: string) =>
     !nurLesen && (
-      <Button type="button" variant="ghost" className="mt-1 px-2 text-primary" onClick={() => setzeFamilieOffen(familieId)}>
-        <Pencil aria-hidden="true" />
-        {text}
+      <Button type="button" variant="ghost" className="px-2 font-normal text-muted-foreground" data-knopf="Verbindung lösen" aria-label={`Verbindung lösen: ${paarname(baum, familieId) || "Familie"}`} onClick={() => setzeFamilieOffen({ familieId, thema: "loesen" })}>
+        <Unlink aria-hidden="true" />
+        Verbindung lösen
       </Button>
     );
+  const elternzeile = (p: Person) => (
+    <div key={p.id}>
+      <PersonenZeile person={p} zusatz={mitUnklarem(elternwort(person, p), person, p)} />
+      {!nurLesen && p.geschlecht === "u" && <VaterOderMutter person={p} />}
+    </div>
+  );
 
   return (
     <div className="grid gap-5">
       {(eltern.length > 0 || vorschlaege || !nurLesen) && (
-        <Gruppe titel="Eltern">
-          {eltern.map((p) => (
-            <PersonenZeile key={p.id} person={p} zusatz={mitUnklarem(elternwort(person, p), person, p)} />
-          ))}
+        <Gruppe titel="Eltern" aktion={eltern.length > 0 && loesen(person.elternFamilieId!)}>
+          {eltern.map(elternzeile)}
           {ROLLEN.map((rolle) => vorschlaege?.[rolle] && (
             <div key={rolle} className="px-2 py-1">
               <button
@@ -74,20 +91,22 @@ export function Angehoerige({ person: echt, kompakt }: { person: Person; kompakt
           {!nurLesen && (
             <div className="px-2 pt-1"><Knoepfe>{fehlendeEltern(baum, person).map((art) => hinzu(art, art === "vater" ? "Vater" : "Mutter"))}</Knoepfe></div>
           )}
-          {eltern.length > 0 && aendern(person.elternFamilieId!, "Ehe der Eltern, Geschwister")}
           {eltern.length > 0 && !nurLesen && (
-            <Button type="button" variant="ghost" className="h-auto min-h-11 dicht:h-auto dicht:min-h-9 px-2 py-1 text-left whitespace-normal text-primary" onClick={() => setzeElternOffen(true)}>
-              <Pencil aria-hidden="true" />
-              Leiblich, adoptiv, Stief- oder Pflegeeltern
-            </Button>
+            <Leiste>
+              {paarknoepfe(person.elternFamilieId!)}
+              <Button type="button" variant="ghost" className="px-2 text-primary" onClick={() => setzeElternOffen(true)}>
+                <Pencil aria-hidden="true" />
+                Art der Elternschaft
+              </Button>
+            </Leiste>
           )}
         </Gruppe>
       )}
 
       {weitereEltern.length > 0 && (
-        <Gruppe titel={titelWeitereEltern(baum, person)}>
-          {weitereEltern.map((p) => <PersonenZeile key={p.id} person={p} zusatz={mitUnklarem(elternwort(person, p), person, p)} />)}
-          {aendern(person.weitereElternFamilieId!, weitereEltern.length > 1 ? "Ehe dieser Eltern" : "Ehe, Kinder, Notiz")}
+        <Gruppe titel={titelWeitereEltern(baum, person)} aktion={loesen(person.weitereElternFamilieId!)}>
+          {weitereEltern.map(elternzeile)}
+          {!nurLesen && <Leiste>{paarknoepfe(person.weitereElternFamilieId!)}</Leiste>}
         </Gruppe>
       )}
 
@@ -95,13 +114,14 @@ export function Angehoerige({ person: echt, kompakt }: { person: Person; kompakt
         const partner = partnerIn(baum, f, person);
         const kinder = alleKinderVon(baum, f);
         return (
-          <Gruppe key={f.id} titel={partner ? "Partnerschaft" : "Kinder"}>
+          <Gruppe key={f.id} titel={partner ? "Partnerschaft" : "Kinder"} aktion={loesen(f.id)}>
             {partner && (
               <>
                 <PersonenZeile person={partner} zusatz={nach(partner.geschlecht, "Partner", "Partnerin", "Partner/in")} />
                 <Paarangaben familie={f} />
               </>
             )}
+            {!nurLesen && partner && <Leiste>{paarknoepfe(f.id)}</Leiste>}
             {kinder.length > 0 && (
               <ul className={partner ? "mt-1 ml-5 border-l-2 border-border pl-3" : undefined}>
                 {kinder.map((k) => (
@@ -109,7 +129,7 @@ export function Angehoerige({ person: echt, kompakt }: { person: Person; kompakt
                 ))}
               </ul>
             )}
-            {aendern(f.id, partner ? "Heirat, Kinder, Notiz" : "Kinder, Notiz")}
+            {!nurLesen && <Leiste>{ordnen(f.id, "Kinder ordnen")}{!partner && paarknoepfe(f.id)}</Leiste>}
           </Gruppe>
         );
       })}
@@ -117,11 +137,18 @@ export function Angehoerige({ person: echt, kompakt }: { person: Person; kompakt
       {geschwister.length > 0 && (
         <Gruppe titel="Geschwister">
           {geschwister.map((g) => <PersonenZeile key={g.person.id} person={g.person} zusatz={geschwisterwort(g)} />)}
+          {!nurLesen && person.elternFamilieId && <Leiste>{ordnen(person.elternFamilieId, "Geschwister ordnen")}</Leiste>}
         </Gruppe>
       )}
 
-      {!nurLesen && <Knoepfe>{hinzu("partner", "Partner/in")}{hinzu("kind", "Kind")}</Knoepfe>}
-      {familieOffen && <FamilieBearbeiten familieId={familieOffen} onZu={() => setzeFamilieOffen(undefined)} />}
+      {!nurLesen && (
+        <Knoepfe>
+          {hinzu("partner", "Partner/in")}
+          {hinzu("kind", "Kind")}
+          {eltern[0] && hinzu("kind", "Geschwister", { person: eltern[0], familieId: person.elternFamilieId, geschwister: echt })}
+        </Knoepfe>
+      )}
+      {familieOffen && <FamilieBearbeiten {...familieOffen} onZu={() => setzeFamilieOffen(undefined)} />}
       {pruefe && <VorschlagDialog person={echt} rolle={pruefe} onZu={() => setzePruefe(undefined)} onSelbst={() => setzeNeu({ art: pruefe })} />}
       {elternOffen && <ElternBearbeiten personId={person.id} onZu={() => setzeElternOffen(false)} onNeu={(art) => (setzeElternOffen(false), setzeNeu({ art, weitere: true }))} />}
       {neu && <PersonHinzufuegen bezug={{ person: echt, ...neu }} onZu={() => setzeNeu(undefined)} />}
@@ -129,10 +156,31 @@ export function Angehoerige({ person: echt, kompakt }: { person: Person; kompakt
   );
 }
 
-function Gruppe({ titel, children }: { titel: string; children: ReactNode }) {
+/** Fehlt das Geschlecht, steht nur „Elternteil“ da. Hier lässt es sich gleich beheben. */
+function VaterOderMutter({ person }: { person: Person }) {
+  const { aendere } = useStand();
+  const name = kurzName(person);
+  const waehle = (geschlecht: Geschlecht, wort: string) =>
+    aendere(`${name} ist jetzt ${wort}`, (stand, urheber) => speicherePerson(stand, { ...stand.personen[person.id]!, geschlecht }, urheber));
+  return (
+    <div role="group" aria-label={`Ist ${name} Vater oder Mutter?`} className="flex flex-wrap items-center gap-2 pb-1 pl-16">
+      <span className="text-muted-foreground">Vater oder Mutter?</span>
+      <span className="flex gap-2">
+        {([["m", "Vater"], ["w", "Mutter"]] as const).map(([wert, wort]) => (
+          <Button key={wert} type="button" variant="outline" className="border-input bg-card" data-knopf={wort} aria-label={`${wort}: ${name}`} onClick={() => waehle(wert, wort)}>{wort}</Button>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+function Gruppe({ titel, aktion, children }: { titel: string; aktion?: ReactNode; children: ReactNode }) {
   return (
     <section>
-      <h3 className="mb-1 font-sans font-semibold text-muted-foreground">{titel}</h3>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <h3 className="font-sans font-semibold text-muted-foreground">{titel}</h3>
+        {aktion}
+      </div>
       <div className="-mx-2">{children}</div>
     </section>
   );
@@ -140,6 +188,10 @@ function Gruppe({ titel, children }: { titel: string; children: ReactNode }) {
 
 function Knoepfe({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap gap-2 empty:hidden">{children}</div>;
+}
+
+function Leiste({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap gap-x-2 empty:hidden">{children}</div>;
 }
 
 /** Heirat, Scheidung und Notiz eines Paares in Worten. */

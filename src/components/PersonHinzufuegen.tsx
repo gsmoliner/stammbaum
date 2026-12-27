@@ -40,6 +40,8 @@ export interface Bezug {
   familieId?: string;
   /** Vater oder Mutter gehört zu einem zweiten Elternpaar. */
   weitere?: true;
+  /** Das Kind der Eltern ist als Bruder oder Schwester dieser Person gemeint; `familieId` steht dann fest. */
+  geschwister?: Person;
 }
 
 interface Props {
@@ -53,11 +55,12 @@ interface Props {
 export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
   const { baum, aendere, urheber } = useStand();
   const id = useId();
-  const fertig = useAblauf(bezug ? `${ROLLEN[bezug.art]} hinzufügen` : "Person hinzufügen");
+  const rollenname = bezug && (bezug.geschwister ? "Geschwister" : ROLLEN[bezug.art]);
+  const fertig = useAblauf(rollenname ? `${rollenname} hinzufügen` : "Person hinzufügen");
   const [vorhandene, setzeVorhandene] = useState(false);
   const [vorname, setzeVorname] = useState("");
   const [nachname, setzeNachname] = useState(
-    bezug && bezug.art !== "partner" && bezug.art !== "mutter" ? bezug.person.nachname : "",
+    bezug && bezug.art !== "partner" && bezug.art !== "mutter" ? (bezug.geschwister ?? bezug.person).nachname : "",
   );
   const [geschlecht, setzeGeschlecht] = useState<Geschlecht>(vorgabe(bezug));
   const [geburt, setzeGeburt] = useState("");
@@ -68,7 +71,7 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
   const rolle = bezug?.art === "vater" || bezug?.art === "mutter" ? bezug.art : undefined;
   const [fehler, setzeFehler] = useState("");
 
-  const familien = bezug?.art === "kind" ? familienVon(baum, bezug.person) : [];
+  const familien = bezug?.art === "kind" && !bezug.geschwister ? familienVon(baum, bezug.person) : [];
   const [familieId, setzeFamilieId] = useState(bezug?.familieId ?? familien.at(-1)?.id ?? "");
   const auswahl = useMemo(
     () => (bezug ? moeglicheVerwandte(baum, bezug.person, bezug.art) : []),
@@ -123,9 +126,9 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
   return (
     <Dialog open onOpenChange={(offen) => !offen && onZu()}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
-        <DialogTitle>{bezug ? `${bezug.weitere ? "Weitere Eltern: " : ""}${ROLLEN[bezug.art]} hinzufügen` : "Person hinzufügen"}</DialogTitle>
+        <DialogTitle>{bezug ? `${bezug.weitere ? "Weitere Eltern: " : ""}${rollenname} hinzufügen` : "Person hinzufügen"}</DialogTitle>
         <DialogDescription>
-          {bezug ? `Für ${vollerName(bezug.person)}. ` : ""}Weitere Angaben kannst du später ergänzen.
+          {bezug ? `Für ${vollerName(bezug.geschwister ?? bezug.person)}. ` : ""}Weitere Angaben kannst du später ergänzen.
         </DialogDescription>
 
         {familien.length > 0 && bezug && (

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Undo2, Unlink } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Undo2, Unlink } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { DatumFeld } from "@/components/DatumFeld";
 import { PersonenAngaben } from "@/components/PersonenZeile";
@@ -18,13 +18,29 @@ import { useStand } from "@/stand/kontext";
 
 const ARTEN = ["heirat", "scheidung"] as const;
 
-/** Nur einbinden, solange der Dialog offen sein soll; so beginnt er jedes Mal mit dem aktuellen Stand. */
-export function FamilieBearbeiten({ familieId, onZu }: { familieId: string; onZu: () => void }) {
-  const familie = useStand().baum.familien[familieId];
-  return familie ? <Formular familie={familie} onZu={onZu} /> : null;
+/** Jedes Fenster hat nur ein Thema, damit der Knopf davor sagt, was kommt. */
+export type Familienthema = "heirat" | "kinder" | "notiz" | "loesen";
+
+const HINWEIS: Record<Familienthema, string> = {
+  heirat: "Trag ein, was du weißt, der Rest kann leer bleiben.",
+  kinder: "In dieser Reihenfolge stehen die Kinder im Stammbaum.",
+  notiz: "Sie steht bei diesem Paar auf der Personenseite.",
+  loesen: "Wer gehört hier nicht dazu? Gelöst wird nur die Verbindung, die Person bleibt im Stammbaum.",
+};
+
+interface Props {
+  familieId: string;
+  thema: Familienthema;
+  onZu: () => void;
 }
 
-function Formular({ familie, onZu }: { familie: Familie; onZu: () => void }) {
+/** Nur einbinden, solange der Dialog offen sein soll; so beginnt er jedes Mal mit dem aktuellen Stand. */
+export function FamilieBearbeiten({ familieId, thema, onZu }: Props) {
+  const familie = useStand().baum.familien[familieId];
+  return familie ? <Formular familie={familie} thema={thema} onZu={onZu} /> : null;
+}
+
+function Formular({ familie, thema, onZu }: { familie: Familie } & Omit<Props, "familieId">) {
   const { baum, aendere } = useStand();
   const id = useId();
   const partner = partnerIds(familie).flatMap((p) => baum.personen[p] ?? []);
@@ -41,6 +57,7 @@ function Formular({ familie, onZu }: { familie: Familie; onZu: () => void }) {
   // Nur bei einer neu eingetragenen Heirat: Bestehende Paare rührt die App nicht an.
   const vorherige = ereignis(familie, "heirat");
   const neueHeirat = !vorherige?.datum && !vorherige?.ort && !!(felder.heirat.datum.trim() || felder.heirat.ort.trim());
+  const [scheidung, setzeScheidung] = useState(() => !!ereignis(familie, "scheidung"));
   const [danach, setzeDanach] = useState<Record<string, string>>({});
   const namenswahl = partner.length === 2 ? partner.map((p, i) => ({ person: p, wahl: wahlNachHeirat(p, partner[1 - i]!) })) : [];
   const uebrig = partner.length + kinder.length + zweitkinder.length - entfernt.length;
@@ -93,16 +110,15 @@ function Formular({ familie, onZu }: { familie: Familie; onZu: () => void }) {
         <div className={cn("min-w-40 flex-1", weg && "line-through")}>
           <PersonenAngaben person={person} zusatz={weg ? "wird gelöst" : undefined} />
         </div>
-        {stelle !== undefined && kinder.length > 1 && (
+        {stelle !== undefined ? (
           <>
             <Button type="button" variant="ghost" size="icon" disabled={stelle === 0} aria-label={`${name} nach oben`} onClick={() => verschiebe(stelle, -1)}><ArrowUp /></Button>
             <Button type="button" variant="ghost" size="icon" disabled={stelle === kinder.length - 1} aria-label={`${name} nach unten`} onClick={() => verschiebe(stelle, 1)}><ArrowDown /></Button>
           </>
-        )}
-        <Button type="button" variant="ghost" className="px-2" aria-label={weg ? `${name} doch behalten` : `Verknüpfung mit ${name} lösen`} onClick={() => schalte(person.id)}>
+        ) : <Button type="button" variant="ghost" className="px-2" aria-label={weg ? `${name} doch behalten` : `Verknüpfung mit ${name} lösen`} onClick={() => schalte(person.id)}>
           {weg ? <Undo2 aria-hidden="true" /> : <Unlink aria-hidden="true" />}
           {weg ? "Behalten" : "Lösen"}
-        </Button>
+        </Button>}
       </li>
     );
   };
@@ -112,12 +128,12 @@ function Formular({ familie, onZu }: { familie: Familie; onZu: () => void }) {
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
         <DialogTitle>{partner.map(kurzName).join(" und ") || "Familie"}</DialogTitle>
         <DialogDescription>
-          Heirat, Kinder und Notiz. „Lösen“ entfernt nur die Verbindung, die Person bleibt im Stammbaum.
+          {HINWEIS[thema]}
         </DialogDescription>
         <form onSubmit={speichere} noValidate className="grid gap-6">
           <datalist id={`${id}-orte`}>{alleOrte(baum).map((o) => <option key={o} value={o} />)}</datalist>
-          {partner.length > 1 &&
-            ARTEN.map((art) => (
+          {thema === "heirat" &&
+            ARTEN.filter((art) => art === "heirat" || scheidung).map((art) => (
               <fieldset key={art} className="grid min-w-0 gap-4 sm:grid-cols-2">
                 <legend className="float-left font-serif text-lg font-semibold sm:col-span-2">{EREIGNIS_NAMEN[art]}</legend>
                 <DatumFeld
@@ -150,27 +166,36 @@ function Formular({ familie, onZu }: { familie: Familie; onZu: () => void }) {
                 ))}
               </fieldset>
             ))}
-          <section aria-labelledby={`${id}-paar`}>
+          {thema === "heirat" && !scheidung && (
+            <Button type="button" variant="outline" className="justify-self-start border-dashed border-input bg-card" onClick={() => setzeScheidung(true)}>
+              <Plus aria-hidden="true" />
+              Scheidung
+            </Button>
+          )}
+          {thema === "loesen" && <section aria-labelledby={`${id}-paar`}>
             <h3 id={`${id}-paar`} className="font-serif text-lg font-semibold">{partner.length > 1 ? "Paar" : "Elternteil"}</h3>
             <ul className="divide-y">{partner.map((p) => mitglied(p))}</ul>
-          </section>
-          {kinder.length + zweitkinder.length > 0 && (
+          </section>}
+          {thema === "kinder" && <ul className="divide-y">{kinder.map((k, i) => mitglied(k, i))}</ul>}
+          {thema === "loesen" && kinder.length + zweitkinder.length > 0 && (
             <section aria-labelledby={`${id}-kinder`}>
               <h3 id={`${id}-kinder`} className="font-serif text-lg font-semibold">Kinder</h3>
-              <ul className="divide-y">{kinder.map((k, i) => mitglied(k, i))}{zweitkinder.map((k) => mitglied(k))}</ul>
+              <ul className="divide-y">{[...kinder, ...zweitkinder].map((k) => mitglied(k))}</ul>
             </section>
           )}
-          <div className="grid gap-1.5">
+          {thema === "notiz" && <div className="grid gap-1.5">
             <Label htmlFor={`${id}-notiz`}>Notiz zur Familie</Label>
             <Textarea id={`${id}-notiz`} value={notiz} onChange={(e) => setzeNotiz(e.target.value)} />
-          </div>
+          </div>}
           {entfernt.length > 0 && uebrig < 2 && (
             <p role="status" className="font-medium">
               Damit bleibt keine Verbindung übrig. Heirat und Notiz kommen für 30 Tage in den Papierkorb.
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="lg">Speichern</Button>
+            {thema === "loesen"
+              ? <Button type="submit" size="lg" variant="destructive" disabled={!entfernt.length}>Verbindung lösen</Button>
+              : <Button type="submit" size="lg">Speichern</Button>}
             <Button type="button" size="lg" variant="outline" onClick={onZu}>Abbrechen</Button>
           </div>
         </form>
