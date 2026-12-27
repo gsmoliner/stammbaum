@@ -154,8 +154,8 @@ describe("Daten", () => {
 
 describe("Unbekanntes und Unstimmiges", () => {
   test("Angaben ohne eigenes Feld landen in der Notiz und auf der Prüfliste", () => {
-    const { person, hinweise } = einePerson("1 NOTE Text\n1 _HOBBY Zither\n1 BIRT\n2 SOUR @S1@\n3 PAGE 12\n0 @S1@ SOUR\n1 TITL Pfarrbuch");
-    expect(person.notiz).toBe("Text\n\nWeitere Angaben aus dem Import:\n_HOBBY Zither\nGeburt, SOUR (TITL Pfarrbuch, PAGE 12)");
+    const { person, hinweise } = einePerson("1 NOTE Text\n1 _HAUSTIER Zither\n1 BIRT\n2 SOUR @S1@\n3 PAGE 12\n0 @S1@ SOUR\n1 TITL Pfarrbuch");
+    expect(person.notiz).toBe("Text\n\nWeitere Angaben aus dem Import:\n_HAUSTIER Zither\nGeburt, SOUR (TITL Pfarrbuch, PAGE 12)");
     expect(hinweise.some((h) => h.gruppe === GRUPPEN.unbekannt && h.personId === person.id)).toBe(true);
     expect(hinweise.some((h) => h.gruppe === GRUPPEN.nichtZugeordnet)).toBe(false);
   });

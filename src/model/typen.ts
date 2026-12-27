@@ -1,6 +1,6 @@
 /** Aufbau von stammbaum.json, siehe docs/datenmodell.md. */
 export interface Stammbaum {
-  schemaVersion: 9;
+  schemaVersion: 10;
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -67,6 +67,7 @@ export interface Person extends Basis {
   /** Jahre zum Beruf, frei geschrieben: „1880“, „um 1910“. */
   berufVon?: string;
   berufBis?: string;
+  hobby?: string;
   ausbildung?: string;
   religion?: string;
   ereignisse: Ereignis[];

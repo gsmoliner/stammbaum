@@ -19,6 +19,7 @@ import { dekodiere } from "@/gedcom/zeilen";
 import { STANDARDTITEL, titelVon } from "@/model/titel";
 import type { Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
+import { hobbyUebernahmen } from "@/model/hobby";
 import { vulgoUebernahmen } from "@/model/vulgo";
 
 interface Props {
@@ -138,6 +139,7 @@ function Vorschau({ ergebnis: { baum, hinweise } }: { ergebnis: Importergebnis }
   const personen = Object.values(baum.personen);
   const familien = Object.values(baum.familien);
   const vulgo = vulgoUebernahmen(baum).liste;
+  const hobbys = hobbyUebernahmen(baum).liste;
   const zahlen = {
     Personen: personen.length,
     Familien: familien.length,
@@ -162,6 +164,11 @@ function Vorschau({ ergebnis: { baum, hinweise } }: { ergebnis: Importergebnis }
         <p className="mt-3">
           {vulgo.length === 1 ? "Ein Vulgoname steht" : `${vulgo.length} Vulgonamen stehen`} in der Datei im Nachnamen, zum Beispiel „{vulgo[0]!.vorher}“. Sie kommen in ein eigenes Feld; danach siehst du eine
           Liste und kannst jeden zurücknehmen.
+        </p>
+      )}
+      {hobbys.length > 0 && (
+        <p className="mt-3">
+          Bei {hobbys.length === 1 ? "einer Person" : `${hobbys.length} Personen`} steht ein Hobby beim Beruf. Es kommt in ein eigenes Feld; auf der Startseite kannst du das zurücknehmen.
         </p>
       )}
       {hinweise.length ? (

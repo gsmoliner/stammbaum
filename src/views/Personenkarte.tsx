@@ -39,6 +39,7 @@ export function Personenkarte() {
   const angaben = (
     [
       ["Beruf", [person.beruf, [person.berufVon, person.berufBis].some(Boolean) && `${person.berufVon ?? "?"} – ${person.berufBis ?? "?"}`].filter(Boolean).join(" · ")],
+      ["Hobby", person.hobby],
       ["Ausbildung", person.ausbildung],
       ["Religion", person.religion],
     ] as const
@@ -52,10 +53,9 @@ export function Personenkarte() {
   const dokumente = (!gast || !!person.dokumentIds?.length) && <Leiste><Dokumente person={person} titel="Dokumente" /></Leiste>;
 
   const geschichte = (!gast || person.notiz) && (
-    <Abschnitt titel="Lebensgeschichte" className="lg:p-8">
+    <Abschnitt titel="Lebensgeschichte" aktion={person.notiz && <Vorlesen text={person.notiz} className="mb-0" />}>
       {person.notiz ? (
         <div className="max-w-[62ch] font-serif text-[1.1rem] leading-[1.75]">
-          <Vorlesen text={person.notiz} />
           {person.notiz.split(/\n\s*\n/).map((absatz, i) => (
             <p key={i} className="mb-5 whitespace-pre-line last:mb-0">{absatz}</p>
           ))}
@@ -197,10 +197,13 @@ export function Personenkarte() {
   );
 }
 
-function Abschnitt({ titel, className = "", children }: { titel: string; className?: string; children: ReactNode }) {
+function Abschnitt({ titel, aktion, className = "", children }: { titel: string; aktion?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={`rounded-xl border bg-card p-5 shadow-sm kompakt:p-4 ${className}`}>
-      <h2 className="mb-4 text-2xl font-semibold">{titel}</h2>
+    <section className={`rounded-xl border bg-card p-5 shadow-sm kompakt:p-4 lg:px-5 lg:py-4 ${className}`}>
+      <div data-dicht className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 lg:mb-3">
+        <h2 className="text-2xl font-semibold lg:text-xl">{titel}</h2>
+        {aktion}
+      </div>
       {children}
     </section>
   );
@@ -251,7 +254,7 @@ function Ereignisliste({ ereignisse }: { ereignisse: Ereignis[] }) {
             <span aria-hidden="true" className="absolute top-2 -left-[1.36rem] size-2 rounded-full bg-primary" />
             <p className="font-semibold">{EREIGNIS_NAMEN[e.art]}</p>
             {(wann || e.ort) && <p>{[wann, e.ort].filter(Boolean).join(" · ")}</p>}
-            {weiteres.map((w) => <p key={w} className="whitespace-pre-line text-muted-foreground">{w}</p>)}
+            {weiteres.map((w) => <p key={w} className={cn("whitespace-pre-line", e.art !== "wohnort" && "text-muted-foreground")}>{w}</p>)}
           </li>
         );
       })}

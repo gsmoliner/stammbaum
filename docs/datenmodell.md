@@ -121,7 +121,7 @@ Picker gewählt).
 ## stammbaum.json
 ```ts
 interface Stammbaum {
-  schemaVersion: 9;                         // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen · 6 seit 0.46.0: offene Fragen · 7 seit 0.61.0: Kirchenbuch · 8 seit 0.71.0: Vulgoname · 9 seit 0.73.0: Höfe
+  schemaVersion: 10;                        // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen · 6 seit 0.46.0: offene Fragen · 7 seit 0.61.0: Kirchenbuch · 8 seit 0.71.0: Vulgoname · 9 seit 0.73.0: Höfe · 10 seit 0.86.0: Hobby
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -160,7 +160,7 @@ interface Person extends Basis {
   // Spätere Nachnamen der Reihe nach (`src/model/namen.ts`); `nachname` bleibt der Name im Baum. Ohne anlass: nicht bekannt.
   namen?: { id: string; name: string; anlass?: "heirat" | "scheidung" | "adoption" | "amtlich" | "schreibweise"; datum?: Datum }[];
   geschlecht: "m" | "w" | "u";
-  titel?: string; beruf?: string; berufVon?: string; berufBis?: string; ausbildung?: string; religion?: string;
+  titel?: string; beruf?: string; berufVon?: string; berufBis?: string; hobby?: string; ausbildung?: string; religion?: string;
   ereignisse: Ereignis[];                       // Geburt, Taufe, Firmung, Tod, Begräbnis, Wohnort …
   notiz?: string;                               // Lebensgeschichte (mehrzeilig, beliebig lang)
   vertraulich?: string;                         // nur für Bearbeiter: nie in Links, Buch oder Datei für andere Programme
@@ -273,6 +273,8 @@ Umgesetzt in `src/drive/abgleich.ts` und `src/model/zusammenfuehren.ts`. Als Ver
 | `RESN confidential` | `verborgen` |
 | `_VERTRAULICH` (nur in Sicherungen) | `vertraulich` |
 | `_BERUF_VON`, `_BERUF_BIS` | `berufVon`, `berufBis` |
+| `_HOBBY` | `hobby` |
+| `OCCU` mit einer Zeile „Hobby - …“ (WinAhnen) | `beruf` und `hobby`, als eigener Eintrag im Verlauf |
 | `_VERMOEGEN` (nur in Sicherungen) | `vermoegen` |
 | `_KIRCHENBUCH` mit `TITL` | `kirchenbuch[]` |
 | `TITL`, `OCCU`, `EDUC`, `RELI` | `titel`, `beruf`, `ausbildung`, `religion` (mehrzeilig über `CONT`) |

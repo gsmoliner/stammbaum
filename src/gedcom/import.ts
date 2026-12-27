@@ -6,6 +6,7 @@ import type { Basis, Ereignis, EreignisArt, Familie, Medium, NamensAnlass, Perso
 import { pruefeLink } from "@/model/kirchenbuch";
 import { ANLAESSE } from "@/model/namen";
 import { leererStammbaum } from "@/model/leer";
+import { uebernimmHobbys } from "@/model/hobby";
 import { uebernimmVulgonamen } from "@/model/vulgo";
 
 /** Ein Punkt der Prüfliste. `gruppe` ist die Überschrift, unter der er erscheint. */
@@ -65,7 +66,7 @@ const VERWALTUNG = new Set(["CHAN", "RIN", "_UID", "SUBM"]);
 const ADRESSTEILE = ["ADR1", "ADR2", "ADR3", "CITY", "STAE", "POST", "CTRY"];
 
 /** Nur aus dem eigenen Export; andere Programme kennen diese Angaben nicht. */
-const EIGENE = { _VERTRAULICH: "vertraulich", _VERMOEGEN: "vermoegen", _BERUF_VON: "berufVon", _BERUF_BIS: "berufBis" } as const;
+const EIGENE = { _VERTRAULICH: "vertraulich", _VERMOEGEN: "vermoegen", _BERUF_VON: "berufVon", _BERUF_BIS: "berufBis", _HOBBY: "hobby" } as const;
 const MEHRZEILIG = { TITL: "titel", OCCU: "beruf", EDUC: "ausbildung", RELI: "religion" } as const;
 
 export class KeinGedcom extends Error {}
@@ -79,7 +80,7 @@ export function importiereGedcom(text: string, urheber: Urheber, titel = STANDAR
     const nummern = fortgesetzt.slice(0, 20).join(", ") + (fortgesetzt.length > 20 ? " …" : "");
     leser.hinweise.push({ gruppe: GRUPPEN.text, text: `${fortgesetzt.length} Zeilen (Nummer ${nummern})` });
   }
-  return { baum: uebernimmVulgonamen(leser.baum), hinweise: leser.hinweise };
+  return { baum: uebernimmHobbys(uebernimmVulgonamen(leser.baum)), hinweise: leser.hinweise };
 }
 
 class Leser {

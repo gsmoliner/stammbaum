@@ -1,3 +1,4 @@
+import { uebernimmHobbys } from "@/model/hobby";
 import { ausNotiz, mitKirchenbuch } from "@/model/kirchenbuch";
 import type { Stammbaum, VerlaufEintrag } from "@/model/typen";
 import { uebernimmVulgonamen } from "@/model/vulgo";
@@ -11,7 +12,7 @@ interface EintragV1 {
 }
 
 type StammbaumV1 = Omit<Stammbaum, "schemaVersion" | "verlauf"> & { schemaVersion: 1; verlauf?: EintragV1[] };
-type StammbaumV2 = Omit<Stammbaum, "schemaVersion"> & { schemaVersion: 2 | 3 | 4 | 5 | 6 | 7 | 8 };
+type StammbaumV2 = Omit<Stammbaum, "schemaVersion"> & { schemaVersion: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 };
 
 /** Hebt ältere Daten auf den heutigen Aufbau. Gleiche Daten ergeben immer dasselbe Ergebnis. */
 export function migriere(alt: StammbaumV1 | StammbaumV2 | Stammbaum): Stammbaum {
@@ -34,10 +35,13 @@ export function migriere(alt: StammbaumV1 | StammbaumV2 | Stammbaum): Stammbaum 
       });
     case 7:
       // Vulgoname (8): stand bisher im Nachnamen, „Muster vlg. Hofbauer“. Was geändert wurde, steht im Verlauf.
-      return uebernimmVulgonamen({ ...alt, schemaVersion: 9 });
+      return migriere({ ...uebernimmVulgonamen({ ...alt, schemaVersion: 10 }), schemaVersion: 9 });
     case 8:
       // Höfe, Jahre zum Beruf und Vermögen (9) kamen dazu.
-      return { ...alt, schemaVersion: 9 };
+      return migriere({ ...alt, schemaVersion: 9 });
+    case 9:
+      // Hobby (10): stand bisher als eigene Zeile beim Beruf.
+      return uebernimmHobbys({ ...alt, schemaVersion: 10 });
     default:
       return alt;
   }
