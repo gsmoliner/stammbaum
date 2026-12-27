@@ -29,6 +29,8 @@ const SEITEN = {
   Lebenslinien: "./#/faecher/p_karl?art=leben",
   Herkunft: "./#/faecher/p_peter?art=herkunft",
   "Im gleichen Alter": "./#/faecher/p_peter?art=alter",
+  "Wanderung ohne Orte": "./#/faecher/p_peter?art=wanderung",
+  "Gesichter ohne Fotos": "./#/faecher/p_peter?art=gesichter",
   Namenserbe: "./#/faecher/p_peter?art=namen",
   Zeitleiste: "./#/zeitleiste/p_friedrich",
   Diashow: "./#/diashow/p_friedrich",
@@ -829,7 +831,7 @@ test("Namenserbe: von wem jemand den Namen hat, Suche und Umschalter", async ({ 
 });
 
 test("Schaubilder am Handy: Auswahl in einer Zeile, alles über den Reitern, beim Wechseln springt nichts", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "Am PC stehen alle sieben Knöpfe in der Zeile.");
+  test.skip(!isMobile, "Am PC stehen alle neun Knöpfe in der Zeile.");
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("./#/faecher/p_friedrich");
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
@@ -837,7 +839,7 @@ test("Schaubilder am Handy: Auswahl in einer Zeile, alles über den Reitern, bei
   const lage = () => kopf.evaluate((k) => JSON.stringify([...k.querySelectorAll("button, select, h1"), k].map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y, r.width, r.height].map(Math.round))));
   const anfang = await lage();
   const reiter = (await page.getByRole("navigation", { name: "Hauptmenü" }).filter({ visible: true }).boundingBox())!.y;
-  for (const name of ["Leiter", "Herkunft", "Doppelfächer", "Lebenslinien", "Im gleichen Alter", "Namen", "Fächer"]) {
+  for (const name of ["Leiter", "Herkunft", "Doppelfächer", "Lebenslinien", "Gleich alt", "Wanderung", "Gesichter", "Namen", "Fächer"]) {
     await waehleSchaubild(page, name);
     await expect.poll(lage).toBe(anfang);
     const bild = page.getByRole("group", { name: /mit der Maus oder dem Finger verschiebbar$/ });
@@ -858,7 +860,7 @@ test("Schaubilder: beim Wechseln bleiben alle Knöpfe und das Bild an ihrem Plat
     await page.setViewportSize({ width: breite, height: 860 });
     await page.goto("./#/faecher/p_friedrich");
     const knoepfe = page.getByRole("group", { name: "Darstellung" }).getByRole("button");
-    await expect(knoepfe).toHaveCount(7);
+    await expect(knoepfe).toHaveCount(9);
     const lage = () =>
       page.locator("[data-baumleiste]").evaluate((kopf) => {
         const stellen = [...kopf.querySelectorAll("button, select, h1"), kopf].map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y, r.width, r.height].map(Math.round));
@@ -889,6 +891,102 @@ test("Karte: Zeitregler zeigt, wer in einem Jahr gelebt hat, und läuft von selb
   await expect(page.getByRole("button", { name: "Abspielen" })).toBeVisible();
   await page.getByRole("button", { name: "Zeitregler" }).click();
   await expect(page.getByLabel("Zeitraum")).toBeVisible();
+});
+
+test("Wanderung: spielt ab, geht Geburt für Geburt weiter, zeigt Orte und lässt sich selbst verschieben", async ({ page }) => {
+  await page.route("https://tile.openstreetmap.org/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg'/>" }));
+  const lagen: Record<string, [number, number]> = { Musterdorf: [47, 14], Beispielbach: [47.05, 14.1], "Neustadt an der Probe": [47.4, 14.6] };
+  await page.route("https://nominatim.openstreetmap.org/**", (r) => {
+    const q = new URL(r.request().url()).searchParams.get("q")!;
+    const [lat, lon] = lagen[q] ?? [];
+    return r.fulfill({ json: lat ? [{ lat: String(lat), lon: String(lon), display_name: `${q}, Musterland` }] : [] });
+  });
+  await page.goto("./#/karte");
+  await page.getByRole("button", { name: "Orte finden" }).click();
+  await page.getByRole("button", { name: "Orte suchen" }).click();
+  await page.getByRole("button", { name: "3 Orte übernehmen" }).click({ timeout: 15_000 });
+  await page.evaluate(() => (location.hash = "#/faecher/p_peter?art=wanderung"));
+
+  const regler = page.getByRole("slider", { name: "Zeit" });
+  await expect(page.getByText("1868", { exact: true })).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Wanderung abspielen" }).click();
+  await expect.poll(async () => Number(await regler.inputValue())).toBeGreaterThan(1);
+  await expect(page.getByRole("button", { name: "Wieder mitfahren" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Anhalten" }).click();
+  await regler.press("Home");
+  const weiter = page.getByRole("button", { name: "Eine Geburt weiter" });
+  await weiter.click();
+  await expect(page.getByText("1868 in Musterdorf geboren")).toBeVisible();
+  await weiter.click();
+  await expect(page.getByText("1870 in Beispielbach geboren")).toBeVisible();
+  await page.getByRole("button", { name: "Eine Geburt zurück" }).click();
+  await expect(page.getByText("1868 in Musterdorf geboren")).toBeVisible();
+
+  await regler.press("End");
+  await expect(page.getByText("Woher Peter Muster kommt")).toBeVisible();
+  await expect(page.getByText(/^Weitester Weg: von Musterdorf nach Neustadt an der Probe/)).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Verkleinern" }).click();
+  await page.getByRole("button", { name: "Wieder mitfahren" }).click();
+  await expect(page.getByRole("button", { name: "Wieder mitfahren" })).toHaveCount(0);
+
+  // Wo genau das Dorf liegt, hängt von der Größe der Karte ab; deshalb die linke untere Hälfte abtasten.
+  const karte = page.getByRole("region", { name: "Karte mit den Wegen der Familie" });
+  const { width, height } = (await karte.boundingBox())!;
+  const dorf = page.getByRole("heading", { name: "Musterdorf" });
+  suche: for (let y = height * 0.85; y > height * 0.4; y -= 28) {
+    for (let x = 20; x < width * 0.6; x += 28) {
+      await karte.click({ position: { x, y } });
+      await page.evaluate(() => new Promise((fertig) => requestAnimationFrame(() => requestAnimationFrame(fertig))));
+      if (await dorf.isVisible()) break suche;
+    }
+  }
+  await expect(dorf).toBeVisible();
+  await expect(page.getByText(/Personen sind hier geboren/)).toBeVisible();
+  await pruefeLesbarkeit(page);
+});
+
+test("Lebenslinien: Weltgeschichte zeigt das Alter von damals und lässt sich ausschalten", async ({ page }) => {
+  await page.goto("./#/faecher/p_karl?art=leben");
+  const marke = page.getByRole("button", { name: /^Zweiter Weltkrieg/ });
+  await marke.focus();
+  await page.keyboard.press("Enter");
+  await expect(marke).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/^1939 bis 1945: .* im Bild lebten damals/)).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("switch", { name: "Weltgeschichte" }).click();
+  await expect(marke).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("switch", { name: "Weltgeschichte" })).not.toBeChecked();
+});
+
+test("Gesichter: Fotos aus zwei Generationen, zwei davon groß im Vergleich, nichts verlässt das Gerät", async ({ page }) => {
+  const fremd: string[] = [];
+  const fehler: string[] = [];
+  page.on("request", (r) => void (/^https?:/.test(r.url()) && new URL(r.url()).hostname !== "localhost" && fremd.push(r.url())));
+  page.on("pageerror", (e) => fehler.push(e.message));
+  const bild = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  for (const id of ["p_friedrich", "p_karl"]) {
+    await page.goto(`./#/person/${id}`);
+    await page.getByLabel("Foto hinzufügen").setInputFiles({ name: `${id}.png`, mimeType: "image/png", buffer: bild });
+    await expect(page.getByRole("status").filter({ hasText: "Foto hinzugefügt" }).first()).toBeAttached();
+  }
+  const gewichte = page.waitForResponse((r) => r.url().includes("tiny_face_detector") && r.ok());
+  await page.evaluate(() => (location.hash = "#/faecher/p_friedrich?art=gesichter"));
+  await gewichte;
+  await expect(page.getByText("Tippe zwei Gesichter an")).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByText("Ab hier gibt es noch keine Fotos.")).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: /^Friedrich Muster/ }).last().click();
+  await page.getByRole("button", { name: /^Karl Muster/ }).last().click();
+  const fenster = page.getByRole("dialog", { name: "Wer sieht wem ähnlich?" });
+  await expect(fenster.getByRole("img")).toHaveCount(2);
+  await pruefeLesbarkeit(page);
+  await fenster.getByRole("button", { name: "In die Mitte" }).click();
+  await expect(page).toHaveURL(/p_karl\?art=gesichter$/);
+  expect(fremd).toEqual([]);
+  expect(fehler).toEqual([]);
 });
 
 test("Offene Fragen: merken, zur Person, abhaken, wieder zeigen", async ({ page }) => {

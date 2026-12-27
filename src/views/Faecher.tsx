@@ -1,5 +1,5 @@
 import type { ZoomTransform } from "d3";
-import { useMemo, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { Leiter } from "@/components/Ahnenbilder";
 import { KNOPFREIHE, Zoomknoepfe, Zoomleiste } from "@/components/Baumteile";
@@ -9,25 +9,33 @@ import { Lebenslinien } from "@/components/Lebenslinien";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { Schaubildkopf } from "@/components/Schaubildkopf";
+import { Weltlinien, Weltmarken } from "@/components/Weltgeschichte";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Switch } from "@/components/ui/switch";
 import { druckmass, useAusschnitt } from "@/lib/ausschnitt";
 import { useBaumsicht } from "@/lib/baumsicht";
+import { schalteWeltgeschichte, useWeltgeschichte } from "@/lib/geraeteschalter";
 import { schaubildadresse, SCHAUBILDER, type Flaechenart } from "@/lib/schaubilder";
 import { useFlach, useSchmal } from "@/lib/schmal";
+import { cn } from "@/lib/utils";
 import { kurzName } from "@/model/abfragen";
 import { berechneLeiter, partnerVon } from "@/model/ahnenbilder";
 import type { Baumbild } from "@/model/baumlayout";
 import { berechneDoppelfaecher, MITTE, SPALT, type Faecherfeld } from "@/model/doppelfaecher";
 import { berechneFaecher } from "@/model/faecher";
 import { belegtext, berechneHerkunft, generationsname, herkunftsrahmen, type Station } from "@/model/herkunft";
-import { berechneLebenslinien, lebensmitte, lebensrahmen } from "@/model/lebenslinien";
+import { alsJahr, berechneLebenslinien, lebensmitte, lebensrahmen, xVon, type Lebensbild } from "@/model/lebenslinien";
 import type { Person, Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
+import { kopfhoehe, weltsatz, type Weltereignis } from "@/model/weltgeschichte";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt, useMerkzettel } from "@/stand/weg";
+import { Gesichter } from "@/views/Gesichter";
 import { ImGleichenAlter } from "@/views/ImGleichenAlter";
 import { Vornamen } from "@/views/Vornamen";
+import { Wanderung } from "@/views/Wanderung";
 
 /** Fächer: innen Bögen mit Schrift entlang der Rundung, ab dieser Generation Schrift nach außen. */
 const RADIAL_AB = 4;
@@ -49,6 +57,8 @@ export function Faecher() {
   if (!person) return <NichtGefunden />;
   if (art === "alter") return <ImGleichenAlter key={id} person={person} alter={alter} onAlter={setzeAlter} />;
   if (art === "namen") return <Vornamen key={id} person={person} />;
+  if (art === "wanderung") return <Wanderung key={id} person={person} />;
+  if (art === "gesichter") return <Gesichter key={id} person={person} />;
   return <Bild key={`${id} ${art}`} person={person} art={art} />;
 }
 
@@ -82,19 +92,39 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
   const partner = moegliche.find((p) => p.id === partnerId) ?? moegliche[0];
   const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${art}`);
   const waehle = (p: Person) => void navigiere(schaubildadresse(p.id, art));
-  const { rahmen, inhalt, mitte: gesetzt, satz, gestrichelt } = useMemo(() => zeichne(baum, person, partner, art, generationen, schmal), [baum, person, partner, art, generationen, schmal]);
+  const { rahmen, inhalt, mitte: gesetzt, satz, gestrichelt, leben } = useMemo(() => zeichne(baum, person, partner, art, generationen, schmal), [baum, person, partner, art, generationen, schmal]);
+  const welt = useWeltgeschichte() ? leben : undefined;
+  const [ereignis, setzeEreignis] = useState<Weltereignis>();
+  const leiste = useRef<SVGGElement>(null);
+  // Beim Verschieben bleiben die Beschriftungen am oberen Rand stehen.
+  const oben = useRef(-Infinity);
+  const schiebeLeiste = leben && ((sichtbar?: { y: number }) => {
+    oben.current = sichtbar?.y ?? oben.current;
+    if (leiste.current) leiste.current.style.transform = `translateY(${Math.max(0, oben.current - rahmen.y)}px)`;
+  });
   const bild = useMemo(() => {
     const mitte = gesetzt ?? (art === "faecher" ? { x: 0, y: rahmen.y / 2 } : { x: 0, y: 0 });
     return { kaesten: [], linien: [], rahmen, mitte };
   }, [rahmen, gesetzt, art]);
   const { flaeche, ebene, passeEin, vergroessere } = useAusschnitt(bild, {
     gemerkt,
+    onAusschnitt: schiebeLeiste,
     ...(schmal
       // Am Handy ist zu Beginn alles zu sehen, zum Lesen zoomt man hinein. Bei Leiter und Lebenslinien wäre so kein Name mehr zu lesen.
       ? { kleinster: 0.05, startgroesse: { leiter: 0.35, leben: 0.5 }[art as string] ?? 0, rand: 8, unten: KNOPFREIHE }
       : { kleinster: ["doppel", "leben"].includes(art) ? 0.1 : 0.2, startgroesse: ansicht.start }),
   });
+  // Beim Einschalten ist die Leiste neu und steht sonst ganz oben im Bild.
+  useLayoutEffect(() => schiebeLeiste?.());
   const zahl = { name: "Generationen", kurz: "Gen.", wahl: ansicht.generationen.wahl, wert: generationen, onWert: setzeGenerationen };
+
+  // Am Handy im Bild neben den Knöpfen zum Zoomen, darunter kostete er eine eigene Zeile.
+  const schalter = leben && (
+    <Label className={schmal ? "absolute bottom-2 left-2 h-11 rounded-full border bg-card px-3 text-base shadow-md print:hidden" : "min-h-11 text-base flach:min-h-9"}>
+      <Switch checked={!!welt} onCheckedChange={schalteWeltgeschichte} />
+      Weltgeschichte
+    </Label>
+  );
 
   return (
     <div className="flex min-h-[calc(100dvh-var(--kopfzeile)-var(--reiter))] print:min-h-0 flex-col gap-3 p-3 max-lg:gap-2 max-lg:pt-2 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:p-5 flach:gap-2 flach:p-3">
@@ -118,10 +148,13 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
             height={rahmen.hoehe}
             viewBox={`${rahmen.x} ${rahmen.y} ${rahmen.breite} ${rahmen.hoehe}`}
           >
-            {inhalt(waehle, setzeStation)}
+            {welt && <Weltlinien bild={welt} gewaehlt={ereignis} />}
+            {inhalt(waehle, setzeStation, welt && ereignis && xVon(welt, alsJahr(ereignis.von)))}
+            {welt && <Weltmarken bild={welt} gewaehlt={ereignis} onWahl={setzeEreignis} leiste={leiste} />}
           </svg>
         </div>
         {schmal ? <Zoomknoepfe vergroessere={vergroessere} passeEin={passeEin} /> : <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />}
+        {schmal && schalter}
       </div>
       {/* Unter dem Bild, damit es in jeder Ansicht an derselben Stelle beginnt. */}
       <div data-dicht={flach ? "" : undefined} className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2 flach:min-h-0 print:hidden">
@@ -130,7 +163,8 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
             {moegliche.map((p) => <NativeSelectOption key={p.id} value={p.id}>mit {kurzName(p)}</NativeSelectOption>)}
           </NativeSelect>
         )}
-        <p className="min-w-0 flex-1 text-lg leading-snug max-lg:text-base flach:text-base">{satz}{gestrichelt && " Gestrichelt: Stief-, Adoptiv- oder Pflegeeltern."}</p>
+        {!schmal && schalter}
+        <p className={cn("min-w-0 flex-1 text-lg leading-snug max-lg:text-base flach:text-base", leben && "h-[2lh] overflow-y-auto max-lg:h-[3lh]")}>{welt && ereignis ? weltsatz(welt, ereignis) : satz}{gestrichelt && " Gestrichelt: Stief-, Adoptiv- oder Pflegeeltern."}</p>
       </div>
       <Stationsliste station={station} onZu={() => setzeStation(undefined)} />
     </div>
@@ -158,12 +192,14 @@ type Waehle = (p: Person) => void;
 
 interface Zeichnung {
   rahmen: Baumbild["rahmen"];
-  inhalt: (waehle: Waehle, zeigeStation: (s: Station) => void) => ReactNode;
+  inhalt: (waehle: Waehle, zeigeStation: (s: Station) => void, marke?: number) => ReactNode;
   mitte?: Baumbild["mitte"];
   /** Ein Satz unter dem Bild, der sagt, was es zeigt. */
   satz: string;
   /** Jemand ist nicht leiblich verbunden und gestrichelt gezeichnet. */
   gestrichelt?: boolean;
+  /** Nur bei den Lebenslinien: worauf die Weltgeschichte liegt. */
+  leben?: Lebensbild;
 }
 
 function zeichne(baum: Stammbaum, person: Person, partner: Person | undefined, art: Flaechenart, generationen: number, schmal: boolean): Zeichnung {
@@ -176,7 +212,10 @@ function zeichne(baum: Stammbaum, person: Person, partner: Person | undefined, a
       da && andere.length > 0 && `Zur selben Zeit wie ${person.vorname || kurzName(person)} haben ${gemeinsam} von ${andere.length} gelebt, die übrigen sind blasser.`,
       bild.ohneJahr > 0 && `${bild.ohneJahr === 1 ? "1 Person fehlt" : `${bild.ohneJahr} Personen fehlen`}, weil keine Jahreszahl eingetragen ist.`,
     ].filter(Boolean).join(" ");
-    return { rahmen: lebensrahmen(bild), mitte: lebensmitte(bild), satz, gestrichelt: bild.abstammung.some((a) => a.gestrichelt), inhalt: (waehle) => <Lebenslinien bild={bild} onWahl={waehle} /> };
+    const rahmen = lebensrahmen(bild);
+    // Der Platz für die Weltgeschichte bleibt auch, wenn sie ausgeschaltet ist, sonst spränge das Bild beim Umschalten.
+    const kopf = kopfhoehe(bild);
+    return { rahmen: { ...rahmen, y: -kopf, hoehe: rahmen.hoehe + kopf }, mitte: lebensmitte(bild), leben: bild, satz, gestrichelt: bild.abstammung.some((a) => a.gestrichelt), inhalt: (waehle, _, marke) => <Lebenslinien bild={bild} onWahl={waehle} marke={marke} /> };
   }
   if (art === "herkunft") {
     const bild = berechneHerkunft(baum, person, generationen);

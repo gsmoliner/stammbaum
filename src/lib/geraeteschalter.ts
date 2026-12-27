@@ -42,3 +42,6 @@ export const { schalte: schalteMitVerwandten, useAn: useMitVerwandten } = erstel
 
 /** Ob im Baum und in den Schaubildern zu sehen ist, wer Stief-, Adoptiv- oder Pflegeeltern hat. */
 export const { schalte: schalteElternangaben, useAn: useElternangaben } = erstelleSchalter("elternangaben", true);
+
+/** Ob in den Lebenslinien steht, was damals in der Welt geschah. */
+export const { schalte: schalteWeltgeschichte, useAn: useWeltgeschichte } = erstelleSchalter("weltgeschichte", true);

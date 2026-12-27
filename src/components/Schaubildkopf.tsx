@@ -109,7 +109,7 @@ function Schaubildwahl({ art, onWahl }: { art: Art; onWahl: (art: Art) => void }
         <DialogContent className="p-4">
           <DialogHeader className="pr-10 text-left">
             <DialogTitle className="text-2xl">Schaubild wählen</DialogTitle>
-            <DialogDescription className="sr-only">Acht Arten, dieselbe Familie zu zeigen.</DialogDescription>
+            <DialogDescription className="sr-only">Neun Arten, dieselbe Familie zu zeigen.</DialogDescription>
           </DialogHeader>
           <div role="group" aria-label="Darstellung" className="grid grid-cols-2 gap-2">
             {SCHAUBILDER.map(({ art: a, name: n, Symbol: S }) => (
