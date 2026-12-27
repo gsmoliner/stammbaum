@@ -1,12 +1,11 @@
-import { Plus, Trash2, X } from "lucide-react";
-import { Fragment, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight, Plus, Trash2, X } from "lucide-react";
+import { Fragment, useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
 import { useBlocker, useNavigate, useParams, useSearchParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { DatumFeld } from "@/components/DatumFeld";
 import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { GeschlechtWahl } from "@/components/PersonHinzufuegen";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,9 +23,9 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useAblauf } from "@/lib/nutzung";
-import { useFlach } from "@/lib/schmal";
+import { useFlach, useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
-import { alleOrte, EREIGNIS_NAMEN, kurzName, vollerName } from "@/model/abfragen";
+import { alleKinderVon, alleOrte, elternVon, EREIGNIS_NAMEN, familienVon, kurzName, vollerName } from "@/model/abfragen";
 import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { pruefeLink } from "@/model/kirchenbuch";
@@ -34,7 +33,7 @@ import { offeneHochzeiten, trageHeiratEin } from "@/model/heirat";
 import { ANLAESSE } from "@/model/namen";
 import { hofnamen } from "@/model/hoefe";
 import { ohneVlg } from "@/model/vulgo";
-import type { Ereignis, EreignisArt, Kirchenbucheintrag, Namensaenderung, NamensAnlass, Person } from "@/model/typen";
+import type { Ereignis, EreignisArt, Kirchenbucheintrag, Namensaenderung, NamensAnlass, Person, Stammbaum } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 import { schritteHinaus, useWeg } from "@/stand/weg";
 
@@ -79,8 +78,8 @@ function ausPerson(p: Person): Formular {
     ...(rest.alter && { alter: rest.alter.replace(/^(\d+)\s*y$/, "$1") }),
     datumText: datum?.text ?? "",
   });
-  // Die üblichen Ereignisse immer anbieten; leer gebliebene fallen beim Speichern wieder weg.
-  const fehlende = FESTE.filter((art) => !p.ereignisse.some((e) => e.art === art));
+  // Nach der Geburt wird immer gefragt, die übrigen Ereignisse sind Knöpfe. Leer Gebliebenes fällt beim Speichern weg.
+  const geburt: Zeile[] = p.ereignisse.some((e) => e.art === "geburt") ? [] : [{ id: neueId("e"), art: "geburt", datumText: "" }];
   return {
     person: {
       titel: p.titel ?? "",
@@ -103,7 +102,7 @@ function ausPerson(p: Person): Formular {
     weitereNamen: (p.weitereNamen ?? []).join(", "),
     namen: (p.namen ?? []).map(namenszeile),
     kirchenbuch: (p.kirchenbuch ?? []).map((k) => ({ titel: "", ...k })),
-    ereignisse: [...p.ereignisse.map(zeile), ...fehlende.map((art) => ({ id: neueId("e"), art, datumText: "" }))],
+    ereignisse: [...p.ereignisse.map(zeile), ...geburt],
   };
 }
 
@@ -164,7 +163,7 @@ export function Bearbeiten() {
 function PersonFormular({ person }: { person: Person }) {
   const { baum, aendere } = useStand();
   const navigiere = useNavigate();
-  const [suche] = useSearchParams();
+  const [suche, setzeSuche] = useSearchParams();
   const id = useId();
   const fertig = useAblauf("Person bearbeiten");
   const [anfang, setzeAnfang] = useState(() => ausPerson(person));
@@ -175,7 +174,11 @@ function PersonFormular({ person }: { person: Person }) {
     setzeAnfang((f) => zieheNach(f, namen, person.namen));
     setzeForm((f) => zieheNach(f, namen, person.namen));
   }
-  const [offen, setzeOffen] = useState(() => ["name", ...(person.namen ? ["namen"] : []), "leben", ...(person.kirchenbuch ? ["kirchenbuch"] : []), suche.get("abschnitt") ?? "geschichte"]);
+  const schmal = useSchmal();
+  const gesucht = TEILE.find(([wert]) => wert === suche.get("abschnitt"))?.[0];
+  /** Am Handy kommt zuerst die Liste, am PC steht sie immer daneben. */
+  const abschnitt = gesucht ?? (schmal ? undefined : "name");
+  const [neuesEreignis, setzeNeuesEreignis] = useState("");
   const [loeschen, setzeLoeschen] = useState(false);
   const [abbruch, setzeAbbruch] = useState(false);
   const [fehler, setzeFehler] = useState("");
@@ -210,31 +213,28 @@ function PersonFormular({ person }: { person: Person }) {
     </Feld>
   );
   const flach = useFlach();
-  /** Erst nach dem Aufklappen, vorher wäre die Seite für die letzten Teile noch zu kurz. */
-  const rolle = (wert: string, insFeld = false) =>
-    void requestAnimationFrame(() => {
-      const teil = document.querySelector<HTMLElement>(`[data-teil="${wert}"]`);
-      if (!teil) return;
-      void Promise.allSettled(teil.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => {
-        teil.scrollIntoView({ block: "start" });
-        const feld = insFeld && teil.querySelector("textarea");
-        if (!feld) return teil.querySelector("button")?.focus({ preventScroll: true });
-        // Weitergeschrieben wird am Ende.
-        feld.focus({ preventScroll: true });
-        feld.setSelectionRange(feld.value.length, feld.value.length);
-        feld.scrollTop = feld.scrollHeight;
-      });
-    });
-  const springe = (wert: string) => {
-    setzeOffen((o) => [...new Set([...o, wert])]);
-    rolle(wert);
-  };
-  const gesucht = suche.get("abschnitt");
-  useEffect(() => {
-    if (gesucht) rolle(gesucht, gesucht === "geschichte");
-    // Nur beim Öffnen, sonst spränge die Seite beim Schreiben.
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const weg = useWeg();
+  // Am Handy führt „Zurück“ des Geräts so vom Abschnitt zur Liste. Das Formular selbst bleibt dabei stehen.
+  const zeige = (wert: Abschnitt) => setzeSuche({ abschnitt: wert }, { replace: !schmal || !!gesucht });
+  const zurListe = () => {
+    const [pfad, frage] = weg.halte[weg.stelle - 1]?.pfad.split("?") ?? [];
+    if (pfad === `/person/${person.id}/bearbeiten` && !frage) void navigiere(-1);
+    else setzeSuche({}, { replace: true });
+  };
+  const kopf = useRef<HTMLHeadingElement>(null);
+  const geschichte = useRef<HTMLTextAreaElement>(null);
+  const beimOeffnen = useRef(true);
+  useEffect(() => {
+    const feld = beimOeffnen.current && gesucht === "geschichte" && geschichte.current;
+    beimOeffnen.current = false;
+    if (feld) {
+      // Weitergeschrieben wird am Ende.
+      feld.focus({ preventScroll: true });
+      feld.setSelectionRange(feld.value.length, feld.value.length);
+      feld.scrollTop = feld.scrollHeight;
+      feld.scrollIntoView({ block: "nearest" });
+    } else if (gesucht && schmal) kopf.current?.focus({ preventScroll: true });
+  }, [gesucht, schmal]);
   // Zurück statt weiter, damit das Formular nicht im Verlauf zwischen den Seiten steht.
   const zurueck = () => {
     const schritte = schritteHinaus(weg);
@@ -250,24 +250,26 @@ function PersonFormular({ person }: { person: Person }) {
     return hochzeiten.offen.some((h) => h.familieId === id) ? id : "";
   };
 
-  /** `false`, wenn noch etwas fehlt; die Meldung steht dann beim Feld. */
-  const sichere = (): boolean => {
-    const fehlt = (abschnitt: string) => {
-      springe(abschnitt);
-      return false;
-    };
+  /** Der Abschnitt, in dem noch etwas fehlt; die Meldung steht dann dort. */
+  const pruefe = (): Abschnitt | undefined => {
+    setzeFehler("");
+    setzeFehlerNamen("");
+    setzeFehlerKirchenbuch("");
     if (!form.person.vorname.trim() && !form.person.nachname.trim()) {
       setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
-      return fehlt("name");
+      return "name";
     }
     if (form.namen.some((n) => !n.name.trim() && (n.anlass || n.datumText.trim()))) {
       setzeFehlerNamen("Bitte den neuen Namen eingeben oder die Zeile entfernen.");
-      return fehlt("namen");
+      return "namen";
     }
     if (form.kirchenbuch.some((k) => (k.link.trim() || k.titel.trim()) && !pruefeLink(k.link))) {
       setzeFehlerKirchenbuch("Bitte bei jedem Eintrag die ganze Internetadresse einfügen, zum Beispiel https://data.matricula-online.eu/…, oder ihn entfernen.");
-      return fehlt("kirchenbuch");
+      return "kirchenbuch";
     }
+    return undefined;
+  };
+  const sichere = () => {
     if (geaendert) {
       aendere("Gespeichert", (stand, urheber) =>
         // Verwandte können inzwischen ergänzt worden sein, daher vom aktuellen Stand ausgehen.
@@ -279,11 +281,13 @@ function PersonFormular({ person }: { person: Person }) {
     }
     fertig();
     darfWeg.current = true;
-    return true;
   };
   const speichere = (e: FormEvent) => {
     e.preventDefault();
-    if (sichere()) zurueck();
+    const fehlt = pruefe();
+    if (fehlt) return zeige(fehlt);
+    sichere();
+    zurueck();
   };
   const bleibe = () => {
     setzeAbbruch(false);
@@ -295,17 +299,36 @@ function PersonFormular({ person }: { person: Person }) {
   // Ein Tippfehler ergäbe sonst unbemerkt einen zweiten Hof.
   const vulgoname = ohneVlg(form.person.vulgoname);
   const neuerHof = vulgoname && !hoefe.includes(vulgoname) ? vulgoname : "";
+  const fuegeHinzu = (art: EreignisArt) => {
+    const neu = neueId("e");
+    setzeForm((f) => ({ ...f, ereignisse: [...f.ereignisse, { id: neu, art, datumText: "" }] }));
+    setzeNeuesEreignis(neu);
+  };
   const zeilen = [...form.ereignisse].sort((a, b) => reihenfolge.indexOf(a.art) - reihenfolge.indexOf(b.art));
 
   return (
-    <form onSubmit={speichere} noValidate data-dicht className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-6 sm:px-8 lg:max-w-5xl lg:pt-5 flach:max-w-6xl flach:pt-3">
-      <h1 className="text-3xl leading-tight font-semibold sm:text-4xl lg:text-3xl flach:text-2xl">{vollerName(person)} bearbeiten</h1>
-      {flach && <Sprungleiste onSprung={springe} />}
+    <form onSubmit={speichere} noValidate data-dicht className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-6 sm:px-8 lg:max-w-6xl lg:pt-5 flach:pt-3">
+      <h1 className="text-2xl leading-tight font-semibold sm:text-3xl flach:text-2xl">{vollerName(person)} bearbeiten</h1>
 
-      <Accordion type="multiple" value={offen} onValueChange={setzeOffen} className="mt-6 mb-8 grid gap-4 lg:mt-3 lg:mb-4 lg:gap-2.5 flach:mt-1 flach:gap-2">
-        <Teil wert="name" titel="Name">
+      <div className="mt-4 mb-6 grid items-start gap-4 lg:mt-3 lg:mb-4 lg:grid-cols-[15rem_minmax(0,1fr)] flach:mt-2 flach:mb-2">
+        {!(schmal && abschnitt) && (
+          <div className="lg:sticky lg:top-[calc(var(--wegleiste)+0.75rem)]">
+            <Abschnittsliste aktiv={abschnitt} kurz={kurzfassung(form, person, baum)} onWahl={zeige} />
+            <Button type="button" variant="ghost" className="mt-2 text-destructive hover:text-destructive" onClick={() => setzeLoeschen(true)}>
+              <Trash2 aria-hidden="true" />
+              Person löschen
+            </Button>
+          </div>
+        )}
+        {schmal && abschnitt && (
+          <Button type="button" variant="ghost" className="sticky top-(--kopfzeile) z-10 -ml-2 justify-self-start rounded-t-none bg-background px-2 text-primary" onClick={zurListe}>
+            <ChevronLeft aria-hidden="true" />
+            Alle Abschnitte
+          </Button>
+        )}
+        <Teil wert="name" aktiv={abschnitt} kopf={kopf}>
           {fehler && <p role="alert" className="mb-4 text-destructive">{fehler}</p>}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3">
             {text("vorname", "Vorname")}
             {text("nachname", "Nachname")}
             <Feld id={`${id}-vulgoname`} beschriftung="Vulgoname (Hofname)" hinweis="Ordnet die Person dem Hof zu. Ohne „vlg.“, zum Beispiel: Lindenhofer" schwebt={!neuerHof}>
@@ -330,7 +353,7 @@ function PersonFormular({ person }: { person: Person }) {
                 autoComplete="off"
               />
             </Feld>
-            <div className="contents lg:grid lg:grid-cols-[2fr_3fr] lg:gap-4">
+            <div className="contents">
               {text("titel", "Titel")}
               <Feld id={`${id}-geschlecht`} beschriftung="Geschlecht">
                 <GeschlechtWahl id={`${id}-geschlecht`} wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
@@ -339,7 +362,7 @@ function PersonFormular({ person }: { person: Person }) {
           </div>
         </Teil>
 
-        <Teil wert="namen" titel="Namensänderungen">
+        <Teil wert="namen" aktiv={abschnitt} kopf={kopf}>
           {fehlerNamen && <p role="alert" className="mb-4 text-destructive">{fehlerNamen}</p>}
           <div className="grid gap-6 lg:gap-4">
             <p className="leading-snug text-muted-foreground">
@@ -369,7 +392,7 @@ function PersonFormular({ person }: { person: Person }) {
           </div>
         </Teil>
 
-        <Teil wert="leben" titel="Leben">
+        <Teil wert="leben" aktiv={abschnitt} kopf={kopf}>
           <datalist id={`${id}-orte`}>{alleOrte(baum).map((o) => <option key={o} value={o} />)}</datalist>
           <div className="grid gap-6 lg:gap-4">
             {zeilen.map((e) => (
@@ -377,6 +400,7 @@ function PersonFormular({ person }: { person: Person }) {
                 key={e.id}
                 zeile={e}
                 orteId={`${id}-orte`}
+                fokus={e.id === neuesEreignis}
                 onAendern={(felder) => setzeEreignis(e.id, felder)}
                 onEntfernen={
                   FESTE.includes(e.art)
@@ -385,19 +409,24 @@ function PersonFormular({ person }: { person: Person }) {
                 }
               />
             ))}
-            <Button
-              type="button"
-              variant="outline"
-              className="justify-self-start border-dashed border-input bg-card"
-              data-einmal
-              onClick={() =>
-                setzeForm((f) => ({ ...f, ereignisse: [...f.ereignisse, { id: neueId("e"), art: "wohnort", datumText: "" }] }))
-              }
-            >
-              <Plus aria-hidden="true" />
-              Weiteres Ereignis
-            </Button>
-            <div className="grid gap-4 border-t pt-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-3 lg:pt-4 flach:gap-y-2 flach:pt-3">
+            <div className="flex flex-wrap gap-2">
+              {FESTE.filter((art) => !form.ereignisse.some((e) => e.art === art)).map((art) => (
+                <Button key={art} type="button" variant="outline" className="border-dashed border-input bg-card" data-einmal onClick={() => fuegeHinzu(art)}>
+                  <Plus aria-hidden="true" />
+                  {EREIGNIS_NAMEN[art]}
+                </Button>
+              ))}
+              <Button type="button" variant="outline" className="border-dashed border-input bg-card" data-einmal onClick={() => fuegeHinzu("wohnort")}>
+                <Plus aria-hidden="true" />
+                Weiteres Ereignis
+              </Button>
+            </div>
+          </div>
+        </Teil>
+
+        <Teil wert="beruf" aktiv={abschnitt} kopf={kopf}>
+          <div>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3">
               {text("beruf", "Beruf")}
               <div className="grid grid-cols-2 gap-4">
                 {text("berufVon", "Beruf von")}
@@ -418,14 +447,14 @@ function PersonFormular({ person }: { person: Person }) {
           </div>
         </Teil>
 
-        <Teil wert="kirchenbuch" titel="Kirchenbuch">
+        <Teil wert="kirchenbuch" aktiv={abschnitt} kopf={kopf}>
           {fehlerKirchenbuch && <p role="alert" className="mb-4 text-destructive">{fehlerKirchenbuch}</p>}
           <div className="grid gap-6 lg:gap-4">
             <p className="leading-snug text-muted-foreground">
               Links zu Seiten im Kirchenbuch, etwa bei Matricula: für Taufe, Hochzeit oder Tod. Bei Verstorbenen sehen auch Gäste den Link und die Bezeichnung.
             </p>
             {form.kirchenbuch.map((k, i) => (
-              <fieldset key={k.id} className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-3 lg:pt-3">
+              <fieldset key={k.id} className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3 lg:pt-3">
                 <legend className="sr-only">Kirchenbuch {i + 1}</legend>
                 <Feld id={`${id}-${k.id}-link`} beschriftung="Link" className="sm:col-span-2">
                   <Input id={`${id}-${k.id}-link`} type="url" inputMode="url" value={k.link} onChange={(e) => setzeKirchenbuch(k.id, { link: e.target.value })} autoComplete="off" />
@@ -457,9 +486,10 @@ function PersonFormular({ person }: { person: Person }) {
           </div>
         </Teil>
 
-        <Teil wert="geschichte" titel="Geschichte">
+        <Teil wert="geschichte" aktiv={abschnitt} kopf={kopf}>
           <Feld id={`${id}-notiz`} beschriftung="Lebensgeschichte" hinweis="Eine Leerzeile beginnt einen neuen Absatz. Gäste sehen Änderungen erst, wenn du sie unter „Familien-Link“ freigibst.">
             <Textarea
+              ref={geschichte}
               id={`${id}-notiz`}
               aria-describedby={`${id}-notiz-hinweis`}
               value={form.person.notiz}
@@ -469,15 +499,15 @@ function PersonFormular({ person }: { person: Person }) {
           </Feld>
         </Teil>
 
-        <Teil wert="familie" titel="Familie">
+        <Teil wert="familie" aktiv={abschnitt} kopf={kopf} sofort>
           <Angehoerige person={person} />
         </Teil>
 
-        <Teil wert="fotos" titel="Fotos">
+        <Teil wert="fotos" aktiv={abschnitt} kopf={kopf} sofort>
           <Fotoleiste person={person} />
         </Teil>
 
-        <Teil wert="vertraulich" titel="Vertrauliches und Gäste">
+        <Teil wert="vertraulich" aktiv={abschnitt} kopf={kopf}>
           <div className="grid gap-5 lg:gap-4">
             <div>
               <div className="flex min-h-11 items-center gap-3">
@@ -496,12 +526,7 @@ function PersonFormular({ person }: { person: Person }) {
             </Feld>
           </div>
         </Teil>
-      </Accordion>
-
-      <Button type="button" variant="ghost" className="mb-8 self-start text-destructive lg:mb-4 hover:text-destructive" onClick={() => setzeLoeschen(true)}>
-        <Trash2 aria-hidden="true" />
-        Person löschen
-      </Button>
+      </div>
 
       <div className="sticky bottom-(--reiter) z-10 -mx-4 mt-auto flex gap-2 border-t bg-background px-4 py-3 max-sm:*:flex-1 sm:-mx-8 sm:px-8 lg:bottom-0 lg:py-2">
         <Button type="submit" size="lg">Speichern</Button>
@@ -513,7 +538,12 @@ function PersonFormular({ person }: { person: Person }) {
         titel="Änderungen speichern?"
         text="Du hast etwas geändert, aber noch nicht gespeichert."
         onSpeichern={() => {
-          if (!sichere()) return bleibe();
+          const fehlt = pruefe();
+          if (fehlt) {
+            bleibe();
+            return zeige(fehlt);
+          }
+          sichere();
           if (sperre.state === "blocked") return sperre.proceed();
           zurueck();
         }}
@@ -543,26 +573,82 @@ function PersonFormular({ person }: { person: Person }) {
   );
 }
 
-const TEILE = [["name", "Name"], ["namen", "Namensänderungen"], ["leben", "Leben"], ["kirchenbuch", "Kirchenbuch"], ["geschichte", "Geschichte"], ["familie", "Familie"], ["fotos", "Fotos"], ["vertraulich", "Vertrauliches und Gäste"]] as const;
+const TEILE = [
+  ["name", "Name"], ["leben", "Leben"], ["familie", "Familie"], ["geschichte", "Geschichte"], ["fotos", "Fotos"], ["beruf", "Beruf und Hobby"],
+  ["namen", "Namensänderungen"], ["kirchenbuch", "Kirchenbuch"], ["vertraulich", "Vertrauliches und Gäste"],
+] as const;
+type Abschnitt = (typeof TEILE)[number][0];
 
-/** Nur bei wenig Höhe: Dort ist das Formular mehrere Bildschirme lang. */
-function Sprungleiste({ onSprung }: { onSprung: (wert: string) => void }) {
+const anzahl = (n: number, eines: string, mehrere: string) => (n ? `${n} ${n === 1 ? eines : mehrere}` : "");
+
+/** Was in jedem Abschnitt schon steht, damit man nicht hineinschauen muss. */
+function kurzfassung(f: Formular, person: Person, baum: Stammbaum): Record<Abschnitt, string> {
+  const p = f.person;
+  const familien = familienVon(baum, person);
+  const gefuellt = ({ id, art, ...rest }: Zeile) => person.ereignisse.some((e) => e.id === id) || (!!art && Object.values(rest).some((wert) => wert?.trim()));
+  const ereignisse = f.ereignisse.filter(gefuellt).map((e) => EREIGNIS_NAMEN[e.art]);
+  return {
+    name: [p.vorname, p.nachname].join(" ").trim(),
+    leben: [...new Set(ereignisse)].join(", "),
+    familie: [
+      anzahl(elternVon(baum, person).length, "Elternteil", "Eltern"),
+      anzahl(familien.filter((x) => x.partner1Id && x.partner2Id).length, "Partner/in", "Partner"),
+      anzahl(new Set(familien.flatMap((x) => alleKinderVon(baum, x).map((k) => k.id))).size, "Kind", "Kinder"),
+    ].filter(Boolean).join(", "),
+    geschichte: p.notiz.trim().slice(0, 60),
+    fotos: anzahl(person.medienIds.length, "Foto", "Fotos"),
+    beruf: [p.beruf, p.hobby, p.ausbildung, p.religion].map((t) => t.trim()).filter(Boolean).join(", "),
+    namen: f.namen.map((n) => n.name.trim()).filter(Boolean).join(", "),
+    kirchenbuch: anzahl(f.kirchenbuch.filter((k) => k.link.trim()).length, "Link", "Links"),
+    vertraulich: [!f.sichtbar && "Für Gäste verborgen", p.vertraulich.trim() && "Notiz", p.vermoegen.trim() && "Vermögen"].filter(Boolean).join(", "),
+  };
+}
+
+function Abschnittsliste({ aktiv, kurz, onWahl }: { aktiv?: Abschnitt; kurz: Record<Abschnitt, string>; onWahl: (wert: Abschnitt) => void }) {
+  const id = useId();
   return (
-    <nav aria-label="Abschnitte" className="sticky top-(--wegleiste) z-10 -mx-8 mt-1 flex flex-wrap gap-x-1 bg-background px-7 py-1">
+    <nav aria-label="Abschnitte" className="grid divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
       {TEILE.map(([wert, name]) => (
-        <Button key={wert} type="button" variant="ghost" className="px-2.5 text-primary" onClick={() => onSprung(wert)}>{name}</Button>
+        <button
+          key={wert}
+          type="button"
+          data-knopf={name}
+          aria-describedby={`${id}-${wert}`}
+          aria-current={wert === aktiv ? "true" : undefined}
+          onClick={() => onWahl(wert)}
+          className="group flex min-h-14 min-w-0 cursor-pointer items-center gap-2 px-4 py-1.5 text-left leading-snug outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset aria-[current]:bg-primary aria-[current]:text-primary-foreground dicht:min-h-0 dicht:px-3 flach:py-1"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{name}</span>
+            <span id={`${id}-${wert}`} aria-hidden="true" className="block truncate text-muted-foreground group-aria-[current]:text-primary-foreground">{kurz[wert] || "Noch leer"}</span>
+          </span>
+          <ChevronRight aria-hidden="true" className="size-5 shrink-0 lg:hidden" />
+        </button>
       ))}
     </nav>
   );
 }
 
-function Teil({ wert, titel, children }: { wert: string; titel: string; children: ReactNode }) {
+interface TeilProps {
+  wert: Abschnitt;
+  aktiv?: Abschnitt;
+  kopf: Ref<HTMLHeadingElement>;
+  /** Hier wird jede Änderung gleich gespeichert, nicht erst mit dem Formular. */
+  sofort?: boolean;
+  children: ReactNode;
+}
+
+function Teil({ wert, aktiv, kopf, sofort, children }: TeilProps) {
+  if (wert !== aktiv) return null;
+  const titel = TEILE.find(([w]) => w === wert)![1];
   return (
-    <AccordionItem value={wert} data-teil={wert} className="rounded-xl border bg-card px-5 shadow-sm last:border-b scroll-mt-[calc(var(--kopfzeile)+0.75rem)] lg:scroll-mt-[calc(var(--wegleiste)+0.75rem)] flach:scroll-mt-[calc(var(--wegleiste)+3.25rem)] flach:px-4">
-      <AccordionTrigger className="lg:py-2.5 lg:text-lg flach:py-2">{titel}</AccordionTrigger>
-      {/* Seitlicher Rand, damit der Fokusrahmen der Felder nicht abgeschnitten wird. */}
-      <AccordionContent className="px-1 pt-1 pb-5 lg:pt-0.5 lg:pb-4 flach:pb-3">{children}</AccordionContent>
-    </AccordionItem>
+    <section aria-label={titel} className="min-w-0 rounded-xl border bg-card p-5 shadow-sm flach:px-4 flach:py-3">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 flach:mb-2">
+        <h2 ref={kopf} tabIndex={-1} className="text-xl font-semibold outline-none lg:text-lg">{titel}</h2>
+        {sofort && <p className="text-muted-foreground">Wird sofort gespeichert</p>}
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -609,7 +695,7 @@ interface NamensfelderProps {
 function Namensfelder({ nummer, zeile, hochzeiten, hochzeit, onAendern, onEntfernen }: NamensfelderProps) {
   const id = useId();
   return (
-    <fieldset className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-3 lg:pt-3">
+    <fieldset className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3 lg:pt-3">
       <legend className="sr-only">Namensänderung {nummer}</legend>
       <Feld id={`${id}-name`} beschriftung="Neuer Nachname">
         <Input id={`${id}-name`} value={zeile.name} onChange={(e) => onAendern({ name: e.target.value })} autoComplete="off" />
@@ -664,15 +750,21 @@ const SELTENE_NAMEN: Record<Selten, string> = {
 interface EreignisProps {
   zeile: Zeile;
   orteId: string;
+  /** Eben hinzugefügt: gleich hineinschreiben. */
+  fokus: boolean;
   onAendern: (felder: Partial<Zeile>) => void;
   onEntfernen?: () => void;
 }
 
-function EreignisFelder({ zeile, orteId, onAendern, onEntfernen }: EreignisProps) {
+function EreignisFelder({ zeile, orteId, fokus, onAendern, onEntfernen }: EreignisProps) {
   const id = useId();
   const selten = SELTENE[zeile.art] ?? [];
   const [mehr, setzeMehr] = useState(() => selten.some((s) => zeile[s]));
   const name = EREIGNIS_NAMEN[zeile.art];
+  const rahmen = useRef<HTMLFieldSetElement>(null);
+  useEffect(() => {
+    if (fokus) rahmen.current?.querySelector<HTMLElement>("select, input")?.focus();
+  }, [fokus]);
   const feld = (schluessel: Freitext, beschriftung: string, liste?: string, art = "text") => (
     <Feld id={`${id}-${schluessel}`} beschriftung={beschriftung}>
       <Input
@@ -686,11 +778,10 @@ function EreignisFelder({ zeile, orteId, onAendern, onEntfernen }: EreignisProps
     </Feld>
   );
   return (
-    <fieldset className="grid min-w-0 gap-4 border-t pt-4 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-2 lg:pt-3 flach:relative flach:min-h-17 flach:pl-38 flach:pt-2">
-      {/* Bei wenig Höhe links neben den Feldern statt darüber. */}
-      <legend className="float-left mb-1 font-serif text-lg font-semibold sm:col-span-2 flach:absolute flach:left-0">{name}</legend>
+    <fieldset ref={rahmen} className="grid min-w-0 gap-4 border-t pt-4 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-2 lg:pt-3">
+      <legend className="float-left mb-1 font-serif text-lg font-semibold sm:col-span-full">{name}</legend>
       {onEntfernen && (
-        <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-1 lg:col-start-1 lg:self-start">
+        <div className="flex items-end gap-2 sm:col-span-2 xl:self-start">
           <div className="grid flex-1 gap-1.5">
             <Label htmlFor={`${id}-art`}>Art</Label>
             <NativeSelect id={`${id}-art`} value={zeile.art} onChange={(e) => onAendern({ art: e.target.value as EreignisArt })}>
@@ -714,7 +805,7 @@ function EreignisFelder({ zeile, orteId, onAendern, onEntfernen }: EreignisProps
             </Fragment>
           ))
         : selten.length > 0 && (
-            <Button type="button" variant="ghost" className="justify-self-start px-2 text-primary lg:col-start-3 lg:row-start-1 lg:justify-self-end flach:absolute flach:top-9 flach:-left-2 flach:col-start-auto flach:row-start-auto" onClick={() => setzeMehr(true)}>
+            <Button type="button" variant="ghost" className="justify-self-start px-2 text-primary xl:self-end" onClick={() => setzeMehr(true)}>
               <Plus aria-hidden="true" />
               Mehr Angaben<span className="sr-only"> zu {name}</span>
             </Button>
