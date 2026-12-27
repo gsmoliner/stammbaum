@@ -8,6 +8,7 @@ import { Bildnis } from "@/components/Bildnis";
 import { Datenluecken } from "@/components/Datenluecken";
 import { Elternwahl } from "@/components/Elternwahl";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
+import { Kurzhinweise } from "@/components/Kurzhinweise";
 import { VorschlagDialog, Vorschlagsinhalt } from "@/components/Lueckenvorschlag";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { ImBaumHinzufuegen } from "@/components/ImBaumHinzufuegen";
@@ -116,6 +117,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
       ) : (
         <div className="mb-5"><Baumleiste aktiv="familie" person={person}><Elternwahl leiste /></Baumleiste></div>
       )}
+      <Kurzhinweise ansicht="familie" className="mx-auto mb-4 max-w-xl" />
       <Wegzeile />
       {/* Am PC stehen die Geschwister rechts neben der Person. Die letzte Zeile nimmt auf, was dort länger ist. */}
       <div

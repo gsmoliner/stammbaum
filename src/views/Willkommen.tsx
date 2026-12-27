@@ -5,7 +5,7 @@ import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import type { Hinweis } from "@/gedcom/import";
 import { leererStammbaum } from "@/model/leer";
-import { STANDARDTITEL } from "@/model/titel";
+import { NEUER_TITEL } from "@/model/titel";
 import type { Stammbaum } from "@/model/typen";
 import type { Fotos } from "@/speicher/fotos";
 import { Einlesen } from "@/views/Einlesen";
@@ -51,22 +51,22 @@ export function Willkommen({ onBeginn, onBeispiel, onAnmelden, wartet, email, fe
             {wartet ? "Bitte warten …" : "Mit Google anmelden"}
           </Button>
         )}
-        <Button size="lg" variant={email ? "default" : "outline"} className={email ? undefined : "border-input bg-card"} onClick={() => setzeEinlesen("winahnen")}>
+        <Button
+          size="lg"
+          variant={email ? "default" : "outline"}
+          className={email ? undefined : "border-input bg-card"}
+          onClick={() => onBeginn(leererStammbaum(NEUER_TITEL, new Date().toISOString()), [])}
+        >
+          <Plus aria-hidden="true" />
+          Leer beginnen
+        </Button>
+        <Button size="lg" variant="outline" className="border-input bg-card" onClick={() => setzeEinlesen("winahnen")}>
           <FileInput aria-hidden="true" />
           Aus WinAhnen einlesen
         </Button>
         <Button size="lg" variant="outline" className="border-input bg-card" onClick={() => setzeEinlesen("sicherung")}>
           <ArchiveRestore aria-hidden="true" />
           Sicherung zurückspielen
-        </Button>
-        <Button
-          size="lg"
-          variant="outline"
-          className="border-input bg-card"
-          onClick={() => onBeginn(leererStammbaum(STANDARDTITEL, new Date().toISOString()), [])}
-        >
-          <Plus aria-hidden="true" />
-          Leer beginnen
         </Button>
         <Button size="lg" variant="outline" className="border-input bg-card" onClick={onBeispiel}>
           <Eye aria-hidden="true" />

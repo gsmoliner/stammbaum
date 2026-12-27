@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
 import { AeltesteKarte } from "@/components/AeltesteKarte";
+import { ErsteSchritte } from "@/components/ErsteSchritte";
 import { Gedenktage } from "@/components/Gedenktage";
 import { Logo } from "@/components/Logo";
 import { PersonenSuche, SuchDialog } from "@/components/PersonenSuche";
@@ -94,6 +95,7 @@ export function Startseite() {
         </p>
       ))}
 
+      {!beispiel && <ErsteSchritte />}
       {!beispiel && <VulgoHinweis />}
       {!beispiel && <HobbyHinweis />}
       {!beispiel && <Sicherungserinnerung />}

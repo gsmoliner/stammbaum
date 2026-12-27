@@ -33,6 +33,14 @@ async function lies(page: Page, zusatz = "") {
   await page.getByLabel("Datei").setInputFiles({ name: "muster.ged", mimeType: "", buffer: Buffer.from(text) });
 }
 
+/** Ohne den geführten Anfang gleich auf die Startseite. */
+async function beginneLeer(page: Page) {
+  await page.getByRole("button", { name: "Leer beginnen" }).click();
+  await expect(titel(page, "Hier beginnt dein Stammbaum")).toBeVisible();
+  await page.goto("./#/");
+  await expect(titel(page, "Unser Ahnenbuch")).toBeVisible();
+}
+
 test("einlesen mit Vorschau, Prüfliste abhaken, nach dem Neuladen ist alles noch da", async ({ page }) => {
   await page.goto("./");
   await expect(titel(page, "Willkommen")).toBeVisible();
@@ -70,7 +78,7 @@ test("beim Einlesen die Stammperson wählen", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(wahl.getByRole("radio", { name: /Ignaz/ })).toBeChecked();
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
-  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
+  await expect(titel(page, "Unser Ahnenbuch")).toBeVisible();
   await page.goto("./#/baum");
   await expect(page.getByRole("heading", { level: 1, name: /^Stammbaum von Ignaz/ })).toBeVisible();
 });
@@ -84,10 +92,9 @@ test("falsche Datei wird freundlich abgelehnt", async ({ page }) => {
 
 test("leer beginnen, Person anlegen, neu laden", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Leer beginnen" }).click();
-  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
+  await beginneLeer(page);
   await page.goto("./#/baum");
-  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
+  await expect(titel(page, "Unser Ahnenbuch")).toBeVisible();
   await page.getByRole("main").getByRole("button", { name: "Person hinzufügen" }).click();
   await page.getByLabel("Vorname").fill("Lena");
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
@@ -101,8 +108,7 @@ test("leer beginnen, Person anlegen, neu laden", async ({ page }) => {
 
 test("ersetzen fragt nach und lässt sich rückgängig machen", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Leer beginnen" }).click();
-  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
+  await beginneLeer(page);
   await page.goto("./#/einstellungen");
   await page.getByRole("button", { name: "Selten gebraucht" }).click();
   await page.getByRole("link", { name: "Datei einlesen" }).click();
@@ -131,8 +137,7 @@ test("heruntergeladene Datei entspricht der eingelesenen", async ({ page }) => {
 
 test("zwei Fenster überschreiben einander nicht", async ({ page, context }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Leer beginnen" }).click();
-  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
+  await beginneLeer(page);
   const zweites = await context.newPage();
   await zweites.goto("./");
   for (const [fenster, name] of [[zweites, "Anna"], [page, "Berta"]] as const) {
@@ -161,7 +166,7 @@ test("Beispiel ansehen und beenden lässt den eigenen Stammbaum unberührt", asy
 test("zuletzt angesehene Personen schlägt das Suchfeld auch nach dem Neuladen vor", async ({ page }) => {
   await lies(page);
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
-  await expect(titel(page, "Alois’ Ahnenbuch")).toBeVisible();
+  await expect(titel(page, "Unser Ahnenbuch")).toBeVisible();
   const feld = await suchfeld(page);
   await feld.fill("Ignaz");
   await page.getByRole("option", { name: /Ignaz/ }).first().click();

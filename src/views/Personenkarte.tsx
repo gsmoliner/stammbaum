@@ -1,12 +1,13 @@
 import { BookOpen, EyeOff, ScanText } from "lucide-react";
-import { useEffect, useId, useState, type ReactNode } from "react";
-import { Link, useParams } from "react-router";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Link, useParams, useSearchParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Dokumente } from "@/components/Dokumente";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
 import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { Aktionsliste, Aktionszeile } from "@/components/Personenaktionen";
+import { Kurzhinweise } from "@/components/Kurzhinweise";
 import { Personenkopf } from "@/components/Personenkopf";
 import { Vorlesen } from "@/components/Vorlesen";
 import { Button } from "@/components/ui/button";
@@ -49,8 +50,8 @@ export function Personenkarte() {
   // Besitz geht Gäste nichts an.
   const hoefe = gast ? [] : hofzeilen(baum, id);
   const gelesen = drive?.lesen.auftraege.some((a) => a.lesung && a.auftrag.personId === id);
-  const fotos = (!gast || person.medienIds.length > 0) && <Leiste><Fotoleiste person={person} titel="Fotos" /></Leiste>;
-  const dokumente = (!gast || !!person.dokumentIds?.length) && <Leiste><Dokumente person={person} titel="Dokumente" /></Leiste>;
+  const fotos = (!gast || person.medienIds.length > 0) && <Leiste id="fotos"><Fotoleiste person={person} titel="Fotos" /></Leiste>;
+  const dokumente = (!gast || !!person.dokumentIds?.length) && <Leiste id="dokumente"><Dokumente person={person} titel="Dokumente" /></Leiste>;
 
   const geschichte = (!gast || person.notiz) && (
     <Abschnitt titel="Lebensgeschichte" aktion={person.notiz && <Vorlesen text={person.notiz} className="mb-0" />}>
@@ -142,6 +143,7 @@ export function Personenkarte() {
 
   return (
     <article className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-5">
+      <Kurzhinweise ansicht="person" className="mb-4" />
       <Personenkopf person={person} />
       <Aktionszeile person={person} className="mt-2 max-lg:hidden print:hidden" />
 
@@ -210,8 +212,14 @@ function Abschnitt({ titel, aktion, className = "", children }: { titel: string;
 }
 
 /** Fotos und Dokumente: am PC niedriger, ihre Überschrift steht mit den Knöpfen in einer Zeile. */
-function Leiste({ children }: { children: ReactNode }) {
-  return <section data-dicht className="rounded-xl border bg-card p-5 shadow-sm kompakt:p-4 lg:px-5 lg:py-3">{children}</section>;
+function Leiste({ id, children }: { id: string; children: ReactNode }) {
+  const abschnitt = useRef<HTMLElement>(null);
+  // Aus „Erste Schritte“: gleich dorthin, wo man etwas dazulegen kann.
+  const gesucht = useSearchParams()[0].get("abschnitt") === id;
+  useEffect(() => {
+    if (gesucht) abschnitt.current?.scrollIntoView({ block: "center" });
+  }, [gesucht]);
+  return <section ref={abschnitt} data-dicht className={cn("rounded-xl border bg-card p-5 shadow-sm kompakt:p-4 lg:px-5 lg:py-3", gesucht && "border-primary ring-[3px] ring-primary/40")}>{children}</section>;
 }
 
 function Kirchenbuch({ person }: { person: Person }) {
