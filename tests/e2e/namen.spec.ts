@@ -30,7 +30,7 @@ test("Namensänderung eintragen: Personenkarte, Suche, Buch und Rückgängig", a
   await expect(page.getByRole("option")).toHaveCount(1);
   await expect(page.getByRole("option")).toContainText("später Zwetschkenbaum");
   await page.keyboard.press("Enter");
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await page.getByRole("button", { name: "Zwetschkenbaum entfernen" }).click();
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { level: 1 })).not.toContainText("Zwetschkenbaum");
@@ -132,7 +132,7 @@ test("Name durch Heirat trägt die Hochzeit mit ein, außer man will es nicht", 
   await pruefeLesbarkeit(page);
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByText("geheiratet 1990")).toBeVisible();
-  await page.getByRole("link", { name: "Bearbeiten" }).click();
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await expect(zeile).toBeVisible();
   await expect(haken).toHaveCount(0);
 });

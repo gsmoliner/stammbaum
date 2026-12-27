@@ -11,7 +11,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Ältere Änderungen", "Älteste Vorfahren", "Am frühesten geboren", "Am frühesten geboren und am weitesten zurück",
   "Am weitesten zurück", "Andere Fassung laden", "Andere Person",
   "Andere Person suchen", "Anderen Namen hinzufügen", "Anderer Vorschlag", "Anderes Konto", "Änderungen",
-  "Änderungen verwerfen?", "Änderungsverlauf", "Angaben und Freigabe", "Anhalten", "Ansehen", "Ansicht zurücksetzen",
+  "Änderungen speichern?", "Weiter bearbeiten", "Lebensgeschichte bearbeiten", "Lebenslauf bearbeiten", "Änderungsverlauf", "Angaben und Freigabe", "Anhalten", "Ansehen", "Ansicht zurücksetzen",
   "Anpassen", "Fertig", "Anzeige", "Anzeige: Größe und Farben", "anzeigen", "Auf die Karte setzen", "Auf diesem Gerät", "aufheben",
   "Aus WinAhnen einlesen", "Ausladen", "Auslösen", "auswählen", "Auswählen", "Baum", "Bearbeiten",
   "Bearbeiter einladen", "Beenden", "Behalten", "Bei FamilySearch suchen", "FamilySearch", "Beispiel", "Beispiel ansehen",

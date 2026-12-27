@@ -1,4 +1,4 @@
-import { BookOpen, EyeOff, ScanText } from "lucide-react";
+import { BookOpen, EyeOff, Pencil, ScanText } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -54,7 +54,7 @@ export function Personenkarte() {
   const dokumente = (!gast || !!person.dokumentIds?.length) && <Leiste id="dokumente"><Dokumente person={person} titel="Dokumente" /></Leiste>;
 
   const geschichte = (!gast || person.notiz) && (
-    <Abschnitt titel="Lebensgeschichte" aktion={person.notiz && <Vorlesen text={person.notiz} className="mb-0" />}>
+    <Abschnitt titel="Lebensgeschichte" aktion={person.notiz && <><Vorlesen text={person.notiz} className="mb-0" />{!gast && <Aendern id={id} abschnitt="geschichte" name="Lebensgeschichte bearbeiten" />}</>}>
       {person.notiz ? (
         <div className="max-w-[62ch] font-serif text-[1.1rem] leading-[1.75]">
           {person.notiz.split(/\n\s*\n/).map((absatz, i) => (
@@ -72,7 +72,7 @@ export function Personenkarte() {
     </Abschnitt>
   );
   const lebenslauf = !person.lebt && (
-    <Abschnitt titel="Lebenslauf">
+    <Abschnitt titel="Lebenslauf" aktion={!gast && <Aendern id={id} abschnitt="leben" name="Lebenslauf bearbeiten" />}>
       {(angaben.length > 0 || folge.length > 0 || person.vulgoname || hoefe.length > 0) && (
         <dl className={cn("mb-5 grid gap-3", voll.kurz && "sm:grid-cols-2")}>
           {person.vulgoname && (
@@ -208,6 +208,15 @@ function Abschnitt({ titel, aktion, className = "", children }: { titel: string;
       </div>
       {children}
     </section>
+  );
+}
+
+/** Führt beim Bearbeiten gleich an die richtige Stelle. */
+function Aendern({ id, abschnitt, name }: { id: string; abschnitt: string; name: string }) {
+  return (
+    <Button asChild variant="ghost" className="ml-auto px-2 text-primary has-[>svg]:px-2 print:hidden">
+      <Link to={`/person/${id}/bearbeiten?abschnitt=${abschnitt}`} aria-label={name}><Pencil aria-hidden="true" />Bearbeiten</Link>
+    </Button>
   );
 }
 

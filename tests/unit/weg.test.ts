@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { loeschePerson } from "@/model/bearbeiten";
-import { geheWeiter, zurueckZiel, type Weg } from "@/stand/weg";
+import { geheWeiter, schritteHinaus, zurueckZiel, type Weg } from "@/stand/weg";
 import { baum, urheber } from "./muster";
 
 const leer: Weg = { halte: [], stelle: -1, spur: [] };
@@ -21,6 +21,13 @@ test("Formulare, gelöschte Personen und dieselbe Seite werden übersprungen", (
   expect(zurueckZiel(baum, weg)?.schritte).toBe(-3);
   expect(zurueckZiel(loeschePerson(baum, "p_maria", urheber), weg)).toEqual({ text: "Zurück zu „Alle Personen“", schritte: -4 });
   expect(zurueckZiel(baum, besuche("/"))).toBeUndefined();
+});
+
+test("aus einem Formular hinaus, auch wenn es zweimal im Verlauf steht", () => {
+  const formular = "/person/p_peter/bearbeiten";
+  expect(schritteHinaus(besuche("/", "/person/p_peter", formular))).toBe(-1);
+  expect(schritteHinaus(besuche("/", "/person/p_peter", formular, `${formular}?abschnitt=leben`))).toBe(-2);
+  expect(schritteHinaus(besuche(formular))).toBeUndefined();
 });
 
 test("die Spur behält ihre Reihenfolge und höchstens fünf Personen", () => {

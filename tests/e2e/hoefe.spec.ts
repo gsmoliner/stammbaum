@@ -48,7 +48,7 @@ test("Neuer Vulgoname ergibt einen Hof mit Vorschlägen; umbenennen, löschen, z
     await expect(page.getByText("Legt einen neuen Hof „Oberhof“ an.")).toHaveCount(id === "p_walter" ? 1 : 0);
     if (id === "p_walter") await pruefeLesbarkeit(page);
     await page.getByRole("button", { name: "Speichern" }).click();
-    await expect(page.getByRole("link", { name: "Bearbeiten" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Bearbeiten", exact: true }).first()).toBeVisible();
   }
   await page.goto("./#/hof/Oberhof");
   await wer(page).getByRole("button", { name: /^Stimmt so: Georg Beispiel/ }).click();
