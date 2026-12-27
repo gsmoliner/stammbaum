@@ -5,7 +5,7 @@ import type { Richtung } from "@/model/richtung";
 import { fehlendeEltern, loeschePerson, moeglicheVerwandte, neuePerson, verknuepfe } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { suchePersonen } from "@/model/suche";
-import { STANDARDTITEL, titelVon } from "@/model/titel";
+import { NEUER_TITEL, STANDARDTITEL, titelVon } from "@/model/titel";
 import { baum, urheber, verknuepfungsfehler } from "./muster";
 
 const person = (id: string) => baum.personen[id]!;
@@ -191,9 +191,12 @@ describe("Baum", () => {
   });
 });
 
-test("Titel: die alte Vorgabe zeigt sich neu, ein eigener Titel bleibt", () => {
-  const mit = (titel: string) => titelVon({ meta: { ...baum.meta, titel } });
-  expect(mit("Unser Stammbaum")).toBe(STANDARDTITEL);
-  expect(mit("")).toBe(STANDARDTITEL);
+test("Titel: der bestehende Stammbaum behält seinen, neue heißen anders", () => {
+  const mit = (titel: string, erstellt = "2026-12-25T10:00:00Z") => titelVon({ meta: { ...baum.meta, titel, erstellt } });
+  expect([mit("Unser Stammbaum"), mit("")]).toEqual([STANDARDTITEL, STANDARDTITEL]);
   expect(mit("Familie Muster")).toBe("Familie Muster");
+  expect(mit("Unser Stammbaum", "2026-12-29T10:00:00Z")).toBe("Unser Stammbaum");
+  expect(mit("", "2026-12-29T10:00:00Z")).toBe(NEUER_TITEL);
+  // Auszug für Gäste, ohne Tag.
+  expect(mit("Unser Stammbaum", "")).toBe("Unser Stammbaum");
 });
