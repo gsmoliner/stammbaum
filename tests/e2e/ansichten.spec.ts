@@ -1222,8 +1222,9 @@ test("Wie verwandt?: zuerst die Stammperson, die schon gewählte wird nicht noch
 
 test("Familie in Zahlen: Älteste, Vornamen, Alter und Geschwister, mit Weg zur Person", async ({ page, isMobile }) => {
   await page.clock.setFixedTime(new Date(2026, 5, 20, 12));
-  // Im Menü links ist dafür kein Platz, dort führt die Startseite hin.
   await page.goto(isMobile ? "./#/mehr" : "./");
+  // Am PC führen das Menü und die Startseite hin.
+  if (!isMobile) await expect(page.getByRole("complementary").getByRole("link", { name: "Familie in Zahlen" })).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: "Familie in Zahlen" }).click();
   const kasten = (name: string) => page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name }) });
   await expect(kasten("Älteste Lebende").getByRole("link").first()).toContainText("Rudolf Motiv");
@@ -1235,4 +1236,28 @@ test("Familie in Zahlen: Älteste, Vornamen, Alter und Geschwister, mit Weg zur 
   await expect(page.getByRole("heading", { level: 1, name: "Rudolf Motiv" })).toBeVisible();
   await page.getByRole("button", { name: /Zurück zu „Familie in Zahlen“/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Familie in Zahlen" })).toBeVisible();
+});
+
+test("Familie in Zahlen: „Anpassen“ blendet Abschnitte aus, das Gerät merkt es sich", async ({ page }) => {
+  await page.goto("./#/zahlen");
+  const ueberschrift = (name: string) => page.getByRole("heading", { level: 2, name, exact: true });
+  for (const name of ["Längste Ehen", "Häufigste Nachnamen", "Geburtstage nach Monat"]) await expect(ueberschrift(name)).toBeVisible();
+  await page.getByRole("button", { name: "Anpassen" }).click();
+  await pruefeLesbarkeit(page);
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("switch", { name: "Häufigste Nachnamen" }).click();
+  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await expect(ueberschrift("Häufigste Nachnamen")).toHaveCount(0);
+  await page.reload();
+  await expect(ueberschrift("Längste Ehen")).toBeVisible();
+  await expect(ueberschrift("Häufigste Nachnamen")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Anpassen" }).click();
+  for (const schalter of await dialog.getByRole("switch", { checked: true }).all().then((alle) => alle.reverse())) await schalter.click();
+  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await expect(page.getByText("Alles ist ausgeblendet.")).toBeVisible();
+  await page.getByRole("button", { name: "Anpassen" }).click();
+  await dialog.getByRole("switch", { name: "Häufigste Nachnamen" }).click();
+  await dialog.getByRole("button", { name: "Fertig" }).click();
+  await expect(ueberschrift("Häufigste Nachnamen")).toBeVisible();
 });

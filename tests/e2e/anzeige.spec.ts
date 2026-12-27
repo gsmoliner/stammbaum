@@ -115,6 +115,13 @@ test("Menü links kommt ohne Rollen aus: hoch ganz offen, niedrig mit einer offe
   await expect(punkt("Zeitleiste")).toBeVisible();
   await expect(punkt("Lücken und Fehler")).toBeVisible();
 
+  // Etwas niedriger rücken erst die Zeilen zusammen, bevor etwas zuklappt.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(async () => (await punkt("Zeitleiste").boundingBox())!.height).toBeLessThan(30);
+  await expect(menue.getByRole("button", { name: "Entdecken" })).toHaveCount(0);
+  expect(await zuRollen(page)).toBeLessThanOrEqual(0);
+  await pruefeLesbarkeit(page);
+
   // Zugeklappte Gruppen sagen, was darin steckt, solange dafür Platz ist.
   await page.setViewportSize({ width: 1257, height: 780 });
   await expect(menue.getByText("Fotos, Lücken")).toBeVisible();
