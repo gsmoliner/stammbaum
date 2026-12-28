@@ -38,7 +38,7 @@ function Formular({ familie, stand, onZu }: { familie: Familie } & Omit<Props, "
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
         <DialogTitle>{paarname(baum, familie.id)}</DialogTitle>
         <DialogDescription>{wert.stand && wert.stand !== "unverheiratet" ? "Trag ein, was du weißt, der Rest kann leer bleiben." : "Sind oder waren die beiden verheiratet?"}</DialogDescription>
-        <form onSubmit={speichere} noValidate className="grid gap-5">
+        <form onSubmit={speichere} noValidate data-geaendert={wert.stand !== anfang.stand ? "" : undefined} className="grid gap-5">
           <PartnerschaftFelder familie={familie} wert={wert} onWert={setzeWert} />
           <div className="flex flex-wrap gap-2">
             <Button type="submit" size="lg" disabled={!wert.stand}>Speichern</Button>

@@ -48,6 +48,7 @@ function Formular({ familie, thema, onZu, onGeschieden }: { familie: Familie } &
   const [notiz, setzeNotiz] = useState(familie.notiz ?? "");
   /** Bei wem gerade gefragt wird, ob „Geschieden“ gemeint ist. */
   const [frage, setzeFrage] = useState<string>();
+  const geaendert = entfernt.length > 0 || kinder.map((k) => k.id).join() !== kinderVon(baum, familie).map((k) => k.id).join();
   const uebrig = partner.length + kinder.length + zweitkinder.length - entfernt.length;
 
   const speichere = (e: FormEvent) => {
@@ -110,7 +111,7 @@ function Formular({ familie, thema, onZu, onGeschieden }: { familie: Familie } &
         <DialogDescription>
           {HINWEIS[thema]}
         </DialogDescription>
-        <form onSubmit={speichere} noValidate className="grid gap-6">
+        <form onSubmit={speichere} noValidate data-geaendert={geaendert ? "" : undefined} className="grid gap-6">
           {thema === "loesen" && <section aria-labelledby={`${id}-paar`}>
             <h3 id={`${id}-paar`} className="font-serif text-lg font-semibold">{partner.length > 1 ? "Paar" : "Elternteil"}</h3>
             <ul className="divide-y">{partner.map((p) => mitglied(p))}</ul>

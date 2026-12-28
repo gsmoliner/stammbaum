@@ -116,7 +116,7 @@ function Formular({ person, onZu, onNeu }: { person: Person } & Omit<Props, "per
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
         <DialogTitle>Eltern von {kurzName(person)}</DialogTitle>
         <DialogDescription>Leiblich, adoptiv, Stief- oder Pflegeeltern, für jeden Elternteil einzeln.</DialogDescription>
-        <form onSubmit={speichere} noValidate className="grid gap-5">
+        <form onSubmit={speichere} noValidate data-geaendert={geaendert ? "" : undefined} className="grid gap-5">
           <ul className="divide-y">{eltern.map(auswahl)}</ul>
 
           <section aria-labelledby={`${id}-weitere`}>

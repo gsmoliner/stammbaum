@@ -4,6 +4,7 @@ import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
+import { Verwerfen } from "@/components/Verwerfen"
 
 function Dialog({
   ...props
@@ -54,6 +55,18 @@ function DialogContent({
   showCloseButton?: boolean
 }) {
   const inhalt = React.useRef<HTMLDivElement>(null)
+  const kreuz = React.useRef<HTMLButtonElement>(null)
+  const getippt = React.useRef(false)
+  const darfZu = React.useRef(false)
+  const [frage, setzeFrage] = React.useState(false)
+  /** Kreuz und Esc fragen nach, wenn schon etwas eingegeben ist. Was nicht getippt wird, meldet das Formular mit `data-geaendert`. */
+  const haltAuf = (e: { preventDefault: () => void }) => {
+    if (darfZu.current) return
+    const formular = inhalt.current?.querySelector("form")
+    if (!formular || !(getippt.current || formular.hasAttribute("data-geaendert"))) return
+    e.preventDefault()
+    setzeFrage(true)
+  }
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
@@ -62,6 +75,12 @@ function DialogContent({
         data-slot="dialog-content"
         // Ein Klick daneben würfe sonst wortlos weg, was schon eingegeben ist.
         onInteractOutside={(e) => inhalt.current?.querySelector("form") && e.preventDefault()}
+        onEscapeKeyDown={showCloseButton ? haltAuf : undefined}
+        // Suchfelder zählen nicht; und React meldet auch, was in einem Fenster über diesem geschieht.
+        onChange={(e) => {
+          const feld = e.target as HTMLElement
+          if (inhalt.current?.contains(feld) && feld.closest("form") && !feld.closest("[cmdk-root]")) getippt.current = true
+        }}
         className={cn(
           "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-full overflow-y-auto max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
           className
@@ -71,6 +90,8 @@ function DialogContent({
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
+            ref={kreuz}
+            onClick={haltAuf}
             data-slot="dialog-close"
             className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-lg ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5"
           >
@@ -78,6 +99,16 @@ function DialogContent({
             <span className="sr-only">Schließen</span>
           </DialogPrimitive.Close>
         )}
+        <Verwerfen
+          offen={frage}
+          onBleiben={() => setzeFrage(false)}
+          onVerwerfen={() => {
+            setzeFrage(false)
+            darfZu.current = true
+            kreuz.current?.click()
+            darfZu.current = false
+          }}
+        />
       </DialogPrimitive.Content>
     </DialogPortal>
   )

@@ -35,6 +35,8 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
   const [loeschen, setzeLoeschen] = useState(false);
   if (!medium) return null;
   const personen = personIds.flatMap((p) => baum.personen[p] ?? []);
+  const [vorher, warHaupt] = [personenAuf(baum, medienId).map((p) => p.id), personenAuf(baum, medienId).filter((p) => p.hauptfotoId === medienId).map((p) => p.id)];
+  const geaendert = [...personIds].sort().join() !== vorher.sort().join() || [...haupt].sort().join() !== warHaupt.sort().join();
   const name = medium.titel ?? (medium.dateiname || "Foto");
   const schalte = (liste: string[], wert: string) => (liste.includes(wert) ? liste.filter((x) => x !== wert) : [...liste, wert]);
 
@@ -71,7 +73,7 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
             </Button>
           </div>
         ) : (
-          <form onSubmit={speichere} noValidate className="grid gap-5">
+          <form onSubmit={speichere} noValidate data-geaendert={geaendert ? "" : undefined} className="grid gap-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid content-start gap-1.5">
                 <Label htmlFor={`${id}-titel`}>Titel</Label>
