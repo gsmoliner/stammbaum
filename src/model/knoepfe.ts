@@ -40,7 +40,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Noch einmal versuchen", "Noch etwas ändern", "Nur der Eigentümer kann einladen",
   "Nur der Eigentümer kann teilen", "Nur einen Zweig teilen", "Öffnen", "Ohne Internet", "Ohne Nachnamen",
   "Offene Fragen", "Ort berichtigen", "Orte auf der Karte finden", "Orte finden", "Orte suchen", "Papierkorb", "Partner zeigen",
-  "Partner/in", "Partner/in hinzufügen", "Partnerschaft", "Passwort",
+  "Partner/in", "Partner/in hinzufügen", "Partnerschaft", "Passwort", "Lebt", "Verstorben",
   "PDF öffnen", "Person", "Person hinzufügen", "Person löschen", "Person suchen", "Person vorschlagen",
   "Person wählen", "Personen tauschen", "Personen übernehmen", "QR-Code mit dem Link", "Richtung", "Rückgängig",
   "Schließen", "Schon eingetragene Person wählen", "Schreibweise überall korrigieren",
