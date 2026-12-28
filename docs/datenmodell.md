@@ -84,7 +84,7 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
   `stand`, `bekannte` (Personen im Stammbaum, nur zum Wiederfinden) und `funde`. Jeder Fund ist eine Person: entweder neu mit `zu` und
   `rolle` (Bezug ist ein Bekannter oder ein anderer Fund) oder eine Ergänzung mit `person`. Dazu `angaben`, `heirat`, `sicherheit`,
   `passt`, `abweichend`, `anmerkung`, `quellen`; `nurHinweis` für einen bloßen Link.
-- **Bilder mit Abschrift** (freiwillig): `eintraege` in der Datei, je Schlüssel `{ bild, widerspruch?, lesung }` mit `bild` als `data:`-Adresse
+- **Bilder mit Abschrift** (freiwillig): `eintraege` in der Datei, höchstens 400, je Schlüssel `{ bild, widerspruch?, lesung }` mit `bild` als `data:`-Adresse
   (JPEG, PNG oder WebP, höchstens 3 Millionen Zeichen) und `lesung` wie bei den Leseaufträgen (`liesLesung`); die Abschrift steht in `felder`, heutiges
   Deutsch in `text`. Eine Quelle verweist mit `eintrag` darauf, mehrere dürfen dasselbe Bild meinen. In Drive liegt jedes in
   `fund-<recherche>~<id>.json`; `appProperties.pruefsumme` (SHA-256) erspart das neue Hochladen. Zuerst die Bilder, dann `funde.json`. Eine ältere App übergeht beides.
