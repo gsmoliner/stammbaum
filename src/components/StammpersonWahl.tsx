@@ -27,7 +27,7 @@ export function StammpersonWahl({ baum, wert, onWert }: Props) {
   return (
     <fieldset className="mt-8 min-w-0">
       <legend className="font-serif text-2xl font-semibold">Bei wem soll der Stammbaum beginnen?</legend>
-      <p className="mt-1 text-muted-foreground">Das lässt sich später auf der Startseite ändern.</p>
+      <p className="mt-1 text-muted-foreground">Das lässt sich später in den Einstellungen ändern.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {auswahl.map(({ person, angehoerige }) => (
           <label
@@ -49,7 +49,7 @@ export function StammpersonWahl({ baum, wert, onWert }: Props) {
         Andere Person suchen
       </Button>
       <SuchDialog
-        titel="Stammperson wählen"
+        titel="Person wählen"
         hinweis="Bei dieser Person beginnt der Stammbaum."
         offen={suche}
         onOffen={setzeSuche}

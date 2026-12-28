@@ -111,7 +111,7 @@ export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "N
         {treffer.map((person) => zeile(person))}
         {vorschlaege.length > 0 && (
           <CommandGroup>
-            {vorschlaege.map((p) => zeile(p, p.id === baum?.meta.stammpersonId ? "Stammperson" : undefined))}
+            {vorschlaege.map((p) => zeile(p, p.id === baum?.meta.stammpersonId ? "Hier beginnt der Stammbaum" : undefined))}
           </CommandGroup>
         )}
         {abschnitte.map(({ buchstabe, personen }) => (

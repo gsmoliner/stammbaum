@@ -185,7 +185,7 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
   meta.titel = waehle(basis.meta.titel, hier.meta.titel, dort.meta.titel, () => ({ schluessel: "titel", wer: "Stammbaum", was: "Name", hier: hier.meta.titel, dort: dort.meta.titel }));
   const stamm = [basis, hier, dort].map((b) => b.meta.stammpersonId) as [string?, string?, string?];
   const stammperson = waehle(...(stamm as [string | undefined, string | undefined, string | undefined]), () => ({
-    schluessel: "stammperson", wer: "Stammbaum", was: "Stammperson", hier: zeige("stammpersonId", stamm[1]), dort: zeige("stammpersonId", stamm[2]),
+    schluessel: "stammperson", wer: "Stammbaum", was: "Beginnt bei", hier: zeige("stammpersonId", stamm[1]), dort: zeige("stammpersonId", stamm[2]),
   }));
   delete meta.stammpersonId;
   if (stammperson && stammperson in personen) meta.stammpersonId = stammperson;
