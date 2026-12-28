@@ -17,6 +17,7 @@ Hauptnutzer zu umständlich und überladen.
 
 **Zuerst lesen:** `docs/anforderungen.md` (was die App kann), `docs/datenmodell.md` (Format in Drive),
 `docs/entscheidungen.md` (warum es so gebaut ist). Bei Import/Export zusätzlich `docs/import.md`.
+`docs/uebergabe.md` (Stand, Angefangenes, Fallen) und die offenen Pull Requests immer vor der ersten Änderung ansehen.
 
 ## Arbeitsweise (verbindlich)
 - **Sprache Deutsch**, knapp, technisch präzise, kein Füllstoff.
@@ -96,6 +97,16 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
   `docs/entscheidungen.md`; geänderte Anforderungen → `docs/anforderungen.md`; ändern sich Regeln oder
   Kernwissen → `CLAUDE.md` (unter 200 Zeilen halten, Details nach `docs/`).
 
+## Übergabe an ein anderes Werkzeug (verbindlich)
+Die Arbeit muss jederzeit ohne Vorwissen aus dem Chat weitergehen können, auch wenn eine Sitzung mittendrin endet.
+- **Größere Arbeit:** gleich nach dem GO Branch, `docs/uebergabe.md` mit Ziel, Freigabe und nächstem Schritt, Push,
+  Pull Request als Entwurf. Nach jedem größeren Schritt Seite erneuern und pushen.
+- **Jede Version:** `docs/uebergabe.md` auf den neuen Stand bringen; vor dem Merge steht unter „Angefangen“ „Nichts“.
+- Die Seite wird überschrieben, nicht verlängert (höchstens eine Seite), und enthält keine echten Familiendaten.
+- Hat ein anderes Werkzeug gearbeitet, zuerst dessen Änderungen durchsehen, dann weiterbauen.
+- `AGENTS.md` bindet `CLAUDE.md` und `docs/uebergabe.md` ein; alle drei zusammen bleiben unter 24.000 Byte, sonst
+  wird abgeschnitten. Regeln nur hier ändern, nicht dort wiederholen.
+
 ## Aufbau (Ziel)
 | Pfad | Inhalt |
 |---|---|
@@ -109,7 +120,8 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 | `functions/` | Briefkasten für Ergänzungen, Bedienprotokoll, Leseaufträge für Kirchenbücher und dauerhafte Anmeldung, laufen bei Cloudflare Pages |
 | `src/components/ui/` | shadcn/ui-Komponenten |
 | `tests/fixtures/` | Familie Muster (GEDCOM + JSON) |
-| `docs/` | Anforderungen, Datenmodell, Import, Entscheidungen, Einrichtung |
+| `docs/` | Anforderungen, Datenmodell, Import, Entscheidungen, Einrichtung, Übergabe |
+| `AGENTS.md` | Einstieg für andere Programmierwerkzeuge |
 
 ## Stolpersteine
 - **Google-Token** gilt ca. 1 Stunde. Still erneuern geht nur über `functions/api/anmeldung` (nur Cloudflare, nur mit
