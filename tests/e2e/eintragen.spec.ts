@@ -23,7 +23,7 @@ test("Jedes Feld beim Bearbeiten steht danach auf der Personenseite und wieder i
   for (const abschnitt of ABSCHNITTE) {
     await oeffneAbschnitt(page, abschnitt);
     const bereich = page.getByRole("region", { name: abschnitt, exact: true });
-    if (abschnitt === "Name") await druecke("Anderen Namen hinzufügen");
+    if (abschnitt === "Name") await druecke("Namensänderung hinzufügen");
     if (abschnitt === "Kirchenbuch") await druecke("Link hinzufügen");
     if (abschnitt === "Leben") {
       for (const art of ["Tod", "Taufe", "Begräbnis"]) await druecke(art);

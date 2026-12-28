@@ -567,10 +567,13 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Ändert sich das Datum der Hochzeit, zieht das Datum beim Namen mit, außer dort steht ein eigenes. Wird die Heirat entfernt, fragt die App, ob
   auch der Name danach wegsoll; angehakt ist das nicht.
 - Bei mehreren Ehen ordnet die App den Namen über Datum oder Nachnamen des Partners zu. Ist das nicht eindeutig, zeigt sie ihn bei keiner an.
-- Beim Anlass „Hochzeit“ steht immer „Hochzeit mit wem?“ mit allen eingetragenen Partnern, bei eingetragener Hochzeit mit Datum. Vorausgewählt wird nur
+- Beim Anlass „Hochzeit“ steht immer das Suchfeld „Hochzeit mit wem?“: zuerst alle eingetragenen Partner, bei eingetragener Hochzeit mit Datum,
+  beim Tippen alle im Stammbaum. Vorausgewählt wird nur
   bei einem neuen Eintrag und genau einem Partner, nicht bei „Nicht verheiratet“. Fehlt bei einem neuen Eintrag die Antwort, fragt die App beim Speichern nach.
   - Fehlt die Hochzeit, wird sie mit demselben Datum eingetragen. Steht sie schon da, kommt ihr Datum zum Namen; fehlt ihr das Datum, bekommt sie das vom Namen.
-  - „Jemand anderer“ öffnet nach dem Speichern „Partner/in hinzufügen“, mit „Ja“ und Datum schon ausgefüllt. „Weiß ich nicht“ trägt nur den Namen ein.
+  - Wer aus dem Stammbaum gewählt wird und noch kein Partner ist, kommt beim Speichern als Partner samt Hochzeit dazu.
+  - „… neu hinzufügen“ öffnet nach dem Speichern „Partner/in hinzufügen“, mit getipptem Namen, „Ja“ und Datum schon ausgefüllt. „Weiß ich nicht“ trägt nur den Namen ein.
+  - Getipptes ohne Auswahl wird nicht still verworfen: Die App bittet beim Speichern, jemanden aus der Liste zu wählen.
   - Gespeichert wird die Antwort nicht eigens; ältere Namen ohne erkennbare Hochzeit stehen als „Nicht zugeordnet“ da.
 - Personenseite und Familienbuch zeigen „Anna Beispiel, geb. Muster“ und alle Namen der Reihe nach. Im Baum bleibt der
   Name im Stammbaum groß; Suche und Listen kennen auch die späteren Namen.

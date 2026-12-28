@@ -1,4 +1,4 @@
-import { heiratspartner, trageNamensheiratEin } from "@/model/namensheirat";
+import { heiratspartner, teileName, trageHeiratMitPersonEin, trageNamensheiratEin } from "@/model/namensheirat";
 import { expect, test } from "vitest";
 import { ereignis, familienVon } from "@/model/abfragen";
 import { paarZu, personAus, plaetze, trageAlleEin, type Entwuerfe, type Platz } from "@/model/anfang";
@@ -66,6 +66,21 @@ test("Heirat mit wem: „Nicht verheiratet“ gilt nach der Wahl nicht mehr", ()
   expect(heiratspartner(nein, nein.personen[hanna.id]!)).toMatchObject([{ unverheiratet: true }]);
   const doch = trageNamensheiratEin(nein, f.id, "1980", wer);
   expect(heiratspartner(doch, doch.personen[hanna.id]!)).toMatchObject([{ unverheiratet: false, heirat: { datum: { text: "1980" } } }]);
+});
+
+test("Heirat mit jemandem aus dem Stammbaum: wird Partner, ein schon eingetragener nicht doppelt", () => {
+  const tom = neuePerson({ vorname: "Tom", nachname: "Probst", geschlecht: "m" }, wer);
+  const fremd = { ...zuZweit, personen: { ...zuZweit.personen, [tom.id]: tom } };
+  const mitTom = trageHeiratMitPersonEin(fremd, hanna.id, tom.id, "1990", wer);
+  expect(heiratspartner(mitTom, mitTom.personen[hanna.id]!)).toHaveLength(2);
+  expect(heiratspartner(mitTom, mitTom.personen[tom.id]!)).toMatchObject([{ partner: { id: hanna.id }, heirat: { datum: { text: "1990" } } }]);
+  expect(trageHeiratMitPersonEin(mitTom, hanna.id, tom.id, "1990", wer)).toBe(mitTom);
+  expect(trageHeiratMitPersonEin(fremd, hanna.id, "weg", "1990", wer)).toBe(fremd);
+});
+
+test("Getippter Name: das letzte Wort ist der Nachname", () => {
+  expect(teileName(" Maria  Anna Probst ")).toEqual({ vorname: "Maria Anna", nachname: "Probst" });
+  expect(teileName("Maria")).toEqual({ vorname: "Maria", nachname: "" });
 });
 
 function trage(b: Stammbaum, liste: Platz[], entwuerfe: Entwuerfe, antworten: Record<string, Heiratsantwort>) {

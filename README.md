@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.126.0 | 2026-12-29 | „Hochzeit mit wem?“ ist jetzt ein Suchfeld: Zuerst stehen die eingetragenen Partner da, beim Tippen findet es alle im Stammbaum. Wer gewählt wird, kommt samt Hochzeit als Partner dazu; wer noch fehlt, lässt sich mit dem getippten Namen gleich neu hinzufügen. Der Knopf darunter heißt „Weitere Namensänderung“ statt „Anderen Namen hinzufügen“. |
 | 0.125.0 | 2026-12-28 | Alles aus einem Guss: Jedes Fenster zum Eintragen hat „Speichern“ oder „Hinzufügen“ und daneben „Abbrechen“; „Bearbeiten“ endet mit „Speichern“ statt „Fertig“. Rückfragen bieten überall auch das Speichern an. Es heißt durchgehend „Hochzeit“, „Personenseite“ und „jemand anderer“. „Lücken und Fehler“ zeigt doppelt eingetragene Paare samt „Zusammenlegen“ und neue Namen ohne Partner. Ein Kind mit nur einem Elternteil lässt sich beim anderen direkt auswählen. Gäste sehen geschiedene Lebende nicht mehr als verheiratet |
 | 0.124.0 | 2026-12-28 | Am Handy bleibt im Baum die angetippte Person zu sehen, wenn unten die Details aufgehen; das Bild rückt, wenn sie sonst verdeckt wäre. |
 | 0.123.0 | 2026-12-28 | „Verwandte“ zeigt jetzt auch die Geschwister, Halbgeschwister eingeschlossen; ihre Partner und Kinder lassen sich mit einem Klick aufklappen, ebenso Tanten, Onkel und Großtanten bei den Eltern und Großeltern |

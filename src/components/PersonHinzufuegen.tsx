@@ -27,6 +27,7 @@ import {
 import { leseDatum } from "@/model/datum";
 import { trageEin, trageSicherEin } from "@/model/ergaenzung";
 import { uebernimmAntwort, zweiterPartner, type Heiratsantwort } from "@/model/heirat";
+import { teileName } from "@/model/namensheirat";
 import type { Elternart, Geschlecht, Person, Stammbaum } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 
@@ -53,20 +54,22 @@ interface Props {
   bezug?: Bezug;
   /** Schon beantwortet, etwa bei einem Namen durch Heirat. */
   heirat?: Heiratsantwort;
+  /** Schon eingetippter Name. */
+  name?: string;
   onZu: () => void;
   onFertig?: (person: Person) => void;
 }
 
 /** Nur einbinden, solange der Dialog offen sein soll; so beginnt er jedes Mal leer. */
-export function PersonHinzufuegen({ bezug, heirat: vorab, onZu, onFertig }: Props) {
+export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }: Props) {
   const { baum, aendere, urheber } = useStand();
   const id = useId();
   const rollenname = bezug && (bezug.geschwister ? "Geschwister" : ROLLEN[bezug.art]);
   const fertig = useAblauf(rollenname ? `${rollenname} hinzufügen` : "Person hinzufügen");
   const [vorhandene, setzeVorhandene] = useState(false);
-  const [vorname, setzeVorname] = useState("");
+  const [vorname, setzeVorname] = useState(name ? teileName(name).vorname : "");
   const [nachname, setzeNachname] = useState(
-    bezug && bezug.art !== "partner" && bezug.art !== "mutter" ? (bezug.geschwister ?? bezug.person).nachname : "",
+    name ? teileName(name).nachname : bezug && bezug.art !== "partner" && bezug.art !== "mutter" ? (bezug.geschwister ?? bezug.person).nachname : "",
   );
   const [geschlecht, setzeGeschlecht] = useState<Geschlecht>(vorgabe(bezug));
   const [geburt, setzeGeburt] = useState("");
