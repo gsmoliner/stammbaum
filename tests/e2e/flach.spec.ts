@@ -144,6 +144,8 @@ test("Niedriges Fenster, Startseite: „Heute in der Familie“ steht unter der 
 test("Niedriges Fenster: Weg in der Seitenleiste, oben eine Zeile nur nach einer Änderung", async ({ page }) => {
   await beispiel(page);
   await page.goto("./#/person/p_peter");
+  // Erst wenn die Seite steht, zählt sie als besucht.
+  await expect(page.getByRole("heading", { level: 1, name: "Peter Muster" })).toBeVisible();
   await page.goto("./#/person/p_maria");
   await expect(page.getByRole("heading", { level: 1, name: /^Maria/ })).toBeVisible();
   const oben = async () => (await page.getByRole("main").boundingBox())!.y;

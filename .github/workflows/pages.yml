@@ -42,7 +42,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      # Ohne `--with-deps`: Die Bibliotheken sind auf dem Rechner schon da, nachgeladen würden nur Schriften für fremde
+      # Schriftsysteme. Das dauerte mehrmals so lange, dass die Prüfung abbrach.
+      - run: npx playwright install chromium
       - run: npm run e2e -- --project=${{ matrix.geraet }} --shard=${{ matrix.teil }}/2
 
   # Erst grün, wenn alles davor grün ist.
