@@ -106,7 +106,7 @@ export function Startseite() {
         <PersonenSuche merken onWahl={(p) => void navigiere(`/person/${p.id}`)} />
       </section>
 
-      <div className={cn("mt-6 grid gap-6 lg:mt-5 lg:gap-4 kompakt:gap-4 kompakt:max-lg:mt-4", angesehen.length > 0 && "md:grid-cols-2")}>
+      <div className={cn("mt-6 grid gap-6 lg:mt-5 lg:gap-4 kompakt:gap-4 kompakt:max-lg:mt-4", angesehen.length > 0 && "md:grid-cols-2 flach:grid-rows-[auto_1fr]")}>
         <section aria-labelledby="stammperson" className="rounded-xl border bg-card p-5 shadow-sm max-md:py-3 lg:p-4 kompakt:p-4 kompakt:max-md:py-2">
           <h2 id="stammperson" className={cn("text-2xl font-semibold", stammperson && "sr-only")}>Stammbaum</h2>
           {stammperson ? (
@@ -153,7 +153,7 @@ export function Startseite() {
         </section>
 
         {angesehen.length > 0 && (
-          <section aria-labelledby="zuletzt" className="rounded-xl border bg-card p-5 shadow-sm lg:p-4 kompakt:p-4">
+          <section aria-labelledby="zuletzt" className="flach:row-span-2 rounded-xl border bg-card p-5 shadow-sm lg:p-4 kompakt:p-4">
             <h2 id="zuletzt" className="text-2xl font-semibold">Zuletzt angesehen</h2>
             <ul className="-mx-2 mt-2">
               {angesehen.slice(0, 4).map((p) => (
@@ -162,9 +162,10 @@ export function Startseite() {
             </ul>
           </section>
         )}
+        {/* Bei wenig Höhe rückt es in die Lücke unter der Stammperson. */}
+        <Gedenktage einspaltig={angesehen.length > 0} className={cn("min-w-0", angesehen.length > 0 && "md:col-span-2 flach:col-span-1 flach:col-start-1 flach:row-start-2")} />
       </div>
 
-      <Gedenktage />
       {stammperson && <AeltesteKarte person={stammperson} />}
 
       <Button variant="outline" size="lg" className="mt-6 kompakt:mt-4 w-full border-input bg-card sm:w-auto" onClick={() => setzeNeu(true)}>

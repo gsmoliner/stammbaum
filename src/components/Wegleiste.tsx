@@ -1,8 +1,11 @@
-import { ArrowLeft, ChevronRight, UserStar } from "lucide-react";
-import type { ReactNode } from "react";
+import { ArrowLeft, ChevronRight, History, UserStar, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { LetzteAenderung } from "@/components/LetzteAenderung";
+import { PersonenZeile } from "@/components/PersonenZeile";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useFlach } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import { kurzName } from "@/model/abfragen";
 import { startpersonId } from "@/model/uebersicht";
@@ -22,19 +25,31 @@ function useWegziele() {
   return { baum, weg, pathname, zurueck: start ? zurueckZiel(baum, weg) : undefined, start, ziel, heim };
 }
 
-/** Am PC immer an derselben Stelle: zurück, die letzten Personen, heim zur Stammperson. */
+/** Am PC immer an derselben Stelle: zurück, die letzten Personen, heim zur Stammperson. Bei wenig Höhe übernimmt das `Seitenweg`. */
 export function Wegleiste() {
   const { letzteAenderung } = useStand();
+  const flach = useFlach();
+  // Welcher Stand beim Schließen galt: Nach der nächsten Änderung ist der Hinweis wieder da.
+  const [geschlossen, setzeGeschlossen] = useState<object>();
   const navigiere = useNavigate();
   const { baum, weg, pathname, zurueck, start, ziel, heim } = useWegziele();
   const aenderung = <LetzteAenderung inLeiste className="min-w-0 rounded-md bg-accent pl-3" />;
+  if (flach) {
+    const zu = geschlossen === baum;
+    return (
+      <div data-dicht="" data-wegleiste={letzteAenderung && !zu ? "" : undefined} className={cn("flex items-center gap-2", letzteAenderung && !zu && "h-(--wegleiste) border-b px-3")}>
+        {!zu && aenderung}
+        {letzteAenderung && !zu && <Button variant="ghost" size="icon" className="schlank:h-9" aria-label="Hinweis schließen" onClick={() => setzeGeschlossen(baum)}><X aria-hidden="true" /></Button>}
+      </div>
+    );
+  }
   // Auch wenn die letzte Person gelöscht wurde, muss das rückgängig zu machen sein.
-  if (!start) return aenderung;
+  if (!start) return <div className="border-b">{aenderung}</div>;
   const hier = pathname === "/baum" ? start : personAus(pathname);
   const spur = weg.spur.flatMap((id) => baum.personen[id] ?? []);
 
   return (
-    <nav aria-label="Weg" className="flex h-(--wegleiste) items-center gap-2 px-5">
+    <nav aria-label="Weg" className="flex h-(--wegleiste) items-center gap-2 border-b px-5">
       {zurueck && (
         <Button variant="ghost" className="min-w-0 max-w-[45%] shrink justify-start px-2 text-primary schlank:h-9" data-einmal aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
           <ArrowLeft aria-hidden="true" />
@@ -64,6 +79,46 @@ export function Wegleiste() {
           <Link to={heim.ziel} aria-label={heim.text}><UserStar aria-hidden="true" />Zur Stammperson</Link>
         </Button>
       )}
+    </nav>
+  );
+}
+
+/** Dasselbe in der Seitenleiste, wenn das Fenster niedrig ist: Oben kostete es jede Seite eine Zeile. */
+export function Seitenweg() {
+  const flach = useFlach();
+  const navigiere = useNavigate();
+  const { baum, weg, pathname, zurueck, start, ziel, heim } = useWegziele();
+  const [offen, setzeOffen] = useState(false);
+  if (!flach || !start) return null;
+  const hier = pathname === "/baum" ? start : personAus(pathname);
+  const andere = weg.spur.flatMap((id) => (id !== hier && baum.personen[id]) || []).reverse();
+  return (
+    // Die Höhe bleibt auch ohne Knöpfe, sonst spränge das Menü darunter.
+    <nav aria-label="Weg" className="flex min-h-11 shrink-0 flex-wrap items-center gap-0.5 schlank:min-h-9">
+      {zurueck && (
+        <Button variant="ghost" className="px-1.5 text-primary has-[>svg]:px-1.5 schlank:h-9" data-einmal aria-label={zurueck.text} title={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
+          <ArrowLeft aria-hidden="true" />Zurück
+        </Button>
+      )}
+      {andere.length > 0 && (
+        <Button variant="ghost" className="px-1.5 text-primary has-[>svg]:px-1.5 schlank:h-9" aria-label="Zuletzt besucht" title="Zuletzt besucht" onClick={() => setzeOffen(true)}>
+          <History aria-hidden="true" />
+        </Button>
+      )}
+      {heim && (
+        <Button asChild variant="outline" className="ml-auto border-input bg-card px-2 has-[>svg]:px-2 schlank:h-9">
+          <Link to={heim.ziel} aria-label={heim.text} title={heim.text}><UserStar aria-hidden="true" className="xl:hidden" /><span className="max-xl:sr-only">Stammperson</span></Link>
+        </Button>
+      )}
+      <Dialog open={offen} onOpenChange={setzeOffen}>
+        <DialogContent>
+          <DialogTitle>Zuletzt besucht</DialogTitle>
+          <DialogDescription className="sr-only">Die letzten Personen, die neueste zuerst.</DialogDescription>
+          <ul className="-mx-2 grid gap-1" onClick={() => setzeOffen(false)}>
+            {andere.map((p) => <li key={p.id}><PersonenZeile person={p} ziel={ziel(p.id)} /></li>)}
+          </ul>
+        </DialogContent>
+      </Dialog>
     </nav>
   );
 }

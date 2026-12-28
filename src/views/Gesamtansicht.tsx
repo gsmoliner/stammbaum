@@ -59,7 +59,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
     kleinster: 0.05,
     ...(schmal && { rand: 12, unten: KNOPFREIHE }),
     gemerkt,
-    onAusschnitt: (a) => zeichneRahmen(sichtbar.current, a),
+    onAusschnitt: (a) => zeichneRahmen(sichtbar.current, a, bild.rahmen),
   });
   const [gefunden, setzeGefunden] = useGemerkt<string | undefined>("gefunden", undefined);
   // Die Details bleiben zu, am Handy läge sonst das halbe Bild dahinter.
@@ -116,8 +116,9 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
           </Baumleiste>
         )}
         <div className={schmal ? "contents" : PC.bild}>
-          <div className={cn("flex min-h-0 flex-1", !schmal && "gap-3 flach:gap-2", !liegend && "flex-col")}>
-            {(ueberblick || !schmal) && <Ueberblick mitteId={mitteId} schmal={schmal} liegend={liegend} bild={bild} seiten={seiten} sichtbar={sichtbar} onZeige={zeige} />}
+          <div className={cn("relative flex min-h-0 flex-1", !schmal && "gap-3 flach:gap-2", !liegend && !flach && "flex-col")}>
+            {flach && <Zoomleiste daneben vergroessere={vergroessere} passeEin={passeEin} />}
+            {(ueberblick || !schmal) && <Ueberblick mitteId={mitteId} schmal={schmal} ecke={flach} liegend={liegend} bild={bild} seiten={seiten} sichtbar={sichtbar} onZeige={zeige} />}
             <div
               ref={flaeche}
               role="group"
@@ -153,11 +154,11 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
                 <Elternschilder linien={bild.linien} />
                 <Paare bild={bild} onFokus={zeige} />
                 <Doppelt bild={bild} onSprung={springe} onFokus={zeige} />
-                {gewaehlt && gewaehlterKasten && <Zweigknopf kasten={gewaehlterKasten} person={gewaehlt} onFokus={zeige} />}
+                {gewaehlt && gewaehlterKasten && <Zweigknopf kasten={gewaehlterKasten} person={gewaehlt} richtung={richtung} onFokus={zeige} />}
                 {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KLEINER_KASTEN} onNeu={hinzu} />}
               </div>
               {!flach && <Anfangshinweis schmal={schmal} />}
-              {schmal ? <Zoomknoepfe vergroessere={vergroessere} passeEin={passeEin} /> : <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />}
+              {schmal ? <Zoomknoepfe vergroessere={vergroessere} passeEin={passeEin} /> : !flach && <Zoomleiste vergroessere={vergroessere} passeEin={passeEin} />}
             </div>
           </div>
           {flach && <Anfangshinweis flach />}
@@ -187,8 +188,10 @@ const linienVon = ({ linien }: Baumbild, { id, familienIds, elternFamilieId, wei
   );
 
 // Direkt am Element, aus demselben Grund wie in `useAusschnitt`.
-function zeichneRahmen(rahmen: SVGRectElement | null, { x, y, breite, hoehe }: Ausschnitt) {
+function zeichneRahmen(rahmen: SVGRectElement | null, { x, y, breite, hoehe }: Ausschnitt, ganz: Ausschnitt) {
   if (!rahmen) return;
+  const alles = x <= ganz.x && y <= ganz.y && x + breite >= ganz.x + ganz.breite && y + hoehe >= ganz.y + ganz.hoehe;
+  rahmen.ownerSVGElement!.toggleAttribute("data-alles", alles);
   for (const [name, wert] of Object.entries({ x, y, width: breite, height: hoehe })) rahmen.setAttribute(name, String(wert));
 }
 
@@ -196,6 +199,8 @@ interface UeberblickProps {
   mitteId: string;
   /** Am Handy ein schmaler Streifen, so flach, wie der Stammbaum breit ist. */
   schmal: boolean;
+  /** Bei wenig Höhe klein in der Ecke des Bildes, und nur, solange nicht ohnehin alles zu sehen ist. */
+  ecke: boolean;
   /** Dann ist das Bild hoch statt breit und steht links daneben. */
   liegend: boolean;
   bild: Baumbild;
@@ -205,20 +210,24 @@ interface UeberblickProps {
 }
 
 /** Kleines Bild des Ganzen; ein Klick springt an die Stelle. Für die Tastatur reicht das große Bild darunter. */
-function Ueberblick({ mitteId, schmal, liegend, bild: { kaesten, rahmen }, seiten, sichtbar, onZeige }: UeberblickProps) {
+function Ueberblick({ mitteId, schmal, ecke, liegend, bild: { kaesten, rahmen }, seiten, sichtbar, onZeige }: UeberblickProps) {
   const springe = (e: PointerEvent<SVGSVGElement>) => {
     if (e.type === "pointermove" && !e.buttons) return;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse());
     onZeige(p);
   };
+  const form = rahmen.breite / rahmen.hoehe;
+  const [breite, hoehe] = liegend ? [5, 11] : [16, 4.5];
   return (
     <svg
       aria-hidden="true"
+      data-ueberblick=""
       viewBox={`${rahmen.x} ${rahmen.y} ${rahmen.breite} ${rahmen.hoehe}`}
-      style={schmal && !liegend ? { aspectRatio: rahmen.breite / rahmen.hoehe } : undefined}
+      style={ecke ? { width: `${Math.min(breite, hoehe * form)}rem`, height: `${Math.min(hoehe, breite / form)}rem` } : schmal && !liegend ? { aspectRatio: form } : undefined}
       className={cn(
         "shrink-0 cursor-pointer touch-none border-baumlinie/50 bg-baumflaeche",
-        schmal ? (liegend ? "w-12 self-stretch border-r p-1" : "box-content max-h-[min(5rem,15dvh)] w-[calc(100%-0.5rem)] border-b p-1") : cn("rounded-xl border p-1.5", liegend ? "w-28 self-stretch" : "h-28 w-full flach:h-16"),
+        schmal ? (liegend ? "w-12 self-stretch border-r p-1" : "box-content max-h-[min(5rem,15dvh)] w-[calc(100%-0.5rem)] border-b p-1") : "rounded-xl border p-1.5",
+        !schmal && (ecke ? "absolute right-2 bottom-2 z-10 box-content min-h-6 min-w-6 bg-card shadow-md data-alles:hidden" : liegend ? "w-28 self-stretch" : "h-28 w-full"),
       )}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);

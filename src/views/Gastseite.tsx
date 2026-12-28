@@ -83,7 +83,7 @@ export function Gastseite() {
         </section>
       )}
       <Neuigkeiten />
-      <Gedenktage />
+      <Gedenktage className="mt-6 lg:mt-4 kompakt:mt-4" />
     </div>
   );
 }

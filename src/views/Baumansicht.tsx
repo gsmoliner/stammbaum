@@ -7,7 +7,6 @@ import { Baumkopf, Baumleiste, Baumsuche, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD }
 import { Elternwahl } from "@/components/Elternwahl";
 import { VorschlagDialog } from "@/components/Lueckenvorschlag";
 import { ImBaumHinzufuegen } from "@/components/ImBaumHinzufuegen";
-import { Kurzhinweise } from "@/components/Kurzhinweise";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import type { Bezug } from "@/components/PersonHinzufuegen";
 import { Richtungswahl } from "@/components/Richtungswahl";
@@ -60,7 +59,7 @@ export function Baumansicht() {
 }
 
 /** Bei wenig Höhe beginnt der Baum kleiner, damit er oben nicht abgeschnitten ist; darunter wären die Namen nicht mehr zu lesen. */
-const FLACHER_BAUM = { startgroesse: 0.58, rand: 8, unten: 62 };
+const FLACHER_BAUM = { startgroesse: 0.58, rand: 8, unten: 28 };
 
 /** `vollbild`: am Handy, dort liegt der Baum über der Oberfläche. */
 function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Richtung; vollbild: boolean }) {
@@ -138,62 +137,64 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
         )}
 
         <div className={vollbild ? "contents" : PC.bild}>
-          <div
-            ref={flaeche}
-            role="group"
-            aria-label="Stammbaum, mit der Maus oder dem Finger verschiebbar"
-            className={cn(
-              "druckflaeche relative min-h-0 flex-1 cursor-grab touch-none overflow-hidden bg-baumflaeche active:cursor-grabbing",
-              !vollbild && "rounded-xl border border-baumlinie/50",
-            )}
-            // Der Browser würde beim Weiterspringen mit der Tabulatortaste sonst selbst verschieben.
-            onScroll={(e) => e.currentTarget.scrollTo(0, 0)}
-          >
-            <div ref={ebene} className="druckebene absolute top-0 left-0 origin-top-left" style={druckmass(bild)}>
-              <Linien bild={bild} />
-              {bild.kaesten.map((k) => (
-                <Kaestchen
-                  key={k.schluessel}
-                  kasten={k}
-                  ohneWohnort={vollbild}
-                  person={baum.personen[k.personId]!}
-                  offen={eigene?.has(k.personId) ? mitbauen!.marke(k.personId) : undefined}
-                  seite={seiten.get(k.personId)}
-                  istMitte={!k.fehlt && k.personId === mitteId}
-                  gewaehlt={!k.fehlt && k.personId === gewaehltId}
-                  vorschlag={k.fehlt && vorschlaege.get(k.personId)?.[k.fehlt]?.[0]}
-                  onKlick={() =>
-                    eigene?.has(k.personId) && !mitbauen!.weiter && !k.fehlt ? mitbauen!.zeige(k.personId)
-                      : k.fehlt
-                      ? (vorschlaege.get(k.personId)?.[k.fehlt] ? setzePruefe : hinzu)({ person: baum.personen[k.personId]!, art: k.fehlt })
-                      : (setzeGewaehltId(k.personId), hinweisErledigt())
-                  }
-                  onFokus={() => zeige(k)}
+          <div className={vollbild ? "contents" : "flex min-h-0 flex-1 gap-2"}>
+            {flach && <Zoomleiste daneben vergroessere={vergroessere} passeEin={zuruecksetzen} />}
+            <div
+              ref={flaeche}
+              role="group"
+              aria-label="Stammbaum, mit der Maus oder dem Finger verschiebbar"
+              className={cn(
+                "druckflaeche relative min-h-0 min-w-0 flex-1 cursor-grab touch-none overflow-hidden bg-baumflaeche active:cursor-grabbing",
+                !vollbild && "rounded-xl border border-baumlinie/50",
+              )}
+              // Der Browser würde beim Weiterspringen mit der Tabulatortaste sonst selbst verschieben.
+              onScroll={(e) => e.currentTarget.scrollTo(0, 0)}
+            >
+              <div ref={ebene} className="druckebene absolute top-0 left-0 origin-top-left" style={druckmass(bild)}>
+                <Linien bild={bild} />
+                {bild.kaesten.map((k) => (
+                  <Kaestchen
+                    key={k.schluessel}
+                    kasten={k}
+                    ohneWohnort={vollbild}
+                    person={baum.personen[k.personId]!}
+                    offen={eigene?.has(k.personId) ? mitbauen!.marke(k.personId) : undefined}
+                    seite={seiten.get(k.personId)}
+                    istMitte={!k.fehlt && k.personId === mitteId}
+                    gewaehlt={!k.fehlt && k.personId === gewaehltId}
+                    vorschlag={k.fehlt && vorschlaege.get(k.personId)?.[k.fehlt]?.[0]}
+                    onKlick={() =>
+                      eigene?.has(k.personId) && !mitbauen!.weiter && !k.fehlt ? mitbauen!.zeige(k.personId)
+                        : k.fehlt
+                        ? (vorschlaege.get(k.personId)?.[k.fehlt] ? setzePruefe : hinzu)({ person: baum.personen[k.personId]!, art: k.fehlt })
+                        : (setzeGewaehltId(k.personId), hinweisErledigt())
+                    }
+                    onFokus={() => zeige(k)}
+                  />
+                ))}
+                <Elternschilder linien={bild.linien} />
+                <Paare bild={bild} onFokus={zeige} />
+                <Pfeile kaesten={mitPfeilen} frage={frage} onFokus={zeige} />
+                <WeitereVorfahren
+                  bild={bild}
+                  richtung={richtung}
+                  onFokus={zeige}
+                  onAufklappen={(k) => {
+                    aufgeklappteId.current = k.personId;
+                    setzeAufgeklappt([...aufgeklappt, k.personId]);
+                  }}
                 />
-              ))}
-              <Elternschilder linien={bild.linien} />
-              <Paare bild={bild} onFokus={zeige} />
-              <Pfeile kaesten={mitPfeilen} frage={frage} onFokus={zeige} />
-              <WeitereVorfahren
-                bild={bild}
-                richtung={richtung}
-                onFokus={zeige}
-                onAufklappen={(k) => {
-                  aufgeklappteId.current = k.personId;
-                  setzeAufgeklappt([...aufgeklappt, k.personId]);
-                }}
-              />
-              {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KASTEN} onNeu={hinzu} />}
+                {gewaehlt && <Ergaenzen bild={bild} person={gewaehlt} richtung={richtung} mass={KASTEN} onNeu={hinzu} />}
+              </div>
+              {!flach && <Anfangshinweis schmal={vollbild} />}
+              {vollbild ? (
+                <Zoomknoepfe vergroessere={vergroessere} passeEin={zuruecksetzen} />
+              ) : !flach && (
+                <Zoomleiste vergroessere={vergroessere} passeEin={zuruecksetzen} />
+              )}
             </div>
-            {/* Bei wenig Höhe hat er neben den Knöpfen Platz, wo der Baum nicht hinreicht. */}
-            <Anfangshinweis schmal={vollbild} ohneKurze={flach} />
-            {vollbild ? (
-              <Zoomknoepfe vergroessere={vergroessere} passeEin={zuruecksetzen} />
-            ) : (
-              <Zoomleiste vergroessere={vergroessere} passeEin={zuruecksetzen} />
-            )}
           </div>
-          {flach && <Kurzhinweise ansicht="baum" einzeilig />}
+          {flach && <Anfangshinweis flach />}
         </div>
       </div>
 

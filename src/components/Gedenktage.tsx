@@ -15,7 +15,7 @@ const ZUERST = 4;
 const ZUERST_HANDY = 3;
 
 /** Geburts-, Hochzeits- und Todestage von heute und den nächsten Tagen. */
-export function Gedenktage() {
+export function Gedenktage({ className, einspaltig }: { className?: string; einspaltig?: boolean }) {
   const { baum } = useStand();
   const [alle, setzeAlle] = useState(false);
   const tage = useMemo(() => gedenktage(baum, VORAUS), [baum]);
@@ -26,16 +26,16 @@ export function Gedenktage() {
   const amPcWeg = (stelle: number) => !alle && stelle >= ZUERST;
   const zeile = (t: Gedenktag, stelle: number, unter: number): Zeile => ({ tag: t, klasse: cn(amHandyWeg(stelle) && "max-md:hidden", amPcWeg(unter) && "md:hidden") });
   return (
-    <section aria-labelledby="gedenktage" className="mt-6 lg:mt-4 kompakt:mt-4 rounded-xl border bg-card p-5 shadow-sm lg:p-4 kompakt:p-4">
+    <section aria-labelledby="gedenktage" className={cn("rounded-xl border bg-card p-5 shadow-sm lg:p-4 kompakt:p-4", className)}>
       <div className="flex flex-wrap items-baseline gap-x-3">
         <h2 id="gedenktage" className="text-2xl font-semibold">Heute in der Familie</h2>
         {heute[0] && <p className="text-muted-foreground">{tagUndMonat(heute[0].tag)}</p>}
       </div>
-      {heute.length ? <Liste hervor zeilen={heute.map((t, i) => zeile(t, i, 0))} /> : <p className="mt-2 text-muted-foreground">Heute ist kein Gedenktag.</p>}
+      {heute.length ? <Liste hervor einspaltig={einspaltig} zeilen={heute.map((t, i) => zeile(t, i, 0))} /> : <p className="mt-2 text-muted-foreground">Heute ist kein Gedenktag.</p>}
       {spaeter.length > 0 && (
         <div className={cn(amHandyWeg(heute.length) && "max-md:hidden")}>
           <h3 className="mt-5 font-sans font-semibold text-muted-foreground kompakt:mt-3">In den nächsten Tagen</h3>
-          <Liste zeilen={spaeter.map((t, i) => zeile(t, heute.length + i, i))} />
+          <Liste einspaltig={einspaltig} zeilen={spaeter.map((t, i) => zeile(t, heute.length + i, i))} />
         </div>
       )}
       {(amHandyWeg(tage.length - 1) || amPcWeg(spaeter.length - 1)) && (
@@ -61,9 +61,9 @@ const namen = ({ personen }: Gedenktag) =>
   personen.length > 1 ? personen.map((p) => kurzName({ ...p, nachname: ohneZusatz(p.nachname), vulgoname: undefined })).join(" und ") : personen.map(kurzName).join("");
 
 /** `hervor` tönt die Einträge von heute. Bewusst ohne Symbol, weil auch Todestage dabei sind. */
-function Liste({ zeilen, hervor = false }: { zeilen: Zeile[]; hervor?: boolean }) {
+function Liste({ zeilen, hervor = false, einspaltig }: { zeilen: Zeile[]; hervor?: boolean; einspaltig?: boolean }) {
   return (
-    <ul className={cn("-mx-2 mt-1 grid gap-x-6 md:grid-cols-2", hervor && "mt-2 rounded-r-lg border-l-4 border-primary bg-accent")}>
+    <ul className={cn("-mx-2 mt-1 grid gap-x-6 md:grid-cols-2", einspaltig && "flach:grid-cols-1", hervor && "mt-2 rounded-r-lg border-l-4 border-primary bg-accent")}>
       {zeilen.map(({ tag: t, klasse }) => (
         <li key={t.id} className={klasse}>
           <Link

@@ -63,6 +63,16 @@
   }
 }
 
+/* Dort steht der Weg in der Seitenleiste. Die Zeile oben gibt es nur, solange sich etwas rückgängig machen lässt. */
+@media screen and (width >= 1024px) and (height < 768px) {
+  :root {
+    --wegleiste: 0px;
+    &:has([data-wegleiste]) {
+      --wegleiste: 2.75rem;
+    }
+  }
+}
+
 /* Zu wenig Höhe für ein geteiltes Menü; gemessen am Menü selbst, damit jede Schriftgröße stimmt. */
 @custom-variant niedrig (@container (height < 19rem));
 

@@ -18,7 +18,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { geschlechtsfarbe } from "@/lib/geschlecht";
 import { useBaumsicht } from "@/lib/baumsicht";
 import { useLueckenvorschlaege } from "@/lib/lueckenvorschlaege";
-import { useSchmal } from "@/lib/schmal";
+import { useFlach, useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import {
   alleElternVon,
@@ -56,6 +56,7 @@ interface Props {
 export function Familienansicht({ person, vorigeId }: Props) {
   const { baum, gast, mitbauen } = useStand();
   const schmal = useSchmal();
+  const flach = useFlach();
   const [neu, setzeNeu] = useState<Bezug>();
   const nurLesen = !!gast && !mitbauen;
   const hinzu = mitbauen?.fuelle ?? setzeNeu;
@@ -88,7 +89,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
         key={art}
         type="button"
         onClick={() => setzePruefe(art)}
-        className={cn("flex size-full min-h-32 cursor-pointer flex-col items-center justify-center border-[3px] border-dashed border-primary bg-card p-2 text-center leading-tight outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring", art === "mutter" ? "rounded-[1.6rem]" : "rounded-xl")}
+        className={cn("flex size-full min-h-32 flach:min-h-16 cursor-pointer flex-col items-center justify-center border-[3px] border-dashed border-primary bg-card p-2 text-center leading-tight outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring", art === "mutter" ? "rounded-[1.6rem]" : "rounded-xl")}
       >
         <Vorschlagsinhalt person={person} vorschlag={vorschlaege[art][0]!} className="text-lg leading-tight" />
       </button>
@@ -97,7 +98,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
         key={art}
         type="button"
         onClick={() => hinzu({ person, art })}
-        className="flex size-full min-h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-baumlinie p-2 text-center leading-tight outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring"
+        className="flex size-full min-h-32 flach:min-h-16 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-baumlinie p-2 text-center leading-tight outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <Plus aria-hidden="true" className="size-5" />
         {art === "vater" ? "Vater" : "Mutter"} hinzufügen
@@ -122,8 +123,8 @@ export function Familienansicht({ person, vorigeId }: Props) {
       {/* Am PC stehen die Geschwister rechts neben der Person. Die letzte Zeile nimmt auf, was dort länger ist. */}
       <div
         className={cn(
-          "animate-in duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none lg:grid lg:grid-rows-[auto_auto_1fr] lg:justify-center lg:gap-x-8",
-          geschwister.length > 0 || mitGeschwistern ? "lg:grid-cols-[minmax(0,36rem)_minmax(0,18rem)]" : "lg:grid-cols-[minmax(0,36rem)]",
+          "animate-in duration-300 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none lg:grid lg:grid-rows-[auto_auto_1fr] lg:justify-center lg:gap-x-8 flach:gap-x-6",
+          geschwister.length > 0 || mitGeschwistern ? "lg:grid-cols-[minmax(0,36rem)_minmax(0,18rem)] flach:grid-cols-[minmax(0,42rem)_minmax(0,18rem)]" : "lg:grid-cols-[minmax(0,36rem)] flach:grid-cols-[minmax(0,42rem)]",
         )}
       >
         <div className="lg:col-start-1 lg:row-start-1">
@@ -137,7 +138,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
           <ul className="grid grid-cols-2 gap-3">{plaetze.map((p, i) => <li key={i}>{p}</li>)}</ul>
           {plaetze.length > 0 && (
             <>
-              <div aria-hidden="true" className={cn("mx-[25%] h-3 rounded-b-md border-x-2 border-b-2 border-baumlinie", eltern.length > 0 && eltern.every((e) => besonderesElternwort(gezeigt, e)) && "border-dashed")} />
+              <div aria-hidden="true" className={cn("mx-[25%] h-3 flach:h-2 rounded-b-md border-x-2 border-b-2 border-baumlinie", eltern.length > 0 && eltern.every((e) => besonderesElternwort(gezeigt, e)) && "border-dashed")} />
               <Strich />
             </>
           )}
@@ -145,7 +146,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
 
         <section
           aria-label={vollerName(person)}
-          className={cn("border-4 border-primary bg-card p-3 shadow-sm lg:col-start-1 lg:row-start-2", person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-xl")}
+          className={cn("border-4 border-primary bg-card p-3 shadow-sm flach:px-3 flach:py-2 lg:col-start-1 lg:row-start-2", person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-xl")}
         >
           <div className="flex items-center gap-3">
             <Bildnis person={person} groesse="mittel" />
@@ -158,12 +159,15 @@ export function Familienansicht({ person, vorigeId }: Props) {
           </div>
           <EigeneBeitraege person={person} className="mt-3" />
           <div className="mt-3 grid empty:hidden"><Datenluecken person={person} /></div>
-          <div className="mt-3 flex flex-wrap gap-2 *:flex-1">
-            <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Ganze Karte</Link></Button>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-2 *:flex-1 empty:hidden">
-            <Zweigsprung person={person} wohin="zurueck" />
-            <Zweigsprung person={person} wohin="vor" />
+          {/* Bei wenig Höhe alle drei in einer Zeile. */}
+          <div data-dicht={flach ? "" : undefined} className="flach:mt-2 flach:flex flach:flex-wrap flach:gap-2">
+            <div className="mt-3 flex flex-wrap gap-2 *:flex-1 flach:contents">
+              <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Ganze Karte</Link></Button>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2 *:flex-1 empty:hidden flach:contents">
+              <Zweigsprung person={person} wohin="zurueck" />
+              <Zweigsprung person={person} wohin="vor" />
+            </div>
           </div>
         </section>
 
@@ -300,7 +304,7 @@ const Strich = ({ art }: { art?: Paarart }) => (
   <div
     aria-hidden="true"
     className={cn(
-      "mx-auto h-4 border-baumlinie",
+      "mx-auto h-4 border-baumlinie flach:h-2.5",
       art === "ehe" ? "w-2 border-x-2" : art === "partner" || art === "getrennt" ? "w-0 border-l-2 border-dashed" : "w-0 border-l-2",
     )}
   />
@@ -314,7 +318,7 @@ function Elternkarte({ person, wort, markiert }: { person: Person; wort?: string
       <button
         type="button"
         onClick={() => mitbauen!.zeige(person.id)}
-        className="flex size-full min-h-32 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-baumlinie p-2 text-center outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring"
+        className="flex size-full min-h-32 flach:min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-baumlinie p-2 text-center outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring"
       >
         <span className="max-w-full font-serif text-lg leading-tight font-semibold wrap-break-word hyphens-auto">{kurzName(person)}</span>
         <span className="leading-tight">{kastenzeile(person)}</span>
@@ -326,19 +330,20 @@ function Elternkarte({ person, wort, markiert }: { person: Person; wort?: string
     <Link
       to={`/baum/${person.id}`}
       className={cn(
-        "relative flex size-full min-h-32 flex-col items-center gap-1 border-2 p-2 text-center shadow-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+        "relative flex size-full min-h-32 flex-col items-center gap-1 border-2 p-2 text-center shadow-sm flach:min-h-16 flach:justify-center flach:gap-0 flach:pl-15 flach:pr-10 outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
         geschlechtsfarbe(person.geschlecht, istVerstorben(person)),
         person.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-xl",
         marke && "border-dashed border-baumlinie bg-baumflaeche shadow-none",
         markiert && "animate-woher",
       )}
     >
-      <Bildnis person={person} />
+      {/* Bei wenig Höhe steht das Bild links neben dem Namen. */}
+      <span className="flach:absolute flach:top-1/2 flach:left-2 flach:-translate-y-1/2"><Bildnis person={person} /></span>
       <span className="max-w-full font-serif text-lg leading-tight font-semibold wrap-break-word hyphens-auto">{kurzName(person)}</span>
       <span className="leading-tight">{kastenzeile(person)}</span>
       {marke && <span className="leading-tight">{marke}</span>}
       {wort && <span className="rounded-full border-2 border-dashed border-baumlinie bg-card px-2 leading-snug">{wort}</span>}
-      {elternVon(baum, person).length > 0 && <Weiter hoch className="absolute top-2 right-2" />}
+      {elternVon(baum, person).length > 0 && <Weiter hoch className="absolute top-2 right-2 flach:top-1/2 flach:-translate-y-1/2" />}
     </Link>
   );
 }
@@ -367,6 +372,10 @@ function Familienblock({ familie, person, vorigeId, onNeu }: FamilienblockProps)
   const partner = partnerIn(baum, familie, person);
   const sicht = useBaumsicht();
   const kinder = alleKinderVon(sicht, sicht.familien[familie.id]!);
+  const flach = useFlach();
+  const kindfeld = (!gast || mitbauen) && <Ergaenzen art="kind" onKlick={() => onNeu({ person, art: "kind", familieId: familie.id })} />;
+  // Bei wenig Höhe stehen die Kinder zu zweit nebeneinander und das leere Feld gleich dahinter.
+  const dahinter = flach && kinder.length > 0;
   return (
     <>
       {partner && (
@@ -381,29 +390,38 @@ function Familienblock({ familie, person, vorigeId, onNeu }: FamilienblockProps)
       )}
       {kinder.length > 0 && (
         <>
-          <h2 className="mt-4 mb-1 px-1 font-sans font-semibold">{kinder.length === 1 ? "1 Kind" : `${kinder.length} Kinder`}</h2>
-          <Personenliste personen={kinder.map((k) => ({ person: k, zusatz: besonderesKindwort(k, person) }))} vorigeId={vorigeId} />
+          <h2 className="mt-4 mb-1 px-1 font-sans font-semibold flach:mt-1.5">{kinder.length === 1 ? "1 Kind" : `${kinder.length} Kinder`}</h2>
+          <Personenliste personen={kinder.map((k) => ({ person: k, zusatz: besonderesKindwort(k, person) }))} vorigeId={vorigeId} nebeneinander ende={dahinter && kindfeld} />
         </>
       )}
-      {(!gast || mitbauen) && (
-        <div className={cn("mt-3 grid gap-3", !partner && "grid-cols-2")}>
+      {kindfeld && !(dahinter && partner) && (
+        <div className={cn("mt-3 grid gap-3", !partner && !dahinter && "grid-cols-2")}>
           {!partner && <Ergaenzen art="partner" onKlick={() => onNeu({ person, art: "partner" })} />}
-          <Ergaenzen art="kind" onKlick={() => onNeu({ person, art: "kind", familieId: familie.id })} />
+          {!dahinter && kindfeld}
         </div>
       )}
     </>
   );
 }
 
-function Personenliste({ personen, vorigeId }: { personen: { person: Person; zusatz?: string }[]; vorigeId?: string }) {
+interface PersonenlisteProps {
+  personen: { person: Person; zusatz?: string }[];
+  vorigeId?: string;
+  /** Bei wenig Höhe zu zweit in einer Zeile. */
+  nebeneinander?: boolean;
+  ende?: ReactNode;
+}
+
+function Personenliste({ personen, vorigeId, nebeneinander, ende }: PersonenlisteProps) {
   const { baum } = useStand();
   return (
-    <ul className="ml-3 grid gap-2 border-l-2 border-baumlinie pl-3">
+    <ul className={cn("ml-3 grid gap-2 border-l-2 border-baumlinie pl-3", nebeneinander && "flach:grid-cols-2")}>
       {personen.map(({ person: p, zusatz }) => (
         <li key={p.id} className={cn("rounded-xl border bg-card shadow-sm", p.id === vorigeId && "animate-woher")}>
           <PersonenZeile person={p} ziel={`/baum/${p.id}`} zusatz={zusatz} ende={nachkommen(baum, p).length > 0 && <Weiter className="ml-auto" />} />
         </li>
       ))}
+      {ende && <li className="grid">{ende}</li>}
     </ul>
   );
 }

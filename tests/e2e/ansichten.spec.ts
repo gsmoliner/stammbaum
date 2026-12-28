@@ -385,6 +385,38 @@ test("Baum: „+“ bei der gewählten Person trägt Kind und Partner richtig ei
   await expect(page.getByRole("complementary", { name: "Details zu Ignaz Muster" }).getByText("Lena Muster")).toBeVisible();
 });
 
+for (const richtung of ["runter", "hoch", "rechts", "links"]) {
+  test(`Ganzer Stammbaum, ${richtung}: „+ Vater“ und „+ Mutter“ liegen auf keiner fremden Linie`, async ({ page }) => {
+    await page.addInitScript((r) => localStorage.setItem("richtung", r), richtung);
+    await page.goto("./#/baum/alle?person=p_leopold");
+    // Seine Frau hat Eltern und Geschwister im Bild, deren Linien laufen dicht an ihm vorbei. Franz hatte zwei Frauen.
+    for (const [id, name] of [["p_leopold", "Leopold Modell"], ["p_franz", "Franz Beispiel"], ["p_ingrid", "Ingrid Muster"]] as const) {
+      await page.locator(`[data-person="${id}"]`).focus();
+      await page.keyboard.press("Enter");
+      const vater = page.getByRole("button", { name: `Vater hinzufügen für ${name}` });
+      await expect(vater).toBeVisible();
+      const treffer = await vater.evaluate((v, person) => {
+        const kaesten = [...v.parentElement!.children].map((k) => k.getBoundingClientRect());
+        const eigenes = document.querySelector(`[data-person="${person}"]`)!.getBoundingClientRect();
+        const drin = (r: DOMRect, x: number, y: number) => x > r.left && x < r.right && y > r.top && y < r.bottom;
+        const andere = [...document.querySelectorAll("[data-person]")].filter((k) => k.getAttribute("data-person") !== person).map((k) => k.getBoundingClientRect());
+        const ueberKasten = kaesten.some((k) => andere.some((a) => k.left < a.right && k.right > a.left && k.top < a.bottom && k.bottom > a.top));
+        const linien = [...v.closest("[role=group]")!.querySelectorAll<SVGPathElement>("svg path")].filter((p) => p.closest("svg")!.hasAttribute("viewBox") && !p.closest("button"));
+        const aufLinie = linien.some((p) => {
+          const m = p.getScreenCTM()!;
+          for (let s = 0; s <= p.getTotalLength(); s += 3) {
+            const q = p.getPointAtLength(s).matrixTransform(m);
+            if (!drin(eigenes, q.x, q.y) && kaesten.some((k) => drin(k, q.x, q.y))) return true;
+          }
+          return false;
+        });
+        return { ueberKasten, aufLinie, linien: linien.length > 10 };
+      }, id);
+      expect(treffer, name).toEqual({ ueberKasten: false, aufLinie: false, linien: true });
+    }
+  });
+}
+
 test("Baum: Eltern überall ergänzen, weitere Vorfahren aufklappen, Pfeile am Kästchen", async ({ page, isMobile }) => {
   const hinweis = page.getByText(/^Person (anklicken|antippen), um Verwandte/);
   const bild = page.getByRole("group", { name: /^Stammbaum, mit/ });
