@@ -127,7 +127,7 @@ export class KeineFunde extends Error {
 const SATZ = 500;
 const LANG = 4000;
 const HOECHSTENS_FUNDE = 2000;
-const HOECHSTENS_EINTRAEGE = 200;
+const HOECHSTENS_EINTRAEGE = 400;
 /** Zeichen der `data:`-Adresse, also gut 2 MB Bild. */
 const GROESSTES_BILD = 3_000_000;
 const BILDART = /^data:image\/(jpeg|png|webp);base64,/;
@@ -185,9 +185,10 @@ export function liesFunde(roh: unknown): Funddatei {
   }
 
   const eintraege: Record<string, Fundeintrag> = {};
-  for (const [id, w] of Object.entries(objekt(alles.eintraege)).slice(0, HOECHSTENS_EINTRAEGE)) {
+  for (const [id, w] of Object.entries(objekt(alles.eintraege))) {
     const { bild, widerspruch, lesung } = objekt(w);
     const weg = (grund: string) => void ausgelassen.push({ id: id.slice(0, 60), grund: `Bild mit Abschrift: ${grund}` });
+    if (Object.keys(eintraege).length >= HOECHSTENS_EINTRAEGE) { weg("zu viele Bilder in einer Datei"); continue; }
     if (!KENNUNG.test(id)) { weg("Kennung enthält unerlaubte Zeichen"); continue; }
     const art = typeof bild === "string" ? BILDART.exec(bild)?.[0] : undefined;
     if (typeof bild !== "string" || !art || /[^A-Za-z0-9+/=]/.test(bild.slice(art.length))) { weg("Bild fehlt oder ist unbrauchbar"); continue; }

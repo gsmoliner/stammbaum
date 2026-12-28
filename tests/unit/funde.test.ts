@@ -285,6 +285,10 @@ test("Bilder mit Abschrift: nur geprüft, einzeln abgelegt, Verweis nur auf Vorh
   const hinweis = einlesen({ ...mit([{ id: "h", person: "johann", nurHinweis: true, sicherheit: "sicher", quellen: [quelle("johann-taufe")] }]), eintraege: datei.eintraege });
   expect(fund(hinweis, "h").quellen[0]!.eintrag).toBe(id("johann-taufe"));
   expect(JSON.stringify(hinweis)).not.toContain("base64");
+  // Zu viele Bilder: Was wegbleibt, wird genannt.
+  const viele = liesFunde({ ...mit([vater()]), eintraege: Object.fromEntries(Array.from({ length: 402 }, (_, i) => [`b${i}`, gut])) });
+  expect(Object.keys(viele.eintraege)).toHaveLength(400);
+  expect(viele.ausgelassen.map((a) => a.id)).toEqual(["b400", "b401"]);
   // Dateien ohne Bilder gelten weiter.
   expect(liesFunde(mit([vater()])).eintraege).toEqual({});
 });
