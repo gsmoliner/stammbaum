@@ -1,4 +1,4 @@
-import { alterText, ereignis, partnerschaftenVon, istVerstorben, kinderVon, kurzName, lebtVielleicht, paarart, partnerIn, type Paarart } from "@/model/abfragen";
+import { alterText, ereignis, partnerschaftenVon, istVerstorben, kinderVon, kurzName, paarart, partnerIn, type Paarart } from "@/model/abfragen";
 import { zeigeDatum } from "@/model/datum";
 import type { Ereignis, Person, Stammbaum } from "@/model/typen";
 import { ahnenname, verwandtschaft } from "@/model/verwandtschaft";
@@ -14,9 +14,11 @@ export interface Station {
   /** Bei Paaren: bestimmt die Ringe. */
   paar?: Paarart;
   weiteres: string[];
+  /** Was der Eigentümer hier noch ergänzen könnte, etwa „Geburtsort“. Steht es für `UNBEKANNT`, ersetzt es die Hauptzeile. */
+  fehlt?: string;
 }
 
-const UNBEKANNT = "nicht bekannt";
+export const UNBEKANNT = "nicht bekannt";
 
 const PAAR: Record<Paarart, Record<Person["geschlecht"], string>> = {
   ehe: { m: "Verheiratet mit", w: "Verheiratet mit", u: "Verheiratet mit" },
@@ -31,7 +33,16 @@ function angabe(e: Ereignis | undefined): { wert: string; weiteres: string[] } {
   return wann ? { wert: wann, weiteres: e.ort ? [e.ort] : [] } : { wert: e?.ort || UNBEKANNT, weiteres: [] };
 }
 
-/** Geburt, Partnerschaften, Tod oder heutiges Alter. Leer, wenn von alldem nichts eingetragen ist. */
+/** Das Datum zuerst: Der Ort allein sagt weniger. */
+function luecke(e: Ereignis | undefined, wort: "Geburts" | "Sterbe", gast: boolean): { fehlt?: string } {
+  if (gast || (e?.datum && e.ort)) return {};
+  return { fehlt: `${wort}${e?.datum ? "ort" : "datum"}` };
+}
+
+/**
+ * Geburt, Partnerschaften, Tod oder heutiges Alter. Für Gäste leer, wenn von alldem nichts eingetragen ist; der Eigentümer
+ * sieht Geburt und Tod oder „Heute“ immer, weil er sie dort einträgt.
+ */
 export function lebensweg(baum: Stammbaum, person: Person, gast = false): Station[] {
   const paare = partnerschaftenVon(baum, person).flatMap((familie): Station[] => {
     const partner = partnerIn(baum, familie, person);
@@ -63,14 +74,15 @@ export function lebensweg(baum: Stammbaum, person: Person, gast = false): Statio
       zeichen: "tod",
       titel: !e && begraebnis ? "Begraben" : "Gestorben",
       ...angabe(e ?? begraebnis),
+      ...luecke(tod, "Sterbe", gast),
     });
     if (tod && alter) ende[0]!.weiteres.push(alter);
-  } else if (alter && lebtVielleicht(person)) {
-    ende.push({ id: "heute", zeichen: "heute", titel: "Heute", wert: alter, weiteres: [] });
+  } else if (alter || !gast) {
+    ende.push({ id: "heute", zeichen: "heute", titel: "Heute", wert: alter ?? "Alter nicht bekannt", weiteres: [] });
   }
   const bekannt = !!(geburt?.datum || geburt?.ort);
   if (!bekannt && !paare.length && !ende.length) return [];
-  return [{ id: "geburt", zeichen: "geburt", titel: "Geboren", ...angabe(geburt) }, ...paare, ...ende];
+  return [{ id: "geburt", zeichen: "geburt", titel: "Geboren", ...angabe(geburt), ...luecke(geburt, "Geburts", gast) }, ...paare, ...ende];
 }
 
 /** Ab hier liest „Urururur…“ niemand mehr. */

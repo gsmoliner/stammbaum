@@ -29,14 +29,25 @@ test("Lebensweg: alle Partner, die Ringe passen zum Stand", () => {
   expect(paare[2]!.weiteres).toEqual(["geschieden 1999"]);
 });
 
-test("Lebensweg: Fehlendes wird benannt, ganz ohne Angaben bleibt er leer", () => {
+test("Lebensweg: Fehlendes wird benannt, ganz ohne Angaben bleibt er für Gäste leer", () => {
   const leer = { ...p("p_ignaz"), ereignisse: [] };
-  expect(lebensweg(mit(leer), leer)).toEqual([]);
+  expect(lebensweg(mit(leer), leer, true)).toEqual([]);
+  // Der Eigentümer trägt Geburt und Tod hier ein, daher sieht er beides immer.
+  expect(lebensweg(mit(leer), leer).map((s) => [s.titel, s.wert, s.fehlt])).toEqual([["Geboren", "nicht bekannt", "Geburtsdatum"], ["Heute", "Alter nicht bekannt", undefined]]);
   const nurGrab: Person = { ...leer, ereignisse: [{ id: "x", art: "begraebnis", ort: "Musterdorf" }] };
   expect(lebensweg(mit(nurGrab), nurGrab).map((s) => [s.titel, s.wert])).toEqual([["Geboren", "nicht bekannt"], ["Begraben", "Musterdorf"]]);
   // Geboren 1850 ohne Todeseintrag: sicher verstorben, aber nicht bekannt, wann.
   const alt: Person = { ...leer, ereignisse: [{ id: "x", art: "geburt", datum: { text: "1850", art: "genau", von: { j: 1850 } } }] };
   expect(lebensweg(mit(alt), alt).map((s) => [s.titel, s.wert])).toEqual([["Geboren", "1850"], ["Gestorben", "nicht bekannt"]]);
+});
+
+test("Lebensweg: nennt dem Eigentümer, was noch fehlt, Gästen nicht", () => {
+  const alt = (geburt: object, tod: object): Person => ({ ...p("p_ignaz"), ereignisse: [{ id: "g", art: "geburt", ...geburt }, { id: "t", art: "tod", ...tod }] });
+  const datum = { text: "1850", art: "genau", von: { j: 1850 } };
+  const fehlt = (person: Person, gast = false) => lebensweg(mit(person), person, gast).filter((s) => s.zeichen !== "paar").map((s) => s.fehlt);
+  expect(fehlt(alt({ datum }, { ort: "Musterdorf" }))).toEqual(["Geburtsort", "Sterbedatum"]);
+  expect(fehlt(alt({ datum, ort: "Musterdorf" }, {}))).toEqual([undefined, "Sterbedatum"]);
+  expect(fehlt(alt({ datum }, {}), true)).toEqual([undefined, undefined]);
 });
 
 test("Lebensweg: Gäste sehen bei Lebenden nur, mit wem jemand zusammen ist", () => {

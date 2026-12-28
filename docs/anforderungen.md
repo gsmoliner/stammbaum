@@ -92,6 +92,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Kopf:** großes Bild (oder Initiale), Name mit Hofname, Rufname, darunter der Lebensweg als Linie mit Geburt, allen Partnerschaften und Tod
   mit Alter oder heutigem Alter; am PC nebeneinander in einer Zeile (ab fünf Partnern oder in schmalen Fenstern in zwei), am Handy untereinander. Die Ringe zeigen wie im Baum
   verheiratet, geschieden oder ohne eingetragene Heirat. Nur zwei Knöpfe: „Bearbeiten“ und „Stammbaum“.
+- **Lebensdaten im Kopf ändern:** Ein Klick auf „Geboren“, „Gestorben“ oder „Heute“ öffnet ein kleines Fenster mit Datum und Ort; bei „Heute“ und „Gestorben“
+  wählt man zuerst „Lebt“ oder „Verstorben“ (nur, wenn weder Begräbnis noch Geburtsjahr „Lebt“ ausschließen). „Verstorben“ gilt auch ohne Datum und Ort. Bevor mit
+  „Lebt“ Angaben zum Tod wegfallen, fragt die App nach. Fehlt etwas, steht dort „+ Geburtsdatum“ oder „+ Geburtsort“ bzw. „+ Sterbedatum“ oder „+ Sterbeort“. Ein Stift
+  erscheint mit der Maus beim Darüberfahren, am Handy immer. Uhrzeit, Todesursache und Anmerkung bleiben unter „Bearbeiten“, „Leben“. Gäste sehen davon nichts.
 - **Am PC niedrig:** Unter dem Kopf steht eine schlanke Zeile mit „Wie verwandt?“, „Älteste Vorfahren“, „Diashow“, „Drucken“ und bei Verstorbenen „FamilySearch“,
   Selteneres unter „Mehr“; am Handy bleibt dafür der Kasten „Mehr zu dieser Person“ ganz unten. Fotos und Dokumente haben ihre Knöpfe
   neben der Überschrift, ohne Inhalt sind sie nur eine Zeile.
