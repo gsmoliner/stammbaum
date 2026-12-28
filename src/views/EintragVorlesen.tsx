@@ -16,6 +16,7 @@ import { hatMaus } from "@/lib/anzeige";
 import { speichereDatei, tagesstempel } from "@/lib/ausgabe";
 import { verkleinere } from "@/lib/bild";
 import { BriefkastenFehler } from "@/lib/briefkasten";
+import { useVerlassensfrage } from "@/lib/verlassen-frage";
 import { FELDZEILE, zeichneLesebild } from "@/lib/lesebild";
 import { LesenFehler } from "@/lib/lesen";
 import { cn } from "@/lib/utils";
@@ -128,6 +129,7 @@ function Abgeben({ person, lesen, onFertig }: { person: Person; lesen: DriveZuga
   const [arbeitet, setzeArbeitet] = useState(false);
   const [fehler, setzeFehler] = useState("");
   useEffect(() => () => void (bild && URL.revokeObjectURL(bild.adresse)), [bild]);
+  const { frage } = useVerlassensfrage(!!bild, "Das Foto ist noch nicht verschickt.");
 
   const nimm = useCallback(async (datei: Blob) => {
     setzeFehler("");
@@ -185,6 +187,7 @@ function Abgeben({ person, lesen, onFertig }: { person: Person; lesen: DriveZuga
       onDragOver={(e: DragEvent) => e.preventDefault()}
       onDrop={(e: DragEvent) => { e.preventDefault(); ausDateien(e.dataTransfer.files); }}
     >
+      {frage}
       {bild ? (
         <>
           <h2 className="text-2xl font-semibold">Ist der Eintrag gut zu sehen?</h2>
@@ -263,14 +266,27 @@ function useEntfernen(id: string, lesen: DriveZugang["lesen"]) {
 function Wartet({ auftrag: { id, auftrag }, lesen }: { auftrag: Leseauftrag; lesen: DriveZugang["lesen"] }) {
   const bild = useLesebild(id, lesen);
   const { arbeitet, fehler, entferne } = useEntfernen(id, lesen);
+  const [frage, setzeFrage] = useState(false);
   return (
     <section aria-label="Wird gelesen" className={KASTEN}>
       <h2 className="text-2xl font-semibold">Dein Eintrag wird gelesen</h2>
       <p role="status" className="mt-2 text-lg">Das dauert meist einen halben Tag. Du brauchst nicht zu warten: Auf der Startseite steht dann „Dein Eintrag ist gelesen“.</p>
       <p className="mt-1 text-muted-foreground">Abgegeben am {new Date(auftrag.zeit).toLocaleString("de-AT", { dateStyle: "long", timeStyle: "short" })}</p>
       {bild && <img src={bild.adresse} alt="Foto des Eintrags" className="mt-4 max-h-[40dvh] rounded-lg bg-muted object-contain" />}
-      <Button variant="outline" className="mt-4" disabled={arbeitet} onClick={entferne}>Doch nicht vorlesen</Button>
+      <Button variant="outline" className="mt-4" disabled={arbeitet} onClick={() => setzeFrage(true)}>Doch nicht vorlesen</Button>
       <p role="alert" className={fehler ? "mt-3 font-medium text-destructive" : undefined}>{fehler}</p>
+      <AlertDialog open={frage} onOpenChange={setzeFrage}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Doch nicht vorlesen?</AlertDialogTitle>
+            <AlertDialogDescription>Das abgegebene Foto wird gelöscht und nicht mehr gelesen.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={entferne}>Foto löschen</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }

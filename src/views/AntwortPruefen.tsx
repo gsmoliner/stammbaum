@@ -1,10 +1,11 @@
 import { Check } from "lucide-react";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { OffeneAntwort } from "@/drive/ergaenzungen";
 import { zeichne, type Bild } from "@/lib/fremdbilder";
+import { useVerlassensfrage } from "@/lib/verlassen-frage";
 import { kurzName, lebensjahre, vollerName } from "@/model/abfragen";
 import { neueId, type Urheber } from "@/model/bearbeiten";
 import { jetzigerWert, uebernimm, vorschlaege, type Personenantwort, type Vorschlag } from "@/model/ergaenzung";
@@ -72,23 +73,34 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
   // Ein Gast sieht den Stammbaum und hat die Lücke angetippt. Gibt es niemand Ähnlichen, genügt ein Klick zum Übernehmen.
   const fuelltLuecke = (v: Vorschlag & { art: "nochJemand" }) => !!anfrage.vorschlag && !v.aehnliche.length && !v.wer.vertraulich && !!v.ziele[0]?.wert.startsWith("neu");
   // Vorgewählt ist nur, was eine Lücke füllt. Ein neues Kind neben vorhandenen könnte doppelt sein.
-  const [an, setzeAn] = useState<ReadonlySet<string>>(
+  const [vorgewaehlt] = useState<ReadonlySet<string>>(
     () =>
       new Set(
         teile.flatMap(({ person, inhalt, liste }) => [
           ...liste
             .filter((v) => v.art === "nochJemand" ? fuelltLuecke(v) : !(v.art !== "feld" && !v.ziele.length) && !jetzigerWert(anfang, person, { vorschlag: v, ziel: v.art === "feld" ? undefined : v.ziele[0]!.wert }) && !(v.art !== "feld" && v.ziele.length > 1 && v.ziele[0]!.wert.startsWith("neu")) && !(v.art === "name" && !v.zu && v.ziele.length > 1) && !(v.art === "scheidung" && v.unklar))
             .map((v) => `${person.id} ${v.id}`),
-          ...inhalt.fotos.map((f) => `${person.id} ${f}`),
+          // Beim zweiten Durchsehen lägen dieselben Fotos sonst doppelt da.
+          ...(anfrage.erledigt ? [] : inhalt.fotos.map((f) => `${person.id} ${f}`)),
         ]),
       ),
   );
+  const [an, setzeAn] = useState(vorgewaehlt);
   // Wer Vertrauliches dazuschreibt, meint meist auch, dass es nicht jeder sehen soll.
   const [sichtbar, setzeSichtbar] = useState<Record<string, boolean>>({});
   const siehtMan = (schluessel: string, v: Vorschlag) => sichtbar[schluessel] ?? !(v.art === "nochJemand" && v.wer.vertraulich);
   const [nennen, setzeNennen] = useState(true);
   const [fehler, setzeFehler] = useState("");
   const [wartet, setzeWartet] = useState(false);
+  const umgestellt = an.size !== vorgewaehlt.size || [...an].some((a) => !vorgewaehlt.has(a)) || Object.keys(ziele).length > 0 || Object.keys(sichtbar).length > 0;
+  const { frage, erlaube } = useVerlassensfrage(umgestellt, "Was du ausgewählt hast, ist noch nicht übernommen. Die Antwort selbst bleibt unter „Ergänzungen“.");
+  /** Bei einem zweiten Versuch dieselben Kennungen, sonst lägen die Bilder doppelt im Speicher. */
+  const medienIds = useRef(new Map<string, string>());
+  const medienId = (schluessel: string) => {
+    const id = medienIds.current.get(schluessel) ?? neueId("m");
+    medienIds.current.set(schluessel, id);
+    return id;
+  };
   const schalte = (schluessel: string) => {
     const neu = new Set(an);
     if (!neu.delete(schluessel)) neu.add(schluessel);
@@ -121,22 +133,12 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
     setzeWartet(true);
     setzeFehler("");
     try {
-      if (uebernehmen) {
-        const neue = teile.flatMap(({ person, inhalt }) =>
-          bilderVon(inhalt)
-            .filter((b) => an.has(`${person.id} ${b.id}`))
-            .map((b, i) => ({ id: neueId("m"), blob: b.blob, personId: person.id, dateiname: `${kurzName(person)} ${i + 1}.jpg` })),
-        );
-        await fotos.lege(neue.map((n) => ({ id: n.id, klein: n.blob, offen: true, original: { daten: n.blob, name: n.dateiname } })));
-        const wer = erste ? kurzName(erste) : "Verwandten";
-        aendere(anfrage.vorschlag ? `Vorschlag von ${antwort.von ?? "einem Gast"} zu ${wer} übernommen` : `Angaben von ${wer} übernommen`, (stand, wer) =>
-          fuegeFotosHinzu(
-            trageAlleEin(stand, wer),
-            neue,
-            wer,
-          ),
-        );
-      }
+      const neue = !uebernehmen ? [] : teile.flatMap(({ person, inhalt }) =>
+        bilderVon(inhalt)
+          .filter((b) => an.has(`${person.id} ${b.id}`))
+          .map((b, i) => ({ id: medienId(`${person.id} ${b.id}`), blob: b.blob, personId: person.id, dateiname: `${kurzName(person)} ${i + 1}.jpg` })),
+      );
+      if (neue.length) await fotos.lege(neue.map((n) => ({ id: n.id, klein: n.blob, offen: true, original: { daten: n.blob, name: n.dateiname } })));
       const von = antwort.von;
       const was = teile.flatMap(({ person, inhalt, liste }) =>
         wasUebernommen(
@@ -146,13 +148,17 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
       );
       const neu = uebernehmen && nennen && anfrage.vorschlag && von && erste && was.length > 0;
       await drive!.ergaenzungen.erledige(anfrage.geheim, neu ? { zeit: new Date().toISOString(), von, personId: erste.id, was } : undefined);
+      // Erst jetzt: Bräche es vorher ab, trüge ein zweiter Versuch Kinder und Fotos doppelt ein.
+      if (uebernehmen) {
+        const wer = erste ? kurzName(erste) : "Verwandten";
+        aendere(anfrage.vorschlag ? `Vorschlag von ${antwort.von ?? "einem Gast"} zu ${wer} übernommen` : `Angaben von ${wer} übernommen`, (stand, wer) =>
+          fuegeFotosHinzu(trageAlleEin(stand, wer), neue, wer),
+        );
+      }
+      erlaube();
       void navigiere(uebernehmen && erste ? `/person/${erste.id}` : "/ergaenzungen");
     } catch {
-      setzeFehler(
-        uebernehmen
-          ? "Google Drive ist gerade nicht erreichbar. Schon Übernommenes bleibt im Stammbaum, die Antwort steht weiter unter „Ergänzungen“."
-          : "Google Drive ist gerade nicht erreichbar. Bitte versuche es noch einmal.",
-      );
+      setzeFehler("Google Drive ist gerade nicht erreichbar. Es hat sich nichts geändert, bitte versuche es noch einmal.");
       setzeWartet(false);
     }
   };
@@ -186,7 +192,8 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
                   brauchtHochzeit={brauchtHochzeit(person.id, v)}
                   ziel={zielVon(person.id, v)}
                   onAn={() => schalte(schluessel)}
-                  onZiel={(z) => setzeZiele({ ...ziele, [schluessel]: z })}
+                  // Wer eine Stelle wählt, will es dort auch eintragen.
+                  onZiel={(z) => { setzeZiele({ ...ziele, [schluessel]: z }); setzeAn(new Set([...an, schluessel])); }}
                   sichtbar={siehtMan(schluessel, v)}
                   onSichtbar={(s) => setzeSichtbar({ ...sichtbar, [schluessel]: s })}
                 />
@@ -229,6 +236,7 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
       </div>
       <p className="mt-2 text-muted-foreground">Die Antwort kannst du danach noch 30 Tage unter „Ergänzungen“ nachlesen.</p>
       <p role="alert" className="mt-3 font-medium text-destructive">{fehler}</p>
+      {frage}
     </>
   );
 }
