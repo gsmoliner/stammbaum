@@ -151,6 +151,6 @@ export function setzePartnerschaft(baum: Stammbaum, familieId: string, p: Partne
 export function meldungZu(baum: Stammbaum, familie: Familie, p: Partnerschaft): string {
   const vorher = liesPartnerschaft(baum, familie).stand;
   if (p.stand === vorher) return "Gespeichert";
-  if (p.stand === "unverheiratet") return vorher ? "Heirat entfernt" : "Als nicht verheiratet eingetragen";
+  if (p.stand === "unverheiratet") return vorher ? "Hochzeit entfernt" : "Als nicht verheiratet eingetragen";
   return `Als ${p.stand} eingetragen`;
 }

@@ -34,14 +34,14 @@ test("Ringe auf der Personenseite und im ganzen Stammbaum; Heirat entfernen frag
 
   await page.getByRole("button", { name: "geheiratet", exact: true }).click();
   await dialog.getByRole("button", { name: "Nicht verheiratet" }).click();
-  const frage = page.getByRole("alertdialog", { name: "Heirat entfernen?" });
+  const frage = page.getByRole("alertdialog", { name: "Hochzeit entfernen?" });
   await pruefeLesbarkeit(page);
   await frage.getByRole("button", { name: "Abbrechen" }).click();
   await expect(dialog.getByRole("button", { name: "Verheiratet", exact: true })).toHaveAttribute("aria-pressed", "true");
   await dialog.getByRole("button", { name: "Nicht verheiratet" }).click();
   await frage.getByRole("button", { name: "Entfernen" }).click();
   await dialog.getByRole("button", { name: "Speichern" }).click();
-  await expect(page.getByText("Heirat entfernt").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("Hochzeit entfernt").filter({ visible: true }).first()).toBeVisible();
   await page.goto("./#/baum/alle");
   await page.getByRole("button", { name: /Walter .*: nicht verheiratet/ }).press("Enter");
   await expect(dialog.getByRole("button", { name: "Nicht verheiratet" })).toHaveAttribute("aria-pressed", "true");
@@ -86,7 +86,7 @@ test("„Leben“ hat für jede Partnerschaft Felder, auch für den anderen gül
   await page.getByRole("dialog").getByRole("button", { name: "Speichern" }).click();
   await oeffneAbschnitt(page, "Leben");
   await expect(ingrid!.getByLabel("Datum der Scheidung")).toHaveValue("2001");
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await page.goto("./#/person/p_ingrid/bearbeiten?abschnitt=leben");
   await expect(page.getByRole("group", { name: "Partnerschaft mit Friedrich Muster", exact: true }).getByLabel("Datum der Scheidung")).toHaveValue("2001");
 });
@@ -106,11 +106,11 @@ test("„Tod“ ohne Angaben bleibt stehen und lässt sich entfernen", async ({ 
   await page.goto("./#/person/p_monika/bearbeiten?abschnitt=leben");
   await page.getByRole("button", { name: "Tod", exact: true }).click();
   await expect(page.getByText("gilt die Person als verstorben")).toBeVisible();
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByText("Gestorben", { exact: true })).toBeVisible();
   await page.goto("./#/person/p_monika/bearbeiten?abschnitt=leben");
   await page.getByRole("button", { name: "Tod entfernen" }).click();
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByText("Gestorben", { exact: true })).toHaveCount(0);
 });
 

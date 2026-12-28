@@ -8,7 +8,7 @@ import type { Familie, Namensaenderung, NamensAnlass, Person } from "@/model/typ
  * `weitereNamen`, der Hofname in `vulgoname`.
  */
 export const ANLAESSE: Record<NamensAnlass, string> = {
-  heirat: "Heirat",
+  heirat: "Hochzeit",
   scheidung: "Scheidung",
   adoption: "Adoption",
   amtlich: "Amtliche Änderung",

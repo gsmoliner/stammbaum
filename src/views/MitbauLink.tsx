@@ -92,23 +92,19 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
 
   const fuer = name.trim();
   const veraendert = !!link && (passwort.trim() !== link.passwort || [...ausgenommen].sort().join() !== [...(link.ausgenommen ?? [])].sort().join());
-  const { frage, erlaube } = useVerlassensfrage(link ? veraendert : !!fuer, link ? "Die Änderungen am Link sind noch nicht übernommen. Er zeigt weiter, was er bisher gezeigt hat." : "Der Link ist noch nicht erstellt.");
-
-  if (lage === "laedt") return <p role="status" className="mt-8 text-muted-foreground">Wird geladen …</p>;
-  if (lage === "fremd") return <Kasten titel="Nur der Eigentümer kann teilen"><p>Dieser Stammbaum liegt in einem anderen Google Drive. Bitte frag dort nach einem Mitbau-Link.</p></Kasten>;
-  if (lage === "fehler") return <Kasten titel="Google Drive ist gerade nicht erreichbar"><p>Bitte öffne diese Seite später noch einmal.</p></Kasten>;
-  if (lage === "weg") return <Kasten titel="Diesen Mitbau-Link gibt es nicht mehr"><Button asChild variant="outline"><Link to="/teilen">Zum Familien-Link</Link></Button></Kasten>;
-
   const kurz = passwort.replace(/[\s-]/g, "").length < KUERZESTES;
   const tu = async (arbeit: () => Promise<string>) => {
     setzeWartet(true);
     setzeMeldung("");
+    let geklappt = true;
     try {
       setzeMeldung(await arbeit());
     } catch {
+      geklappt = false;
       setzeMeldung("Das hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.");
     }
     setzeWartet(false);
+    return geklappt;
   };
   const speichere = () =>
     tu(async () => {
@@ -118,6 +114,14 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
       setzePasswort(neu.passwort);
       return link ? "Der Link zeigt jetzt den neuesten Stand." : "Der Link ist fertig. Schick ihn mit „Link kopieren“ weiter.";
     });
+  const { frage, erlaube } = useVerlassensfrage(link ? veraendert : !!fuer, link ? "Die Änderungen am Link sind noch nicht übernommen. Er zeigt weiter, was er bisher gezeigt hat." : "Der Link ist noch nicht erstellt.",
+    link && !kurz && !wartet ? { wort: "Speichern", tu: speichere } : undefined);
+
+  if (lage === "laedt") return <p role="status" className="mt-8 text-muted-foreground">Wird geladen …</p>;
+  if (lage === "fremd") return <Kasten titel="Nur der Eigentümer kann teilen"><p>Dieser Stammbaum liegt in einem anderen Google Drive. Bitte frag dort nach einem Mitbau-Link.</p></Kasten>;
+  if (lage === "fehler") return <Kasten titel="Google Drive ist gerade nicht erreichbar"><p>Bitte öffne diese Seite später noch einmal.</p></Kasten>;
+  if (lage === "weg") return <Kasten titel="Diesen Mitbau-Link gibt es nicht mehr"><Button asChild variant="outline"><Link to="/teilen">Zum Familien-Link</Link></Button></Kasten>;
+
   const titel = `${titelVon(baum)}, für ${fuer}`;
   return (
     <>

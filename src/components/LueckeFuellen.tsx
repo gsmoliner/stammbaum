@@ -4,7 +4,7 @@ import { Fotowahl, type Bilder } from "@/components/Fotowahl";
 import { HeiratFragen } from "@/components/HeiratAngaben";
 import { Textfeld } from "@/components/Textfeld";
 import { VerstorbenFelder } from "@/components/VerstorbenFelder";
-import { Button } from "@/components/ui/button";
+import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -153,7 +153,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
           {gegenueber && <HeiratFragen paar={[gegenueber, { vorname, nachname }]} wert={heirat} onWert={setzeHeirat} />}
           {mitbau && !nurDatum && <Fotowahl name={vorname.trim() || "dieser Person"} fotos={fotos} onFotos={setzeFotos} bilder={bilder} onBilder={setzeBilder} />}
           <div>
-            <Button type="submit" size="lg" disabled={sendet}>{sendet ? "Wird geschickt …" : "Abschicken"}</Button>
+            <FensterKnoepfe wort={sendet ? "Wird geschickt …" : "Abschicken"} gesperrt={sendet} onAbbrechen={onZu} />
             <p role="alert" className="mt-2 font-medium text-destructive empty:hidden">{fehler}</p>
             <p className="mt-2 leading-snug text-muted-foreground">{mitbau ? "Du siehst es gleich gestrichelt im Stammbaum und kannst dort weiterbauen." : "Du siehst es gleich gestrichelt im Stammbaum."} Alle anderen sehen es, sobald es geprüft ist. Dein Name steht dann unter „Neu in der Familie“.</p>
           </div>

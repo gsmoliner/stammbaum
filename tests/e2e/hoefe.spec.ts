@@ -25,15 +25,15 @@ test("Höfe: Übersicht, Klick auf ein Band, Lücke eintragen, Vermutetes bestä
 
   await page.goto(`./#/hof/${encodeURIComponent("Mühle")}`);
   await wer(page).getByRole("button", { name: /^Eintragen: Nicht bekannt/ }).click();
-  await dialog(page).getByRole("button", { name: "Speichern" }).click();
+  await dialog(page).getByRole("button", { name: "Hinzufügen" }).click();
   await expect(dialog(page).getByRole("alert")).toHaveText(/Person wählen oder einen Namen/);
   await dialog(page).getByLabel("Name").fill("Anton Zwischenwirt");
   await dialog(page).getByLabel("Wie übernommen?").fill("gekauft");
   await dialog(page).getByLabel("Bis").fill("1920");
-  await dialog(page).getByRole("button", { name: "Speichern" }).click();
+  await dialog(page).getByRole("button", { name: "Hinzufügen" }).click();
   await expect(dialog(page).getByRole("alert")).toHaveText(/liegt vor/);
   await dialog(page).getByLabel("Bis").fill("1933");
-  await dialog(page).getByRole("button", { name: "Speichern" }).click();
+  await dialog(page).getByRole("button", { name: "Hinzufügen" }).click();
   await expect(dialog(page)).toHaveCount(0);
   await expect(wer(page).getByText("Anton Zwischenwirt")).toBeVisible();
   await expect(wer(page).getByText("Nicht bekannt")).toHaveCount(0);
@@ -48,7 +48,7 @@ test("Neuer Vulgoname ergibt einen Hof mit Vorschlägen; umbenennen, löschen, z
     await page.getByLabel("Vulgoname (Hofname)").fill("Oberhof");
     await expect(page.getByText("Legt einen neuen Hof „Oberhof“ an.")).toHaveCount(id === "p_walter" ? 1 : 0);
     if (id === "p_walter") await pruefeLesbarkeit(page);
-    await page.getByRole("button", { name: "Fertig", exact: true }).click();
+    await page.getByRole("button", { name: "Speichern", exact: true }).click();
     await expect(page.getByRole("link", { name: "Bearbeiten", exact: true }).first()).toBeVisible();
   }
   await page.goto("./#/hof/Oberhof");
@@ -101,7 +101,7 @@ test("Beruf mit Jahren und Vermögen bei der Person", async ({ page }) => {
   await page.getByLabel("Beruf bis").fill("1960");
   await oeffneAbschnitt(page, "Vertrauliches und Gäste");
   await page.getByLabel("Vermögen").fill("Hof und zwei Wiesen");
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByText(/1928.*1960/).first()).toBeVisible();
   await expect(page.getByText("Hof und zwei Wiesen")).toBeVisible();
 });

@@ -129,7 +129,6 @@ function Abgeben({ person, lesen, onFertig }: { person: Person; lesen: DriveZuga
   const [arbeitet, setzeArbeitet] = useState(false);
   const [fehler, setzeFehler] = useState("");
   useEffect(() => () => void (bild && URL.revokeObjectURL(bild.adresse)), [bild]);
-  const { frage } = useVerlassensfrage(!!bild, "Das Foto ist noch nicht verschickt.");
 
   const nimm = useCallback(async (datei: Blob) => {
     setzeFehler("");
@@ -166,19 +165,25 @@ function Abgeben({ person, lesen, onFertig }: { person: Person; lesen: DriveZuga
       setzeFehler("Der Browser erlaubt das Einfügen hier nicht. Drücke stattdessen Strg + V oder wähle das Foto aus.");
     }
   };
-  const schicke = async () => {
+  const schicke = async (): Promise<boolean> => {
     const adresse = link.trim() ? pruefeLink(link) : undefined;
-    if (link.trim() && !adresse) return setzeFehler("Der Link sieht nicht wie eine Internetadresse aus. Du kannst das Feld auch leer lassen.");
+    if (link.trim() && !adresse) {
+      setzeFehler("Der Link sieht nicht wie eine Internetadresse aus. Du kannst das Feld auch leer lassen.");
+      return false;
+    }
     setzeArbeitet(true);
     setzeFehler("");
     try {
       await lesen.gib(beauftrage(baum, person, adresse), bild!.blob);
       onFertig();
+      return true;
     } catch (e) {
       setzeFehler(istCodefehler(e) ? "Der Code des Briefkastens hat sich geändert. Bitte lade die Seite neu." : fehlertext(e));
       setzeArbeitet(false);
+      return false;
     }
   };
+  const { frage } = useVerlassensfrage(!!bild, "Das Foto ist noch nicht verschickt.", arbeitet ? undefined : { wort: "Vorlesen lassen", tu: schicke });
 
   return (
     <section

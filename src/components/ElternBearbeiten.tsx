@@ -1,6 +1,7 @@
 import { Plus, Unlink } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { PersonenAngaben } from "@/components/PersonenZeile";
+import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -157,10 +158,7 @@ function Formular({ person, onZu, onNeu }: { person: Person } & Omit<Props, "per
             </fieldset>
           )}
 
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="lg">Speichern</Button>
-            <Button type="button" size="lg" variant="outline" onClick={onZu}>Abbrechen</Button>
-          </div>
+          <FensterKnoepfe wort="Speichern" onAbbrechen={onZu} />
         </form>
       </DialogContent>
     </Dialog>

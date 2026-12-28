@@ -4,6 +4,7 @@ import { PersonenAngaben } from "@/components/PersonenZeile";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -129,15 +130,12 @@ function Formular({ familie, thema, onZu, onGeschieden }: { familie: Familie } &
           </div>}
           {entfernt.length > 0 && uebrig < 2 && (
             <p role="status" className="font-medium">
-              Damit bleibt keine Verbindung übrig. Heirat und Notiz kommen für 30 Tage in den Papierkorb.
+              Damit bleibt keine Verbindung übrig. Hochzeit und Notiz kommen für 30 Tage in den Papierkorb.
             </p>
           )}
-          <div className="flex flex-wrap gap-2">
-            {thema === "loesen"
-              ? <Button type="submit" size="lg" variant="destructive" disabled={!entfernt.length}>Verbindung lösen</Button>
-              : <Button type="submit" size="lg">Speichern</Button>}
-            <Button type="button" size="lg" variant="outline" onClick={onZu}>Abbrechen</Button>
-          </div>
+          {thema === "loesen"
+            ? <FensterKnoepfe wort="Verbindung lösen" loeschend gesperrt={!entfernt.length} onAbbrechen={onZu} />
+            : <FensterKnoepfe wort="Speichern" onAbbrechen={onZu} />}
         </form>
         <AlertDialog open={!!frage} onOpenChange={(offen) => !offen && setzeFrage(undefined)}>
           <AlertDialogContent>

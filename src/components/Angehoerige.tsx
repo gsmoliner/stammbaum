@@ -216,12 +216,12 @@ export function Paarangaben({ familie, ohneNotiz }: { familie: Familie; ohneNoti
     return `${art === "heirat" ? "geheiratet" : "geschieden"}${wann ? ` ${wann}` : ""}`;
   });
   if (istUnverheiratet(familie)) teile.push("nicht verheiratet");
-  else if (!teile.length && !gast && paarart(baum, familie) === "partner") teile.push("keine Heirat eingetragen");
+  else if (!teile.length && !gast && paarart(baum, familie) === "partner") teile.push("keine Hochzeit eingetragen");
   const zeile = "px-2 pl-16 leading-snug whitespace-pre-line text-muted-foreground";
   return (
     <>
       {gast ? teile.map((t) => <p key={t} className={zeile}>{t}</p>) : teile.length > 0 && (
-        <Button type="button" variant="ghost" data-knopf="Partnerschaft" title="Heirat und Scheidung ändern" className="ml-14 h-auto min-h-11 dicht:h-auto dicht:min-h-9 flex-col items-start gap-0 px-2 py-1 text-left leading-snug font-normal whitespace-normal text-muted-foreground underline underline-offset-4" onClick={() => setzeOffen(true)}>
+        <Button type="button" variant="ghost" data-knopf="Partnerschaft" title="Hochzeit und Scheidung ändern" className="ml-14 h-auto min-h-11 dicht:h-auto dicht:min-h-9 flex-col items-start gap-0 px-2 py-1 text-left leading-snug font-normal whitespace-normal text-muted-foreground underline underline-offset-4" onClick={() => setzeOffen(true)}>
           {teile.map((t) => <span key={t}>{t}</span>)}
         </Button>
       )}

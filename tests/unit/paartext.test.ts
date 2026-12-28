@@ -25,7 +25,7 @@ test("Schild an den Ringen: seit wann, wo und wie es geendet hat", () => {
   expect(text([e("heirat", "1980"), e("scheidung", "2004")], "2010")).toBe("Geschieden 2004, verheiratet ab 1980");
   expect(text([e("scheidung")])).toBe("Geschieden, Datum unbekannt");
   expect(paartext(...paar([e("scheidung")]), true)).toBe("Geschieden");
-  expect(text([])).toBe("Keine Heirat eingetragen");
+  expect(text([])).toBe("Keine Hochzeit eingetragen");
   expect(text([], undefined, undefined, { unverheiratet: true })).toBe("Nicht verheiratet");
 });
 

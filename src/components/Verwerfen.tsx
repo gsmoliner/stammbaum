@@ -8,11 +8,13 @@ interface Props {
   text?: string;
   onBleiben: () => void;
   onVerwerfen: () => void;
+  /** Fehlt, wo es (noch) nicht geht, etwa weil eine Angabe fehlt. `wort` heißt wie der Knopf, um den es geht. */
+  speichern?: { wort: string; tu: () => void };
 }
 
 /** Dieselbe Rückfrage überall, wo Angefangenes sonst wortlos verschwände: in Fenstern und beim Verlassen einer Seite. */
-export function Verwerfen({ offen, text = "Du hast etwas eingegeben, aber noch nicht gespeichert.", onBleiben, onVerwerfen }: Props) {
-  // Auch „Verwerfen“ schließt die Frage. Das darf nicht als „Bleiben“ gelten.
+export function Verwerfen({ offen, text = "Du hast etwas eingegeben, aber noch nicht gespeichert.", onBleiben, onVerwerfen, speichern }: Props) {
+  // Auch „Verwerfen“ und „Speichern“ schließen die Frage. Das darf nicht als „Bleiben“ gelten.
   const weg = useRef(false);
   return (
     <AlertDialog
@@ -24,13 +26,14 @@ export function Verwerfen({ offen, text = "Du hast etwas eingegeben, aber noch n
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Eingaben verwerfen?</AlertDialogTitle>
+          <AlertDialogTitle>{speichern?.wort === "Speichern" ? "Änderungen speichern?" : "Eingaben verwerfen?"}</AlertDialogTitle>
           <AlertDialogDescription>{text}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Weiter bearbeiten</AlertDialogCancel>
           <AlertDialogAction
-            variant="destructive"
+            variant={speichern ? "ghost" : "destructive"}
+            className={speichern && "text-destructive hover:text-destructive"}
             onClick={() => {
               weg.current = true;
               onVerwerfen();
@@ -38,6 +41,16 @@ export function Verwerfen({ offen, text = "Du hast etwas eingegeben, aber noch n
           >
             Verwerfen
           </AlertDialogAction>
+          {speichern && (
+            <AlertDialogAction
+              onClick={() => {
+                weg.current = true;
+                speichern.tu();
+              }}
+            >
+              {speichern.wort}
+            </AlertDialogAction>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

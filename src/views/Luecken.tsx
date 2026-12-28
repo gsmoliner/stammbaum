@@ -3,6 +3,7 @@ import { OffeneFragen } from "@/components/OffeneFragen";
 import { HinweisListe } from "@/components/HinweisListe";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { legeZusammen } from "@/model/bearbeiten";
 import { dochZeigen, findeLuecken, passtSo } from "@/model/luecken";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt } from "@/stand/weg";
@@ -26,7 +27,17 @@ export function Luecken() {
           <p className="mt-3 mb-6 text-lg">
             Hier fehlt etwas oder passt nicht zusammen. Stimmt eine Angabe trotzdem, tippe auf „Passt so“.
           </p>
-          <HinweisListe baum={baum} hinweise={offen} knopf="Passt so" onErledigt={(f) => aendere("Hinweis ausgeblendet", (b, u) => passtSo(b, f.schluessel, u.zeit))} />
+          <HinweisListe
+            baum={baum}
+            hinweise={offen}
+            knopf="Passt so"
+            onErledigt={(f) => aendere("Hinweis ausgeblendet", (b, u) => passtSo(b, f.schluessel, u.zeit))}
+            beheben={{
+              wort: "Zusammenlegen",
+              geht: (f) => !!f.zusammenlegen,
+              tu: (f) => aendere("Paar zusammengelegt", (b, u) => legeZusammen(b, ...f.zusammenlegen!, u)),
+            }}
+          />
         </>
       ) : (
         <p className="mt-3 text-lg">Alles in Ordnung, es ist nichts offen.</p>

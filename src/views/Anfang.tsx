@@ -241,13 +241,13 @@ export function Anfang() {
                 />
                 <Verbindung baum={baum} ich={ich} platz={platz} entwurf={entwuerfe[platz.schluessel] ?? {}} onEntwurf={(neu) => merke({ ...entwuerfe, [platz.schluessel]: neu })} />
                 {paar && <HeiratFragen key={`${paar.schluessel} ${runde}`} paar={paar.paar} wert={antworten[paar.schluessel] ?? {}} onWert={(neu) => merkeAntworten({ ...antworten, [paar.schluessel]: neu })} />}
-                {!flach && <Button type="submit" size="lg">Eintragen</Button>}
+                {!flach && <Button type="submit" size="lg">Hinzufügen</Button>}
               </form>
             )}
 
             <div className={cn("mt-5 flex flex-wrap justify-between gap-3 border-t pt-4", FUSS)}>
               {stelle > 0 ? <Button variant="ghost" onClick={() => wechsle(stelle - 1)}><ArrowLeft aria-hidden="true" />Zurück</Button> : <span />}
-              {platz && flach && <Button type="submit" form={formular} className="flex-1">Eintragen</Button>}
+              {platz && flach && <Button type="submit" form={formular} className="flex-1">Hinzufügen</Button>}
               <Button variant={platz ? "outline" : "default"} className={platz && "border-primary bg-card text-primary"} onClick={weiter}>
                 {stelle < SCHRITTE.length - 1 ? <>Weiter<ArrowRight aria-hidden="true" /></> : <><Check aria-hidden="true" />Fertig</>}
               </Button>
@@ -312,16 +312,20 @@ function Selbst({ onFertig }: { onFertig: () => void }) {
   const [entwurf, setzeEntwurf] = useState<Entwurf>({});
   const [fehler, setzeFehler] = useState("");
   const ohneNachname = { nachname: "" };
-  const { frage, erlaube } = useVerlassensfrage(begonnen(entwurf), "Du bist noch nicht eingetragen.");
-  const sende = (e: FormEvent) => {
-    e.preventDefault();
-    if (!hatNamen(ohneNachname, entwurf)) return setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
+  const trageEin = () => {
     const person = personAus(ohneNachname, entwurf, urheber());
     aendere(`${vollerName(person)} hinzugefügt`, (stand, wer) => {
       const neu = speicherePerson(stand, person, wer);
       return { ...neu, meta: { ...neu.meta, titel: titel.trim() || titelVon(stand), stammpersonId: person.id } };
     });
     merkeIch(person.id);
+    return true;
+  };
+  const { frage, erlaube } = useVerlassensfrage(begonnen(entwurf), "Du bist noch nicht eingetragen.", hatNamen(ohneNachname, entwurf) ? { wort: "Hinzufügen", tu: trageEin } : undefined);
+  const sende = (e: FormEvent) => {
+    e.preventDefault();
+    if (!hatNamen(ohneNachname, entwurf)) return setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
+    trageEin();
     erlaube();
     onFertig();
   };
@@ -333,7 +337,7 @@ function Selbst({ onFertig }: { onFertig: () => void }) {
         <p className="mt-1 leading-snug text-muted-foreground flach:mt-0">Ein Name genügt, alles andere kann leer bleiben.</p>
       </div>
       <Felder platz={ohneNachname} entwurf={entwurf} onEntwurf={setzeEntwurf} fehler={fehler} sofort={!schmal} />
-      <p className="-mt-1 leading-snug text-muted-foreground">Einen späteren Namen, etwa nach der Heirat, trägst du auf deiner Personenseite unter „Bearbeiten“ ein.</p>
+      <p className="-mt-1 leading-snug text-muted-foreground">Einen späteren Namen, etwa nach der Hochzeit, trägst du auf deiner Personenseite unter „Bearbeiten“ ein.</p>
       <div className="grid gap-1.5 border-t pt-4 flach:gap-1 flach:pt-2">
         <Label htmlFor={`${id}-titel`}>Wie soll der Stammbaum heißen?</Label>
         <Input id={`${id}-titel`} value={titel} maxLength={60} onChange={(e) => setzeTitel(e.target.value)} autoComplete="off" />

@@ -90,7 +90,6 @@ function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
   const [frueher] = useState(() => schonGeschickt(geheim));
   /** Seit dem Öffnen oder dem letzten Abschicken etwas geändert. */
   const [geaendert, setzeGeaendert] = useState(false);
-  const { frage } = useVerlassensfrage(geaendert, "Deine Angaben sind noch nicht abgeschickt.");
 
   useEffect(() => sessionStorage.setItem(name, JSON.stringify(entwurf)), [name, entwurf]);
   useEffect(() => {
@@ -108,9 +107,7 @@ function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
     entwurf.hinweis.trim() !== "" ||
     entwurf.personen.some((p) => p.fotos.length || p.nameDanach?.trim() || p.ehen.some(ausgefuellt) || p.kinder.some(ausgefuellt) || p.nochJemand.some(nochJemandDa) || Object.values(p.felder).some((w) => w.trim()));
 
-  const sende = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!etwasDa) return setzeMeldung("Noch ist nichts ausgefüllt.");
+  const schicke = async (): Promise<boolean> => {
     setzeLage("sendet");
     setzeMeldung("");
     try {
@@ -125,6 +122,7 @@ function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
       }
       setzeGeaendert(false);
       setzeLage("fertig");
+      return true;
     } catch (fehler) {
       const grund = fehler instanceof BriefkastenFehler ? fehler.grund : "netz";
       setzeMeldung(
@@ -134,8 +132,15 @@ function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
         : "Das Abschicken hat nicht geklappt. Deine Eingaben sind noch da, bitte versuche es noch einmal.",
       );
       setzeLage("offen");
+      return false;
     }
   };
+  const sende = (e: FormEvent) => {
+    e.preventDefault();
+    if (!etwasDa) return setzeMeldung("Noch ist nichts ausgefüllt.");
+    void schicke();
+  };
+  const { frage } = useVerlassensfrage(geaendert, "Deine Angaben sind noch nicht abgeschickt.", etwasDa && lage === "offen" ? { wort: "Abschicken", tu: schicke } : undefined);
 
   const [erste] = formular.personen;
   const vorname = erste!.name.split(" ")[0];
@@ -156,7 +161,7 @@ function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
       <p className="mt-2 text-muted-foreground">Deine Antwort wird verschlüsselt. Lesen kann sie nur, wer den Stammbaum führt. Bitte schreib nichts über Krankheiten.</p>
       {frueher && <p className="mt-4 rounded-lg border-2 border-warten-rand bg-warten/50 px-3 py-2">Du hast hier schon einmal geantwortet. Eine neue Antwort ersetzt die alte. Trag deshalb bitte noch einmal alles ein und gib auch die Fotos wieder dazu.</p>}
       {frage}
-      <form onSubmit={(e) => void sende(e)} className="mt-6 grid gap-6">
+      <form onSubmit={sende} className="mt-6 grid gap-6">
         {formular.personen.map((person, nr) => (
           <Abschnitt key={nr} person={person} erste={nr === 0} einzige={formular.personen.length === 1} wert={entwurf.personen[nr]!} onWert={(neu) => aendere(nr, neu)} bilder={bilder} onBilder={setzeBilder} />
         ))}
@@ -217,7 +222,7 @@ function Abschnitt({ person, erste, einzige, wert, onWert, bilder, onBilder }: A
       {person.scheidung && <ScheidungOhneStammbaum ehen={wert.ehen} onEhen={(ehen) => onWert({ ehen })} />}
       {/* Wer oben eine Hochzeit einträgt, wird dort gefragt und nicht noch einmal. */}
       {person.nameDanach && (!person.ehen || !wert.ehen.length || !!wert.nameDanach) && (
-        <HeiratsnameFeld beschriftung={du ? "Dein Nachname nach der Heirat" : `Nachname von ${vorname} nach der Heirat`} eigener={person.nachname} wert={wert.nameDanach ?? ""} onWert={(nameDanach) => onWert({ nameDanach })} />
+        <HeiratsnameFeld beschriftung={du ? "Dein Nachname nach der Hochzeit" : `Nachname von ${vorname} nach der Hochzeit`} eigener={person.nachname} wert={wert.nameDanach ?? ""} onWert={(nameDanach) => onWert({ nameDanach })} />
       )}
       {person.kinder && (
         <Zeilen titel="Kinder" einzeln="Kind" datum="Geburtsdatum" ort="Geburtsort" knopf="Kind eintragen" zeilen={wert.kinder} onZeilen={(kinder) => onWert({ kinder })} />
@@ -234,7 +239,7 @@ function Abschnitt({ person, erste, einzige, wert, onWert, bilder, onBilder }: A
   );
 }
 
-const HINWEISE: Partial<Record<Feld, string>> = { wohnort: "Nur der Ort, keine Adresse", geburtsname: "Der Name vor der ersten Heirat" };
+const HINWEISE: Partial<Record<Feld, string>> = { wohnort: "Nur der Ort, keine Adresse", geburtsname: "Der Name vor der ersten Hochzeit" };
 
 function Seite({ titel, kopf, children }: { titel: string; kopf?: React.Ref<HTMLHeadingElement>; children: ReactNode }) {
   return (

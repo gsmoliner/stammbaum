@@ -1,4 +1,5 @@
 import { alleElternVon, elternVon, familienVon, nachkommenIds, partnerIds, partnerIn, vorfahrenIds, weitereKinderVon } from "@/model/abfragen";
+import { vereinteEreignisse } from "@/model/doppeltepaare";
 import { raeumeElternart } from "@/model/elternart";
 import type { Basis, Elternart, Ereignis, Familie, Geschlecht, PapierkorbEintrag, Person, Stammbaum } from "@/model/typen";
 
@@ -67,6 +68,20 @@ export function moeglicheVerwandte(baum: Stammbaum, person: Person, art: Verwand
     if (art === "mutter") return p.geschlecht !== "m";
     return art !== "kind" || !p.elternFamilieId;
   });
+}
+
+/** Kinder mit genau einem eingetragenen Elternteil, bei denen `person` der zweite sein kann. */
+export function kinderMitPlatz(baum: Stammbaum, person: Person): Person[] {
+  const gesperrt = new Set([person.id, ...vorfahrenIds(baum, person.id), ...familienVon(baum, person).flatMap((f) => partnerIn(baum, f, person)?.id ?? [])]);
+  return Object.values(baum.personen).filter((k) => !gesperrt.has(k.id) && !!k.elternFamilieId && !alleElternVon(baum, k).includes(person) && !!alsZweiterElternteil(baum, k, person));
+}
+
+/** Als was `person` beim Kind noch dazukäme, und neben wem. */
+export function alsZweiterElternteil(baum: Stammbaum, kind: Person, person: Person): { rolle: "vater" | "mutter"; neben: Person } | undefined {
+  const [neben, ...rest] = elternVon(baum, kind);
+  if (!neben || rest.length) return undefined;
+  const rolle = fehlendeEltern(baum, kind).find((r) => person.geschlecht === "u" || r === (person.geschlecht === "m" ? "vater" : "mutter"));
+  return rolle && { rolle, neben };
 }
 
 export function fehlendeEltern(baum: Stammbaum, person: Person): ("vater" | "mutter")[] {
@@ -143,8 +158,8 @@ export function verknuepfe(
   return { ...stand, personen, familien };
 }
 
-/** Verschiebt alles aus der Familie mit nur einem Elternteil in die Familie des Paares; danach gibt es nur noch diese. */
-function legeZusammen(baum: Stammbaum, vonId: string, nachId: string, urheber: Urheber): Stammbaum {
+/** Verschiebt alles aus der ersten Familie in die zweite, etwa bei einem doppelt eingetragenen Paar; danach gibt es nur noch diese. */
+export function legeZusammen(baum: Stammbaum, vonId: string, nachId: string, urheber: Urheber): Stammbaum {
   const { [vonId]: von, ...familien } = baum.familien;
   const nach = familien[nachId];
   if (!von || !nach) return baum;
@@ -161,11 +176,14 @@ function legeZusammen(baum: Stammbaum, vonId: string, nachId: string, urheber: U
     if (neu.elternFamilieId === neu.weitereElternFamilieId) delete neu.weitereElternFamilieId;
     personen[p.id] = neu;
   }
-  const notiz = [nach.notiz, von.notiz].filter(Boolean).join("\n\n");
+  const notiz = [...new Set([nach.notiz, von.notiz].filter(Boolean))].join("\n\n");
+  const ereignisse = vereinteEreignisse(nach, von);
+  const unverheiratet = (nach.unverheiratet ?? von.unverheiratet) && !ereignisse.some((e) => e.art === "heirat" || e.art === "scheidung");
   familien[nachId] = {
     ...angefasst(nach, urheber),
     kinderIds: von.kinderIds.reduce((ids, k) => nachGeburt(personen, [...ids, k]), nach.kinderIds),
-    ereignisse: [...nach.ereignisse, ...von.ereignisse],
+    ereignisse,
+    unverheiratet: unverheiratet || undefined,
     ...(notiz && { notiz }),
   };
   return { ...baum, meta: mitZeit(baum, urheber), personen, familien };

@@ -1,6 +1,7 @@
 import { Lightbulb } from "lucide-react";
 import { useId, useState, type ComponentProps, type FormEvent } from "react";
 import { useLocation } from "react-router";
+import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -64,7 +65,7 @@ function Fenster({ onZu }: { onZu: () => void }) {
             <Label htmlFor={id} className="text-base">Was könnte einfacher oder besser sein?</Label>
             <Textarea id={id} value={text} onChange={(e) => setzeText(e.target.value)} maxLength={3000} rows={5} />
             <p className="text-muted-foreground">Mitgeschickt wird, auf welcher Seite du gerade warst („{seite}“) und mit welchem Gerät.</p>
-            <Button type="submit" size="lg" disabled={!text.trim() || lage === "schickt"}>{lage === "schickt" ? "Wird geschickt …" : "Abschicken"}</Button>
+            <FensterKnoepfe wort={lage === "schickt" ? "Wird geschickt …" : "Abschicken"} gesperrt={!text.trim() || lage === "schickt"} onAbbrechen={onZu} />
           </form>
         )}
       </DialogContent>

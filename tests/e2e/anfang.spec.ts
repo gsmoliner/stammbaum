@@ -15,7 +15,7 @@ async function beginne(page: Page) {
 async function trage(page: Page, vorname: string, nachname?: string) {
   await page.getByLabel("Vorname").fill(vorname);
   if (nachname) await page.getByLabel("Nachname bei Geburt").fill(nachname);
-  await page.getByRole("button", { name: "Eintragen", exact: true }).click();
+  await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect(page.getByLabel(`${vorname}`, { exact: false }).first()).toBeAttached();
 }
 

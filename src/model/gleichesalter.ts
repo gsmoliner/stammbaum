@@ -64,7 +64,7 @@ function lebenNachAlter(baum: Stammbaum, person: Person, generation: number): Al
     const scheidung = alterBei(geburt, ereignis(f, "scheidung")?.datum);
     const verwitwet = partner && !ereignis(f, "scheidung") ? alterBei(geburt, todVon(partner)) : undefined;
     const wer = nenne(partner);
-    if (erlebt(heirat)) marken.push({ alter: heirat, art: "heirat", text: wer ? `Heirat mit ${wer}` : "Heirat" });
+    if (erlebt(heirat)) marken.push({ alter: heirat, art: "heirat", text: wer ? `Hochzeit mit ${wer}` : "Hochzeit" });
     if (erlebt(scheidung)) marken.push({ alter: scheidung, art: "scheidung", text: "Scheidung" });
     if (erlebt(verwitwet) && ereignis(f, "heirat")) marken.push({ alter: verwitwet, art: "verwitwet", text: wer ? `${wer} stirbt` : "verwitwet" });
     return { partner, heirat: erlebt(heirat) ? heirat : undefined, scheidung: erlebt(scheidung) ? scheidung : undefined, verwitwet: erlebt(verwitwet) ? verwitwet : undefined };

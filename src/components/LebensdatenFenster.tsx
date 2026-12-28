@@ -3,6 +3,7 @@ import { DatumFeld } from "@/components/DatumFeld";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -81,10 +82,7 @@ export function LebensdatenFenster({ person, art, onZu }: Props) {
               </div>
             </div>
           )}
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="lg">Speichern</Button>
-            <Button type="button" size="lg" variant="outline" onClick={onZu}>Abbrechen</Button>
-          </div>
+          <FensterKnoepfe wort="Speichern" onAbbrechen={onZu} />
         </form>
         <AlertDialog open={frage} onOpenChange={setzeFrage}>
           <AlertDialogContent>

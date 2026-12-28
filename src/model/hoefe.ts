@@ -93,7 +93,7 @@ export function hofansicht(baum: Stammbaum, name: string, jahr = new Date().getF
 
 function begruende({ grund, von }: Vorschlag): string {
   if (grund === "tod") return "Geschätzt: ab dem Tod davor";
-  if (grund === "heirat") return `Geschätzt: ab der Heirat ${von}`;
+  if (grund === "heirat") return `Geschätzt: ab der Hochzeit ${von}`;
   return grund ? "Geschätzt: ab etwa 24 Jahren" : "Geschätzt nur nach dem Vulgonamen";
 }
 
