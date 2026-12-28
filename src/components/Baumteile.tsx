@@ -127,7 +127,7 @@ export function Paare({ bild: { linien }, nurLesen, onFokus }: { bild: Baumbild;
             style={{ left: z.x - 22, top: z.y - 22 }}
             title={`${art === "partner" ? "Keine Heirat eingetragen" : art === "ehe" ? "Verheiratet" : "Geschieden"}, zum Ändern anklicken`}
             data-knopf="Partnerschaft"
-            aria-label={`${paarname(baum, z.familieId)}: ${PAARWORT[art]}`}
+            aria-label={`Partnerschaft von ${paarname(baum, z.familieId)}: ${PAARWORT[art]}`}
             className="absolute flex size-[44px] cursor-pointer items-center justify-center rounded-full outline-none hover:shadow-md focus-visible:ring-4 focus-visible:ring-ring"
             onClick={() => setzeOffen(z.familieId)}
             onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFokus(z)}
