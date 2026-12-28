@@ -71,7 +71,8 @@ interface Arm {
   laenge: number;
 }
 
-export function rahmenUm(kaesten: { x: number; y: number }[], { breite, hoehe }: { breite: number; hoehe: number }) {
+/** `pfade`: Linien, die außen an den Kästchen vorbeiführen und sonst abgeschnitten wären. */
+export function rahmenUm(kaesten: { x: number; y: number }[], { breite, hoehe }: { breite: number; hoehe: number }, pfade: string[] = []) {
   // Schleife statt Math.min(...): sicher auch bei sehr vielen Kästchen.
   const r = { links: Infinity, rechts: -Infinity, oben: Infinity, unten: -Infinity };
   for (const { x, y } of kaesten) {
@@ -79,6 +80,13 @@ export function rahmenUm(kaesten: { x: number; y: number }[], { breite, hoehe }:
     r.rechts = Math.max(r.rechts, x + breite / 2);
     r.oben = Math.min(r.oben, y - hoehe / 2);
     r.unten = Math.max(r.unten, y + hoehe / 2);
+  }
+  // 20: so weit ragt das Zeichen des Paares über seine Linie hinaus.
+  for (const { x, y } of pfade.flatMap(punkteAus)) {
+    r.links = Math.min(r.links, x - 20);
+    r.rechts = Math.max(r.rechts, x + 20);
+    r.oben = Math.min(r.oben, y - 20);
+    r.unten = Math.max(r.unten, y + 20);
   }
   return kaesten.length ? { x: r.links, y: r.oben, breite: r.rechts - r.links, hoehe: r.unten - r.oben } : { x: 0, y: 0, breite, hoehe };
 }

@@ -1,6 +1,7 @@
 import { aktuellePartnerschaft, elternVon, istFruehere, paarart, partnerIds, partnerschaftenVon } from "@/model/abfragen";
 import { familieVon, KASTEN, type Knoten, type Linie } from "@/model/baumlayout";
 import { elternpaare, endeVersatz, kennzeichne, type Ende } from "@/model/elternlinien";
+import type { Geschwisterplan } from "@/model/geschwister";
 import { buendle } from "@/model/familienbloecke";
 import { verteileSpuren, type Strecke } from "@/model/gesamtlayout";
 import { aufsBild, linienzug, type Richtung, type Stelle } from "@/model/richtung";
@@ -51,7 +52,7 @@ interface Block {
  * Der Stammbaum um eine Person mit Partnern übereinander. Wer zu sehen ist, sagt family-chart; Stellen und Linien werden
  * hier neu berechnet, weil family-chart Partner nur nebeneinander kennt.
  */
-export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtung, mitte: Knoten, istOffen: (id: string) => boolean) {
+export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtung, mitte: Knoten, istOffen: (id: string) => boolean, plan?: Geschwisterplan) {
   const kindlinien: Kindlinie[] = [];
   const spalteVon = new Map<Knoten, Spalte>();
 
@@ -98,6 +99,14 @@ export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtun
     return !!f && istFruehere(baum, f, gast);
   };
 
+  const geschwisterEltern = new Map([...(plan?.neben.values() ?? [])].flatMap(({ links, rechts }) => [...links, ...rechts].map((g) => [g.knoten, Math.max(1, g.paare.length)] as const)));
+  const mitGeschwistern = (b: Block, k: Knoten): Block => {
+    const { links, rechts } = plan?.neben.get(k) ?? { links: [], rechts: [] };
+    const [l, r] = [links, rechts].map((gs) => gs.map((g) => nachUnten(g.knoten, b.spalte.ebene))) as [Block[], Block[]];
+    const { spalte: eigene } = b;
+    return { ...reiheAuf([...l, b, ...r], true)!, spalte: eigene };
+  };
+
   /** Die Person mit ihren Partnern, darunter die Nachkommen. */
   const nachUnten = (k: Knoten, ebene: number): Block => {
     // Die früheste Partnerschaft zuerst, wie auf der Personenkarte.
@@ -118,7 +127,7 @@ export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtun
     ];
     const jetzige = baum.personen[k.data.id] && aktuellePartnerschaft(baum, baum.personen[k.data.id]!, gast);
     const aktuell = partner.find((s) => jetzige && partnerIds(jetzige).includes(s.data.id));
-    const elternzahl = k === mitte ? elternsaetze(k).length : elternpaareImBild(k);
+    const elternzahl = k === mitte ? elternsaetze(k).length : (geschwisterEltern.get(k) ?? elternpaareImBild(k));
     const s = spalte(mitPartnern(k, partner, aktuell), new Map(elternzahl ? [[k, elternzahl]] : []), paarungen, ebene);
     for (const { kind, familien } of kinder) {
       for (const { paarung, eltern } of familien) kindlinien.push({ spalte: s, paarung, eltern, kind, offen: istOffen(kind.data.id) });
@@ -156,25 +165,35 @@ export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtun
     if (!saetze.length) return undefined;
     const reihe = [...k.parents!].sort((a, b) => a.x - b.x);
     const paarungen = saetze.map((wer, i): Paarung<Knoten> => ({ schluessel: `eltern ${i}`, wer, kinder: true, frueher: wer.length > 1 && frueher(wer[0]!, wer[1]!) }));
+    // Geschwister von `k` hängen am selben Paar, Halbgeschwister an einem Elternteil allein.
+    const { links = [], rechts = [] } = plan?.neben.get(k) ?? {};
+    const dazu = [...links, ...rechts].flatMap(({ knoten: kind, paare }) => paare.map((eltern) => {
+      const satz = saetze.findIndex((wer) => wer.length === eltern.length && wer.every((e) => eltern.includes(e)));
+      return { kind, eltern, paarung: satz < 0 ? `halb ${eltern.map((e) => e.data.id).join(" ")}` : `eltern ${satz}` };
+    }));
+    for (const { paarung, eltern } of dazu) if (!paarungen.some((p) => p.schluessel === paarung)) paarungen.push({ schluessel: paarung, wer: eltern, kinder: true });
     const elternzahl = new Map(reihe.flatMap((e) => (elternsaetze(e).length ? [[e, elternsaetze(e).length] as const] : [])));
     const s = spalte(reihe, elternzahl, paarungen, ebene);
     saetze.forEach((eltern, i) => kindlinien.push({ spalte: s, paarung: `eltern ${i}`, eltern, kind: k, offen: istOffen(k.data.id) || eltern.every((e) => istOffen(e.data.id)) }));
+    for (const { paarung, eltern, kind } of dazu) kindlinien.push({ spalte: s, paarung, eltern, kind, offen: istOffen(kind.data.id) || eltern.every((e) => istOffen(e.data.id)) });
     const mitEltern = s.wer.filter((e) => elternzahl.has(e)).sort((a, b) => an(a) - an(b));
     const bloecke = mitEltern.map((e) => nachOben(e, ebene - 1)!);
     const darueber = reiheAuf(bloecke, false);
     if (darueber) s.x = mittel(bloecke.map((b, i) => b.spalte.x + mitteDerAusgaenge(b.spalte) - an(mitEltern[i]!)));
-    const b = alsBlock(s);
+    const b = [...reihe].reduce(mitGeschwistern, alsBlock(s));
     if (darueber) vereine(b, darueber);
     return b;
   };
-  const mitteDerAusgaenge = (s: Spalte) => mittel(s.paarungen.map((p) => ausgang(s, p.schluessel)));
+  const mitteDerAusgaenge = (s: Spalte) => mittel(s.paarungen.filter((p) => p.schluessel.startsWith("eltern")).map((p) => ausgang(s, p.schluessel)));
 
   const unten = nachUnten(mitte, 0);
+  const mittlere = unten.spalte;
   const oben = nachOben(mitte, -1);
   if (oben) {
-    verschiebe(oben, unten.spalte.x + an(mitte) - (oben.spalte.x + mitteDerAusgaenge(oben.spalte)));
+    verschiebe(oben, mittlere.x + an(mitte) - (oben.spalte.x + mitteDerAusgaenge(oben.spalte)));
     vereine(unten, oben);
   }
+  const alleSpalten = mitGeschwistern(unten, mitte).spalten;
 
   // Zwei Linien zum selben Kind enden nebeneinander; auch wenn nur eine im Bild ist, gehört der Platz daneben der anderen.
   const familienX = (l: Kindlinie) => l.spalte.x + ausgang(l.spalte, l.paarung);
@@ -193,18 +212,18 @@ export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtun
   }
 
   // Je Generation: wie tief die längste Spalte ist und auf welchen Höhen die Querlinien darunter laufen.
-  const ebenen = [...new Set(unten.spalten.map((s) => s.ebene))].sort((a, b) => a - b);
+  const ebenen = [...new Set(alleSpalten.map((s) => s.ebene))].sort((a, b) => a - b);
   /** Höhe der Querlinie je Elternpaar. */
   const knicke = new Map<string, number>();
   const tiefen = new Map<number, number>();
   let tief = 0;
   for (const ebene of ebenen) {
     tiefen.set(ebene, tief);
-    const hier = unten.spalten.filter((s) => s.ebene === ebene);
+    const hier = alleSpalten.filter((s) => s.ebene === ebene);
     const strecken = hier.flatMap((s) => s.paarungen.flatMap((p): Strecke[] => {
       const linien = kindlinien.filter((l) => l.spalte === s && l.paarung === p.schluessel);
       if (!linien.length) return [];
-      const familieId = `${unten.spalten.indexOf(s)} ${p.schluessel}`;
+      const familieId = `${alleSpalten.indexOf(s)} ${p.schluessel}`;
       return [{ familieId, spur: 0, ...buendle(s.x + ausgang(s, p.schluessel), linien.map((l) => enden.get(l)!.x)) }];
     }));
     const spuren = Math.max(1, verteileSpuren(strecken));
@@ -214,7 +233,7 @@ export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtun
 
   const stelle = (s: Spalte, [quer, lage]: Punkt): Stelle => [s.x + quer, tiefen.get(s.ebene)! + lage * KASTEN.hoehe];
   const plaetze = new Map<Knoten, Platz>();
-  for (const s of unten.spalten) {
+  for (const s of alleSpalten) {
     s.wer.forEach((k, reihe) => plaetze.set(k, {
       stelle: stelle(s, [0, s.stapel.lagen.get(k)!]),
       reihe,
@@ -224,9 +243,11 @@ export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtun
     }));
   }
 
+  const { links = [], rechts = [] } = plan?.neben.get(mitte) ?? {};
+  const ohneEltern = [...links, ...rechts].filter((g) => !g.paare.length);
   const linien = (schluessel: (k: Knoten) => string): Linie[] => {
     const alle: Linie[] = [];
-    for (const s of unten.spalten) {
+    for (const s of alleSpalten) {
       for (const p of s.paarungen) {
         const [a, b] = p.wer;
         if (!a || !b) continue;
@@ -245,11 +266,17 @@ export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtun
         });
       }
     }
+    // Von den Eltern ist niemand bekannt: Eine Klammer zeigt, dass sie zusammengehören.
+    for (const { knoten: g } of ohneEltern) {
+      const [von, bis] = [mitte, g].map((k) => stelle(spalteVon.get(k)!, [0, spalteVon.get(k)!.stapel.lagen.get(k)!])) as [Stelle, Stelle];
+      const knick = tiefen.get(0)! - KASTEN.hoehe / 2 - LUECKE / 2;
+      alle.push({ schluessel: `kind_${schluessel(g)}`, pfad: linienzug(richtung, [von, [von[0], knick], [bis[0], knick], bis]), art: istOffen(g.data.id) ? "offen" : "kind" });
+    }
     for (const l of kindlinien) {
       const { ende, x } = enden.get(l)!;
       const s = spalteVon.get(l.kind)!;
       const lage = s.stapel.lagen.get(l.kind)!;
-      const knick = knicke.get(`${unten.spalten.indexOf(l.spalte)} ${l.paarung}`)!;
+      const knick = knicke.get(`${alleSpalten.indexOf(l.spalte)} ${l.paarung}`)!;
       const [mitteX, y] = stelle(s, [0, lage]);
       const oberste = tiefen.get(s.ebene)!;
       alle.push({
