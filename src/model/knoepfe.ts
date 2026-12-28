@@ -5,7 +5,7 @@
 export const KNOEPFE: ReadonlySet<string> = new Set([
   "Abschnitte", "Name", "Leben", "In Google Drive sichern", "Sichern", "Verbinden", "Versuchen",
   "Mitbau-Link für Vertraute", "Neuer Mitbau-Link", "Geburtsdaten von Lebenden zeigen", "Beim Mitbauen abgelehnt", "Noch einmal vorlegen", "Vielleicht schon im Stammbaum", "Ohne Platz im Stammbaum", "Rest ablehnen", "Ablehnen", "Gelesen", "Weglegen", "Zurücknehmen",
-  "Art der Elternschaft", "Heirat", "Scheidung", "Notiz", "Kinder ordnen", "Geschwister ordnen", "Verbindung lösen", "Geschwister hinzufügen", "Stief-, Adoptiv- und Pflegeeltern zeigen", "Weiterer Vater", "Weitere Mutter", "Weitere Eltern lösen",
+  "Art der Elternschaft", "Heirat", "Scheidung", "Notiz", "Kinder ordnen", "Geschwister ordnen", "Verbindung lösen", "Falsch zugeordnet?", "Als geschieden eintragen", "Steht irrtümlich hier", "Geschieden", "Nicht verheiratet", "Geschwister hinzufügen", "Stief-, Adoptiv- und Pflegeeltern zeigen", "Weiterer Vater", "Weitere Mutter", "Weitere Eltern lösen",
   "Abbrechen", "Abschalten", "Abschicken", "Abspielen", "abwählen", "Aktualisieren", "Alle", "Alle Änderungen zeigen",
   "Alle Bitten ansehen", "Alle Personen", "Alles herunterladen", "Alles löschen", "Aufzeichnung löschen", "Alles als Text kopieren", "Endgültig löschen", "Erledigt, löschen", "Als App installieren", "Als Poster drucken",
   "Ältere Änderungen", "Älteste Vorfahren", "Am frühesten geboren", "Am frühesten geboren und am weitesten zurück",
@@ -45,7 +45,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Person wählen", "Personen tauschen", "Personen übernehmen", "QR-Code mit dem Link", "Richtung", "Rückgängig",
   "Schließen", "Schon eingetragene Person wählen", "Schreibweise überall korrigieren",
   "Selbst eintragen", "Selbst zuordnen", "Sicherung auf diesem Gerät", "Sicherung zurückspielen", "Sicherungen",
-  "So lassen", "Speichern", "Stammbaum", "Stammbaum öffnen", "Stammperson", "Stammperson ändern", "Stammperson wählen", "Start",
+  "Speichern", "Stammbaum", "Stammbaum öffnen", "Stammperson", "Stammperson ändern", "Stammperson wählen", "Start",
   "Startseite", "Stattdessen neue Person eingeben", "Suchen", "Sucht …", "Titel, Datum, Personen",
   "Überall ändern", "Überblick zeigen", "Übernehmen", "Überspringen", "Um Ergänzung bitten", "Vater", "Vater hinzufügen",
   "Verbesserung vorschlagen", "Verbinden", "Verbindung trennen", "Vergrößern", "Verheiratet", "Ja", "Nein", "Weiß ich nicht", "Eintragen", "Andere Person wählen", "Hochzeit auch eintragen", "Verkleinern",

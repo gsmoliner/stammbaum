@@ -5,7 +5,7 @@ import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
 import { Datenluecken } from "@/components/Datenluecken";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
-import { HeiratFrage } from "@/components/HeiratFrage";
+import { PartnerschaftFenster } from "@/components/PartnerschaftFenster";
 import { Kurzhinweise } from "@/components/Kurzhinweise";
 import type { Bezug } from "@/components/PersonHinzufuegen";
 import { Vorschlagsinhalt } from "@/components/Lueckenvorschlag";
@@ -108,8 +108,10 @@ function Paarzeichen({ art, ...props }: { art: Zeichenart } & React.SVGProps<SVG
   );
 }
 
-/** Liegt über den Kästchen, weil die Lücke schmal ist. Fehlt die Heirat, lässt sie sich hier gleich eintragen. */
-export function Paare({ bild: { linien }, onFokus }: { bild: Baumbild; onFokus: (stelle: { x: number; y: number }) => void }) {
+const PAARWORT = { ehe: "verheiratet", getrennt: "geschieden", partner: "keine Heirat eingetragen" };
+
+/** Liegt über den Kästchen, weil die Lücke schmal ist. Ein Klick öffnet Heirat und Scheidung des Paares. `nurLesen`: Das Bild zeigt auch noch nicht Eingetragenes. */
+export function Paare({ bild: { linien }, nurLesen, onFokus }: { bild: Baumbild; nurLesen?: boolean; onFokus: (stelle: { x: number; y: number }) => void }) {
   const { baum, gast } = useStand();
   const [offen, setzeOffen] = useState<string>();
   return (
@@ -117,14 +119,15 @@ export function Paare({ bild: { linien }, onFokus }: { bild: Baumbild; onFokus: 
       {linien.map(({ schluessel, art, zeichen: z }) => {
         if (!z || art === "paar" || art === "kind" || art === "offen") return null;
         const lage = { left: z.x - 18, top: z.y - 14 };
-        if (art !== "partner" || gast) return <Paarzeichen key={schluessel} art={art} className="pointer-events-none absolute h-[28px] w-[36px] fill-none stroke-foreground stroke-2" style={lage} />;
+        if (nurLesen || gast) return <Paarzeichen key={schluessel} art={art} className="pointer-events-none absolute h-[28px] w-[36px] fill-none stroke-foreground stroke-2" style={lage} />;
         return (
           <button
             key={schluessel}
             type="button"
             style={{ left: z.x - 22, top: z.y - 22 }}
-            title="Keine Heirat eingetragen"
-            aria-label={`${paarname(baum, z.familieId)}: keine Heirat eingetragen`}
+            title={`${art === "partner" ? "Keine Heirat eingetragen" : art === "ehe" ? "Verheiratet" : "Geschieden"}, zum Ändern anklicken`}
+            data-knopf="Partnerschaft"
+            aria-label={`${paarname(baum, z.familieId)}: ${PAARWORT[art]}`}
             className="absolute flex size-[44px] cursor-pointer items-center justify-center rounded-full outline-none hover:shadow-md focus-visible:ring-4 focus-visible:ring-ring"
             onClick={() => setzeOffen(z.familieId)}
             onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFokus(z)}
@@ -133,7 +136,7 @@ export function Paare({ bild: { linien }, onFokus }: { bild: Baumbild; onFokus: 
           </button>
         );
       })}
-      {offen && <Echt><HeiratFrage familieId={offen} onZu={() => setzeOffen(undefined)} /></Echt>}
+      {offen && <Echt><PartnerschaftFenster familieId={offen} onZu={() => setzeOffen(undefined)} /></Echt>}
     </>
   );
 }

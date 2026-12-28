@@ -2,6 +2,7 @@ import { Network, Pencil, Sprout, TreeDeciduous, UserStar, Waypoints } from "luc
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
+import { PartnerschaftFenster } from "@/components/PartnerschaftFenster";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { kurzName, vulgozusatz } from "@/model/abfragen";
@@ -152,9 +153,14 @@ const ZEICHEN: Record<Station["zeichen"], ReactNode> = {
   heute: <TreeDeciduous className="size-5" />,
 };
 
+const KREIS = "relative flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-primary/50 bg-card text-primary @min-[38rem]:size-7 @min-[38rem]:*:size-4";
+
 /** Eine Linie mit den Stationen, am PC nebeneinander, am Handy untereinander. */
 function Lebensweg({ stationen }: { stationen: Station[] }) {
+  const { gast } = useStand();
+  const [paar, setzePaar] = useState<string>();
   return (
+    <>
     <ol aria-label="Lebensweg" className="flex flex-col @min-[38rem]:flex-row">
       {stationen.map((s, i) => {
         const naechste = stationen[i + 1];
@@ -169,7 +175,19 @@ function Lebensweg({ stationen }: { stationen: Station[] }) {
                 )}
               />
             )}
-            <span aria-hidden="true" className="relative flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-primary/50 bg-card text-primary @min-[38rem]:size-7 @min-[38rem]:*:size-4">{ZEICHEN[s.zeichen]}</span>
+            {s.zeichen === "paar" && !gast ? (
+              // Rundum etwas mehr Fläche zum Treffen, ohne dass die Zeile höher wird.
+              <button
+                type="button"
+                data-knopf="Partnerschaft"
+                title="Heirat und Scheidung ändern"
+                aria-label={`Partnerschaft mit ${s.wert} ändern`}
+                onClick={() => setzePaar(s.id)}
+                className="group/ringe relative z-10 -m-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring @min-[38rem]:-m-2"
+              >
+                <span aria-hidden="true" className={cn(KREIS, "group-hover/ringe:bg-accent")}>{ZEICHEN.paar}</span>
+              </button>
+            ) : <span aria-hidden="true" className={KREIS}>{ZEICHEN[s.zeichen]}</span>}
             <div className="min-w-0 leading-snug wrap-break-word">
               {/* Bei wenig Höhe neben dem Zeichen; der Hintergrund unterbricht die Linie. */}
               <p className="text-muted-foreground flach:absolute flach:top-0.5 flach:left-7 flach:bg-card flach:px-2">{s.titel}</p>
@@ -189,5 +207,7 @@ function Lebensweg({ stationen }: { stationen: Station[] }) {
         );
       })}
     </ol>
+    {paar && <PartnerschaftFenster familieId={paar} onZu={() => setzePaar(undefined)} />}
+    </>
   );
 }

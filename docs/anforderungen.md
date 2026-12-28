@@ -138,6 +138,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Durchleitung:** „Weiter: …“ speichert und öffnet den nächsten Abschnitt, „Fertig“ speichert alles und schließt. Fehlt eine Pflichtangabe, bleibt
   man dort und sieht, was. „Verwerfen“ gilt nur für das seit dem letzten Speichern Geänderte.
 - Wer in der Liste einen anderen Abschnitt anklickt, speichert noch nicht; die Eingaben bleiben stehen. Bei Familie und Fotos steht „Wird sofort gespeichert“.
+- Unter „Leben“ steht nach der Firmung je Partner ein Block „Partnerschaft mit …“ mit denselben Feldern wie im Fenster „Partnerschaft“. Gespeichert ist es
+  beim Paar, daher „Gilt auch für …“.
+- „Tod“ ohne Angaben heißt „verstorben, Näheres unbekannt“ und bleibt; weg kommt es nur mit „Entfernen“.
+- Ein Klick neben ein Fenster mit Eingabefeldern schließt es nicht; dafür gibt es das Kreuz, Esc und „Abbrechen“.
 - Unter „Leben“ stehen die Geburt und was eingetragen ist; Taufe, Tod, Begräbnis und weitere Ereignisse kommen mit einem Knopf dazu.
 - Am PC drei Felder nebeneinander, bei den Größen bis „Mittel“ niedrigere Felder und Knöpfe; am Handy bleiben sie groß zum Tippen.
 - Aus der Personenkarte direkt: „Vater/Mutter/Partner/Kind hinzufügen“ (neue oder vorhandene Person).
@@ -148,8 +152,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Unscharfe Daten** frei eingeben: „1922“, „4.5.1922“, „um 1900“, „vor 1750“, „zwischen 1800 und 1810“,
   Freitext. Die App erkennt das Format und zeigt, wie sie es verstanden hat.
 - Orte mit Vorschlägen aus bereits verwendeten Orten.
-- Familie: Jeder Knopf öffnet nur sein Thema: „Heirat“ (Scheidung auf Knopfdruck), „Notiz“, „Kinder ordnen“ bzw. „Geschwister ordnen“, „Art der
-  Elternschaft“. „Verbindung lösen“ steht abseits neben der Überschrift, dort wählt man, wer nicht dazugehört (die Person bleibt).
+- **Fenster „Partnerschaft“:** „Verheiratet“, „Geschieden“, „Nicht verheiratet“, darunter nur die passenden Felder, alle freiwillig. Es öffnet sich über die
+  Ringe (Baum, ganzer Stammbaum, Lebensweg auf der Personenseite) und die Zeile „geheiratet …“ bzw. „keine Heirat eingetragen“. Die Wahl gilt auch ohne
+  Datum und Ort. Bevor eine Heirat oder Scheidung wegfällt, fragt die App nach. Nach dem Namen fragt sie nur bei einer neuen Heirat, nach der Scheidung nur bei
+  Personen, die mit der Heirat einen anderen Namen bekommen haben. Gäste können nichts ändern.
+- Familie: Jeder Knopf öffnet nur sein Thema: „Notiz“, „Kinder ordnen“ bzw. „Geschwister ordnen“, „Art der Elternschaft“. „Falsch zugeordnet?“ steht klein
+  unter der Gruppe, dort wählt man, wer nicht dazugehört (die Person bleibt). Bei einem Paar fragt die App zuerst, ob es geschieden ist.
 - Fehlt bei einem Elternteil das Geschlecht, steht darunter „Vater oder Mutter?“, ein Klick trägt es ein.
 - „Geschwister“ fügt den eigenen Eltern ein Kind hinzu; der Knopf steht da, sobald ein Elternteil eingetragen ist.
 - **Stief-, Adoptiv- und Pflegeeltern:** auf der Personenseite und beim Bearbeiten unter den Eltern, für Vater und Mutter einzeln (leiblich, adoptiv, Stief-,
@@ -191,8 +199,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   mit 71“). Wer rechnerisch über 110 wäre und keinen Todeseintrag hat, bekommt „Tod unbekannt“ statt eines Alters.
   Verstorbene haben ein gedämpftes Kästchen. Am Computer dazu der letzte Wohnort, nur der Ort ohne Straße; am Handy steht
   er auf der Personenkarte.
-- Verheiratete Paare: doppelte Linie mit verschlungenen Ringen (⚭). Partner ohne eingetragene Heirat: gestrichelte Linie,
-  ein Klick auf das Zeichen fragt nach und trägt „Verheiratet“ ein, auf Wunsch mit Datum, Ort und den Namen danach.
+- Verheiratete Paare: doppelte Linie mit verschlungenen Ringen (⚭). Partner ohne eingetragene Heirat: gestrichelte Linie.
+  Ein Klick auf das Zeichen öffnet bei jedem Paar das Fenster „Partnerschaft“.
 - **Zeichenerklärung** am Computer auf Knopfdruck unter der Kopfzeile, zu Beginn geschlossen, je Gerät gemerkt; auf dem
   Ausdruck steht sie immer.
 - **Die Person, von der die Farben ausgehen,** hat als einzige ein gefülltes Kästchen in der Hauptfarbe, ebenso ihr Name in

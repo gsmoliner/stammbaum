@@ -113,6 +113,20 @@ export function mitHeiratsnamen(p: Person, neu: Namensaenderung): Person {
   return { ...p, namen: [...(p.namen ?? []), neu] };
 }
 
+/** Was nach der Scheidung in Frage kommt. Leer, wenn die Person ihren Namen mit der Heirat behalten hat. */
+export function wahlNachScheidung(p: NameBisher): Namenswahl[] {
+  const jetzt = spaetererName(p);
+  if (!jetzt || !p.namen?.some((n) => n.anlass === "heirat" && n.name === jetzt)) return [];
+  const frueher = [...new Set([p.nachname, ...p.namen.filter((n) => n.anlass !== "schreibweise").map((n) => n.name)].map(ohneZusatz))].filter((n) => n && n !== jetzt);
+  return [
+    { wert: "gleich", text: `Weiter ${jetzt}` },
+    ...frueher.map((name) => ({ wert: `wieder ${name}`, text: `Wieder ${name}`, name })),
+    { wert: "unbekannt", text: "Nicht bekannt" },
+  ];
+}
+
+export const mitScheidungsnamen = (p: Person, neu: Namensaenderung): Person => ({ ...p, namen: [...(p.namen ?? []), neu] });
+
 /** Ob die Person etwas mit jemandem verbindet, für den `trifftZu` gilt; dann verrät ein Hochzeitsdatum auch über den etwas. */
 export const verbundenMit = (p: Person, familien: Record<string, Familie>, trifftZu: (id: string) => boolean): boolean =>
   p.familienIds.some((id) => [familien[id]?.partner1Id, familien[id]?.partner2Id].some((x) => x !== undefined && x !== p.id && trifftZu(x)));

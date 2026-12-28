@@ -73,10 +73,9 @@ function Formular({ person, onZu, onNeu }: { person: Person } & Omit<Props, "per
     setzeArten({ ...arten, ...Object.fromEntries(neue.map((p) => [p.id, "stief" as const])) });
   };
 
-  const speichere = (e: FormEvent) => {
-    e.preventDefault();
-    // Der Dialog liegt im React-Baum des Formulars „Bearbeiten“; dessen Speichern darf nicht mit auslösen.
-    e.stopPropagation();
+  const geaendert = zweite !== (bisher ?? "") || imBaum !== erste || JSON.stringify(arten) !== JSON.stringify(person.elternArt ?? {});
+  const sichere = () => {
+    if (!geaendert) return;
     aendere("Eltern geändert", (stand, urheber) => {
       let neu = stand;
       const alt = bisher && zweite !== bisher ? neu.familien[bisher] : undefined;
@@ -85,7 +84,18 @@ function Formular({ person, onZu, onNeu }: { person: Person } & Omit<Props, "per
       neu = setzeElternart(neu, person.id, arten, urheber);
       return zweite && imBaum === zweite ? tauscheEltern(neu, person.id, urheber) : neu;
     });
+  };
+  const speichere = (e: FormEvent) => {
+    e.preventDefault();
+    // Der Dialog liegt im React-Baum des Formulars „Bearbeiten“; dessen Speichern darf nicht mit auslösen.
+    e.stopPropagation();
+    sichere();
     onZu();
+  };
+  /** Das nächste Fenster ersetzt dieses; was hier schon gewählt ist, ginge sonst verloren. */
+  const fuegeHinzu = (rolle: "vater" | "mutter") => {
+    sichere();
+    onNeu(rolle);
   };
 
   const auswahl = (p: Person) => (
@@ -124,7 +134,7 @@ function Formular({ person, onZu, onNeu }: { person: Person } & Omit<Props, "per
             )}
             <div className="mt-2 flex flex-wrap gap-2 empty:hidden">
               {neueRollen.map((rolle) => (
-                <Button key={rolle} type="button" variant="outline" className="border-dashed border-input bg-card" onClick={() => onNeu(rolle)}>
+                <Button key={rolle} type="button" variant="outline" className="border-dashed border-input bg-card" onClick={() => fuegeHinzu(rolle)}>
                   <Plus aria-hidden="true" />{rolle === "vater" ? "Weiterer Vater" : "Weitere Mutter"}
                 </Button>
               ))}
