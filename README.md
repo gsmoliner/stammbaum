@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.102.0 | 2026-12-28 | Funde aus der Recherche: Kommt bei jemandem nur ein Link zum Kirchenbuch dazu und widerspricht nichts dem Stammbaum, übernimmt ihn „Alle Links übernehmen“ gesammelt. Alles andere bleibt wie bisher einzeln zu entscheiden |
 | 0.101.1 | 2026-12-28 | Eine Datei mit Funden darf jetzt bis zu 400 Bilder mit Abschrift enthalten, bisher waren es 200. Was darüber hinausgeht, wird nicht mehr still weggelassen, sondern genannt |
 | 0.101.0 | 2026-12-27 | Neues Schaubild „Wanderung“: Auf der Straßenkarte läuft Geburt für Geburt ab, wie die Familie von Ort zu Ort zog, mit Linien von den Geburtsorten der Eltern. In den Lebenslinien steht die Weltgeschichte; ein Klick auf ein Ereignis zeigt, wie alt jeder damals war, ein Schalter blendet sie aus. Noch ein neues Schaubild „Gesichter“: Fotos von Eltern, Großeltern und Geschwistern übereinander, Augen und Kinn von selbst auf gleicher Höhe; zwei davon groß nebeneinander zeigen, wer wem ähnlich sieht. „Im gleichen Alter“ heißt auf dem Knopf kürzer „Gleich alt“ |
 | 0.100.0 | 2026-12-27 | Funde aus der Recherche zeigen auf Wunsch gleich den Eintrag aus dem Kirchenbuch: Vorschau auf der Karte, ein Tipp öffnet ihn groß mit nummerierten Feldern, Abschrift, heutigem Deutsch und dem, was vom Stammbaum abweicht. Die Bilder kommen mit der Datei der Funde und liegen nur im eigenen Google Drive |

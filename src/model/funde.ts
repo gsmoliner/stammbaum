@@ -385,6 +385,16 @@ export function personZu(baum: Stammbaum, stand: Fundstand, schluessel: string):
 
 // --- Stand der einzelnen Funde ---
 
+/** Ergänzung zu jemandem im Stammbaum, die außer der Quelle nichts einträgt. */
+const nurQuelle = (f: Fund) => !!f.person && !f.nurHinweis && !f.heirat && !f.nameNachHeirat && !Object.keys(f.angaben).length;
+
+/** Bringt nur Links zum Kirchenbuch, sicher zugeordnet und ohne Widerspruch: Das muss niemand einzeln prüfen. */
+const istReinerLink = (f: Fund) =>
+  nurQuelle(f) && f.sicherheit === "sicher" && !f.abweichend.length && f.quellen.every(({ titel, link }) => link && istKirchenbuch(titel, link));
+
+/** Ob von den Links noch etwas bei der Person steht; nach „Rückgängig“ ist beides weg. */
+const linkSteht = (f: Fund, p: Person) => f.quellen.some(({ link }) => link && (p.kirchenbuch?.some((k) => k.link === link) || p.vertraulich?.includes(link)));
+
 /** „wartet“: Zuerst muss die Person eingetragen sein, an der er hängt. „entfallen“: Sie wurde verworfen. */
 export type Lage = "offen" | "wartet" | "spaeter" | "uebernommen" | "verworfen" | "entfallen";
 
@@ -392,7 +402,10 @@ export function lageVon(baum: Stammbaum, stand: Fundstand, fund: Fund): Lage {
   const e = stand.entscheidungen[fund.id];
   if (e?.art === "verworfen") return "verworfen";
   if (e?.art === "uebernommen") {
-    if (baum.personen[e.personId ?? ""]) return "uebernommen";
+    const person = baum.personen[e.personId ?? ""];
+    // Sonst wären nach „Rückgängig“ alle gesammelt übernommenen Links verloren.
+    if (person && istReinerLink(fund) && !linkSteht(fund, person)) return "offen";
+    if (person) return "uebernommen";
     // Wer später gelöscht wurde, soll nicht wiederkommen; nach „Rückgängig“ steht der Fund wieder zur Wahl.
     if (baum.papierkorb.some((k) => k.art === "person" && (k.daten as { person?: Person }).person?.id === e.personId)) return "verworfen";
   }
@@ -470,11 +483,20 @@ export const istEntschieden = (lage: Lage) => lage === "uebernommen" || lage ===
 function weichtAb(baum: Stammbaum, stand: Fundstand, funde: Fundgruppe["funde"]): boolean {
   const direkte = funde.filter((f) => f.stufe === 0);
   const unentschieden = direkte.filter((f) => f.lage === "offen" || f.lage === "spaeter").map((f) => f.fund);
-  if (direkte.some((f) => f.fund.person)) {
+  if (direkte.some((f) => f.fund.person && !nurQuelle(f.fund))) {
     return unentschieden.some((f) => f.person && (f.nurHinweis ? !!f.anmerkung : artVon(baum, stand, f) === "abweichung"));
   }
   return unentschieden.some((f) => f.abweichend.some((satz) => /im Stammbaum (steh|der \d)/i.test(satz)));
 }
+
+export interface Linkfund {
+  fund: Fund;
+  person: Person;
+}
+
+/** Offene Funde, die nur einen Link bringen, zum gesammelten Übernehmen. Ist unklar, wer gemeint ist, bleibt die einzelne Karte. */
+export const reineLinks = (gruppen: readonly Fundgruppe[]): Linkfund[] =>
+  gruppen.flatMap(({ funde, zuordnung: { person } }) => (person ? funde.filter((f) => f.lage === "offen" && istReinerLink(f.fund)).map(({ fund }) => ({ fund, person })) : []));
 
 /** Funde nach der Person im Stammbaum, zu der sie führen: Widersprüche zuerst, dann, wo sonst etwas zu tun ist. */
 export function gruppiere(baum: Stammbaum, stand: Fundstand): Fundgruppe[] {
@@ -748,6 +770,10 @@ export function uebernimmFund(baum: Stammbaum, stand: Fundstand, f: Fund, wahl: 
   }
   return neu;
 }
+
+/** Alle Links in einem Schritt, damit auch „Rückgängig“ nur einer ist. */
+export const uebernimmLinks = (baum: Stammbaum, stand: Fundstand, links: readonly Linkfund[], wer: Urheber): Stammbaum =>
+  links.reduce((b, { fund, person }) => uebernimmFund(b, stand, fund, { ziel: `da:${person.id}`, zeilen: new Set(), neueId: person.id }, wer), baum);
 
 export const entscheide = (stand: Fundstand, id: string, e: Entscheidung | undefined): Fundstand => {
   const entscheidungen = { ...stand.entscheidungen };
