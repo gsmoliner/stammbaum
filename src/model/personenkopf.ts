@@ -1,4 +1,4 @@
-import { alterText, ereignis, familienVon, istVerstorben, kinderVon, kurzName, lebtVielleicht, paarart, partnerIn, type Paarart } from "@/model/abfragen";
+import { alterText, ereignis, partnerschaftenVon, istVerstorben, kinderVon, kurzName, lebtVielleicht, paarart, partnerIn, type Paarart } from "@/model/abfragen";
 import { zeigeDatum } from "@/model/datum";
 import type { Ereignis, Person, Stammbaum } from "@/model/typen";
 import { ahnenname, verwandtschaft } from "@/model/verwandtschaft";
@@ -33,7 +33,7 @@ function angabe(e: Ereignis | undefined): { wert: string; weiteres: string[] } {
 
 /** Geburt, Partnerschaften, Tod oder heutiges Alter. Leer, wenn von alldem nichts eingetragen ist. */
 export function lebensweg(baum: Stammbaum, person: Person, gast = false): Station[] {
-  const paare = familienVon(baum, person).flatMap((familie): Station[] => {
+  const paare = partnerschaftenVon(baum, person).flatMap((familie): Station[] => {
     const partner = partnerIn(baum, familie, person);
     if (!partner) return [];
     const heirat = ereignis(familie, "heirat")?.datum;

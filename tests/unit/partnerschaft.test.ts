@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { exportiereGedcom } from "@/gedcom/export";
 import { importiereGedcom } from "@/gedcom/import";
-import { ereignis } from "@/model/abfragen";
+import { ereignis, partnerschaftenVon } from "@/model/abfragen";
 import { auszug } from "@/model/auszug";
 import { aendereFamilie, neuePerson, speicherePerson, verknuepfe } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
@@ -73,6 +73,18 @@ test("„Nicht verheiratet“ übersteht Ausgabe und Einlesen, Gäste sehen es n
   expect(familie(auszug(b, new Set(), 2026)).unverheiratet).toBeUndefined();
   const tot = [hanna.id, paul.id].reduce((s, id) => speicherePerson(s, { ...s.personen[id]!, ereignisse: [{ id: `t${id}`, art: "tod" }] }, wer), b);
   expect(familie(auszug(tot, new Set(), 2026)).unverheiratet).toBe(true);
+});
+
+test("Partnerschaften stehen nach Hochzeit oder erstem Kind, Undatiertes behält seinen Platz", () => {
+  const f = (id: string, jahr?: string, kinderIds: string[] = []): Familie => ({
+    ...familie(paar), id, kinderIds, ereignisse: jahr ? [{ id: `h${id}`, art: "heirat", datum: leseDatum(jahr) }] : [],
+  });
+  const kind = { ...neuePerson({ vorname: "Mia", nachname: "Muster", geschlecht: "w" }, wer), id: "mia", ereignisse: [{ id: "g", art: "geburt" as const, datum: leseDatum("um 1970") }] };
+  const alle = [f("spaet", "3.5.1990"), f("offen"), f("mitte", undefined, ["mia"]), f("frueh", "1960"), f("unklar", "nach dem Krieg")];
+  const person = { ...paar.personen[hanna.id]!, familienIds: alle.map((x) => x.id) };
+  const b: Stammbaum = { ...paar, personen: { ...paar.personen, [hanna.id]: person, mia: kind }, familien: Object.fromEntries(alle.map((x) => [x.id, x])) };
+  expect(partnerschaftenVon(b, person).map((x) => x.id)).toEqual(["frueh", "offen", "mitte", "spaet", "unklar"]);
+  expect(b.personen[hanna.id]!.familienIds[0]).toBe("spaet");
 });
 
 test("Ein Stammbaum mit altem Aufbau bleibt beim Umstellen, wie er ist", () => {

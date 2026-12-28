@@ -127,3 +127,25 @@ test("Geführter Anfang: Angefangenes wird auch über „Zurück“ und die Schr
   await expect(page.getByText(/^Emil Muster hinzugefügt/).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Schritte" }).locator("[aria-current=step]")).toContainText("Eltern");
 });
+
+test("Frühere Partnerschaft zuerst; Kinder lassen sich zuklappen, das Gerät merkt es sich", async ({ page }) => {
+  await page.goto("./#/person/p_friedrich");
+  const familie = page.getByRole("main");
+  const kinder = familie.getByRole("button", { name: /^2 Kinder von .*Ingrid/ }).filter({ visible: true });
+  const monika = familie.getByRole("link", { name: /^Monika Muster/ }).filter({ visible: true });
+  const oben = async (name: RegExp) => (await familie.getByRole("button", { name }).filter({ visible: true }).first().boundingBox())!.y;
+  await expect(monika).toHaveCount(1);
+  expect(await oben(/^geheiratet 26\. September 1959/)).toBeLessThan(await oben(/^geheiratet 5\. Juni 1965/));
+  await kinder.click();
+  await expect(monika).toHaveCount(0);
+  await expect(kinder).toHaveAttribute("aria-expanded", "false");
+  await pruefeLesbarkeit(page);
+  await page.reload();
+  await expect(kinder).toHaveAttribute("aria-expanded", "false");
+  // Auf dem Ausdruck stehen alle.
+  await page.emulateMedia({ media: "print" });
+  await expect(monika).toHaveCount(1);
+  await page.emulateMedia({ media: "screen" });
+  await kinder.click();
+  await expect(monika).toHaveCount(1);
+});

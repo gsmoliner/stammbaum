@@ -5,7 +5,7 @@
 export const KNOEPFE: ReadonlySet<string> = new Set([
   "Abschnitte", "Name", "Leben", "In Google Drive sichern", "Sichern", "Verbinden", "Versuchen",
   "Mitbau-Link für Vertraute", "Neuer Mitbau-Link", "Geburtsdaten von Lebenden zeigen", "Beim Mitbauen abgelehnt", "Noch einmal vorlegen", "Vielleicht schon im Stammbaum", "Ohne Platz im Stammbaum", "Rest ablehnen", "Ablehnen", "Gelesen", "Weglegen", "Zurücknehmen",
-  "Art der Elternschaft", "Heirat", "Scheidung", "Notiz", "Kinder ordnen", "Geschwister ordnen", "Verbindung lösen", "Falsch zugeordnet?", "Als geschieden eintragen", "Steht irrtümlich hier", "Geschieden", "Nicht verheiratet", "Geschwister hinzufügen", "Stief-, Adoptiv- und Pflegeeltern zeigen", "Weiterer Vater", "Weiterer Partner", "Weiteren Partner hinzufügen", "Weitere Mutter", "Weitere Eltern lösen",
+  "Art der Elternschaft", "Heirat", "Scheidung", "Notiz", "Kinder ordnen", "Kinder auf- und zuklappen", "Geschwister ordnen", "Verbindung lösen", "Falsch zugeordnet?", "Als geschieden eintragen", "Steht irrtümlich hier", "Geschieden", "Nicht verheiratet", "Geschwister hinzufügen", "Stief-, Adoptiv- und Pflegeeltern zeigen", "Weiterer Vater", "Weiterer Partner", "Weiteren Partner hinzufügen", "Weitere Mutter", "Weitere Eltern lösen",
   "Abbrechen", "Abschalten", "Abschicken", "Abspielen", "abwählen", "Aktualisieren", "Alle", "Alle Änderungen zeigen",
   "Alle Bitten ansehen", "Alle Personen", "Alles herunterladen", "Alles löschen", "Aufzeichnung löschen", "Alles als Text kopieren", "Endgültig löschen", "Erledigt, löschen", "Als App installieren", "Als Poster drucken",
   "Ältere Änderungen", "Älteste Vorfahren", "Am frühesten geboren", "Am frühesten geboren und am weitesten zurück",

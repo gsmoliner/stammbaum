@@ -1316,6 +1316,12 @@ test("Handy: Einstellungen im Baum einer Person mit Richtung, Zeichenerklärung 
   await knopf.click();
   await expect(liste).toContainText("hier geht es zu den Kindern");
   await expect(page.getByRole("combobox", { name: "Richtung" })).toBeVisible();
+  // Das Namensschild darunter scheint nicht durch das aufgeklappte Feld.
+  const verdeckt = await page.locator("[data-auswahl] .bg-primary").first().evaluate((e) => {
+    const { x, y, width, height } = e.getBoundingClientRect();
+    return !e.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  });
+  expect(verdeckt).toBe(true);
   await pruefeLesbarkeit(page);
   await knopf.click();
   await expect(liste).toHaveCount(0);

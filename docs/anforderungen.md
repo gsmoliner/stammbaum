@@ -155,6 +155,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Unscharfe Daten** frei eingeben: „1922“, „4.5.1922“, „um 1900“, „vor 1750“, „zwischen 1800 und 1810“,
   Freitext. Die App erkennt das Format und zeigt, wie sie es verstanden hat.
 - Orte mit Vorschlägen aus bereits verwendeten Orten.
+- **Mehrere Partnerschaften** stehen nach der Zeit, die früheste zuerst: nach der Hochzeit, sonst nach dem ersten gemeinsamen Kind; was sich nicht
+  einordnen lässt, behält seinen Platz. Das gilt auf der Personenkarte, in ihrem Kopf, beim Bearbeiten und in der Familienansicht. Dort steht die jetzige
+  oder letzte weiter offen oben. „3 Kinder“ klappt auf und zu, je Partnerschaft und Gerät gemerkt; der Ausdruck zeigt immer alle.
 - **Weiterer Partner:** Hat jemand schon einen Partner, heißt derselbe Knopf überall „Weiterer Partner“: Personenkarte, Bearbeiten, Familienansicht und
   Details im Baum.
 - **Fenster „Partnerschaft“:** „Verheiratet“, „Geschieden“, „Nicht verheiratet“, darunter nur die passenden Felder, alle freiwillig. Es öffnet sich über die

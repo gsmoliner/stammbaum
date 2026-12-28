@@ -10,6 +10,7 @@ import { Elternwahl } from "@/components/Elternwahl";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
 import { Kurzhinweise } from "@/components/Kurzhinweise";
 import { VorschlagDialog, Vorschlagsinhalt } from "@/components/Lueckenvorschlag";
+import { Kinderklappe } from "@/components/Kinderklappe";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { ImBaumHinzufuegen } from "@/components/ImBaumHinzufuegen";
 import type { Bezug } from "@/components/PersonHinzufuegen";
@@ -17,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
 import { useBaumsicht } from "@/lib/baumsicht";
+import { useKinderOffen } from "@/lib/kinderliste";
 import { useLueckenvorschlaege } from "@/lib/lueckenvorschlaege";
 import { useFlach, useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
@@ -26,7 +28,6 @@ import {
   alterText,
   elternVon,
   ereignis,
-  familienVon,
   geschwisterVon,
   kurzName,
   istVerstorben,
@@ -34,6 +35,7 @@ import {
   lebenszeile,
   paarart,
   partnerIn,
+  partnerschaftenVon,
   vollerName,
   weitereElternVon,
   type Paarart,
@@ -68,7 +70,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
   const eltern = elternVon(sicht, gezeigt);
   const weitereEltern = weitereElternVon(sicht, gezeigt);
   const geschwister = geschwisterVon(sicht, gezeigt);
-  const familien = familienVon(baum, person);
+  const familien = partnerschaftenVon(baum, person);
   // Die jetzige oder letzte Ehe offen, die anderen zum Aufklappen.
   const ungeschieden = familien.findLast((f) => !ereignis(f, "scheidung"));
   const ungeschiedenMit = ungeschieden && partnerIn(baum, ungeschieden, person);
@@ -380,7 +382,8 @@ function Familienblock({ familie, person, vorigeId, onNeu }: FamilienblockProps)
   const flach = useFlach();
   const kindfeld = (!gast || mitbauen) && <Ergaenzen art="kind" onKlick={() => onNeu({ person, art: "kind", familieId: familie.id })} />;
   // Bei wenig Höhe stehen die Kinder zu zweit nebeneinander und das leere Feld gleich dahinter.
-  const dahinter = flach && kinder.length > 0;
+  const [kinderOffen] = useKinderOffen(familie.id);
+  const dahinter = flach && kinderOffen && kinder.length > 0;
   return (
     <>
       {partner && (
@@ -394,10 +397,9 @@ function Familienblock({ familie, person, vorigeId, onNeu }: FamilienblockProps)
         </div>
       )}
       {kinder.length > 0 && (
-        <>
-          <h2 className="mt-4 mb-1 px-1 font-sans font-semibold flach:mt-1.5">{kinder.length === 1 ? "1 Kind" : `${kinder.length} Kinder`}</h2>
+        <Kinderklappe familieId={familie.id} anzahl={kinder.length} className="mt-2 px-1 flach:mt-0">
           <Personenliste personen={kinder.map((k) => ({ person: k, zusatz: besonderesKindwort(k, person) }))} vorigeId={vorigeId} nebeneinander ende={dahinter && kindfeld} />
-        </>
+        </Kinderklappe>
       )}
       {kindfeld && !(dahinter && partner) && (
         <div className={cn("mt-3 grid gap-3", !partner && !dahinter && "grid-cols-2")}>

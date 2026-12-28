@@ -4,12 +4,13 @@ import { ElternBearbeiten } from "@/components/ElternBearbeiten";
 import { FamilieBearbeiten, type Familienthema } from "@/components/FamilieBearbeiten";
 import { PartnerschaftFenster } from "@/components/PartnerschaftFenster";
 import { VorschlagDialog, Vorschlagsinhalt } from "@/components/Lueckenvorschlag";
+import { Kinderklappe } from "@/components/Kinderklappe";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
 import { useLueckenvorschlaege } from "@/lib/lueckenvorschlaege";
 import { useBaumsicht } from "@/lib/baumsicht";
-import { alleKinderVon, elternVon, ereignis, familienVon, geschwisterVon, istUnverheiratet, kinderVon, kurzName, paarart, paarname, partnerIds, partnerIn, partnerwort, weitereElternVon } from "@/model/abfragen";
+import { alleKinderVon, elternVon, ereignis, geschwisterVon, istUnverheiratet, kinderVon, kurzName, paarart, paarname, partnerIds, partnerIn, partnerschaftenVon, partnerwort, weitereElternVon } from "@/model/abfragen";
 import { fehlendeEltern, speicherePerson, type Verwandtschaft } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
 import { elternwort, geschwisterwort, kindwort, mitUnklarem, titelWeitereEltern } from "@/model/elternart";
@@ -45,7 +46,7 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
   const [familieOffen, setzeFamilieOffen] = useState<{ familieId: string; thema: Familienthema }>();
   const eltern = elternVon(baum, person);
   const weitereEltern = weitereElternVon(baum, person);
-  const familien = familienVon(baum, person);
+  const familien = partnerschaftenVon(baum, person);
   const geschwister = geschwisterVon(baum, person);
   const hinzu = (art: Verwandtschaft, text: string, mehr?: Partial<Bezug>, fuer?: string) => (
     <Button key={text} type="button" data-knopf={text} aria-label={fuer && `${text} hinzufügen für ${fuer}`} variant="outline" className="border-dashed border-input bg-card" onClick={() => setzeNeu({ art, ...mehr })}>
@@ -123,6 +124,13 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
       {familien.map((f) => {
         const partner = partnerIn(baum, f, person);
         const kinder = alleKinderVon(baum, f);
+        const liste = (
+          <ul className={partner ? "mt-1 ml-5 border-l-2 border-border pl-3" : undefined}>
+            {kinder.map((k) => (
+              <li key={k.id}><PersonenZeile person={k} zusatz={mitUnklarem(kindwort(k, person), k, person)} /></li>
+            ))}
+          </ul>
+        );
         return (
           <Gruppe key={f.id} titel={partner ? "Partnerschaft" : "Kinder"} formular={formular}>
             {partner && (
@@ -131,14 +139,8 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
                 <Paarangaben familie={f} />
               </>
             )}
-            {formular && partner && kinder.length > 0 && <h4 className="mt-2 mb-1 px-2 font-sans font-semibold">Kinder</h4>}
-            {kinder.length > 0 && (
-              <ul className={partner ? "mt-1 ml-5 border-l-2 border-border pl-3" : undefined}>
-                {kinder.map((k) => (
-                  <li key={k.id}><PersonenZeile person={k} zusatz={mitUnklarem(kindwort(k, person), k, person)} /></li>
-                ))}
-              </ul>
-            )}
+            {/* Ohne Partner sagt schon die Überschrift „Kinder“, worum es geht. */}
+            {kinder.length > 0 && (partner ? <Kinderklappe familieId={f.id} anzahl={kinder.length}>{liste}</Kinderklappe> : liste)}
             {formular && <div className="px-2 py-1"><Knoepfe>{hinzu("kind", "Kind", { familieId: f.id }, paarname(baum, f.id))}</Knoepfe></div>}
             {!nurLesen && <Leiste>{ordnen(f.id, "Kinder ordnen")}{notizknopf(f.id)}{loesen(f.id)}</Leiste>}
           </Gruppe>
