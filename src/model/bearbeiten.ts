@@ -299,6 +299,8 @@ export interface Familienaenderung {
   kinderIds: string[];
   /** Partner oder Kinder, die nicht zu dieser Familie gehören. */
   entfernt: string[];
+  /** Ohne Angabe bleibt es, wie es ist. */
+  unverheiratet?: true;
 }
 
 /** Heirat, Scheidung, Notiz und Reihenfolge der Kinder; löst außerdem falsche Verknüpfungen. */
@@ -314,6 +316,8 @@ export function aendereFamilie(baum: Stammbaum, familieId: string, neu: Familien
       ...angefasst(alt, urheber),
       ereignisse: neu.ereignisse,
       notiz: neu.notiz,
+      // Wer heiratet, ist nicht mehr „nicht verheiratet“.
+      unverheiratet: neu.ereignisse.some((e) => e.art === "heirat" || e.art === "scheidung") ? undefined : (neu.unverheiratet ?? alt.unverheiratet),
       kinderIds: [...gereiht, ...alt.kinderIds.filter((k) => !gereiht.includes(k))],
     },
   };

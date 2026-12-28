@@ -1,9 +1,10 @@
 import { CircleQuestionMark, Search, Settings2 } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Ausgangsperson } from "@/components/Baumteile";
+import { Ausgangsperson, Stammstern } from "@/components/Baumteile";
 import { Baumumschalter } from "@/components/Baumumschalter";
 import { SuchDialog } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
+import { useAuswahlwort } from "@/lib/auswahlwort";
 import type { Baumform } from "@/lib/baumansicht";
 import { schalteErklaerung, useErklaerung } from "@/lib/geraeteschalter";
 import { cn } from "@/lib/utils";
@@ -16,40 +17,49 @@ export const VOLLBILD =
 
 interface KopfProps {
   aktiv: "baum" | "ganz";
-  personId: string;
+  /** Die ausgewählte Person. */
+  person: Person;
   titel: string;
   onSuche: (p: Person) => void;
   /** Einstellungen, klappen über dem Bild auf. */
   children: ReactNode;
 }
 
-/** Am Handy über beiden Bäumen dieselbe Zeile: Umschalter, Suche, Einstellungen. */
-export function Baumkopf({ aktiv, personId, titel, onSuche, children }: KopfProps) {
+/** Am Handy über beiden Bäumen dasselbe: Umschalter, Suche, Einstellungen, darunter, wer ausgewählt ist. */
+export function Baumkopf({ aktiv, person, titel, onSuche, children }: KopfProps) {
   const [offen, setzeOffen] = useState(false);
+  const wort = useAuswahlwort(person);
   return (
-    <div className="relative z-10 flex items-center border-b bg-leiste pb-1.5 pr-1 pl-2 pt-[calc(0.375rem+env(safe-area-inset-top))]">
-      <h1 className="sr-only">{titel}</h1>
-      <Baumumschalter aktiv={aktiv} personId={personId} className="mr-auto min-w-0" />
-      <Baumsuche
-        nurSymbol
-        ohne={[personId]}
-        onWahl={(p) => {
-          setzeOffen(false);
-          onSuche(p);
-        }}
-      />
-      <Button variant="ghost" size="icon" className="shrink-0 aria-expanded:text-primary" aria-label="Einstellungen und Zeichenerklärung" aria-expanded={offen} onClick={() => setzeOffen(!offen)}><Settings2 /></Button>
-      {offen && (
-        <div className="absolute inset-x-0 top-full flex max-h-[65dvh] flex-wrap items-center gap-x-4 gap-y-3 overflow-y-auto border-b bg-card p-3 shadow-md">{children}</div>
-      )}
+    <div className="relative z-10">
+      <div className="relative flex items-center border-b bg-leiste pb-1.5 pr-1 pl-2 pt-[calc(0.375rem+env(safe-area-inset-top))]">
+        <h1 className="sr-only">{titel}</h1>
+        <Baumumschalter aktiv={aktiv} personId={person.id} className="mr-auto min-w-0" />
+        <Baumsuche
+          nurSymbol
+          ohne={[person.id]}
+          onWahl={(p) => {
+            setzeOffen(false);
+            onSuche(p);
+          }}
+        />
+        <Button variant="ghost" size="icon" className="shrink-0 aria-expanded:text-primary" aria-label="Einstellungen und Zeichenerklärung" aria-expanded={offen} onClick={() => setzeOffen(!offen)}><Settings2 /></Button>
+        {offen && (
+          <div className="absolute inset-x-0 top-full flex max-h-[65dvh] flex-wrap items-center gap-x-4 gap-y-3 overflow-y-auto border-b bg-card p-3 shadow-md">{children}</div>
+        )}
+      </div>
+      <p data-auswahl="" className="flex items-center gap-1.5 border-b bg-leiste px-2 py-1 leading-tight whitespace-nowrap">
+        {wort} <Ausgangsperson person={person} className="min-w-0 truncate" />{wort === "Stammperson" && <Stammstern />}
+      </p>
     </div>
   );
 }
 
 interface LeisteProps {
   aktiv: Baumform | "ganz";
-  /** Von wem die Ansicht ausgeht, steht in jeder an derselben Stelle neben dem Umschalter. */
+  /** Die ausgewählte Person steht in jeder Ansicht an derselben Stelle neben dem Umschalter. */
   person: Person;
+  /** Von wem der Stammbaum ausgeht, für Überschrift und Ausdruck; ohne Angabe von der ausgewählten. */
+  mitte?: Person;
   /** Anzahl der Personen, nur im ganzen Stammbaum. */
   zahl?: string;
   children?: ReactNode;
@@ -58,14 +68,15 @@ interface LeisteProps {
 }
 
 /** Am Computer über allen drei Ansichten: alles in einer Zeile, die Zeichenerklärung nur auf Wunsch. */
-export function Baumleiste({ aktiv, person, zahl, children, erklaerung, className }: LeisteProps) {
+export function Baumleiste({ aktiv, person, mitte = person, zahl, children, erklaerung, className }: LeisteProps) {
   const offen = useErklaerung();
   const id = useId();
+  const wort = useAuswahlwort(person);
   return (
     <div data-baumleiste="" data-voll={aktiv === "ganz" ? "" : undefined} className={cn("@container", className)}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 flach:gap-x-2">
         <Baumumschalter aktiv={aktiv} personId={person.id} />
-        <Titel person={person} zahl={zahl} ganz={aktiv === "ganz"} />
+        <Titel person={person} zahl={zahl} ganz={aktiv === "ganz"} wort={wort} mitte={mitte} />
         {children}
         {erklaerung && (
           <Button variant="outline" className={cn(LEISTENKNOPF, "aria-expanded:border-primary aria-expanded:bg-accent")} title="Zeichenerklärung" aria-expanded={offen} aria-controls={id} onClick={schalteErklaerung}>
@@ -80,10 +91,12 @@ export function Baumleiste({ aktiv, person, zahl, children, erklaerung, classNam
 }
 
 /**
- * „von [Name]“, je nach Platz mit Anzahl, nur mit Namen oder nur mit erstem Vornamen. Vorgelesen und gedruckt wird immer
+ * „von [Name]“ oder, über den Stammbäumen, „Ausgewählt [Name]“, je nach Platz mit Anzahl, nur mit Namen oder nur mit erstem Vornamen. Vorgelesen und gedruckt wird immer
  * der ganze Name.
  */
-export function Titel({ person, zahl, ganz, vor = "Stammbaum", className }: { person: Person; zahl?: string; ganz?: boolean; vor?: string; className?: string }) {
+export function Titel({ person, zahl, ganz, vor = "Stammbaum", wort, mitte = person, className }: {
+  person: Person; zahl?: string; ganz?: boolean; vor?: string; wort?: ReturnType<typeof useAuswahlwort>; mitte?: Person; className?: string;
+}) {
   const name = kurzName(person);
   const kurz = kurzName({ ...person, vorname: person.vorname.split(" ")[0]! });
   const platz = useRef<HTMLDivElement>(null);
@@ -102,10 +115,11 @@ export function Titel({ person, zahl, ganz, vor = "Stammbaum", className }: { pe
     return () => waechter.disconnect();
   }, [name, zahl]);
 
-  const aus = ganz && " aus";
+  const stern = wort === "Stammperson" && <Stammstern className="print:hidden" />;
   const sichtbar = (
     <>
-      von <Ausgangsperson person={person} text={stufe === "kurz" ? kurz : undefined} className="min-w-0 truncate print:bg-transparent print:p-0 print:text-foreground" />{aus}
+      {/* Wird es eng, geht der Name vor; das Wort steht dann noch im Hinweis beim Darüberfahren. */}
+      <span className={wort && stufe === "kurz" ? "sr-only" : undefined}>{wort ?? "von"}</span> <Ausgangsperson person={person} text={stufe === "kurz" ? kurz : undefined} className="min-w-0 truncate print:bg-transparent print:p-0 print:text-foreground" />{stern}
     </>
   );
   const zeile = "flex items-center gap-1.5 whitespace-nowrap";
@@ -114,10 +128,15 @@ export function Titel({ person, zahl, ganz, vor = "Stammbaum", className }: { pe
       {ganz ? (
         <>
           <h1 className="sr-only">Ganzer Stammbaum</h1>
-          <p className={zeile} title={`von ${name} aus${zahl ? ` · ${zahl}` : ""}`}>
+          <p data-auswahl="" className={zeile} title={`${wort} ${name}${zahl ? ` · ${zahl}` : ""}`}>
             {sichtbar}
             {zahl && <span className={stufe === "zahl" ? undefined : "sr-only"}>· {zahl}</span>}
           </p>
+        </>
+      ) : wort ? (
+        <>
+          <h1 className="sr-only print:not-sr-only print:text-2xl">{vor} von {kurzName(mitte)}</h1>
+          <p data-auswahl="" className={cn(zeile, "print:hidden")} title={`${wort} ${name}`}>{sichtbar}</p>
         </>
       ) : (
         <h1 className={cn(zeile, "font-sans text-base font-normal print:text-2xl")} title={name}>
@@ -126,8 +145,8 @@ export function Titel({ person, zahl, ganz, vor = "Stammbaum", className }: { pe
       )}
       {/* Unsichtbar zum Messen: So breit wären die längeren Fassungen. */}
       <div aria-hidden="true" className="invisible absolute inset-0 overflow-hidden print:hidden">
-        <span ref={ohneZahl} className={cn(zeile, "absolute")}>von <Ausgangsperson person={person} />{aus}</span>
-        {zahl && <span ref={mitZahl} className={cn(zeile, "absolute")}>von <Ausgangsperson person={person} />{aus} <span>· {zahl}</span></span>}
+        <span ref={ohneZahl} className={cn(zeile, "absolute")}>{wort ?? "von"} <Ausgangsperson person={person} />{stern}</span>
+        {zahl && <span ref={mitZahl} className={cn(zeile, "absolute")}>{wort ?? "von"} <Ausgangsperson person={person} />{stern} <span>· {zahl}</span></span>}
       </div>
     </div>
   );

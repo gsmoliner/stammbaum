@@ -1,4 +1,4 @@
-import { ereignis, familienVon, partnerIds, partnerIn } from "@/model/abfragen";
+import { ereignis, familienVon, istUnverheiratet, partnerIds, partnerIn } from "@/model/abfragen";
 import { aendereFamilie, neueId, speicherePerson, type Urheber } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { gewaehlterName } from "@/model/ehename";
@@ -8,7 +8,7 @@ import type { Ereignis, Familie, Person, Stammbaum } from "@/model/typen";
 
 /** Antwort auf „Verheiratet?“, die beim Eintragen des zweiten Partners gleich mitkommt. */
 export interface Heiratsantwort {
-  /** Fehlt, solange niemand geantwortet hat; dann bleibt es wie bei „Nein“ bei „keine Heirat eingetragen“. */
+  /** Fehlt, solange niemand geantwortet hat; dann bleibt es wie bei „Weiß ich nicht“ bei „keine Heirat eingetragen“. */
   verheiratet?: "ja" | "nein" | "unbekannt";
   datum?: string;
   ort?: string;
@@ -34,10 +34,14 @@ export function trageHeiratEin(baum: Stammbaum, familieId: string, urheber: Urhe
   return aendereFamilie(baum, familieId, { ereignisse: [heirat, ...familie.ereignisse], notiz, kinderIds, entfernt: [] }, urheber);
 }
 
-/** Übernimmt die Antwort für ein Paar, das schon im Stammbaum steht: Heirat und die Namen danach. */
+/** Übernimmt die Antwort für ein Paar, das schon im Stammbaum steht: Heirat und die Namen danach, oder „nicht verheiratet“. */
 export function uebernimmAntwort(baum: Stammbaum, eineId: string, andereId: string, antwort: Heiratsantwort, urheber: Urheber): Stammbaum {
-  const familie = antwort.verheiratet === "ja" ? paarOhneHeirat(baum, eineId, andereId) : undefined;
+  const familie = antwort.verheiratet === "ja" || antwort.verheiratet === "nein" ? paarOhneHeirat(baum, eineId, andereId) : undefined;
   if (!familie) return baum;
+  if (antwort.verheiratet === "nein") {
+    const { ereignisse, notiz, kinderIds } = familie;
+    return aendereFamilie(baum, familie.id, { ereignisse, notiz, kinderIds, entfernt: [], unverheiratet: true }, urheber);
+  }
   const paar = [baum.personen[eineId]!, baum.personen[andereId]!] as const;
   const datum = leseDatum(antwort.datum ?? "");
   return paar.reduce((stand, person, i) => {
@@ -59,7 +63,7 @@ export function offeneHochzeiten(baum: Stammbaum, person: Person): { offen: Hoch
     const partner = partnerIn(baum, f, person);
     return partner ? [{ familieId: f.id, partner }] : [];
   });
-  const offen = alle.filter(({ familieId, partner }) => paarOhneHeirat(baum, person.id, partner.id)?.id === familieId);
+  const offen = alle.filter(({ familieId, partner }) => !istUnverheiratet(baum.familien[familieId]!) && paarOhneHeirat(baum, person.id, partner.id)?.id === familieId);
   // Bei mehreren Partnern könnte der Name auch aus einer anderen, schon eingetragenen Ehe stammen.
   return { offen, eindeutig: alle.length === 1 && offen.length === 1 };
 }

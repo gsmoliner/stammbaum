@@ -9,7 +9,7 @@ import { PersonHinzufuegen, type Bezug } from "@/components/PersonHinzufuegen";
 import { Button } from "@/components/ui/button";
 import { useLueckenvorschlaege } from "@/lib/lueckenvorschlaege";
 import { useBaumsicht } from "@/lib/baumsicht";
-import { alleKinderVon, elternVon, ereignis, familienVon, geschwisterVon, kinderVon, kurzName, paarart, paarname, partnerIds, partnerIn, weitereElternVon } from "@/model/abfragen";
+import { alleKinderVon, elternVon, ereignis, familienVon, geschwisterVon, istUnverheiratet, kinderVon, kurzName, paarart, paarname, partnerIds, partnerIn, partnerwort, weitereElternVon } from "@/model/abfragen";
 import { fehlendeEltern, speicherePerson, type Verwandtschaft } from "@/model/bearbeiten";
 import { zeigeDatum } from "@/model/datum";
 import { elternwort, geschwisterwort, kindwort, mitUnklarem, titelWeitereEltern } from "@/model/elternart";
@@ -154,7 +154,7 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
 
       {!nurLesen && (
         <Knoepfe trennlinie={formular}>
-          {hinzu("partner", "Partner/in")}
+          {hinzu("partner", partnerwort(baum, person))}
           {!(formular && familien.length) && hinzu("kind", "Kind")}
           {eltern[0] && hinzu("kind", "Geschwister", { person: eltern[0], familieId: person.elternFamilieId, geschwister: echt })}
         </Knoepfe>
@@ -213,7 +213,8 @@ export function Paarangaben({ familie, ohneNotiz }: { familie: Familie; ohneNoti
     const wann = [e.datum && zeigeDatum(e.datum), e.ort].filter(Boolean).join(" · ");
     return `${art === "heirat" ? "geheiratet" : "geschieden"}${wann ? ` ${wann}` : ""}`;
   });
-  if (!teile.length && !gast && paarart(baum, familie) === "partner") teile.push("keine Heirat eingetragen");
+  if (istUnverheiratet(familie)) teile.push("nicht verheiratet");
+  else if (!teile.length && !gast && paarart(baum, familie) === "partner") teile.push("keine Heirat eingetragen");
   const zeile = "px-2 pl-16 leading-snug whitespace-pre-line text-muted-foreground";
   return (
     <>

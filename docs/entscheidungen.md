@@ -320,3 +320,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-28 | Der Kopf der Personenseite zeigt alle Partner, aber keine weiteren Ereignisse | Alle Partner hat der Verwalter gewünscht. Taufe, Beruf und Wohnorte machten den Kopf am Handy lang und stehen im Lebenslauf. |
 | 2026-12-28 | Von wem ein Text aus dem Kirchenbuch handelt, steht in der Datei mit den Funden (`textZu`), die App rät nicht | Vater und Sohn heißen oft gleich, und Einträge von Geschwistern belegen nur die Eltern. Am Namen erraten, landete mancher Text bei der falschen Person. |
 | 2026-12-28 | Der Text kommt in die Lebensgeschichte statt in ein neues Feld | Dort wird gelesen, vorgelesen und gedruckt; es braucht kein neues Datenformat, und Gäste sehen Geschichten nur nach Freigabe. |
+| 2026-12-28 | In den Baumansichten gibt es nur eine ausgewählte Person | Vom Verwalter gewünscht: Angeklickte Person und Ausgangsperson waren zweierlei, und beim Umschalten ging die falsche mit. |
+| 2026-12-28 | Im ganzen Stammbaum gehen die Farben immer von der Stammperson aus | Sonst färbte und ordnete sich das ganze Bild bei jeder Auswahl um. |
+| 2026-12-28 | `schemaVersion` 12 für „Nicht verheiratet“, obwohl nur ein Feld dazukam | Eine ältere, noch offene Fassung der App verlöre die Angabe beim Zusammenführen. |

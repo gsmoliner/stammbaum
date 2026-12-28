@@ -14,15 +14,20 @@ const zuZweit = verknuepfe(allein, hanna.id, paul, "partner", wer);
 const heirat = (b: Stammbaum) => Object.values(b.familien).flatMap((f) => ereignis(f, "heirat") ?? []);
 const namen = (b: Stammbaum, id: string) => (b.personen[id]!.namen ?? []).map((n) => [n.name, n.anlass, n.datum?.text]);
 
-test("„Ja“ trägt Heirat und Namen ein, alles andere lässt den Stand unberührt", () => {
+test("„Ja“ trägt Heirat und Namen ein, „Nein“ nur „nicht verheiratet“, alles andere nichts", () => {
   const antwort: Heiratsantwort = { verheiratet: "ja", datum: "4.5.1980", ort: " Musterstadt ", danach: ["partner", "gleich"] };
   const b = uebernimmAntwort(zuZweit, hanna.id, paul.id, antwort, wer);
   expect(heirat(b)).toMatchObject([{ datum: { text: "4.5.1980" }, ort: "Musterstadt" }]);
   expect(namen(b, hanna.id)).toEqual([["Beispiel", "heirat", "4.5.1980"]]);
   expect(namen(b, paul.id)).toEqual([]);
-  for (const verheiratet of ["nein", "unbekannt", undefined] as const) {
+  for (const verheiratet of ["unbekannt", undefined] as const) {
     expect(uebernimmAntwort(zuZweit, hanna.id, paul.id, { ...antwort, verheiratet }, wer)).toBe(zuZweit);
   }
+  const nein = uebernimmAntwort(zuZweit, hanna.id, paul.id, { ...antwort, verheiratet: "nein" }, wer);
+  expect(Object.values(nein.familien)[0]).toMatchObject({ unverheiratet: true, ereignisse: [] });
+  expect(namen(nein, hanna.id)).toEqual([]);
+  // Ein neuer Ehename gehört dann nicht zu diesem Paar.
+  expect(offeneHochzeiten(nein, nein.personen[hanna.id]!).offen).toEqual([]);
   expect(Object.keys(heirat(uebernimmAntwort(zuZweit, hanna.id, paul.id, { verheiratet: "ja" }, wer))[0]!).sort()).toEqual(["art", "id"]);
 });
 

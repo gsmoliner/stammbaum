@@ -127,6 +127,7 @@ export const NUR_NAME: Record<string, string> = {
   vermoegen: "Vermögen",
   verborgen: "Sichtbarkeit für Gäste",
   kinderIds: "Kinder",
+  unverheiratet: "Nicht verheiratet",
   namen: "Namensänderungen",
   kirchenbuch: "Kirchenbuch",
   weitereElternFamilieId: "Weitere Eltern",

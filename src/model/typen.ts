@@ -1,6 +1,6 @@
 /** Aufbau von stammbaum.json, siehe docs/datenmodell.md. */
 export interface Stammbaum {
-  schemaVersion: 11;
+  schemaVersion: 12;
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -135,6 +135,8 @@ export interface Familie extends Basis {
   partner2Id?: string;
   kinderIds: string[];
   ereignisse: Ereignis[];
+  /** Ausdrücklich nicht verheiratet; fehlt, solange es niemand gesagt hat. Eine eingetragene Heirat geht vor. */
+  unverheiratet?: true;
   notiz?: string;
 }
 
