@@ -1,8 +1,9 @@
+import { heiratspartner, trageNamensheiratEin } from "@/model/namensheirat";
 import { expect, test } from "vitest";
 import { ereignis, familienVon } from "@/model/abfragen";
 import { paarZu, personAus, plaetze, trageAlleEin, type Entwuerfe, type Platz } from "@/model/anfang";
 import { aendereFamilie, neuePerson, speicherePerson, verknuepfe } from "@/model/bearbeiten";
-import { offeneHochzeiten, paarOhneHeirat, trageHeiratEin, uebernimmAntwort, type Heiratsantwort } from "@/model/heirat";
+import { paarOhneHeirat, trageHeiratEin, uebernimmAntwort, type Heiratsantwort } from "@/model/heirat";
 import { leererStammbaum } from "@/model/leer";
 import type { Stammbaum } from "@/model/typen";
 
@@ -26,8 +27,6 @@ test("„Ja“ trägt Heirat und Namen ein, „Nein“ nur „nicht verheiratet�
   const nein = uebernimmAntwort(zuZweit, hanna.id, paul.id, { ...antwort, verheiratet: "nein" }, wer);
   expect(Object.values(nein.familien)[0]).toMatchObject({ unverheiratet: true, ereignisse: [] });
   expect(namen(nein, hanna.id)).toEqual([]);
-  // Ein neuer Ehename gehört dann nicht zu diesem Paar.
-  expect(offeneHochzeiten(nein, nein.personen[hanna.id]!).offen).toEqual([]);
   expect(Object.keys(heirat(uebernimmAntwort(zuZweit, hanna.id, paul.id, { verheiratet: "ja" }, wer))[0]!).sort()).toEqual(["art", "id"]);
 });
 
@@ -45,15 +44,28 @@ test("eine eingetragene Hochzeit oder Scheidung wird nie überschrieben", () => 
   expect(paarOhneHeirat(geschieden, hanna.id, paul.id)).toBeUndefined();
 });
 
-test("Name durch Heirat: vorgeschlagen wird die Hochzeit nur, wenn klar ist, mit wem", () => {
-  const jetzt = (b: Stammbaum) => offeneHochzeiten(b, b.personen[hanna.id]!);
-  expect(jetzt(allein)).toEqual({ offen: [], eindeutig: false });
-  expect(jetzt(zuZweit)).toMatchObject({ offen: [{ partner: { id: paul.id } }], eindeutig: true });
+test("Heirat mit wem: alle Partner stehen zur Wahl, die eingetragene Hochzeit bleibt und bekommt nur ein fehlendes Datum", () => {
+  const partner = (b: Stammbaum) => heiratspartner(b, b.personen[hanna.id]!);
+  expect(partner(allein)).toEqual([]);
   const tom = neuePerson({ vorname: "Tom", nachname: "Probst", geschlecht: "m" }, wer);
   const zwei = verknuepfe(zuZweit, hanna.id, tom, "partner", wer);
-  expect(jetzt(zwei)).toMatchObject({ offen: [{}, {}], eindeutig: false });
-  const eineEhe = trageHeiratEin(zwei, familienVon(zwei, zwei.personen[hanna.id]!)[0]!.id, wer);
-  expect(jetzt(eineEhe)).toMatchObject({ offen: [{ partner: { id: tom.id } }], eindeutig: false });
+  const [mitPaul, mitTom] = partner(zwei);
+  expect(partner(zwei)).toMatchObject([{ partner: { id: paul.id } }, { partner: { id: tom.id } }]);
+  expect(mitPaul!.heirat).toBeUndefined();
+
+  const ohneDatum = trageNamensheiratEin(zwei, mitTom!.familieId, "", wer);
+  expect(partner(ohneDatum).find((h) => h.partner.id === tom.id)!.heirat).toBeDefined();
+  const mitDatum = trageNamensheiratEin(ohneDatum, mitTom!.familieId, "1980", wer);
+  expect(mitDatum.familien[mitTom!.familieId]!.ereignisse).toMatchObject([{ art: "heirat", datum: { text: "1980" } }]);
+  expect(trageNamensheiratEin(mitDatum, mitTom!.familieId, "1990", wer)).toBe(mitDatum);
+});
+
+test("Heirat mit wem: „Nicht verheiratet“ gilt nach der Wahl nicht mehr", () => {
+  const f = familienVon(zuZweit, zuZweit.personen[hanna.id]!)[0]!;
+  const nein = uebernimmAntwort(zuZweit, hanna.id, paul.id, { verheiratet: "nein" }, wer);
+  expect(heiratspartner(nein, nein.personen[hanna.id]!)).toMatchObject([{ unverheiratet: true }]);
+  const doch = trageNamensheiratEin(nein, f.id, "1980", wer);
+  expect(heiratspartner(doch, doch.personen[hanna.id]!)).toMatchObject([{ unverheiratet: false, heirat: { datum: { text: "1980" } } }]);
 });
 
 function trage(b: Stammbaum, liste: Platz[], entwuerfe: Entwuerfe, antworten: Record<string, Heiratsantwort>) {

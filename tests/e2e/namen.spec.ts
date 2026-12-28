@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { oeffneAbschnitt } from "./abschnitt";
 import { pruefeLesbarkeit } from "./lesbarkeit";
 
@@ -12,6 +12,7 @@ test("Namensänderung eintragen: Personenkarte, Suche, Buch und Rückgängig", a
   await zeile.getByLabel("Anlass").selectOption("Heirat");
   await pruefeLesbarkeit(page);
   // Ohne Namen wird nichts still verworfen.
+  await page.getByLabel("Heirat mit wem?").selectOption("Weiß ich nicht");
   await page.getByRole("button", { name: "Fertig", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveText(/neuen Namen eingeben/);
   await zeile.getByLabel("Neuer Nachname").fill("Zwetschkenbaum");
@@ -131,31 +132,97 @@ test("„Verheiratet?“ gleich beim Partner und beim zweiten Elternteil", async
   await expect(page.getByRole("button", { name: "keine Heirat eingetragen" })).toHaveCount(0);
 });
 
-test("Name durch Heirat trägt die Hochzeit mit ein, außer man will es nicht", async ({ page }) => {
+/** Trägt bei Monika eine Partnerin oder einen Partner ein, ohne die Frage nach der Heirat zu beantworten. */
+async function neuerPartner(page: Page, vorname: string, nachname: string) {
   await page.goto("./#/person/p_monika");
-  await page.getByRole("button", { name: "Partner/in", exact: true }).click();
-  await page.getByRole("dialog").getByLabel("Vorname").fill("Emil");
-  await page.getByRole("dialog").getByLabel("Nachname").fill("Beispiel");
+  await page.getByRole("button", { name: /^(Partner\/in|Weiterer Partner)$/ }).first().click();
+  await page.getByRole("dialog").getByLabel("Vorname").fill(vorname);
+  await page.getByRole("dialog").getByLabel("Nachname").fill(nachname);
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
-  await expect(page.getByRole("button", { name: "keine Heirat eingetragen" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+
+async function neuerName(page: Page, name: string) {
   await page.goto("./#/person/p_monika/bearbeiten");
   await oeffneAbschnitt(page, "Name");
   await page.getByRole("button", { name: "Anderen Namen hinzufügen" }).click();
   const zeile = page.getByRole("group", { name: "Namensänderung 1" });
-  const haken = zeile.getByRole("checkbox", { name: /^Hochzeit mit Emil Beispiel auch eintragen/ });
-  await zeile.getByLabel("Neuer Nachname").fill("Beispiel");
-  await expect(haken).toHaveCount(0);
+  await zeile.getByLabel("Neuer Nachname").fill(name);
+  return { zeile, mitWem: zeile.getByLabel("Heirat mit wem?"), datum: zeile.getByLabel("Datum", { exact: true }) };
+}
+const fertig = (page: Page) => page.getByRole("button", { name: "Fertig", exact: true });
+
+test("Name durch Heirat: der einzige Partner ist vorausgewählt, die Hochzeit kommt mit", async ({ page }) => {
+  await neuerPartner(page, "Emil", "Beispiel");
+  const { zeile, mitWem, datum } = await neuerName(page, "Beispiel");
+  await expect(mitWem).toHaveCount(0);
   await zeile.getByLabel("Anlass").selectOption("Heirat");
-  await zeile.getByLabel("Datum", { exact: true }).fill("1990");
-  await expect(haken).toBeChecked();
-  await haken.uncheck();
-  await expect(haken).not.toBeChecked();
-  await haken.check();
+  await datum.fill("1990");
+  await expect(mitWem.locator("option:checked")).toHaveText("Emil Beispiel");
+  await expect(zeile.getByText("Die Hochzeit wird mit eingetragen, mit demselben Datum.")).toBeVisible();
   await pruefeLesbarkeit(page);
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await fertig(page).click();
   await expect(page.getByText("geheiratet 1990")).toBeVisible();
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await oeffneAbschnitt(page, "Name");
-  await expect(zeile).toBeVisible();
-  await expect(haken).toHaveCount(0);
+  await expect(mitWem.locator("option:checked")).toHaveText("Emil Beispiel · geheiratet 1990");
+});
+
+test("Name durch Heirat: „Weiß ich nicht“ trägt nur den Namen ein", async ({ page }) => {
+  await neuerPartner(page, "Emil", "Beispiel");
+  const { zeile, mitWem } = await neuerName(page, "Beispiel");
+  await zeile.getByLabel("Anlass").selectOption("Heirat");
+  await mitWem.selectOption("Weiß ich nicht");
+  await fertig(page).click();
+  await expect(page.getByRole("button", { name: "keine Heirat eingetragen" })).toBeVisible();
+});
+
+test("Name durch Heirat: bei mehreren Partnern fragt die App nach und übernimmt das Datum der Hochzeit", async ({ page }) => {
+  await neuerPartner(page, "Emil", "Beispiel");
+  const erster = await neuerName(page, "Beispiel");
+  await erster.zeile.getByLabel("Anlass").selectOption("Heirat");
+  await erster.datum.fill("1990");
+  await fertig(page).click();
+  await expect(page.getByText("geheiratet 1990")).toBeVisible();
+  await neuerPartner(page, "Karl", "Probe");
+  await page.goto("./#/person/p_monika/bearbeiten");
+  await oeffneAbschnitt(page, "Name");
+  await page.getByRole("button", { name: "Anderen Namen hinzufügen" }).click();
+  const zeile = page.getByRole("group", { name: "Namensänderung 2" });
+  const [mitWem, datum] = [zeile.getByLabel("Heirat mit wem?"), zeile.getByLabel("Datum", { exact: true })];
+  await zeile.getByLabel("Neuer Nachname").fill("Probe");
+  await zeile.getByLabel("Anlass").selectOption("Heirat");
+  await expect(mitWem.locator("option:checked")).toHaveText("Bitte wählen");
+  await fertig(page).click();
+  await expect(page.getByText("Bitte noch wählen, mit wem die Heirat war.")).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await mitWem.selectOption("Emil Beispiel · geheiratet 1990");
+  await expect(datum).toHaveValue("1990");
+  await mitWem.selectOption("Karl Probe");
+  await expect(datum).toHaveValue("");
+  await datum.fill("2001");
+  await fertig(page).click();
+  await expect(page.getByText("geheiratet 1990")).toBeVisible();
+  await expect(page.getByText("geheiratet 2001")).toBeVisible();
+});
+
+test("Name durch Heirat: „Jemand anderes“ trägt den Partner gleich mit der Hochzeit ein", async ({ page }) => {
+  const { zeile, mitWem, datum } = await neuerName(page, "Probe");
+  await zeile.getByLabel("Anlass").selectOption("Heirat");
+  await datum.fill("1995");
+  await mitWem.selectOption("Noch nicht eingetragen, gleich hinzufügen");
+  await fertig(page).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Ja")).toBeChecked();
+  await expect(dialog.getByLabel("Datum der Hochzeit")).toHaveValue("1995");
+  await dialog.getByLabel("Vorname").fill("Karl");
+  await dialog.getByLabel("Nachname").fill("Probe");
+  await pruefeLesbarkeit(page);
+  await dialog.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(page).toHaveURL(/#\/person\/p_monika$/);
+  await expect(page.getByText("geheiratet 1995")).toBeVisible();
+  // Der Name steht schon bei der Person und kommt kein zweites Mal dazu.
+  await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
+  await oeffneAbschnitt(page, "Name");
+  await expect(page.getByRole("group", { name: /^Namensänderung/ })).toHaveCount(1);
 });
