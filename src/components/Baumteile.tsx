@@ -5,6 +5,7 @@ import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
 import { Datenluecken } from "@/components/Datenluecken";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
+import { KindMitWem } from "@/components/KindMitWem";
 import { PartnerschaftFenster } from "@/components/PartnerschaftFenster";
 import { Kurzhinweise } from "@/components/Kurzhinweise";
 import type { Bezug } from "@/components/PersonHinzufuegen";
@@ -50,11 +51,11 @@ export function Linien({ bild: { rahmen, linien }, grund, hervor }: LinienProps)
     >
       <g opacity={hervor?.size ? 0.35 : undefined}>
         {/* Durchgezogene zuletzt: Wo beide übereinander liegen, sähe sonst auch die zu leiblichen Eltern gestrichelt aus. */}
-        {[...linien].sort((a, b) => Number(!!b.gestrichelt) - Number(!!a.gestrichelt)).map((l) => <Strich key={l.schluessel} art={l.art} d={mitRundenEcken(l.pfad)} grund={grund} gestrichelt={l.gestrichelt} />)}
+        {[...linien].sort((a, b) => Number(!!b.gestrichelt) - Number(!!a.gestrichelt)).map((l) => <Strich key={l.schluessel} art={l.einfach && l.art !== "offen" ? "kind" : l.art} d={mitRundenEcken(l.pfad)} grund={grund} gestrichelt={l.gestrichelt} />)}
       </g>
       {hervor && hervor.size > 0 && (
         <g data-verfolgt="" className="stroke-primary">
-          {linien.filter((l) => hervor.has(l.schluessel)).map((l) => <Strich key={l.schluessel} art={l.art} d={mitRundenEcken(l.pfad)} grund={grund} gestrichelt={l.gestrichelt} kraeftig />)}
+          {linien.filter((l) => hervor.has(l.schluessel)).map((l) => <Strich key={l.schluessel} art={l.einfach && l.art !== "offen" ? "kind" : l.art} d={mitRundenEcken(l.pfad)} grund={grund} gestrichelt={l.gestrichelt} kraeftig />)}
         </g>
       )}
     </svg>
@@ -171,10 +172,12 @@ function Bildknopf({ className, ...props }: React.ComponentProps<"button">) {
 
 /**
  * „+“ bei der gewählten Person, für alle nach derselben Regel: fehlende Eltern auf der Seite der Vorfahren, auf der
- * anderen je Partnerschaft ein Kind, ohne Partner auch diesen.
+ * anderen je Partnerschaft ein Kind, ohne Partner auch diesen. Stehen mehrere Partner übereinander, fragt ein einziger
+ * Knopf, mit wem; für jeden einer läge auf den Linien.
  */
 export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProps) {
   const { baum, gast, mitbauen } = useStand();
+  const [fragt, setzeFragt] = useState<string>();
   const kasten = bild.kaesten.find((k) => k.personId === person.id && !k.fehlt);
   if ((gast && !mitbauen) || !kasten) return null;
   const liegend = istLiegend(richtung);
@@ -203,6 +206,7 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
   // Zwischen zwei Partnern bleibt in der Mitte Platz für die Linie und ihr Zeichen.
   const beidseits = liegend && darueber && [...eigene.values()].some((z) => z.y > kasten.y);
   // Partner übereinander: In der Spalte sitzen die Knöpfe auf der Naht, darüber gehörten sie zum Partner.
+  const mitWem = !!kasten.spalte && eigene.size > 1;
   const inSpalte = (kasten.spalte?.reihe ?? 0) > 0;
   const elternlage = alsLage(inSpalte ? ab(richtung, kasten, -rand)
     : !amRand ? ab(richtung, kasten, -(rand + (liegend ? 62 : 25) + weiter))
@@ -218,7 +222,25 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
         </div>
       )}
       {/* Liegend ist zwischen den Partnern Platz, sonst steht der Knopf vor den beiden Kästchen, unter Pfeil und Zeichen. */}
-      {[...eigene].map(([familieId, z]) => (
+      {mitWem && (
+        // Rechts neben der Linie, die aus der Mitte kommt, und noch vor den Querlinien.
+        <div className={HUELLE} style={{ ...alsLage(ab(richtung, kasten.spalte!.fuss, rand + (amRand ? AM_RAND : 19))), marginLeft: 54 }}>
+          {/* Niedriger als die anderen Knöpfe, die Fläche zum Treffen ist aber gleich hoch. */}
+          <button
+            type="button"
+            aria-label={`Kind hinzufügen für ${kurzName(person)}`}
+            className="group flex h-11 cursor-pointer items-center outline-none"
+            onClick={() => setzeFragt(person.id)}
+          >
+            <span className="flex h-[34px] items-center gap-1 rounded-full border-2 border-dashed border-primary bg-card px-2 text-[18px] whitespace-nowrap shadow-sm group-hover:bg-accent group-focus-visible:ring-4 group-focus-visible:ring-ring">
+              <Plus aria-hidden="true" className="size-[18px]" />
+              Kind
+            </span>
+          </button>
+          {fragt === person.id && <KindMitWem person={person} onZu={() => setzeFragt(undefined)} onWahl={(familieId) => onNeu({ person, art: "kind", familieId })} />}
+        </div>
+      )}
+      {!mitWem && [...eigene].map(([familieId, z]) => (
         <div key={familieId} className={HUELLE} style={alsLage(ab(richtung, z.fuss ?? z, liegend ? 66 : rand + vorne))}>
           {knopf({ person, art: "kind", familieId }, "Kind", `Kind hinzufügen für ${paarname(baum, familieId)}`)}
         </div>

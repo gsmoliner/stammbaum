@@ -137,6 +137,22 @@ export function paarart(baum: Stammbaum, familie: Familie, gast = false): Paarar
   return gast && lebt ? "paar" : "partner";
 }
 
+/**
+ * Mit wem jemand jetzt zusammen ist: weder geschieden noch verwitwet, eine Ehe geht vor. Bei Verstorbenen die letzte
+ * Partnerschaft, wenn sie nicht geschieden wurde. Was Gäste nicht wissen dürfen, zählt nicht mit.
+ */
+export function aktuellePartnerschaft(baum: Stammbaum, person: Person, gast = false): Familie | undefined {
+  const alle = partnerschaftenVon(baum, person).filter((f) => partnerIn(baum, f, person));
+  const besteht = (f: Familie) => ["ehe", "partner"].includes(paarart(baum, f, gast)) && (istVerstorben(person) || !istVerstorben(partnerIn(baum, f, person)!));
+  const letzte = alle.at(-1);
+  return (!istVerstorben(person) && alle.findLast((f) => ereignis(f, "heirat") && besteht(f))) || (letzte && besteht(letzte) ? letzte : undefined);
+}
+
+/** Hatte einer von beiden mehrere Partner, und ist es diese Partnerschaft nicht mehr? */
+export const istFruehere = (baum: Stammbaum, familie: Familie, gast = false): boolean =>
+  vorhanden(partnerIds(familie).map((id) => baum.personen[id])).some((p) =>
+    familienVon(baum, p).filter((f) => partnerIn(baum, f, p)).length > 1 && aktuellePartnerschaft(baum, p, gast)?.id !== familie.id);
+
 export function kinderVon(baum: Stammbaum, familie: Familie): Person[] {
   return vorhanden(familie.kinderIds.map((id) => baum.personen[id]));
 }

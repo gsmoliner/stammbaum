@@ -28,7 +28,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Gemeinsam am Stammbaum", "Gemeinsam bearbeiten", "Geschichte", "Geschwister", "Google Drive",
   "Google Drive ist gerade nicht erreichbar", "Größe", "Hauptfoto", "Herunterladen",
   "Hier liegt der Ort", "Hier liegt schon ein geteilter Stammbaum", "Hier nicht mehr erinnern", "Hinzufügen",
-  "Hochzeit", "Ich stehe nicht drin oder schaue nur", "In einer Woche", "In Google Drive speichern", 
+  "Hochzeit", "Ich stehe nicht drin oder schaue nur", "Jemand anderer oder unbekannt", "In einer Woche", "In Google Drive speichern", 
   "Jemanden einladen", "Jetzt nachsehen", "Jetzt sichern", "Kamera startet …", "Karte der Orte",
   "Karte zum Setzen der Nadel", "Karte; alle Orte stehen auch in der Liste", "Kind", "Kind hinzufügen", "Kinder",
   "Lebensgeschichte", "Lebensgeschichten", "Lebenslauf", "Leer beginnen", "Leiter", "Liegt woanders", "Link abschalten",

@@ -31,6 +31,8 @@ export interface Linie {
   schluessel: string;
   pfad: string;
   art: Paarart | "kind" | "offen";
+  /** Gleich gezeichnet wie zu den anderen Partnern daneben; die Art zeigt nur das Zeichen. */
+  einfach?: true;
   /** Nur im ganzen Stammbaum: zu welcher Familie sie gehört, und zu welchem Kind sie führt. */
   familieId?: string;
   kindId?: string;

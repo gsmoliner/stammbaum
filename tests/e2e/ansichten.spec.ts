@@ -309,6 +309,31 @@ test("Partner übereinander: gilt im Baum, im ganzen Stammbaum und beim Poster, 
   await pruefeLesbarkeit(page);
 });
 
+test("Partner übereinander: Bei mehreren Partnern fragt ein einziges „+ Kind“, mit wem", async ({ page, isMobile }) => {
+  await page.addInitScript(() => localStorage.setItem("partner-uebereinander", "an"));
+  await page.goto("./#/baum/p_friedrich?gross=1");
+  if (isMobile) await page.getByRole("group", { name: /^Stammbaum, mit/ }).locator("[data-person]").filter({ hasText: "Friedrich Muster" }).first().click();
+  const kind = page.getByRole("button", { name: /^Kind hinzufügen für/ });
+  // Am Handy liegen zuerst die Details darüber, bis man das Bild verschiebt.
+  const druecke = () => (isMobile ? kind.press("Enter") : kind.click());
+  const dialog = page.getByRole("dialog");
+  await expect(kind).toHaveCount(1);
+  await druecke();
+  await expect(dialog).toContainText("Mit wem hat Friedrich Muster dieses Kind?");
+  await pruefeLesbarkeit(page);
+  await dialog.getByRole("button", { name: "Jemand anderer oder unbekannt" }).click();
+  await expect(page.getByLabel("Anderer Elternteil").locator("option:checked")).toHaveText("Unbekannt");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await druecke();
+  await dialog.getByRole("button", { name: "Gertrude Muster" }).click();
+  await expect(page.getByLabel("Anderer Elternteil").locator("option:checked")).toHaveText("Gertrude Muster");
+  await page.getByLabel("Vorname").fill("Kurt");
+  await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("main").getByText("Kurt Muster").first()).toBeVisible();
+});
+
 test("Heirat eintragen, dann die Verbindung lösen und aus dem Papierkorb zurückholen", async ({ page }) => {
   await page.goto("./#/person/p_monika");
   await page.getByRole("button", { name: "Partner/in", exact: true }).click();

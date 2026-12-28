@@ -1,10 +1,10 @@
-import { elternVon, paarart, partnerIds, partnerschaftenVon } from "@/model/abfragen";
+import { aktuellePartnerschaft, elternVon, istFruehere, paarart, partnerIds, partnerschaftenVon } from "@/model/abfragen";
 import { familieVon, KASTEN, type Knoten, type Linie } from "@/model/baumlayout";
 import { elternpaare, endeVersatz, kennzeichne, type Ende } from "@/model/elternlinien";
 import { buendle } from "@/model/familienbloecke";
 import { verteileSpuren, type Strecke } from "@/model/gesamtlayout";
 import { aufsBild, linienzug, type Richtung, type Stelle } from "@/model/richtung";
-import { reiheVonOben, staple, type Paarung, type Punkt, type Stapel } from "@/model/stapel";
+import { mitPartnern, reiheVonOben, staple, type Paarung, type Punkt, type Stapel } from "@/model/stapel";
 import type { Stammbaum } from "@/model/typen";
 
 /** Zwischen Geschwistern und zwischen Vettern. */
@@ -93,6 +93,11 @@ export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtun
   const ausgang = (s: Spalte, paarung: string) => s.stapel.familien.get(paarung)!.weg.at(-1)![0];
   const mittel = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
+  const frueher = (a: Knoten, b: Knoten) => {
+    const f = familieVon(baum, a.data.id, b.data.id);
+    return !!f && istFruehere(baum, f, gast);
+  };
+
   /** Die Person mit ihren Partnern, darunter die Nachkommen. */
   const nachUnten = (k: Knoten, ebene: number): Block => {
     // Die früheste Partnerschaft zuerst, wie auf der Personenkarte.
@@ -108,13 +113,13 @@ export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtun
     }));
     const hat = (paarung: string) => kinder.some((c) => c.familien.some((f) => f.paarung === paarung));
     const paarungen: Paarung<Knoten>[] = [
-      ...partner.map((s, i) => ({ schluessel: `mit ${i}`, wer: [k, s], kinder: hat(`mit ${i}`) })),
+      ...partner.map((s, i) => ({ schluessel: `mit ${i}`, wer: [k, s], kinder: hat(`mit ${i}`), frueher: frueher(k, s) })),
       ...(hat("allein") ? [{ schluessel: "allein", wer: [k], kinder: true }] : []),
     ];
-    // Ab zwei Partnern steht die Person zwischen ihnen.
-    const reihe = partner.length > 1 ? [partner[0]!, k, ...partner.slice(1)] : [k, ...partner];
+    const jetzige = baum.personen[k.data.id] && aktuellePartnerschaft(baum, baum.personen[k.data.id]!, gast);
+    const aktuell = partner.find((s) => jetzige && partnerIds(jetzige).includes(s.data.id));
     const elternzahl = k === mitte ? elternsaetze(k).length : elternpaareImBild(k);
-    const s = spalte(reihe, new Map(elternzahl ? [[k, elternzahl]] : []), paarungen, ebene);
+    const s = spalte(mitPartnern(k, partner, aktuell), new Map(elternzahl ? [[k, elternzahl]] : []), paarungen, ebene);
     for (const { kind, familien } of kinder) {
       for (const { paarung, eltern } of familien) kindlinien.push({ spalte: s, paarung, eltern, kind, offen: istOffen(kind.data.id) });
     }
@@ -150,7 +155,7 @@ export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtun
     const saetze = elternsaetze(k);
     if (!saetze.length) return undefined;
     const reihe = [...k.parents!].sort((a, b) => a.x - b.x);
-    const paarungen = saetze.map((wer, i): Paarung<Knoten> => ({ schluessel: `eltern ${i}`, wer, kinder: true }));
+    const paarungen = saetze.map((wer, i): Paarung<Knoten> => ({ schluessel: `eltern ${i}`, wer, kinder: true, frueher: wer.length > 1 && frueher(wer[0]!, wer[1]!) }));
     const elternzahl = new Map(reihe.flatMap((e) => (elternsaetze(e).length ? [[e, elternsaetze(e).length] as const] : [])));
     const s = spalte(reihe, elternzahl, paarungen, ebene);
     saetze.forEach((eltern, i) => kindlinien.push({ spalte: s, paarung: `eltern ${i}`, eltern, kind: k, offen: istOffen(k.data.id) || eltern.every((e) => istOffen(e.data.id)) }));
@@ -227,12 +232,13 @@ export function ordneInSpalten(baum: Stammbaum, gast: boolean, richtung: Richtun
         if (!a || !b) continue;
         const familie = familieVon(baum, a.data.id, b.data.id);
         const art = istOffen(a.data.id) || istOffen(b.data.id) ? "offen" : familie ? paarart(baum, familie, gast) : "paar";
-        const { klammer, zeichen, weg } = s.stapel.familien.get(p.schluessel)!;
+        const { klammer, zeichen, weg, einfach } = s.stapel.familien.get(p.schluessel)!;
         const pfad = klammer ?? p.wer.map((k): Punkt => [0, s.stapel.lagen.get(k)!]);
         alle.push({
           schluessel: `paar_${schluessel(a)}_${schluessel(b)}`,
           pfad: linienzug(richtung, pfad.map((q) => stelle(s, q))),
           art,
+          ...(einfach && { einfach }),
           ...(familie && zeichen && art !== "offen" && art !== "paar" && {
             zeichen: { ...aufsBild(richtung, stelle(s, zeichen)), familieId: familie.id, fuss: aufsBild(richtung, stelle(s, [weg.at(-1)?.[0] ?? zeichen[0], s.stapel.tiefe])) },
           }),

@@ -229,8 +229,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   liegen; liegend stehen Partner immer so. In „Familie“ steht der Partner ohnehin unter der Person.
   - Ein Paar steht Kante an Kante, das Zeichen dafür an der Naht. Wer Eltern im Bild hat, steht auf deren Seite; haben
     beide welche, führt die zweite Linie seitlich vorbei.
-  - Bei mehreren Partnern steht die Person dazwischen, ab dem dritten verbindet eine Klammer an der Seite. Die Linie zu
-    den Kindern beginnt bei jedem Paar an einer eigenen Stelle.
+  - Bei mehreren Partnern im Bild stößt nur der aktuelle direkt an, frühere stehen mit kleinem Abstand. Aktuell heißt: nicht
+    geschieden und nicht verstorben; bei Verstorbenen zählt der letzte, wenn die beiden nicht geschieden waren.
+  - Bei zwei Partnern steht die Person dazwischen. Ab drei steht sie vor allen, danach der aktuelle, dann die früheren der
+    Zeit nach. Eine einfache Linie an der Seite verbindet sie, nur das Zeichen sagt, was für ein Paar es ist; die Linien
+    zu den Kindern laufen auf der anderen Seite.
+  - Bei mehreren Partnern gibt es ein einziges „+ Kind“, es fragt, mit wem.
 - **Als Poster drucken** (Knopf bei „Ganzer Stammbaum“): alles, nur Vorfahren, nur Nachkommen oder beides; A4 oder A3, vier
   Schriftgrößen, Richtung wie am Bildschirm. Vorher stehen Blattzahl und Größe da. Vorne liegt ein Plan mit Anleitung und
   einer Linie zum Nachmessen; jedes Blatt trägt „Reihe 2, Blatt 5“, 1 cm Kleberand und Schnittlinien, leere Blätter

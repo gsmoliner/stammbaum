@@ -60,7 +60,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
   const [bilder, setzeBilder] = useState<Bilder>({});
   // Selbst vorgeschlagene Partnerschaften kennt der Eigentümer noch nicht.
   const familien = art === "kind" ? familienVon(baum, baum.personen[person.id] ?? person) : [];
-  const [familieId, setzeFamilieId] = useState(() => (luecke.familieId && baum.familien[luecke.familieId] ? luecke.familieId : (familien.at(-1)?.id ?? "")));
+  const [familieId, setzeFamilieId] = useState(() => (luecke.familieId === "" ? "" : luecke.familieId && baum.familien[luecke.familieId] ? luecke.familieId : (familien.at(-1)?.id ?? "")));
   const [sendet, setzeSendet] = useState(false);
   const [fehler, setzeFehler] = useState("");
   const brief = useRef("");
