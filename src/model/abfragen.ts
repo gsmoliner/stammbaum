@@ -1,5 +1,5 @@
 import { heute, jahreZwischen, sortierwert, zeigeDatum, zeigeJahr } from "@/model/datum";
-import type { Elternart, Ereignis, EreignisArt, Familie, Person, Stammbaum } from "@/model/typen";
+import type { Datum, Elternart, Ereignis, EreignisArt, Familie, Person, Stammbaum } from "@/model/typen";
 
 export const EREIGNIS_NAMEN: Record<EreignisArt, string> = {
   geburt: "Geburt",
@@ -39,6 +39,23 @@ export function partnerIds(familie: Familie): string[] {
 
 export function familienVon(baum: Stammbaum, person: Person): Familie[] {
   return vorhanden(person.familienIds.map((id) => baum.familien[id]));
+}
+
+/**
+ * Die Familien einer Person, die früheste zuerst: nach der Hochzeit, sonst nach dem ersten gemeinsamen Kind. Was sich zeitlich
+ * nicht einordnen lässt, behält seinen Platz. Nur zum Zeigen, gespeichert bleibt die eingetragene Reihenfolge.
+ */
+export function partnerschaftenVon(baum: Stammbaum, person: Person): Familie[] {
+  const tag = (d?: Datum) => (d?.von && d.art !== "freitext" ? sortierwert(d.von) : Infinity);
+  const beginn = (f: Familie) => {
+    const heirat = tag(ereignis(f, "heirat")?.datum);
+    return heirat < Infinity ? heirat : Math.min(Infinity, ...kinderVon(baum, f).map((k) => tag(ereignis(k, "geburt")?.datum)));
+  };
+  const alle = familienVon(baum, person);
+  const datiert = alle.map((f) => ({ f, wert: beginn(f) })).filter(({ wert }) => wert < Infinity);
+  const plaetze = new Set(datiert.map(({ f }) => f));
+  datiert.sort((a, b) => a.wert - b.wert);
+  return alle.map((f) => (plaetze.has(f) ? datiert.shift()!.f : f));
 }
 
 export function elternVon(baum: Stammbaum, person: Person): Person[] {

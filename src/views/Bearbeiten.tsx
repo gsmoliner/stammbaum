@@ -26,7 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAblauf } from "@/lib/nutzung";
 import { useFlach, useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
-import { alleKinderVon, alleOrte, elternVon, EREIGNIS_NAMEN, familienVon, kurzName, partnerIn, vollerName } from "@/model/abfragen";
+import { alleKinderVon, alleOrte, elternVon, EREIGNIS_NAMEN, familienVon, kurzName, partnerIn, partnerschaftenVon, vollerName } from "@/model/abfragen";
 import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { pruefeLink } from "@/model/kirchenbuch";
@@ -102,7 +102,7 @@ function zieheNamenNach(zeilen: Namenszeile[], alt: Namensaenderung[] = [], neu:
   return [...bleibt, ...neu.filter((n) => !alt.some((a) => a.id === n.id) && !zeilen.some((z) => z.id === n.id)).map(namenszeile)];
 }
 
-const paareVon = (baum: Stammbaum, p: Person): Familie[] => familienVon(baum, p).filter((f) => partnerIn(baum, f, p));
+const paareVon = (baum: Stammbaum, p: Person): Familie[] => partnerschaftenVon(baum, p).filter((f) => partnerIn(baum, f, p));
 
 function ausPerson(baum: Stammbaum, p: Person, paare: Familie[]): Formular {
   const zeile = ({ datum, ...rest }: Ereignis): Zeile => ({
