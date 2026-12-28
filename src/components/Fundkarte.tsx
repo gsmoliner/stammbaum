@@ -1,15 +1,16 @@
 import { Check, Clock, ExternalLink, X } from "lucide-react";
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { Kirchenbuchbild } from "@/components/Kirchenbuchbild";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useEintragstexte } from "@/lib/eintragstexte";
 import { geschlechtsfarbe } from "@/lib/geschlecht";
 import { cn } from "@/lib/utils";
 import { kurzName, lebensjahre } from "@/model/abfragen";
 import { neueId } from "@/model/bearbeiten";
 import {
-  alsPerson, artVon, entscheide, FUNDART, fundname, istEntschieden, personNach, personZu, SICHERHEIT, skizze, uebernimmFund, zeilenZu, zieleVon,
+  alsPerson, artVon, entscheide, FUNDART, fundname, istEntschieden, mitTexten, personNach, personZu, SICHERHEIT, skizze, uebernimmFund, zeilenZu, zieleVon,
   type Entscheidung, type Fund, type Fundart, type Fundstand, type Fundzeile, type Kaestchen, type Lage, type Quelle, type Sicherheit,
 } from "@/model/funde";
 import { ROLLEN } from "@/model/nochjemand";
@@ -121,10 +122,12 @@ export function Entscheiden({ fund, stand, onAendere, zurueckgestellt }: Omit<Pr
   const { ziele, aehnliche, besetzt } = useMemo(() => zieleVon(baum, stand, fund), [baum, stand, fund]);
   const [gewaehlt, setzeGewaehlt] = useState<string>();
   const ziel = ziele.some((z) => z.wert === gewaehlt) ? gewaehlt : ziele[0]?.wert;
-  const zeilen = useMemo(() => zeilenZu(baum, stand, fund, ziel), [baum, stand, fund, ziel]);
+  const stelle = useRef<HTMLDivElement>(null);
+  const { texte, lage: textlage, hole } = useEintragstexte(fund, stelle);
+  const zeilen = useMemo(() => zeilenZu(baum, stand, mitTexten(fund, texte ?? {}), ziel), [baum, stand, fund, texte, ziel]);
   // Vorgewählt ist nur, was eine Lücke füllt; gemerkt wird, was der Nutzer davon abweichend anklickt.
   const [umgestellt, setzeUmgestellt] = useState<Record<string, boolean>>({});
-  const an = (z: Fundzeile) => umgestellt[`${ziel} ${z.id}`] ?? !z.bisher;
+  const an = (z: Fundzeile) => umgestellt[`${ziel} ${z.id}`] ?? (z.vorgewaehlt || !z.bisher);
   const [arbeitet, setzeArbeitet] = useState(false);
   const [fehler, setzeFehler] = useState("");
   const bezug = personZu(baum, stand, fund.zu ?? fund.person!).person;
@@ -144,22 +147,24 @@ export function Entscheiden({ fund, stand, onAendere, zurueckgestellt }: Omit<Pr
   };
   const uebernimm = () => {
     if (!ziel) return;
-    const wahl = { ziel, zeilen: new Set(zeilen.filter(an).map((z) => z.id)), neueId: neueId("p") };
-    try {
-      // Zuerst nur probieren, damit nichts als übernommen gilt, was sich nicht eintragen lässt.
-      uebernimmFund(baum, stand, fund, wahl, urheber());
-    } catch {
-      return setzeFehler("Das passt so nicht in den Stammbaum. Bitte wähle bei „Eintragen als“ etwas anderes.");
-    }
     void tu(async () => {
+      // Wer schneller tippt, als der Text aus dem Kirchenbuch lädt, bekommt ihn trotzdem.
+      const voll = mitTexten(fund, await hole());
+      const wahl = { ziel, zeilen: new Set(zeilenZu(baum, stand, voll, ziel).filter(an).map((z) => z.id)), neueId: neueId("p") };
+      try {
+        // Zuerst nur probieren, damit nichts als übernommen gilt, was sich nicht eintragen lässt.
+        uebernimmFund(baum, stand, voll, wahl, urheber());
+      } catch {
+        return setzeFehler("Das passt so nicht in den Stammbaum. Bitte wähle bei „Eintragen als“ etwas anderes.");
+      }
       const personId = personNach(wahl);
       await merke("uebernommen", personId);
       const wer = fund.rolle ? fundname(fund) : bezug ? kurzName(bezug) : "";
-      aendere(`Fund der Recherche zu ${wer} übernommen`, (s, u) => uebernimmFund(s, stand, fund, wahl, u));
+      aendere(`Fund der Recherche zu ${wer} übernommen`, (s, u) => uebernimmFund(s, stand, voll, wahl, u));
     });
   };
 
-  const nichtsNeues = !zeilen.length && !fund.nurHinweis && ziel?.startsWith("da:");
+  const nichtsNeues = !zeilen.length && (textlage === "keine" || textlage === "da") && !fund.nurHinweis && ziel?.startsWith("da:");
   return (
     <>
       <Skizze fund={fund} stand={stand} />
@@ -183,6 +188,11 @@ export function Entscheiden({ fund, stand, onAendere, zurueckgestellt }: Omit<Pr
           </ul>
         </fieldset>
       )}
+      <div ref={stelle}>
+        {textlage === "laedt" && <p className="mt-2 text-muted-foreground">Text aus dem Kirchenbuch wird geladen …</p>}
+        {textlage === "fehler" && <p className="mt-2">Der Text aus dem Kirchenbuch ist gerade nicht erreichbar.</p>}
+        {textlage === "fehlt" && <p className="mt-2">Ein Text aus dem Kirchenbuch liegt nicht mehr in Google Drive und kommt nicht mit.</p>}
+      </div>
       {nichtsNeues && <p className="mt-4 font-medium">Das steht schon alles im Stammbaum. Dazu käme nur die Quelle.</p>}
       <Belege fund={fund} />
       {aehnliche.length > 0 && (
@@ -224,11 +234,11 @@ export function Entscheiden({ fund, stand, onAendere, zurueckgestellt }: Omit<Pr
   );
 }
 
-function Zeileninhalt({ zeile: { titel, neu, bisher, haengtAn } }: { zeile: Fundzeile }) {
+function Zeileninhalt({ zeile: { titel, neu, bisher, haengtAn, vorgewaehlt } }: { zeile: Fundzeile }) {
   return (
     <span className="min-w-0 leading-snug">
       <span className="block text-muted-foreground">{titel}</span>
-      <span className="block font-semibold whitespace-pre-line wrap-break-word">{neu}</span>
+      <span className={cn("block whitespace-pre-line wrap-break-word", !vorgewaehlt && "font-semibold")}>{neu}</span>
       {bisher && <span className="block wrap-break-word">{haengtAn ? "Wird an die vorhandene Geschichte angehängt." : `Bisher: ${bisher}`}</span>}
     </span>
   );

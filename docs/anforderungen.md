@@ -555,6 +555,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Bild aus dem Kirchenbuch:** Liegt eines dabei, steht unter der Quelle eine Vorschau. „Eintrag mit Abschrift ansehen“ zeigt ihn groß mit
   nummerierten Feldern, dem Widerspruch zum Stammbaum, heutigem Deutsch und der Abschrift; ein Tipp auf eine Zeile holt die Stelle heran.
   Unsicher Gelesenes trägt [?]. Bearbeiter und Gäste sehen die Bilder nie, beim Übernehmen kommen sie nicht in den Stammbaum.
+- **Text aus dem Kirchenbuch:** Beim Übernehmen kommt der Text in heutigem Deutsch in die Lebensgeschichte, davor der Titel der Quelle.
+  Und zwar zu der Person, von der er handelt: der Taufeintrag des Sohnes zum Sohn, auch wenn daraus der Vater übernommen wird; der
+  Hochzeitseintrag zu beiden Brautleuten. Die Zeile nennt die Person, ist angehakt und abwählbar; steht der Text dort schon, fehlt sie.
+  Handelt er von jemand anderem (Hochzeit einer Schwester), bleibt er beim Bild. Lädt er gerade nicht, wird nichts übernommen.
 - **„Übernehmen“, „Später“ oder „Verwerfen“.** Vorher kommt nichts in den Stammbaum. Vorgewählt ist nur, was eine Lücke füllt; sonst steht
   der bisherige Wert daneben. Verworfenes kommt nicht wieder, lässt sich aber noch einmal vorlegen.
 - **Links gesammelt:** Kommt zu jemandem im Stammbaum nur ein Link zum Kirchenbuch dazu, steht oben „… Links zum Kirchenbuch“ mit

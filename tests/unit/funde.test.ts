@@ -3,7 +3,7 @@ import datei from "../fixtures/funde-muster.json";
 import { elternVon, ereignis, familienVon, kinderVon } from "@/model/abfragen";
 import { loeschePerson, neuePerson, speicherePerson } from "@/model/bearbeiten";
 import {
-  artVon, entscheide, findeBekannten, gruppiere, KeineFunde, lageVon, LEERER_FUNDSTAND, liesFunde, nimmAuf, ordneZu, personNach, personZu, reineLinks, skizze,
+  artVon, eintraegeVon, entscheide, findeBekannten, gruppiere, KeineFunde, lageVon, LEERER_FUNDSTAND, liesFunde, mitTexten, nimmAuf, ordneZu, personNach, personZu, reineLinks, skizze,
   uebernimmFund, uebernimmLinks, vorschlaegeAnLuecken, zaehltext, zeilenZu, zieleVon, type Fundstand,
 } from "@/model/funde";
 import type { Person, Stammbaum } from "@/model/typen";
@@ -320,6 +320,43 @@ test("Reine Links: gesammelt übernehmen, Zweifelhaftes bleibt einzeln, Rückgä
   // Wer den Link später bei der Person löscht, bekommt ihn nicht noch einmal vorgelegt.
   expect(lageVon({ ...neu, personen: { ...neu.personen, [johann.id]: { ...johann, kirchenbuch: [] } } }, danach, fund(danach, "l1"))).toBe("uebernommen");
   expect(reineLinks(gruppiere(muster, danach))).toHaveLength(2);
+});
+
+test("Text in heutigem Deutsch: kommt zu dem, von dem er handelt, und nur einmal", () => {
+  const eintrag = "johann-taufe";
+  const quelle = (textZu?: string) => [{ titel: "Buch Nr. 7", eintrag, ...(textZu && { textZu }) }];
+  const s = einlesen({ ...datei, funde: [
+    vater({ quellen: quelle("bezug") }), { ...datei.funde[1], quellen: quelle("bezug") },
+    { ...datei.funde[3], quellen: quelle("fund") }, vater({ id: "paar", quellen: quelle("fund") }), vater({ id: "schwester", quellen: quelle() }), vater({ id: "falsch", quellen: quelle("oma") }),
+  ] });
+  expect(["johann-vater", "schwester", "falsch"].map((k) => eintraegeVon(fund(s, k)))).toEqual([[id(eintrag)], [], []]);
+  const text = "Johann wurde getauft. Pate war Franz [?].";
+  const absatz = `Buch Nr. 7, in heutigem Deutsch ([?] ist nicht sicher zu lesen):\n${text}`;
+  const voll = { ...s, funde: s.funde.map((f) => mitTexten(f, { [id(eintrag)]: text })) };
+  const johann = wer(muster, "@I1@");
+  const zeilen = (b: Stammbaum, kurz: string) => zeilenZu(b, voll, fund(voll, kurz), zieleVon(b, voll, fund(voll, kurz)).ziele[0]!.wert).filter((z) => z.vorgewaehlt);
+  expect(zeilen(muster, "johann-vater")).toMatchObject([{ titel: `Lebensgeschichte von ${johann.vorname} ${johann.nachname}`, neu: absatz }]);
+  expect(zeilen(muster, "paar")).toMatchObject([{ titel: "Lebensgeschichte von Lorenz Muster" }]);
+  expect(zeilen(muster, "schwester")).toEqual([]);
+
+  // Aus der Taufe des Sohnes: Der Text gehört zu ihm, nicht zum neu gefundenen Vater.
+  const [mitVater, , vaterId] = nimm(muster, voll, "johann-vater");
+  expect(mitVater.personen[johann.id]!.notiz).toBe([johann.notiz, absatz].filter(Boolean).join("\n\n"));
+  expect(mitVater.personen[johann.id]!.elternFamilieId).toBeTruthy();
+  expect(mitVater.personen[vaterId]!.notiz ?? "").not.toContain(text);
+  // Die Mutter steht im selben Eintrag, der Text ist aber schon da.
+  expect(zeilen(mitVater, "johann-mutter")).toEqual([]);
+  // Von der Hochzeit handelt er vom Gefundenen selbst.
+  const [mitPaar, , paarId] = nimm(muster, voll, "paar");
+  expect(mitPaar.personen[paarId]!.notiz).toBe(absatz);
+  expect(mitPaar.personen[johann.id]!.notiz).toBe(johann.notiz);
+  // Abgewählt kommt nichts dazu, und ohne geladenen Text gibt es keine Zeile.
+  expect(nimm(muster, voll, "johann-vater", { zeilen: [] })[0].personen[johann.id]!.notiz).toBe(johann.notiz);
+  expect(zeilenZu(muster, s, fund(s, "johann-vater"), "neu").some((z) => z.vorgewaehlt)).toBe(false);
+  // Gesammelt mit den Links.
+  const theresia = Object.values(muster.personen).find((p) => p.id === personZu(muster, voll, id("theresia")).person!.id)!;
+  const gesammelt = uebernimmLinks(muster, voll, [{ fund: fund(voll, "theresia-taufe"), person: theresia }], urheber);
+  expect(gesammelt.personen[theresia.id]!.notiz).toBe([theresia.notiz, absatz].filter(Boolean).join("\n\n"));
 });
 
 test("Übersicht: Ein bloßer Link verdeckt keinen Widerspruch bei den Eltern", () => {

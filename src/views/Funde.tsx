@@ -9,8 +9,9 @@ import { Bildnis } from "@/components/Bildnis";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { holeTexte } from "@/lib/eintragstexte";
 import { kurzName, lebensjahre } from "@/model/abfragen";
-import { entscheide, gruppiere, istEntschieden, KeineFunde, liesFunde, nimmAuf, ordneZu, reineLinks, SICHERHEIT, uebernimmLinks, zaehltext, type Fund, type Fundgruppe, type Fundstand, type Linkfund, type Sicherheit } from "@/model/funde";
+import { eintraegeVon, entscheide, gruppiere, istEntschieden, KeineFunde, liesFunde, mitTexten, nimmAuf, ordneZu, reineLinks, SICHERHEIT, uebernimmLinks, zaehltext, type Fund, type Fundgruppe, type Fundstand, type Linkfund, type Sicherheit } from "@/model/funde";
 import { useStand, type DriveZugang } from "@/stand/kontext";
 
 type Aendere = (wandle: (stand: Fundstand) => Fundstand) => Promise<void>;
@@ -110,26 +111,31 @@ function Liste({ gruppen, stand, alle, onAlle, onAendere, onBilder }: { gruppen:
 
 /** Wo nur ein Link dazukommt und nichts widerspricht, genügt ein Knopf für alle. */
 function Linksammlung({ links, stand, onAendere }: { links: Linkfund[]; stand: Fundstand; onAendere: Aendere }) {
-  const { baum, aendere, urheber } = useStand();
-  const [arbeitet, setzeArbeitet] = useState(false);
+  const { baum, drive, aendere, urheber } = useStand();
+  const [arbeitet, setzeArbeitet] = useState("");
+  const [mitText, setzeMitText] = useState(true);
+  const texte = [...new Set(links.flatMap(({ fund }) => eintraegeVon(fund)))];
   const [meldung, setzeMeldung] = useState("");
   const [fehler, setzeFehler] = useState("");
   const seiten = links.reduce((n, { fund }) => n + fund.quellen.length, 0);
   const menge = `${seiten === 1 ? "1 Link" : `${seiten} Links`} zum Kirchenbuch`;
   const uebernimm = async () => {
-    setzeArbeitet(true);
+    setzeArbeitet("Wird übernommen …");
     setzeFehler("");
     try {
+      const da = mitText && texte.length ? await holeTexte(drive!.funde.eintrag, texte, (fertig) => setzeArbeitet(`Text ${fertig} von ${texte.length} wird geladen …`)) : {};
+      const voll = links.map(({ fund, person }) => ({ fund: mitTexten(fund, da), person }));
+      const fehlend = Object.values(da).filter((t) => !t).length;
       // Zuerst nur probieren, damit nichts als übernommen gilt, was sich nicht eintragen lässt.
-      uebernimmLinks(baum, stand, links, urheber());
+      uebernimmLinks(baum, stand, voll, urheber());
       const zeit = new Date().toISOString();
       await onAendere((s) => links.reduce((neu, { fund, person }) => entscheide(neu, fund.id, { art: "uebernommen", zeit, personId: person.id }), s));
-      aendere(`${menge} übernommen`, (b, wer) => uebernimmLinks(b, stand, links, wer));
-      setzeMeldung(`${menge} übernommen.`);
+      aendere(`${menge} übernommen`, (b, wer) => uebernimmLinks(b, stand, voll, wer));
+      setzeMeldung(`${menge} übernommen.${fehlend ? ` ${fehlend === 1 ? "1 Text liegt" : `${fehlend} Texte liegen`} nicht mehr in Google Drive und ${fehlend === 1 ? "fehlt" : "fehlen"}.` : ""}`);
     } catch {
       setzeFehler("Google Drive ist gerade nicht erreichbar. Es hat sich nichts geändert, bitte versuche es noch einmal.");
     }
-    setzeArbeitet(false);
+    setzeArbeitet("");
   };
   // Zu einer Person können mehrere Funde gehören.
   const leute = new Set(links.map(({ person }) => person.id)).size;
@@ -139,7 +145,7 @@ function Linksammlung({ links, stand, onAendere }: { links: Linkfund[]; stand: F
       {links.length > 0 && (
         <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
           <h2 className="text-2xl font-semibold">{menge}</h2>
-          <p className="mt-1 text-lg">{leute === 1 ? "Für 1 Person" : `Für ${leute} Personen`}, die schon im Stammbaum stehen. Es kommt nur der Link dazu, und nichts davon widerspricht dem Stammbaum.</p>
+          <p className="mt-1 text-lg">{leute === 1 ? "Für 1 Person" : `Für ${leute} Personen`}, die schon im Stammbaum stehen. {texte.length ? "Außer dem Link und dem Text aus dem Kirchenbuch ändert sich nichts," : "Es kommt nur der Link dazu,"} und nichts davon widerspricht dem Stammbaum.</p>
           <details className="mt-1">
             <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring">Links ansehen</summary>
             <ul className="divide-y">
@@ -155,7 +161,14 @@ function Linksammlung({ links, stand, onAendere }: { links: Linkfund[]; stand: F
               ))}
             </ul>
           </details>
-          <Button size="lg" className="mt-3" disabled={arbeitet} onClick={() => void uebernimm()}><Check aria-hidden="true" />Alle Links übernehmen</Button>
+          {texte.length > 0 && (
+            <label className="mt-1 flex min-h-11 cursor-pointer items-start gap-3 py-2">
+              <input type="checkbox" className="mt-1 size-5 shrink-0 accent-primary" checked={mitText} disabled={!!arbeitet} onChange={(e) => setzeMitText(e.target.checked)} />
+              <span className="min-w-0 leading-snug">Text in heutigem Deutsch in die Lebensgeschichte mitnehmen</span>
+            </label>
+          )}
+          <Button size="lg" className="mt-3" disabled={!!arbeitet} onClick={() => void uebernimm()}><Check aria-hidden="true" />Alle Links übernehmen</Button>
+          {arbeitet && <p role="status" className="mt-2 font-medium">{arbeitet}</p>}
           <p role="alert" className={fehler ? "mt-3 font-medium text-destructive" : undefined}>{fehler}</p>
         </section>
       )}

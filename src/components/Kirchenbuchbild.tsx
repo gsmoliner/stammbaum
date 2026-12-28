@@ -4,6 +4,7 @@ import { Feldliste, Lesefoto } from "@/components/Lesefoto";
 import { Vorlesen } from "@/components/Vorlesen";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useInSicht } from "@/lib/insicht";
 import type { Fundeintrag } from "@/model/funde";
 import { useStand } from "@/stand/kontext";
 
@@ -20,16 +21,11 @@ export function Kirchenbuchbild({ schluessel, titel, link }: Props) {
   // `drive` ist bei jeder Änderung am Stammbaum ein neues Objekt; geladen wird trotzdem nur einmal.
   const [zugang] = useState(drive?.funde);
   const rahmen = useRef<HTMLDivElement>(null);
-  const [inSicht, setzeInSicht] = useState(false);
+  const inSicht = useInSicht(rahmen);
   const [versuch, setzeVersuch] = useState(0);
   const [eintrag, setzeEintrag] = useState<Fundeintrag>();
   const [lage, setzeLage] = useState<"laedt" | "fehlt" | "fehler">("laedt");
 
-  useEffect(() => {
-    const waechter = new IntersectionObserver(([e]) => e?.isIntersecting && setzeInSicht(true), { rootMargin: "300px" });
-    waechter.observe(rahmen.current!);
-    return () => waechter.disconnect();
-  }, []);
   useEffect(() => {
     if (!inSicht || !zugang) return;
     let vorbei = false;

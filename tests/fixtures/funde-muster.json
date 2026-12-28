@@ -23,7 +23,7 @@
           "titel": "Taufbuch Beispielbach 1860–1875, Seite 41, Nr. 7",
           "link": "https://data.matricula-online.eu/de/beispiel/taufbuch-41",
           "text": "Johann, ehelicher Sohn des Lorenz Muster, Keuschler, und der Agnes geb. Vorlage",
-          "eintrag": "johann-taufe"
+          "eintrag": "johann-taufe", "textZu": "bezug"
         }
       ]
     },

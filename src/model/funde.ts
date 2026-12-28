@@ -47,6 +47,9 @@ const TEXTFELDER = Object.keys(TEXTE) as Textfeld[];
 
 export type Angaben = Partial<Record<Lebensereignis, Angabe>> & Partial<Record<Textfeld | "wohnort" | "notiz", string>> & { weitereNamen?: string[] };
 
+const TEXTZIELE = ["fund", "bezug"] as const;
+export type Textziel = (typeof TEXTZIELE)[number];
+
 export interface Quelle {
   titel: string;
   link?: string;
@@ -54,6 +57,10 @@ export interface Quelle {
   text?: string;
   /** Schlüssel des Bildes mit Abschrift, `Recherche:Kennung`. */
   eintrag?: string;
+  /** Von wem der Eintrag handelt: vom Gefundenen oder von dem, an dem er hängt. Nur dort gehört der Text in die Lebensgeschichte. */
+  textZu?: Textziel;
+  /** Der Eintrag in heutigem Deutsch. Steht nie in `funde.json`, sondern kommt erst beim Übernehmen dazu (`mitTexten`). */
+  deutsch?: string;
 }
 
 /** Bild eines Eintrags im Kirchenbuch mit Abschrift. Liegt in Drive je in einer eigenen Datei, damit `funde.json` klein bleibt. */
@@ -211,13 +218,14 @@ export function liesFunde(roh: unknown): Funddatei {
     if (!KENNUNG.test(id)) { weg("Kennung fehlt oder enthält unerlaubte Zeichen"); continue; }
     if (gelesen.has(voll(id)) || Object.hasOwn(bekannte, voll(id))) { weg("Kennung kommt zweimal vor"); continue; }
     const quellen = liste(o.quellen, 20).flatMap((q): Quelle[] => {
-      const { titel, link, text: abschrift, eintrag } = objekt(q);
+      const { titel, link, text: abschrift, eintrag, textZu } = objekt(q);
       const adresse = text(link, 2000);
       const gueltig = URL.canParse(adresse) && new URL(adresse).protocol === "https:";
       const t = text(titel, SATZ) || (gueltig ? new URL(adresse).hostname : "");
       const schluessel = voll(text(eintrag));
       const mitBild = Object.hasOwn(eintraege, schluessel);
-      return t ? [{ titel: t, ...(gueltig && { link: adresse }), ...wenn("text", text(abschrift, LANG)), ...(mitBild && { eintrag: schluessel }) }] : [];
+      const handeltVon = TEXTZIELE.find((z) => z === textZu);
+      return t ? [{ titel: t, ...(gueltig && { link: adresse }), ...wenn("text", text(abschrift, LANG)), ...(mitBild && { eintrag: schluessel, ...(handeltVon && { textZu: handeltVon }) }) }] : [];
     });
     if (!quellen.length) { weg("Quelle fehlt"); continue; }
     const sicherheit = text(o.sicherheit);
@@ -582,17 +590,54 @@ export interface Fundzeile {
   bisher?: string;
   /** Kommt dazu, statt etwas zu ersetzen. */
   haengtAn?: true;
+  /** Angehakt, auch wenn dort schon etwas steht. */
+  vorgewaehlt?: true;
 }
 
 interface Aenderung extends Fundzeile {
   person?: (p: Person) => Person;
+  /** An der Person, an der ein neu Gefundener hängt. */
+  bezug?: (p: Person) => Person;
   familie?: (f: Familie) => Familie;
 }
 
 const zeige = (datum: string) => zeigeDatum(leseDatum(datum)!);
 const gleich = (a: string, b: string) => a === b || vereinfache(a) === vereinfache(b);
 
-function aenderungen(f: Fund, p: Person | undefined, familie: Familie | undefined): Aenderung[] {
+/**
+ * Die Einträge, deren Text beim Übernehmen in eine Lebensgeschichte kann. Fehlt, von wem er handelt (ältere Datei, Hochzeit der
+ * Schwester), bleibt er beim Bild: Vater und Sohn heißen zu oft gleich, um es am Namen zu erraten.
+ */
+export const eintraegeVon = (f: Fund): string[] => (f.nurHinweis ? [] : [...new Set(f.quellen.flatMap((q) => (q.textZu && q.eintrag) || []))]);
+
+/** Der Fund mit den Texten in heutigem Deutsch, je Schlüssel des Eintrags. */
+export const mitTexten = (f: Fund, texte: Readonly<Record<string, string | undefined>>): Fund => ({
+  ...f,
+  quellen: f.quellen.map((q) => {
+    const deutsch = q.eintrag && q.textZu && !f.nurHinweis ? texte[q.eintrag] : undefined;
+    return deutsch ? { ...q, deutsch } : q;
+  }),
+});
+
+const haengeAn = (absatz: string) => (p: Person): Person => ({ ...p, notiz: [p.notiz, absatz].filter(Boolean).join("\n\n") });
+
+/** Je Eintrag ein Absatz mit der Quelle davor, damit man in der Lebensgeschichte sieht, woher er kommt. */
+function textzeilen(f: Fund, p: Person | undefined, bezug: Person | undefined): Aenderung[] {
+  return f.quellen.flatMap(({ titel, eintrag, deutsch, textZu }): Aenderung[] => {
+    const text = deutsch?.trim();
+    const beimBezug = textZu === "bezug" && !!f.rolle;
+    const wer = beimBezug ? bezug : p;
+    // Vater und Mutter kommen oft aus demselben Eintrag; der zweite Fund brächte den Text noch einmal.
+    if (!text || (beimBezug && !bezug) || wer?.notiz?.includes(text)) return [];
+    const absatz = `${titel}, in heutigem Deutsch${text.includes("[?]") ? " ([?] ist nicht sicher zu lesen)" : ""}:\n${text}`;
+    return [{
+      id: `eintrag.${eintrag}`, titel: `Lebensgeschichte von ${wer ? kurzName(wer) : fundname(f)}`, neu: absatz, vorgewaehlt: true,
+      ...(wer?.notiz && { bisher: "vorhanden", haengtAn: true }), [beimBezug ? "bezug" : "person"]: haengeAn(absatz),
+    }];
+  });
+}
+
+function aenderungen(f: Fund, p: Person | undefined, familie: Familie | undefined, bezug?: Person): Aenderung[] {
   const zeilen: Aenderung[] = [];
   const { angaben } = f;
   for (const art of LEBENSEREIGNISSE) {
@@ -629,8 +674,9 @@ function aenderungen(f: Fund, p: Person | undefined, familie: Familie | undefine
   }
   if (angaben.notiz) {
     const notiz = angaben.notiz;
-    if (!p?.notiz?.includes(notiz)) zeilen.push({ id: "notiz", titel: "Lebensgeschichte", neu: notiz, bisher: p?.notiz && "vorhanden", ...(p?.notiz && { haengtAn: true }), person: (x) => ({ ...x, notiz: [x.notiz, notiz].filter(Boolean).join("\n\n") }) });
+    if (!p?.notiz?.includes(notiz)) zeilen.push({ id: "notiz", titel: "Lebensgeschichte", neu: notiz, bisher: p?.notiz && "vorhanden", ...(p?.notiz && { haengtAn: true }), person: haengeAn(notiz) });
   }
+  zeilen.push(...textzeilen(f, p, bezug));
   const wessen = istElternteil(f) ? "Hochzeit der Eltern" : "Hochzeit";
   const hochzeit = familie && ereignis(familie, "heirat");
   const trau = (neu: { datum?: Datum; ort?: string }) => (x: Familie) => ({ ...x, ereignisse: trageEin(x.ereignisse, "heirat", neu) });
@@ -644,6 +690,9 @@ export function alsPerson(f: Fund): Person {
   const leer = { ...neuePerson({ vorname: f.vorname, nachname: f.nachname, geschlecht: geschlechtVon(f) }, { von: "", zeit: "" }), id: f.id };
   return aenderungen(f, undefined, undefined).reduce((p, z) => z.person?.(p) ?? p, leer);
 }
+
+/** An wem der Fund hängt. */
+const bezugVon = (baum: Stammbaum, stand: Fundstand, f: Fund) => personZu(baum, stand, (f.zu ?? f.person)!).person;
 
 /** Die Familie, zu der eine gefundene Hochzeit gehört; `undefined`, solange es sie nicht gibt. */
 function hochzeitsfamilie(baum: Stammbaum, stand: Fundstand, f: Fund, personId: string | undefined): Familie | undefined {
@@ -663,10 +712,10 @@ const zielperson = (ziel: string | undefined) => (ziel?.startsWith("da:") ? ziel
 /** Angaben, die sich vom Stammbaum unterscheiden, je nachdem, wer die Person dort ist. */
 export function zeilenZu(baum: Stammbaum, stand: Fundstand, f: Fund, ziel: string | undefined): Fundzeile[] {
   const id = zielperson(ziel);
-  return aenderungen(f, baum.personen[id ?? ""], hochzeitsfamilie(baum, stand, f, id))
+  return aenderungen(f, baum.personen[id ?? ""], hochzeitsfamilie(baum, stand, f, id), bezugVon(baum, stand, f))
     // Ohne gemeinsame Familie gäbe es keinen Platz für die Hochzeit.
     .filter((z) => !z.familie || entstehtMitVerknuepfung(f) || !!hochzeitsfamilie(baum, stand, f, id))
-    .map(({ id: zeile, titel, neu, bisher, haengtAn }) => ({ id: zeile, titel, neu, ...(bisher && { bisher }), ...(haengtAn && { haengtAn }) }));
+    .map(({ id: zeile, titel, neu, bisher, haengtAn, vorgewaehlt }) => ({ id: zeile, titel, neu, ...(bisher && { bisher }), ...(haengtAn && { haengtAn }), ...(vorgewaehlt && { vorgewaehlt }) }));
 }
 
 export interface Fundziele {
@@ -678,7 +727,7 @@ export interface Fundziele {
 
 /** Wohin der Fund kommen könnte, das Wahrscheinlichste zuerst. */
 export function zieleVon(baum: Stammbaum, stand: Fundstand, f: Fund): Fundziele {
-  const bezug = personZu(baum, stand, (f.zu ?? f.person)!).person;
+  const bezug = bezugVon(baum, stand, f);
   if (!bezug) return { ziele: [], aehnliche: [] };
   if (!f.rolle) return { ziele: [{ wert: `da:${bezug.id}`, name: kurzName(bezug) }], aehnliche: [] };
   const n: NochJemand = { ...LEERE_PERSON, rolle: f.rolle, vorname: f.vorname, nachname: f.nachname, geburt: f.angaben.geburt?.datum ?? "", tod: f.angaben.tod?.datum ?? "" };
@@ -732,14 +781,14 @@ export const personNach = ({ ziel, neueId }: Pick<Fundwahl, "ziel" | "neueId">) 
 
 /** Trägt den Fund ein: Person, Verknüpfung, gewählte Angaben und Quelle. */
 export function uebernimmFund(baum: Stammbaum, stand: Fundstand, f: Fund, wahl: Fundwahl, wer: Urheber): Stammbaum {
-  const bezug = personZu(baum, stand, (f.zu ?? f.person)!).person;
+  const bezug = bezugVon(baum, stand, f);
   if (!bezug) throw new Error("Bezugsperson fehlt");
   const id = personNach(wahl);
   const [weg, zielId = "", familieId] = wahl.ziel.split(":");
   const da = baum.personen[id];
   if (weg === "da" && !da) throw new Error("Zielperson fehlt");
 
-  const gewaehlt = aenderungen(f, da, hochzeitsfamilie(baum, stand, f, da?.id)).filter((z) => wahl.zeilen.has(z.id));
+  const gewaehlt = aenderungen(f, da, hochzeitsfamilie(baum, stand, f, da?.id), bezug).filter((z) => wahl.zeilen.has(z.id));
   const anfang = da ?? { ...neuePerson({ vorname: f.vorname, nachname: f.nachname, geschlecht: geschlechtVon(f) }, wer), id };
   const mit = mitKirchenbuch(gewaehlt.reduce((p, z) => z.person?.(p) ?? p, anfang), kirchenbuecher(f));
   const zeilen = quellenzeilen(f).filter((z) => !mit.vertraulich?.includes(z));
@@ -768,12 +817,14 @@ export function uebernimmFund(baum: Stammbaum, stand: Fundstand, f: Fund, wahl: 
   if (getraut && getraut !== familie) {
     neu = aendereFamilie(neu, familie.id, { ereignisse: getraut.ereignisse, notiz: familie.notiz, kinderIds: familie.kinderIds, entfernt: [] }, wer);
   }
-  return neu;
+  // Zuletzt, denn das Verknüpfen hat ihn vielleicht schon geändert.
+  const amBezug = gewaehlt.filter((z) => z.bezug);
+  return amBezug.length ? speicherePerson(neu, amBezug.reduce((p, z) => z.bezug!(p), neu.personen[bezug.id]!), wer) : neu;
 }
 
-/** Alle Links in einem Schritt, damit auch „Rückgängig“ nur einer ist. */
+/** Alle Links in einem Schritt, damit auch „Rückgängig“ nur einer ist. Texte kommen mit, wenn sie im Fund stehen (`mitTexten`). */
 export const uebernimmLinks = (baum: Stammbaum, stand: Fundstand, links: readonly Linkfund[], wer: Urheber): Stammbaum =>
-  links.reduce((b, { fund, person }) => uebernimmFund(b, stand, fund, { ziel: `da:${person.id}`, zeilen: new Set(), neueId: person.id }, wer), baum);
+  links.reduce((b, { fund, person }) => uebernimmFund(b, stand, fund, { ziel: `da:${person.id}`, zeilen: new Set(textzeilen(fund, b.personen[person.id], undefined).map((z) => z.id)), neueId: person.id }, wer), baum);
 
 export const entscheide = (stand: Fundstand, id: string, e: Entscheidung | undefined): Fundstand => {
   const entscheidungen = { ...stand.entscheidungen };

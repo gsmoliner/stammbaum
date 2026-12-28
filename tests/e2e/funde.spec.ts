@@ -3,7 +3,7 @@ import funde from "../fixtures/funde-muster.json" with { type: "json" };
 import { FalschesGoogle } from "./google";
 import { pruefeLesbarkeit } from "./lesbarkeit";
 
-interface Baum { personen: Record<string, { vorname: string; nachname: string; vertraulich?: string; kirchenbuch?: object[] }> }
+interface Baum { personen: Record<string, { vorname: string; nachname: string; notiz?: string; vertraulich?: string; kirchenbuch?: object[] }> }
 
 test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", async ({ page, context }) => {
   test.setTimeout(90_000);
@@ -58,6 +58,7 @@ test("Funde: einlesen, übernehmen, später, verwerfen, von Hand zuordnen", asyn
   await expect(page.getByText("Zu entscheiden, sobald Lorenz Muster übernommen ist.")).toBeHidden();
   await pruefeLesbarkeit(page);
   await lorenz.getByRole("checkbox", { name: /Beruf/ }).uncheck();
+  await lorenz.getByRole("checkbox", { name: /Lebensgeschichte von/ }).uncheck();
   await lorenz.getByRole("button", { name: "Übernehmen" }).click();
   // Damit kommt der Großvater an die Reihe.
   const matthias = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Matthias Muster" }) });
@@ -190,12 +191,24 @@ test("Funde: Bild aus dem Kirchenbuch mit Abschrift", async ({ page, context }, 
   await page.keyboard.press("Escape");
   await expect(vorschau).toBeFocused();
 
+  // Der Text handelt vom Sohn, also kommt er in dessen Lebensgeschichte und nicht zum neuen Vater.
+  const lorenz = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Lorenz Muster" }) });
+  await expect(lorenz.getByRole("checkbox", { name: /Lebensgeschichte von Johann Muster/ })).toBeChecked();
+  await lorenz.getByRole("button", { name: "Übernehmen" }).click();
+  const leute = () => Object.values((JSON.parse(google.finde("stammbaum.json")[0]!.inhalt) as Baum).personen);
+  const geschichte = (vorname: string) => leute().find((p) => p.vorname === vorname && p.nachname === "Muster")?.notiz ?? "";
+  await expect.poll(() => geschichte("Johann")).toContain("Nr. 7, in heutigem Deutsch:\nJohann wurde am 14. März 1868 geboren");
+  expect(geschichte("Lorenz")).toBe("");
+  await page.getByRole("button", { name: "Rückgängig" }).click();
+  await expect.poll(() => geschichte("Johann")).not.toContain("heutigem Deutsch");
+
   // Fehlt das Bild in Drive, bleibt der Fund bedienbar.
   google.dateien = google.dateien.filter((d) => !d.name.startsWith("fund-"));
   await page.reload();
   await expect(quelle).toBeVisible({ timeout: 15_000 });
   await quelle.scrollIntoViewIfNeeded();
   await expect(page.getByText("Das Bild dazu liegt nicht mehr in Google Drive.")).toBeVisible();
+  await expect(page.getByText("Ein Text aus dem Kirchenbuch liegt nicht mehr in Google Drive und kommt nicht mit.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Übernehmen" }).first()).toBeEnabled();
 });
 
@@ -213,7 +226,9 @@ test("Funde: reine Links zum Kirchenbuch gesammelt übernehmen", async ({ page, 
     id, person, abweichend, sicherheit: "sicher", passt: ["Tag und Name stimmen überein"],
     quellen: [{ titel: `Taufbuch Musterdorf, ${id}`, link: `https://data.matricula-online.eu/de/beispiel/${id}` }],
   });
-  const datei = { ...funde, eintraege: undefined, funde: [link("bild-1", "johann"), link("bild-2", "theresia"), link("bild-3", "johann", ["Das Alter passt nicht"]), link("bild-4", "johann")] };
+  const mitText = link("bild-1", "johann");
+  Object.assign(mitText.quellen[0]!, { eintrag: "johann-taufe", textZu: "fund" });
+  const datei = { ...funde, funde: [mitText, link("bild-2", "theresia"), link("bild-3", "johann", ["Das Alter passt nicht"]), link("bild-4", "johann")] };
   await page.getByLabel("Datei mit den Funden").setInputFiles({ name: "funde.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(datei)) });
   await expect(page.getByRole("heading", { name: "3 Links zum Kirchenbuch" })).toBeVisible();
   // Zwei der drei Links gehören zu derselben Person.
@@ -226,10 +241,12 @@ test("Funde: reine Links zum Kirchenbuch gesammelt übernehmen", async ({ page, 
 
   const alle = page.getByRole("button", { name: "Alle Links übernehmen" });
   const links = () => Object.values((JSON.parse(google.finde("stammbaum.json")[0]!.inhalt) as Baum).personen).flatMap((p) => p.kirchenbuch ?? []);
+  await expect(page.getByRole("checkbox", { name: "Text in heutigem Deutsch in die Lebensgeschichte mitnehmen" })).toBeChecked();
   await alle.click();
   await expect(page.getByText("3 Links zum Kirchenbuch übernommen.", { exact: true }).first()).toBeVisible();
   await expect(alle).toHaveCount(0);
   await expect.poll(() => links().length).toBe(3);
+  expect(google.finde("stammbaum.json")[0]!.inhalt).toContain("bild-1, in heutigem Deutsch:");
   // Was widerspricht, wartet weiter auf eine eigene Entscheidung.
   await expect(page.getByText("3 von 4 entschieden")).toBeVisible();
   await page.getByRole("button", { name: "Rückgängig" }).click();
