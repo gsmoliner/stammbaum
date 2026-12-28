@@ -3,6 +3,7 @@ import { DatumFeld } from "@/components/DatumFeld";
 import { Fotowahl, type Bilder } from "@/components/Fotowahl";
 import { HeiratFragen } from "@/components/HeiratAngaben";
 import { Textfeld } from "@/components/Textfeld";
+import { VerstorbenFelder } from "@/components/VerstorbenFelder";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -47,7 +48,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
   const [vorname, setzeVorname] = useState("");
   const [nachname, setzeNachname] = useState(art === "vater" || art === "kind" || art === "geschwister" ? person.nachname : "");
   const [datum, setzeDatum] = useState("");
-  const [tod, setzeTod] = useState("");
+  const [tod, setzeTod] = useState({ verstorben: false, tod: "" });
   const [ort, setzeOrt] = useState("");
   const [quelle, setzeQuelle] = useState("");
   const mitbau = useStand().gast?.mitbau;
@@ -80,7 +81,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
       const [d, o] = art === "tod" ? (["sterbedatum", "sterbeort"] as const) : (["geburtsdatum", "geburtsort"] as const);
       angaben.felder = { ...(datum.trim() && { [d]: datum.trim() }), ...(ort.trim() && { [o]: ort.trim() }) };
     } else {
-      angaben.nochJemand = [{ ...LEERE_PERSON, rolle: rolle as Rolle, vorname: vorname.trim(), nachname: nachname.trim(), geburt: datum.trim(), tod: tod.trim(), ...(familieId && { familieId }) }];
+      angaben.nochJemand = [{ ...LEERE_PERSON, rolle: rolle as Rolle, vorname: vorname.trim(), nachname: nachname.trim(), geburt: datum.trim(), tod: tod.tod.trim(), ...(tod.verstorben && { verstorben: true as const }), ...(familieId && { familieId }) }];
     }
     try {
       brief.current ||= neuesGeheimnis();
@@ -143,7 +144,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
                 <Textfeld beschriftung="Vorname" wert={vorname} onWert={setzeVorname} />
                 <Textfeld beschriftung={art === "mutter" ? "Nachname bei der Geburt" : "Nachname"} wert={nachname} onWert={setzeNachname} />
                 <DatumFeld beschriftung="Geburtsdatum" wert={datum} onWert={setzeDatum} />
-                <DatumFeld beschriftung="Sterbedatum" wert={tod} onWert={setzeTod} />
+                <VerstorbenFelder {...tod} onWert={setzeTod} className="sm:pt-7" />
               </>
             )}
             <Textfeld beschriftung="Woher weißt du das? (freiwillig)" wert={quelle} onWert={setzeQuelle} />

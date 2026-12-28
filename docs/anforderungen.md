@@ -145,6 +145,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Unter „Leben“ stehen die Geburt und was eingetragen ist; Taufe, Tod, Begräbnis und weitere Ereignisse kommen mit einem Knopf dazu.
 - Am PC drei Felder nebeneinander, bei den Größen bis „Mittel“ niedrigere Felder und Knöpfe; am Handy bleiben sie groß zum Tippen.
 - Aus der Personenkarte direkt: „Vater/Mutter/Partner/Kind hinzufügen“ (neue oder vorhandene Person).
+- **„Verstorben“** ist beim Hinzufügen ein Häkchen, das Sterbedatum darunter freiwillig. Dasselbe Häkchen steht im geführten Anfang bei Eltern und
+  Großeltern und in den Formularen für Gäste.
 - **Heirat gleich mitfragen:** Beim Partner und beim zweiten Elternteil steht „Sind oder waren … verheiratet?“ mit Ja, Nein, Weiß ich nicht, ohne
   Vorauswahl. Bei „Ja“ kommen Datum, Ort und „Wie hieß … danach?“ für beide dazu, alles freiwillig. Gilt im geführten Anfang, beim „+“ im
   Baum, auf der Personenseite und beim Bearbeiten, auch wenn man eine schon eingetragene Person wählt. „Nein“ und „Weiß ich nicht“ werden nicht gespeichert, das Paar steht
@@ -426,6 +428,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Die Antwort steht als Vorschlag da, neu neben bisher. **Übernommen wird nur Angehaktes**, in einem Schritt und
   rückgängig machbar. Vorgewählt ist nur, was eine Lücke füllt. Danach noch 30 Tage nachzulesen.
 - „Hochzeit eintragen“ mit nur einem Namen gilt als „verheiratet, Näheres unbekannt“.
+- **Scheidung und Tod ohne Datum** haben eigene Felder. Im Familien-Link hakt der Gast unter „Scheidung“ an, von wem, und unter „Tod“ „Verstorben“;
+  bei einer neuen Hochzeit gibt es „Inzwischen geschieden“. Das Ergänzungsformular fragt eigens nach der Scheidung, wenn es nach der Hochzeit nicht fragt.
+  Beim Durchsehen steht die Scheidung als eigene Angabe da. Ist unklar, welche Ehe gemeint ist, ist sie nicht vorgewählt.
 - **Name nach der Heirat:** Bei „Hochzeit eintragen“ fragt das Formular, auch das im Familien-Link, für beide nach dem Nachnamen danach, bei schon
   eingetragenen Hochzeiten einmal eigens (nicht bei Männern, nur ohne eingetragenen Namen). Voreingestellt ist „Weiß ich
   nicht“. Beim Prüfen ist er ein eigener Vorschlag und wird zur Namensänderung mit Anlass Heirat und Datum der Hochzeit.

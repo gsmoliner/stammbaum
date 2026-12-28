@@ -275,7 +275,7 @@ function Zeile({ punkt: p, mitName, an, bild, fehlt, onAn, onZiel }: ZeileProps)
             Schon da: {p.aehnliche.map((a) => [kurzName(a), lebensjahre(a)].filter(Boolean).join(", ")).join(" · ")}
           </p>
         )}
-        {(p.aehnliche.length > 0 || mehrereFamilien) && p.ziele.length > 1 && (
+        {(p.aehnliche.length > 0 || mehrereFamilien || p.unklar) && p.ziele.length > 1 && (
           <NativeSelect aria-label={`${p.text} eintragen als`} value={p.ziel} onChange={(e) => onZiel(e.target.value)}>
             {p.ziele.map((z) => <NativeSelectOption key={z.wert} value={z.wert}>{z.name}</NativeSelectOption>)}
           </NativeSelect>

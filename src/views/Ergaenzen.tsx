@@ -5,6 +5,7 @@ import { DatumFeld } from "@/components/DatumFeld";
 import { Fotowahl, type Bilder } from "@/components/Fotowahl";
 import { HeiratsnameFeld } from "@/components/HeiratsnameFeld";
 import { NochJemandFelder } from "@/components/NochJemandFelder";
+import { ScheidungFelder, ScheidungOhneStammbaum } from "@/components/ScheidungFelder";
 import { Textfeld } from "@/components/Textfeld";
 import { Zeilen } from "@/components/Zeilen";
 import { Button } from "@/components/ui/button";
@@ -181,14 +182,16 @@ function Abschnitt({ person, erste, einzige, wert, onWert, bilder, onBilder }: A
         <Zeilen titel="Hochzeit" einzeln="Partnerin oder Partner" datum="Datum der Hochzeit" ort="Ort der Hochzeit" knopf="Hochzeit eintragen" zeilen={wert.ehen} onZeilen={(ehen) => onWert({ ehen })}
           danach={(z, setzeZeile) => (
             <>
+              <ScheidungFelder beschriftung="Inzwischen geschieden" wert={z} onWert={setzeZeile} />
               <HeiratsnameFeld beschriftung={du ? "Dein Nachname danach" : `Nachname von ${vorname} danach`} eigener={person.nachname} anderer={z.nachname} wert={z.nameDanach ?? ""} onWert={(nameDanach) => setzeZeile({ nameDanach })} />
               <HeiratsnameFeld beschriftung={`Nachname von ${z.vorname.trim() || "Partnerin oder Partner"} danach`} eigener={z.nachname} anderer={person.nachname} wert={z.partnerDanach ?? ""} onWert={(partnerDanach) => setzeZeile({ partnerDanach })} />
             </>
           )}
         />
       )}
+      {person.scheidung && <ScheidungOhneStammbaum ehen={wert.ehen} onEhen={(ehen) => onWert({ ehen })} />}
       {/* Wer oben eine Hochzeit einträgt, wird dort gefragt und nicht noch einmal. */}
-      {person.nameDanach && (!wert.ehen.length || !!wert.nameDanach) && (
+      {person.nameDanach && (!person.ehen || !wert.ehen.length || !!wert.nameDanach) && (
         <HeiratsnameFeld beschriftung={du ? "Dein Nachname nach der Heirat" : `Nachname von ${vorname} nach der Heirat`} eigener={person.nachname} wert={wert.nameDanach ?? ""} onWert={(nameDanach) => onWert({ nameDanach })} />
       )}
       {person.kinder && (

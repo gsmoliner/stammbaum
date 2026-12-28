@@ -4,6 +4,7 @@ import { Artwahl } from "@/components/ElternBearbeiten";
 import { HeiratFragen } from "@/components/HeiratAngaben";
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import { PersonenSuche } from "@/components/PersonenSuche";
+import { VerstorbenFelder } from "@/components/VerstorbenFelder";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,6 @@ import { elternVon, familienVon, ereignis, nichtLeiblich, partnerIds, partnerIn,
 import {
   ergaenzeWeitereEltern,
   moeglicheVerwandte,
-  neueId,
   neuePerson,
   setzeElternart,
   speicherePerson,
@@ -22,6 +22,7 @@ import {
   type Verwandtschaft,
 } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
+import { trageEin, trageSicherEin } from "@/model/ergaenzung";
 import { uebernimmAntwort, zweiterPartner, type Heiratsantwort } from "@/model/heirat";
 import type { Elternart, Geschlecht, Person, Stammbaum } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
@@ -64,6 +65,7 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
   );
   const [geschlecht, setzeGeschlecht] = useState<Geschlecht>(vorgabe(bezug));
   const [geburt, setzeGeburt] = useState("");
+  const [tod, setzeTod] = useState({ verstorben: false, tod: "" });
   // Zu Adoptiveltern kommen die leiblichen dazu, sonst umgekehrt.
   const [elternart, setzeElternwahl] = useState<Elternart | undefined>(
     bezug?.weitere && !elternVon(baum, bezug.person).some((e) => nichtLeiblich(bezug.person, e.id)) ? "adoptiv" : undefined,
@@ -109,14 +111,14 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
       setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
       return;
     }
-    const datum = leseDatum(geburt);
+    const geboren = trageEin([], "geburt", { datum: leseDatum(geburt) });
     uebernimm(
       neuePerson(
         {
           vorname: vorname.trim(),
           nachname: nachname.trim(),
           geschlecht,
-          ereignisse: datum ? [{ id: neueId("e"), art: "geburt", datum }] : [],
+          ereignisse: tod.verstorben ? trageSicherEin(geboren, "tod", { datum: leseDatum(tod.tod) }) : geboren,
         },
         urheber(),
       ),
@@ -200,6 +202,7 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
                 <GeschlechtWahl id={`${id}-geschlecht`} wert={geschlecht} onWert={setzeGeschlecht} />
               </div>
               <DatumFeld beschriftung="Geburtsdatum" wert={geburt} onWert={setzeGeburt} />
+              <VerstorbenFelder {...tod} onWert={setzeTod} className="sm:col-start-2" />
             </div>
             {gegenueber && <HeiratFragen paar={[gegenueber, { vorname, nachname }]} wert={heirat} onWert={setzeHeirat} />}
             <Button type="submit" size="lg">Hinzufügen</Button>

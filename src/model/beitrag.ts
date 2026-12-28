@@ -1,4 +1,4 @@
-import { bisher, trageEin, FELDER, type Feld, type Personenantwort, type Vorschlag } from "@/model/ergaenzung";
+import { bisher, trageEin, trageSicherEin, FELDER, type Feld, type Personenantwort, type Vorschlag } from "@/model/ergaenzung";
 import { fehlendeEltern, neuePerson, verknuepfe, verknuepfeGeschwister } from "@/model/bearbeiten";
 import { leseDatum, zeigeDatum } from "@/model/datum";
 import { ROLLEN, verwandteAls, type NochJemand } from "@/model/nochjemand";
@@ -47,7 +47,8 @@ export function mitEigenen(baum: Stammbaum, beitraege: Beitrag[]): { baum: Stamm
       const { art, geschlecht } = ROLLEN[n.rolle];
       if (art === "elternteil" ? !fehlendeEltern(stand, person).includes(n.rolle as "vater" | "mutter") : verwandteAls(baum, baum.personen[b.personId]!, art).some((p) => gleicherVorname(p.vorname, n.vorname))) return;
       const wer = { von: "", zeit: b.zeit };
-      const ereignisse = trageEin(trageEin([], "geburt", { datum: leseDatum(n.geburt) }), "tod", { datum: leseDatum(n.tod) });
+      const geburt = trageEin([], "geburt", { datum: leseDatum(n.geburt) });
+      const ereignisse = (n.verstorben ? trageSicherEin : trageEin)(geburt, "tod", { datum: leseDatum(n.tod) });
       const neu: Person = { ...neuePerson({ vorname: n.vorname, nachname: n.nachname, geschlecht, ereignisse }, wer), id: `eigen-${b.brief}-${i}` };
       const familieId = n.familieId && stand.familien[n.familieId] ? n.familieId : person.familienIds.length === 1 ? person.familienIds[0] : undefined;
       stand =
@@ -61,18 +62,23 @@ export function mitEigenen(baum: Stammbaum, beitraege: Beitrag[]): { baum: Stamm
 
 const name = (z: { vorname: string; nachname: string }) => [z.vorname, z.nachname].filter(Boolean).join(" ");
 const wann = (text: string) => { const d = leseDatum(text); return d && zeigeDatum(d); };
-const nochJemandText = (n: NochJemand) => [`${ROLLEN[n.rolle].name}: ${name(n) || "ohne Namen"}`, n.geburt && `* ${wann(n.geburt)}`, n.tod && `† ${wann(n.tod)}`].filter(Boolean).join(", ");
+const nochJemandText = (n: NochJemand) => [`${ROLLEN[n.rolle].name}: ${name(n) || "ohne Namen"}`, n.geburt && `* ${wann(n.geburt)}`, n.tod ? `† ${wann(n.tod)}` : n.verstorben && "verstorben"].filter(Boolean).join(", ");
 
 /** Ein Beitrag in kurzen Zeilen. Was inzwischen im Stammbaum steht, fällt weg. */
 export function beitragszeilen(person: Person | undefined, { angaben, hinweis, bilder }: Beitrag): string[] {
   const felder = Object.entries(angaben.felder).flatMap(([f, w]) => {
     const feld = f as Feld;
+    if (feld === "verstorben") return person && bisher(person, feld) ? [] : [FELDER[feld]];
     const wert = feld.endsWith("datum") ? (wann(w) ?? w) : w;
     return person && bisher(person, feld) === wert ? [] : [`${FELDER[feld]}: ${wert}`];
   });
   return [
     ...felder,
-    ...angaben.ehen.map((e) => `Hochzeit: ${[name(e), wann(e.datum), e.ort].filter(Boolean).join(", ")}`),
+    ...angaben.ehen.flatMap((e) => {
+      const scheidung = e.geschieden && ["Geschieden", [name(e) && `von ${name(e)}`, wann(e.scheidungsdatum ?? ""), e.scheidungsort].filter(Boolean).join(", ")].filter(Boolean).join(": ");
+      const hochzeit = scheidung && !e.datum && !e.ort ? [] : [`Hochzeit: ${[name(e), wann(e.datum), e.ort].filter(Boolean).join(", ")}`];
+      return [...hochzeit, ...(scheidung ? [scheidung] : [])];
+    }),
     ...angaben.kinder.map((k) => `Kind: ${[name(k), wann(k.datum), k.ort].filter(Boolean).join(", ")}`),
     ...angaben.nochJemand.map(nochJemandText),
     ...(bilder?.length ? [bilder.length === 1 ? "1 Foto" : `${bilder.length} Fotos`] : []),
@@ -85,6 +91,7 @@ export function wasUebernommen(auswahl: { vorschlag: Vorschlag; verborgen?: bool
   const arten = auswahl.flatMap(({ vorschlag: v, verborgen }) =>
     v.art === "feld" ? [FELDER[v.feld]]
     : v.art === "ehe" ? ["Hochzeit"]
+    : v.art === "scheidung" ? ["Scheidung"]
     : v.art === "name" ? ["Name nach der Heirat"]
     : v.art === "kind" ? ["Kind"]
     : verborgen ? []

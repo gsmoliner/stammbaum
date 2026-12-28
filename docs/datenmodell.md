@@ -71,6 +71,9 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
   - `nurGeburt` an einer Person (nur im Auszug): Von dieser Lebenden zeigt der Link das Geburtsdatum, sonst nichts.
   - Nach dem Abschalten nimmt der Schlitz nichts mehr an; die App leert ihn noch einen Tag lang.
 - Abholen: erst in Drive ablegen, dann im Briefkasten löschen. Damit gilt auch der Link nicht mehr.
+- Eine Scheidung steht in der Antwort bei der Ehe: `geschieden: true`, dazu freiwillig `scheidungsdatum`, `scheidungsort` und `familieId`. Ohne Datum und
+  Ort der Hochzeit ist nur die Scheidung gemeint. „Verstorben“ ist das Feld `verstorben` mit dem Wert `ja`, bei fehlenden Verwandten `verstorben: true`.
+  Eine ältere Fassung der App übergeht diese Angaben; `schemaVersion` der Antwort bleibt 1.
 - Namen nach der Heirat stehen in der Antwort als `nameDanach` und `partnerDanach`; `=` heißt „Wie bisher“. Beide Felder
   und `nameDanach` im Formular sind freiwillig, daher bleibt es bei `schemaVersion` 1 und alte Links gelten weiter.
 - Antworten kommen von außen: `liesAntwort` übernimmt nur bekannte Felder, Bilder werden neu gezeichnet.

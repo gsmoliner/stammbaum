@@ -173,7 +173,7 @@ test("Ergänzung: fehlende Verwandte vorschlagen, prüfen, vor Gästen verbergen
   const bruder = gast.getByRole("group", { name: "Fehlende Person", exact: true });
   await bruder.getByLabel("Vorname").fill("Neubruder");
   await bruder.getByLabel("Nachname").fill("Muster");
-  await expect(bruder.getByRole("checkbox")).toHaveCount(0);
+  await expect(bruder.getByRole("checkbox", { name: "aus einer anderen Beziehung" })).toHaveCount(0);
   await gast.getByRole("button", { name: "Person vorschlagen" }).click();
   const tochter = gast.getByRole("group", { name: "Fehlende Person 2" });
   await tochter.getByLabel("Wer ist das für dich?").selectOption("Tochter");

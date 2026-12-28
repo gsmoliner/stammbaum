@@ -8,12 +8,14 @@ const zeile = (z: Ehe) => [[z.vorname, z.nachname].filter(Boolean).join(" "), da
 /** Ein Vorschlag, wie ihn der Eigentümer liest. */
 export function beschreibe(v: Vorschlag): { titel: string; neu: string } {
   if (v.art === "ehe") return { titel: "Hochzeit", neu: zeile(v.ehe) };
+  if (v.art === "scheidung") return { titel: "Scheidung", neu: [v.von && `von ${v.von}`, datum(v.datum) ?? "Datum unbekannt", v.ort].filter(Boolean).join(" · ") };
   if (v.art === "name") return { titel: v.wessen === "person" ? "Nachname nach der Heirat" : `Nachname nach der Heirat, ${v.von ?? "Partnerin oder Partner"}`, neu: v.name };
   if (v.art === "kind") return { titel: "Kind", neu: zeile(v.kind) };
   if (v.art === "nochJemand") {
-    const { rolle, vorname, nachname, geburt, tod, andere } = v.wer;
-    const neu = [[vorname, nachname].filter(Boolean).join(" ") || "Ohne Namen", geburt && `geboren ${datum(geburt)}`, tod && `gestorben ${datum(tod)}`, andere && "aus einer anderen Beziehung"];
+    const { rolle, vorname, nachname, geburt, tod, verstorben, andere } = v.wer;
+    const neu = [[vorname, nachname].filter(Boolean).join(" ") || "Ohne Namen", geburt && `geboren ${datum(geburt)}`, tod ? `gestorben ${datum(tod)}` : verstorben && "verstorben", andere && "aus einer anderen Beziehung"];
     return { titel: ROLLEN[rolle].name, neu: neu.filter(Boolean).join(" · ") };
   }
+  if (v.feld === "verstorben") return { titel: FELDER[v.feld], neu: "Ja, Datum unbekannt" };
   return { titel: FELDER[v.feld], neu: v.feld.endsWith("datum") ? datum(v.neu)! : v.neu };
 }
