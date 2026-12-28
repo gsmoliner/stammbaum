@@ -149,7 +149,7 @@ function Posterblatt({ blatt, poster, bild, baum }: { blatt: Blatt; poster: Post
           <Linien bild={{ rahmen: bild.rahmen, linien: blatt.linien }} grund="white" />
           {blatt.kaesten.map((k) => <Posterkasten key={k.schluessel} kasten={k} person={baum.personen[k.personId]!} />)}
           <Elternschilder linien={blatt.linien} />
-          <Posterpaare linien={blatt.linien} />
+          <Posterpaare linien={blatt.linien} baum={baum} />
         </div>
       </div>
       {blatt.links && <div className="absolute inset-y-[4mm] border-l border-dashed border-neutral-500" style={{ left: mm(RAND) }} />}
