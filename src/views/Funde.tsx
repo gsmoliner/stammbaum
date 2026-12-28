@@ -131,13 +131,15 @@ function Linksammlung({ links, stand, onAendere }: { links: Linkfund[]; stand: F
     }
     setzeArbeitet(false);
   };
+  // Zu einer Person können mehrere Funde gehören.
+  const leute = new Set(links.map(({ person }) => person.id)).size;
   return (
     <>
       <p role="status" className={meldung && !links.length ? "mt-6 text-lg font-medium" : "sr-only"}>{links.length ? "" : meldung}</p>
       {links.length > 0 && (
         <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
           <h2 className="text-2xl font-semibold">{menge}</h2>
-          <p className="mt-1 text-lg">{links.length === 1 ? "Für 1 Person" : `Für ${links.length} Personen`}, die schon im Stammbaum stehen. Es kommt nur der Link dazu, und nichts davon widerspricht dem Stammbaum.</p>
+          <p className="mt-1 text-lg">{leute === 1 ? "Für 1 Person" : `Für ${leute} Personen`}, die schon im Stammbaum stehen. Es kommt nur der Link dazu, und nichts davon widerspricht dem Stammbaum.</p>
           <details className="mt-1">
             <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring">Links ansehen</summary>
             <ul className="divide-y">

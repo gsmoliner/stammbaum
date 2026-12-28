@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.103.1 | 2026-12-28 | Funde aus der Recherche: Über „Alle Links übernehmen“ steht jetzt die richtige Zahl der Personen. Bisher zählte jemand mit mehreren Funden mehrfach |
 | 0.103.0 | 2026-12-28 | Mehr Platz am niedrigen Laptop: „Zurück“, „Zuletzt besucht“ und „Stammperson“ stehen links über dem Menü, die Zeile ganz oben entfällt. Im Stammbaum stehen die Zoom-Knöpfe neben dem Bild statt darauf, im ganzen Stammbaum liegt der Überblick klein in der Ecke. In der Familie sind Partner und Kinder ohne Rollen zu sehen, auf der Startseite steht „Heute in der Familie“ unter der Stammperson. Auf jedem Gerät: „+ Vater“ und „+ Mutter“ liegen im ganzen Stammbaum nicht mehr auf der Linie zu den Eltern des Partners |
 | 0.102.0 | 2026-12-28 | Funde aus der Recherche: Kommt bei jemandem nur ein Link zum Kirchenbuch dazu und widerspricht nichts dem Stammbaum, übernimmt ihn „Alle Links übernehmen“ gesammelt. Alles andere bleibt wie bisher einzeln zu entscheiden |
 | 0.101.1 | 2026-12-28 | Eine Datei mit Funden darf jetzt bis zu 400 Bilder mit Abschrift enthalten, bisher waren es 200. Was darüber hinausgeht, wird nicht mehr still weggelassen, sondern genannt |

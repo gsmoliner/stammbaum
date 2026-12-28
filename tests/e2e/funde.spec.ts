@@ -213,9 +213,11 @@ test("Funde: reine Links zum Kirchenbuch gesammelt übernehmen", async ({ page, 
     id, person, abweichend, sicherheit: "sicher", passt: ["Tag und Name stimmen überein"],
     quellen: [{ titel: `Taufbuch Musterdorf, ${id}`, link: `https://data.matricula-online.eu/de/beispiel/${id}` }],
   });
-  const datei = { ...funde, eintraege: undefined, funde: [link("bild-1", "johann"), link("bild-2", "theresia"), link("bild-3", "johann", ["Das Alter passt nicht"])] };
+  const datei = { ...funde, eintraege: undefined, funde: [link("bild-1", "johann"), link("bild-2", "theresia"), link("bild-3", "johann", ["Das Alter passt nicht"]), link("bild-4", "johann")] };
   await page.getByLabel("Datei mit den Funden").setInputFiles({ name: "funde.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(datei)) });
-  await expect(page.getByRole("heading", { name: "2 Links zum Kirchenbuch" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "3 Links zum Kirchenbuch" })).toBeVisible();
+  // Zwei der drei Links gehören zu derselben Person.
+  await expect(page.getByText("Für 2 Personen, die schon im Stammbaum stehen.")).toBeVisible();
   await page.getByText("Links ansehen").click();
   await expect(page.getByRole("link", { name: "Taufbuch Musterdorf, bild-2, neues Fenster" })).toHaveAttribute("href", /bild-2$/);
   await expect(page.getByText("Taufbuch Musterdorf, bild-3")).toHaveCount(0);
@@ -225,11 +227,11 @@ test("Funde: reine Links zum Kirchenbuch gesammelt übernehmen", async ({ page, 
   const alle = page.getByRole("button", { name: "Alle Links übernehmen" });
   const links = () => Object.values((JSON.parse(google.finde("stammbaum.json")[0]!.inhalt) as Baum).personen).flatMap((p) => p.kirchenbuch ?? []);
   await alle.click();
-  await expect(page.getByText("2 Links zum Kirchenbuch übernommen.", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("3 Links zum Kirchenbuch übernommen.", { exact: true }).first()).toBeVisible();
   await expect(alle).toHaveCount(0);
-  await expect.poll(() => links().length).toBe(2);
+  await expect.poll(() => links().length).toBe(3);
   // Was widerspricht, wartet weiter auf eine eigene Entscheidung.
-  await expect(page.getByText("2 von 3 entschieden")).toBeVisible();
+  await expect(page.getByText("3 von 4 entschieden")).toBeVisible();
   await page.getByRole("button", { name: "Rückgängig" }).click();
   await expect(alle).toBeVisible();
   await expect.poll(() => links().length).toBe(0);
