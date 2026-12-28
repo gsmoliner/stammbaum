@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { EREIGNIS_NAMEN, lebtVielleicht, nachZeit } from "@/model/abfragen";
 import { zeigeDatum } from "@/model/datum";
 import { hofadresse, hofzeilen } from "@/model/hoefe";
-import { pruefeLink } from "@/model/kirchenbuch";
+import { notizOhneQuellen, pruefeLink } from "@/model/kirchenbuch";
 import { namensfolge } from "@/model/namen";
 import type { Ereignis, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
@@ -45,6 +45,7 @@ export function Personenkarte() {
       ["Religion", person.religion],
     ] as const
   ).filter(([, wert]) => wert);
+  const vertraulich = notizOhneQuellen(person);
   const folge = namensfolge(person);
   const amHof = person.vulgoname ? Object.values(baum.personen).filter((p) => p.vulgoname === person.vulgoname).length : 0;
   // Besitz geht Gäste nichts an.
@@ -152,24 +153,7 @@ export function Personenkarte() {
       <Personenkopf person={person} />
       <Aktionszeile person={person} className="mt-2 max-lg:hidden print:hidden flach:mt-1" />
 
-      {!gast && (person.vertraulich || person.vermoegen || person.verborgen) && (
-        <section aria-label="Vertraulich" className="mt-6 rounded-xl border-2 border-dashed border-input bg-card p-5 print:hidden">
-          {person.verborgen && <p className="flex items-center gap-2 font-medium"><EyeOff aria-hidden="true" className="size-5 shrink-0" />Gäste sehen diese Person nicht.</p>}
-          {person.vertraulich && (
-            <>
-              <h2 className="text-xl font-semibold not-first:mt-3">Vertrauliche Notiz</h2>
-              <p className="mt-1 whitespace-pre-line wrap-break-word">{person.vertraulich}</p>
-            </>
-          )}
-          {person.vermoegen && (
-            <>
-              <h2 className="text-xl font-semibold not-first:mt-3">Vermögen</h2>
-              <p className="mt-1 whitespace-pre-line wrap-break-word">{person.vermoegen}</p>
-            </>
-          )}
-          {(person.vertraulich || person.vermoegen) && <p className="mt-1 text-muted-foreground">Lesen nur die, die am Stammbaum mitarbeiten.</p>}
-        </section>
-      )}
+      {!gast && person.verborgen && <p className="mt-3 flex items-center gap-2 text-muted-foreground print:hidden"><EyeOff aria-hidden="true" className="size-5 shrink-0" />Gäste sehen diese Person nicht.</p>}
 
       {voll.fotos && <div className="mt-8 kompakt:mt-5 lg:mt-2 flach:mt-1">{fotos}</div>}
       {voll.dokumente && <div className="mt-6 kompakt:mt-4 lg:mt-3">{dokumente}</div>}
@@ -192,6 +176,21 @@ export function Personenkarte() {
           <Aktionsliste person={person} />
         </Abschnitt>
       </div>
+
+      {!gast && (vertraulich || person.vermoegen) && (
+        <Abschnitt titel="Vertrauliches" aktion={<Aendern id={id} abschnitt="vertraulich" name="Vertrauliches bearbeiten" />} className="mt-6 kompakt:mt-4 print:hidden">
+          <div className="grid gap-3 wrap-break-word">
+            {vertraulich && <p className="whitespace-pre-line">{vertraulich}</p>}
+            {person.vermoegen && (
+              <div>
+                <h3 className="text-muted-foreground">Vermögen</h3>
+                <p className="whitespace-pre-line">{person.vermoegen}</p>
+              </div>
+            )}
+            <p className="text-muted-foreground">Lesen nur die, die am Stammbaum mitarbeiten.</p>
+          </div>
+        </Abschnitt>
+      )}
 
       <EigeneBeitraege person={person} className="mt-6 kompakt:mt-4" />
       {/* Bewusst nur eine Zeile ganz unten: Die Karte ist am Handy zum Lesen da. */}
