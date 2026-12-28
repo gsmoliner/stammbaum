@@ -40,6 +40,37 @@ export const punkteAus = (pfad: string): { x: number; y: number }[] =>
     return { x: x!, y: y! };
   });
 
+/** Radius der Ecken; kleiner als der Abstand der Querlinien von den Kästchen. */
+const RADIUS = 18;
+
+/**
+ * Derselbe Linienzug mit runden Ecken, nur zum Zeichnen; gerechnet wird mit den eckigen. Auf kurzen Stücken wird der
+ * Radius kleiner, Bögen über fremde Linien bleiben, wie sie sind.
+ */
+export function mitRundenEcken(pfad: string): string {
+  const teile = [...pfad.matchAll(/([MLQ])([^MLQ]+)/g)].map(([, art, zahlen]) => {
+    const werte = zahlen!.split(/[ ,]/).map(Number);
+    return { art: art!, zahlen: zahlen!, x: werte.at(-2)!, y: werte.at(-1)! };
+  });
+  const stuecke = teile.filter((t, i) => t.art !== "L" || Math.hypot(t.x - teile[i - 1]!.x, t.y - teile[i - 1]!.y) > 0.01);
+  return stuecke.map((t, i) => {
+    const [vor, nach] = [stuecke[i - 1], stuecke[i + 1]];
+    if (t.art !== "L" || nach?.art !== "L") return t.art + t.zahlen;
+    const [hin, weg] = [vor!, nach].map((n) => ({ x: n.x - t.x, y: n.y - t.y, laenge: Math.hypot(n.x - t.x, n.y - t.y) })) as [Arm, Arm];
+    // Geradeaus gibt es keine Ecke.
+    if (Math.abs(hin.x * weg.y - hin.y * weg.x) < 0.01) return `L${t.x},${t.y}`;
+    const r = Math.min(RADIUS, hin.laenge / 2, weg.laenge / 2);
+    const auf = (a: Arm) => `${t.x + (a.x / a.laenge) * r},${t.y + (a.y / a.laenge) * r}`;
+    return `L${auf(hin)}Q${t.x},${t.y} ${auf(weg)}`;
+  }).join("");
+}
+
+interface Arm {
+  x: number;
+  y: number;
+  laenge: number;
+}
+
 export function rahmenUm(kaesten: { x: number; y: number }[], { breite, hoehe }: { breite: number; hoehe: number }) {
   // Schleife statt Math.min(...): sicher auch bei sehr vielen Kästchen.
   const r = { links: Infinity, rechts: -Infinity, oben: Infinity, unten: -Infinity };

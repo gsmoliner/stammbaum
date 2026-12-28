@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { elternVon } from "@/model/abfragen";
 import { berechneBaum, KASTEN, type Baumbild } from "@/model/baumlayout";
 import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
-import { istLiegend, punkteAus, RICHTUNGEN, type Richtung } from "@/model/richtung";
+import { istLiegend, mitRundenEcken, punkteAus, RICHTUNGEN, type Richtung } from "@/model/richtung";
 import { baum } from "./muster";
 
 const imBaum = (richtung: Richtung) => berechneBaum(baum, "p_friedrich", { mitPartnern: true, richtung });
@@ -49,5 +49,21 @@ describe.each(RICHTUNGEN.map((r) => r.wert))("Richtung %s", (richtung) => {
       const halb = istLiegend(richtung) ? { x: 0, y: 14 } : { x: 18, y: 0 };
       expect(bild.kaesten.some((k) => Math.abs(k.x - z.x) < mass.breite / 2 + halb.x && Math.abs(k.y - z.y) < mass.hoehe / 2 + halb.y)).toBe(false);
     }
+  });
+});
+
+describe("Runde Ecken", () => {
+  test("Anfang und Ende bleiben, die Ecke wird zum Bogen", () => {
+    expect(mitRundenEcken("M0,0L0,100L200,100")).toBe("M0,0L0,82Q0,100 18,100L200,100");
+  });
+  test("Auf kurzen Stücken ist der Radius kleiner, geradeaus und bei doppelten Punkten gibt es keinen", () => {
+    expect(mitRundenEcken("M0,0L0,100L10,100L10,200")).toBe("M0,0L0,95Q0,100 5,100L5,100Q10,100 10,105L10,200");
+    expect(mitRundenEcken("M0,0L0,50L0,50L0,100")).toBe("M0,0L0,50L0,100");
+  });
+  test("Der Bogen über eine fremde Linie bleibt", () => {
+    expect(mitRundenEcken("M0,0L0,50L91,50Q100,32 109,50L200,50L200,90")).toBe("M0,0L0,32Q0,50 18,50L91,50Q100,32 109,50L182,50Q200,50 200,68L200,90");
+  });
+  test("In allen Bildern gültig", () => {
+    for (const { wert } of RICHTUNGEN) for (const { pfad } of [...imBaum(wert).linien, ...imGesamtbild(wert).linien]) expect(mitRundenEcken(pfad)).not.toContain("NaN");
   });
 });
