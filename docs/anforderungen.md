@@ -215,6 +215,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   er auf der Personenkarte.
 - Verheiratete Paare: doppelte Linie mit verschlungenen Ringen (⚭). Partner ohne eingetragene Heirat: gestrichelte Linie.
   Ein Klick auf das Zeichen öffnet bei jedem Paar das Fenster „Partnerschaft“.
+- Ist genau einer der beiden verstorben, steht in den Ringen ein kleines †, in allen Baumansichten, am Poster, im Lebensweg und in der Zeichenerklärung.
+  Bei Geschiedenen und wenn beide verstorben sind, fehlt es. Gäste sehen es nicht, weil der Link bei Lebenden keine Scheidung zeigt.
+- Beim Darüberfahren mit der Maus oder beim Ansteuern mit der Tastatur zeigen die Ringe (Baumansichten, Lebensweg) ein Schild: seit wann, wo und wie die Ehe
+  geendet hat, etwa „Verheiratet seit 1990, bis zum Tod von Hans 2003“, darunter „Klicken zum Ändern“, für Gäste nicht. Ist unklar, wer zuerst starb, fehlt
+  das Ende. Am Handy öffnet Antippen wie bisher das Fenster „Partnerschaft“.
 - **Zeichenerklärung** am Computer auf Knopfdruck unter der Kopfzeile, zu Beginn geschlossen, je Gerät gemerkt; auf dem
   Ausdruck steht sie immer.
 - **Die ausgewählte Person** hat als einzige ein gefülltes Kästchen in der Hauptfarbe, ebenso ihr Name in der Kopfzeile; im Überblick ist sie größer

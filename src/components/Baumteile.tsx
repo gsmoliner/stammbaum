@@ -10,6 +10,7 @@ import { PartnerschaftFenster } from "@/components/PartnerschaftFenster";
 import { Kurzhinweise } from "@/components/Kurzhinweise";
 import type { Bezug } from "@/components/PersonHinzufuegen";
 import { Vorschlagsinhalt } from "@/components/Lueckenvorschlag";
+import { Ringschild } from "@/components/Ringschild";
 import { Button } from "@/components/ui/button";
 import type { useAusschnitt } from "@/lib/ausschnitt";
 import { useKurzhinweise } from "@/lib/ersteschritte";
@@ -24,6 +25,7 @@ import type { Lueckenvorschlag } from "@/model/funde";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { istLiegend, mitRundenEcken, type Richtung } from "@/model/richtung";
 import { hauptfoto } from "@/model/fotos";
+import { istVerwitwet } from "@/model/paartext";
 import { andereNamen } from "@/model/namen";
 import type { Elternseite } from "@/model/seiten";
 import type { Person, Stammbaum } from "@/model/typen";
@@ -100,11 +102,22 @@ const RINGE = {
 };
 type Zeichenart = keyof typeof RINGE;
 
-function Paarzeichen({ art, ...props }: { art: Zeichenart } & React.SVGProps<SVGSVGElement>) {
+/** Rücken zusammen, damit im selben Rahmen das † Platz hat; größer dürfte er neben den Kästchen nicht sein. */
+const RINGE_VERWITWET = {
+  ehe: <><circle cx="10.5" cy="14" r="4.5" /><circle cx="17" cy="14" r="4.5" /></>,
+  partner: <><circle cx="8" cy="14" r="3.75" /><circle cx="18" cy="14" r="3.75" /></>,
+};
+
+const zeichenVerwitwet = (baum: Stammbaum, familieId: string, gast: boolean) => {
+  const familie = baum.familien[familieId];
+  return !!familie && istVerwitwet(baum, familie, gast);
+};
+
+function Paarzeichen({ art, verwitwet, ...props }: { art: Zeichenart; verwitwet?: boolean } & React.SVGProps<SVGSVGElement>) {
   return (
     <svg aria-hidden="true" viewBox="0 0 36 28" className="h-[28px] w-[36px] shrink-0 fill-none stroke-foreground stroke-2" {...props}>
       <rect x="1" y="1" width="34" height="26" rx="13" className="fill-card stroke-baumlinie" strokeDasharray={art === "partner" ? "4 3" : undefined} />
-      {RINGE[art]}
+      {verwitwet && art !== "getrennt" ? <g data-verwitwet="">{RINGE_VERWITWET[art]}<path d="M28 8V20.5M24.75 12H31.25" /></g> : RINGE[art]}
     </svg>
   );
 }
@@ -120,23 +133,31 @@ export function Paare({ bild: { linien }, nurLesen, onFokus }: { bild: Baumbild;
       {linien.map(({ schluessel, art, zeichen: z }) => {
         if (!z || art === "paar" || art === "kind" || art === "offen") return null;
         const lage = { left: z.x - 18, top: z.y - 14 };
-        if (nurLesen || gast) return <Paarzeichen key={schluessel} art={art} className="pointer-events-none absolute h-[28px] w-[36px] fill-none stroke-foreground stroke-2" style={lage} />;
         const familie = baum.familien[z.familieId];
+        const zeichen = { art, verwitwet: zeichenVerwitwet(baum, z.familieId, !!gast) };
+        if (nurLesen || (gast && !familie)) return <Paarzeichen key={schluessel} {...zeichen} className="pointer-events-none absolute h-[28px] w-[36px] fill-none stroke-foreground stroke-2" style={lage} />;
+        // Nur mit Maus: Am Handy soll ein Tippen daneben weiter das Kästchen treffen.
+        if (gast) return (
+          <Ringschild key={schluessel} familieId={z.familieId}>
+            <span data-ringe={z.familieId} className="absolute pointer-coarse:pointer-events-none" style={lage}><Paarzeichen {...zeichen} /></span>
+          </Ringschild>
+        );
         const wort = familie && istUnverheiratet(familie) ? "nicht verheiratet" : PAARWORT[art];
         return (
+          <Ringschild key={schluessel} familieId={z.familieId} aendern>
           <button
-            key={schluessel}
             type="button"
+            data-ringe={z.familieId}
             style={{ left: z.x - 22, top: z.y - 22 }}
-            title={`${wort[0]!.toUpperCase()}${wort.slice(1)}, zum Ändern anklicken`}
             data-knopf="Partnerschaft"
             aria-label={`Partnerschaft von ${paarname(baum, z.familieId)}: ${wort}`}
             className="absolute flex size-[44px] cursor-pointer items-center justify-center rounded-full outline-none hover:shadow-md focus-visible:ring-4 focus-visible:ring-ring"
             onClick={() => setzeOffen(z.familieId)}
             onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFokus(z)}
           >
-            <Paarzeichen art={art} />
+            <Paarzeichen {...zeichen} />
           </button>
+          </Ringschild>
         );
       })}
       {offen && <Echt><PartnerschaftFenster familieId={offen} onZu={() => setzeOffen(undefined)} /></Echt>}
@@ -408,10 +429,12 @@ interface LegendeProps {
 
 /** Erklärt Farben, Linien und gedämpfte Kästchen, aber nur, was im Bild vorkommt. `uebrige`: auch das Grau des Überblicks, `pfeile`: auch die an diesen Kästchen. */
 export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: LegendeProps) {
+  const { gast } = useStand();
   const da = new Set(bild.kaesten.flatMap((k) => seiten.get(k.personId) ?? []));
   const arten = new Set(bild.linien.map((l) => l.art));
   const verstorben = bild.kaesten.some((k) => !k.fehlt && istVerstorben(baum.personen[k.personId]!));
   const paare = (["ehe", "partner", "getrennt"] as const).filter((a) => arten.has(a));
+  const verwitwet = (["ehe", "partner"] as const).find((a) => bild.linien.some((l) => l.art === a && l.zeichen && zeichenVerwitwet(baum, l.zeichen.familieId, !!gast)));
   // Die Partner können links und rechts fehlen; ein Pfeil genügt zur Erklärung.
   const wohin = (["eltern", "kinder", "partner"] as const).flatMap((wer) => pfeile.flatMap((k) => k.mehr).find((m) => m.wer === wer) ?? []);
   const zeile = "flex items-center gap-2";
@@ -439,6 +462,12 @@ export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: Le
           {PAARTEXT[art]}
         </li>
       ))}
+      {verwitwet && (
+        <li className={zeile}>
+          <Paarzeichen art={verwitwet} verwitwet />
+          einer der beiden verstorben
+        </li>
+      )}
       {bild.linien.some((l) => l.gestrichelt) && (
         <li className={zeile}>
           <svg aria-hidden="true" viewBox="0 0 32 10" className="h-[10px] w-[32px] fill-none stroke-baumlinie"><Strich art="kind" gestrichelt d="M0,5H32" /></svg>
@@ -625,10 +654,11 @@ export function Posterkasten({ kasten: { x, y, doppelt }, person }: { kasten: Ka
   );
 }
 
-export function Posterpaare({ linien }: { linien: Linie[] }) {
+export function Posterpaare({ linien, baum }: { linien: Linie[]; baum: Stammbaum }) {
+  const { gast } = useStand();
   return linien.map(
     ({ schluessel, art, zeichen: z }) =>
-      z && art in RINGE && <Paarzeichen key={schluessel} art={art as Zeichenart} className="absolute h-[28px] w-[36px] fill-none stroke-foreground stroke-2" style={{ left: z.x - 18, top: z.y - 14 }} />,
+      z && art in RINGE && <Paarzeichen key={schluessel} art={art as Zeichenart} verwitwet={zeichenVerwitwet(baum, z.familieId, !!gast)} className="absolute h-[28px] w-[36px] fill-none stroke-foreground stroke-2" style={{ left: z.x - 18, top: z.y - 14 }} />,
   );
 }
 

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } 
 import { Link } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
 import { PartnerschaftFenster } from "@/components/PartnerschaftFenster";
+import { Ringschild } from "@/components/Ringschild";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { kurzName, vulgozusatz, type Paarart } from "@/model/abfragen";
@@ -10,6 +11,7 @@ import { beinamen, nameMitGeburtsname } from "@/model/namen";
 import { lebensweg, schildchen, type Station } from "@/model/personenkopf";
 import type { Person } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
+import { istVerwitwet } from "@/model/paartext";
 import { useStand } from "@/stand/kontext";
 
 /** Wer das ist, auf einen Blick: Bild, Name, Verwandtschaft und der Lebensweg von der Geburt bis zum Tod oder heute. */
@@ -147,6 +149,12 @@ const RINGE: Record<Paarart, ReactNode> = {
   paar: <UsersRound className="size-5" />,
 };
 
+/** Einer der beiden ist verstorben: dieselben Ringe, daneben ein †. */
+const RINGE_VERWITWET: Partial<Record<Paarart, ReactNode>> = {
+  ehe: ringe(<><circle cx="5.5" cy="12" r="4" /><circle cx="11" cy="12" r="4" /><path d="M20 6v12M17.25 9.5h5.5" /></>),
+  partner: ringe(<><circle cx="4" cy="12" r="2.75" /><circle cx="12" cy="12" r="2.75" /><path d="M20 6v12M17.25 9.5h5.5" /></>),
+};
+
 const ZEICHEN: Record<Exclude<Station["zeichen"], "paar">, ReactNode> = {
   geburt: <Sprout className="size-5" />,
   tod: (
@@ -174,7 +182,7 @@ const NOCH_MEHR = { ol: UMBRUCH, li: "@min-[38rem]:flex-none @min-[38rem]:basis-
 
 /** Eine Linie mit den Stationen, am PC nebeneinander, am Handy untereinander. */
 function Lebensweg({ stationen }: { stationen: Station[] }) {
-  const { gast } = useStand();
+  const { baum, gast } = useStand();
   const [paar, setzePaar] = useState<string>();
   const viele = VIELE[stationen.length] ?? (stationen.length > 6 ? NOCH_MEHR : undefined);
   return (
@@ -182,7 +190,8 @@ function Lebensweg({ stationen }: { stationen: Station[] }) {
     <ol aria-label="Lebensweg" className={cn("flex flex-col @min-[38rem]:flex-row", viele?.ol)}>
       {stationen.map((s, i) => {
         const naechste = stationen[i + 1];
-        const zeichen = s.zeichen === "paar" ? RINGE[s.paar ?? "paar"] : ZEICHEN[s.zeichen];
+        const verwitwet = s.zeichen === "paar" && !!baum.familien[s.id] && istVerwitwet(baum, baum.familien[s.id]!, !!gast);
+        const zeichen = s.zeichen === "paar" ? (verwitwet && RINGE_VERWITWET[s.paar ?? "paar"]) || RINGE[s.paar ?? "paar"] : ZEICHEN[s.zeichen];
         return (
           <li key={s.id} className={cn("relative flex min-w-0 gap-3 pb-4 last:pb-0 @min-[38rem]:flex-1 @min-[38rem]:flex-col @min-[38rem]:gap-1 @min-[38rem]:pr-4 @min-[38rem]:pb-0 flach:gap-0", viele?.li)}>
             {naechste && (
@@ -196,16 +205,19 @@ function Lebensweg({ stationen }: { stationen: Station[] }) {
             )}
             {s.zeichen === "paar" && !gast ? (
               // Rundum etwas mehr Fläche zum Treffen, ohne dass die Zeile höher wird.
+              <Ringschild familieId={s.id} aendern>
               <button
                 type="button"
                 data-knopf="Partnerschaft"
-                title="Heirat und Scheidung ändern"
                 aria-label={`Partnerschaft mit ${s.wert} ändern`}
                 onClick={() => setzePaar(s.id)}
                 className="group/ringe relative z-10 -m-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring @min-[38rem]:-m-2"
               >
                 <span aria-hidden="true" className={cn(KREIS, "group-hover/ringe:bg-accent")}>{zeichen}</span>
               </button>
+              </Ringschild>
+            ) : s.zeichen === "paar" && s.paar !== "paar" ? (
+              <Ringschild familieId={s.id}><span aria-hidden="true" className={KREIS}>{zeichen}</span></Ringschild>
             ) : <span aria-hidden="true" className={KREIS}>{zeichen}</span>}
             <div className="min-w-0 leading-snug wrap-break-word">
               {/* Bei wenig Höhe neben dem Zeichen; der Hintergrund unterbricht die Linie. In schmalen Spalten ist dort kein Platz. */}
