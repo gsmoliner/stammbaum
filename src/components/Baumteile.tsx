@@ -21,7 +21,7 @@ import { ab, KASTEN, weitereVorfahren, type Baumbild, type Kasten, type Linie } 
 import { fehlendeEltern } from "@/model/bearbeiten";
 import type { Lueckenvorschlag } from "@/model/funde";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
-import { istLiegend, type Richtung } from "@/model/richtung";
+import { istLiegend, mitRundenEcken, type Richtung } from "@/model/richtung";
 import { hauptfoto } from "@/model/fotos";
 import { andereNamen } from "@/model/namen";
 import type { Elternseite } from "@/model/seiten";
@@ -50,11 +50,11 @@ export function Linien({ bild: { rahmen, linien }, grund, hervor }: LinienProps)
     >
       <g opacity={hervor?.size ? 0.35 : undefined}>
         {/* Durchgezogene zuletzt: Wo beide übereinander liegen, sähe sonst auch die zu leiblichen Eltern gestrichelt aus. */}
-        {[...linien].sort((a, b) => Number(!!b.gestrichelt) - Number(!!a.gestrichelt)).map((l) => <Strich key={l.schluessel} art={l.art} d={l.pfad} grund={grund} gestrichelt={l.gestrichelt} />)}
+        {[...linien].sort((a, b) => Number(!!b.gestrichelt) - Number(!!a.gestrichelt)).map((l) => <Strich key={l.schluessel} art={l.art} d={mitRundenEcken(l.pfad)} grund={grund} gestrichelt={l.gestrichelt} />)}
       </g>
       {hervor && hervor.size > 0 && (
         <g data-verfolgt="" className="stroke-primary">
-          {linien.filter((l) => hervor.has(l.schluessel)).map((l) => <Strich key={l.schluessel} art={l.art} d={l.pfad} grund={grund} gestrichelt={l.gestrichelt} kraeftig />)}
+          {linien.filter((l) => hervor.has(l.schluessel)).map((l) => <Strich key={l.schluessel} art={l.art} d={mitRundenEcken(l.pfad)} grund={grund} gestrichelt={l.gestrichelt} kraeftig />)}
         </g>
       )}
     </svg>

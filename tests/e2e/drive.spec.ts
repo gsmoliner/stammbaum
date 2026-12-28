@@ -438,3 +438,29 @@ test("Verlauf: zurück zu einem früheren Stand, ältere Datei wird vorher aufge
   await page.getByRole("button", { name: "Zurücksetzen" }).click();
   await expect.poll(() => vornamen(google)).toContain("Berta");
 });
+
+test("Einlesen, während die Anmeldung noch lädt: Der Stammbaum bleibt offen", async ({ page, context, google }) => {
+  // Die Suche nach einem vorhandenen Stammbaum kommt erst zurück, wenn schon eingelesen ist.
+  let antworte = () => {};
+  const eingelesen = new Promise<void>((weiter) => (antworte = weiter));
+  let gesucht = false;
+  await context.route(/googleapis\.com\/drive\/v3\/files\?/, async (r) => {
+    if (!gesucht) {
+      gesucht = true;
+      await eingelesen;
+    }
+    await r.fallback();
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Mit Google anmelden" }).click();
+  await expect.poll(() => gesucht).toBe(true);
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles("tests/fixtures/familie-muster.ged");
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect(page.getByRole("navigation").first()).toBeVisible();
+  antworte();
+  await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
+  await page.goto("./#/einstellungen");
+  await expect(page.getByRole("button", { name: "Aktualisieren" }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Willkommen" })).toHaveCount(0);
+});
