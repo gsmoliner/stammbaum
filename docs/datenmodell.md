@@ -89,7 +89,8 @@ interface Sammlung { schemaVersion: 1; fotos: Record<string /* Medium.id */, { a
   `passt`, `abweichend`, `anmerkung`, `quellen`; `nurHinweis` für einen bloßen Link.
 - **Bilder mit Abschrift** (freiwillig): `eintraege` in der Datei, höchstens 400, je Schlüssel `{ bild, widerspruch?, lesung }` mit `bild` als `data:`-Adresse
   (JPEG, PNG oder WebP, höchstens 3 Millionen Zeichen) und `lesung` wie bei den Leseaufträgen (`liesLesung`); die Abschrift steht in `felder`, heutiges
-  Deutsch in `text`. Eine Quelle verweist mit `eintrag` darauf, mehrere dürfen dasselbe Bild meinen. In Drive liegt jedes in
+  Deutsch in `text`. Eine Quelle verweist mit `eintrag` darauf, mehrere dürfen dasselbe Bild meinen. `textZu` (freiwillig) sagt,
+  von wem der Text handelt: `fund` oder `bezug` (`zu`); ohne kommt er in keine Lebensgeschichte. In Drive liegt jedes in
   `fund-<recherche>~<id>.json`; `appProperties.pruefsumme` (SHA-256) erspart das neue Hochladen. Zuerst die Bilder, dann `funde.json`. Eine ältere App übergeht beides.
 - „Abweichung“ in der Übersicht wird berechnet (`weichtAb`): Datum oder Ort einer Ergänzung widerspricht dem Stammbaum, oder es gibt einen
   Hinweis mit Anmerkung. Gibt es zur Person selbst nichts oder nur Links, zählt bei den Eltern der Wortlaut „im Stammbaum steht …“ oder „im Stammbaum der <Datum>“ in `abweichend`.
