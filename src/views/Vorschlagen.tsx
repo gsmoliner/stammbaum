@@ -1,5 +1,5 @@
 import { Check, Minus, Plus } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { DatumFeld } from "@/components/DatumFeld";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
@@ -95,8 +95,6 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
 
   const name = kurzName(person);
   const { angaben, offen } = entwurf;
-  // Der Text bleibt bis zum Schließen des Fensters stehen, die Fotos nicht.
-  const { frage } = useVerlassensfrage(lage !== "fertig" && angaben.fotos.length > 0, "Die Fotos sind noch nicht abgeschickt und gehen verloren.");
   const aendere = (neu: Partial<Personenantwort>) => setzeEntwurf((e) => ({ ...e, angaben: { ...e.angaben, ...neu } }));
   const hoechstens = mitbau ? HOECHSTENS_FOTOS : HOECHSTENS_FOTOS_GAST;
   const paare = familienVon(baum, person).flatMap((f) => {
@@ -148,12 +146,14 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
       : TEILE[t].felder.some((f) => angaben.felder[f]?.trim());
   });
 
-  const sende = async (e: FormEvent) => {
-    e.preventDefault();
+  const schicke = async (): Promise<boolean> => {
     const inhalt = zuSchicken();
     const etwasDa = entwurf.hinweis.trim() || Object.keys(inhalt.felder).length || inhalt.ehen.length || inhalt.kinder.length || inhalt.nochJemand.length || inhalt.fotos.length;
-    if (!etwasDa) return setzeMeldung("Noch ist nichts ausgefüllt.");
-    if (!von.trim()) return setzeMeldung("Bitte schreib noch deinen Namen dazu.");
+    const fehlt = !etwasDa ? "Noch ist nichts ausgefüllt." : !von.trim() ? "Bitte schreib noch deinen Namen dazu." : "";
+    if (fehlt) {
+      setzeMeldung(fehlt);
+      return false;
+    }
     setzeLage("sendet");
     setzeMeldung("");
     try {
@@ -163,11 +163,18 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
       brief.current = "";
       sessionStorage.removeItem(speicher);
       setzeLage("fertig");
+      return true;
     } catch (fehler) {
       setzeMeldung(vorschlagsfehler(fehler));
       setzeLage("offen");
+      return false;
     }
   };
+  // Der Text bleibt bis zum Schließen des Fensters stehen, die Fotos nicht. Zugeklappte gingen nicht mit.
+  const { frage } = useVerlassensfrage(
+    lage !== "fertig" && angaben.fotos.length > 0, "Die Fotos sind noch nicht abgeschickt und gehen verloren.",
+    offen.includes("fotos") && lage === "offen" ? { wort: "Abschicken", tu: schicke } : undefined,
+  );
 
   const zurueck = <Link to={`/person/${person.id}`}>Zurück zu {name}</Link>;
   if (lage === "fertig") {
@@ -219,7 +226,7 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">Etwas zu {name}</h1>
-      <form onSubmit={(e) => void sende(e)} className="mt-4 grid gap-5">
+      <form onSubmit={(e) => { e.preventDefault(); void schicke(); }} className="mt-4 grid gap-5">
         <div className="grid gap-1.5">
           <Label htmlFor="hinweis" className="text-base">Was fehlt oder stimmt nicht?</Label>
           <Textarea id="hinweis" rows={3} maxLength={LAENGSTER_TEXT} value={entwurf.hinweis} onChange={(e) => setzeEntwurf({ ...entwurf, hinweis: e.target.value })} aria-describedby="hinweis-dazu" />
@@ -274,7 +281,7 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
           {nichtDabei.length > 0 && <p role="status" className="mb-3 font-medium">Zugeklappt und deshalb nicht dabei: {nichtDabei.map((t) => TEILE[t].titel).join(", ")}. Zum Mitschicken oben wieder aufklappen.</p>}
           <div className="flex flex-wrap gap-3">
             <Button type="submit" size="lg" disabled={lage === "sendet"}>{lage === "sendet" ? "Wird geschickt …" : "Abschicken"}</Button>
-            <Button asChild size="lg" variant="ghost"><Link to={`/person/${person.id}`}>Abbrechen</Link></Button>
+            <Button asChild size="lg" variant="outline"><Link to={`/person/${person.id}`}>Abbrechen</Link></Button>
           </div>
           <p role="alert" className="mt-3 font-medium text-destructive">{meldung}</p>
           <p className="text-muted-foreground">Lesen kann das nur, wer den Stammbaum führt. Von selbst ändert sich darin nichts. Wird etwas übernommen, steht dein Name in der Familie unter „Neu in der Familie“.</p>

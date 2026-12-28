@@ -123,7 +123,7 @@ function Paarzeichen({ art, verwitwet, ...props }: { art: Zeichenart; verwitwet?
   );
 }
 
-const PAARWORT = { ehe: "verheiratet", getrennt: "geschieden", partner: "keine Heirat eingetragen" };
+const PAARWORT = { ehe: "verheiratet", getrennt: "geschieden", partner: "keine Hochzeit eingetragen" };
 
 /** Liegt über den Kästchen, weil die Lücke schmal ist. Ein Klick öffnet Heirat und Scheidung des Paares. `nurLesen`: Das Bild zeigt auch noch nicht Eingetragenes. */
 export function Paare({ bild: { linien }, nurLesen, onFokus }: { bild: Baumbild; nurLesen?: boolean; onFokus: (stelle: { x: number; y: number }) => void }) {
@@ -440,7 +440,7 @@ export function Anfangshinweis({ schmal, flach, className }: { schmal?: boolean;
 
 const SEITENTEXT: Record<Elternseite, string> = { vater: "Seite des Vaters", mutter: "Seite der Mutter", beide: "über beide Seiten verwandt" };
 const PFEILTEXT = { eltern: "hier geht es zu den Eltern", kinder: "hier geht es zu den Kindern", partner: "hier geht es zum Partner" };
-const PAARTEXT = { ehe: "verheiratet", partner: "keine Heirat eingetragen", getrennt: "geschieden" };
+const PAARTEXT = { ehe: "verheiratet", partner: "keine Hochzeit eingetragen", getrennt: "geschieden" };
 
 /** Wer ausgewählt ist, gefüllt wie das Kästchen dieser Person im Bild. `text`: kürzer, wo es eng ist. */
 export function Ausgangsperson({ person, text, className }: { person: Person; text?: string; className?: string }) {

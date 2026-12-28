@@ -48,12 +48,12 @@ test("Niedriges Fenster: im geführten Anfang ist „Weiter“ in jedem Schritt 
   await expect(page.getByRole("heading", { level: 2, name: "Wer sind deine Eltern?" })).toBeVisible();
   // „Eintragen“ steht hier außerhalb des Formulars, muss es aber absenden, auch mit der Eingabetaste.
   await page.getByLabel("Vorname").fill("Josef");
-  await page.getByRole("button", { name: "Eintragen", exact: true }).click();
+  await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await page.getByLabel("Vorname").fill("Anna");
   await page.getByLabel("Ja", { exact: true }).check();
   await expect(page.getByLabel("Wie hieß Anna danach?")).toBeInViewport({ ratio: 1 });
   await expect(weiter).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole("button", { name: "Eintragen", exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Hinzufügen", exact: true })).toBeInViewport({ ratio: 1 });
   await page.getByLabel("Vorname").press("Enter");
   await expect(page.getByText("Mutter und Vater stehen schon da.")).toBeVisible();
   await expect(weiter).toBeInViewport({ ratio: 1 });
@@ -61,7 +61,7 @@ test("Niedriges Fenster: im geführten Anfang ist „Weiter“ in jedem Schritt 
   await weiter.click();
   await expect(page.getByRole("heading", { level: 2, name: "Wer sind deine Großeltern?" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Fertig" })).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole("button", { name: "Eintragen", exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Hinzufügen", exact: true })).toBeInViewport({ ratio: 1 });
   await pruefeLesbarkeit(page);
   // Der rote Hinweis ist eine Zeile, der Knopf darin sagt vorgelesen alles.
   await expect(page.getByRole("button", { name: "In Google Drive sichern" }).filter({ visible: true })).toHaveText("Sichern");
@@ -90,7 +90,7 @@ test("Niedriges Fenster: Beim Bearbeiten bleibt die ganze Liste der Abschnitte z
     await liste.getByRole("button", { name, exact: true }).click();
     await expect(page.locator("form").getByRole("heading", { level: 2, name, exact: true })).toBeInViewport({ ratio: 1 });
     await expect(liste).toBeInViewport({ ratio: 1 });
-    await expect(page.getByRole("button", { name: "Fertig", exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Speichern", exact: true })).toBeInViewport({ ratio: 1 });
   }
 });
 
@@ -164,7 +164,7 @@ test("Niedriges Fenster: Weg in der Seitenleiste, oben eine Zeile nur nach einer
 
   await page.goto("./#/person/p_peter/bearbeiten");
   await page.getByLabel("Vorname", { exact: true }).fill("Petrus");
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
   const zurueck = page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true });
   await expect(zurueck).toBeVisible();
   expect(await oben()).toBeGreaterThan(30);

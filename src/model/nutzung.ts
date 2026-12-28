@@ -99,7 +99,7 @@ const ANFANG = "Geführter Anfang";
 const SEITEN: [muster: string, name: string][] = [
   ["/", "Startseite"],
   ["/anfang/:schritt?", ANFANG],
-  ["/person/:id", "Personenkarte"],
+  ["/person/:id", "Personenseite"],
   ["/person/:id/bearbeiten", "Person bearbeiten"],
   ["/baum/alle", "Ganzer Stammbaum"],
   ["/baum/:id?", "Stammbaum"],
@@ -221,6 +221,9 @@ class Zaehler {
   liste = (): Zaehlung[] => [...this.stand].map(([name, anzahl]) => ({ name, anzahl })).sort((a, b) => b.anzahl - a.anzahl || a.name.localeCompare(b.name, "de"));
 }
 
+/** Ältere Aufzeichnungen nennen die Seite noch anders; sonst stünde sie in der Auswertung zweimal da. */
+const heutigerName = (e: Ereignis): Ereignis => (e.a === "seite" && e.w === "Personenkarte" ? { ...e, w: "Personenseite" } : e);
+
 export function werteAus(tage: Tag[]): Auswertung {
   const [seiten, knoepfe, gleichZurueck, leer, fehler, zeit, wege, fertig, abbruch] = Array.from({ length: 9 }, () => new Zaehler()) as [Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler];
   const [gezoegert, zoegerzeit, mehrfach, leereFelder, gesucht, haengt, aufgehoert] = Array.from({ length: 7 }, () => new Zaehler()) as [Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler];
@@ -234,7 +237,7 @@ export function werteAus(tage: Tag[]): Auswertung {
     // Beim Verlassen kann die nächste Seite schon vor dem Abbruch stehen.
     let imAnfang: string | undefined;
     let wechsel: { z: number; k: number }[] = [];
-    for (const e of [...inhalt.ereignisse].sort((a, b) => a.z - b.z)) {
+    for (const e of inhalt.ereignisse.map(heutigerName).sort((a, b) => a.z - b.z)) {
       // Im Hintergrund vergeht Zeit, in der niemand etwas tut.
       const vergangen = vorher && vorher.a !== "weg" ? e.z - vorher.z : 0;
       if (vergangen <= PAUSE) {

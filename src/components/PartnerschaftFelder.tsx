@@ -94,17 +94,17 @@ export function PartnerschaftFelder({ familie, wert, onWert, breit }: Props) {
       <AlertDialog open={!!frage} onOpenChange={(offen) => !offen && zu()}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{frage === "unverheiratet" ? "Heirat entfernen?" : "Scheidung entfernen?"}</AlertDialogTitle>
+            <AlertDialogTitle>{frage === "unverheiratet" ? "Hochzeit entfernen?" : "Scheidung entfernen?"}</AlertDialogTitle>
             <AlertDialogDescription>
               {frage === "unverheiratet"
-                ? "Beim Speichern verschwindet, was zu Heirat und Scheidung eingetragen ist. Sind die beiden geschieden, wähle „Geschieden“."
-                : "Beim Speichern verschwindet, was zur Scheidung eingetragen ist. Die Heirat bleibt."}
+                ? "Beim Speichern verschwindet, was zu Hochzeit und Scheidung eingetragen ist. Sind die beiden geschieden, wähle „Geschieden“."
+                : "Beim Speichern verschwindet, was zur Scheidung eingetragen ist. Die Hochzeit bleibt."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {frage === "unverheiratet" && ehenamen.length > 0 && (
             <Label className="min-h-11 items-start gap-3 text-base leading-snug font-normal">
               <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" checked={namenWeg} onChange={(e) => setzeNamenWeg(e.target.checked)} />
-              Auch den Namen nach der Heirat entfernen: {ehenamen.map(({ person, name }) => [person.vorname, name].filter(Boolean).join(" ")).join(", ")}
+              Auch den Namen nach der Hochzeit entfernen: {ehenamen.map(({ person, name }) => [person.vorname, name].filter(Boolean).join(" ")).join(", ")}
             </Label>
           )}
           <AlertDialogFooter>

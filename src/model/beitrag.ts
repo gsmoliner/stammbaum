@@ -92,7 +92,7 @@ export function wasUebernommen(auswahl: { vorschlag: Vorschlag; verborgen?: bool
     v.art === "feld" ? [FELDER[v.feld]]
     : v.art === "ehe" ? ["Hochzeit"]
     : v.art === "scheidung" ? ["Scheidung"]
-    : v.art === "name" ? ["Name nach der Heirat"]
+    : v.art === "name" ? ["Name nach der Hochzeit"]
     : v.art === "kind" ? ["Kind"]
     : verborgen ? []
     : [ROLLEN[v.wer.rolle].name],

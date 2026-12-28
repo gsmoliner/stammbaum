@@ -62,9 +62,7 @@ export function FotosEinlesen() {
     setzeZeilen((alt) => alt.map((z) => (z.schluessel === schluessel ? { ...z, personIds } : z)));
   const gewaehlt = zeilen.filter((z) => z.personIds.length);
 
-  const { frage, erlaube } = useVerlassensfrage(zeilen.length > 0 || !!fortschritt, "Die ausgewählten Fotos sind noch nicht übernommen.");
-
-  const uebernimm = async () => {
+  const legeAb = async (): Promise<boolean> => {
     const vergeben = new Set<string>();
     const neue = gewaehlt.map((z) => {
       // Ein bekannter Fotoname bekommt sein Bild; zwei Dateien gleichen Namens bleiben zwei Fotos.
@@ -75,11 +73,21 @@ export function FotosEinlesen() {
     try {
       await fotos.lege(neue.map((z) => ({ id: z.id, klein: z.klein, offen: true, original: { daten: z.datei, name: z.datei.name } })));
     } catch {
-      return setzeFehler("Die Fotos ließen sich nicht speichern. Vielleicht ist der Speicher dieses Browsers voll.");
+      setzeFehler("Die Fotos ließen sich nicht speichern. Vielleicht ist der Speicher dieses Browsers voll.");
+      return false;
     }
     aendere(neue.length === 1 ? "Foto hinzugefügt" : `${neue.length} Fotos hinzugefügt`, (stand, wer) =>
       fuegeFotosHinzu(stand, neue.flatMap((z) => z.personIds.map((personId) => ({ id: z.id, dateiname: z.datei.name, personId }))), wer),
     );
+    return true;
+  };
+  // Solange welche niemandem zugeordnet sind, fielen sie dabei wortlos weg.
+  const { frage, erlaube } = useVerlassensfrage(
+    zeilen.length > 0 || !!fortschritt, "Die ausgewählten Fotos sind noch nicht übernommen.",
+    gewaehlt.length > 0 && gewaehlt.length === zeilen.length && !fortschritt ? { wort: "Übernehmen", tu: legeAb } : undefined,
+  );
+  const uebernimm = async () => {
+    if (!(await legeAb())) return;
     erlaube();
     void navigiere("/");
   };

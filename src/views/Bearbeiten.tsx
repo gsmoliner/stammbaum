@@ -17,6 +17,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Verwerfen } from "@/components/Verwerfen";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -339,7 +340,7 @@ function PersonFormular({ person }: { person: Person }) {
       return "name";
     }
     if (form.namen.some((n) => n.name.trim() && istNeueHeirat(n) && !mitWem(n))) {
-      setzeFehlerNamen("Bitte noch wählen, mit wem die Heirat war. Wenn du es nicht weißt, nimm „Weiß ich nicht“.");
+      setzeFehlerNamen("Bitte noch wählen, mit wem die Hochzeit war. Wenn du es nicht weißt, nimm „Weiß ich nicht“.");
       return "name";
     }
     if (form.kirchenbuch.some((k) => (k.link.trim() || k.titel.trim()) && !pruefeLink(k.link))) {
@@ -490,7 +491,7 @@ function PersonFormular({ person }: { person: Person }) {
           <section aria-labelledby={`${id}-spaeter`} className="mt-5 grid gap-4 border-t pt-4 lg:mt-4 lg:gap-3 lg:pt-3">
             <div>
               <h3 id={`${id}-spaeter`} className="font-serif text-lg font-semibold">Namensänderungen</h3>
-              <p className="leading-snug text-muted-foreground">Zum Beispiel nach einer Heirat, der Reihe nach. Im Stammbaum bleibt der Name von oben stehen, am besten der Geburtsname.</p>
+              <p className="leading-snug text-muted-foreground">Zum Beispiel nach einer Hochzeit, der Reihe nach. Im Stammbaum bleibt der Name von oben stehen, am besten der Geburtsname.</p>
               {paare.length > 0 && <p className="mt-1 leading-snug text-muted-foreground">Den Namen nach einer Hochzeit trägst du am einfachsten unter „Leben“ bei der Hochzeit ein.</p>}
             </div>
             {fehlerNamen && <p role="alert" className="text-destructive">{fehlerNamen}</p>}
@@ -656,16 +657,15 @@ function PersonFormular({ person }: { person: Person }) {
 
       <div className="sticky bottom-(--reiter) z-10 -mx-4 mt-auto flex flex-wrap items-center gap-2 border-t bg-background px-4 py-3 max-sm:*:flex-1 sm:-mx-8 sm:px-8 lg:bottom-0 lg:py-2">
         {!schmal && weiter}
-        <Button type="submit" size="lg" variant={weiter ? "outline" : "default"} className={weiter ? "border-input bg-card" : undefined}>Fertig</Button>
+        <Button type="submit" size="lg" variant={weiter ? "outline" : "default"} className={weiter ? "border-input bg-card" : undefined}>Speichern</Button>
         <Button type="button" size="lg" variant="ghost" onClick={() => (geaendert ? setzeAbbruch(true) : zurueck())}>Abbrechen</Button>
-        <p className="text-muted-foreground max-lg:hidden">{weiter ? "„Weiter“ und „Fertig“ speichern." : "„Fertig“ speichert."}</p>
+        <p className="text-muted-foreground max-lg:hidden">{weiter && "„Weiter“ speichert auch."}</p>
       </div>
 
-      <Rueckfrage
+      <Verwerfen
         offen={!fehlend && (abbruch || sperre.state === "blocked")}
-        titel="Änderungen speichern?"
         text="Du hast etwas geändert, aber noch nicht gespeichert."
-        onSpeichern={() => {
+        speichern={{ wort: "Speichern", tu: () => {
           if (!pruefe()) return bleibe();
           setzeAbbruch(false);
           sichereUnd(() => {
@@ -673,15 +673,13 @@ function PersonFormular({ person }: { person: Person }) {
             if (sperre.state === "blocked") return sperre.proceed();
             zurueck();
           });
-        }}
-        ja="Verwerfen"
-        nein="Weiter bearbeiten"
-        onJa={() => {
+        } }}
+        onVerwerfen={() => {
           if (sperre.state === "blocked") return sperre.proceed();
           darfWeg.current = true;
           zurueck();
         }}
-        onNein={bleibe}
+        onBleiben={bleibe}
       />
       {fehlend && (
         <PersonHinzufuegen
@@ -727,7 +725,7 @@ function kurzfassung(f: Formular, person: Person, baum: Stammbaum): Record<Absch
   const familien = familienVon(baum, person);
   const gefuellt = ({ id, art, ...rest }: Zeile) => art === "tod" || person.ereignisse.some((e) => e.id === id) || (!!art && Object.values(rest).some((wert) => wert?.trim()));
   const staende = Object.values(f.paare).map((x) => x.stand);
-  const paare = [...(staende.some((s) => s === "verheiratet" || s === "geschieden") ? ["Heirat"] : []), ...(staende.includes("geschieden") ? ["Scheidung"] : [])];
+  const paare = [...(staende.some((s) => s === "verheiratet" || s === "geschieden") ? ["Hochzeit"] : []), ...(staende.includes("geschieden") ? ["Scheidung"] : [])];
   const ereignisse = [...f.ereignisse.filter(gefuellt).map((e) => EREIGNIS_NAMEN[e.art]), ...paare];
   const spaeter = f.namen.map((n) => n.name.trim()).filter(Boolean).join(", ");
   return {
@@ -858,14 +856,14 @@ function Namensfelder({ nummer, zeile, partner, mitWem, neu, onAendern, onEntfer
       </Feld>
       <DatumFeld beschriftung="Datum" wert={zeile.datumText} onWert={(datumText) => onAendern({ datumText })} />
       {partner && (
-        <Feld id={`${id}-mit-wem`} beschriftung="Heirat mit wem?" hinweis={hinweis} className="xl:col-span-2">
+        <Feld id={`${id}-mit-wem`} beschriftung="Hochzeit mit wem?" hinweis={hinweis} className="xl:col-span-2">
           <NativeSelect id={`${id}-mit-wem`} aria-describedby={hinweis && `${id}-mit-wem-hinweis`} value={mitWem} onChange={(e) => onAendern({ hochzeit: e.target.value })}>
             {/* Ältere Einträge ohne erkennbare Hochzeit müssen nicht beantwortet werden. */}
             {(!mitWem || !neu) && <NativeSelectOption value="">{neu ? "Bitte wählen" : "Nicht zugeordnet"}</NativeSelectOption>}
             {partner.map(({ familieId, partner: p, heirat }) => (
               <NativeSelectOption key={familieId} value={familieId}>{kurzName(p)}{heirat && ` · geheiratet${heirat.datum ? ` ${zeigeDatum(heirat.datum)}` : ""}`}</NativeSelectOption>
             ))}
-            <NativeSelectOption value={JEMAND_ANDERES}>{partner.length ? "Jemand anderes" : "Noch nicht eingetragen, gleich hinzufügen"}</NativeSelectOption>
+            <NativeSelectOption value={JEMAND_ANDERES}>{partner.length ? "Jemand anderer" : "Noch nicht eingetragen, gleich hinzufügen"}</NativeSelectOption>
             <NativeSelectOption value={WEISS_NICHT}>Weiß ich nicht</NativeSelectOption>
           </NativeSelect>
         </Feld>
@@ -969,7 +967,7 @@ function EreignisFelder({ zeile, orteId, fokus, onAendern, onEntfernen }: Ereign
   );
 }
 
-function Rueckfrage(p: { offen: boolean; titel: string; text: string; ja: string; nein: string; onSpeichern?: () => void; onJa: () => void; onNein: () => void }) {
+function Rueckfrage(p: { offen: boolean; titel: string; text: string; ja: string; nein: string; onJa: () => void; onNein: () => void }) {
   // Auch „Ja“ schließt den Dialog. Das darf nicht als „Nein“ gelten, sonst hielte es das Zurückgehen wieder auf.
   const ja = useRef(false);
   const schliesse = (offen: boolean) => {
@@ -986,8 +984,7 @@ function Rueckfrage(p: { offen: boolean; titel: string; text: string; ja: string
         <AlertDialogFooter>
           <AlertDialogCancel>{p.nein}</AlertDialogCancel>
           <AlertDialogAction
-            variant={p.onSpeichern ? "ghost" : "destructive"}
-            className={p.onSpeichern && "text-destructive hover:text-destructive"}
+            variant="destructive"
             onClick={() => {
               ja.current = true;
               p.onJa();
@@ -995,16 +992,6 @@ function Rueckfrage(p: { offen: boolean; titel: string; text: string; ja: string
           >
             {p.ja}
           </AlertDialogAction>
-          {p.onSpeichern && (
-            <AlertDialogAction
-              onClick={() => {
-                ja.current = true;
-                p.onSpeichern!();
-              }}
-            >
-              Speichern
-            </AlertDialogAction>
-          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

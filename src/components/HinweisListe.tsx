@@ -12,10 +12,12 @@ interface Props<H> {
   /** Fehlt in der Vorschau: Dort gibt es die Personen noch nicht, also weder Verweise noch Abhaken. */
   onErledigt?: (hinweis: H) => void;
   knopf?: string;
+  /** Was sich gleich hier beheben lässt, etwa ein doppeltes Paar. */
+  beheben?: { wort: string; geht: (hinweis: H) => boolean; tu: (hinweis: H) => void };
 }
 
 /** Unklare Stellen aus dem Einlesen, nach Art gruppiert. */
-export function HinweisListe<H extends Hinweis & { andereId?: string }>({ baum, hinweise, onErledigt, knopf = "Erledigt" }: Props<H>) {
+export function HinweisListe<H extends Hinweis & { andereId?: string }>({ baum, hinweise, onErledigt, knopf = "Erledigt", beheben }: Props<H>) {
   const gruppen = new Map<string, H[]>();
   for (const h of hinweise) gruppen.set(h.gruppe, [...(gruppen.get(h.gruppe) ?? []), h]);
   return (
@@ -41,6 +43,7 @@ export function HinweisListe<H extends Hinweis & { andereId?: string }>({ baum, 
                       )))}
                       <p className="break-words whitespace-pre-line">{h.text}</p>
                     </div>
+                    {beheben?.geht(h) && <Button onClick={() => beheben.tu(h)}>{beheben.wort}</Button>}
                     {onErledigt && (
                       <Button variant="outline" onClick={() => onErledigt(h)}>
                         <Check aria-hidden="true" />

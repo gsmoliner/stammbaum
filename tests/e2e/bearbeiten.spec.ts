@@ -16,7 +16,7 @@ test("von der Lebensgeschichte direkt ins Eingabefeld, vom Lebenslauf zum Abschn
   await page.keyboard.type(" Nachsatz.");
   await expect(feld).toHaveValue(/ Nachsatz\.$/);
   await pruefeLesbarkeit(page);
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByText(/ Nachsatz\.$/)).toBeVisible();
 
   await page.getByRole("link", { name: "Lebenslauf bearbeiten" }).click();
@@ -79,7 +79,7 @@ test("ein Doppelklick zählt einmal, außer beim Blättern", async ({ page, isMo
 
   await oeffneAbschnitt(page, "Beruf, Hobby, Religion");
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page).toHaveURL(/#\/person\/p_andreas$/);
   await page.getByRole("button", { name: "Zurück zu „Alle Personen“" }).dblclick();
   await expect(page).toHaveURL(/#\/personen$/);
@@ -117,7 +117,7 @@ test("die Liste zeigt, was eingetragen ist; Ereignisse kommen mit einem Knopf da
   await expect(page.getByText("Wird sofort gespeichert")).toBeVisible();
   await oeffneAbschnitt(page, "Leben");
   await expect(taufe.getByLabel("Datum")).toHaveValue("1962");
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Andreas/ })).toBeVisible();
   await expect(page.getByText("Taufe", { exact: true })).toBeVisible();
 });
@@ -157,7 +157,7 @@ test("mit „Weiter“ durch alle Abschnitte: jeder Schritt speichert, Rückgän
 test("Familie: fehlendes „Vater oder Mutter“ beheben, Geschwister dazu und ordnen", async ({ page, isMobile }) => {
   await page.goto("./#/person/p_friedrich/bearbeiten?abschnitt=name");
   await page.getByLabel("Geschlecht").selectOption({ label: "Nicht angegeben" });
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await page.goto("./#/person/p_peter/bearbeiten?abschnitt=familie");
   const teil = page.getByRole("region", { name: "Familie", exact: true });
   await expect(teil.getByRole("link", { name: /Friedrich.*Elternteil/ })).toBeVisible();
@@ -206,7 +206,7 @@ test("Personenseite: „Bearbeiten“ geht beim Rollen mit und steht bei jedem K
 test("Lebensweg: Ein langer Partnername überdeckt das Hochzeitsdatum nicht", async ({ page }) => {
   await page.goto("./#/person/p_friedrich/bearbeiten?abschnitt=name");
   await page.getByLabel("Nachname", { exact: true }).fill("Mustermann-Beispielhuber von Probendorf am Musterberg");
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await page.goto("./#/person/p_gertrude");
   const station = page.getByRole("list", { name: "Lebensweg" }).getByRole("listitem").filter({ hasText: "Beispielhuber" });
   const name = station.getByRole("link");

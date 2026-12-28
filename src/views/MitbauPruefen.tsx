@@ -57,7 +57,6 @@ function Durchsicht({ vertrauter: { id, name, gleich, sendungen, fotos: roh } }:
   const genommen = punkte.filter((p) => p.art !== "nachricht" && geht.has(p.id) && (!p.foto || bilder.get(p.id)));
   const uebrig = punkte.filter((p) => p.art !== "nachricht" && !genommen.includes(p));
   const umgestellt = punkte.some((p) => p.id in wahl || (haken[p.id] ?? vorgewaehlt(p)) !== vorgewaehlt(p));
-  const { frage } = useVerlassensfrage(umgestellt, `Was du ausgewählt hast, ist noch nicht übernommen. Die Einträge von ${name} bleiben unter „Ergänzungen“.`);
 
   /** Merkt Entscheidungen; ein Brief ist fertig, wenn danach nichts mehr darin offen ist. */
   const merke = async (neu: Punkt[], was: Entscheidung, danach: Stammbaum, dazu: Record<string, string> = {}, ohnePlatz: Sendung[] = [], neuigkeiten: Parameters<typeof beiPerson>[0] = []) => {
@@ -74,12 +73,15 @@ function Durchsicht({ vertrauter: { id, name, gleich, sendungen, fotos: roh } }:
   const tu = async (arbeit: () => Promise<void>) => {
     setzeWartet(true);
     setzeFehler("");
+    let geklappt = true;
     try {
       await arbeit();
     } catch {
+      geklappt = false;
       setzeFehler("Google Drive ist gerade nicht erreichbar. Es hat sich nichts geändert, bitte versuche es noch einmal.");
     }
     setzeWartet(false);
+    return geklappt;
   };
   const uebernimm = () =>
     tu(async () => {
@@ -96,6 +98,11 @@ function Durchsicht({ vertrauter: { id, name, gleich, sendungen, fotos: roh } }:
       aendere(`Von ${name} übernommen: ${zusammengefasst(genommen)}`, (stand, wer) => laufe(stand, sendungen, { ...regeln, wer }).baum);
       setzeHaken({});
     });
+
+  const { frage } = useVerlassensfrage(
+    umgestellt, `Was du ausgewählt hast, ist noch nicht übernommen. Die Einträge von ${name} bleiben unter „Ergänzungen“.`,
+    genommen.length && !wartet ? { wort: "Übernehmen", tu: uebernimm } : undefined,
+  );
 
   const gruppen = nachPerson(punkte.filter((p) => p.art === "person" ? !p.aehnliche.length : p.art === "neu" || p.art === "foto"));
   const aehnliche = punkte.filter((p) => p.art === "person" && p.aehnliche.length > 0);

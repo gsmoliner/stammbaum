@@ -211,7 +211,7 @@ test("Mitschrift: Tage je Stammbaum, vorher Aufgezeichnetes gehört zum angelegt
 });
 
 test("Nichts aus dem Stammbaum: Adressen und Beschriftungen nur aus festen Listen", () => {
-  expect(seitenname("/person/I123")).toBe("Personenkarte");
+  expect(seitenname("/person/I123")).toBe("Personenseite");
   expect(seitenname("/person/I123/bearbeiten")).toBe("Person bearbeiten");
   expect(seitenname("/baum/alle")).toBe("Ganzer Stammbaum");
   expect(seitenname("/verwandt/I1/I2")).toBe("Wie verwandt?");
@@ -281,10 +281,10 @@ test("Auswertung: Abläufe, vergebliches Tippen, gleich zurück, tätige Zeit", 
   const a = werteAus([TAG]);
   expect([a.tage, a.minuten]).toEqual([1, 2]);
   expect(a.ablaeufe).toEqual([{ name: "Person hinzufügen", fertig: 1, abgebrochen: 1, sekunden: 30 }]);
-  expect(a.gleichZurueck).toEqual([{ name: "Personenkarte", anzahl: 1 }]);
+  expect(a.gleichZurueck).toEqual([{ name: "Personenseite", anzahl: 1 }]);
   expect(a.leer).toEqual([{ name: "Bild (Startseite)", anzahl: 1 }]);
   expect(a.fehler).toEqual([{ name: "Suche ohne Treffer (Startseite)", anzahl: 1 }]);
-  expect(a.wege.map((w) => w.name)).toEqual(["Startseite → Personenkarte", "Startseite → Stammbaum"]);
+  expect(a.wege.map((w) => w.name)).toEqual(["Startseite → Personenseite", "Startseite → Stammbaum"]);
   const vorschlag: Vorschlag = { v: 1, text: "Größere Fotos", zeit: "2026-12-24T18:00:00Z", seite: "Personenkarte", geraet };
   const text = alsText([{ ...TAG, stammbaum: "x" }], [{ inhalt: vorschlag }], (b) => (b ? "Mama" : "Früher"));
   for (const teil of ["2026-12-24, Früher, Seite „Personenkarte“, Computer: Größere Fotos", "2026-12-24, Mama, Computer", "1× fertig, 1× abgebrochen", "tippt vergeblich auf: Bild", "(über „Zurück“)"]) expect(text).toContain(teil);

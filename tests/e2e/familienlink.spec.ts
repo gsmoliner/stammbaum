@@ -101,8 +101,14 @@ test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page
   // Was am Link umgestellt, aber nicht übernommen ist, gilt nicht; das sagt die App vor dem Weggehen.
   await page.getByRole("switch", { name: "Gäste können Ergänzungen vorschlagen" }).click();
   await page.getByRole("link", { name: /^Start(seite)?$/ }).filter({ visible: true }).first().click();
-  await expect(page.getByRole("alertdialog", { name: "Eingaben verwerfen?" })).toContainText("Die Änderungen am Link sind noch nicht übernommen");
+  await expect(page.getByRole("alertdialog", { name: "Änderungen speichern?" })).toContainText("Die Änderungen am Link sind noch nicht übernommen");
   await page.getByRole("button", { name: "Weiter bearbeiten" }).click();
+  // Speichern geht gleich in der Rückfrage und führt dann weiter.
+  await page.getByRole("link", { name: /^Start(seite)?$/ }).filter({ visible: true }).first().click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Speichern" }).click();
+  await expect(page).not.toHaveURL(/teilen/);
+  await page.goto("./#/teilen");
+  await expect(page.getByRole("switch", { name: "Gäste können Ergänzungen vorschlagen" })).not.toBeChecked();
   await page.getByRole("button", { name: "Link abschalten" }).click();
   await page.getByRole("button", { name: "Abschalten", exact: true }).click();
   await expect(page.getByText("Der Link ist abgeschaltet.")).toBeVisible();
@@ -139,7 +145,7 @@ test("Familien-Link folgt Änderungen nach fünf Minuten Ruhe, auch denen von an
     await page.getByRole("link", { name: "Bearbeiten", exact: true }).first().click();
     await oeffneAbschnitt(page, "Lebensgeschichte");
     await page.getByRole("textbox", { name: "Lebensgeschichte" }).fill(text);
-    await page.getByRole("button", { name: "Fertig", exact: true }).first().click();
+    await page.getByRole("button", { name: "Speichern", exact: true }).first().click();
     await expect(page.getByRole("heading", { level: 1, name: wer })).toBeVisible();
     await expect.poll(async () => { await page.clock.fastForward(1000); return fassung(); }).not.toBe(vorher);
   };

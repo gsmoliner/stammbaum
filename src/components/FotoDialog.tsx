@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -95,10 +96,7 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
                 )}
               />
             </section>
-            <div className="flex flex-wrap gap-2">
-              <Button type="submit" size="lg">Speichern</Button>
-              <Button type="button" size="lg" variant="outline" onClick={onZu}>Abbrechen</Button>
-            </div>
+            <FensterKnoepfe wort="Speichern" onAbbrechen={onZu} />
           </form>
         )}
         <AlertDialog open={loeschen} onOpenChange={setzeLoeschen}>

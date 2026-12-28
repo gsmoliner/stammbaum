@@ -44,7 +44,7 @@ export function paartext(baum: Stammbaum, familie: Familie, gast = false): strin
   const offen = gast && verstorben < 2;
   const ende = offen ? undefined : todesende(baum, familie);
   const mitEnde = (text: string) => [text, ende].filter(Boolean).join(", ");
-  if (!heirat) return istUnverheiratet(familie) ? "Nicht verheiratet" : "Keine Heirat eingetragen";
+  if (!heirat) return istUnverheiratet(familie) ? "Nicht verheiratet" : "Keine Hochzeit eingetragen";
   if (!heirat.datum) return mitEnde(["Verheiratet", heirat.ort, !gast && "Datum unbekannt"].filter(Boolean).join(", "));
   // „seit“ passt nur, solange die Ehe besteht oder ihr Ende dabeisteht.
   const wann = !offen && (ende || !verstorben) ? mitWort("seit", heirat.datum) : zeigeDatum(heirat.datum);

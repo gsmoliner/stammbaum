@@ -88,7 +88,7 @@ test("Bedienung aufzeichnen: Hinweis, nichts aus dem Stammbaum, Vorschlag, Auswe
   // Am Handy zeigt der Stammbaum eine Familie statt Kästchen.
   if (!isMobile) await page.locator("[data-person]").first().click();
   const stand = await mitschrift(page);
-  for (const teil of ["Personenkarte", "Suchtreffer", "Überschrift", "Person suchen", ...(isMobile ? [] : ["Person im Stammbaum"])]) expect(stand).toContain(teil);
+  for (const teil of ["Personenseite", "Suchtreffer", "Überschrift", "Person suchen", ...(isMobile ? [] : ["Person im Stammbaum"])]) expect(stand).toContain(teil);
   expect(stand).not.toMatch(/Peter|Muster|Xyzzy|#|\/person/);
 
   // Der Vorschlag nennt die Seite davor, auch wenn man am Handy über „Mehr“ geht.
@@ -241,7 +241,7 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   if (!(await vorname.isVisible())) await abschnitt.click();
   await vorname.fill("Geheimerich");
   await vorname.press("Tab");
-  const fertig = page.getByRole("button", { name: "Fertig", exact: true }).filter({ visible: true }).first();
+  const fertig = page.getByRole("button", { name: "Speichern", exact: true }).filter({ visible: true }).first();
   if (!isMobile) await fertig.hover();
   await page.waitForTimeout(6000);
   // Erst die nächste Regung beendet die Pause.
@@ -251,13 +251,13 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   expect(von("start")[0]!.x).toBeGreaterThan(0);
   expect(von("feld").find((e) => e.w === "Vorname")).toMatchObject({ s: "geändert", n: 1 });
   expect(von("taste").map((e) => e.w)).toContain("Tab");
-  expect(von("pause").some((e) => e.d! >= 5000 && (isMobile || e.w === "Maus auf Fertig"))).toBe(true);
+  expect(von("pause").some((e) => e.d! >= 5000 && (isMobile || e.w === "Maus auf Speichern"))).toBe(true);
   expect(von("knopf").some((e) => e.n === 2)).toBe(true);
   if (!isMobile) expect(von("knopf").find((e) => e.w === "Mehr")).toMatchObject({ s: "auf" });
   expect(von("sicht").some((e) => e.l!.includes("Vorname"))).toBe(true);
   // Am großen Bildschirm passt alles ins Bild.
   if (isMobile) expect(von("sicht").some((e) => e.u?.length)).toBe(true);
-  if (!isMobile) expect(von("maus").some((e) => e.w === "Fertig" && e.x! > 0)).toBe(true);
+  if (!isMobile) expect(von("maus").some((e) => e.w === "Speichern" && e.x! > 0)).toBe(true);
   expect(JSON.stringify(alle)).not.toMatch(/Geheimerich|Peter|Muster/);
 
   await fertig.click();

@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -186,10 +187,7 @@ function Angaben({ medium, abbrechen, onZu }: { medium: Medium; abbrechen: strin
         </p>
       </div>
       {!personIds.length && <p role="status" className="font-medium">Bitte wähle noch, zu wem es gehört. Soll es ganz weg, nimm „Dokument löschen“.</p>}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" size="lg" disabled={!personIds.length}>Speichern</Button>
-        <Button type="button" size="lg" variant="outline" onClick={onZu}>{abbrechen}</Button>
-      </div>
+      <FensterKnoepfe wort="Speichern" gesperrt={!personIds.length} abbrechen={abbrechen} onAbbrechen={onZu} />
     </form>
   );
 }

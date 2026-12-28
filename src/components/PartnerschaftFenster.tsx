@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { PartnerschaftFelder } from "@/components/PartnerschaftFelder";
-import { Button } from "@/components/ui/button";
+import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { paarname } from "@/model/abfragen";
 import { aendertEtwas, liesPartnerschaft, meldungZu, nurGeaenderteNamen, setzePartnerschaft, type Paarstand } from "@/model/partnerschaft";
@@ -40,10 +40,7 @@ function Formular({ familie, stand, onZu }: { familie: Familie } & Omit<Props, "
         <DialogDescription>{wert.stand && wert.stand !== "unverheiratet" ? "Trag ein, was du weißt, der Rest kann leer bleiben." : "Sind oder waren die beiden verheiratet?"}</DialogDescription>
         <form onSubmit={speichere} noValidate data-geaendert={wert.stand !== anfang.stand ? "" : undefined} className="grid gap-5">
           <PartnerschaftFelder familie={familie} wert={wert} onWert={setzeWert} />
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="lg" disabled={!wert.stand}>Speichern</Button>
-            <Button type="button" size="lg" variant="outline" onClick={onZu}>Abbrechen</Button>
-          </div>
+          <FensterKnoepfe wort="Speichern" gesperrt={!wert.stand} onAbbrechen={onZu} />
         </form>
       </DialogContent>
     </Dialog>

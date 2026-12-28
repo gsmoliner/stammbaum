@@ -150,6 +150,8 @@ export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr
         ereignisse: !paar.some((id) => lebend.has(id)) ? ereignisse(f.ereignisse)
           // Eine Hochzeit verrät etwas über beide.
           : paar.some((id) => baum.personen[id] && stufeFuer(baum.personen[id], regeln, jahr) === "name") ? []
+          // Ohne die Scheidung sähen Geschiedene weiter verheiratet aus; dann lieber gar nichts dazu.
+          : ereignis(f, "scheidung") ? []
           : nurTagUndOrt(ereignis(f, "heirat")),
       })];
     }),

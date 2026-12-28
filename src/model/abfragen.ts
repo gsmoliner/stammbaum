@@ -8,7 +8,7 @@ export const EREIGNIS_NAMEN: Record<EreignisArt, string> = {
   tod: "Tod",
   begraebnis: "Begräbnis",
   wohnort: "Wohnort",
-  heirat: "Heirat",
+  heirat: "Hochzeit",
   scheidung: "Scheidung",
   sonstiges: "Ereignis",
 };
