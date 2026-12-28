@@ -5,16 +5,16 @@ import { merkeBaumreiter } from "@/lib/baumreiter";
 import { useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 
-/** Über dem Stammbaum. Die ausgewählte Person geht beim Wechseln mit. */
+/** Über dem Stammbaum. Die Namen sagen, wie viel man sieht, von wenig nach viel. Die ausgewählte Person geht beim Wechseln mit. */
 export function Baumumschalter({ aktiv, personId, className }: { aktiv: Baumform | "ganz"; personId: string; className?: string }) {
   const schmal = useSchmal();
   // Zwischen Baum und Familie entscheidet am PC die gewählte Form, am Handy der Reiter.
   useEffect(() => merkeBaumreiter(aktiv === "baum" && !schmal ? "familie" : aktiv), [aktiv, schmal]);
   const person = `/baum/${personId}`;
   const ziele: { ansicht: Baumform | "ganz"; name: string; ziel: string }[] = [
-    { ansicht: "baum", name: "Baum", ziel: schmal ? `${person}?gross=1` : person },
     { ansicht: "familie", name: "Familie", ziel: person },
-    { ansicht: "ganz", name: "Ganzer Stammbaum", ziel: `/baum/alle?person=${personId}` },
+    { ansicht: "baum", name: "Verwandte", ziel: schmal ? `${person}?gross=1` : person },
+    { ansicht: "ganz", name: "Alle", ziel: `/baum/alle?person=${personId}` },
   ];
   return (
     <nav aria-label="Ansicht" className={cn("flex rounded-lg border border-input bg-card p-0.5 print:hidden", className)}>

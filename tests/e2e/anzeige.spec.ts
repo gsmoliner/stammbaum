@@ -178,7 +178,7 @@ for (const gemeldet of [6, 2]) {
   });
 }
 
-test("Startseite am Handy: ein Suchfeld, flache Stammperson, kurze Gedenktage, Reiter „Start“", async ({ page, isMobile }) => {
+test("Startseite am Handy: ein Suchfeld, flacher Beginn, kurze Gedenktage, Reiter „Start“", async ({ page, isMobile }) => {
   await page.clock.setFixedTime(new Date(2026, 5, 20, 12));
   await page.goto("./");
   const haupt = page.getByRole("main");
@@ -194,22 +194,34 @@ test("Startseite am Handy: ein Suchfeld, flache Stammperson, kurze Gedenktage, R
   if (isMobile) await expect(eintraege).toHaveCount(alle);
   if (!isMobile) {
     // Bild und Name führen zur Person, wie bei „Zuletzt angesehen“ daneben; dann ist es am engsten.
-    await haupt.getByRole("link", { name: /^\S*\s*Stammperson Friedrich Muster/ }).click();
+    await haupt.getByRole("link", { name: /Der Stammbaum beginnt bei Friedrich Muster/ }).click();
     await expect(page).toHaveURL(/person\/p_friedrich$/);
     await page.goto("./#/person/p_maria");
     await expect(haupt.getByRole("heading", { level: 1, name: /Maria/ })).toBeVisible();
     await menueLinks(page).getByRole("link", { name: "Startseite" }).click();
     await expect(haupt.getByRole("heading", { name: "Zuletzt angesehen" })).toBeVisible();
-    const oben = async (art: "link" | "button", name: string) => (await haupt.getByRole(art, { name }).filter({ visible: true }).boundingBox())!.y;
-    expect(await oben("link", "Stammbaum öffnen")).toBeCloseTo(await oben("button", "Stammperson ändern"), 0);
+    await expect(haupt.getByRole("link", { name: "Stammbaum öffnen" }).filter({ visible: true })).toBeVisible();
     return;
   }
   await page.goto("./#/person/p_maria");
   await page.getByRole("link", { name: "Start", exact: true }).click();
   await expect(haupt.getByRole("heading", { name: "Zuletzt angesehen" })).toBeVisible();
-  await expect(haupt.getByText("Stammperson", { exact: true }).filter({ visible: true })).toBeVisible();
-  await haupt.getByRole("button", { name: "Stammperson ändern" }).filter({ visible: true }).click();
-  await expect(page.getByRole("dialog", { name: "Stammperson wählen" })).toBeVisible();
+  await expect(haupt.getByText("Der Stammbaum beginnt bei", { exact: true }).filter({ visible: true })).toBeVisible();
+});
+
+test("Bei wem der Stammbaum beginnt, stellt man nur in den Einstellungen um", async ({ page }) => {
+  await page.goto("./#/einstellungen");
+  const haupt = page.getByRole("main");
+  await expect(haupt.getByText(/^Der Stammbaum beginnt bei Friedrich Muster\./)).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await haupt.getByRole("button", { name: "Andere Person wählen" }).click();
+  const dialog = page.getByRole("dialog", { name: "Person wählen" });
+  await dialog.getByRole("combobox").fill("Peter Muster");
+  await dialog.getByRole("option", { name: /Peter Muster/ }).first().click();
+  await expect(haupt.getByText(/^Der Stammbaum beginnt bei Peter Muster\./)).toBeVisible();
+  await page.goto("./");
+  await expect(haupt.getByRole("link", { name: /Der Stammbaum beginnt bei Peter Muster/ }).filter({ visible: true })).toBeVisible();
+  await expect(haupt.getByRole("button", { name: /ändern/ })).toHaveCount(0);
 });
 
 test("Personenkarte: leere Kästen unten, Zeitleiste ohne „mit 0 Jahren“", async ({ page, isMobile }) => {

@@ -159,7 +159,6 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
                     kasten={k}
                     person={baum.personen[k.personId]!}
                     seite={seiten.get(k.personId)}
-                    stamm={k.personId === stammId}
                     gewaehlt={gewaehlterKasten ? k === gewaehlterKasten : k.personId === ausgewaehlt.id}
                     gefunden={k.schluessel === gefunden}
                     onKlick={() => {

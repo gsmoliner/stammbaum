@@ -14,7 +14,7 @@ const TEXTE: Record<Ansicht, { pc: string[]; handy: string[] }> = {
     pc: [
       "Klick auf eine Person: Rechts steht mehr über sie, und mit den „+“ rundherum trägst du Verwandte ein.",
       "Mit gedrückter Maustaste verschiebst du den Stammbaum, mit dem Mausrad wird er größer oder kleiner.",
-      "Oben links wechselst du zwischen „Baum“, „Familie“ und „Ganzer Stammbaum“.",
+      "Oben links stellst du ein, wie viel du siehst: „Familie“, „Verwandte“ oder „Alle“.",
     ],
     handy: [
       "Tipp auf eine Person: Unten steht mehr über sie, und mit den „+“ rundherum trägst du Verwandte ein.",
@@ -22,8 +22,8 @@ const TEXTE: Record<Ansicht, { pc: string[]; handy: string[] }> = {
     ],
   },
   familie: {
-    pc: ["Klick auf jemanden, und er oder sie rückt in die Mitte.", "Über die gestrichelten Felder trägst du Fehlende ein.", "Oben links wechselst du zwischen „Baum“, „Familie“ und „Ganzer Stammbaum“."],
-    handy: ["Tipp auf jemanden, und er oder sie rückt in die Mitte.", "Über die gestrichelten Felder trägst du Fehlende ein.", "Oben wechselst du zwischen „Baum“, „Familie“ und „Ganzer Stammbaum“."],
+    pc: ["Klick auf jemanden, und er oder sie rückt in die Mitte.", "Über die gestrichelten Felder trägst du Fehlende ein.", "Oben links stellst du ein, wie viel du siehst: „Familie“, „Verwandte“ oder „Alle“."],
+    handy: ["Tipp auf jemanden, und er oder sie rückt in die Mitte.", "Über die gestrichelten Felder trägst du Fehlende ein.", "Oben stellst du ein, wie viel du siehst: „Familie“, „Verwandte“ oder „Alle“."],
   },
   person: {
     pc: [

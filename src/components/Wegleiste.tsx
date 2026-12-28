@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight, History, UserStar, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, History, UserRound, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { LetzteAenderung } from "@/components/LetzteAenderung";
@@ -8,9 +8,16 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { useFlach } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import { kurzName } from "@/model/abfragen";
+import type { Person } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
 import { imBaum, personAus, useWeg, zurueckZiel } from "@/stand/weg";
+
+/** Heißt im Nutzungsprotokoll weiter so, denn dort darf kein Name stehen. */
+const HEIMKNOPF = "Zur Stammperson";
+
+/** Vorgelesen wird der ganze Name, auf dem Knopf genügt der erste Vorname. */
+const heimtext = (p: Person) => ({ text: `Zurück zu ${kurzName(p)}`, vorname: p.vorname.split(" ")[0] || kurzName(p) });
 
 /** Wohin es von hier aus zurück und heim geht; ohne `start` ist noch niemand eingetragen. */
 function useWegziele() {
@@ -21,11 +28,11 @@ function useWegziele() {
   // Wer im Stammbaum unterwegs ist, bleibt im Stammbaum.
   const ziel = (id: string) => (imBaum(pathname) ? `/baum/${id}` : `/person/${id}`);
   // Wer schon dort ist, braucht den Knopf nicht.
-  const heim = start && pathname !== ziel(start) && pathname !== "/baum" ? { ziel: ziel(start), text: `Zur Stammperson ${kurzName(baum.personen[start]!)}` } : undefined;
+  const heim = start && pathname !== ziel(start) && pathname !== "/baum" ? { ziel: ziel(start), ...heimtext(baum.personen[start]!) } : undefined;
   return { baum, weg, pathname, zurueck: start ? zurueckZiel(baum, weg) : undefined, start, ziel, heim };
 }
 
-/** Am PC immer an derselben Stelle: zurück, die letzten Personen, heim zur Stammperson. Bei wenig Höhe übernimmt das `Seitenweg`. */
+/** Am PC immer an derselben Stelle: zurück, die letzten Personen, heim zu der Person, bei der der Stammbaum beginnt. Bei wenig Höhe übernimmt das `Seitenweg`. */
 export function Wegleiste() {
   const { letzteAenderung } = useStand();
   const flach = useFlach();
@@ -74,9 +81,10 @@ export function Wegleiste() {
           ))}
         </ol>
       )}
-      {heim && (
+      {/* Führt „Zurück“ schon dorthin, stünde links dasselbe noch einmal. */}
+      {heim && zurueck?.text !== heim.text && (
         <Button asChild variant="outline" className="ml-auto border-input bg-card schlank:h-9">
-          <Link to={heim.ziel} aria-label={heim.text}><UserStar aria-hidden="true" />Zur Stammperson</Link>
+          <Link to={heim.ziel} data-knopf={HEIMKNOPF} aria-label={heim.text} title={heim.text}>Zurück zu {heim.vorname}</Link>
         </Button>
       )}
     </nav>
@@ -105,9 +113,10 @@ export function Seitenweg() {
           <History aria-hidden="true" />
         </Button>
       )}
+      {/* Neben „Zurück“ ist nur Platz für „Zu Alois“. */}
       {heim && (
         <Button asChild variant="outline" className="ml-auto border-input bg-card px-2 has-[>svg]:px-2 schlank:h-9">
-          <Link to={heim.ziel} aria-label={heim.text} title={heim.text}><UserStar aria-hidden="true" className="xl:hidden" /><span className="max-xl:sr-only">Stammperson</span></Link>
+          <Link to={heim.ziel} data-knopf={HEIMKNOPF} aria-label={heim.text} title={heim.text}><UserRound aria-hidden="true" className="xl:hidden" /><span className="max-w-24 truncate max-xl:sr-only">Zu {heim.vorname}</span></Link>
         </Button>
       )}
       <Dialog open={offen} onOpenChange={setzeOffen}>
@@ -142,7 +151,7 @@ export function Handyweg({ suche }: { suche: (mitRueckweg: boolean) => ReactNode
           )}
           {heim && (
             <Button asChild variant="outline" size="icon" className="border-input bg-card">
-              <Link to={heim.ziel} aria-label={heim.text} title="Zur Stammperson"><UserStar aria-hidden="true" /></Link>
+              <Link to={heim.ziel} data-knopf={HEIMKNOPF} aria-label={heim.text} title={heim.text}><UserRound aria-hidden="true" /></Link>
             </Button>
           )}
         </nav>

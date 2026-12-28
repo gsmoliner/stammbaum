@@ -192,10 +192,10 @@ test("Kopf der Person: Schildchen führt zum Weg, Partnerin zur nächsten Person
   await page.goBack();
   await kopf.getByRole("link", { name: "Theresia Muster" }).click();
   await expect(kopf.getByRole("link", { name: "Großmutter von Friedrich" })).toBeVisible();
-  // Die Stammperson ist mit sich selbst nicht verwandt.
+  // Mit sich selbst ist niemand verwandt.
   await page.goto("./#/person/p_friedrich");
-  await expect(kopf.getByText("Stammperson", { exact: true }).filter({ visible: true })).toBeVisible();
-  await expect(kopf.getByRole("link", { name: "Stammperson" })).toHaveCount(0);
+  await expect(kopf.getByText("Hier beginnt der Stammbaum", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(kopf.getByRole("link", { name: "Hier beginnt der Stammbaum" })).toHaveCount(0);
   await expect(kopf.getByText("Heute", { exact: true })).toBeVisible();
 });
 
@@ -564,18 +564,17 @@ test("PC: Kopfzeile in einer Zeile, Zeichenerklärung klappt auf und bleibt geme
   await expect(main.getByTitle(/^Ausgewählt Peter Muster/)).toBeVisible();
   const oben = async (art: "link" | "button", name: string) => (await main.getByRole(art, { name, exact: true }).boundingBox())!.y;
   const knopf = main.getByRole("button", { name: "Zeichenerklärung" });
-  expect(Math.abs((await oben("link", "Ganzer Stammbaum")) - (await oben("button", "Zeichenerklärung")))).toBeLessThan(10);
+  expect(Math.abs((await oben("link", "Alle")) - (await oben("button", "Zeichenerklärung")))).toBeLessThan(10);
   const legende = main.getByRole("list", { name: "Zeichenerklärung" });
   await expect(legende).toBeHidden();
   await knopf.click();
   await expect(legende).toContainText("Von Peter Muster aus:");
-  await expect(legende).toContainText("Stammperson");
   await expect(legende).toContainText("alle anderen");
   await pruefeLesbarkeit(page);
   const grund = (id: string) => page.locator(`[data-person^="${id}"]`).first().evaluate((e) => getComputedStyle(e).backgroundColor);
   expect(await grund("p_peter")).not.toBe(await grund("p_friedrich"));
   // Im Baum ist sie ebenso offen, dort steht die ausgewählte Person in der Mitte.
-  await main.getByRole("link", { name: "Baum", exact: true }).click();
+  await main.getByRole("link", { name: "Verwandte", exact: true }).click();
   await expect(legende).toContainText("Von Peter Muster aus:");
   await page.reload();
   await expect(knopf).toHaveAttribute("aria-expanded", "true");
@@ -618,7 +617,7 @@ test("PC: Der grüne Name steht in allen drei Ansichten an derselben Stelle, wir
   const ansicht = page.getByRole("navigation", { name: "Ansicht" });
   const feld = main.locator("[data-baumleiste] span.bg-primary", { hasText: "Peter Muster" }).filter({ visible: true }).first();
   const links: number[] = [];
-  for (const name of ["Baum", "Familie", "Ganzer Stammbaum"]) {
+  for (const name of ["Familie", "Verwandte", "Alle"]) {
     await ansicht.getByRole("link", { name, exact: true }).click();
     await expect(ansicht.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
     links.push((await feld.boundingBox())!.x);
@@ -636,10 +635,10 @@ test("Ausgewählt ist eine Person, und sie geht beim Wechsel der Ansicht mit", a
   await page.goto("./#/baum/alle");
   const ansicht = page.getByRole("navigation", { name: "Ansicht" });
   const kasten = (id: string) => page.locator(`[data-person^="${id}"]`).first();
-  // Zu Beginn die Stammperson, mit Stern.
+  // Hervorgehoben ist nur, wer ausgewählt ist; zu Beginn die Person, bei der der Stammbaum beginnt.
   const auswahl = page.locator("[data-auswahl]").filter({ visible: true });
-  await expect(auswahl).toContainText(/^Stammperson Friedrich Muster/);
-  await expect(kasten("p_friedrich")).toContainText(", Stammperson");
+  await expect(auswahl).toContainText(/^Ausgewählt Friedrich Muster/);
+  await expect(page.getByRole("main")).not.toContainText("Stammperson");
   const lage = async () => (await kasten("p_friedrich").boundingBox())!;
   await kasten("p_karl").focus();
   const vorher = await lage();
@@ -655,8 +654,8 @@ test("Ausgewählt ist eine Person, und sie geht beim Wechsel der Ansicht mit", a
   // Der Umschalter rollt nicht weg.
   await page.addStyleTag({ content: "main { padding-bottom: 60rem }" });
   await expect.poll(() => page.evaluate(() => (window.scrollTo(0, 400), window.scrollY))).toBeGreaterThan(300);
-  await expect(ansicht.getByRole("link", { name: "Ganzer Stammbaum" })).toBeInViewport({ ratio: 1 });
-  await ansicht.getByRole("link", { name: "Ganzer Stammbaum" }).click();
+  await expect(ansicht.getByRole("link", { name: "Alle", exact: true })).toBeInViewport({ ratio: 1 });
+  await ansicht.getByRole("link", { name: "Alle", exact: true }).click();
   await expect(auswahl).toContainText(/^Ausgewählt Karl Muster/);
 });
 
@@ -729,6 +728,7 @@ test("zurückfinden: Knopf mit Namen, Filter, Rollposition und Spur", async ({ p
   await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Alle Personen");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   const weg = page.getByRole("navigation", { name: "Weg" }).filter({ visible: true });
+  const heim = weg.getByRole("link", { name: "Zurück zu Friedrich Muster" });
   await weg.getByRole("button", { name: "Zurück zu „Alle Personen“" }).click();
   await expect(page.getByLabel("Nachname")).toHaveValue("Muster");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(vorher);
@@ -744,12 +744,17 @@ test("zurückfinden: Knopf mit Namen, Filter, Rollposition und Spur", async ({ p
   }
   if (!isMobile) {
     // Dort angekommen, täte der Knopf nichts.
-    await expect(weg.getByRole("link", { name: /^Zur Stammperson/ })).toHaveCount(0);
+    await expect(heim).toHaveCount(0);
     await page.goBack();
+    // Von Friedrich kommend, steht links schon „Zurück zu Friedrich Muster“.
+    await expect(weg.getByRole("button", { name: "Zurück zu Friedrich Muster" })).toBeVisible();
+    await expect(heim).toHaveCount(0);
+    await page.getByRole("link", { name: /Gertrude Muster/ }).filter({ visible: true }).last().click();
+    await expect(heim).toHaveText("Zurück zu Friedrich");
   }
-  await weg.getByRole("link", { name: /^Zur Stammperson/ }).click();
+  await heim.click();
   await expect(page.getByRole("heading", { level: 1, name: "Friedrich Muster" })).toBeVisible();
-  await expect(weg.getByRole("link", { name: /^Zur Stammperson/ })).toHaveCount(0);
+  await expect(heim).toHaveCount(0);
   await expect(weg.getByRole("button", { name: /^Zurück zu / })).toBeVisible();
 });
 
@@ -799,7 +804,7 @@ test("Handy: Familienansicht, Antippen rückt in die Mitte, großer Baum im Voll
   await expect(page.getByRole("button", { name: /Geschwister$/ })).toHaveAttribute("aria-expanded", "true");
 
   const ansicht = page.getByRole("navigation", { name: "Ansicht" });
-  await ansicht.getByRole("link", { name: "Baum", exact: true }).click();
+  await ansicht.getByRole("link", { name: "Verwandte", exact: true }).click();
   const flaeche = page.getByRole("group", { name: /^Stammbaum, mit/ });
   await expect(flaeche).toBeVisible();
   const { width, height } = page.viewportSize()!;
@@ -1356,7 +1361,7 @@ test("Familienbuch: Umfang wählen, Deckblatt für sich, Einzelperson ohne Deckb
 test("Handy: zum ganzen Stammbaum aus der Familie und über „Mehr“, von dort zum Poster", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Am Computer steht der Knopf über dem Stammbaum");
   await page.goto("./#/baum/p_friedrich");
-  await page.getByRole("link", { name: "Ganzer Stammbaum" }).click();
+  await page.getByRole("navigation", { name: "Ansicht" }).getByRole("link", { name: "Alle", exact: true }).click();
   const bild = page.getByRole("group", { name: /^Ganzer Stammbaum/ });
   // Ohne Rollen ganz zu sehen.
   await expect(bild).toBeInViewport({ ratio: 0.95 });
@@ -1430,7 +1435,7 @@ test("Handy: Reiter „Baum“ mit Umschalter, die letzte Ansicht bleibt gemerkt
   await page.goto("./#/baum/p_karl");
   const reiter = page.getByRole("navigation", { name: "Hauptmenü" });
   const ansicht = page.getByRole("navigation", { name: "Ansicht" });
-  await ansicht.getByRole("link", { name: "Ganzer Stammbaum" }).click();
+  await ansicht.getByRole("link", { name: "Alle", exact: true }).click();
   await expect(page.locator('[data-person="p_karl"]')).toBeInViewport();
   await pruefeLesbarkeit(page);
   await page.getByRole("link", { name: "Start", exact: true }).click();
@@ -1442,7 +1447,7 @@ test("Handy: Reiter „Baum“ mit Umschalter, die letzte Ansicht bleibt gemerkt
   await page.getByRole("link", { name: "Start", exact: true }).click();
   await reiter.getByRole("link", { name: "Baum", exact: true }).click();
   await expect(ansicht.getByRole("link", { name: "Familie" })).toHaveAttribute("aria-current", "page");
-  await ansicht.getByRole("link", { name: "Baum", exact: true }).click();
+  await ansicht.getByRole("link", { name: "Verwandte", exact: true }).click();
   await page.getByRole("link", { name: "Start", exact: true }).click();
   await reiter.getByRole("link", { name: "Baum", exact: true }).click();
   await expect(page.getByRole("group", { name: /^Stammbaum, mit/ })).toBeVisible();
@@ -1452,7 +1457,7 @@ test("PC: Stammbaum umschalten, die Form bleibt gemerkt, Geschwister stehen nebe
   test.skip(isMobile, "am Handy hat jede Ansicht ihre Adresse");
   await page.goto("./#/baum/p_peter");
   const ansicht = page.getByRole("navigation", { name: "Ansicht" });
-  await expect(ansicht.getByRole("link", { name: "Baum", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(ansicht.getByRole("link", { name: "Verwandte", exact: true })).toHaveAttribute("aria-current", "page");
   await ansicht.getByRole("link", { name: "Familie" }).click();
   await expect(ansicht.getByRole("link", { name: "Familie" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Peter Muster" })).toBeVisible();
@@ -1463,13 +1468,13 @@ test("PC: Stammbaum umschalten, die Form bleibt gemerkt, Geschwister stehen nebe
   await pruefeLesbarkeit(page);
   await page.goto("./#/baum/p_karl");
   await expect(ansicht.getByRole("link", { name: "Familie" })).toHaveAttribute("aria-current", "page");
-  await ansicht.getByRole("link", { name: "Ganzer Stammbaum" }).click();
+  await ansicht.getByRole("link", { name: "Alle", exact: true }).click();
   await expect(page.locator('[data-person="p_karl"]')).toBeInViewport();
   const menue = page.getByRole("navigation", { name: "Hauptmenü" }).filter({ visible: true });
   await menue.getByRole("link", { name: "Startseite" }).click();
   await menue.getByRole("link", { name: "Stammbaum", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Ganzer Stammbaum" })).toBeVisible();
-  await ansicht.getByRole("link", { name: "Baum", exact: true }).click();
+  await ansicht.getByRole("link", { name: "Verwandte", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^Stammbaum von/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Drucken" })).toBeVisible();
 });
@@ -1544,7 +1549,7 @@ test("Suchfeld auf der Startseite: Vorschläge beim Hineinklicken, Esc schließt
   // Acht Personen und „Alle Personen anzeigen“.
   await expect(treffer).toHaveCount(9);
   await expect(treffer.first()).toContainText("Ignaz Muster");
-  await expect(treffer.filter({ hasText: "Stammperson" })).toHaveCount(1);
+  await expect(treffer.filter({ hasText: "Hier beginnt der Stammbaum" })).toHaveCount(1);
   await pruefeLesbarkeit(page);
   if (!isMobile) {
     // Die Liste liegt über der Seite, ein Klick darunter geht deshalb nicht daneben.
@@ -1566,18 +1571,18 @@ test("Suchfeld auf der Startseite: Vorschläge beim Hineinklicken, Esc schließt
   await expect(page.getByRole("heading", { level: 1, name: /Rosa/ })).toBeVisible();
 });
 
-test("Wie verwandt?: zuerst die Stammperson, die schon gewählte wird nicht noch einmal vorgeschlagen", async ({ page }) => {
+test("Wie verwandt?: zuerst die Person, bei der der Stammbaum beginnt, die schon gewählte wird nicht noch einmal vorgeschlagen", async ({ page }) => {
   await page.goto("./#/person/p_ignaz");
   await expect(page.getByRole("heading", { level: 1, name: /Ignaz Muster/ })).toBeVisible();
   await page.goto("./#/verwandt");
   await page.getByRole("button", { name: /^Erste Person/ }).click();
   const treffer = page.getByRole("dialog").getByRole("option");
   await expect(treffer).toHaveCount(9);
-  await expect(treffer.first()).toContainText("Stammperson");
+  await expect(treffer.first()).toContainText("Hier beginnt der Stammbaum");
   await page.getByRole("dialog").getByRole("combobox").press("Enter");
   await page.getByRole("button", { name: /^Zweite Person/ }).click();
   await expect(treffer.first()).toContainText("Ignaz Muster");
-  await expect(treffer.filter({ hasText: "Stammperson" })).toHaveCount(0);
+  await expect(treffer.filter({ hasText: "Hier beginnt der Stammbaum" })).toHaveCount(0);
 });
 
 test("Familie in Zahlen: Älteste, Vornamen, Alter und Geschwister, mit Weg zur Person", async ({ page, isMobile }) => {
