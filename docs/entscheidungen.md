@@ -314,3 +314,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-28 | „Falsch zugeordnet?“ statt „Verbindung lösen“, mit Rückfrage bei Paaren | Der alte Name klang nach Scheidung, trennte aber die Verknüpfung. |
 | 2026-12-28 | „Getrennt“ ohne Heirat gibt es nicht, „Nicht verheiratet“ wird nicht gespeichert | Beides bräuchte ein neues Datenformat; bis dahin passt es in die Notiz. |
 | 2026-12-28 | Leere Felder löschen weder Heirat noch Tod | „Verheiratet“ oder „verstorben“ ist auch ohne Datum eine Angabe. Entfernt wird nur ausdrücklich. |
+| 2026-12-28 | „Verstorben“ ist ein Häkchen, das Sterbedatum kommt erst danach | Vom Verwalter freigegeben. Ein leeres Datumsfeld sagt nicht, ob jemand lebt oder nur das Datum fehlt. |
+| 2026-12-28 | Gäste haken an, von wem jemand geschieden ist, statt den Namen zu tippen | Vom Verwalter freigegeben. Damit ist klar, welche Ehe gemeint ist, und niemand wird doppelt eingetragen. |

@@ -68,7 +68,7 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
     [anfang, anfrage, antwort],
   );
   const [ziele, setzeZiele] = useState<Record<string, string>>({});
-  const zielVon = (personId: string, v: Vorschlag) => (v.art === "feld" ? undefined : (ziele[`${personId} ${(v.art === "name" && v.zu) || v.id}`] ?? v.ziele[0]?.wert));
+  const zielVon = (personId: string, v: Vorschlag) => (v.art === "feld" ? undefined : (ziele[`${personId} ${((v.art === "name" || v.art === "scheidung") && v.zu) || v.id}`] ?? v.ziele[0]?.wert));
   // Ein Gast sieht den Stammbaum und hat die Lücke angetippt. Gibt es niemand Ähnlichen, genügt ein Klick zum Übernehmen.
   const fuelltLuecke = (v: Vorschlag & { art: "nochJemand" }) => !!anfrage.vorschlag && !v.aehnliche.length && !v.wer.vertraulich && !!v.ziele[0]?.wert.startsWith("neu");
   // Vorgewählt ist nur, was eine Lücke füllt. Ein neues Kind neben vorhandenen könnte doppelt sein.
@@ -77,7 +77,7 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
       new Set(
         teile.flatMap(({ person, inhalt, liste }) => [
           ...liste
-            .filter((v) => v.art === "nochJemand" ? fuelltLuecke(v) : !(v.art !== "feld" && !v.ziele.length) && !jetzigerWert(anfang, person, { vorschlag: v, ziel: v.art === "feld" ? undefined : v.ziele[0]!.wert }) && !(v.art !== "feld" && v.ziele.length > 1 && v.ziele[0]!.wert.startsWith("neu")) && !(v.art === "name" && !v.zu && v.ziele.length > 1))
+            .filter((v) => v.art === "nochJemand" ? fuelltLuecke(v) : !(v.art !== "feld" && !v.ziele.length) && !jetzigerWert(anfang, person, { vorschlag: v, ziel: v.art === "feld" ? undefined : v.ziele[0]!.wert }) && !(v.art !== "feld" && v.ziele.length > 1 && v.ziele[0]!.wert.startsWith("neu")) && !(v.art === "name" && !v.zu && v.ziele.length > 1) && !(v.art === "scheidung" && v.unklar))
             .map((v) => `${person.id} ${v.id}`),
           ...inhalt.fotos.map((f) => `${person.id} ${f}`),
         ]),
@@ -96,7 +96,7 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
   };
   // Wen es noch nicht gibt, der bekommt auch keinen Namen: nur zusammen mit der Hochzeit.
   const brauchtHochzeit = (personId: string, v: Vorschlag) =>
-    v.art === "name" && v.wessen === "partner" && !!v.zu && zielVon(personId, v) === "neu" && !an.has(`${personId} ${v.zu}`);
+    ((v.art === "name" && v.wessen === "partner") || v.art === "scheidung") && !!v.zu && zielVon(personId, v) === "neu" && !an.has(`${personId} ${v.zu}`);
   const gewaehlteVon = (personId: string, liste: Vorschlag[]) => liste.filter((v) => an.has(`${personId} ${v.id}`) && !brauchtHochzeit(personId, v));
   const bilderVon = (inhalt: Personenantwort) => bilder.filter((b) => inhalt.fotos.includes(b.id));
   const anzahl = teile.reduce(
@@ -267,7 +267,7 @@ function Zeile({ vorschlag, person, an, brauchtHochzeit, ziel, onAn, onZiel, sic
       {vorschlag.art === "nochJemand" && <Dazu wer={vorschlag.wer} aehnliche={vorschlag.aehnliche} />}
       {unmoeglich && <p className="mt-2 ml-8 font-medium">{vorschlag.art === "name" ? "Dazu ist keine Hochzeit eingetragen." : "Es sind schon zwei Eltern eingetragen."} Übernehmen lässt sich das so nicht.</p>}
       {brauchtHochzeit && <p className="mt-1 ml-8 text-muted-foreground">Geht nur zusammen mit der Hochzeit darüber.</p>}
-      {vorschlag.art !== "feld" && !(vorschlag.art === "name" && vorschlag.zu) && vorschlag.ziele.length > 1 && (
+      {vorschlag.art !== "feld" && !((vorschlag.art === "name" || vorschlag.art === "scheidung") && vorschlag.zu) && vorschlag.ziele.length > 1 && (
         <div className="mt-2 ml-8">
           <NativeSelect aria-label={`${titel} ${neu} eintragen bei`} value={ziel} onChange={(e) => onZiel(e.target.value)}>
             {vorschlag.ziele.map((z) => <NativeSelectOption key={z.wert} value={z.wert}>{z.name}</NativeSelectOption>)}

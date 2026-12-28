@@ -53,6 +53,8 @@ export interface Punkt {
   foto?: { id: string; imBrief: string };
   /** Geht nur zusammen mit diesen anderen. */
   braucht: string[];
+  /** Mehrere Stellen kommen in Frage; der Eigentümer wählt. */
+  unklar?: true;
   /** So nicht einzutragen, etwa bei einem dritten Elternteil. */
   unmoeglich?: true;
 }
@@ -84,7 +86,7 @@ const REIHE = ["elternteil", "partner", "geschwister", "kind"];
 /** Zuerst, woran anderes hängt. */
 function rang(v: Vorschlag): number {
   if (v.art === "ehe") return 0;
-  if (v.art === "name") return 1;
+  if (v.art === "name" || v.art === "scheidung") return 1;
   return v.art === "nochJemand" ? 2 + REIHE.indexOf(ROLLEN[v.wer.rolle].art) : v.art === "kind" ? 6 : 7;
 }
 
@@ -119,17 +121,18 @@ export function laufe(echt: Stammbaum, sendungen: Sendung[], { gleich = {}, wahl
       const { titel, neu } = beschreibe(v);
       Object.assign(p, { titel, text: neu });
       const person = stand.personen[personId]!;
-      const ehe = v.art === "name" && v.zu ? eheZu.get(v.zu) : undefined;
+      const ehe = (v.art === "name" || v.art === "scheidung") && v.zu ? eheZu.get(v.zu) : undefined;
       if (v.art !== "feld") {
         p.ziele = ehe ? [] : v.ziele;
         p.ziel = ehe ? ehe.familieId : (wahl[p.id] ?? v.ziele[0]?.wert);
         if (ehe?.neu) p.braucht.push(ehe.punkt);
         if (!p.ziel) p.unmoeglich = true;
+        if (v.art === "scheidung" && v.unklar) p.unklar = true;
       }
       const [weg = "", rest = ""] = p.ziel?.split(":") ?? [];
       const legtAn = v.art === "nochJemand" ? weg.startsWith("neu") : (v.art === "ehe" || v.art === "kind") && weg === "neu";
       // An einer Familie oder Person, die selbst erst dazukommt.
-      for (const id of [rest, v.art === "ehe" || v.art === "name" ? p.ziel : undefined]) if (id && durch.has(id)) p.braucht.push(durch.get(id)!);
+      for (const id of [rest, v.art === "ehe" || v.art === "name" || v.art === "scheidung" ? p.ziel : undefined]) if (id && durch.has(id)) p.braucht.push(durch.get(id)!);
       if (v.art === "nochJemand") {
         // Eine zweite Mutter kann stimmen, gehört aber angesehen, auch wenn sie ganz anders heißt.
         const { art, geschlecht } = ROLLEN[v.wer.rolle];
@@ -244,7 +247,7 @@ function festeKennungen(vorher: Stammbaum, nachher: Stammbaum, personId: string,
 }
 
 /** Ein Klick soll nur übernehmen, was nichts ersetzt und niemanden doppelt einträgt. */
-export const vorgewaehlt = (p: Punkt) => !p.unmoeglich && !p.aehnliche.length && p.art !== "geaendert" && p.art !== "nachricht";
+export const vorgewaehlt = (p: Punkt) => !p.unmoeglich && !p.unklar && !p.aehnliche.length && p.art !== "geaendert" && p.art !== "nachricht";
 
 /** Ohne die Person, an der sie hängt, geht eine Angabe nicht. */
 export function moegliche(punkte: Punkt[], an: ReadonlySet<string>): Set<string> {

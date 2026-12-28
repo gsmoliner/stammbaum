@@ -2,7 +2,7 @@ import { elternVon, ereignis, familienVon, geschwisterVon, kinderVon, kurzName, 
 import { moeglicheVerwandte, neuePerson, speicherePerson, verknuepfe, verknuepfeGeschwister, type Urheber } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { alleNachnamen } from "@/model/namen";
-import { trageEin, type Ziel } from "@/model/ergaenzung";
+import { trageEin, trageSicherEin, type Ziel } from "@/model/ergaenzung";
 import { abstand, gleicherVorname, vereinfache } from "@/model/suche";
 import type { EreignisArt, Geschlecht, Person, Stammbaum } from "@/model/typen";
 
@@ -28,6 +28,8 @@ export interface NochJemand {
   nachname: string;
   geburt: string;
   tod: string;
+  /** Auch ohne Datum; fehlt bei Briefen aus früheren Fassungen. */
+  verstorben?: true;
   /** Woher man es weiß. */
   quelle: string;
   /** Kind aus einer anderen Beziehung. */
@@ -42,7 +44,7 @@ export const LEERE_PERSON: NochJemand = { rolle: "bruder", vorname: "", nachname
 
 export const LAENGSTES_VERTRAULICHES = 2000;
 
-export const nochJemandDa = (n: NochJemand) => [n.vorname, n.nachname, n.geburt, n.tod, n.quelle, n.vertraulich].some((t) => t.trim());
+export const nochJemandDa = (n: NochJemand) => [n.vorname, n.nachname, n.geburt, n.tod, n.quelle, n.vertraulich].some((t) => t.trim()) || !!n.verstorben;
 
 /** Kommt von außen, daher nur Bekanntes übernehmen. */
 export function liesNochJemand(o: Record<string, unknown>, text: (w: unknown, n?: number) => string): NochJemand | undefined {
@@ -53,6 +55,7 @@ export function liesNochJemand(o: Record<string, unknown>, text: (w: unknown, n?
     nachname: text(o.nachname),
     geburt: text(o.geburt),
     tod: text(o.tod),
+    ...(o.verstorben === true && { verstorben: true }),
     quelle: text(o.quelle),
     andere: o.andere === true,
     vertraulich: text(o.vertraulich, LAENGSTES_VERTRAULICHES),
@@ -142,9 +145,10 @@ export function uebernimmNochJemand(baum: Stammbaum, personId: string, n: NochJe
     ereignis(p, was)?.datum ? p.ereignisse : trageEin(p.ereignisse, was, { datum: leseDatum(text) });
   const ergaenze = (p: Person): Person => {
     const geboren = { ...p, ereignisse: luecke(p, "geburt", n.geburt) };
+    const gestorben = luecke(geboren, "tod", n.tod);
     return {
       ...geboren,
-      ereignisse: luecke(geboren, "tod", n.tod),
+      ereignisse: n.verstorben && !ereignis(p, "begraebnis") ? trageSicherEin(gestorben, "tod") : gestorben,
       ...(vertraulich && { vertraulich: [p.vertraulich, vertraulich].filter(Boolean).join("\n\n") }),
     };
   };

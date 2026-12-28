@@ -8,7 +8,7 @@ export const BESCHRIFTUNGEN: ReadonlySet<string> = new Set([
   "Datum der Hochzeit", "Ort der Hochzeit", "Datum der Scheidung", "Ort der Scheidung", "Geschieden von", "Beruf", "Religion", "Hobby", "Ausbildung", "Vulgoname (Hofname)", "Vulgoname (Hof)", "Vermögen", "Vertrauliche Notiz",
   "Notiz zur Familie", "Neuer Nachname", "Rufname", "Paten", "Todesursache", "Beruf von", "Beruf bis", "Anlass", "Link", "Bezeichnung", "Titel", "Art", "Weitere Namen", "Von", "Bis", "Hofname", "Lage", "Besitz", "Quelle", "Woher", "Umfang", "Generationen",
   "Geschichte und Notizen", "Wie übernommen?", "Wie sicher?", "Kurzer Hinweis", "Aufgenommen", "Dein Name", "Woher weißt du das?", "Woher weißt du das? (freiwillig)", "Vertraulich dazu",
-  "Falls verstorben, wann?", "Sind oder waren die beiden verheiratet?", "Dein Nachname danach", "Dein Nachname nach der Heirat", "Wie soll der Stammbaum heißen?", "Name des Stammbaums",
+  "Verstorben", "Inzwischen geschieden", "Geschieden von (Vorname)", "Geschieden von (Nachname)", "Sind oder waren die beiden verheiratet?", "Dein Nachname danach", "Dein Nachname nach der Heirat", "Wie soll der Stammbaum heißen?", "Name des Stammbaums",
   "Name suchen", "Eintragen als", "Verhältnis zum Kind", "Anderer Elternteil", "Schon eingetragenes Paar", "Getrennt", "Was könnte einfacher oder besser sein?", "Code des Briefkastens",
   "Neue Frage", "Datei", "Fotos auswählen", "Zeitraum", "Aufteilung", "Papier", "Schrift", "Alter", "Gerät", "Wer steht im Baum?", "Bei wem soll der Stammbaum beginnen?",
   "Gäste dürfen es im Familien-Link sehen", "Gäste mit dem Familien-Link sehen diese Person", "Gäste können Ergänzungen vorschlagen", "Auf diesem Gerät merken", "Auf diesem Gerät ohne Internet öffnen",

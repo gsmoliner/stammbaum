@@ -8,6 +8,7 @@ import { HeiratFragen } from "@/components/HeiratAngaben";
 import { GeschlechtWahl } from "@/components/PersonHinzufuegen";
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import { TitelAendern } from "@/components/TitelAendern";
+import { VerstorbenFelder } from "@/components/VerstorbenFelder";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -337,7 +338,7 @@ function Felder({ platz, entwurf, onEntwurf, fehler, sofort }: FelderProps) {
           </div>
         )}
         <DatumFeld beschriftung="Geburtsdatum" wert={entwurf.geburt ?? ""} onWert={(geburt) => setze({ geburt })} />
-        {platz.mitTod && <DatumFeld beschriftung="Falls verstorben, wann?" wert={entwurf.tod ?? ""} onWert={(tod) => setze({ tod })} />}
+        {platz.mitTod && <VerstorbenFelder verstorben={!!entwurf.verstorben} tod={entwurf.tod ?? ""} onWert={setze} className="sm:pt-7" />}
       </div>
     </>
   );

@@ -6,7 +6,9 @@ import { EigeneBeitraege } from "@/components/EigeneBeitraege";
 import { Fotowahl, type Bilder } from "@/components/Fotowahl";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { NochJemandFelder } from "@/components/NochJemandFelder";
+import { ScheidungFelder, ScheidungVonBekannten } from "@/components/ScheidungFelder";
 import { Textfeld } from "@/components/Textfeld";
+import { Haken } from "@/components/VerstorbenFelder";
 import { Zeilen } from "@/components/Zeilen";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -16,8 +18,8 @@ import { HeiratsnameFeld } from "@/components/HeiratsnameFeld";
 import type { Schlitz } from "@/lib/paket";
 import { neuesGeheimnis } from "@/lib/umschlag";
 import { schickeVorschlag, useAbsender, vorschlagsfehler } from "@/lib/vorschlag";
-import { kurzName } from "@/model/abfragen";
-import { ausgefuellt, bisher, FELDER, HOECHSTENS_FOTOS, HOECHSTENS_FOTOS_GAST, leereAntwort, LEERE_ZEILE, type Feld, type Personenantwort } from "@/model/ergaenzung";
+import { ereignis, familienVon, kurzName, partnerIn } from "@/model/abfragen";
+import { ausgefuellt, bisher, FELDER, HOECHSTENS_FOTOS, JA, HOECHSTENS_FOTOS_GAST, leereAntwort, LEERE_ZEILE, type Feld, type Personenantwort } from "@/model/ergaenzung";
 import { LEERE_PERSON, nochJemandDa } from "@/model/nochjemand";
 import type { Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
@@ -26,8 +28,9 @@ import { useStand } from "@/stand/kontext";
 const TEILE = {
   name: { titel: "Name", felder: ["vorname", "nachname", "geburtsname"] },
   geburt: { titel: "Geburt", felder: ["geburtsdatum", "geburtsort"] },
-  tod: { titel: "Tod", felder: ["sterbedatum", "sterbeort"] },
+  tod: { titel: "Tod", felder: ["verstorben", "sterbedatum", "sterbeort"] },
   hochzeit: { titel: "Hochzeit", felder: [] },
+  scheidung: { titel: "Scheidung", felder: [] },
   kinder: { titel: "Kinder", felder: [] },
   nochJemand: { titel: "Fehlende Person", felder: [] },
   beruf: { titel: "Beruf", felder: ["beruf", "ausbildung"] },
@@ -93,8 +96,15 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
   const { angaben, offen } = entwurf;
   const aendere = (neu: Partial<Personenantwort>) => setzeEntwurf((e) => ({ ...e, angaben: { ...e.angaben, ...neu } }));
   const hoechstens = mitbau ? HOECHSTENS_FOTOS : HOECHSTENS_FOTOS_GAST;
+  const paare = familienVon(baum, person).flatMap((f) => {
+    const partner = partnerIn(baum, f, person);
+    return partner && !ereignis(f, "scheidung") ? [{ familieId: f.id, vorname: partner.vorname, nachname: partner.nachname, name: kurzName(partner) }] : [];
+  });
+  // Scheidungen von schon Eingetragenen haben ihren eigenen Teil.
+  const hochzeiten = angaben.ehen.filter((e) => !e.familieId);
+  const scheidungen = angaben.ehen.filter((e) => e.familieId);
   // Beim Mitbauen steht für Kinder „+“ im Stammbaum und hier „Fehlende Person“.
-  const teile = (Object.keys(TEILE) as Teil[]).filter((t) => (t !== "tod" || person.id !== ich) && (t !== "kinder" || !mitbau));
+  const teile = (Object.keys(TEILE) as Teil[]).filter((t) => (t !== "tod" || person.id !== ich) && (t !== "kinder" || !mitbau) && (t !== "scheidung" || paare.length > 0));
   const schalte = (teil: Teil) =>
     setzeEntwurf((e) => {
       if (e.offen.includes(teil)) return { ...e, offen: e.offen.filter((t) => t !== teil) };
@@ -104,7 +114,7 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
         offen: [...e.offen, teil],
         angaben: {
           ...a,
-          ...(teil === "hochzeit" && !a.ehen.length && { ehen: [LEERE_ZEILE] }),
+          ...(teil === "hochzeit" && !a.ehen.some((z) => !z.familieId) && { ehen: [...a.ehen, LEERE_ZEILE] }),
           ...(teil === "kinder" && !a.kinder.length && { kinder: [LEERE_ZEILE] }),
           ...(teil === "nochJemand" && !a.nochJemand.length && { nochJemand: [LEERE_PERSON] }),
         },
@@ -117,7 +127,7 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
     return {
       ...leereAntwort(),
       felder: Object.fromEntries(felder.flatMap((f) => (angaben.felder[f]?.trim() ? [[f, angaben.felder[f]]] : []))),
-      ehen: offen.includes("hochzeit") ? angaben.ehen.filter(ausgefuellt) : [],
+      ehen: [...(offen.includes("hochzeit") ? hochzeiten.filter(ausgefuellt) : []), ...(offen.includes("scheidung") ? scheidungen : [])],
       kinder: offen.includes("kinder") ? angaben.kinder.filter(ausgefuellt) : [],
       nochJemand: offen.includes("nochJemand") ? angaben.nochJemand.filter(nochJemandDa) : [],
       fotos: offen.includes("fotos") ? angaben.fotos : [],
@@ -165,6 +175,14 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
     const jetzt = bisher(person, f);
     const setze = (w: string) => aendere({ felder: { ...angaben.felder, [f]: w } });
     const wert = angaben.felder[f] ?? "";
+    if (f === "verstorben") {
+      return jetzt ? null : (
+        <div key={f} className="sm:col-span-2">
+          <Haken beschriftung={FELDER[f]} an={wert === JA} onAn={(ja) => setze(ja ? JA : "")} />
+          <p className="text-muted-foreground">Das genügt auch ohne Datum.</p>
+        </div>
+      );
+    }
     if (f === "geschichte") {
       return (
         <div key={f} className="grid gap-1.5 sm:col-span-2">
@@ -206,14 +224,17 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
         {teile.filter((t) => offen.includes(t)).map((t) => (
           <section key={t} aria-label={TEILE[t].titel} className="rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
             {t === "hochzeit" ? (
-              <Zeilen titel="Hochzeit" einzeln="Partnerin oder Partner" datum="Datum der Hochzeit" ort="Ort der Hochzeit" knopf="Hochzeit eintragen" zeilen={angaben.ehen} onZeilen={(ehen) => aendere({ ehen })}
+              <Zeilen titel="Hochzeit" einzeln="Partnerin oder Partner" datum="Datum der Hochzeit" ort="Ort der Hochzeit" knopf="Hochzeit eintragen" zeilen={hochzeiten} onZeilen={(neu) => aendere({ ehen: [...neu, ...scheidungen] })}
                 danach={(z, setzeZeile) => (
                   <>
+                    <ScheidungFelder beschriftung="Inzwischen geschieden" wert={z} onWert={setzeZeile} />
                     <HeiratsnameFeld beschriftung={`Nachname von ${person.vorname || name} danach`} eigener={person.nachname} anderer={z.nachname} wert={z.nameDanach ?? ""} onWert={(nameDanach) => setzeZeile({ nameDanach })} />
                     <HeiratsnameFeld beschriftung={`Nachname von ${z.vorname.trim() || "Partnerin oder Partner"} danach`} eigener={z.nachname} anderer={person.nachname} wert={z.partnerDanach ?? ""} onWert={(partnerDanach) => setzeZeile({ partnerDanach })} />
                   </>
                 )}
               />
+            ) : t === "scheidung" ? (
+              <ScheidungVonBekannten paare={paare} ehen={scheidungen} onEhen={(neu) => aendere({ ehen: [...hochzeiten, ...neu] })} />
             ) : t === "kinder" ? (
               <Zeilen titel="Kinder" einzeln="Kind" datum="Geburtsdatum" ort="Geburtsort" knopf="Kind eintragen" zeilen={angaben.kinder} onZeilen={(kinder) => aendere({ kinder })} />
             ) : t === "nochJemand" ? (

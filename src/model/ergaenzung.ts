@@ -12,6 +12,8 @@ export const FELDER = {
   geburtsname: "Geburtsname",
   geburtsdatum: "Geburtsdatum",
   geburtsort: "Geburtsort",
+  /** Einziger Wert: `JA`. Für „verstorben, Datum unbekannt“. */
+  verstorben: "Verstorben",
   sterbedatum: "Sterbedatum",
   sterbeort: "Sterbeort",
   wohnort: "Wohnort",
@@ -20,6 +22,8 @@ export const FELDER = {
   geschichte: "Lebensgeschichte",
 } as const;
 export type Feld = keyof typeof FELDER;
+
+export const JA = "ja";
 
 /** Was ein Verwandter zu sehen bekommt: Namen und Fragen, aber nichts, was schon im Stammbaum steht. */
 export interface Formular {
@@ -41,6 +45,8 @@ export interface Formularperson {
   kinder: boolean;
   /** Fehlende Verwandte vorschlagen; fehlt bei Links aus früheren Fassungen. */
   nochJemand?: true;
+  /** Nach einer Scheidung fragen, weil es die Frage nach der Hochzeit nicht gibt; fehlt bei Links aus früheren Fassungen. */
+  scheidung?: true;
   /** Die Hochzeit ist eingetragen, der Name danach nicht; fehlt bei Links aus früheren Fassungen. */
   nameDanach?: true;
 }
@@ -57,6 +63,12 @@ export interface Ehe {
   /** Nachname der gefragten Person nach dieser Hochzeit, oder `NAME_BLIEB`; leer oder fehlend heißt nicht bekannt. */
   nameDanach?: string;
   partnerDanach?: string;
+  /** Gilt auch ohne Datum und Ort. Ohne Angaben zur Hochzeit ist nur die Scheidung gemeint. */
+  geschieden?: true;
+  scheidungsdatum?: string;
+  scheidungsort?: string;
+  /** Von wem, wenn jemand die Partnerschaft im Stammbaum gewählt hat. */
+  familieId?: string;
 }
 
 export const LEERE_ZEILE: Ehe = { vorname: "", nachname: "", geschlecht: "u", datum: "", ort: "" };
@@ -112,6 +124,7 @@ export function bisher(p: Person, feld: Feld): string | undefined {
     case "geburtsname": return geburtsname(p);
     case "geburtsdatum": return datum("geburt");
     case "geburtsort": return ereignis(p, "geburt")?.ort;
+    case "verstorben": return ereignis(p, "tod") || ereignis(p, "begraebnis") ? JA : undefined;
     case "sterbedatum": return datum("tod");
     case "sterbeort": return ereignis(p, "tod")?.ort;
     case "wohnort": return ereignis(p, "wohnort")?.ort;
@@ -136,19 +149,24 @@ export function fragenAn(baum: Stammbaum, person: Person, wer?: string): Formula
   const felder = (Object.keys(FELDER) as Feld[]).filter((feld) => {
     // Den Namen nennt das Formular schon; berichtigen lässt er sich im Familien-Link.
     if (feld === "vorname" || feld === "nachname") return false;
+    // Gefragt wird nur nach Verstorbenen und nach der Person selbst.
+    if (feld === "verstorben") return false;
     if ((feld === "sterbedatum" || feld === "sterbeort") && !verstorben) return false;
     // Bei Männern ändert sich der Name mit der Heirat selten, die Frage würde eher verwirren.
     if (feld === "geburtsname" && person.geschlecht === "m") return false;
     return !bisher(person, feld);
   });
   const kinder = familien.flatMap((f) => kinderVon(baum, f));
+  const partnerschaften = familien.filter((f) => partnerIn(baum, f, person));
+  const ehen = !familien.length || partnerschaften.some((f) => !(ereignis(f, "heirat")?.datum && ereignis(f, "heirat")?.ort));
   return {
     name: kurzName(person),
     ...(ohneZusatz(person.nachname) && { nachname: ohneZusatz(person.nachname) }),
     ...(wer && { wer }),
     verstorben,
     felder,
-    ehen: !familien.length || familien.some((f) => partnerIn(baum, f, person) && !(ereignis(f, "heirat")?.datum && ereignis(f, "heirat")?.ort)),
+    ehen,
+    ...(!ehen && partnerschaften.some((f) => !ereignis(f, "scheidung")) && { scheidung: true }),
     kinder: !kinder.length || kinder.some((k) => !ereignis(k, "geburt")?.datum),
     nochJemand: true,
     ...(heiratsnameFehlt(person, familien) && { nameDanach: true }),
@@ -206,7 +224,13 @@ export function liesAntwort(roh: unknown): Antwort {
     const name = text(objekt(w)[feld]);
     return (name ? { [feld]: name } : {}) as Partial<Record<K, string>>;
   };
-  const ehen = (w: unknown) => liste(w, HOECHSTENS_ZEILEN).map((e): Ehe => ({ ...zeile(e), ...danach(e, "nameDanach"), ...danach(e, "partnerDanach") })).filter(ausgefuellt);
+  const scheidung = (w: unknown): Partial<Ehe> => {
+    const o = objekt(w);
+    if (o.geschieden !== true) return {};
+    const [datum, ort, familieId] = [text(o.scheidungsdatum), text(o.scheidungsort), text(o.familieId)];
+    return { geschieden: true, ...(datum && { scheidungsdatum: datum }), ...(ort && { scheidungsort: ort }), ...(familieId && { familieId }) };
+  };
+  const ehen = (w: unknown) => liste(w, HOECHSTENS_ZEILEN).map((e): Ehe => ({ ...zeile(e), ...danach(e, "nameDanach"), ...danach(e, "partnerDanach"), ...scheidung(e) })).filter(ausgefuellt);
   const alles = objekt(roh);
   if (alles.schemaVersion !== 1) throw new AndereFassung("Antwort einer anderen Fassung der App");
   const dazu = Object.fromEntries((["personId", "von", "quelle", "zurueck"] as const).map((f) => [f, text(alles[f])] as const).filter(([, wert]) => wert));
@@ -221,7 +245,7 @@ export function liesAntwort(roh: unknown): Antwort {
         felder: Object.fromEntries(
           (Object.keys(FELDER) as Feld[])
             .map((f) => [f, text(felder[f], f === "geschichte" ? GESCHICHTE : LAENGE)] as const)
-            .filter(([, wert]) => wert),
+            .filter(([f, wert]) => (f === "verstorben" ? wert === JA : wert)),
         ),
         ehen: ehen(objekt(p).ehen),
         ...danach(p, "nameDanach"),
@@ -234,7 +258,7 @@ export function liesAntwort(roh: unknown): Antwort {
 }
 
 const hatAngaben = (z: Ehe | Kind) => !!(z.vorname.trim() || z.nachname.trim() || z.datum.trim() || z.ort.trim());
-export const ausgefuellt = (z: Ehe | Kind) => hatAngaben(z) || ("nameDanach" in z && !!z.nameDanach?.trim()) || ("partnerDanach" in z && !!z.partnerDanach?.trim());
+export const ausgefuellt = (z: Ehe | Kind) => hatAngaben(z) || ("geschieden" in z && !!z.geschieden) || ("nameDanach" in z && !!z.nameDanach?.trim()) || ("partnerDanach" in z && !!z.partnerDanach?.trim());
 
 export interface Ziel {
   /** Kennung der vorhandenen Familie oder Person, sonst „neu“ oder „neu:“ mit der Familie. */
@@ -245,6 +269,19 @@ export interface Ziel {
 export type Vorschlag =
   | { id: string; art: "feld"; feld: Feld; neu: string }
   | { id: string; art: "ehe"; ehe: Ehe; ziele: Ziel[] }
+  | {
+      id: string;
+      art: "scheidung";
+      datum: string;
+      ort: string;
+      /** Von wem, soweit genannt. */
+      von?: string;
+      /** Wie bei „name“: Kennung des Vorschlags mit der Hochzeit. */
+      zu?: string;
+      ziele: Ziel[];
+      /** Mehrere Partnerschaften kommen in Frage. */
+      unklar?: true;
+    }
   | {
       id: string;
       art: "name";
@@ -278,6 +315,8 @@ export function vorschlaege(baum: Stammbaum, person: Person, antwort: Personenan
   const felder = Object.entries(antwort.felder).flatMap(([f, neu]): Vorschlag[] => {
     const feld = f as Feld;
     const wert = feld.endsWith("datum") ? zeigeDatum(leseDatum(neu)!) : neu;
+    // Mit Datum oder Ort versteht sich das von selbst.
+    if (feld === "verstorben" && (antwort.felder.sterbedatum || antwort.felder.sterbeort)) return [];
     return bisher(person, feld) === wert ? [] : [{ id: feld, art: "feld", feld, neu }];
   });
   const mit = familien.flatMap((f) => {
@@ -294,20 +333,32 @@ export function vorschlaege(baum: Stammbaum, person: Person, antwort: Personenan
     return neu ? [{ id, art: "name", wessen: "person", name: neu, ziele: eigene, ...dazu }] : [];
   };
   const ehen = antwort.ehen.flatMap((ehe, i): Vorschlag[] => {
-    const da = zuerst(mit, ({ partner }) => gleicherVorname(partner.vorname, ehe.vorname));
+    const gewaehlt = mit.find((m) => m.ziel.wert === ehe.familieId);
+    const gemeint = (m: (typeof mit)[number]) => (gewaehlt ? m === gewaehlt : gleicherVorname(m.partner.vorname, ehe.vorname));
+    const da = zuerst(mit, gemeint);
     const neu = { wert: "neu", name: "Neue Partnerschaft" };
     // Ohne Namen ist bei nur einer Partnerschaft die gemeint, sonst zählt der Vorname.
-    const bekannt = da[0] && (gleicherVorname(da[0].partner.vorname, ehe.vorname) || (!ehe.vorname && da.length === 1));
+    const bekannt = da[0] && (gemeint(da[0]) || (!ehe.vorname && da.length === 1));
     const vorhandene = da.map((d) => d.ziel);
     const id = `ehe${i}`;
-    const hochzeit = hatAngaben(ehe);
+    // „Geschieden von Ingrid“: Der Name sagt dann nur, um wen es geht, und zur Hochzeit ist nichts gemeldet.
+    const nurScheidung = !!ehe.geschieden && !ehe.datum && !ehe.ort;
+    const hochzeit = nurScheidung ? !bekannt && (hatAngaben(ehe) || !mit.length) : hatAngaben(ehe);
     const ziele = !hochzeit ? vorhandene : bekannt ? [...vorhandene, neu] : [neu, ...vorhandene];
     const dazu = { ...(ehe.datum && { datum: ehe.datum }), ...(hochzeit && { zu: id, ziele }) };
-    const partner = (hochzeit ? bekannt : da.length === 1) ? da[0]!.partner : undefined;
+    const partner = bekannt || (!hochzeit && da.length === 1) ? da[0]!.partner : undefined;
     const partnerName = neuerName(ehe.partnerDanach, partner ? heute(partner) : ehe.nachname);
     const von = ehe.vorname || partner?.vorname;
+    const familie = bekannt ? baum.familien[da[0]!.ziel.wert] : undefined;
+    const geschieden = ehe.geschieden && !(familie && scheidungSteht(familie, ehe));
     return [
       ...(hochzeit ? [{ id, art: "ehe" as const, ehe, ziele }] : []),
+      ...(geschieden
+        ? [{
+            id: `${id}-scheidung`, art: "scheidung" as const, datum: ehe.scheidungsdatum ?? "", ort: ehe.scheidungsort ?? "", ziele,
+            ...(von && { von }), ...(hochzeit && { zu: id }), ...(!hochzeit && !bekannt && { unklar: true as const }),
+          }]
+        : []),
       ...nachHeirat(`${id}-name`, ehe.nameDanach, dazu),
       ...(partnerName ? [{ id: `${id}-partner`, art: "name" as const, wessen: "partner" as const, name: partnerName, ...(von && { von }), ziele, ...dazu }] : []),
     ];
@@ -324,6 +375,13 @@ export function vorschlaege(baum: Stammbaum, person: Person, antwort: Personenan
   return [...felder, ...ehen, ...nachHeirat("nameDanach", antwort.nameDanach), ...kinder, ...nochJemand];
 }
 
+/** Steht die Scheidung schon genau so da, gibt es nichts vorzuschlagen. */
+function scheidungSteht(familie: Familie, { scheidungsdatum, scheidungsort }: Ehe): boolean {
+  const da = ereignis(familie, "scheidung");
+  const datum = leseDatum(scheidungsdatum ?? "");
+  return !!da && (!datum || (!!da.datum && zeigeDatum(da.datum) === zeigeDatum(datum))) && (!scheidungsort || scheidungsort === da.ort);
+}
+
 const lebensangabe = (e: Ereignis | undefined) => [e?.datum && zeigeDatum(e.datum), e?.ort].filter(Boolean).join(" · ") || undefined;
 
 /** Was jetzt an der Stelle steht, die der Vorschlag ändern würde. */
@@ -336,6 +394,10 @@ export function jetzigerWert(baum: Stammbaum, person: Person, { vorschlag, ziel 
   }
   if (!ziel || ziel.startsWith("neu") || vorschlag.art === "nochJemand") return undefined;
   if (vorschlag.art === "ehe") return lebensangabe(baum.familien[ziel] && ereignis(baum.familien[ziel], "heirat"));
+  if (vorschlag.art === "scheidung") {
+    const da = baum.familien[ziel] && ereignis(baum.familien[ziel], "scheidung");
+    return da && (lebensangabe(da) ?? "Geschieden");
+  }
   return lebensangabe(baum.personen[ziel] && ereignis(baum.personen[ziel], "geburt"));
 }
 
@@ -346,6 +408,12 @@ export function trageEin(ereignisse: Ereignis[], art: EreignisArt, neu: { datum?
   const stelle = ereignisse.findIndex((e) => e.art === art);
   if (stelle >= 0) return ereignisse.map((e, i) => (i === stelle ? { ...e, ...werte } : e));
   return [...ereignisse, { id: neueId("e"), art, ...werte }];
+}
+
+/** Wie `trageEin`, aber auch ohne Datum und Ort eine Angabe: „verstorben“ oder „geschieden, Näheres unbekannt“. */
+export function trageSicherEin(ereignisse: Ereignis[], art: EreignisArt, neu: { datum?: Datum; ort?: string } = {}): Ereignis[] {
+  const mit = trageEin(ereignisse, art, neu);
+  return mit.some((e) => e.art === art) ? mit : [...mit, { id: neueId("e"), art }];
 }
 
 function mitFeld(p: Person, feld: Feld, wert: string): Person {
@@ -359,6 +427,7 @@ function mitFeld(p: Person, feld: Feld, wert: string): Person {
     }
     case "geburtsdatum": return { ...p, ereignisse: trageEin(p.ereignisse, "geburt", { datum: datum() }) };
     case "geburtsort": return { ...p, ereignisse: trageEin(p.ereignisse, "geburt", { ort: wert }) };
+    case "verstorben": return { ...p, ereignisse: trageSicherEin(p.ereignisse, "tod") };
     case "sterbedatum": return { ...p, ereignisse: trageEin(p.ereignisse, "tod", { datum: datum() }) };
     case "sterbeort": return { ...p, ereignisse: trageEin(p.ereignisse, "tod", { ort: wert }) };
     case "wohnort": return { ...p, ereignisse: trageEin(p.ereignisse, "wohnort", { ort: wert }) };
@@ -396,6 +465,14 @@ export function uebernimm(baum: Stammbaum, personId: string, auswahl: Auswahl[],
     // „Verheiratet, Näheres unbekannt“ ist auch eine Angabe.
     const ereignisse = mitAngaben.some((e) => e.art === "heirat") ? mitAngaben : [{ id: neueId("e"), art: "heirat" as const }, ...mitAngaben];
     stand = aendereFamilie(stand, familieId, { ereignisse, notiz: familie.notiz, kinderIds: familie.kinderIds, entfernt: [] }, wer);
+  }
+
+  for (const { vorschlag: v, ziel } of auswahl) {
+    if (v.art !== "scheidung") continue;
+    const familie = stand.familien[(v.zu && familieZu.get(v.zu)) ?? ziel ?? ""];
+    if (!familie) continue;
+    const ereignisse = trageSicherEin(familie.ereignisse, "scheidung", { datum: leseDatum(v.datum), ort: v.ort });
+    stand = aendereFamilie(stand, familie.id, { ereignisse, notiz: familie.notiz, kinderIds: familie.kinderIds, entfernt: [] }, wer);
   }
 
   // Nach den Ehen, damit das Datum der Hochzeit und neue Partner schon da sind.

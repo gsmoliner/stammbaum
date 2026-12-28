@@ -28,7 +28,7 @@ export interface Platz {
   /** Fehlt, wenn danach zu fragen ist. */
   geschlecht?: Geschlecht;
   nachname: string;
-  /** Auch nach dem Todestag fragen. */
+  /** Auch fragen, ob die Person verstorben ist. */
   mitTod?: true;
 }
 
@@ -39,6 +39,8 @@ export interface Entwurf {
   geschlecht?: Geschlecht;
   geburt?: string;
   tod?: string;
+  /** Auch ohne Datum. */
+  verstorben?: boolean;
   /** Beim Kind: aus welcher Partnerschaft; leer heißt unbekannt, ohne Angabe gilt die letzte. */
   familieId?: string;
   /** Beim Partner: gehört nicht zu den Kindern, die schon da sind. */
@@ -175,13 +177,13 @@ export function eingetragen(baum: Stammbaum, ich: Person, schritt: Schritt): { p
 
 const gefuellt = (text: string | undefined) => !!text?.trim();
 /** Ob jemand etwas eingegeben hat; der vorgeschlagene Nachname allein zählt nicht. */
-export const begonnen = (e: Entwurf | undefined) => !!e && [e.vorname, e.nachname, e.geburt, e.tod].some(gefuellt);
+export const begonnen = (e: Entwurf | undefined) => !!e && ([e.vorname, e.nachname, e.geburt, e.tod].some(gefuellt) || !!e.verstorben);
 export const hatNamen = (platz: Pick<Platz, "nachname">, e: Entwurf) => gefuellt(e.vorname) || gefuellt(e.nachname ?? platz.nachname);
 
 export function personAus(platz: Pick<Platz, "nachname" | "geschlecht">, e: Entwurf, urheber: Urheber): Person {
   const ereignisse = ([["geburt", e.geburt], ["tod", e.tod]] as const).flatMap(([art, text]): Ereignis[] => {
     const datum = leseDatum(text ?? "");
-    return datum ? [{ id: neueId("e"), art, datum }] : [];
+    return datum || (art === "tod" && e.verstorben) ? [{ id: neueId("e"), art, ...(datum && { datum }) }] : [];
   });
   return neuePerson(
     { vorname: e.vorname?.trim() ?? "", nachname: (e.nachname ?? platz.nachname).trim(), geschlecht: platz.geschlecht ?? e.geschlecht ?? "u", ereignisse },
