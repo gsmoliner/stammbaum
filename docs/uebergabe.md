@@ -8,8 +8,9 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.125.0** (2026-12-28), Datenformat `schemaVersion` 12.
-- Zuletzt: 0.120.0, 0.121.0 und 0.125.0, die ganze App auf verlorene Eingaben und uneinheitliche Bedienung durchgesehen.
+- Version **0.126.0** (2026-12-29), Datenformat `schemaVersion` 12.
+- Zuletzt: „Hochzeit mit wem?“ als Suchfeld (`src/components/MitWemFeld.tsx`), davor die ganze App auf verlorene Eingaben
+  und uneinheitliche Bedienung durchgesehen (0.120.0 bis 0.125.0).
 
 ## Angefangen
 Nichts.

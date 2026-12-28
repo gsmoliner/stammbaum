@@ -10,7 +10,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Alle Bitten ansehen", "Alle Personen", "Alles herunterladen", "Alles löschen", "Aufzeichnung löschen", "Alles als Text kopieren", "Endgültig löschen", "Erledigt, löschen", "Als App installieren", "Als Poster drucken",
   "Ältere Änderungen", "Älteste Vorfahren", "Am frühesten geboren", "Am frühesten geboren und am weitesten zurück",
   "Am weitesten zurück", "Andere Fassung laden", "Andere Person",
-  "Andere Person suchen", "Anderen Namen hinzufügen", "Anderer Vorschlag", "Anderes Konto", "Änderungen",
+  "Andere Person suchen", "Namensänderung hinzufügen", "Weitere Namensänderung", "Anderer Vorschlag", "Anderes Konto", "Änderungen",
   "Änderungen speichern?", "Eingaben verwerfen?", "Weiter bearbeiten", "Alle Abschnitte", "Name", "Leben", "Beruf, Hobby, Religion", "Geburt", "Taufe", "Tod", "Begräbnis", "Lebensgeschichte bearbeiten", "Lebenslauf bearbeiten", "Vertrauliches bearbeiten", "Familie bearbeiten", "Fotos bearbeiten", "Beruf, Hobby, Religion bearbeiten", "Änderungsverlauf", "Angaben und Freigabe", "Anhalten", "Ansehen", "Ansicht zurücksetzen",
   "Anpassen", "Fertig", "Anzeige", "Anzeige: Größe und Farben", "anzeigen", "Auf die Karte setzen", "Auf diesem Gerät", "aufheben",
   "Aus WinAhnen einlesen", "Ausladen", "Auslösen", "auswählen", "Auswählen", "Baum", "Bearbeiten",

@@ -126,7 +126,7 @@ test("mit „Weiter“ durch alle Abschnitte: jeder Schritt speichert, Rückgän
   await page.goto("./#/person/p_andreas/bearbeiten?abschnitt=name");
   const weiter = page.getByRole("button", { name: /^Weiter: / });
   await page.getByLabel("Rufname").fill("Anderl");
-  await page.getByRole("button", { name: "Anderen Namen hinzufügen" }).click();
+  await page.getByRole("button", { name: /^(Namensänderung hinzufügen|Weitere Namensänderung)$/ }).click();
   await page.getByLabel("Datum", { exact: true }).fill("1990");
   // Fehlt etwas, geht es nicht weiter, und man sieht, was.
   await weiter.click();

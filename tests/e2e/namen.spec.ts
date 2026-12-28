@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { oeffneAbschnitt } from "./abschnitt";
 import { pruefeLesbarkeit } from "./lesbarkeit";
 
@@ -7,12 +7,12 @@ test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("b
 test("Namensänderung eintragen: Personenkarte, Suche, Buch und Rückgängig", async ({ page }) => {
   await page.goto("./#/person/p_monika/bearbeiten");
   await oeffneAbschnitt(page, "Name");
-  await page.getByRole("button", { name: "Anderen Namen hinzufügen" }).click();
+  await page.getByRole("button", { name: /^(Namensänderung hinzufügen|Weitere Namensänderung)$/ }).click();
   const zeile = page.getByRole("group", { name: "Namensänderung 1" });
   await zeile.getByLabel("Anlass").selectOption("Hochzeit");
   await pruefeLesbarkeit(page);
   // Ohne Namen wird nichts still verworfen.
-  await page.getByLabel("Hochzeit mit wem?").selectOption("Weiß ich nicht");
+  await waehle(page.getByRole("combobox", { name: "Hochzeit mit wem?" }), "Weiß ich nicht");
   await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveText(/neuen Namen eingeben/);
   await zeile.getByLabel("Neuer Nachname").fill("Zwetschkenbaum");
@@ -145,10 +145,19 @@ async function neuerPartner(page: Page, vorname: string, nachname: string) {
 async function neuerName(page: Page, name: string) {
   await page.goto("./#/person/p_monika/bearbeiten");
   await oeffneAbschnitt(page, "Name");
-  await page.getByRole("button", { name: "Anderen Namen hinzufügen" }).click();
+  await page.getByRole("button", { name: /^(Namensänderung hinzufügen|Weitere Namensänderung)$/ }).click();
   const zeile = page.getByRole("group", { name: "Namensänderung 1" });
   await zeile.getByLabel("Neuer Nachname").fill(name);
-  return { zeile, mitWem: zeile.getByLabel("Hochzeit mit wem?"), datum: zeile.getByLabel("Datum", { exact: true }) };
+  return { zeile, mitWem: zeile.getByRole("combobox", { name: "Hochzeit mit wem?" }), datum: zeile.getByLabel("Datum", { exact: true }) };
+}
+/** Nur die Einträge des Suchfelds, nicht die der gewöhnlichen Auswahllisten. */
+const liste = (page: Page) => page.locator("[data-slot=command-item]");
+/** Öffnet die Liste, tippt bei Bedarf und wählt den Eintrag. */
+async function waehle(mitWem: Locator, eintrag: string | RegExp, getippt?: string) {
+  await mitWem.click();
+  if (getippt !== undefined) await mitWem.fill(getippt);
+  await liste(mitWem.page()).filter({ hasText: eintrag }).first().click();
+  await expect(liste(mitWem.page())).toHaveCount(0);
 }
 const fertig = (page: Page) => page.getByRole("button", { name: "Speichern", exact: true });
 
@@ -158,21 +167,21 @@ test("Name durch Heirat: der einzige Partner ist vorausgewählt, die Hochzeit ko
   await expect(mitWem).toHaveCount(0);
   await zeile.getByLabel("Anlass").selectOption("Hochzeit");
   await datum.fill("1990");
-  await expect(mitWem.locator("option:checked")).toHaveText("Emil Beispiel");
+  await expect(mitWem).toHaveValue("Emil Beispiel");
   await expect(zeile.getByText("Die Hochzeit wird mit eingetragen, mit demselben Datum.")).toBeVisible();
   await pruefeLesbarkeit(page);
   await fertig(page).click();
   await expect(page.getByText("geheiratet 1990")).toBeVisible();
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await oeffneAbschnitt(page, "Name");
-  await expect(mitWem.locator("option:checked")).toHaveText("Emil Beispiel · geheiratet 1990");
+  await expect(mitWem).toHaveValue("Emil Beispiel · geheiratet 1990");
 });
 
 test("Name durch Heirat: „Weiß ich nicht“ trägt nur den Namen ein", async ({ page }) => {
   await neuerPartner(page, "Emil", "Beispiel");
   const { zeile, mitWem } = await neuerName(page, "Beispiel");
   await zeile.getByLabel("Anlass").selectOption("Hochzeit");
-  await mitWem.selectOption("Weiß ich nicht");
+  await waehle(mitWem, "Weiß ich nicht");
   await fertig(page).click();
   await expect(page.getByRole("button", { name: "keine Hochzeit eingetragen" })).toBeVisible();
 });
@@ -187,18 +196,18 @@ test("Name durch Heirat: bei mehreren Partnern fragt die App nach und übernimmt
   await neuerPartner(page, "Karl", "Probe");
   await page.goto("./#/person/p_monika/bearbeiten");
   await oeffneAbschnitt(page, "Name");
-  await page.getByRole("button", { name: "Anderen Namen hinzufügen" }).click();
+  await page.getByRole("button", { name: /^(Namensänderung hinzufügen|Weitere Namensänderung)$/ }).click();
   const zeile = page.getByRole("group", { name: "Namensänderung 2" });
-  const [mitWem, datum] = [zeile.getByLabel("Hochzeit mit wem?"), zeile.getByLabel("Datum", { exact: true })];
+  const [mitWem, datum] = [zeile.getByRole("combobox", { name: "Hochzeit mit wem?" }), zeile.getByLabel("Datum", { exact: true })];
   await zeile.getByLabel("Neuer Nachname").fill("Probe");
   await zeile.getByLabel("Anlass").selectOption("Hochzeit");
-  await expect(mitWem.locator("option:checked")).toHaveText("Bitte wählen");
+  await expect(mitWem).toHaveValue("");
   await fertig(page).click();
-  await expect(page.getByText("Bitte noch wählen, mit wem die Hochzeit war.")).toBeVisible();
+  await expect(page.getByText("Bitte bei „Hochzeit mit wem?“ jemanden aus der Liste wählen.")).toBeVisible();
   await pruefeLesbarkeit(page);
-  await mitWem.selectOption("Emil Beispiel · geheiratet 1990");
+  await waehle(mitWem, /Emil Beispiel.*geheiratet 1990/);
   await expect(datum).toHaveValue("1990");
-  await mitWem.selectOption("Karl Probe");
+  await waehle(mitWem, /Karl Probe/);
   await expect(datum).toHaveValue("");
   await datum.fill("2001");
   await fertig(page).click();
@@ -206,17 +215,18 @@ test("Name durch Heirat: bei mehreren Partnern fragt die App nach und übernimmt
   await expect(page.getByText("geheiratet 2001")).toBeVisible();
 });
 
-test("Name durch Heirat: „Jemand anderer“ trägt den Partner gleich mit der Hochzeit ein", async ({ page }) => {
+test("Name durch Heirat: Wer noch fehlt, kommt gleich mit Namen und Hochzeit dazu", async ({ page }) => {
   const { zeile, mitWem, datum } = await neuerName(page, "Probe");
   await zeile.getByLabel("Anlass").selectOption("Hochzeit");
   await datum.fill("1995");
-  await mitWem.selectOption("Noch nicht eingetragen, gleich hinzufügen");
+  await waehle(mitWem, "„Karl Probe“ neu hinzufügen", "Karl Probe");
+  await expect(mitWem).toHaveValue("Karl Probe · neu");
   await fertig(page).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByLabel("Ja")).toBeChecked();
   await expect(dialog.getByLabel("Datum der Hochzeit")).toHaveValue("1995");
-  await dialog.getByLabel("Vorname").fill("Karl");
-  await dialog.getByLabel("Nachname").fill("Probe");
+  await expect(dialog.getByLabel("Vorname")).toHaveValue("Karl");
+  await expect(dialog.getByLabel("Nachname")).toHaveValue("Probe");
   await pruefeLesbarkeit(page);
   await dialog.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect(page).toHaveURL(/#\/person\/p_monika$/);
@@ -225,4 +235,28 @@ test("Name durch Heirat: „Jemand anderer“ trägt den Partner gleich mit der 
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await oeffneAbschnitt(page, "Name");
   await expect(page.getByRole("group", { name: /^Namensänderung/ })).toHaveCount(1);
+});
+
+test("Name durch Heirat: jemand aus dem Stammbaum wird mit der Hochzeit zum Partner, Getipptes geht nicht still verloren", async ({ page }) => {
+  const { zeile, mitWem, datum } = await neuerName(page, "Beispiel");
+  await zeile.getByLabel("Anlass").selectOption("Hochzeit");
+  await datum.fill("1995");
+  await mitWem.fill("Andr");
+  await expect(liste(page).filter({ hasText: "Andreas" }).first()).toBeVisible();
+  await pruefeLesbarkeit(page);
+  // Nur getippt ist noch niemand gewählt.
+  await page.keyboard.press("Escape");
+  await expect(liste(page)).toHaveCount(0);
+  await expect(mitWem).toHaveValue("Andr");
+  await fertig(page).click();
+  await expect(page.getByRole("alert")).toContainText("jemanden aus der Liste wählen");
+  // Mit der Tastatur: der erste Treffer.
+  await mitWem.focus();
+  await page.keyboard.press("Enter");
+  await expect(mitWem).toHaveValue("Andreas Beispiel");
+  await expect(zeile.getByText("Kommt als Partner dazu, die Hochzeit wird mit eingetragen.")).toBeVisible();
+  await fertig(page).click();
+  await expect(page).toHaveURL(/#\/person\/p_monika$/);
+  await expect(page.getByText("geheiratet 1995")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Andreas Beispiel/ }).first()).toBeVisible();
 });
