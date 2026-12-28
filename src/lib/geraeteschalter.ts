@@ -34,6 +34,9 @@ export const { schalte: schalteUeberblick, useAn: useUeberblick } = erstelleScha
 /** Ob im ganzen Stammbaum und auf dem Poster jede Familie für sich steht. */
 export const { schalte: schalteGetrennt, useAn: useGetrennt } = erstelleSchalter("familien-getrennt", false);
 
+/** Ob in den Stammbäumen und auf dem Poster Partner übereinander stehen statt nebeneinander. */
+export const { schalte: schalteUebereinander, useAn: useUebereinander } = erstelleSchalter("partner-uebereinander", false);
+
 /** Ob am Computer unter der Kopfzeile die Zeichenerklärung steht. */
 export const { schalte: schalteErklaerung, useAn: useErklaerung } = erstelleSchalter("zeichenerklaerung", false);
 

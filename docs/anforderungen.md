@@ -223,6 +223,13 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Richtung** wählbar: oben nach unten (voreingestellt), unten nach oben, links nach rechts, rechts nach links. Gilt für den
   Stammbaum und „Ganzer Stammbaum“, auch für Gäste, und je Gerät. Fächer, Zeitleiste und die Familienansicht am Handy
   bleiben gleich.
+- **Partner übereinander** (Schalter; am Computer meist nur als Symbol in der Zeile über dem Bild, am Handy in den Einstellungen), zu
+  Beginn aus, je Gerät gemerkt. Gilt für „Baum“, „Ganzer Stammbaum“ und Poster, nur wenn die Generationen übereinander
+  liegen; liegend stehen Partner immer so. In „Familie“ steht der Partner ohnehin unter der Person.
+  - Ein Paar steht Kante an Kante, das Zeichen dafür an der Naht. Wer Eltern im Bild hat, steht auf deren Seite; haben
+    beide welche, führt die zweite Linie seitlich vorbei.
+  - Bei mehreren Partnern steht die Person dazwischen, ab dem dritten verbindet eine Klammer an der Seite. Die Linie zu
+    den Kindern beginnt bei jedem Paar an einer eigenen Stelle.
 - **Als Poster drucken** (Knopf bei „Ganzer Stammbaum“): alles, nur Vorfahren, nur Nachkommen oder beides; A4 oder A3, vier
   Schriftgrößen, Richtung wie am Bildschirm. Vorher stehen Blattzahl und Größe da. Vorne liegt ein Plan mit Anleitung und
   einer Linie zum Nachmessen; jedes Blatt trägt „Reihe 2, Blatt 5“, 1 cm Kleberand und Schnittlinien, leere Blätter

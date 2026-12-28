@@ -9,6 +9,7 @@ import { VorschlagDialog } from "@/components/Lueckenvorschlag";
 import { ImBaumHinzufuegen } from "@/components/ImBaumHinzufuegen";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import type { Bezug } from "@/components/PersonHinzufuegen";
+import { Partnerwahl } from "@/components/Partnerwahl";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -18,6 +19,7 @@ import { PC } from "@/lib/baumrahmen";
 import { useBaumsicht } from "@/lib/baumsicht";
 import { letzterBaumreiter } from "@/lib/baumreiter";
 import { useGleiten } from "@/lib/gleiten";
+import { useUebereinander } from "@/lib/geraeteschalter";
 import { hinweisErledigt } from "@/lib/hinweis";
 import { druckmass, useAusschnitt } from "@/lib/ausschnitt";
 import { useLueckenvorschlaege } from "@/lib/lueckenvorschlaege";
@@ -67,13 +69,14 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   const eigene = mitbauen?.eigene;
   const sicht = useBaumsicht();
   const flach = useFlach();
+  const uebereinander = useUebereinander();
   const navigiere = useNavigate();
   const mitte = baum.personen[mitteId]!;
   const frage = vollbild ? "?gross=1" : "";
   const [partnerAn, setzePartnerAn] = useGemerkt("partner", true);
   // Der Schalter steht nur am PC.
   const mitPartnern = vollbild || partnerAn;
-  const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}`);
+  const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}${uebereinander ? " übereinander" : ""}`);
   // Ausgewählt ist immer jemand; die Details dazu lassen sich schließen, ohne dass die Auswahl springt.
   const [gewaehltId, setzeGewaehltId] = useGemerkt("gewaehlt", mitteId);
   const [mitDetails, setzeMitDetails] = useGemerkt("details", !vollbild);
@@ -83,8 +86,8 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   const mitVorschlag = useMemo(() => new Set(vorschlaege.keys()), [vorschlaege]);
   const [aufgeklappt, setzeAufgeklappt] = useGemerkt<readonly string[]>("aufgeklappt", []);
   const bild = useMemo(
-    () => berechneBaum(sicht, mitteId, { mitPartnern, nurLesen: !!gast && !eigene, gast: !!gast, offene: eigene, richtung, aufgeklappt, mitVorschlag }),
-    [sicht, mitteId, mitPartnern, gast, eigene, richtung, aufgeklappt, mitVorschlag],
+    () => berechneBaum(sicht, mitteId, { mitPartnern, nurLesen: !!gast && !eigene, gast: !!gast, offene: eigene, richtung, uebereinander, aufgeklappt, mitVorschlag }),
+    [sicht, mitteId, mitPartnern, gast, eigene, richtung, uebereinander, aufgeklappt, mitVorschlag],
   );
   const seiten = useMemo(() => elternseiten(sicht, mitteId), [sicht, mitteId]);
   // Über den Rand hinaus Platz, denn „weitere Vorfahren“ steht noch vor dem äußersten Kästchen.
@@ -116,6 +119,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
       <div className={cn("flex min-w-0 flex-1 flex-col", !vollbild && PC.spalte)}>
         {vollbild ? (
           <Baumkopf aktiv="baum" person={ausgewaehlt} titel={`Stammbaum von ${kurzName(mitte)}`} onSuche={suche}>
+            <Partnerwahl />
             <Richtungswahl />
             <Elternwahl />
             <Legende person={mitte} seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />
@@ -129,6 +133,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
             erklaerung={<Legende person={mitte} seiten={seiten} bild={bild} baum={baum} />}
           >
             <Baumsuche ohne={[mitteId]} onWahl={suche} />
+            <Partnerwahl leiste />
             <Richtungswahl leiste />
             <Elternwahl leiste />
             <Button variant="outline" className={LEISTENKNOPF} title="Drucken" onClick={() => window.print()}>

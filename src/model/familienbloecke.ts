@@ -1,8 +1,9 @@
+import type { Stapel } from "@/model/stapel";
 import type { Familie } from "@/model/typen";
 
-/** Personen, die über Partnerschaften zusammengehören, stehen immer nebeneinander in einer Generation. */
+/** Personen, die über Partnerschaften zusammengehören, stehen immer beisammen in einer Generation. */
 export interface Gruppe {
-  /** Von links nach rechts. */
+  /** Von links nach rechts, mit `stapel` von den Vorfahren weg. */
   personen: string[];
   eltern: Verbindung[];
   kinder: Verbindung[];
@@ -12,6 +13,9 @@ export interface Gruppe {
   breite: number;
   /** Nur nach Familien getrennt: Hier steht jemand bei den Eltern, der beim Partner noch einmal vorkommt. */
   zweite?: true;
+  /** Partner übereinander. `gespiegelt`: Was links an der Spalte vorbeiläuft, läuft rechts und umgekehrt. */
+  stapel?: Stapel<string>;
+  gespiegelt?: boolean;
 }
 
 /** Eine Familie als Verbindung zwischen der Gruppe der Eltern und der Gruppe eines Kindes. */
@@ -41,14 +45,18 @@ type Seite = -1 | 1;
 
 export const gruppenbreite = (personen: number) => personen * SCHRITT - (SCHRITT - BREITE);
 
+/** Wo die Linie von den Eltern ankommt. */
 function personIn(g: Gruppe, x: number, gedreht: boolean, id: string): number {
+  if (g.stapel) return x + g.breite / 2 + (gedreht ? -1 : 1) * (g.stapel.an.get(id)?.rechts ?? 0);
   const nr = g.personen.indexOf(id);
   return x + (gedreht ? g.personen.length - 1 - nr : nr) * SCHRITT + BREITE / 2;
 }
 
 /** Von hier gehen die Linien zu den Kindern aus: zwischen den Partnern, sonst unter der einzelnen Person. */
-const paarIn = (g: Gruppe, x: number, gedreht: boolean, paar: string[]) =>
-  paar.reduce((s, id) => s + personIn(g, x, gedreht, id), 0) / paar.length;
+export const paarIn = (g: Gruppe, x: number, gedreht: boolean, { paar, familie }: Pick<Verbindung, "paar" | "familie">) =>
+  g.stapel
+    ? x + g.breite / 2 + (gedreht ? -1 : 1) * (g.stapel.familien.get(familie.id)?.weg.at(-1)?.[0] ?? 0)
+    : paar.reduce((s, id) => s + personIn(g, x, gedreht, id), 0) / paar.length;
 
 // --- Kreuzungen zwischen zwei Generationen ---
 
@@ -173,7 +181,7 @@ export class Baumeister {
     for (const v of ohne) {
       const [a, b] = [lage.get(v.von)!, lage.get(v.zu)!];
       const unten = personIn(v.zu, b.x, b.gedreht, v.kind);
-      extra.push({ ebene: v.von.ebene, buendel: buendle(paarIn(v.von, a.x, a.gedreht, v.paar), [unten]) });
+      extra.push({ ebene: v.von.ebene, buendel: buendle(paarIn(v.von, a.x, a.gedreht, v), [unten]) });
       for (let n = v.von.ebene + 1; n < v.zu.ebene; n++) extra.push({ ebene: n, buendel: buendle(unten, [unten]) });
     }
     extra.forEach(({ ebene, buendel }, i) => {
@@ -185,7 +193,8 @@ export class Baumeister {
       const offen = [{ block: ganzer, dx: 0 }];
       for (const { block, dx } of offen) {
         block.gruppe.x = block.x + dx;
-        if (block.gedreht) block.gruppe.personen.reverse();
+        if (block.gruppe.stapel) block.gruppe.gespiegelt = block.gedreht;
+        else if (block.gedreht) block.gruppe.personen.reverse();
         for (const t of block.teile) offen.push({ block: t.block, dx: dx + t.dx });
       }
     };
@@ -294,7 +303,7 @@ export class Baumeister {
 
     // Zuerst die Kinder, die nur nach unten Verwandte haben, je Ehe beisammen.
     const wahl = new Map(anbauten.map((a) => [a.verbindung, a]));
-    const ort = (v: Verbindung) => paarIn(g, 0, gedreht, v.paar);
+    const ort = (v: Verbindung) => paarIn(g, 0, gedreht, v);
     const reihe = kinder.filter((v) => !wahl.get(v)?.seite).sort((a, b) => ort(a) - ort(b));
     for (const v of reihe) setzeKind(v, 1, wahl.get(v)?.innen ?? 1);
 
@@ -330,7 +339,7 @@ export class Baumeister {
       const dx = stelleDazu(block, a.seite, unten - block.offen!.oben);
       lege(v, block.offen!.oben + dx, unten, block.offen!.unten.map((u) => u + dx));
     }
-    for (const v of kinder) lege(v, paarIn(g, x, gedreht, v.paar), kindX.get(v)!);
+    for (const v of kinder) lege(v, paarIn(g, x, gedreht, v), kindX.get(v)!);
 
     // Was hinaufreicht, soll auf der gewünschten Seite sein, sonst kreuzt es später den Rest.
     const haupt = von?.von === g ? -seite : seite;
@@ -343,7 +352,7 @@ export class Baumeister {
 
     let offen: Buendel | undefined;
     if (von?.von === g) {
-      offen = buendle(paarIn(g, x, gedreht, von.paar), eigene.get(von.familie)?.unten ?? []);
+      offen = buendle(paarIn(g, x, gedreht, von), eigene.get(von.familie)?.unten ?? []);
       eigene.delete(von.familie);
     }
     const neue = [...[...eigene.values()].map(({ ebene, oben, unten }) => ({ ebene, buendel: buendle(oben, unten) })), ...vorbei];

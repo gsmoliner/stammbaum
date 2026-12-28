@@ -1,9 +1,10 @@
-import { familienVon, paarart, partnerIds, weitereKinderVon } from "@/model/abfragen";
+import { familienVon, paarart, partnerIds, partnerschaftenVon, weitereKinderVon } from "@/model/abfragen";
 import type { Baumbild, Kasten, Linie } from "@/model/baumlayout";
-import { endeVersatz, kennzeichne, type Ende } from "@/model/elternlinien";
-import { Baumeister, BREITE, buendle, gruppenbreite, kreuzungenWenn, SCHRITT, type Buendel, type Gruppe, type Verbindung } from "@/model/familienbloecke";
+import { elternpaare, endeVersatz, kennzeichne, type Ende } from "@/model/elternlinien";
+import { Baumeister, BREITE, buendle, gruppenbreite, kreuzungenWenn, paarIn, SCHRITT, type Buendel, type Gruppe, type Verbindung } from "@/model/familienbloecke";
 import { aufsBild, istLiegend, linienzug, rahmenUm, type Richtung, type Stelle } from "@/model/richtung";
-import type { Stammbaum } from "@/model/typen";
+import { reiheVonOben, staple, type Paarung, type Punkt } from "@/model/stapel";
+import type { Familie, Stammbaum } from "@/model/typen";
 
 export const KLEINER_KASTEN = { breite: BREITE, hoehe: 122 };
 const TEIL_LUECKE = 200;
@@ -19,11 +20,12 @@ const LIEGEND = (KLEINER_KASTEN.hoehe + 48) / SCHRITT;
  * Zeichnet alle Personen auf einmal, nach Generationen geordnet: Ebenen vergeben, aus Familien Blöcke bauen
  * (`familienbloecke.ts`), Höhen der Querlinien verteilen. `getrennt`: Wer eingeheiratet hat und selbst Eltern im
  * Stammbaum hat, steht zweimal da, bei den Eltern und beim Partner; dafür bleibt jede Familie für sich.
+ * `uebereinander`: Partner in einer Spalte; liegend stehen sie ohnehin so.
  */
-export function berechneGesamtbild(baum: Stammbaum, mitteId?: string, gast = false, richtung: Richtung = "runter", getrennt = false): Baumbild {
+export function berechneGesamtbild(baum: Stammbaum, mitteId?: string, gast = false, richtung: Richtung = "runter", getrennt = false, uebereinander = false): Baumbild {
   const kaesten: Kasten[] = [];
   const linien: Linie[] = [];
-  for (const teil of ordneAn(baum, getrennt)) zeichne(baum, gast, richtung, teil, kaesten, linien);
+  for (const teil of ordneAn(baum, getrennt, uebereinander && !istLiegend(richtung))) zeichne(baum, gast, richtung, teil, kaesten, linien);
   const mitte = kaesten.find((k) => k.personId === mitteId) ?? kaesten[0] ?? { x: 0, y: 0 };
   return { kaesten, linien, mitte: { x: mitte.x, y: mitte.y }, rahmen: rahmenUm(kaesten, KLEINER_KASTEN) };
 }
@@ -32,8 +34,8 @@ export function berechneGesamtbild(baum: Stammbaum, mitteId?: string, gast = fal
 const gemerkt = new Map<string, Gruppe[][]>();
 const MERKE = 4;
 
-function ordneAn(baum: Stammbaum, getrennt: boolean): Gruppe[][] {
-  const schluessel = JSON.stringify([getrennt, Object.values(baum.personen).map((p) => [p.id, getrennt && p.geschlecht, p.familienIds, p.weitereElternFamilieId]), Object.values(baum.familien).map((f) => [f.id, f.partner1Id, f.partner2Id, f.kinderIds])]);
+function ordneAn(baum: Stammbaum, getrennt: boolean, gestapelt: boolean): Gruppe[][] {
+  const schluessel = JSON.stringify([getrennt, gestapelt && Object.values(baum.personen).filter((p) => p.familienIds.length > 1).map((p) => partnerschaftenVon(baum, p).map((f) => f.id)), Object.values(baum.personen).map((p) => [p.id, getrennt && p.geschlecht, p.familienIds, p.weitereElternFamilieId]), Object.values(baum.familien).map((f) => [f.id, f.partner1Id, f.partner2Id, f.kinderIds])]);
   const da = gemerkt.get(schluessel);
   if (da) return da;
   const { gruppen, daneben } = bildeGruppen(baum);
@@ -41,8 +43,11 @@ function ordneAn(baum: Stammbaum, getrennt: boolean): Gruppe[][] {
   let links = 0;
   const fertig = teile.map((ganz) => {
     vergibEbenen(ganz);
-    const teil = getrennt ? trenne(baum, ganz) : ganz;
-    if (!getrennt) ordne(teil);
+    const teil = getrennt ? trenne(baum, ganz, gestapelt) : ganz;
+    if (!getrennt) {
+      if (gestapelt) teil.forEach((g) => stapleGruppe(baum, g));
+      ordne(teil);
+    }
     const linkerRand = Math.min(...teil.map((g) => g.x));
     for (const g of teil) g.x += links - linkerRand;
     links = Math.max(...teil.map((g) => g.x + g.breite)) + TEIL_LUECKE;
@@ -173,7 +178,42 @@ function vergibEbenen(teil: Gruppe[]) {
   for (const g of teil) g.ebene -= oberste;
 }
 
-const personX = (g: Gruppe, id: string) => g.x + g.personen.indexOf(id) * SCHRITT + KLEINER_KASTEN.breite / 2;
+/** Mitte des Kästchens. */
+const personX = (g: Gruppe, id: string) => (g.stapel ? g.x + g.breite / 2 : g.x + g.personen.indexOf(id) * SCHRITT + KLEINER_KASTEN.breite / 2);
+
+/** Hatte eine Person alle anderen zu Partnern, steht sie nach dem ersten, die übrigen folgen nach der Zeit. */
+function mehrerePartner(baum: Stammbaum, personen: string[]): string[] | undefined {
+  if (personen.length < 3) return undefined;
+  for (const id of personen) {
+    const partner = [...new Set(partnerschaftenVon(baum, baum.personen[id]!).flatMap(partnerIds))].filter((p) => p !== id && personen.includes(p));
+    if (partner.length === personen.length - 1) return [partner[0]!, id, ...partner.slice(1)];
+  }
+  return undefined;
+}
+
+function stapleGruppe(baum: Stammbaum, g: Gruppe) {
+  const eltern = new Map<string, number>();
+  for (const v of g.eltern) {
+    // Vater und Stiefvater neben der Mutter: eine Verbindung, aber zwei Linien.
+    const paare = elternpaare(baum, baum.personen[v.kind]!).filter((f) => partnerIds(f).some((id) => v.von.personen.includes(id)));
+    eltern.set(v.kind, (eltern.get(v.kind) ?? 0) + Math.max(1, paare.length));
+  }
+  g.personen = mehrerePartner(baum, g.personen) ?? reiheVonOben(g.personen, eltern);
+  const hatKinder = (f: Familie) => [...f.kinderIds, ...weitereKinderVon(baum, f).map((k) => k.id)].some((id) => id in baum.personen && !g.personen.includes(id));
+  const familien = new Set(g.zweite ? [] : g.personen.flatMap((id) => familienVon(baum, baum.personen[id]!)));
+  const paarungen = [...familien].map((f): Paarung<string> => ({ schluessel: f.id, wer: partnerIds(f).filter((id) => g.personen.includes(id)), kinder: hatKinder(f) }));
+  g.stapel = staple(g.personen, eltern, paarungen, KLEINER_KASTEN.breite / 2);
+  g.breite = KLEINER_KASTEN.breite + 2 * g.stapel.extra;
+}
+
+/** Wo die Linie von den Eltern beim Kind ankommt; `versatz`: so weit neben der Mitte, wenn es zwei Elternpaare hat. */
+function ankunft(v: Verbindung, versatz = 0): number {
+  const [mitte, ende] = [personX(v.zu, v.kind), endeVon(v)];
+  const neben = v.zu.stapel?.an.get(v.kind);
+  if (!neben) return mitte + ende * versatz;
+  const seite = ende || (v.zu.gespiegelt ? -1 : 1);
+  return mitte + seite * Math.abs(seite === (v.zu.gespiegelt ? -1 : 1) ? neben.rechts : (neben.links ?? neben.rechts));
+}
 
 /** Auf welcher Seite des Kindes die Linie endet, wenn es zwei Elternpaare hat. */
 function endeVon(v: Verbindung): Ende {
@@ -183,7 +223,7 @@ function endeVon(v: Verbindung): Ende {
 }
 
 /** Punkt, von dem die Linie zu den Kindern ausgeht: zwischen den Partnern, sonst unter der einzelnen Person. */
-const familienX = ({ von, paar }: Verbindung) => paar.reduce((s, id) => s + personX(von, id), 0) / paar.length;
+const familienX = (v: Verbindung) => (v.von.stapel ? paarIn(v.von, v.von.x, !!v.von.gespiegelt, v) : v.paar.reduce((s, id) => s + personX(v.von, id), 0) / v.paar.length);
 
 /** Ein Zusammenhang ohne Kreise: was übrig bleibt, schließt einen. `ohne` wird nicht verwendet. */
 function kreisschluesse(teil: Gruppe[], ohne: ReadonlySet<Verbindung> = new Set()): { offen: Verbindung[]; ganz: boolean } {
@@ -263,7 +303,7 @@ function ordne(teil: Gruppe[]) {
 const STAMM_LUECKE = 200;
 
 /** Löst alle Verbindungen bis auf eine je Paar; an ihrer Stelle steht die Person bei den Eltern ein zweites Mal. */
-function trenne(baum: Stammbaum, teil: Gruppe[]): Gruppe[] {
+function trenne(baum: Stammbaum, teil: Gruppe[], gestapelt: boolean): Gruppe[] {
   const zweite: { stelle: Gruppe; v: Verbindung }[] = [];
   const loese = (v: Verbindung) => {
     const stelle: Gruppe = { personen: [v.kind], eltern: [v], kinder: [], ebene: 0, x: 0, breite: gruppenbreite(1), zweite: true };
@@ -286,6 +326,7 @@ function trenne(baum: Stammbaum, teil: Gruppe[]): Gruppe[] {
     }
   }
   const alle = [...teil, ...zweite.map((z) => z.stelle)];
+  if (gestapelt) alle.forEach((g) => stapleGruppe(baum, g));
   const stammVon = new Map<Gruppe, Stamm>();
   const staemme = alle.filter((g) => !g.eltern.length).map((wurzel) => {
     const gruppen = [wurzel];
@@ -327,7 +368,7 @@ function stelleNebeneinander(staemme: Stamm[]) {
       const dehne = (n: number, x: number) => void (weit[n] = Math.max(weit[n] ?? -Infinity, nach * x));
       for (const g of s.gruppen) {
         dehne(2 * g.ebene, nach > 0 ? g.x + g.breite : g.x);
-        for (const v of g.kinder) for (const x of [familienX(v), personX(v.zu, v.kind)]) dehne(2 * g.ebene + 1, x);
+        for (const v of g.kinder) for (const x of [familienX(v), ankunft(v)]) dehne(2 * g.ebene + 1, x);
       }
       return weit;
     };
@@ -360,7 +401,7 @@ function stelleNebeneinander(staemme: Stamm[]) {
 }
 
 /** Die Linien zwischen einer Generation und der nächsten; auch die, die nur vorbeiführen. */
-interface Strecke extends Buendel {
+export interface Strecke extends Buendel {
   familieId: string;
   spur: number;
 }
@@ -384,7 +425,7 @@ function streckenJeEbene(teil: Gruppe[], kindX: (v: Verbindung) => number): Stre
  * Jede Familie bekommt eine eigene Höhe für ihre Querlinie, sonst sähen fremde Kinder wie Geschwister aus. Wer über
  * wem liegt, richtet sich danach, was weniger Kreuzungen ergibt. Liefert die Anzahl der Höhen.
  */
-function verteileSpuren(strecken: Strecke[]): number {
+export function verteileSpuren(strecken: Strecke[]): number {
   const quer = strecken
     .map((s) => ({ s, darueber: new Set<Strecke>(), neben: [] as Strecke[], fertig: false }))
     .filter(({ s }) => s.bis - s.von > 0.5)
@@ -463,19 +504,21 @@ function zeichne(baum: Stammbaum, gast: boolean, richtung: Richtung, teil: Grupp
   // Gerechnet wird immer mit breiten Kästchen; liegend stehen sie übereinander und brauchen weniger Platz.
   const maszstab = liegend ? LIEGEND : 1;
   const stelle = (quer: number, tief: number): Stelle => [quer * maszstab, tief];
-  const kindX = (v: Verbindung) => personX(v.zu, v.kind) + (endeVon(v) * endeVersatz(richtung)) / maszstab;
+  const kindX = (v: Verbindung) => ankunft(v, endeVersatz(richtung) / maszstab);
   const strecken = streckenJeEbene(teil, kindX);
+  const spaltentiefe = strecken.map(() => 0);
+  for (const g of teil) spaltentiefe[g.ebene] = Math.max(spaltentiefe[g.ebene]!, (g.stapel?.tiefe ?? 0) * kastentiefe);
   let y = 0;
-  const yVon = strecken.map((ebene) => {
+  const yVon = strecken.map((ebene, nr) => {
     const hier = y;
-    y += kastentiefe + 2 * LINIEN_RAND + Math.max(0, verteileSpuren(ebene) - 1) * SPUR;
+    y += spaltentiefe[nr]! + kastentiefe + 2 * LINIEN_RAND + Math.max(0, verteileSpuren(ebene) - 1) * SPUR;
     return hier;
   });
   const knickVon = new Map<string, { knick: number; boegen: [number, number][] }>();
   strecken.forEach((ebene, nr) => {
     for (const s of ebene) {
       if (knickVon.has(s.familieId)) continue;
-      knickVon.set(s.familieId, { knick: yVon[nr]! + kastentiefe / 2 + LINIEN_RAND + s.spur * SPUR, boegen: kreuzungsstellen(s, ebene, BOGEN / maszstab) });
+      knickVon.set(s.familieId, { knick: yVon[nr]! + spaltentiefe[nr]! + kastentiefe / 2 + LINIEN_RAND + s.spur * SPUR, boegen: kreuzungsstellen(s, ebene, BOGEN / maszstab) });
     }
   });
 
@@ -491,12 +534,16 @@ function zeichne(baum: Stammbaum, gast: boolean, richtung: Richtung, teil: Grupp
   const ersteBeiDenEltern = new Map([...beiDenEltern].reverse().map(([g, schluessel]) => [g.personen[0]!, schluessel]));
   for (const g of teil) {
     const hier = yVon[g.ebene]!;
-    for (const id of g.personen) {
+    const { stapel } = g;
+    const inSpalte = ([quer, lage]: Punkt): Stelle => stelle(g.x + g.breite / 2 + (g.gespiegelt ? -quer : quer), hier + lage * kastentiefe);
+    const spalte = stapel && g.personen.length > 1 && { fuss: aufsBild(richtung, inSpalte([0, stapel.tiefe])) };
+    for (const [reihe, id] of g.personen.entries()) {
       kaesten.push({
         schluessel: beiDenEltern.get(g) ?? id,
         personId: id,
-        ...aufsBild(richtung, stelle(personX(g, id), hier)),
+        ...aufsBild(richtung, stapel ? inSpalte([0, stapel.lagen.get(id)!]) : stelle(personX(g, id), hier)),
         mehr: [],
+        ...(spalte && { spalte: { reihe, ...spalte } }),
         ...(doppelt.has(id) && { doppelt: g.zweite ? { hier: "eltern", andere: id } : { hier: g.personen.length > 1 ? "partner" : "eltern", andere: ersteBeiDenEltern.get(id)! } }),
       });
     }
@@ -506,6 +553,20 @@ function zeichne(baum: Stammbaum, gast: boolean, richtung: Richtung, teil: Grupp
       const [a, b] = partnerIds(f).filter((id) => g.personen.includes(id));
       if (!a || !b) continue;
       const art = paarart(baum, f, gast);
+      const ausgang = stapel?.familien.get(f.id);
+      if (stapel) {
+        const pfad = ausgang?.klammer ?? [[0, stapel.lagen.get(a)!], [0, stapel.lagen.get(b)!]];
+        linien.push({
+          schluessel: `paar_${f.id}`,
+          pfad: linienzug(richtung, pfad.map(inSpalte)),
+          art,
+          familieId: f.id,
+          ...(art !== "paar" && ausgang?.zeichen && {
+            zeichen: { ...aufsBild(richtung, inSpalte(ausgang.zeichen)), familieId: f.id, fuss: aufsBild(richtung, inSpalte([ausgang.weg.at(-1)?.[0] ?? ausgang.zeichen[0], stapel.tiefe])) },
+          }),
+        });
+        continue;
+      }
       // Neben dem, der nur diese eine Ehe hat; beim anderen wäre unklar, welche gemeint ist.
       const [innen, aussen] =
         baum.personen[a]!.familienIds.length < baum.personen[b]!.familienIds.length ? [b, a] : [a, b];
@@ -522,20 +583,22 @@ function zeichne(baum: Stammbaum, gast: boolean, richtung: Richtung, teil: Grupp
       const { knick, boegen } = knickVon.get(v.familie.id)!;
       const [von, bis] = [familienX(v), kindX(v)];
       const kind = baum.personen[v.kind]!;
-      const [kindquer, kindtief] = stelle(personX(v.zu, v.kind), yVon[v.zu.ebene]!);
+      const lage = v.zu.stapel?.lagen.get(v.kind) ?? 0;
+      const [kindquer, kindtief] = stelle(lage ? kindX(v) : personX(v.zu, v.kind), yVon[v.zu.ebene]!);
       linien.push({
         schluessel: `kind_${v.familie.id}_${v.kind}`,
         pfad: linienzug(richtung, [
-          stelle(von, hier),
+          ...(stapel ? stapel.familien.get(v.familie.id)!.weg.map(inSpalte) : [stelle(von, hier)]),
           stelle(von, knick),
           ...boegenZwischen(von, bis, boegen).flatMap(([a, b]) => [stelle(a, knick), { ueber: stelle((a + b) / 2, knick - 2 * BOGEN), bis: stelle(b, knick) }]),
           stelle(bis, knick),
-          stelle(bis, yVon[v.zu.ebene]!),
+          stelle(bis, yVon[v.zu.ebene]! + lage * kastentiefe),
+          ...(lage ? [stelle(personX(v.zu, v.kind), yVon[v.zu.ebene]! + lage * kastentiefe)] : []),
         ]),
         art: "kind",
         familieId: v.familie.id,
         kindId: v.kind,
-        ...kennzeichne(richtung, KLEINER_KASTEN, [kindquer, kindtief], endeVon(v), kind, v.paar.flatMap((id) => baum.personen[id] ?? [])),
+        ...kennzeichne(richtung, KLEINER_KASTEN, [kindquer, kindtief], lage ? 0 : endeVon(v), kind, v.paar.flatMap((id) => baum.personen[id] ?? [])),
       });
     }
   }
