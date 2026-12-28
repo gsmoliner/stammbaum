@@ -6,7 +6,7 @@ import { DatumFeld } from "@/components/DatumFeld";
 import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
 import { PartnerschaftFelder } from "@/components/PartnerschaftFelder";
-import { GeschlechtWahl } from "@/components/PersonHinzufuegen";
+import { GeschlechtWahl, PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,9 +28,11 @@ import { useFlach, useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import { alleKinderVon, alleOrte, elternVon, EREIGNIS_NAMEN, familienVon, kurzName, partnerIn, partnerschaftenVon, vollerName } from "@/model/abfragen";
 import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
-import { leseDatum } from "@/model/datum";
+import { leseDatum, zeigeDatum } from "@/model/datum";
+import { selbstGetippt } from "@/model/ehename";
 import { pruefeLink } from "@/model/kirchenbuch";
-import { offeneHochzeiten, trageHeiratEin } from "@/model/heirat";
+import type { Heiratsantwort } from "@/model/heirat";
+import { heiratspartner, heiratZumNamen, JEMAND_ANDERES, trageNamensheiratEin, WEISS_NICHT, type Heiratspartner } from "@/model/namensheirat";
 import { ANLAESSE } from "@/model/namen";
 import { hofnamen } from "@/model/hoefe";
 import { aendertEtwas, liesPartnerschaft, nurGeaenderteNamen, setzePartnerschaft, type Partnerschaft } from "@/model/partnerschaft";
@@ -63,7 +65,7 @@ type Namenszeile = {
   name: string;
   anlass: NamensAnlass | "";
   datumText: string;
-  /** Familie, in der die Hochzeit mit eingetragen wird; leer heißt nein, ohne Angabe gilt der Vorschlag. */
+  /** Mit wem: Familie, „Jemand anderes“ oder „Weiß ich nicht“. Ohne Angabe gilt der Vorschlag. */
   hochzeit?: string;
 };
 
@@ -226,6 +228,8 @@ function PersonFormular({ person }: { person: Person }) {
   const [neuesEreignis, setzeNeuesEreignis] = useState("");
   const [loeschen, setzeLoeschen] = useState(false);
   const [abbruch, setzeAbbruch] = useState(false);
+  /** Partner, die zu einem Namen durch Heirat noch einzutragen sind, und wohin es danach geht. */
+  const [fehlend, setzeFehlend] = useState<{ antworten: Heiratsantwort[]; dann: () => void }>();
   const [fehler, setzeFehler] = useState("");
   const [fehlerNamen, setzeFehlerNamen] = useState("");
   const [fehlerKirchenbuch, setzeFehlerKirchenbuch] = useState("");
@@ -294,13 +298,31 @@ function PersonFormular({ person }: { person: Person }) {
     void (schritte ? navigiere(schritte) : navigiere(`/person/${person.id}`, { replace: true }));
   };
 
-  const hochzeiten = offeneHochzeiten(baum, person);
-  /** Vorgeschlagen wird die Hochzeit nur bei einem eben erst eingetragenen Namen und wenn klar ist, mit wem. */
-  const hochzeitZu = (n: Namenszeile): string => {
+  const partnerliste = heiratspartner(baum, person);
+  const istNeueHeirat = (n: Namenszeile) => n.anlass === "heirat" && !anfang.namen.some((a) => a.id === n.id && a.anlass === "heirat");
+  /** Vorgeschlagen wird nur bei einem eben erst eingetragenen Namen und wenn klar ist, mit wem. */
+  const vorschlagZu = (n: Namenszeile): string => {
+    const [einziger, ...rest] = partnerliste;
+    const klar = einziger && !rest.length && !einziger.unverheiratet && !form.namen.some((x) => x.id !== n.id && x.anlass === "heirat");
+    return klar && istNeueHeirat(n) ? einziger.familieId : "";
+  };
+  /** Was beim Speichern gilt; leer, solange nichts gewählt ist. Der Partner kann inzwischen gelöst sein. */
+  const mitWem = (n: Namenszeile): string => {
     if (n.anlass !== "heirat") return "";
-    const vorher = anfang.namen.some((a) => a.id === n.id && a.anlass === "heirat");
-    const id = n.hochzeit ?? (hochzeiten.eindeutig && !vorher ? hochzeiten.offen[0]!.familieId : "");
-    return hochzeiten.offen.some((h) => h.familieId === id) ? id : "";
+    const wahl = n.hochzeit ?? vorschlagZu(n);
+    return [JEMAND_ANDERES, WEISS_NICHT].includes(wahl) || partnerliste.some((h) => h.familieId === wahl) ? wahl : "";
+  };
+  const gezeigteWahl = (n: Namenszeile) => mitWem(n) || (n.anlass === "heirat" && !istNeueHeirat(n) && heiratZumNamen(baum, person, n.id)) || "";
+  const hochzeitstag = (familieId: string) => partnerliste.find((h) => h.familieId === familieId)?.heirat?.datum?.text ?? "";
+  /** Mit der Wahl kommt das Datum der eingetragenen Hochzeit ins Feld, sichtbar und noch zu ändern. */
+  const aendereName = (n: Namenszeile, felder: Partial<Namenszeile>) => {
+    if (felder.anlass !== undefined) {
+      const neu = { ...n, ...felder, hochzeit: undefined };
+      return setzeName(n.id, { ...felder, hochzeit: undefined, ...(!n.datumText.trim() && { datumText: hochzeitstag(vorschlagZu(neu)) }) });
+    }
+    if (felder.hochzeit === undefined) return setzeName(n.id, felder);
+    const [vorher, jetzt] = [hochzeitstag(gezeigteWahl(n)), hochzeitstag(felder.hochzeit)];
+    setzeName(n.id, { ...felder, ...(jetzt ? { datumText: jetzt } : vorher && vorher === n.datumText && { datumText: "" }) });
   };
 
   /** Der Abschnitt, in dem noch etwas fehlt; die Meldung steht dann dort. */
@@ -314,6 +336,10 @@ function PersonFormular({ person }: { person: Person }) {
     }
     if (form.namen.some((n) => !n.name.trim() && (n.anlass || n.datumText.trim()))) {
       setzeFehlerNamen("Bitte den neuen Namen eingeben oder die Zeile entfernen.");
+      return "name";
+    }
+    if (form.namen.some((n) => n.name.trim() && istNeueHeirat(n) && !mitWem(n))) {
+      setzeFehlerNamen("Bitte noch wählen, mit wem die Heirat war. Wenn du es nicht weißt, nimm „Weiß ich nicht“.");
       return "name";
     }
     if (form.kirchenbuch.some((k) => (k.link.trim() || k.titel.trim()) && !pruefeLink(k.link))) {
@@ -331,6 +357,15 @@ function PersonFormular({ person }: { person: Person }) {
     setzeGemeldet((n) => n + 1);
     return false;
   };
+  /** Speichert und trägt danach ein, wer bei „Heirat mit wem?“ noch fehlt; erst dann geht es weiter. */
+  const sichereUnd = (dann: () => void) => {
+    const offen = form.namen.filter((n) => n.name.trim() && mitWem(n) === JEMAND_ANDERES);
+    const antworten = offen.map((n): Heiratsantwort => ({ verheiratet: "ja", datum: n.datumText, danach: [selbstGetippt(n.name.trim())] }));
+    if (antworten.length) setzeFrisch(true);
+    sichere();
+    if (antworten.length) setzeFehlend({ antworten, dann });
+    else dann();
+  };
   const sichere = () => {
     if (geaendert) {
       aendere("Gespeichert", (stand, urheber) => {
@@ -339,8 +374,8 @@ function PersonFormular({ person }: { person: Person }) {
         // Nur Berührtes: Was ein anderes Gerät inzwischen beim Paar eingetragen hat, bleibt.
         const mitPaaren = Object.entries(form.paare).reduce((b, [id, wert]) => (gleich(wert, anfang.paare[id]) ? b : setzePartnerschaft(b, id, nurGeaenderteNamen(anfang.paare[id]!, wert), urheber)), mitPerson);
         return form.namen.reduce((b, n) => {
-          const familieId = n.name.trim() ? hochzeitZu(n) : "";
-          return familieId ? trageHeiratEin(b, familieId, urheber, { datum: n.datumText }) : b;
+          const familieId = n.name.trim() ? mitWem(n) : "";
+          return familieId in b.familien ? trageNamensheiratEin(b, familieId, n.datumText, urheber) : b;
         }, mitPaaren);
       });
     }
@@ -350,16 +385,18 @@ function PersonFormular({ person }: { person: Person }) {
   const geheWeiter = () => {
     if (!naechster || !pruefe()) return;
     if (geaendert) setzeFrisch(true);
-    sichere();
-    weitergegangen.current = true;
-    zeige(naechster[0]);
+    sichereUnd(() => {
+      weitergegangen.current = true;
+      zeige(naechster[0]);
+    });
   };
   const speichere = (e: FormEvent) => {
     e.preventDefault();
     if (!pruefe()) return;
-    sichere();
-    darfWeg.current = true;
-    zurueck();
+    sichereUnd(() => {
+      darfWeg.current = true;
+      zurueck();
+    });
   };
   const bleibe = () => {
     setzeAbbruch(false);
@@ -462,9 +499,10 @@ function PersonFormular({ person }: { person: Person }) {
                 key={n.id}
                 nummer={i + 1}
                 zeile={n}
-                hochzeiten={n.anlass === "heirat" ? hochzeiten : undefined}
-                hochzeit={hochzeitZu(n)}
-                onAendern={(felder) => setzeName(n.id, felder)}
+                partner={n.anlass === "heirat" ? partnerliste : undefined}
+                mitWem={gezeigteWahl(n)}
+                neu={istNeueHeirat(n)}
+                onAendern={(felder) => aendereName(n, felder)}
                 onEntfernen={() => setzeForm((f) => ({ ...f, namen: f.namen.filter((x) => x.id !== n.id) }))}
               />
             ))}
@@ -624,15 +662,17 @@ function PersonFormular({ person }: { person: Person }) {
       </div>
 
       <Rueckfrage
-        offen={abbruch || sperre.state === "blocked"}
+        offen={!fehlend && (abbruch || sperre.state === "blocked")}
         titel="Änderungen speichern?"
         text="Du hast etwas geändert, aber noch nicht gespeichert."
         onSpeichern={() => {
           if (!pruefe()) return bleibe();
-          sichere();
-          darfWeg.current = true;
-          if (sperre.state === "blocked") return sperre.proceed();
-          zurueck();
+          setzeAbbruch(false);
+          sichereUnd(() => {
+            darfWeg.current = true;
+            if (sperre.state === "blocked") return sperre.proceed();
+            zurueck();
+          });
         }}
         ja="Verwerfen"
         nein="Weiter bearbeiten"
@@ -643,6 +683,18 @@ function PersonFormular({ person }: { person: Person }) {
         }}
         onNein={bleibe}
       />
+      {fehlend && (
+        <PersonHinzufuegen
+          key={fehlend.antworten.length}
+          bezug={{ person, art: "partner" }}
+          heirat={fehlend.antworten[0]}
+          onZu={() => {
+            const [, ...rest] = fehlend.antworten;
+            setzeFehlend(rest.length ? { ...fehlend, antworten: rest } : undefined);
+            if (!rest.length) fehlend.dann();
+          }}
+        />
+      )}
       <Rueckfrage
         offen={loeschen}
         titel={`${vollerName(person)} löschen?`}
@@ -777,14 +829,21 @@ function Feld({ id, beschriftung, hinweis, schwebt, className, children }: FeldP
 interface NamensfelderProps {
   nummer: number;
   zeile: Namenszeile;
-  hochzeiten?: ReturnType<typeof offeneHochzeiten>;
-  hochzeit: string;
+  /** Nur beim Anlass „Heirat“. */
+  partner?: Heiratspartner[];
+  mitWem: string;
+  neu: boolean;
   onAendern: (felder: Partial<Namenszeile>) => void;
   onEntfernen: () => void;
 }
 
-function Namensfelder({ nummer, zeile, hochzeiten, hochzeit, onAendern, onEntfernen }: NamensfelderProps) {
+function Namensfelder({ nummer, zeile, partner, mitWem, neu, onAendern, onEntfernen }: NamensfelderProps) {
   const id = useId();
+  const gewaehlt = partner?.find((h) => h.familieId === mitWem);
+  const hinweis = mitWem === JEMAND_ANDERES ? "Nach dem Speichern trägst du sie oder ihn gleich ein."
+    : gewaehlt && !gewaehlt.heirat ? `Die Hochzeit wird mit eingetragen${zeile.datumText.trim() ? ", mit demselben Datum" : ""}.`
+    : gewaehlt && !gewaehlt.heirat?.datum && zeile.datumText.trim() ? "Das Datum kommt auch zur Hochzeit."
+    : undefined;
   return (
     <fieldset className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3 lg:pt-3">
       <legend className="sr-only">Namensänderung {nummer}</legend>
@@ -798,23 +857,22 @@ function Namensfelder({ nummer, zeile, hochzeiten, hochzeit, onAendern, onEntfer
         </NativeSelect>
       </Feld>
       <DatumFeld beschriftung="Datum" wert={zeile.datumText} onWert={(datumText) => onAendern({ datumText })} />
-      <Button type="button" variant="ghost" className="self-end justify-self-start" aria-label={`${zeile.name || "Namensänderung"} entfernen`} onClick={onEntfernen}>
-        <X aria-hidden="true" />Entfernen
-      </Button>
-      {hochzeiten?.eindeutig && (
-        <Label className="min-h-11 items-center gap-3 text-base leading-snug font-normal sm:col-span-full">
-          <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={!!hochzeit} onChange={(e) => onAendern({ hochzeit: e.target.checked ? hochzeiten.offen[0]!.familieId : "" })} />
-          Hochzeit mit {kurzName(hochzeiten.offen[0]!.partner)} auch eintragen{zeile.datumText.trim() && ", mit demselben Datum"}
-        </Label>
-      )}
-      {hochzeiten && !hochzeiten.eindeutig && hochzeiten.offen.length > 0 && (
-        <Feld id={`${id}-hochzeit`} beschriftung="Hochzeit auch eintragen">
-          <NativeSelect id={`${id}-hochzeit`} value={hochzeit} onChange={(e) => onAendern({ hochzeit: e.target.value })}>
-            <NativeSelectOption value="">Nein, nur den Namen</NativeSelectOption>
-            {hochzeiten.offen.map(({ familieId, partner }) => <NativeSelectOption key={familieId} value={familieId}>Mit {kurzName(partner)}</NativeSelectOption>)}
+      {partner && (
+        <Feld id={`${id}-mit-wem`} beschriftung="Heirat mit wem?" hinweis={hinweis} className="xl:col-span-2">
+          <NativeSelect id={`${id}-mit-wem`} aria-describedby={hinweis && `${id}-mit-wem-hinweis`} value={mitWem} onChange={(e) => onAendern({ hochzeit: e.target.value })}>
+            {/* Ältere Einträge ohne erkennbare Hochzeit müssen nicht beantwortet werden. */}
+            {(!mitWem || !neu) && <NativeSelectOption value="">{neu ? "Bitte wählen" : "Nicht zugeordnet"}</NativeSelectOption>}
+            {partner.map(({ familieId, partner: p, heirat }) => (
+              <NativeSelectOption key={familieId} value={familieId}>{kurzName(p)}{heirat && ` · geheiratet${heirat.datum ? ` ${zeigeDatum(heirat.datum)}` : ""}`}</NativeSelectOption>
+            ))}
+            <NativeSelectOption value={JEMAND_ANDERES}>{partner.length ? "Jemand anderes" : "Noch nicht eingetragen, gleich hinzufügen"}</NativeSelectOption>
+            <NativeSelectOption value={WEISS_NICHT}>Weiß ich nicht</NativeSelectOption>
           </NativeSelect>
         </Feld>
       )}
+      <Button type="button" variant="ghost" className="self-end justify-self-start" aria-label={`${zeile.name || "Namensänderung"} entfernen`} onClick={onEntfernen}>
+        <X aria-hidden="true" />Entfernen
+      </Button>
     </fieldset>
   );
 }

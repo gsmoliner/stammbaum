@@ -1,4 +1,4 @@
-import { ereignis, familienVon, istUnverheiratet, partnerIds, partnerIn } from "@/model/abfragen";
+import { ereignis, familienVon, partnerIds } from "@/model/abfragen";
 import { aendereFamilie, neueId, speicherePerson, type Urheber } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { gewaehlterName } from "@/model/ehename";
@@ -50,22 +50,6 @@ export function uebernimmAntwort(baum: Stammbaum, eineId: string, andereId: stri
     const mit = name ? mitHeiratsnamen(jetzt, { id: neueId("n"), name, anlass: "heirat", ...(datum && { datum }) }) : jetzt;
     return mit === jetzt ? stand : speicherePerson(stand, mit, urheber);
   }, trageHeiratEin(baum, familie.id, urheber, antwort));
-}
-
-export interface Hochzeitswahl {
-  familieId: string;
-  partner: Person;
-}
-
-/** Zu welchen Partnern ein Name durch Heirat gehören könnte, bei denen noch keine Hochzeit steht. */
-export function offeneHochzeiten(baum: Stammbaum, person: Person): { offen: Hochzeitswahl[]; eindeutig: boolean } {
-  const alle = familienVon(baum, person).flatMap((f) => {
-    const partner = partnerIn(baum, f, person);
-    return partner ? [{ familieId: f.id, partner }] : [];
-  });
-  const offen = alle.filter(({ familieId, partner }) => !istUnverheiratet(baum.familien[familieId]!) && paarOhneHeirat(baum, person.id, partner.id)?.id === familieId);
-  // Bei mehreren Partnern könnte der Name auch aus einer anderen, schon eingetragenen Ehe stammen.
-  return { offen, eindeutig: alle.length === 1 && offen.length === 1 };
 }
 
 /** Mit wem jemand Neues ein Paar bildet: als Partner mit der Person selbst, als Elternteil mit dem anderen. Leer, wenn es nichts zu fragen gibt. */

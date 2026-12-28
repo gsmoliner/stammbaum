@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.116.0 | 2026-12-28 | Bei einem neuen Namen durch Heirat fragt die App immer „Heirat mit wem?“ und trägt die Hochzeit gleich mit ein. Fehlt der Partner noch, geht danach „Partner/in hinzufügen“ auf, schon mit Heirat und Datum. Bei mehreren Partnern fragt sie nach, statt den Namen allein stehen zu lassen. |
 | 0.114.0 | 2026-12-28 | Die Farben für Vaterseite, Mutterseite und beide Seiten gelten im Baum und im ganzen Stammbaum immer für die ausgewählte Person, auch im Überblick. Die Zeichenerklärung nennt sie; beim Anklicken wechseln nur die Farben. |
 | 0.113.0 | 2026-12-28 | „Partner übereinander“ ist bei mehreren Partnern klarer: Nur der aktuelle steht direkt an der Person, frühere mit kleinem Abstand. Ab drei Partnern steht die Person vor allen, eine einfache Linie an der Seite verbindet sie. Statt überdeckter Knöpfe gibt es ein „+ Kind“, das fragt, mit wem |
 | 0.112.0 | 2026-12-28 | Personenseite aufgeräumt: Vertrauliche Notiz und Vermögen stehen ganz unten statt zwischen Kopf und Fotos. Sichere Quellen, deren Link schon unter „Im Kirchenbuch ansehen“ steht, erscheinen dort nicht noch einmal; unter „Bearbeiten“ bleibt alles stehen. Der Lebensweg im Kopf bleibt am PC mit bis zu vier Partnern in einer Zeile |

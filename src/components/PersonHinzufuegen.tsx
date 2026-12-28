@@ -48,12 +48,14 @@ export interface Bezug {
 interface Props {
   /** Ohne Bezug entsteht eine Person ohne Verknüpfung. */
   bezug?: Bezug;
+  /** Schon beantwortet, etwa bei einem Namen durch Heirat. */
+  heirat?: Heiratsantwort;
   onZu: () => void;
   onFertig?: (person: Person) => void;
 }
 
 /** Nur einbinden, solange der Dialog offen sein soll; so beginnt er jedes Mal leer. */
-export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
+export function PersonHinzufuegen({ bezug, heirat: vorab, onZu, onFertig }: Props) {
   const { baum, aendere, urheber } = useStand();
   const id = useId();
   const rollenname = bezug && (bezug.geschwister ? "Geschwister" : ROLLEN[bezug.art]);
@@ -81,7 +83,7 @@ export function PersonHinzufuegen({ bezug, onZu, onFertig }: Props) {
   );
 
   const gegenueber = bezug && zweiterPartner(baum, bezug.person, bezug.art, bezug.weitere);
-  const [heirat, setzeHeirat] = useState<Heiratsantwort>({});
+  const [heirat, setzeHeirat] = useState<Heiratsantwort>(vorab ?? {});
   // Bei einem Paar kommt vor dem Eintragen noch die Frage nach der Heirat.
   const [gewaehlt, setzeGewaehlt] = useState<Person>();
   const waehle = (person: Person) => {
