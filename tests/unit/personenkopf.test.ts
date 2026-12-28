@@ -43,11 +43,11 @@ test("Lebensweg: Gäste sehen bei Lebenden nur, mit wem jemand zusammen ist", ()
   expect(titel({ ...p("p_friedrich"), lebt: true, ereignisse: [] }, true)).not.toContain("Geboren");
 });
 
-test("Schildchen: verwandt, angeheiratet, die Stammperson selbst, gar nicht", () => {
+test("Schildchen: verwandt, angeheiratet, der Beginn selbst, gar nicht", () => {
   const s = (stamm: string, id: string) => schildchen(baum, p(stamm), p(id));
   expect(s("p_friedrich", "p_johann")).toBe("Großvater von Friedrich");
   expect(s("p_peter", "p_johann")).toBe("Urgroßvater von Peter");
-  expect(s("p_friedrich", "p_friedrich")).toBe("Stammperson");
+  expect(s("p_friedrich", "p_friedrich")).toBe("Hier beginnt der Stammbaum");
   expect(s("p_friedrich", "p_ignaz")).toBeUndefined();
   expect(s("p_ingrid", "p_johann")).toBe("Durch Heirat mit Ingrid verwandt");
 });

@@ -69,7 +69,7 @@ test("einlesen mit Vorschau, Prüfliste abhaken, nach dem Neuladen ist alles noc
   await expect(page.getByRole("button", { name: /nicht als Datum erkannt/ })).toHaveCount(0);
 });
 
-test("beim Einlesen die Stammperson wählen", async ({ page }) => {
+test("beim Einlesen wählen, bei wem der Stammbaum beginnt", async ({ page }) => {
   await lies(page);
   const wahl = page.getByRole("group", { name: "Bei wem soll der Stammbaum beginnen?" });
   await expect(wahl.getByRole("radio", { checked: true })).toHaveCount(1);

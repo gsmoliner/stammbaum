@@ -1,4 +1,4 @@
-import { BookOpenText, ChartColumn, Images, Inbox, Network, ScanText, UserPlus, UserRoundPen, UsersRound, UserStar } from "lucide-react";
+import { BookOpenText, ChartColumn, Images, Inbox, Network, ScanText, UserPlus, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
@@ -6,11 +6,12 @@ import { AeltesteKarte } from "@/components/AeltesteKarte";
 import { ErsteSchritte } from "@/components/ErsteSchritte";
 import { Gedenktage } from "@/components/Gedenktage";
 import { Logo } from "@/components/Logo";
-import { PersonenSuche, SuchDialog } from "@/components/PersonenSuche";
+import { PersonenSuche } from "@/components/PersonenSuche";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { Sicherungserinnerung } from "@/components/Sicherungserinnerung";
 import { HobbyHinweis } from "@/components/HobbyHinweis";
+import { StammpersonDialog } from "@/components/StammpersonDialog";
 import { VulgoHinweis } from "@/components/VulgoHinweis";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -19,18 +20,11 @@ import { kurzName, lebenszeile, vollerName } from "@/model/abfragen";
 import { titelVon } from "@/model/titel";
 import { useStand } from "@/stand/kontext";
 
-/** Ohne das Wort sieht die Karte aus wie eine zuletzt angesehene Person. Dasselbe Zeichen steht oben bei „Zur Stammperson“. */
-function Kennzeichen() {
-  return (
-    <span className="flex items-center gap-1.5 leading-snug font-medium text-muted-foreground">
-      <UserStar aria-hidden="true" className="size-5 shrink-0" />
-      Stammperson
-    </span>
-  );
-}
+/** Ohne diese Zeile sieht die Karte aus wie eine zuletzt angesehene Person. */
+const Kennzeichen = () => <span className="block leading-snug font-medium text-muted-foreground">Der Stammbaum beginnt bei</span>;
 
 export function Startseite() {
-  const { baum, zuletzt, aendere, drive, beispiel } = useStand();
+  const { baum, zuletzt, drive, beispiel } = useStand();
   const antworten = drive?.ergaenzungen.neue ?? 0;
   const vertraute = useVertraute();
   const navigiere = useNavigate();
@@ -121,9 +115,8 @@ export function Startseite() {
                     <span className="flex items-center gap-1.5 leading-snug font-medium text-primary"><Network aria-hidden="true" className="size-5 shrink-0" />Stammbaum öffnen</span>
                   </span>
                 </Link>
-                <Button variant="ghost" size="icon" aria-label="Stammperson ändern" onClick={() => setzeWahl(true)}><UserRoundPen aria-hidden="true" /></Button>
               </div>
-              {/* Allein in einer Zeile; neben „Zuletzt angesehen“ rutschen die Knöpfe darunter. */}
+              {/* Allein in einer Zeile; neben „Zuletzt angesehen“ rutscht der Knopf darunter. */}
               <div className="flex flex-wrap items-center gap-4 max-md:hidden">
                 <Link to={`/person/${stammperson.id}`} className="-mx-2 -my-1 flex min-w-72 flex-1 items-center gap-4 rounded-lg px-2 py-1 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring">
                   <Bildnis person={stammperson} groesse="mittel" />
@@ -133,15 +126,12 @@ export function Startseite() {
                     <span className="block text-muted-foreground">{lebenszeile(stammperson, "geburt")}</span>
                   </span>
                 </Link>
-                <div className="flex flex-wrap gap-2">
-                  <Button asChild className="has-[>svg]:px-3">
-                    <Link to={`/baum/${stammperson.id}`}>
-                      <Network aria-hidden="true" />
-                      Stammbaum öffnen
-                    </Link>
-                  </Button>
-                  <Button variant="outline" className="px-3" onClick={() => setzeWahl(true)}>Stammperson ändern</Button>
-                </div>
+                <Button asChild className="has-[>svg]:px-3">
+                  <Link to={`/baum/${stammperson.id}`}>
+                    <Network aria-hidden="true" />
+                    Stammbaum öffnen
+                  </Link>
+                </Button>
               </div>
             </>
           ) : (
@@ -162,7 +152,7 @@ export function Startseite() {
             </ul>
           </section>
         )}
-        {/* Bei wenig Höhe rückt es in die Lücke unter der Stammperson. */}
+        {/* Bei wenig Höhe rückt es in die Lücke unter dem Beginn des Stammbaums. */}
         <Gedenktage einspaltig={angesehen.length > 0} className={cn("min-w-0", angesehen.length > 0 && "md:col-span-2 flach:col-span-1 flach:col-start-1 flach:row-start-2")} />
       </div>
 
@@ -174,19 +164,7 @@ export function Startseite() {
       </Button>
 
       {neu && <PersonHinzufuegen onZu={() => setzeNeu(false)} onFertig={(p) => void navigiere(`/person/${p.id}`)} />}
-      <SuchDialog
-        titel="Stammperson wählen"
-        hinweis="Bei dieser Person beginnt der Stammbaum."
-        offen={wahl}
-        ohne={[stammperson?.id ?? ""]}
-        onOffen={setzeWahl}
-        onWahl={(p) =>
-          aendere(`${vollerName(p)} ist jetzt Stammperson`, (stand) => ({
-            ...stand,
-            meta: { ...stand.meta, stammpersonId: p.id },
-          }))
-        }
-      />
+      <StammpersonDialog offen={wahl} onOffen={setzeWahl} />
     </div>
   );
 }

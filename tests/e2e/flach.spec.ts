@@ -128,7 +128,7 @@ test("Niedriges Fenster, Familie: Partner und Kinder ohne Rollen, drei Knöpfe i
   await pruefeLesbarkeit(page);
 });
 
-test("Niedriges Fenster, Startseite: „Heute in der Familie“ steht unter der Stammperson", async ({ page }) => {
+test("Niedriges Fenster, Startseite: „Heute in der Familie“ steht unter dem Beginn des Stammbaums", async ({ page }) => {
   await beispiel(page);
   await page.goto("./#/person/p_peter");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -157,7 +157,9 @@ test("Niedriges Fenster: Weg in der Seitenleiste, oben eine Zeile nur nach einer
   await expect(page.getByRole("heading", { level: 1, name: "Peter Muster" })).toBeVisible();
   await weg.getByRole("button", { name: /^Zurück zu Maria/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^Maria/ })).toBeVisible();
-  await weg.getByRole("link", { name: /^Zur Stammperson/ }).click();
+  // Passt neben „Zurück“ in eine Zeile.
+  expect((await weg.boundingBox())!.height).toBeLessThan(50);
+  await weg.getByRole("link", { name: "Zurück zu Friedrich Muster" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Friedrich Muster" })).toBeVisible();
 
   await page.goto("./#/person/p_peter/bearbeiten");

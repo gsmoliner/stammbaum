@@ -1,5 +1,5 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, Star, UserRound, X } from "lucide-react";
-import { Fragment, useState, type CSSProperties } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, X } from "lucide-react";
+import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
@@ -27,7 +27,6 @@ import { hauptfoto } from "@/model/fotos";
 import { andereNamen } from "@/model/namen";
 import type { Elternseite } from "@/model/seiten";
 import type { Person, Stammbaum } from "@/model/typen";
-import { startpersonId } from "@/model/uebersicht";
 import { letzterWohnort } from "@/model/wohnort";
 import { Echt } from "@/stand/Echt";
 import { useFoto, useStand } from "@/stand/kontext";
@@ -409,7 +408,6 @@ interface LegendeProps {
 
 /** Erklärt Farben, Linien und gedämpfte Kästchen, aber nur, was im Bild vorkommt. `uebrige`: auch das Grau des Überblicks, `pfeile`: auch die an diesen Kästchen. */
 export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: LegendeProps) {
-  const stammId = startpersonId(baum);
   const da = new Set(bild.kaesten.flatMap((k) => seiten.get(k.personId) ?? []));
   const arten = new Set(bild.linien.map((l) => l.art));
   const verstorben = bild.kaesten.some((k) => !k.fehlt && istVerstorben(baum.personen[k.personId]!));
@@ -420,7 +418,6 @@ export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: Le
   return (
     <ul aria-label="Zeichenerklärung" className="flex flex-wrap gap-x-4 gap-y-1.5 leading-tight">
       <li className={zeile}><span aria-hidden="true" className="h-5 w-8 rounded-md bg-primary" />ausgewählt</li>
-      {bild.kaesten.some((k) => !k.fehlt && k.personId === stammId) && <li className={zeile}><Stammstern />Stammperson</li>}
       {da.size > 0 && <li>Von <strong>{kurzName(person)}</strong> aus:</li>}
       {(["vater", "mutter", "beide"] as const).filter((s) => da.has(s)).map((s) => (
         <li key={s} className={zeile}>
@@ -502,8 +499,6 @@ interface KaestchenProps {
   kasten: Kasten;
   person: Person;
   seite?: Elternseite;
-  /** Bekommt einen Stern, damit man sie auch findet, wenn jemand anderer ausgewählt ist. */
-  stamm?: boolean;
   /** Für das Gesamtbild, in dem Hunderte Kästchen stehen. */
   klein?: boolean;
   /** Am Handy steht der Wohnort nur auf der Personenkarte. */
@@ -522,7 +517,7 @@ interface KaestchenProps {
   onFokus: () => void;
 }
 
-export function Kaestchen({ kasten, person, seite, stamm, klein, ohneWohnort, gewaehlt, offen, neu, gefunden, vorschlag, onKlick, onFokus }: KaestchenProps) {
+export function Kaestchen({ kasten, person, seite, klein, ohneWohnort, gewaehlt, offen, neu, gefunden, vorschlag, onKlick, onFokus }: KaestchenProps) {
   const { breite, hoehe } = klein ? KLEINER_KASTEN : KASTEN;
   const lage = { left: kasten.x - breite / 2, top: kasten.y - hoehe / 2, width: breite, height: hoehe };
   // Im Gesamtbild wären die Fotos zu klein, um jemanden zu erkennen.
@@ -579,8 +574,6 @@ export function Kaestchen({ kasten, person, seite, stamm, klein, ohneWohnort, ge
       )}
     >
       {seite && <span aria-hidden="true" className={cn("pointer-events-none absolute -inset-0.5 rounded-[inherit]", RAND[seite])} />}
-      {/* In einer Spalte sitzt an der Naht das Zeichen des Paares. */}
-      {stamm && <Stammstern className="absolute" style={(kasten.spalte?.reihe ?? 0) > 0 ? { left: -18, top: 18 } : { left: -13, top: -13 }} />}
       {foto && <img src={foto} alt="" draggable={false} className="bildnis h-[72px] w-[45px] shrink-0 rounded-md object-cover object-[50%_25%]" />}
       <span className="flex min-w-0 flex-col items-center">
         <span className={cn("line-clamp-2 font-serif text-[20.25px] leading-[1.15] font-semibold", foto && "max-w-full text-[18px] leading-[1.15] wrap-break-word hyphens-auto")}>{kurzName(person)}</span>
@@ -601,20 +594,12 @@ export function Kaestchen({ kasten, person, seite, stamm, klein, ohneWohnort, ge
           </span>
         )}
         {neu && <span className="sr-only">, neu</span>}
-        {stamm && <span className="sr-only">, Stammperson</span>}
         {seite && <span className="sr-only">, {SEITENTEXT[seite]}</span>}
         {gefunden && <span className="sr-only">, gefunden</span>}
       </span>
     </button>
   );
 }
-
-/** Zeichen der Stammperson, überall gleich. */
-export const Stammstern = ({ className, style }: { className?: string; style?: CSSProperties }) => (
-  <span aria-hidden="true" style={style} className={cn("pointer-events-none flex size-[26px] shrink-0 items-center justify-center rounded-full border-2 border-primary bg-card text-primary", className)}>
-    <Star className="size-[15px] fill-current" />
-  </span>
-);
 
 /** Kästchen fürs Poster: ohne Wohnort und heutiges Alter, denn es hängt offen an der Wand und das Alter wäre bald falsch. */
 export function Posterkasten({ kasten: { x, y, doppelt }, person }: { kasten: Kasten; person: Person }) {
