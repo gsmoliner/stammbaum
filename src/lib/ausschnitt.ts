@@ -118,6 +118,6 @@ function begrenze(wert: number, von: number, bis: number): number {
 
 /** Zum Drucken: das ganze Bild auf eine Seite A4 quer, unabhängig vom Ausschnitt am Bildschirm; siehe „druck“ in index.css. */
 export function druckmass({ rahmen: { x, y, breite, hoehe } }: Pick<Baumbild, "rahmen">): CSSProperties {
-  const k = Math.min(1020 / breite, 620 / hoehe, 1);
+  const k = Math.min(1020 / breite, 580 / hoehe, 1);
   return { "--druck": `translate(${-x * k}px, ${-y * k}px) scale(${k})` } as CSSProperties;
 }

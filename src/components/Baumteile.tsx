@@ -525,7 +525,8 @@ export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: Le
       {klappen.map(({ was, wohin: nach }) => {
         const Pfeil = doppelpfeilNach(nach);
         return (
-          <li key={was} className={zeile}>
+          // Gedruckt fehlen die Knöpfe, und jede Zeile mehr drängt das Bild auf eine zweite Seite.
+          <li key={was} className={cn(zeile, "print:hidden")}>
             <span aria-hidden="true" className="flex w-8 justify-center">
               <span className="flex size-6 items-center justify-center rounded-full border-2 border-primary bg-card"><Pfeil className="size-4" /></span>
             </span>
