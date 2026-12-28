@@ -5,6 +5,7 @@ import { Angehoerige } from "@/components/Angehoerige";
 import { DatumFeld } from "@/components/DatumFeld";
 import { Fotoleiste } from "@/components/Fotoleiste";
 import { NichtGefunden } from "@/components/NichtGefunden";
+import { PartnerschaftFelder } from "@/components/PartnerschaftFelder";
 import { GeschlechtWahl } from "@/components/PersonHinzufuegen";
 import {
   AlertDialog,
@@ -25,15 +26,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAblauf } from "@/lib/nutzung";
 import { useFlach, useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
-import { alleKinderVon, alleOrte, elternVon, EREIGNIS_NAMEN, familienVon, kurzName, vollerName } from "@/model/abfragen";
+import { alleKinderVon, alleOrte, elternVon, EREIGNIS_NAMEN, familienVon, kurzName, partnerIn, vollerName } from "@/model/abfragen";
 import { loeschePerson, neueId, speicherePerson } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { pruefeLink } from "@/model/kirchenbuch";
 import { offeneHochzeiten, trageHeiratEin } from "@/model/heirat";
 import { ANLAESSE } from "@/model/namen";
 import { hofnamen } from "@/model/hoefe";
+import { aendertEtwas, liesPartnerschaft, setzePartnerschaft, type Partnerschaft } from "@/model/partnerschaft";
 import { ohneVlg } from "@/model/vulgo";
-import type { Ereignis, EreignisArt, Kirchenbucheintrag, Namensaenderung, NamensAnlass, Person, Stammbaum } from "@/model/typen";
+import type { Ereignis, EreignisArt, Familie, Kirchenbucheintrag, Namensaenderung, NamensAnlass, Person, Stammbaum } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 import { schritteHinaus, useWeg } from "@/stand/weg";
 
@@ -41,6 +43,8 @@ const FESTE: EreignisArt[] = ["geburt", "taufe", "tod", "begraebnis"];
 /** Was am häufigsten fehlt, zuerst. */
 const KNOPFFOLGE: EreignisArt[] = ["geburt", "tod", "taufe", "begraebnis"];
 const WEITERE: EreignisArt[] = ["firmung", "wohnort", "sonstiges"];
+/** Danach stehen unter „Leben“ die Partnerschaften. */
+const JUGEND: EreignisArt[] = ["geburt", "taufe", "firmung"];
 
 type Zeile = Omit<Ereignis, "datum"> & { datumText: string };
 type Formular = {
@@ -50,6 +54,8 @@ type Formular = {
   weitereNamen: string;
   namen: Namenszeile[];
   ereignisse: Zeile[];
+  /** Je Familie mit einem Partner; gespeichert ist es beim Paar und gilt deshalb für beide. */
+  paare: Record<string, Partnerschaft>;
   kirchenbuch: Required<Kirchenbucheintrag>[];
 };
 type Namenszeile = {
@@ -80,6 +86,7 @@ function zieheNach(f: Formular, anfang: Formular, neu: Formular, vorher: Person,
     sichtbar: nimm("sichtbar"),
     weitereNamen: nimm("weitereNamen"),
     ereignisse: nimm("ereignisse"),
+    paare: Object.fromEntries(Object.entries(neu.paare).map(([id, wert]) => [id, f.paare[id] && !gleich(f.paare[id], anfang.paare[id]) ? f.paare[id] : wert])),
     kirchenbuch: nimm("kirchenbuch"),
     namen: gleich(f.namen, anfang.namen) ? neu.namen : zieheNamenNach(f.namen, vorher.namen, person.namen),
   };
@@ -95,7 +102,9 @@ function zieheNamenNach(zeilen: Namenszeile[], alt: Namensaenderung[] = [], neu:
   return [...bleibt, ...neu.filter((n) => !alt.some((a) => a.id === n.id) && !zeilen.some((z) => z.id === n.id)).map(namenszeile)];
 }
 
-function ausPerson(p: Person): Formular {
+const paareVon = (baum: Stammbaum, p: Person): Familie[] => familienVon(baum, p).filter((f) => partnerIn(baum, f, p));
+
+function ausPerson(p: Person, paare: Familie[]): Formular {
   const zeile = ({ datum, ...rest }: Ereignis): Zeile => ({
     ...rest,
     // „83y“ ist die Schreibweise der Austauschdatei.
@@ -127,16 +136,22 @@ function ausPerson(p: Person): Formular {
     namen: (p.namen ?? []).map(namenszeile),
     kirchenbuch: (p.kirchenbuch ?? []).map((k) => ({ titel: "", ...k })),
     ereignisse: [...p.ereignisse.map(zeile), ...geburt],
+    paare: Object.fromEntries(paare.map((f) => [f.id, liesPartnerschaft(f)])),
   };
 }
 
 /** Eine eben hinzugefügte, leer gebliebene Zeile ist keine Änderung: Beim Speichern fiele sie ohnehin weg. */
-function ohneNeueLeere(f: Formular, anfang: Formular): Formular {
+function ohneNeueLeere(f: Formular, anfang: Formular, paare: Familie[]): Formular {
   const zaehlt = <T extends { id: string }>(alt: T[], leer: (z: T) => boolean) => (z: T) => alt.some((a) => a.id === z.id) || !leer(z);
   return {
     ...f,
     namen: f.namen.filter(zaehlt(anfang.namen, (n) => !n.name.trim() && !n.anlass && !n.datumText.trim())),
-    ereignisse: f.ereignisse.filter(zaehlt(anfang.ereignisse, (e) => Object.entries(e).every(([feld, wert]) => feld === "id" || feld === "art" || !wert?.trim()))),
+    paare: Object.fromEntries(Object.entries(f.paare).map(([id, wert]) => {
+      const familie = paare.find((x) => x.id === id);
+      return [id, familie && !aendertEtwas(familie, wert) ? anfang.paare[id]! : wert];
+    })),
+    // „Tod“ ohne Angaben heißt „verstorben, Näheres unbekannt“ und zählt daher.
+    ereignisse: f.ereignisse.filter(zaehlt(anfang.ereignisse, (e) => e.art !== "tod" && Object.entries(e).every(([feld, wert]) => feld === "id" || feld === "art" || !wert?.trim()))),
     kirchenbuch: f.kirchenbuch.filter(zaehlt(anfang.kirchenbuch, (k) => !k.link.trim() && !k.titel.trim())),
   };
 }
@@ -155,8 +170,8 @@ function wendeAn(p: Person, f: Formular): Person {
     const { id, art, ...inhalt } = e;
     if (inhalt.alter) inhalt.alter = inhalt.alter.trim().replace(/^(\d+)$/, "$1y");
     const gefuellt = Object.fromEntries(Object.entries(inhalt).filter(([, v]) => v?.trim()));
-    // Ein bestehendes „Tod“ ohne Angaben heißt „verstorben, Näheres unbekannt“ und bleibt daher erhalten.
-    const bestand = p.ereignisse.some((x) => x.id === id && !x.datum && Object.keys(x).length === 2);
+    // „Tod“ ohne Angaben heißt „verstorben, Näheres unbekannt“; weg kommt es nur mit „Entfernen“.
+    const bestand = art === "tod" || p.ereignisse.some((x) => x.id === id && !x.datum && Object.keys(x).length === 2);
     return datum || Object.keys(gefuellt).length || bestand ? [{ id, art, ...gefuellt, ...(datum && { datum }) }] : [];
   });
   const kirchenbuch = f.kirchenbuch.flatMap(({ id, link, titel }): Kirchenbucheintrag[] => {
@@ -190,16 +205,18 @@ function PersonFormular({ person }: { person: Person }) {
   const [suche, setzeSuche] = useSearchParams();
   const id = useId();
   const fertig = useAblauf("Person bearbeiten");
-  const [anfang, setzeAnfang] = useState(() => ausPerson(person));
+  const paare = paareVon(baum, person);
+  const [anfang, setzeAnfang] = useState(() => ausPerson(person, paare));
   const [form, setzeForm] = useState(anfang);
-  const [stand, setzeStand] = useState(person);
+  const [stand, setzeStand] = useState({ person, paare });
   /** Eben mit „Weiter“ gespeichert: Das Formular beginnt mit dem gespeicherten Stand neu. */
   const [frisch, setzeFrisch] = useState(false);
-  if (stand !== person) {
-    const neu = ausPerson(person);
-    setzeStand(person);
+  // Heirat und Scheidung stehen beim Paar; ändern sie sich, bleibt die Person dieselbe.
+  if (stand.person !== person || stand.paare.length !== paare.length || paare.some((f, i) => f !== stand.paare[i])) {
+    const neu = ausPerson(person, paare);
+    setzeStand({ person, paare });
     setzeAnfang(neu);
-    setzeForm(frisch ? neu : zieheNach(form, anfang, neu, stand, person));
+    setzeForm(frisch ? neu : zieheNach(form, anfang, neu, stand.person, person));
     setzeFrisch(false);
   }
   const schmal = useSchmal();
@@ -212,7 +229,7 @@ function PersonFormular({ person }: { person: Person }) {
   const [fehler, setzeFehler] = useState("");
   const [fehlerNamen, setzeFehlerNamen] = useState("");
   const [fehlerKirchenbuch, setzeFehlerKirchenbuch] = useState("");
-  const geaendert = !gleich(ohneNeueLeere(form, anfang), anfang);
+  const geaendert = !gleich(ohneNeueLeere(form, anfang, paare), anfang);
 
   // Als Ref, weil direkt nach dem Speichern weggeführt wird, bevor der neue Zustand gezeichnet ist.
   const darfWeg = useRef(false);
@@ -316,13 +333,16 @@ function PersonFormular({ person }: { person: Person }) {
   };
   const sichere = () => {
     if (geaendert) {
-      aendere("Gespeichert", (stand, urheber) =>
+      aendere("Gespeichert", (stand, urheber) => {
         // Verwandte können inzwischen ergänzt worden sein, daher vom aktuellen Stand ausgehen.
-        form.namen.reduce((b, n) => {
+        const mitPerson = speicherePerson(stand, wendeAn(stand.personen[person.id]!, form), urheber);
+        // Nur Berührtes: Was ein anderes Gerät inzwischen beim Paar eingetragen hat, bleibt.
+        const mitPaaren = Object.entries(form.paare).reduce((b, [id, wert]) => (gleich(wert, anfang.paare[id]) ? b : setzePartnerschaft(b, id, wert, urheber)), mitPerson);
+        return form.namen.reduce((b, n) => {
           const familieId = n.name.trim() ? hochzeitZu(n) : "";
           return familieId ? trageHeiratEin(b, familieId, urheber, { datum: n.datumText }) : b;
-        }, speicherePerson(stand, wendeAn(stand.personen[person.id]!, form), urheber)),
-      );
+        }, mitPaaren);
+      });
     }
     fertig();
   };
@@ -361,6 +381,20 @@ function PersonFormular({ person }: { person: Person }) {
       Weiter: {naechster[1]}
       <ArrowRight aria-hidden="true" />
     </Button>
+  );
+  const ereignisfelder = (e: Zeile) => (
+    <EreignisFelder
+      key={e.id}
+      zeile={e}
+      orteId={`${id}-orte`}
+      fokus={e.id === neuesEreignis}
+      onAendern={(felder) => setzeEreignis(e.id, felder)}
+      onEntfernen={
+        FESTE.includes(e.art) && e.art !== "tod"
+          ? undefined
+          : () => setzeForm((f) => ({ ...f, ereignisse: f.ereignisse.filter((x) => x.id !== e.id) }))
+      }
+    />
   );
   const zeilen = [...form.ereignisse].sort((a, b) => reihenfolge.indexOf(a.art) - reihenfolge.indexOf(b.art));
 
@@ -449,20 +483,18 @@ function PersonFormular({ person }: { person: Person }) {
         <Teil wert="leben" aktiv={abschnitt} kopf={kopf}>
           <datalist id={`${id}-orte`}>{alleOrte(baum).map((o) => <option key={o} value={o} />)}</datalist>
           <div className="grid gap-6 lg:gap-4">
-            {zeilen.map((e) => (
-              <EreignisFelder
-                key={e.id}
-                zeile={e}
-                orteId={`${id}-orte`}
-                fokus={e.id === neuesEreignis}
-                onAendern={(felder) => setzeEreignis(e.id, felder)}
-                onEntfernen={
-                  FESTE.includes(e.art)
-                    ? undefined
-                    : () => setzeForm((f) => ({ ...f, ereignisse: f.ereignisse.filter((x) => x.id !== e.id) }))
-                }
-              />
-            ))}
+            {zeilen.filter((e) => JUGEND.includes(e.art)).map(ereignisfelder)}
+            {paare.map((f) => {
+              const partner = kurzName(partnerIn(baum, f, person)!);
+              return form.paare[f.id] && (
+                <fieldset key={f.id} className="grid min-w-0 gap-1 border-t pt-4 lg:pt-3">
+                  <legend className="float-left mb-1 font-serif text-lg font-semibold">Partnerschaft mit {partner}</legend>
+                  <PartnerschaftFelder familie={f} breit wert={form.paare[f.id]!} onWert={(wert) => setzeForm((alt) => ({ ...alt, paare: { ...alt.paare, [f.id]: wert } }))} />
+                  <p className="text-muted-foreground">Gilt auch für {partner}.</p>
+                </fieldset>
+              );
+            })}
+            {zeilen.filter((e) => !JUGEND.includes(e.art)).map(ereignisfelder)}
             <div className="flex flex-wrap gap-2">
               {KNOPFFOLGE.filter((art) => !form.ereignisse.some((e) => e.art === art)).map((art) => (
                 <Button key={art} type="button" variant="outline" className="border-dashed border-input bg-card" data-einmal onClick={() => fuegeHinzu(art)}>
@@ -554,7 +586,7 @@ function PersonFormular({ person }: { person: Person }) {
         </Teil>
 
         <Teil wert="familie" aktiv={abschnitt} kopf={kopf} sofort>
-          <Angehoerige person={person} />
+          <Angehoerige person={person} formular />
         </Teil>
 
         <Teil wert="fotos" aktiv={abschnitt} kopf={kopf} sofort>
@@ -640,8 +672,10 @@ const anzahl = (n: number, eines: string, mehrere: string) => (n ? `${n} ${n ===
 function kurzfassung(f: Formular, person: Person, baum: Stammbaum): Record<Abschnitt, string> {
   const p = f.person;
   const familien = familienVon(baum, person);
-  const gefuellt = ({ id, art, ...rest }: Zeile) => person.ereignisse.some((e) => e.id === id) || (!!art && Object.values(rest).some((wert) => wert?.trim()));
-  const ereignisse = f.ereignisse.filter(gefuellt).map((e) => EREIGNIS_NAMEN[e.art]);
+  const gefuellt = ({ id, art, ...rest }: Zeile) => art === "tod" || person.ereignisse.some((e) => e.id === id) || (!!art && Object.values(rest).some((wert) => wert?.trim()));
+  const staende = Object.values(f.paare).map((x) => x.stand);
+  const paare = [...(staende.some((s) => s === "verheiratet" || s === "geschieden") ? ["Heirat"] : []), ...(staende.includes("geschieden") ? ["Scheidung"] : [])];
+  const ereignisse = [...f.ereignisse.filter(gefuellt).map((e) => EREIGNIS_NAMEN[e.art]), ...paare];
   const spaeter = f.namen.map((n) => n.name.trim()).filter(Boolean).join(", ");
   return {
     name: [[p.vorname, p.nachname].join(" ").trim(), spaeter && `später ${spaeter}`].filter(Boolean).join(", "),
@@ -836,7 +870,7 @@ function EreignisFelder({ zeile, orteId, fokus, onAendern, onEntfernen }: Ereign
   return (
     <fieldset ref={rahmen} className="grid min-w-0 gap-4 border-t pt-4 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-2 lg:pt-3">
       <legend className="float-left mb-1 font-serif text-lg font-semibold sm:col-span-full">{name}</legend>
-      {onEntfernen && (
+      {onEntfernen && zeile.art !== "tod" && (
         <div className="flex items-end gap-2 sm:col-span-2 xl:self-start">
           <div className="grid flex-1 gap-1.5">
             <Label htmlFor={`${id}-art`}>Art</Label>
@@ -866,6 +900,12 @@ function EreignisFelder({ zeile, orteId, fokus, onAendern, onEntfernen }: Ereign
               Mehr Angaben<span className="sr-only"> zu {name}</span>
             </Button>
           )}
+      {zeile.art === "tod" && (
+        <div className="flex flex-wrap items-center gap-x-2 sm:col-span-full">
+          <p className="text-muted-foreground">Auch ohne Datum und Ort gilt die Person als verstorben.</p>
+          <Button type="button" variant="ghost" className="px-2" aria-label="Tod entfernen" onClick={onEntfernen}><X aria-hidden="true" />Entfernen</Button>
+        </div>
+      )}
     </fieldset>
   );
 }

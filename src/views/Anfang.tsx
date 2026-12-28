@@ -113,9 +113,13 @@ export function Anfang() {
     setzeRunde(runde + 1);
   };
 
+  /** Was schon dasteht, soll nicht verloren gehen, egal wohin es weitergeht. */
+  const uebernimmBegonnenes = () => uebernimm(offen.filter((p) => begonnen(entwuerfe[p.schluessel])));
+  const wechsle = (ziel: number) => {
+    if (uebernimmBegonnenes()) gehe(ziel);
+  };
   const weiter = () => {
-    // Was schon dasteht, soll beim Weitergehen nicht verloren gehen.
-    if (!uebernimm(offen.filter((p) => begonnen(entwuerfe[p.schluessel])))) return;
+    if (!uebernimmBegonnenes()) return;
     if (stelle < SCHRITTE.length - 1) return gehe(stelle + 1);
     fertig();
     void navigiere("/");
@@ -139,7 +143,7 @@ export function Anfang() {
                     <Button
                       variant="outline"
                       aria-current={hier ? "step" : undefined}
-                      onClick={() => gehe(i)}
+                      onClick={() => wechsle(i)}
                       className={cn("gap-2 border-input bg-card px-2 sm:px-3", hier && "border-primary bg-accent font-semibold")}
                     >
                       <span aria-hidden="true" className={cn("flex size-7 flach:size-6 shrink-0 items-center justify-center rounded-full border border-primary", da && "bg-primary text-primary-foreground")}>
@@ -220,7 +224,7 @@ export function Anfang() {
             )}
 
             <div className={cn("mt-5 flex flex-wrap justify-between gap-3 border-t pt-4", FUSS)}>
-              {stelle > 0 ? <Button variant="ghost" onClick={() => gehe(stelle - 1)}><ArrowLeft aria-hidden="true" />Zurück</Button> : <span />}
+              {stelle > 0 ? <Button variant="ghost" onClick={() => wechsle(stelle - 1)}><ArrowLeft aria-hidden="true" />Zurück</Button> : <span />}
               {platz && flach && <Button type="submit" form={formular} className="flex-1">Eintragen</Button>}
               <Button variant={platz ? "outline" : "default"} className={platz && "border-primary bg-card text-primary"} onClick={weiter}>
                 {stelle < SCHRITTE.length - 1 ? <>Weiter<ArrowRight aria-hidden="true" /></> : <><Check aria-hidden="true" />Fertig</>}

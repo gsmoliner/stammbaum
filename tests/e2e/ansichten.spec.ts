@@ -283,11 +283,12 @@ test("Heirat eintragen, dann die Verbindung lösen und aus dem Papierkorb zurüc
   await page.getByRole("button", { name: "Partner/in", exact: true }).click();
   await page.getByLabel("Vorname").fill("Emil");
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
-  await page.getByRole("button", { name: /^Heirat: / }).last().click();
+  await page.getByRole("button", { name: "keine Heirat eingetragen" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("group", { name: "Scheidung" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Verheiratet", exact: true }).click();
+  await expect(dialog.getByLabel("Datum der Scheidung")).toHaveCount(0);
   await pruefeLesbarkeit(page);
-  await dialog.getByRole("group", { name: "Heirat" }).getByLabel("Datum").fill("Mai 1990");
+  await dialog.getByLabel("Datum der Hochzeit").fill("Mai 1990");
   await dialog.getByRole("button", { name: "Speichern" }).click();
   await page.getByRole("button", { name: /^Notiz: / }).last().click();
   await dialog.getByLabel("Notiz zur Familie").fill("Beim Tanzen kennengelernt.");
@@ -295,10 +296,12 @@ test("Heirat eintragen, dann die Verbindung lösen und aus dem Papierkorb zurüc
   await expect(page.getByText("geheiratet Mai 1990")).toBeVisible();
   await expect(page.getByText("Beim Tanzen kennengelernt.")).toBeVisible();
 
-  await page.getByRole("button", { name: /^Verbindung lösen: / }).last().click();
+  await page.getByRole("button", { name: /^Falsch zugeordnet\? / }).last().click();
   const loesen = dialog.getByRole("button", { name: "Verbindung lösen", exact: true });
   await expect(loesen).toBeDisabled();
   await dialog.getByRole("button", { name: /^Verknüpfung mit Emil/ }).click();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("alertdialog", { name: "Sind die beiden geschieden?" }).getByRole("button", { name: "Steht irrtümlich hier" }).click();
   await expect(dialog.getByText("Damit bleibt keine Verbindung übrig.")).toBeVisible();
   await pruefeLesbarkeit(page);
   await loesen.click();
@@ -337,7 +340,7 @@ test("Baum: Alter, Verstorbene und Wohnort; Partner nachträglich verheiratet", 
   await dialog.getByLabel("Datum der Hochzeit").fill("1990");
   await dialog.getByLabel("Wie hieß Vera danach?").selectOption({ label: "Muster" });
   await pruefeLesbarkeit(page);
-  await dialog.getByRole("button", { name: "Eintragen" }).click();
+  await dialog.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("button", { name: /keine Heirat eingetragen/ })).toHaveCount(0);
   await page.goto("./#/person/p_peter");
   await expect(page.getByText("geheiratet 1990")).toBeVisible();

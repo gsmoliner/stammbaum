@@ -326,7 +326,7 @@ function KleinerBaum({ baum, neue, punkte }: { baum: Stammbaum; neue: ReadonlyMa
                 onKlick={() => zeige(k.personId)} onFokus={() => {}}
               />
             ))}
-            <Paare bild={bild} onFokus={() => {}} />
+            <Paare bild={bild} nurLesen onFokus={() => {}} />
           </div>
         </div>
       </div>

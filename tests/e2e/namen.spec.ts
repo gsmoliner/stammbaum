@@ -51,10 +51,11 @@ test("Heirat eintragen fragt nach dem Namen, nimmt nichts an und fragt bei beste
   await page.getByRole("dialog").getByLabel("Vorname").fill("Emil");
   await page.getByRole("dialog").getByLabel("Nachname").fill("Beispiel");
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
-  await page.getByRole("button", { name: /^Heirat: / }).last().click();
+  await page.getByRole("button", { name: "keine Heirat eingetragen" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByLabel(/danach\?$/)).toHaveCount(0);
-  await dialog.getByRole("group", { name: "Heirat" }).getByLabel("Datum").fill("1990");
+  await dialog.getByRole("button", { name: "Verheiratet", exact: true }).click();
+  await dialog.getByLabel("Datum der Hochzeit").fill("1990");
   const frage = dialog.getByLabel("Wie hieß Monika danach?");
   await expect(frage).toHaveValue("");
   await expect(dialog.getByLabel("Wie hieß Emil danach?")).toHaveValue("");
@@ -70,8 +71,8 @@ test("Heirat eintragen fragt nach dem Namen, nimmt nichts an und fragt bei beste
   await page.getByRole("link", { name: /Emil Beispiel/ }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Emil Beispiel", exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: /^Heirat: / }).last().click();
-  await dialog.getByRole("group", { name: "Heirat" }).getByLabel("Datum").fill("1991");
+  await page.getByRole("button", { name: "geheiratet 1990" }).click();
+  await dialog.getByLabel("Datum der Hochzeit").fill("1991");
   await expect(dialog.getByLabel(/danach\?$/)).toHaveCount(0);
 });
 
