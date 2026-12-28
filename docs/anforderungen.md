@@ -204,8 +204,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   haben; ohne Pfeil endet der Zweig. Darüber der Weg mit Vornamen, ein Tipp springt zurück. „Ganz zurück“ und „Ganz nach vorn“
   führen zur entferntesten Generation und zum frühesten bzw. spätesten Geborenen; bei mehreren wählt man aus einer Liste. Kein
   Wischen, weil das beim Blättern aus Versehen geschieht.
-- Seite des Vaters mit ockerfarbenem Rand links, Seite der Mutter mit violettem Rand rechts, im Baum von der Person in der Mitte
-  aus, im ganzen Stammbaum immer von der Stammperson; mit Legende, die sie nennt. Wer über beide Seiten verwandt ist (Geschwister, gemeinsame Vorfahren der Eltern und deren Nachkommen),
+- Seite des Vaters mit ockerfarbenem Rand links, Seite der Mutter mit violettem Rand rechts, in Baum und ganzem Stammbaum
+  von der ausgewählten Person aus; mit Legende, die sie nennt. Beim Auswählen wechseln nur die Farben, kein Kästchen verschiebt sich. Wer über beide Seiten verwandt ist (Geschwister, gemeinsame Vorfahren der Eltern und deren Nachkommen),
   hat links und rechts einen petrolfarbenen Rand. Ohne Rand bleiben Angeheiratete, die Person selbst und ihre
   Nachkommen. Im ganzen Stammbaum auch im Überblick, dort ist Grau in der Legende erklärt.
 - Im Kästchen: Name, Geburtsjahr mit Alter („* 1958 · 68 Jahre“) oder Todesjahr mit erreichtem Alter („* 1923 · † 1994,

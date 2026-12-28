@@ -568,8 +568,7 @@ test("PC: Kopfzeile in einer Zeile, Zeichenerklärung klappt auf und bleibt geme
   const legende = main.getByRole("list", { name: "Zeichenerklärung" });
   await expect(legende).toBeHidden();
   await knopf.click();
-  // Im ganzen Stammbaum gehen die Farben immer von der Stammperson aus.
-  await expect(legende).toContainText("Von Friedrich Muster aus:");
+  await expect(legende).toContainText("Von Peter Muster aus:");
   await expect(legende).toContainText("Stammperson");
   await expect(legende).toContainText("alle anderen");
   await pruefeLesbarkeit(page);
@@ -659,6 +658,31 @@ test("Ausgewählt ist eine Person, und sie geht beim Wechsel der Ansicht mit", a
   await expect(ansicht.getByRole("link", { name: "Ganzer Stammbaum" })).toBeInViewport({ ratio: 1 });
   await ansicht.getByRole("link", { name: "Ganzer Stammbaum" }).click();
   await expect(auswahl).toContainText(/^Ausgewählt Karl Muster/);
+});
+
+test("Die Farben gelten für die ausgewählte Person, kein Kästchen ordnet sich um", async ({ page, isMobile }) => {
+  for (const ziel of ["alle", "p_friedrich?gross=1"]) {
+    await page.goto(`./#/baum/${ziel}`);
+    const kasten = (id: string) => page.locator(`[data-person^="${id}"]`).first();
+    // Der Ausschnitt darf rücken, damit die Details nichts verdecken; zueinander bleiben die Kästchen, wo sie sind.
+    const abstand = async () => {
+      const [a, b] = [(await kasten("p_karl").boundingBox())!, (await kasten("p_friedrich").boundingBox())!];
+      return [b.x - a.x, b.y - a.y, b.width].map(Math.round);
+    };
+    // Karl ist Friedrichs Vater, Johann ist Karls Vater.
+    await expect(kasten("p_karl")).toContainText("Seite des Vaters");
+    const vorher = await abstand();
+    await kasten("p_karl").press("Enter");
+    await expect(kasten("p_karl")).not.toContainText("Seite des Vaters");
+    await expect(kasten("p_johann")).toContainText("Seite des Vaters");
+    await expect(kasten("p_friedrich")).not.toContainText("Seite");
+    expect(await abstand()).toEqual(vorher);
+    await page.getByRole("button", { name: "Details schließen" }).click();
+    const knopf = page.getByRole("button", { name: isMobile ? EINSTELLUNGEN : "Zeichenerklärung" });
+    if ((await knopf.getAttribute("aria-expanded")) !== "true") await knopf.click();
+    await expect(page.getByRole("list", { name: "Zeichenerklärung" })).toContainText("Von Karl Muster aus:");
+    await pruefeLesbarkeit(page);
+  }
 });
 
 test("„Weiterer Partner“ in Familie und bei den Details im Baum", async ({ page }) => {

@@ -70,7 +70,6 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
     const kasten = gesamt.kaesten.find((k) => k.personId === anfangsId);
     return kasten ? { ...gesamt, mitte: { x: kasten.x, y: kasten.y } } : gesamt;
   }, [gesamt, anfangsId]);
-  const seiten = useMemo(() => elternseiten(sicht, stammId), [sicht, stammId]);
   const sichtbar = useRef<SVGRectElement>(null);
   const { flaeche, ebene, passeEin, vergroessere, zeige, springeZu, zeigeUeberDetails } = useAusschnitt(bild, {
     kleinster: 0.05,
@@ -93,10 +92,12 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
   };
   const gewaehlterKasten = bild.kaesten.find((k) => k.schluessel === gewaehltesKasten);
   const ausgewaehlt = baum.personen[gewaehlterKasten?.personId ?? anfangsId]!;
+  // Nur die Farben folgen der Auswahl; angeordnet wird immer von der Stammperson aus, sonst spränge das Bild.
+  const seiten = useMemo(() => elternseiten(sicht, ausgewaehlt.id), [sicht, ausgewaehlt.id]);
   const gewaehlt = gewaehlterKasten && mitDetails ? ausgewaehlt : undefined;
   const verfolgt = useMemo(() => (gewaehlt ? linienVon(bild, gewaehlt) : undefined), [bild, gewaehlt]);
 
-  const legende = { person: baum.personen[stammId]!, seiten, bild, baum, uebrige: true };
+  const legende = { person: ausgewaehlt, seiten, bild, baum, uebrige: true };
   const zahl = `${Object.keys((mitbauen?.echt ?? baum).personen).length} Personen`;
   return (
     <div className={schmal ? VOLLBILD : PC.aussen}>
