@@ -33,7 +33,7 @@ import { pruefeLink } from "@/model/kirchenbuch";
 import { offeneHochzeiten, trageHeiratEin } from "@/model/heirat";
 import { ANLAESSE } from "@/model/namen";
 import { hofnamen } from "@/model/hoefe";
-import { aendertEtwas, liesPartnerschaft, setzePartnerschaft, type Partnerschaft } from "@/model/partnerschaft";
+import { aendertEtwas, liesPartnerschaft, nurGeaenderteNamen, setzePartnerschaft, type Partnerschaft } from "@/model/partnerschaft";
 import { ohneVlg } from "@/model/vulgo";
 import type { Ereignis, EreignisArt, Familie, Kirchenbucheintrag, Namensaenderung, NamensAnlass, Person, Stammbaum } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
@@ -104,7 +104,7 @@ function zieheNamenNach(zeilen: Namenszeile[], alt: Namensaenderung[] = [], neu:
 
 const paareVon = (baum: Stammbaum, p: Person): Familie[] => familienVon(baum, p).filter((f) => partnerIn(baum, f, p));
 
-function ausPerson(p: Person, paare: Familie[]): Formular {
+function ausPerson(baum: Stammbaum, p: Person, paare: Familie[]): Formular {
   const zeile = ({ datum, ...rest }: Ereignis): Zeile => ({
     ...rest,
     // „83y“ ist die Schreibweise der Austauschdatei.
@@ -136,19 +136,19 @@ function ausPerson(p: Person, paare: Familie[]): Formular {
     namen: (p.namen ?? []).map(namenszeile),
     kirchenbuch: (p.kirchenbuch ?? []).map((k) => ({ titel: "", ...k })),
     ereignisse: [...p.ereignisse.map(zeile), ...geburt],
-    paare: Object.fromEntries(paare.map((f) => [f.id, liesPartnerschaft(f)])),
+    paare: Object.fromEntries(paare.map((f) => [f.id, liesPartnerschaft(baum, f)])),
   };
 }
 
 /** Eine eben hinzugefügte, leer gebliebene Zeile ist keine Änderung: Beim Speichern fiele sie ohnehin weg. */
-function ohneNeueLeere(f: Formular, anfang: Formular, paare: Familie[]): Formular {
+function ohneNeueLeere(baum: Stammbaum, f: Formular, anfang: Formular, paare: Familie[]): Formular {
   const zaehlt = <T extends { id: string }>(alt: T[], leer: (z: T) => boolean) => (z: T) => alt.some((a) => a.id === z.id) || !leer(z);
   return {
     ...f,
     namen: f.namen.filter(zaehlt(anfang.namen, (n) => !n.name.trim() && !n.anlass && !n.datumText.trim())),
     paare: Object.fromEntries(Object.entries(f.paare).map(([id, wert]) => {
       const familie = paare.find((x) => x.id === id);
-      return [id, familie && !aendertEtwas(familie, wert) ? anfang.paare[id]! : wert];
+      return [id, familie && !aendertEtwas(baum, familie, wert) ? anfang.paare[id]! : wert];
     })),
     // „Tod“ ohne Angaben heißt „verstorben, Näheres unbekannt“ und zählt daher.
     ereignisse: f.ereignisse.filter(zaehlt(anfang.ereignisse, (e) => e.art !== "tod" && Object.entries(e).every(([feld, wert]) => feld === "id" || feld === "art" || !wert?.trim()))),
@@ -206,14 +206,14 @@ function PersonFormular({ person }: { person: Person }) {
   const id = useId();
   const fertig = useAblauf("Person bearbeiten");
   const paare = paareVon(baum, person);
-  const [anfang, setzeAnfang] = useState(() => ausPerson(person, paare));
+  const [anfang, setzeAnfang] = useState(() => ausPerson(baum, person, paare));
   const [form, setzeForm] = useState(anfang);
   const [stand, setzeStand] = useState({ person, paare });
   /** Eben mit „Weiter“ gespeichert: Das Formular beginnt mit dem gespeicherten Stand neu. */
   const [frisch, setzeFrisch] = useState(false);
   // Heirat und Scheidung stehen beim Paar; ändern sie sich, bleibt die Person dieselbe.
   if (stand.person !== person || stand.paare.length !== paare.length || paare.some((f, i) => f !== stand.paare[i])) {
-    const neu = ausPerson(person, paare);
+    const neu = ausPerson(baum, person, paare);
     setzeStand({ person, paare });
     setzeAnfang(neu);
     setzeForm(frisch ? neu : zieheNach(form, anfang, neu, stand.person, person));
@@ -229,7 +229,7 @@ function PersonFormular({ person }: { person: Person }) {
   const [fehler, setzeFehler] = useState("");
   const [fehlerNamen, setzeFehlerNamen] = useState("");
   const [fehlerKirchenbuch, setzeFehlerKirchenbuch] = useState("");
-  const geaendert = !gleich(ohneNeueLeere(form, anfang, paare), anfang);
+  const geaendert = !gleich(ohneNeueLeere(baum, form, anfang, paare), anfang);
 
   // Als Ref, weil direkt nach dem Speichern weggeführt wird, bevor der neue Zustand gezeichnet ist.
   const darfWeg = useRef(false);
@@ -337,7 +337,7 @@ function PersonFormular({ person }: { person: Person }) {
         // Verwandte können inzwischen ergänzt worden sein, daher vom aktuellen Stand ausgehen.
         const mitPerson = speicherePerson(stand, wendeAn(stand.personen[person.id]!, form), urheber);
         // Nur Berührtes: Was ein anderes Gerät inzwischen beim Paar eingetragen hat, bleibt.
-        const mitPaaren = Object.entries(form.paare).reduce((b, [id, wert]) => (gleich(wert, anfang.paare[id]) ? b : setzePartnerschaft(b, id, wert, urheber)), mitPerson);
+        const mitPaaren = Object.entries(form.paare).reduce((b, [id, wert]) => (gleich(wert, anfang.paare[id]) ? b : setzePartnerschaft(b, id, nurGeaenderteNamen(anfang.paare[id]!, wert), urheber)), mitPerson);
         return form.namen.reduce((b, n) => {
           const familieId = n.name.trim() ? hochzeitZu(n) : "";
           return familieId ? trageHeiratEin(b, familieId, urheber, { datum: n.datumText }) : b;
@@ -454,6 +454,7 @@ function PersonFormular({ person }: { person: Person }) {
             <div>
               <h3 id={`${id}-spaeter`} className="font-serif text-lg font-semibold">Namensänderungen</h3>
               <p className="leading-snug text-muted-foreground">Zum Beispiel nach einer Heirat, der Reihe nach. Im Stammbaum bleibt der Name von oben stehen, am besten der Geburtsname.</p>
+              {paare.length > 0 && <p className="mt-1 leading-snug text-muted-foreground">Den Namen nach einer Hochzeit trägst du am einfachsten unter „Leben“ bei der Hochzeit ein.</p>}
             </div>
             {fehlerNamen && <p role="alert" className="text-destructive">{fehlerNamen}</p>}
             {form.namen.map((n, i) => (

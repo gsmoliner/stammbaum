@@ -316,3 +316,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-28 | Leere Felder löschen weder Heirat noch Tod | „Verheiratet“ oder „verstorben“ ist auch ohne Datum eine Angabe. Entfernt wird nur ausdrücklich. |
 | 2026-12-28 | „Verstorben“ ist ein Häkchen, das Sterbedatum kommt erst danach | Vom Verwalter freigegeben. Ein leeres Datumsfeld sagt nicht, ob jemand lebt oder nur das Datum fehlt. |
 | 2026-12-28 | Gäste haken an, von wem jemand geschieden ist, statt den Namen zu tippen | Vom Verwalter freigegeben. Damit ist klar, welche Ehe gemeint ist, und niemand wird doppelt eingetragen. |
+| 2026-12-28 | Der Name nach der Heirat wird der Hochzeit über Datum oder Partnernamen zugeordnet, ohne Verweis in den Daten | Vom Verwalter freigegeben ist die Frage bei jeder Hochzeit. Ein Verweis bräuchte ein neues Datenformat; Uneindeutiges bleibt offen statt geraten. |
+| 2026-12-28 | Der Kopf der Personenseite zeigt alle Partner, aber keine weiteren Ereignisse | Alle Partner hat der Verwalter gewünscht. Taufe, Beruf und Wohnorte machten den Kopf am Handy lang und stehen im Lebenslauf. |

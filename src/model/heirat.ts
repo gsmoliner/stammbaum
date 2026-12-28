@@ -1,6 +1,7 @@
 import { ereignis, familienVon, partnerIds, partnerIn } from "@/model/abfragen";
 import { aendereFamilie, neueId, speicherePerson, type Urheber } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
+import { gewaehlterName } from "@/model/ehename";
 import { NAME_BLIEB, type Ehe } from "@/model/ergaenzung";
 import { mitHeiratsnamen, wahlNachHeirat, type NameBisher } from "@/model/namen";
 import type { Ereignis, Familie, Person, Stammbaum } from "@/model/typen";
@@ -11,7 +12,7 @@ export interface Heiratsantwort {
   verheiratet?: "ja" | "nein" | "unbekannt";
   datum?: string;
   ort?: string;
-  /** Gewählter Name danach (`Namenswahl.wert`), in der Reihenfolge des Paares. */
+  /** Gewählter Name danach (`Namenswahl.wert` oder selbst getippt), in der Reihenfolge des Paares. */
   danach?: [string?, string?];
 }
 
@@ -40,7 +41,7 @@ export function uebernimmAntwort(baum: Stammbaum, eineId: string, andereId: stri
   const paar = [baum.personen[eineId]!, baum.personen[andereId]!] as const;
   const datum = leseDatum(antwort.datum ?? "");
   return paar.reduce((stand, person, i) => {
-    const name = wahlNachHeirat(person, paar[1 - i]!).find((w) => w.wert === antwort.danach?.[i])?.name;
+    const name = gewaehlterName(wahlNachHeirat(person, paar[1 - i]!), antwort.danach?.[i]);
     const jetzt = stand.personen[person.id]!;
     const mit = name ? mitHeiratsnamen(jetzt, { id: neueId("n"), name, anlass: "heirat", ...(datum && { datum }) }) : jetzt;
     return mit === jetzt ? stand : speicherePerson(stand, mit, urheber);
@@ -76,7 +77,7 @@ export function zweiterPartner(baum: Stammbaum, person: Person, art: string, wei
 /** Die Antwort als Hochzeit, wie sie Gäste schicken: aus Sicht der neuen Person, `andere` ist schon da. */
 export function hochzeitZumSchicken(andere: Person, neu: NameBisher, { verheiratet, datum = "", ort = "", danach = [] }: Heiratsantwort): Ehe | undefined {
   if (verheiratet !== "ja") return undefined;
-  const name = (p: NameBisher, partner: NameBisher, wert?: string) => (wert === "gleich" ? NAME_BLIEB : wahlNachHeirat(p, partner).find((w) => w.wert === wert)?.name);
+  const name = (p: NameBisher, partner: NameBisher, wert?: string) => (wert === "gleich" ? NAME_BLIEB : gewaehlterName(wahlNachHeirat(p, partner), wert));
   const [partnerDanach, nameDanach] = [name(andere, neu, danach[0]), name(neu, andere, danach[1])];
   return {
     vorname: andere.vorname, nachname: andere.nachname, geschlecht: andere.geschlecht, datum: datum.trim(), ort: ort.trim(),
