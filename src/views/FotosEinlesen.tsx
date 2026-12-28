@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { SuchDialog } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
 import { verkleinere } from "@/lib/bild";
+import { useVerlassensfrage } from "@/lib/verlassen-frage";
 import { cn } from "@/lib/utils";
 import { kurzName, lebensjahre } from "@/model/abfragen";
 import { neueId } from "@/model/bearbeiten";
@@ -61,6 +62,8 @@ export function FotosEinlesen() {
     setzeZeilen((alt) => alt.map((z) => (z.schluessel === schluessel ? { ...z, personIds } : z)));
   const gewaehlt = zeilen.filter((z) => z.personIds.length);
 
+  const { frage, erlaube } = useVerlassensfrage(zeilen.length > 0 || !!fortschritt, "Die ausgewählten Fotos sind noch nicht übernommen.");
+
   const uebernimm = async () => {
     const vergeben = new Set<string>();
     const neue = gewaehlt.map((z) => {
@@ -77,6 +80,7 @@ export function FotosEinlesen() {
     aendere(neue.length === 1 ? "Foto hinzugefügt" : `${neue.length} Fotos hinzugefügt`, (stand, wer) =>
       fuegeFotosHinzu(stand, neue.flatMap((z) => z.personIds.map((personId) => ({ id: z.id, dateiname: z.datei.name, personId }))), wer),
     );
+    erlaube();
     void navigiere("/");
   };
 
@@ -150,6 +154,7 @@ export function FotosEinlesen() {
         )}
         <Button size="lg" variant="outline" onClick={() => void navigiere("/")}>Abbrechen</Button>
       </div>
+      {frage}
       <SuchDialog
         titel="Wer ist auf dem Foto?"
         hinweis="Weitere Personen kannst du später beim Foto ergänzen."

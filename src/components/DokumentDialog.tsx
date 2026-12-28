@@ -142,6 +142,7 @@ function Angaben({ medium, abbrechen, onZu }: { medium: Medium; abbrechen: strin
   const [frei, setzeFrei] = useState(!!medium.dokument!.frei);
   const [personIds, setzePersonIds] = useState(() => personenAuf(baum, medium.id).map((p) => p.id));
   const hindernis = hindernisFuerGaeste(baum, medium);
+  const geaendert = frei !== !!medium.dokument!.frei || [...personIds].sort().join() !== personenAuf(baum, medium.id).map((p) => p.id).sort().join();
 
   const speichere = (e: FormEvent) => {
     e.preventDefault();
@@ -156,7 +157,7 @@ function Angaben({ medium, abbrechen, onZu }: { medium: Medium; abbrechen: strin
   };
 
   return (
-    <form onSubmit={speichere} noValidate className="grid gap-5">
+    <form onSubmit={speichere} noValidate data-geaendert={geaendert ? "" : undefined} className="grid gap-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid content-start gap-1.5">
           <Label htmlFor={`${id}-titel`}>Titel</Label>
@@ -184,6 +185,7 @@ function Angaben({ medium, abbrechen, onZu }: { medium: Medium; abbrechen: strin
             : "Urkunden nennen oft auch Lebende. Der Link wird etwa 5 Minuten nach der letzten Änderung von selbst erneuert, sofort geht es unter „Familien-Link“."}
         </p>
       </div>
+      {!personIds.length && <p role="status" className="font-medium">Bitte wähle noch, zu wem es gehört. Soll es ganz weg, nimm „Dokument löschen“.</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" size="lg" disabled={!personIds.length}>Speichern</Button>
         <Button type="button" size="lg" variant="outline" onClick={onZu}>{abbrechen}</Button>

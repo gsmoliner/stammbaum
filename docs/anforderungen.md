@@ -147,7 +147,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Unter „Leben“ steht nach der Firmung je Partner ein Block „Partnerschaft mit …“ mit denselben Feldern wie im Fenster „Partnerschaft“. Gespeichert ist es
   beim Paar, daher „Gilt auch für …“.
 - „Tod“ ohne Angaben heißt „verstorben, Näheres unbekannt“ und bleibt; weg kommt es nur mit „Entfernen“.
-- Ein Klick neben ein Fenster mit Eingabefeldern schließt es nicht; dafür gibt es das Kreuz, Esc und „Abbrechen“.
+- Ein Klick neben ein Fenster mit Eingabefeldern schließt es nicht; dafür gibt es das Kreuz, Esc und „Abbrechen“. Kreuz und Esc fragen „Eingaben verwerfen?“,
+  sobald etwas eingegeben ist; „Abbrechen“ fragt nicht. Dieselbe Frage kommt beim Verlassen von „Orte zuordnen“ mit gesetzter Nadel und von „Fotos hinzufügen“ mit gewählten Fotos.
+- **Zweiter Elternteil:** Ist er mit dem ersten schon ein Paar, kommen die Kinder zu diesem Paar, statt dass es ein zweites Mal entsteht. Hat das Kind Geschwister
+  bei denselben Eltern, steht im Fenster „Gilt auch für …“.
 - Unter „Leben“ stehen die Geburt und was eingetragen ist; Taufe, Tod, Begräbnis und weitere Ereignisse kommen mit einem Knopf dazu.
 - Am PC drei Felder nebeneinander, bei den Größen bis „Mittel“ niedrigere Felder und Knöpfe; am Handy bleiben sie groß zum Tippen.
 - Aus der Personenkarte direkt: „Vater/Mutter/Partner/Kind hinzufügen“ (neue oder vorhandene Person).
