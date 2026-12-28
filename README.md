@@ -10,7 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
-| 0.111.0 | 2026-12-28 | Die Linien zu Eltern und Kindern haben runde statt eckige Ecken, im Baum, im ganzen Stammbaum und auf dem Poster |
+| 0.111.0 | 2026-12-28 | Die Linien zu Eltern und Kindern haben runde statt eckige Ecken, im Baum, im ganzen Stammbaum und auf dem Poster; wer beim ersten Mal einliest, während die Anmeldung noch lädt, landet nicht mehr auf der Seite „Willkommen“ |
 | 0.110.0 | 2026-12-28 | Neuer Schalter „Partner übereinander“ für Baum, ganzen Stammbaum und Poster: Paare stehen Kante an Kante in einer Spalte, das Bild wird schmaler und höher. Zu Beginn aus, jedes Gerät merkt sich die Wahl |
 | 0.109.0 | 2026-12-28 | Mehrere Partnerschaften stehen nach der Zeit geordnet, die früheste zuerst: auf der Personenkarte, in ihrem Kopf, beim Bearbeiten und in der Familienansicht. „3 Kinder“ lässt sich je Partnerschaft auf- und zuklappen, das Gerät merkt sich die Wahl. |
 | 0.108.0 | 2026-12-28 | Baum, Familie und ganzer Stammbaum haben eine gemeinsame ausgewählte Person: grün gefüllt, oben genannt, beim Umschalten geht sie mit. Die Stammperson trägt einen Stern, im ganzen Stammbaum gehen die Farben immer von ihr aus. Der Umschalter bleibt auch in der Familie sichtbar. „Nicht verheiratet“ wird gespeichert (neues Datenformat). Hat jemand schon einen Partner, heißt der Knopf überall „Weiterer Partner“. |

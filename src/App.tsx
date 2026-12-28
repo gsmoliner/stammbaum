@@ -127,6 +127,9 @@ type Sitzung =
   | { art: "fehler"; unlesbar: boolean }
   | { art: "offen"; nummer: number; baum: Stammbaum; hinweise: Hinweis[]; schreiber: Schreiber; abgleich: Abgleich };
 
+/** Während der Anmeldung lässt sich schon beginnen. Ihre späte Antwort darf den geöffneten Stammbaum nicht verdrängen. */
+const wennLeer = (neu: Sitzung) => (jetzt: Sitzung) => (jetzt.art === "leer" ? neu : jetzt);
+
 let nummer = 0;
 
 const oeffne = (baum: Stammbaum, version: string, hinweise: Hinweis[], verbunden?: Verbindung): Sitzung => ({
@@ -184,17 +187,17 @@ function Eigener({ onBeispiel, onGast }: { onBeispiel: () => void; onGast: (date
       const email = await driveUmgebung.email();
       const ablage = new DriveAblage();
       const fern = await ablage.lade();
-      if (!fern) return setzeSitzung({ art: "leer", email });
+      if (!fern) return setzeSitzung(wennLeer({ art: "leer", email }));
       const lokal = await browserAblage.speichere(fern.baum, undefined);
       const verbunden = { email, dateiId: ablage.dateiId!, fern: fern.version, lokal };
       await verbindung.speichere(verbunden);
-      setzeSitzung(oeffne(fern.baum, lokal, await pruefliste.lade(), verbunden));
+      setzeSitzung(wennLeer(oeffne(fern.baum, lokal, await pruefliste.lade(), verbunden)));
     } catch (e) {
       const text =
         e instanceof AnmeldungFehlt ? e.message
         : e instanceof Unlesbar ? "Die Datei in Google Drive kann diese Fassung der App nicht lesen."
         : "Google Drive ist gerade nicht erreichbar. Bitte versuche es noch einmal.";
-      setzeSitzung({ art: "leer", fehler: text });
+      setzeSitzung(wennLeer({ art: "leer", fehler: text }));
     }
   };
 
