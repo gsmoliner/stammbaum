@@ -223,6 +223,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Richtung** wählbar: oben nach unten (voreingestellt), unten nach oben, links nach rechts, rechts nach links. Gilt für den
   Stammbaum und „Ganzer Stammbaum“, auch für Gäste, und je Gerät. Fächer, Zeitleiste und die Familienansicht am Handy
   bleiben gleich.
+- Linien zu Eltern und Kindern haben runde Ecken, auf kurzen Stücken mit kleinerem Radius.
 - **Partner übereinander** (Schalter; am Computer meist nur als Symbol in der Zeile über dem Bild, am Handy in den Einstellungen), zu
   Beginn aus, je Gerät gemerkt. Gilt für „Baum“, „Ganzer Stammbaum“ und Poster, nur wenn die Generationen übereinander
   liegen; liegend stehen Partner immer so. In „Familie“ steht der Partner ohnehin unter der Person.
