@@ -219,7 +219,8 @@ test("Bei wem der Stammbaum beginnt, stellt man nur in den Einstellungen um", as
   await dialog.getByRole("combobox").fill("Peter Muster");
   await dialog.getByRole("option", { name: /Peter Muster/ }).first().click();
   await expect(haupt.getByText(/^Der Stammbaum beginnt bei Peter Muster\./)).toBeVisible();
-  await page.goto("./");
+  // Ohne neu zu laden, denn das Beispiel vergisst Änderungen.
+  await page.goto("./#/");
   await expect(haupt.getByRole("link", { name: /Der Stammbaum beginnt bei Peter Muster/ }).filter({ visible: true })).toBeVisible();
   await expect(haupt.getByRole("button", { name: /ändern/ })).toHaveCount(0);
 });
