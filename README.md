@@ -5,7 +5,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 
 - Anforderungen: `docs/anforderungen.md`
 - Einrichtung: `docs/einrichtung.md`
-- Für Entwickler: `CLAUDE.md`
+- Für Entwickler: `CLAUDE.md`, für andere Programmierwerkzeuge `AGENTS.md`, aktueller Stand `docs/uebergabe.md`
 
 ## Versionshistorie
 | Version | Datum | Inhalt |
