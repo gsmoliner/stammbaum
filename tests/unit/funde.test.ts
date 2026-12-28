@@ -3,10 +3,10 @@ import datei from "../fixtures/funde-muster.json";
 import { elternVon, ereignis, familienVon, kinderVon } from "@/model/abfragen";
 import { loeschePerson, neuePerson, speicherePerson } from "@/model/bearbeiten";
 import {
-  artVon, entscheide, findeBekannten, gruppiere, KeineFunde, lageVon, LEERER_FUNDSTAND, liesFunde, nimmAuf, ordneZu, personNach, personZu, skizze,
-  uebernimmFund, vorschlaegeAnLuecken, zaehltext, zeilenZu, zieleVon, type Fundstand,
+  artVon, entscheide, findeBekannten, gruppiere, KeineFunde, lageVon, LEERER_FUNDSTAND, liesFunde, nimmAuf, ordneZu, personNach, personZu, reineLinks, skizze,
+  uebernimmFund, uebernimmLinks, vorschlaegeAnLuecken, zaehltext, zeilenZu, zieleVon, type Fundstand,
 } from "@/model/funde";
-import type { Stammbaum } from "@/model/typen";
+import type { Person, Stammbaum } from "@/model/typen";
 import { baum, urheber, verknuepfungsfehler } from "./muster";
 
 /** Wie frisch aus der Datei eingelesen: Dort hat jede Person ihre Kennung. */
@@ -291,4 +291,39 @@ test("Bilder mit Abschrift: nur geprüft, einzeln abgelegt, Verweis nur auf Vorh
   expect(viele.ausgelassen.map((a) => a.id)).toEqual(["b400", "b401"]);
   // Dateien ohne Bilder gelten weiter.
   expect(liesFunde(mit([vater()])).eintraege).toEqual({});
+});
+
+test("Reine Links: gesammelt übernehmen, Zweifelhaftes bleibt einzeln, Rückgängig legt sie wieder vor", () => {
+  const quelle = (n: number) => ({ titel: `Taufbuch Musterdorf, Bild ${n}`, link: `https://data.matricula-online.eu/de/beispiel/?pg=${n}` });
+  const link = (kennung: string, person: string, mehr: object = {}) => ({ id: kennung, person, sicherheit: "sicher", passt: ["Tag und Name"], abweichend: [], quellen: [quelle(1)], ...mehr });
+  const fremd = { vorname: "Franzl", nachname: "Beispil", geschlecht: "m", geburt: "1800" };
+  const s = einlesen(mit([
+    link("l1", "johann", { quellen: [quelle(1), quelle(2)] }), link("l2", "theresia"),
+    link("angabe", "johann", { angaben: { beruf: "Bauer" } }), link("hochzeit", "johann", { heirat: { datum: "1890", mit: "theresia" } }),
+    link("widerspruch", "johann", { abweichend: ["Alter passt nicht"] }), link("wohl", "johann", { sicherheit: "wahrscheinlich" }),
+    link("hinweis", "johann", { nurHinweis: true }), link("woanders", "johann", { quellen: [quelle(1), { titel: "Eine Seite", link: "https://example.org/" }] }),
+    link("ohne", "johann", { quellen: [{ titel: "Taufbuch" }] }), link("unklar", "fremd"),
+  ], { ...datei.bekannte, fremd }));
+  const links = reineLinks(gruppiere(muster, s));
+  expect(links.map((l) => l.fund.id).sort()).toEqual([id("l1"), id("l2")]);
+
+  const neu = uebernimmLinks(muster, s, links, urheber);
+  const johann = wer(neu, "@I1@");
+  expect(johann.kirchenbuch?.map((k) => k.link)).toEqual([quelle(1).link, quelle(2).link]);
+  expect(johann.vertraulich).toContain("Quelle (Recherche, sicher): Taufbuch Musterdorf, Bild 1");
+  const ohneLink = (p: Person) => ({ ...p, kirchenbuch: 0, vertraulich: 0, geaendert: 0, geaendertVon: 0, rev: 0 });
+  expect(ohneLink(johann)).toEqual(ohneLink(wer(muster, "@I1@")));
+
+  const danach = links.reduce((x, { fund: f, person }) => entscheide(x, f.id, { art: "uebernommen", zeit, personId: person.id }), s);
+  expect(reineLinks(gruppiere(neu, danach))).toEqual([]);
+  expect(lageVon(neu, danach, fund(danach, "l1"))).toBe("uebernommen");
+  // Wer den Link später bei der Person löscht, bekommt ihn nicht noch einmal vorgelegt.
+  expect(lageVon({ ...neu, personen: { ...neu.personen, [johann.id]: { ...johann, kirchenbuch: [] } } }, danach, fund(danach, "l1"))).toBe("uebernommen");
+  expect(reineLinks(gruppiere(muster, danach))).toHaveLength(2);
+});
+
+test("Übersicht: Ein bloßer Link verdeckt keinen Widerspruch bei den Eltern", () => {
+  const link = { id: "l", person: "johann", sicherheit: "sicher", quellen: [{ titel: "Taufbuch", link: "https://data.matricula-online.eu/x" }] };
+  const eltern = vater({ abweichend: ["Im Stammbaum steht 1869"] });
+  expect(gruppiere(muster, einlesen(mit([eltern, link])))[0]!.abweichung).toBe(true);
 });

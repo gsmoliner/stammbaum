@@ -536,6 +536,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Unsicher Gelesenes trägt [?]. Bearbeiter und Gäste sehen die Bilder nie, beim Übernehmen kommen sie nicht in den Stammbaum.
 - **„Übernehmen“, „Später“ oder „Verwerfen“.** Vorher kommt nichts in den Stammbaum. Vorgewählt ist nur, was eine Lücke füllt; sonst steht
   der bisherige Wert daneben. Verworfenes kommt nicht wieder, lässt sich aber noch einmal vorlegen.
+- **Links gesammelt:** Kommt zu jemandem im Stammbaum nur ein Link zum Kirchenbuch dazu, steht oben „… Links zum Kirchenbuch“ mit
+  „Alle Links übernehmen“; „Links ansehen“ zeigt, welche. „Rückgängig“ nimmt alle zurück, danach stehen sie wieder zur Wahl. Nicht dabei, sondern
+  einzeln: alles mit weiteren Angaben, mit einem Widerspruch, nicht sicher Eingestuftes und Personen, die nicht eindeutig feststehen.
 - Ganze Ketten: Die Eltern eines Gefundenen kommen erst dran, wenn er übernommen ist, und entfallen, wenn er verworfen wird.
 - Ist nicht eindeutig, wer im Stammbaum gemeint ist, fragt die App. Mögliche Doppelte nennt sie; ist ein Vater oder eine Mutter schon
   eingetragen, kommt kein zweiter dazu.

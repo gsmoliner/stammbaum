@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, ExternalLink } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { flushSync } from "react-dom";
 import { Link, useParams } from "react-router";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { kurzName, lebensjahre } from "@/model/abfragen";
-import { gruppiere, istEntschieden, KeineFunde, liesFunde, nimmAuf, ordneZu, SICHERHEIT, zaehltext, type Fund, type Fundgruppe, type Fundstand, type Sicherheit } from "@/model/funde";
+import { entscheide, gruppiere, istEntschieden, KeineFunde, liesFunde, nimmAuf, ordneZu, reineLinks, SICHERHEIT, uebernimmLinks, zaehltext, type Fund, type Fundgruppe, type Fundstand, type Linkfund, type Sicherheit } from "@/model/funde";
 import { useStand, type DriveZugang } from "@/stand/kontext";
 
 type Aendere = (wandle: (stand: Fundstand) => Fundstand) => Promise<void>;
@@ -79,10 +79,10 @@ function Inhalt({ gruppe }: { gruppe?: string }) {
     );
   }
   const eine = gruppe ? gruppen.find((g) => g.schluessel === gruppe) : undefined;
-  return eine ? <Karten key={eine.schluessel} gruppe={eine} gruppen={gruppen} stand={stand} onAendere={aendere} /> : <Liste gruppen={gruppen} alle={alle} onAlle={() => setzeAlle(true)} onAendere={aendere} onBilder={zugang.legeEintraege} />;
+  return eine ? <Karten key={eine.schluessel} gruppe={eine} gruppen={gruppen} stand={stand} onAendere={aendere} /> : <Liste gruppen={gruppen} stand={stand} alle={alle} onAlle={() => setzeAlle(true)} onAendere={aendere} onBilder={zugang.legeEintraege} />;
 }
 
-function Liste({ gruppen, alle, onAlle, onAendere, onBilder }: { gruppen: Fundgruppe[]; alle: boolean; onAlle: () => void; onAendere: Aendere; onBilder: LegeBilder }) {
+function Liste({ gruppen, stand, alle, onAlle, onAendere, onBilder }: { gruppen: Fundgruppe[]; stand: Fundstand; alle: boolean; onAlle: () => void; onAendere: Aendere; onBilder: LegeBilder }) {
   const [offene, fertige] = [gruppen.filter(zuTun), gruppen.filter((g) => !zuTun(g))];
   const funde = gruppen.flatMap((g) => g.funde);
   const entschieden = funde.filter((f) => istEntschieden(f.lage)).length;
@@ -92,6 +92,7 @@ function Liste({ gruppen, alle, onAlle, onAendere, onBilder }: { gruppen: Fundgr
     <>
       <h1 className="text-3xl font-semibold sm:text-4xl">Funde aus der Recherche</h1>
       <p className="mt-2 text-lg">In den Stammbaum kommt nur, was du übernimmst. Verworfenes wird nicht noch einmal vorgeschlagen.</p>
+      <Linksammlung links={reineLinks(gruppen)} stand={stand} onAendere={onAendere} />
       {offene.length > 0 && (
         <Gruppenliste
           gruppen={alle ? offene : offene.slice(0, ZUERST)}
@@ -103,6 +104,59 @@ function Liste({ gruppen, alle, onAlle, onAendere, onBilder }: { gruppen: Fundgr
       {gruppen.length > 0 && !offene.length && <p className="mt-6 text-lg font-medium">Alles durchgesehen.</p>}
       <Einlesen onAendere={onAendere} onBilder={onBilder} weitere={gruppen.length > 0} />
       {fertige.length > 0 && <Gruppenliste gruppen={fertige} titel="Erledigt" />}
+    </>
+  );
+}
+
+/** Wo nur ein Link dazukommt und nichts widerspricht, genügt ein Knopf für alle. */
+function Linksammlung({ links, stand, onAendere }: { links: Linkfund[]; stand: Fundstand; onAendere: Aendere }) {
+  const { baum, aendere, urheber } = useStand();
+  const [arbeitet, setzeArbeitet] = useState(false);
+  const [meldung, setzeMeldung] = useState("");
+  const [fehler, setzeFehler] = useState("");
+  const seiten = links.reduce((n, { fund }) => n + fund.quellen.length, 0);
+  const menge = `${seiten === 1 ? "1 Link" : `${seiten} Links`} zum Kirchenbuch`;
+  const uebernimm = async () => {
+    setzeArbeitet(true);
+    setzeFehler("");
+    try {
+      // Zuerst nur probieren, damit nichts als übernommen gilt, was sich nicht eintragen lässt.
+      uebernimmLinks(baum, stand, links, urheber());
+      const zeit = new Date().toISOString();
+      await onAendere((s) => links.reduce((neu, { fund, person }) => entscheide(neu, fund.id, { art: "uebernommen", zeit, personId: person.id }), s));
+      aendere(`${menge} übernommen`, (b, wer) => uebernimmLinks(b, stand, links, wer));
+      setzeMeldung(`${menge} übernommen.`);
+    } catch {
+      setzeFehler("Google Drive ist gerade nicht erreichbar. Es hat sich nichts geändert, bitte versuche es noch einmal.");
+    }
+    setzeArbeitet(false);
+  };
+  return (
+    <>
+      <p role="status" className={meldung && !links.length ? "mt-6 text-lg font-medium" : "sr-only"}>{links.length ? "" : meldung}</p>
+      {links.length > 0 && (
+        <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
+          <h2 className="text-2xl font-semibold">{menge}</h2>
+          <p className="mt-1 text-lg">{links.length === 1 ? "Für 1 Person" : `Für ${links.length} Personen`}, die schon im Stammbaum stehen. Es kommt nur der Link dazu, und nichts davon widerspricht dem Stammbaum.</p>
+          <details className="mt-1">
+            <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring">Links ansehen</summary>
+            <ul className="divide-y">
+              {links.map(({ fund, person }) => (
+                <li key={fund.id} className="py-2">
+                  <Link to={`/person/${person.id}`} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">{kurzName(person)}, {lebensjahre(person)}</Link>
+                  {fund.quellen.map((q) => (
+                    <a key={q.link} href={q.link} target="_blank" rel="noreferrer" aria-label={`${q.titel}, neues Fenster`} className="flex min-h-11 items-center gap-2 leading-snug text-primary underline underline-offset-4">
+                      <span className="min-w-0 wrap-break-word">{q.titel}</span><ExternalLink aria-hidden="true" className="size-4 shrink-0" />
+                    </a>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </details>
+          <Button size="lg" className="mt-3" disabled={arbeitet} onClick={() => void uebernimm()}><Check aria-hidden="true" />Alle Links übernehmen</Button>
+          <p role="alert" className={fehler ? "mt-3 font-medium text-destructive" : undefined}>{fehler}</p>
+        </section>
+      )}
     </>
   );
 }
