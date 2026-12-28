@@ -438,6 +438,16 @@ function mitFeld(p: Person, feld: Feld, wert: string): Person {
   }
 }
 
+/** Was beim Namen noch fehlt, aus einer Antwort dazu; Vorhandenes bleibt. */
+export function mitNamensluecken(p: Person, { vorname, nachname, geschlecht = "u" }: { vorname: string; nachname: string; geschlecht?: Geschlecht }): Person {
+  const neu = {
+    ...(!p.vorname.trim() && vorname.trim() && { vorname: vorname.trim() }),
+    ...(!p.nachname.trim() && nachname.trim() && { nachname: nachname.trim() }),
+    ...(p.geschlecht === "u" && geschlecht !== "u" && { geschlecht }),
+  };
+  return Object.keys(neu).length ? { ...p, ...neu } : p;
+}
+
 /** Trägt nur ein, was ausgewählt ist. */
 export function uebernimm(baum: Stammbaum, personId: string, auswahl: Auswahl[], wer: Urheber): Stammbaum {
   let stand = baum;
@@ -461,6 +471,9 @@ export function uebernimm(baum: Stammbaum, personId: string, auswahl: Auswahl[],
     const familie = stand.familien[familieId];
     if (!familie) continue;
     familieZu.set(v.id, familieId);
+    const partner = partnerIn(stand, familie, person());
+    const benannt = partner && mitNamensluecken(partner, v.ehe);
+    if (benannt && benannt !== partner) stand = speicherePerson(stand, benannt, wer);
     const mitAngaben = trageEin(familie.ereignisse, "heirat", { datum: leseDatum(v.ehe.datum), ort: v.ehe.ort });
     // „Verheiratet, Näheres unbekannt“ ist auch eine Angabe.
     const ereignisse = mitAngaben.some((e) => e.art === "heirat") ? mitAngaben : [{ id: neueId("e"), art: "heirat" as const }, ...mitAngaben];
@@ -491,7 +504,7 @@ export function uebernimm(baum: Stammbaum, personId: string, auswahl: Auswahl[],
     const geburt = { datum: leseDatum(v.kind.datum), ort: v.kind.ort };
     const da = ziel ? stand.personen[ziel] : undefined;
     if (da) {
-      stand = speicherePerson(stand, { ...da, ereignisse: trageEin(da.ereignisse, "geburt", geburt) }, wer);
+      stand = speicherePerson(stand, { ...mitNamensluecken(da, v.kind), ereignisse: trageEin(da.ereignisse, "geburt", geburt) }, wer);
       continue;
     }
     const { vorname, nachname, geschlecht } = v.kind;

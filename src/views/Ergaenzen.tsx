@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { briefkasten, BriefkastenFehler } from "@/lib/briefkasten";
 import { packeAntwort } from "@/lib/ergaenzungspaket";
+import { useVerlassensfrage } from "@/lib/verlassen-frage";
 import { istGeheimnis, kennungAus, oeffneBitte, versiegle } from "@/lib/umschlag";
 import { ausgefuellt, FELDER, leereAntwort, type Feld, type Formular, type Formularperson, type Personenantwort } from "@/model/ergaenzung";
 import { nochJemandDa } from "@/model/nochjemand";
@@ -69,6 +70,16 @@ function liesEntwurf(name: string, anzahl: number): Entwurf {
   return { personen: Array.from({ length: anzahl }, leereAntwort), hinweis: "" };
 }
 
+/** Nur dass geantwortet wurde, nicht was: Danach beginnt das Formular leer, und eine neue Antwort ersetzt die alte. */
+const GESCHICKT = "ergaenzen-geschickt-";
+const schonGeschickt = (geheim: string) => {
+  try {
+    return localStorage.getItem(GESCHICKT + geheim) !== null;
+  } catch {
+    return false;
+  }
+};
+
 function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
   const name = `ergaenzen-${geheim}`;
   const [entwurf, setzeEntwurf] = useState(() => liesEntwurf(name, formular.personen.length));
@@ -76,6 +87,10 @@ function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
   const [lage, setzeLage] = useState<"offen" | "sendet" | "fertig">("offen");
   const [meldung, setzeMeldung] = useState("");
   const kopf = useRef<HTMLHeadingElement>(null);
+  const [frueher] = useState(() => schonGeschickt(geheim));
+  /** Seit dem Öffnen oder dem letzten Abschicken etwas geändert. */
+  const [geaendert, setzeGeaendert] = useState(false);
+  const { frage } = useVerlassensfrage(geaendert, "Deine Angaben sind noch nicht abgeschickt.");
 
   useEffect(() => sessionStorage.setItem(name, JSON.stringify(entwurf)), [name, entwurf]);
   useEffect(() => {
@@ -85,8 +100,10 @@ function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
     }
   }, [lage]);
 
-  const aendere = (nr: number, neu: Partial<Personenantwort>) =>
+  const aendere = (nr: number, neu: Partial<Personenantwort>) => {
+    setzeGeaendert(true);
     setzeEntwurf((e) => ({ ...e, personen: e.personen.map((p, i) => (i === nr ? { ...p, ...neu } : p)) }));
+  };
   const etwasDa =
     entwurf.hinweis.trim() !== "" ||
     entwurf.personen.some((p) => p.fotos.length || p.nameDanach?.trim() || p.ehen.some(ausgefuellt) || p.kinder.some(ausgefuellt) || p.nochJemand.some(nochJemandDa) || Object.values(p.felder).some((w) => w.trim()));
@@ -101,6 +118,12 @@ function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
       const fotos = new Map(entwurf.personen.flatMap((p) => p.fotos).map((id) => [id, bilder[id]!.blob]));
       const paket = await packeAntwort({ schemaVersion: 1, zeit: new Date().toISOString(), ...entwurf }, fotos);
       await briefkasten.wirfEin(kennung, await versiegle(paket, formular.schluessel, kennung));
+      try {
+        localStorage.setItem(GESCHICKT + geheim, "1");
+      } catch {
+        // Ohne Speicher entfällt nur der Hinweis beim nächsten Öffnen.
+      }
+      setzeGeaendert(false);
       setzeLage("fertig");
     } catch (fehler) {
       const grund = fehler instanceof BriefkastenFehler ? fehler.grund : "netz";
@@ -131,13 +154,15 @@ function Bogen({ geheim, formular }: { geheim: string; formular: Formular }) {
         {erste!.verstorben ? "Im Stammbaum der Familie fehlen noch Angaben." : "Im Stammbaum der Familie fehlen noch ein paar Angaben zu dir."} Trag ein, was du weißt, und lass den Rest einfach leer.
       </p>
       <p className="mt-2 text-muted-foreground">Deine Antwort wird verschlüsselt. Lesen kann sie nur, wer den Stammbaum führt. Bitte schreib nichts über Krankheiten.</p>
+      {frueher && <p className="mt-4 rounded-lg border-2 border-warten-rand bg-warten/50 px-3 py-2">Du hast hier schon einmal geantwortet. Eine neue Antwort ersetzt die alte. Trag deshalb bitte noch einmal alles ein und gib auch die Fotos wieder dazu.</p>}
+      {frage}
       <form onSubmit={(e) => void sende(e)} className="mt-6 grid gap-6">
         {formular.personen.map((person, nr) => (
           <Abschnitt key={nr} person={person} erste={nr === 0} einzige={formular.personen.length === 1} wert={entwurf.personen[nr]!} onWert={(neu) => aendere(nr, neu)} bilder={bilder} onBilder={setzeBilder} />
         ))}
         <section className="grid gap-1.5 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
           <Label htmlFor="hinweis" className="text-base">Möchtest du sonst noch etwas sagen?</Label>
-          <Textarea id="hinweis" rows={3} value={entwurf.hinweis} onChange={(e) => setzeEntwurf({ ...entwurf, hinweis: e.target.value })} />
+          <Textarea id="hinweis" rows={3} value={entwurf.hinweis} onChange={(e) => { setzeGeaendert(true); setzeEntwurf({ ...entwurf, hinweis: e.target.value }); }} />
         </section>
         <div>
           <Button type="submit" size="lg" disabled={lage === "sendet"}>{lage === "sendet" ? "Wird geschickt …" : "Abschicken"}</Button>

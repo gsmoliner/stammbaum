@@ -17,6 +17,7 @@ import { gastImFenster } from "@/lib/gast";
 import { HeiratsnameFeld } from "@/components/HeiratsnameFeld";
 import type { Schlitz } from "@/lib/paket";
 import { neuesGeheimnis } from "@/lib/umschlag";
+import { useVerlassensfrage } from "@/lib/verlassen-frage";
 import { schickeVorschlag, useAbsender, vorschlagsfehler } from "@/lib/vorschlag";
 import { ereignis, familienVon, kurzName, partnerIn } from "@/model/abfragen";
 import { ausgefuellt, bisher, FELDER, HOECHSTENS_FOTOS, JA, HOECHSTENS_FOTOS_GAST, leereAntwort, LEERE_ZEILE, type Feld, type Personenantwort } from "@/model/ergaenzung";
@@ -94,6 +95,8 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
 
   const name = kurzName(person);
   const { angaben, offen } = entwurf;
+  // Der Text bleibt bis zum Schließen des Fensters stehen, die Fotos nicht.
+  const { frage } = useVerlassensfrage(lage !== "fertig" && angaben.fotos.length > 0, "Die Fotos sind noch nicht abgeschickt und gehen verloren.");
   const aendere = (neu: Partial<Personenantwort>) => setzeEntwurf((e) => ({ ...e, angaben: { ...e.angaben, ...neu } }));
   const hoechstens = mitbau ? HOECHSTENS_FOTOS : HOECHSTENS_FOTOS_GAST;
   const paare = familienVon(baum, person).flatMap((f) => {
@@ -133,6 +136,17 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
       fotos: offen.includes("fotos") ? angaben.fotos : [],
     };
   };
+
+  /** Sonst fiele Ausgefülltes beim Abschicken wortlos weg. */
+  const nichtDabei = teile.filter((t) => {
+    if (offen.includes(t)) return false;
+    return t === "hochzeit" ? hochzeiten.some(ausgefuellt)
+      : t === "scheidung" ? scheidungen.length > 0
+      : t === "kinder" ? angaben.kinder.some(ausgefuellt)
+      : t === "nochJemand" ? angaben.nochJemand.some(nochJemandDa)
+      : t === "fotos" ? angaben.fotos.length > 0
+      : TEILE[t].felder.some((f) => angaben.felder[f]?.trim());
+  });
 
   const sende = async (e: FormEvent) => {
     e.preventDefault();
@@ -257,6 +271,7 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
           <Textfeld beschriftung="Woher weißt du das? (freiwillig)" wert={entwurf.quelle} onWert={(quelle) => setzeEntwurf({ ...entwurf, quelle })} />
         </div>
         <div>
+          {nichtDabei.length > 0 && <p role="status" className="mb-3 font-medium">Zugeklappt und deshalb nicht dabei: {nichtDabei.map((t) => TEILE[t].titel).join(", ")}. Zum Mitschicken oben wieder aufklappen.</p>}
           <div className="flex flex-wrap gap-3">
             <Button type="submit" size="lg" disabled={lage === "sendet"}>{lage === "sendet" ? "Wird geschickt …" : "Abschicken"}</Button>
             <Button asChild size="lg" variant="ghost"><Link to={`/person/${person.id}`}>Abbrechen</Link></Button>
@@ -265,6 +280,7 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
           <p className="text-muted-foreground">Lesen kann das nur, wer den Stammbaum führt. Von selbst ändert sich darin nichts. Wird etwas übernommen, steht dein Name in der Familie unter „Neu in der Familie“.</p>
         </div>
       </form>
+      {frage}
     </div>
   );
 }

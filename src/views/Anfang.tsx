@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Check, Pencil, Sprout } from "lucide-react";
-import { useId, useMemo, useState, type FormEvent } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { Link, Navigate, useBlocker, useNavigate, useParams } from "react-router";
 import { Kaestchen, Linien } from "@/components/Baumteile";
 import { Bildnis } from "@/components/Bildnis";
 import { DatumFeld } from "@/components/DatumFeld";
@@ -18,6 +18,7 @@ import { merkeIch, useAnfangshilfe } from "@/lib/ersteschritte";
 import { useAblauf } from "@/lib/nutzung";
 import { useFlach, useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
+import { useVerlassensfrage } from "@/lib/verlassen-frage";
 import { kurzName, vollerName } from "@/model/abfragen";
 import { begonnen, eingetragen, hatNamen, kinderOhnePartner, paarZu, partnerschaften, personAus, plaetze, SCHRITTE, trageAlleEin, type Entwuerfe, type Entwurf, type Platz, type Schritt } from "@/model/anfang";
 import { berechneBaum } from "@/model/baumlayout";
@@ -33,9 +34,27 @@ import { useStand } from "@/stand/kontext";
 /** Darüber wären im ganzen Bild keine Namen mehr zu lesen. */
 const ALLE_ZEIGEN = 40;
 
-/** Angefangenes bleibt, wenn jemand die Seite kurz verlässt, etwa um eine Person zu berichtigen. */
-const angefangen = new Map<string, Entwuerfe>();
-const antwortenDazu = new Map<string, Record<string, Heiratsantwort>>();
+interface Angefangenes {
+  entwuerfe: Entwuerfe;
+  antworten: Record<string, Heiratsantwort>;
+}
+
+/** Angefangenes bleibt, wenn jemand eine Person berichtigt oder die Seite neu lädt. */
+const speichername = (erstellt: string) => `anfang-${erstellt}`;
+function liesAngefangenes(erstellt: string): Angefangenes {
+  try {
+    return { entwuerfe: {}, antworten: {}, ...(JSON.parse(sessionStorage.getItem(speichername(erstellt)) ?? "null") as Partial<Angefangenes> | null) };
+  } catch {
+    return { entwuerfe: {}, antworten: {} };
+  }
+}
+function merkeAngefangenes(erstellt: string, neu: Partial<Angefangenes>) {
+  try {
+    sessionStorage.setItem(speichername(erstellt), JSON.stringify({ ...liesAngefangenes(erstellt), ...neu }));
+  } catch {
+    // Dann eben nur, solange die Seite offen ist.
+  }
+}
 
 /** Bei wenig Höhe bleibt diese Zeile unten am Rand stehen, damit „Weiter“ immer zu sehen ist. */
 const FUSS = "flach:sticky flach:bottom-0 flach:z-10 flach:-mx-4 flach:mt-3 flach:rounded-b-xl flach:border-t flach:bg-card flach:px-4 flach:py-2";
@@ -50,8 +69,8 @@ export function Anfang() {
   const formular = useId();
   const fertig = useAblauf("Geführter Anfang");
   const hilfe = useAnfangshilfe(baum);
-  const [entwuerfe, setzeEntwuerfe] = useState<Entwuerfe>(() => angefangen.get(baum.meta.erstellt) ?? {});
-  const [antworten, setzeAntworten] = useState(() => antwortenDazu.get(baum.meta.erstellt) ?? {});
+  const [entwuerfe, setzeEntwuerfe] = useState<Entwuerfe>(() => liesAngefangenes(baum.meta.erstellt).entwuerfe);
+  const [antworten, setzeAntworten] = useState(() => liesAngefangenes(baum.meta.erstellt).antworten);
   const [gewaehlt, setzeGewaehlt] = useState<string>();
   const [fehler, setzeFehler] = useState("");
   const [runde, setzeRunde] = useState(0);
@@ -63,11 +82,11 @@ export function Anfang() {
   if (!ich && stelle > 0) return <Navigate to="/anfang" replace />;
 
   const merke = (neu: Entwuerfe) => {
-    angefangen.set(baum.meta.erstellt, neu);
+    merkeAngefangenes(baum.meta.erstellt, { entwuerfe: neu });
     setzeEntwuerfe(neu);
   };
   const merkeAntworten = (neu: Record<string, Heiratsantwort>) => {
-    antwortenDazu.set(baum.meta.erstellt, neu);
+    merkeAngefangenes(baum.meta.erstellt, { antworten: neu });
     setzeAntworten(neu);
   };
   const gehe = (ziel: number) => {
@@ -115,7 +134,8 @@ export function Anfang() {
   };
 
   /** Was schon dasteht, soll nicht verloren gehen, egal wohin es weitergeht. */
-  const uebernimmBegonnenes = () => uebernimm(offen.filter((p) => begonnen(entwuerfe[p.schluessel])));
+  const begonnene = offen.filter((p) => begonnen(entwuerfe[p.schluessel]));
+  const uebernimmBegonnenes = () => uebernimm(begonnene);
   const wechsle = (ziel: number) => {
     if (uebernimmBegonnenes()) gehe(ziel);
   };
@@ -166,6 +186,7 @@ export function Anfang() {
           <Selbst onFertig={() => gehe(1)} />
         ) : (
           <>
+            <BeimVerlassen offen={begonnene.length > 0} onWeg={() => uebernimm(begonnene.filter((p) => hatNamen(p, entwuerfe[p.schluessel] ?? {})))} />
             <h2 id="frage" className="text-2xl font-semibold flach:text-xl">{frageNach(schritt, selbst ? undefined : ich)}</h2>
             {schritt !== "du" && <p className="mt-1 leading-snug text-muted-foreground flach:mt-0">{HINWEIS[schritt]}</p>}
             <Liste personen={eingetragen(baum, ich, schritt)} />
@@ -260,6 +281,28 @@ function frageNach(schritt: Schritt, person?: Person): string {
   return { du: "Das bist du", familie: "Hast du Partner und Kinder?", eltern: "Wer sind deine Eltern?", geschwister: "Hast du Geschwister?", grosseltern: "Wer sind deine Großeltern?" }[schritt];
 }
 
+/** Wer über das Menü weggeht, verliert nichts: Was schon dasteht, wird wie bei „Weiter“ noch eingetragen. */
+function BeimVerlassen({ offen, onWeg }: { offen: boolean; onWeg: () => void }) {
+  // Zum Berichtigen einer Person kommt man gleich wieder, dafür bleibt Angefangenes stehen.
+  const sperre = useBlocker(({ nextLocation }) => offen && !/^\/anfang|\/bearbeiten$/.test(nextLocation.pathname));
+  const eingetragen = useRef(false);
+  useEffect(() => {
+    if (sperre.state !== "blocked") return;
+    if (offen && !eingetragen.current) {
+      eingetragen.current = true;
+      onWeg();
+    }
+    sperre.proceed();
+  }, [sperre, offen, onWeg]);
+  useEffect(() => {
+    if (!offen) return;
+    const warne = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warne);
+    return () => window.removeEventListener("beforeunload", warne);
+  }, [offen]);
+  return null;
+}
+
 /** Der erste Schritt: Name des Stammbaums und man selbst. */
 function Selbst({ onFertig }: { onFertig: () => void }) {
   const { baum, aendere, urheber } = useStand();
@@ -269,6 +312,7 @@ function Selbst({ onFertig }: { onFertig: () => void }) {
   const [entwurf, setzeEntwurf] = useState<Entwurf>({});
   const [fehler, setzeFehler] = useState("");
   const ohneNachname = { nachname: "" };
+  const { frage, erlaube } = useVerlassensfrage(begonnen(entwurf), "Du bist noch nicht eingetragen.");
   const sende = (e: FormEvent) => {
     e.preventDefault();
     if (!hatNamen(ohneNachname, entwurf)) return setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
@@ -278,10 +322,12 @@ function Selbst({ onFertig }: { onFertig: () => void }) {
       return { ...neu, meta: { ...neu.meta, titel: titel.trim() || titelVon(stand), stammpersonId: person.id } };
     });
     merkeIch(person.id);
+    erlaube();
     onFertig();
   };
   return (
     <form onSubmit={sende} noValidate className="grid gap-4 flach:gap-2.5">
+      {frage}
       <div>
         <h2 id="frage" className="text-2xl font-semibold flach:text-xl">Wer bist du?</h2>
         <p className="mt-1 leading-snug text-muted-foreground flach:mt-0">Ein Name genügt, alles andere kann leer bleiben.</p>

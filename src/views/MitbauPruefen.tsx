@@ -11,6 +11,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import type { Vertrauter } from "@/drive/ergaenzungen";
 import { zeichne } from "@/lib/fremdbilder";
 import { useSchmal } from "@/lib/schmal";
+import { useVerlassensfrage } from "@/lib/verlassen-frage";
 import { kurzName, lebensjahre } from "@/model/abfragen";
 import { beitragszeilen } from "@/model/beitrag";
 import { berechneGesamtbild } from "@/model/gesamtlayout";
@@ -55,6 +56,8 @@ function Durchsicht({ vertrauter: { id, name, gleich, sendungen, fotos: roh } }:
   // Ein Foto, das sich nicht zeichnen lässt, kann man auch nicht übernehmen.
   const genommen = punkte.filter((p) => p.art !== "nachricht" && geht.has(p.id) && (!p.foto || bilder.get(p.id)));
   const uebrig = punkte.filter((p) => p.art !== "nachricht" && !genommen.includes(p));
+  const umgestellt = punkte.some((p) => p.id in wahl || (haken[p.id] ?? vorgewaehlt(p)) !== vorgewaehlt(p));
+  const { frage } = useVerlassensfrage(umgestellt, `Was du ausgewählt hast, ist noch nicht übernommen. Die Einträge von ${name} bleiben unter „Ergänzungen“.`);
 
   /** Merkt Entscheidungen; ein Brief ist fertig, wenn danach nichts mehr darin offen ist. */
   const merke = async (neu: Punkt[], was: Entscheidung, danach: Stammbaum, dazu: Record<string, string> = {}, ohnePlatz: Sendung[] = [], neuigkeiten: Parameters<typeof beiPerson>[0] = []) => {
@@ -74,7 +77,7 @@ function Durchsicht({ vertrauter: { id, name, gleich, sendungen, fotos: roh } }:
     try {
       await arbeit();
     } catch {
-      setzeFehler("Google Drive ist gerade nicht erreichbar. Schon Übernommenes bleibt im Stammbaum. Bitte versuche es noch einmal.");
+      setzeFehler("Google Drive ist gerade nicht erreichbar. Es hat sich nichts geändert, bitte versuche es noch einmal.");
     }
     setzeWartet(false);
   };
@@ -87,9 +90,10 @@ function Durchsicht({ vertrauter: { id, name, gleich, sendungen, fotos: roh } }:
       const neue = genommen.flatMap((p) => (p.foto ? [{ id: p.foto.id, klein: bilder.get(p.id)!.blob, name: `${p.bei}.jpg` }] : []));
       await fotos.lege(neue.map((n) => ({ id: n.id, klein: n.klein, offen: true, original: { daten: n.klein, name: n.name } })));
       const danach = laufe(baum, sendungen, { ...regeln, wer: urheber() });
-      aendere(`Von ${name} übernommen: ${zusammengefasst(genommen)}`, (stand, wer) => laufe(stand, sendungen, { ...regeln, wer }).baum);
       const dazu = Object.fromEntries(Object.entries(danach.gleich).filter(([von]) => !(von in gleich)));
       await merke(genommen, "ja", danach.baum, dazu, [], genommen);
+      // Erst jetzt: Bräche es vorher ab, wäre das Übernommene im Stammbaum, der Brief aber nie erledigt.
+      aendere(`Von ${name} übernommen: ${zusammengefasst(genommen)}`, (stand, wer) => laufe(stand, sendungen, { ...regeln, wer }).baum);
       setzeHaken({});
     });
 
@@ -105,8 +109,18 @@ function Durchsicht({ vertrauter: { id, name, gleich, sendungen, fotos: roh } }:
       onZiel={(z) => { setzeWahl({ ...wahl, [p.id]: z }); setzeHaken({ ...haken, [p.id]: true }); }}
     />
   );
+  if (!punkte.length && !verwaist.length) {
+    return (
+      <>
+        <p role="status" className="mt-3 text-lg">Was {name} geschickt hat, steht schon alles im Stammbaum.</p>
+        <Button className="mt-4" disabled={wartet} onClick={() => void tu(() => merke([], "ja", baum))}><Check aria-hidden="true" />Erledigt</Button>
+        <p role="alert" className="mt-3 font-medium text-destructive empty:hidden">{fehler}</p>
+      </>
+    );
+  }
   return (
     <>
+      {frage}
       <p className="mt-2 text-lg">{zusammengefasst(punkte, verwaist.length)}. In den Stammbaum kommt nur, was du übernimmst.</p>
       {lauf.neue.size > 0 && <KleinerBaum baum={lauf.baum} neue={lauf.neue} punkte={punkte} />}
       {gruppen.length > 0 && (
