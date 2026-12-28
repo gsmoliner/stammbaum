@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { auszug } from "@/model/auszug";
 import { speicherePerson } from "@/model/bearbeiten";
-import { ausNotiz, istKirchenbuch, mitKirchenbuch, pruefeLink } from "@/model/kirchenbuch";
+import { ausNotiz, istKirchenbuch, mitKirchenbuch, notizOhneQuellen, pruefeLink } from "@/model/kirchenbuch";
 import { migriere } from "@/model/migration";
 import type { Kirchenbucheintrag, Stammbaum } from "@/model/typen";
 import { fuehreZusammen } from "@/model/zusammenfuehren";
@@ -42,6 +42,17 @@ test("Umstellung holt Links aus der Notiz, die Notiz bleibt", () => {
   // Einmal entfernt, kommt der Link nicht wieder.
   const ohne = mit(neu, "p_karl", { kirchenbuch: undefined });
   expect(migriere(ohne)).toBe(ohne);
+});
+
+test("Personenseite: Sichere Quellen mit eigenem Knopf fehlen in der Notiz, alles andere bleibt", () => {
+  const sicher = `Quelle (Recherche, sicher): Taufbuch, Seite 41, ${SEITE}`;
+  const rest = [`Quelle (Recherche, wahrscheinlich): Taufbuch, ${SEITE}`, "Quelle (Recherche, sicher): Profil, https://example.org/ohne-knopf", "Quelle (Recherche, sicher): Sterbebuch ohne Link", `Selbst geschrieben, ${SEITE}`].join("\n");
+  const kirchenbuch = [{ id: "k", link: SEITE }];
+  expect(notizOhneQuellen({ vertraulich: sicher, kirchenbuch })).toBe("");
+  expect(notizOhneQuellen({ vertraulich: `${sicher}\n${rest}`, kirchenbuch })).toBe(rest);
+  // Wird der Link entfernt, steht die Quelle wieder da.
+  expect(notizOhneQuellen({ vertraulich: sicher })).toBe(sicher);
+  expect(notizOhneQuellen({})).toBe("");
 });
 
 test("Dieselbe Seite nur einmal", () => {

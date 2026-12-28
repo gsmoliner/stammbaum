@@ -206,8 +206,8 @@ test("Ergänzung: fehlende Verwandte vorschlagen, prüfen, vor Gästen verbergen
   await expect.poll(() => Object.values(gespeichert(google).personen).filter((p) => /Neubruder|Stilltochter/.test(p.vorname)).length).toBe(2);
 
   await oeffnePerson(page, "Stilltochter");
-  await expect(page.getByRole("region", { name: "Vertraulich" })).toContainText("Gäste sehen diese Person nicht.");
-  await expect(page.getByRole("region", { name: "Vertraulich" })).toContainText("Woher: selbst erzählt");
+  await expect(page.getByText("Gäste sehen diese Person nicht.")).toBeVisible();
+  await expect(page.getByText("Bitte nicht weitersagen")).toContainText("Woher: selbst erzählt");
   await pruefeLesbarkeit(page);
   await page.emulateMedia({ media: "print" });
   await expect(page.getByText("Bitte nicht weitersagen")).toBeHidden();

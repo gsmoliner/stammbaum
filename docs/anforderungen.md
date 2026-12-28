@@ -90,7 +90,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 
 ### Personenkarte
 - **Kopf:** großes Bild (oder Initiale), Name mit Hofname, Rufname, darunter der Lebensweg als Linie mit Geburt, allen Partnerschaften und Tod
-  mit Alter oder heutigem Alter; am PC nebeneinander, ab drei Partnern in zwei Zeilen, am Handy untereinander. Die Ringe zeigen wie im Baum
+  mit Alter oder heutigem Alter; am PC nebeneinander in einer Zeile (ab fünf Partnern oder in schmalen Fenstern in zwei), am Handy untereinander. Die Ringe zeigen wie im Baum
   verheiratet, geschieden oder ohne eingetragene Heirat. Nur zwei Knöpfe: „Bearbeiten“ und „Stammbaum“.
 - **Am PC niedrig:** Unter dem Kopf steht eine schlanke Zeile mit „Wie verwandt?“, „Älteste Vorfahren“, „Diashow“, „Drucken“ und bei Verstorbenen „FamilySearch“,
   Selteneres unter „Mehr“; am Handy bleibt dafür der Kasten „Mehr zu dieser Person“ ganz unten. Fotos und Dokumente haben ihre Knöpfe
@@ -399,7 +399,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Beim Ansehen steht unter dem Lebenslauf „Im Kirchenbuch ansehen“, aber nur, wenn es einen Link gibt. Übernommene Funde bringen
   ihn mit. Gäste sehen Links und Bezeichnung nur bei Verstorbenen; im Buch und im Ausdruck stehen sie nicht.
 - **Vertrauliche Notiz** je Person: Lesen alle Bearbeiter, sie steht nie in Links, im Buch, im Ausdruck oder in der Datei für
-  andere Programme. In den eigenen Sicherungen ist sie enthalten.
+  andere Programme. In den eigenen Sicherungen ist sie enthalten. Auf der Personenseite steht sie mit dem Vermögen ganz unten unter
+  „Vertrauliches“. Sichere Quellen aus der Recherche, deren Link schon unter „Im Kirchenbuch ansehen“ steht, zeigt nur „Bearbeiten“;
+  bleibt sonst nichts, fehlt der Kasten.
 - Aktualisiert sich von selbst etwa 5 Minuten nach der letzten Änderung, oder sofort auf Klick. Das macht nur die App des
   Eigentümers: War sie zu oder kam die Änderung von einem anderen Bearbeiter, dann beim nächsten Öffnen. Gäste sehen
   auf ihrer Startseite „Stand: heute, 22:40“; wer den Link schon offen hat, lädt einmal neu.

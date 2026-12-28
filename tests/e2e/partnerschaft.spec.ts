@@ -48,7 +48,7 @@ test("Ringe auf der Personenseite und im ganzen Stammbaum; Heirat entfernen frag
   await expect(dialog.getByRole("button", { name: "Geschieden" })).toBeVisible();
 });
 
-test("Kopf der Personenseite: alle Partner, auch der dritte und vierte", async ({ page }) => {
+test("Kopf der Personenseite: alle Partner, auch der dritte und vierte", async ({ page, isMobile }) => {
   await page.goto("./#/person/p_friedrich");
   const dialog = page.getByRole("dialog");
   for (const name of ["Emma", "Vera"]) {
@@ -61,6 +61,10 @@ test("Kopf der Personenseite: alle Partner, auch der dritte und vierte", async (
   const weg = page.getByRole("list", { name: "Lebensweg" });
   await expect(weg.getByRole("button", { name: /^Partnerschaft mit/ })).toHaveCount(4);
   await pruefeLesbarkeit(page);
+  if (!isMobile) {
+    const oben = await weg.getByRole("listitem").evaluateAll((alle) => alle.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(oben).size, "alles in einer Zeile").toBe(1);
+  }
   await weg.getByRole("button", { name: "Partnerschaft mit Vera Beispiel ändern" }).click();
   await expect(dialog.getByRole("heading", { name: /Vera Beispiel/ })).toBeVisible();
 });

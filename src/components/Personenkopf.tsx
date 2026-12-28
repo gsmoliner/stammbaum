@@ -159,20 +159,32 @@ const ZEICHEN: Record<Exclude<Station["zeichen"], "paar">, ReactNode> = {
 
 const KREIS = "relative flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-primary/50 bg-card text-primary @min-[38rem]:size-7 @min-[38rem]:*:size-4";
 
+const UMBRUCH = "@min-[38rem]:flex-wrap @min-[38rem]:gap-y-3";
+const DRITTEL = "@min-[38rem]:flex-none @min-[38rem]:basis-1/3";
+
+/**
+ * Ab der genannten Breite ist Platz für alle in einer Zeile, darunter geht es in einer zweiten weiter. `minmax(0,auto)` gibt
+ * kurzen Angaben ihre volle Breite, den Rest teilen sich die langen. Ausgeschrieben, weil Tailwind nur ganze Namen findet.
+ */
+const VIELE: Record<number, { ol: string; li: string }> = {
+  5: { ol: `${UMBRUCH} @min-[50rem]:grid @min-[50rem]:grid-cols-[repeat(5,minmax(0,auto))]`, li: DRITTEL },
+  6: { ol: `${UMBRUCH} @min-[58rem]:grid @min-[58rem]:grid-cols-[repeat(6,minmax(0,auto))]`, li: DRITTEL },
+};
+const NOCH_MEHR = { ol: UMBRUCH, li: "@min-[38rem]:flex-none @min-[38rem]:basis-1/4" };
+
 /** Eine Linie mit den Stationen, am PC nebeneinander, am Handy untereinander. */
 function Lebensweg({ stationen }: { stationen: Station[] }) {
   const { gast } = useStand();
   const [paar, setzePaar] = useState<string>();
-  // Ab drei Partnerschaften wird es nebeneinander zu eng: Dann geht es in einer zweiten Zeile weiter.
-  const umbruch = stationen.length > 6 ? "@min-[38rem]:flex-none @min-[38rem]:basis-1/4" : stationen.length > 4 ? "@min-[38rem]:flex-none @min-[38rem]:basis-1/3" : undefined;
+  const viele = VIELE[stationen.length] ?? (stationen.length > 6 ? NOCH_MEHR : undefined);
   return (
     <>
-    <ol aria-label="Lebensweg" className={cn("flex flex-col @min-[38rem]:flex-row", umbruch && "@min-[38rem]:flex-wrap @min-[38rem]:gap-y-3")}>
+    <ol aria-label="Lebensweg" className={cn("flex flex-col @min-[38rem]:flex-row", viele?.ol)}>
       {stationen.map((s, i) => {
         const naechste = stationen[i + 1];
         const zeichen = s.zeichen === "paar" ? RINGE[s.paar ?? "paar"] : ZEICHEN[s.zeichen];
         return (
-          <li key={s.id} className={cn("relative flex min-w-0 gap-3 pb-4 last:pb-0 @min-[38rem]:flex-1 @min-[38rem]:flex-col @min-[38rem]:gap-1 @min-[38rem]:pr-4 @min-[38rem]:pb-0 flach:gap-0", umbruch)}>
+          <li key={s.id} className={cn("relative flex min-w-0 gap-3 pb-4 last:pb-0 @min-[38rem]:flex-1 @min-[38rem]:flex-col @min-[38rem]:gap-1 @min-[38rem]:pr-4 @min-[38rem]:pb-0 flach:gap-0", viele?.li)}>
             {naechste && (
               <span
                 aria-hidden="true"
@@ -196,8 +208,8 @@ function Lebensweg({ stationen }: { stationen: Station[] }) {
               </button>
             ) : <span aria-hidden="true" className={KREIS}>{zeichen}</span>}
             <div className="min-w-0 leading-snug wrap-break-word">
-              {/* Bei wenig Höhe neben dem Zeichen; der Hintergrund unterbricht die Linie. */}
-              <p className="text-muted-foreground flach:absolute flach:top-0.5 flach:left-7 flach:bg-card flach:px-2">{s.titel}</p>
+              {/* Bei wenig Höhe neben dem Zeichen; der Hintergrund unterbricht die Linie. In schmalen Spalten ist dort kein Platz. */}
+              <p className={cn("text-muted-foreground", !VIELE[stationen.length] && "flach:absolute flach:top-0.5 flach:left-7 flach:bg-card flach:px-2")}>{s.titel}</p>
               {s.person ? (
                 <Link to={`/person/${s.person.id}`} className="-my-3 inline-block py-3 dicht:-my-1.5 dicht:py-1.5 font-serif text-lg leading-snug font-semibold text-primary underline decoration-1 underline-offset-4">{s.wert}</Link>
               ) : (

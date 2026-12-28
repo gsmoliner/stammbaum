@@ -18,6 +18,16 @@ export const istKirchenbuch = (titel: string, link: string) =>
   /(^|\.)matricula-online\.eu$/.test(URL.canParse(link) ? new URL(link).hostname : "") ||
   /(tauf|geburts|trauungs|heirats|ehe|sterbe|toten|begräbnis|kirchen|pfarr)b(uch|ücher)|matrik/i.test(titel);
 
+/**
+ * Die vertrauliche Notiz ohne Quellen, die die Personenseite schon als Knopf „Im Kirchenbuch ansehen“ zeigt. Nur
+ * sichere: Dass ein Fund bloß wahrscheinlich ist, sagt der Knopf nicht. Gespeichert bleibt die Notiz ganz.
+ */
+export function notizOhneQuellen({ vertraulich, kirchenbuch }: Pick<Person, "vertraulich" | "kirchenbuch">): string {
+  const links = new Set(kirchenbuch?.map((k) => k.link).filter(pruefeLink));
+  const doppelt = (zeile: string) => links.has(/^Quelle \(Recherche, sicher\): .+, (https?:\/\/\S+)$/.exec(zeile.trim())?.[1] ?? "");
+  return (vertraulich ?? "").split("\n").filter((zeile) => !doppelt(zeile)).join("\n").trim();
+}
+
 /** Hängt an, was noch fehlt; dieselbe Seite steht nur einmal da. */
 export function mitKirchenbuch<P extends Pick<Person, "kirchenbuch">>(p: P, neue: Kirchenbucheintrag[]): P {
   const liste = [...(p.kirchenbuch ?? [])];
