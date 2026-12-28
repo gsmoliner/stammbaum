@@ -14,7 +14,6 @@ test("Ringe: † für Verwitwete, beim Darüberfahren steht, seit wann und bis w
     await frueher.hover();
     await expect(schild).toContainText("Verheiratet seit 26. September 1959, Neustadt an der Probe, bis zum Tod von Gertrude am 22. Oktober 1963");
     await expect(schild).toContainText("Klicken zum Ändern");
-    
     await jetzt.hover();
     await expect(schild).toContainText("Verheiratet seit 5. Juni 1965, Neustadt an der Probe");
     await expect(schild).not.toContainText("Tod");
@@ -32,5 +31,4 @@ test("Ringe auf der Personenseite: dasselbe Zeichen und Schild", async ({ page }
   if (info.project.name !== "pc") return;
   await ringe.hover();
   await expect(page.locator("[data-slot=tooltip-content]")).toContainText("bis zum Tod von Walter am 13. Juni 2008");
-  
 });
