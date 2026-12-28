@@ -2,12 +2,14 @@ import { Network, Pencil, Sprout, TreeDeciduous, UsersRound, Waypoints } from "l
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
+import { LebensdatenFenster } from "@/components/LebensdatenFenster";
 import { PartnerschaftFenster } from "@/components/PartnerschaftFenster";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { kurzName, vulgozusatz, type Paarart } from "@/model/abfragen";
 import { beinamen, nameMitGeburtsname } from "@/model/namen";
-import { lebensweg, schildchen, type Station } from "@/model/personenkopf";
+import type { Lebensart } from "@/model/lebensdaten";
+import { lebensweg, schildchen, UNBEKANNT, type Station } from "@/model/personenkopf";
 import type { Person } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
 import { useStand } from "@/stand/kontext";
@@ -46,7 +48,7 @@ export function Personenkopf({ person }: { person: Person }) {
           {schild && stamm && <Schild text={schild} ziel={stamm.id === person.id ? undefined : `/verwandt/${stamm.id}/${person.id}`} className="col-span-2 -my-1 justify-self-start @min-[30rem]:hidden" />}
           {(weg.length > 0 || person.lebt || person.nurGeburt) && (
             <div className="col-span-2 min-w-0 @min-[38rem]:col-span-1 @min-[38rem]:col-start-2">
-              {weg.length > 0 && <Lebensweg stationen={weg} />}
+              {weg.length > 0 && <Lebensweg person={person} stationen={weg} />}
               {(person.lebt || person.nurGeburt) && <p className="mt-3 text-muted-foreground">Hier zeigt der Link nur {person.nurGeburt ? "Name, Foto, Geburtsdatum" : "Name, Foto"} und Verwandtschaft.</p>}
             </div>
           )}
@@ -173,9 +175,10 @@ const VIELE: Record<number, { ol: string; li: string }> = {
 const NOCH_MEHR = { ol: UMBRUCH, li: "@min-[38rem]:flex-none @min-[38rem]:basis-1/4" };
 
 /** Eine Linie mit den Stationen, am PC nebeneinander, am Handy untereinander. */
-function Lebensweg({ stationen }: { stationen: Station[] }) {
+function Lebensweg({ person, stationen }: { person: Person; stationen: Station[] }) {
   const { gast } = useStand();
   const [paar, setzePaar] = useState<string>();
+  const [lebensart, setzeLebensart] = useState<Lebensart>();
   const viele = VIELE[stationen.length] ?? (stationen.length > 6 ? NOCH_MEHR : undefined);
   return (
     <>
@@ -183,6 +186,8 @@ function Lebensweg({ stationen }: { stationen: Station[] }) {
       {stationen.map((s, i) => {
         const naechste = stationen[i + 1];
         const zeichen = s.zeichen === "paar" ? RINGE[s.paar ?? "paar"] : ZEICHEN[s.zeichen];
+        // Bei wenig Höhe neben dem Zeichen; der Hintergrund unterbricht die Linie. In schmalen Spalten ist dort kein Platz.
+        const titelform = cn("text-muted-foreground", !VIELE[stationen.length] && "flach:absolute flach:top-0.5 flach:left-7 flach:bg-card flach:px-2");
         return (
           <li key={s.id} className={cn("relative flex min-w-0 gap-3 pb-4 last:pb-0 @min-[38rem]:flex-1 @min-[38rem]:flex-col @min-[38rem]:gap-1 @min-[38rem]:pr-4 @min-[38rem]:pb-0 flach:gap-0", viele?.li)}>
             {naechste && (
@@ -194,39 +199,81 @@ function Lebensweg({ stationen }: { stationen: Station[] }) {
                 )}
               />
             )}
-            {s.zeichen === "paar" && !gast ? (
-              // Rundum etwas mehr Fläche zum Treffen, ohne dass die Zeile höher wird.
-              <button
-                type="button"
-                data-knopf="Partnerschaft"
-                title="Heirat und Scheidung ändern"
-                aria-label={`Partnerschaft mit ${s.wert} ändern`}
-                onClick={() => setzePaar(s.id)}
-                className="group/ringe relative z-10 -m-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring @min-[38rem]:-m-2"
-              >
-                <span aria-hidden="true" className={cn(KREIS, "group-hover/ringe:bg-accent")}>{zeichen}</span>
-              </button>
-            ) : <span aria-hidden="true" className={KREIS}>{zeichen}</span>}
-            <div className="min-w-0 leading-snug wrap-break-word">
-              {/* Bei wenig Höhe neben dem Zeichen; der Hintergrund unterbricht die Linie. In schmalen Spalten ist dort kein Platz. */}
-              <p className={cn("text-muted-foreground", !VIELE[stationen.length] && "flach:absolute flach:top-0.5 flach:left-7 flach:bg-card flach:px-2")}>{s.titel}</p>
-              {s.person ? (
-                <Link to={`/person/${s.person.id}`} className="-my-3 inline-block py-3 dicht:-my-1.5 dicht:py-1.5 font-serif text-lg leading-snug font-semibold text-primary underline decoration-1 underline-offset-4">{s.wert}</Link>
-              ) : (
-                <p className="font-serif text-lg leading-snug font-semibold">{s.wert}</p>
-              )}
-              {/* In einer Zeile, damit der Kopf niedrig bleibt. */}
-              <p>
-                {s.weiteres.map((w) => (
-                  <span key={w} className="not-first:before:content-['_·_']">{w}</span>
-                ))}
-              </p>
-            </div>
+            {s.zeichen !== "paar" && !gast ? (
+              <Lebensknopf station={s} titelform={titelform} zeichen={zeichen} onKlick={() => setzeLebensart(s.zeichen === "geburt" ? "geburt" : "tod")} />
+            ) : (
+              <>
+                {s.zeichen === "paar" && !gast ? (
+                  // Rundum etwas mehr Fläche zum Treffen, ohne dass die Zeile höher wird.
+                  <button
+                    type="button"
+                    data-knopf="Partnerschaft"
+                    title="Heirat und Scheidung ändern"
+                    aria-label={`Partnerschaft mit ${s.wert} ändern`}
+                    onClick={() => setzePaar(s.id)}
+                    className="group/ringe relative z-10 -m-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring @min-[38rem]:-m-2"
+                  >
+                    <span aria-hidden="true" className={cn(KREIS, "group-hover/ringe:bg-accent")}>{zeichen}</span>
+                  </button>
+                ) : <span aria-hidden="true" className={KREIS}>{zeichen}</span>}
+                <div className="min-w-0 leading-snug wrap-break-word">
+                  <p className={titelform}>{s.titel}</p>
+                  {s.person ? (
+                    <Link to={`/person/${s.person.id}`} className="-my-3 inline-block py-3 dicht:-my-1.5 dicht:py-1.5 font-serif text-lg leading-snug font-semibold text-primary underline decoration-1 underline-offset-4">{s.wert}</Link>
+                  ) : (
+                    <p className="font-serif text-lg leading-snug font-semibold">{s.wert}</p>
+                  )}
+                  {/* In einer Zeile, damit der Kopf niedrig bleibt. */}
+                  <p>
+                    {s.weiteres.map((w) => (
+                      <span key={w} className="not-first:before:content-['_·_']">{w}</span>
+                    ))}
+                  </p>
+                </div>
+              </>
+            )}
           </li>
         );
       })}
     </ol>
+    {lebensart && <LebensdatenFenster person={person} art={lebensart} onZu={() => setzeLebensart(undefined)} />}
     {paar && <PartnerschaftFenster familieId={paar} onZu={() => setzePaar(undefined)} />}
     </>
+  );
+}
+
+const KNOPFNAME: Record<Exclude<Station["zeichen"], "paar">, string> = { geburt: "Geburt", tod: "Tod", heute: "Heute" };
+
+/** Geburt, Tod oder „Heute“ für den Eigentümer: Die ganze Station öffnet das Fenster mit Datum und Ort. */
+function Lebensknopf({ station: s, titelform, zeichen, onKlick }: { station: Station; titelform: string; zeichen: ReactNode; onKlick: () => void }) {
+  const leer = s.wert === UNBEKANNT && s.fehlt;
+  const plus = (was: string) => <span className="text-primary underline decoration-1 underline-offset-4 print:hidden">+&nbsp;{was}</span>;
+  return (
+    <button
+      type="button"
+      data-knopf={s.zeichen === "paar" ? undefined : KNOPFNAME[s.zeichen]}
+      title={s.zeichen === "heute" ? "Lebt oder verstorben?" : "Datum und Ort ändern"}
+      onClick={onKlick}
+      className="group/leben flex min-w-0 flex-1 cursor-pointer gap-3 rounded-lg text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring @min-[38rem]:flex-none @min-[38rem]:flex-col @min-[38rem]:gap-1 flach:gap-0"
+    >
+      <span aria-hidden="true" className={cn(KREIS, "group-hover/leben:bg-accent")}>{zeichen}</span>
+      <span className="block min-w-0 leading-snug wrap-break-word">
+        <span className={cn("block", titelform)}>
+          {s.titel}
+          {/* Mit der Maus erst beim Darüberfahren, zum Tippen immer. */}
+          <Pencil aria-hidden="true" className="ml-1.5 inline size-4 align-[-0.125em] text-primary opacity-0 group-hover/leben:opacity-100 group-focus-visible/leben:opacity-100 pointer-coarse:opacity-100 print:hidden" />
+        </span>
+        <span className="block font-serif text-lg leading-snug font-semibold">
+          {leer ? <>{plus(leer)}<span className="hidden print:inline">{s.wert}</span></> : s.wert}
+        </span>
+        <span className="block">
+          {s.weiteres.map((w) => (
+            <span key={w} className="not-first:before:content-['_·_']">{w}</span>
+          ))}
+          {s.fehlt && !leer && <span className="not-first:before:content-['_·_'] print:hidden">{plus(s.fehlt)}</span>}
+        </span>
+        <span className="sr-only">, ändern</span>
+      </span>
+    </button>
   );
 }

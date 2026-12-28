@@ -16,7 +16,7 @@ export const BESCHRIFTUNGEN: ReadonlySet<string> = new Set([
   "Nach welchem Ort soll gesucht werden?", "Welcher Name ist falsch geschrieben?", "Richtig heißt es", "E-Mail-Adresse des Google-Kontos", "Wer ist das?", "Wer ist zu sehen?", "Zu wem gehört es?",
   // Bereiche und Fenster
   "Hauptmenü", "Weg", "Schritte", "Ansicht", "Darstellung", "Lebensweg", "Wen trägst du ein?", "Wer bist du?", "Dein Stammbaum wächst", "Hier beginnt dein Stammbaum", "Willkommen",
-  "Hinweis zur Nutzung", "Vorschläge", "Gefundene Personen", "Wer hatte den Hof", "Am Hof", "Weitere Eltern", "Heute in der Familie", "In den nächsten Tagen", "Dokument löschen?", "Foto löschen?",
+  "Hinweis zur Nutzung", "Vorschläge", "Gefundene Personen", "Wer hatte den Hof", "Am Hof", "Weitere Eltern", "Heute in der Familie", "In den nächsten Tagen", "Lebt oder verstorben?", "Angaben zum Tod entfernen?", "Dokument löschen?", "Foto löschen?",
   "Alles löschen?", "Briefkasten verbinden", "Was soll gelten?", "Bitte prüfen", "Da fehlt noch jemand?", "Orte zuordnen", "Prüfliste", "Auswertung", "Bedienung aufzeichnen", "Fortschritt",
  "Hast du Partner und Kinder?", "Wer sind deine Eltern?", "Hast du Geschwister?", "Wer sind deine Großeltern?", "Das bist du",
   "Stammbaum, mit der Maus oder dem Finger verschiebbar", "Ganzer Stammbaum, mit der Maus oder dem Finger verschiebbar",
@@ -38,7 +38,7 @@ export const VORNE: readonly string[] = [
   "Eltern anzeigen", "Alle Kinder anzeigen", "Partner anzeigen", "Geschwister anzeigen", "Geschwister ausblenden", "Partner und Kinder anzeigen", "Partner und Kinder ausblenden", "Zweig zeigen", "Weitere Vorfahren", "Mögliche Vorfahren", "Möglicher Vater", "Mögliche Mutter", "Alter heute", "Schaubild wählen",
   "Details zu", "Eintrag mit Abschrift ansehen", "Text in heutigem Deutsch in die Lebensgeschichte mitnehmen", "Mehr Angaben", "Erste Person", "Zweite Person", "Zurück zu", "Zurück zum", "Zurück zur", "Zum Stammbaum von", "Verknüpfung mit", "Stimmt so", "Eintragen", "Ändern", "Neues von", "Neu von", "Antwort zu", "Bitte an", "Eintrag von", "Sicherung vom",
   "Neue Fassung von", "Geschichte von", "Kinder von", "Weitere Ehe mit", "Weitere Partnerschaft mit", "Andere Person für", "Person wählen für", "Zurück zu diesem Stand", "Zurücknehmen bei",
-  "Sind oder waren", "Wie hieß", "Auch den Namen nach der Heirat entfernen", "Nachname von", "Änderungen bei", "Weißt du etwas über", "Eltern von", "Partner und Kinder von", "Geschwister von", "Großeltern von", "Mitbau-Link für", "Familie von", "Wer war das für",
+  "Sind oder waren", "Wie hieß", "Auch den Namen nach der Heirat entfernen", "Nachname von", "Änderungen bei", "Weißt du etwas über", "Eltern von", "Partner und Kinder von", "Geschwister von", "Großeltern von", "Mitbau-Link für", "Familie von", "Wer war das für", "Geburt von", "Tod von",
   "Älteste Vorfahren von", "Zeitleiste von", "Stammbaum von", "Wohnort",
 ];
 export const HINTEN: readonly string[] = ["bearbeiten", "entfernen", "ausladen", "ansehen", "nach oben", "nach unten", "doch behalten", "wiederherstellen", "überspringen", "löschen?", "hinzugefügt", "übernehmen", "liegt woanders"];
