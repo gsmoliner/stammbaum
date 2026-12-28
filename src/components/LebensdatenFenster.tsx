@@ -54,7 +54,7 @@ export function LebensdatenFenster({ person, art, onZu }: Props) {
       >
         <DialogTitle className="pr-10 leading-snug">{art === "geburt" ? "Geburt von " : anfang.verstorben ? "Tod von " : ""}{kurzName(person)}</DialogTitle>
         <DialogDescription>{mitFeldern ? "Trag ein, was du weißt, der Rest kann leer bleiben." : "Lebt oder verstorben?"}</DialogDescription>
-        <form onSubmit={speichere} noValidate className="grid gap-5">
+        <form onSubmit={speichere} noValidate data-geaendert={wert.verstorben !== anfang.verstorben ? "" : undefined} className="grid gap-5">
           {waehlbar && (
             <div role="group" aria-label={`${kurzName(person)}: lebt oder verstorben?`} className="grid max-w-sm grid-cols-2 gap-2">
               {([[false, "Lebt"], [true, "Verstorben"]] as const).map(([verstorben, text]) => (

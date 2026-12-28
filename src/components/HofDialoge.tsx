@@ -62,7 +62,7 @@ export function BesitzerDialog({ hof, abschnitt, vorlage, onZu, onFertig }: { ho
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
         <DialogTitle className="pr-10">Wer hatte den Hof {hof}?</DialogTitle>
         <DialogDescription>Was du nicht weißt, lass einfach frei.</DialogDescription>
-        <form onSubmit={speichere} noValidate className="grid gap-5">
+        <form onSubmit={speichere} noValidate data-geaendert={personId !== vorlage.personId ? "" : undefined} className="grid gap-5">
           {fehler && <p role="alert" className="text-destructive">{fehler}</p>}
           <div className="grid gap-1.5">
             {person ? (

@@ -112,6 +112,9 @@ export function verknuepfe(
     const alt = person.elternFamilieId ? familien[person.elternFamilieId] : undefined;
     const bisher = alt ? partnerIds(alt) : [];
     if (bisher.length >= 2) throw new Error("Es sind schon zwei Elternteile eingetragen.");
+    // Sind die beiden schon ein Paar, kommen die Kinder dorthin. Sonst stünde dasselbe Paar zweimal da, einmal ohne Heirat.
+    const paarfamilie = alt && bisher[0] && familienVon(stand, personen[andere.id]!).find((f) => f.id !== alt.id && partnerIds(f).includes(bisher[0]!));
+    if (paarfamilie) return legeZusammen(stand, alt.id, paarfamilie.id, urheber);
     const paar = art === "vater" ? [andere.id, bisher[0]] : [bisher[0], andere.id];
     const id = setzeFamilie(alt?.id, {
       partner1Id: paar[0],
@@ -138,6 +141,34 @@ export function verknuepfe(
     aendere(andere.id, { elternFamilieId: id });
   }
   return { ...stand, personen, familien };
+}
+
+/** Verschiebt alles aus der Familie mit nur einem Elternteil in die Familie des Paares; danach gibt es nur noch diese. */
+function legeZusammen(baum: Stammbaum, vonId: string, nachId: string, urheber: Urheber): Stammbaum {
+  const { [vonId]: von, ...familien } = baum.familien;
+  const nach = familien[nachId];
+  if (!von || !nach) return baum;
+  const personen = { ...baum.personen };
+  for (const p of Object.values(baum.personen)) {
+    const erste = p.elternFamilieId === vonId;
+    const zweite = p.weitereElternFamilieId === vonId;
+    const partner = p.familienIds.includes(vonId);
+    if (!erste && !zweite && !partner) continue;
+    const neu = { ...angefasst(p, urheber), familienIds: p.familienIds.filter((f) => f !== vonId) };
+    if (erste) neu.elternFamilieId = nachId;
+    if (zweite) neu.weitereElternFamilieId = nachId;
+    // Dasselbe Paar kann nicht zugleich das zweite sein.
+    if (neu.elternFamilieId === neu.weitereElternFamilieId) delete neu.weitereElternFamilieId;
+    personen[p.id] = neu;
+  }
+  const notiz = [nach.notiz, von.notiz].filter(Boolean).join("\n\n");
+  familien[nachId] = {
+    ...angefasst(nach, urheber),
+    kinderIds: von.kinderIds.reduce((ids, k) => nachGeburt(personen, [...ids, k]), nach.kinderIds),
+    ereignisse: [...nach.ereignisse, ...von.ereignisse],
+    ...(notiz && { notiz }),
+  };
+  return { ...baum, meta: mitZeit(baum, urheber), personen, familien };
 }
 
 /** Trägt `andere` als Kind derselben Eltern ein, auch wenn von diesen Eltern noch niemand bekannt ist. */
