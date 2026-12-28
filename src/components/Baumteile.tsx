@@ -17,11 +17,11 @@ import { hinweisErledigt, useHinweisOffen } from "@/lib/hinweis";
 import { useRichtung } from "@/lib/richtung";
 import { cn } from "@/lib/utils";
 import { alterText, elternVon, familienVon, istUnverheiratet, istVerstorben, kastenzeile, kurzName, lebensjahre, lebenszeile, paarname, partnerIn, partnerwort, PARTNERWORT, vollerName } from "@/model/abfragen";
-import { KASTEN, type Baumbild, type Kasten, type Linie } from "@/model/baumlayout";
+import { ab, KASTEN, weitereVorfahren, type Baumbild, type Kasten, type Linie } from "@/model/baumlayout";
 import { fehlendeEltern } from "@/model/bearbeiten";
 import type { Lueckenvorschlag } from "@/model/funde";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
-import { aufsBild, istLiegend, type Richtung } from "@/model/richtung";
+import { istLiegend, type Richtung } from "@/model/richtung";
 import { hauptfoto } from "@/model/fotos";
 import { andereNamen } from "@/model/namen";
 import type { Elternseite } from "@/model/seiten";
@@ -157,11 +157,7 @@ interface ErgaenzenProps {
 const AM_RAND = 6;
 const HUELLE = "absolute flex -translate-x-1/2 -translate-y-1/2 gap-2 print:hidden";
 
-/** Stelle vor einem Kästchen: mit `tief` über null auf der Seite der Nachkommen, darunter auf der der Vorfahren. */
-function ab(richtung: Richtung, von: { x: number; y: number }, tief: number) {
-  const v = aufsBild(richtung, [0, tief]);
-  return { left: von.x + v.x, top: von.y + v.y };
-}
+const alsLage = ({ x, y }: { x: number; y: number }) => ({ left: x, top: y });
 
 function Bildknopf({ className, ...props }: React.ComponentProps<"button">) {
   return (
@@ -206,13 +202,15 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
   const seite = darueber ? 1 : -1;
   // Zwischen zwei Partnern bleibt in der Mitte Platz für die Linie und ihr Zeichen.
   const beidseits = liegend && darueber && [...eigene.values()].some((z) => z.y > kasten.y);
-  const elternlage = !amRand
-    ? ab(richtung, kasten, -(rand + (liegend ? 62 : 25) + weiter))
-    : liegend ? { left: kasten.x, top: kasten.y + seite * (mass.hoehe / 2 + AM_RAND) } : ab(richtung, kasten, -(rand + AM_RAND));
+  // Partner übereinander: In der Spalte sitzen die Knöpfe auf der Naht, darüber gehörten sie zum Partner.
+  const inSpalte = (kasten.spalte?.reihe ?? 0) > 0;
+  const elternlage = alsLage(inSpalte ? ab(richtung, kasten, -rand)
+    : !amRand ? ab(richtung, kasten, -(rand + (liegend ? 62 : 25) + weiter))
+    : liegend ? { x: kasten.x, y: kasten.y + seite * (mass.hoehe / 2 + AM_RAND) } : ab(richtung, kasten, -(rand + AM_RAND)));
   return (
     <>
       {eltern.length > 0 && (
-        <div data-elternknoepfe="" className={cn(HUELLE, liegend && !amRand && "flex-col", amRand && ["*:h-[34px] *:px-2", beidseits ? "gap-10" : "gap-1"])} style={elternlage}>
+        <div data-elternknoepfe="" className={cn(HUELLE, liegend && !amRand && "flex-col", (amRand || inSpalte) && ["*:h-[34px] *:px-2", beidseits ? "gap-10" : "gap-1"])} style={elternlage}>
           {eltern.map((art) => {
             const wer = art === "vater" ? "Vater" : "Mutter";
             return knopf({ person, art }, wer, `${wer} hinzufügen für ${kurzName(person)}`);
@@ -221,12 +219,12 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
       )}
       {/* Liegend ist zwischen den Partnern Platz, sonst steht der Knopf vor den beiden Kästchen, unter Pfeil und Zeichen. */}
       {[...eigene].map(([familieId, z]) => (
-        <div key={familieId} className={HUELLE} style={ab(richtung, z, liegend ? 66 : rand + vorne)}>
+        <div key={familieId} className={HUELLE} style={alsLage(ab(richtung, z.fuss ?? z, liegend ? 66 : rand + vorne))}>
           {knopf({ person, art: "kind", familieId }, "Kind", `Kind hinzufügen für ${paarname(baum, familieId)}`)}
         </div>
       ))}
       {!eigene.size && (
-        <div className={cn(HUELLE, liegend && "flex-col")} style={ab(richtung, kasten, rand + (liegend ? (paare.length ? 52 : 78) : vorne))}>
+        <div className={cn(HUELLE, liegend && "flex-col")} style={alsLage(ab(richtung, kasten.spalte?.fuss ?? kasten, rand + (liegend ? (paare.length ? 52 : 78) : vorne)))}>
           {knopf({ person, art: "kind" }, "Kind", `Kind hinzufügen für ${kurzName(person)}`)}
           {!paare.length && knopf({ person, art: "partner" }, "Partner/in", `Partner/in hinzufügen für ${kurzName(person)}`)}
         </div>
@@ -242,15 +240,15 @@ export function WeitereVorfahren({ bild, richtung, onAufklappen, onFokus }: { bi
   const { baum } = useStand();
   const Pfeil = ZU_DEN_VORFAHREN[richtung];
   const text = (k: Kasten) => (elternVon(baum, baum.personen[k.personId]!).length ? "weitere Vorfahren" : "mögliche Vorfahren");
-  return bild.kaesten.filter((k) => k.weiter).map((k) => (
-    <div key={k.schluessel} className={HUELLE} style={ab(richtung, k, -(istLiegend(richtung) ? KASTEN.breite / 2 + 112 : KASTEN.hoehe / 2 + 25))}>
+  return weitereVorfahren(bild.kaesten, richtung).map(({ kasten: k, stelle, mitName }) => (
+    <div key={k.schluessel} className={HUELLE} style={alsLage(stelle)}>
       <Bildknopf
         aria-label={`${text(k).replace(/^./, (b) => b.toUpperCase())} von ${kurzName(baum.personen[k.personId]!)}`}
         onClick={() => onAufklappen(k)}
         onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFokus(k)}
       >
         <Pfeil aria-hidden="true" className="size-[20px]" />
-        {text(k)}
+        {mitName ? <span className="max-w-[190px] truncate">Vorfahren von {baum.personen[k.personId]!.vorname.split(" ")[0] || kurzName(baum.personen[k.personId]!)}</span> : text(k)}
       </Bildknopf>
     </div>
   ));
@@ -559,7 +557,8 @@ export function Kaestchen({ kasten, person, seite, stamm, klein, ohneWohnort, ge
       )}
     >
       {seite && <span aria-hidden="true" className={cn("pointer-events-none absolute -inset-0.5 rounded-[inherit]", RAND[seite])} />}
-      {stamm && <Stammstern className="absolute" style={{ left: -13, top: -13 }} />}
+      {/* In einer Spalte sitzt an der Naht das Zeichen des Paares. */}
+      {stamm && <Stammstern className="absolute" style={(kasten.spalte?.reihe ?? 0) > 0 ? { left: -18, top: 18 } : { left: -13, top: -13 }} />}
       {foto && <img src={foto} alt="" draggable={false} className="bildnis h-[72px] w-[45px] shrink-0 rounded-md object-cover object-[50%_25%]" />}
       <span className="flex min-w-0 flex-col items-center">
         <span className={cn("line-clamp-2 font-serif text-[20.25px] leading-[1.15] font-semibold", foto && "max-w-full text-[18px] leading-[1.15] wrap-break-word hyphens-auto")}>{kurzName(person)}</span>

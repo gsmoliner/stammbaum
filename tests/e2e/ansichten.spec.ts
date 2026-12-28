@@ -278,6 +278,37 @@ test("Ganzer Stammbaum: Linien verfolgen, nach Familien getrennt mit Sprung zur 
   await expect(bild.locator("[data-doppelt]").first()).toBeAttached();
 });
 
+test("Partner übereinander: gilt im Baum, im ganzen Stammbaum und beim Poster, je Gerät gemerkt", async ({ page, isMobile }) => {
+  await page.goto("./#/baum/p_friedrich?gross=1");
+  const paar = async (gruppe: RegExp, a: RegExp, b: RegExp) => {
+    const bild = page.getByRole("group", { name: gruppe });
+    const [x, y] = await Promise.all([a, b].map((name) => bild.locator("[data-person]").filter({ hasText: name }).first().boundingBox()));
+    return { quer: Math.abs(x!.x - y!.x), tief: Math.abs(x!.y - y!.y) };
+  };
+  const imBaum = () => paar(/^Stammbaum, mit/, /Friedrich Muster/, /Ingrid Muster/);
+  expect((await imBaum()).tief).toBeLessThan(1);
+  if (isMobile) await page.getByRole("button", { name: EINSTELLUNGEN }).click();
+  const schalter = page.getByRole("switch", { name: "Partner übereinander" });
+  await schalter.click();
+  await expect(schalter).toBeChecked();
+  await expect.poll(async () => (await imBaum()).quer).toBeLessThan(1);
+  await pruefeLesbarkeit(page);
+  // Liegend stehen Partner immer so, dort fehlt der Schalter.
+  await page.getByLabel("Richtung").selectOption("rechts");
+  await expect(schalter).toHaveCount(0);
+  // Mit der Richtung beginnt die Ansicht neu, am Handy sind die Einstellungen dann zu.
+  if (isMobile) await page.getByRole("button", { name: EINSTELLUNGEN }).click();
+  await page.getByLabel("Richtung").selectOption("hoch");
+  await pruefeLesbarkeit(page);
+
+  await page.goto("./#/baum/alle?person=p_johann");
+  await expect.poll(async () => (await paar(/^Ganzer Stammbaum/, /Johann Muster/, /Theresia Muster/)).quer).toBeLessThan(1);
+  await pruefeLesbarkeit(page);
+  await page.goto("./#/poster");
+  await expect(page.getByRole("switch", { name: "Partner übereinander" })).toBeChecked();
+  await pruefeLesbarkeit(page);
+});
+
 test("Heirat eintragen, dann die Verbindung lösen und aus dem Papierkorb zurückholen", async ({ page }) => {
   await page.goto("./#/person/p_monika");
   await page.getByRole("button", { name: "Partner/in", exact: true }).click();

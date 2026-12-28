@@ -3,6 +3,7 @@ import { alleElternVon, alleKinderVon, elternVon, familienVon, paarart, partnerI
 import { fehlendeEltern } from "@/model/bearbeiten";
 import { elternpaare, endeVersatz, kennzeichne, reiheEltern, type Ende, type Schild } from "@/model/elternlinien";
 import { aufsBild, istLiegend, linienzug, rahmenUm, type Richtung } from "@/model/richtung";
+import { ordneInSpalten } from "@/model/spaltenbaum";
 import type { Familie, Geschlecht, Stammbaum } from "@/model/typen";
 
 export const KASTEN = { breite: 196, hoehe: 124 };
@@ -22,6 +23,8 @@ export interface Kasten {
   weiter?: boolean;
   /** Steht im ganzen Stammbaum zweimal da: bei wem hier, und der Schlüssel des anderen Kästchens. */
   doppelt?: { hier: "eltern" | "partner"; andere: string };
+  /** Partner übereinander: das wievielte Kästchen der Spalte ab den Vorfahren, und wo das letzte steht. */
+  spalte?: { reihe: number; fuss: { x: number; y: number } };
 }
 
 export interface Linie {
@@ -32,7 +35,7 @@ export interface Linie {
   familieId?: string;
   kindId?: string;
   /** Stelle für das Zeichen des Paares, in der Lücke neben einem der beiden. */
-  zeichen?: { x: number; y: number; familieId: string };
+  zeichen?: { x: number; y: number; familieId: string; /** Partner übereinander: über dieser Stelle am Ende der Spalte beginnt die Linie zu den Kindern. */ fuss?: { x: number; y: number } };
   /** Zu Adoptiv-, Stief- oder Pflegeeltern, oder es ist offen, ob sie leiblich sind. */
   gestrichelt?: true;
   schild?: Schild;
@@ -55,6 +58,8 @@ interface Optionen {
   /** Personen, die erst vorgeschlagen sind: gestrichelte Linien, keine leeren Felder darüber. */
   offene?: { has(id: string): boolean };
   richtung?: Richtung;
+  /** Partner in einer Spalte statt nebeneinander; liegend stehen sie ohnehin so. */
+  uebereinander?: boolean;
   vorfahren?: number;
   /** Personen, bei denen es über `vorfahren` hinaus weitergeht. */
   aufgeklappt?: readonly string[];
@@ -66,7 +71,7 @@ interface Optionen {
 /** So viele Generationen kommen je Klick auf „weitere Vorfahren“ dazu. */
 const WEITERE = 2;
 
-type Knoten = ReturnType<typeof calculateTree>["data"][number];
+export type Knoten = ReturnType<typeof calculateTree>["data"][number];
 
 /**
  * family-chart berechnet nur die Positionen; Kästchen und Linien zeichnet die App selbst.
@@ -75,7 +80,7 @@ type Knoten = ReturnType<typeof calculateTree>["data"][number];
 export function berechneBaum(
   baum: Stammbaum,
   mitteId: string,
-  { mitPartnern, nurLesen, gast = nurLesen, offene, richtung = "runter", vorfahren = 3, aufgeklappt = [], nachkommen = 3, mitVorschlag }: Optionen,
+  { mitPartnern, nurLesen, gast = nurLesen, offene, richtung = "runter", uebereinander, vorfahren = 3, aufgeklappt = [], nachkommen = 3, mitVorschlag }: Optionen,
 ): Baumbild {
   const { quer, tief } = abstaende(richtung);
   const offen = reichweite(baum, mitteId, vorfahren, aufgeklappt);
@@ -134,7 +139,9 @@ export function berechneBaum(
     progeny_depth: nachkommen,
   }).data;
 
-  for (const k of knoten) if (k.spouses?.length === 2) stelleInDieMitte(k);
+  const istOffen = (id: string) => platzhalter.has(id) || !!offene?.has(id);
+  const spalten = uebereinander && !istLiegend(richtung) ? ordneInSpalten(baum, !!gast, richtung, knoten.find((k) => k.data.id === mitteId)!, istOffen) : undefined;
+  if (!spalten) for (const k of knoten) if (k.spouses?.length === 2) stelleInDieMitte(k);
 
   // Dieselbe Person kann mehrfach vorkommen (Ahnenschwund), daher Reihenfolge in den Schlüssel.
   const schluessel = new Map(knoten.map((k, i) => [k, `${k.data.id}_${i}`]));
@@ -146,19 +153,21 @@ export function berechneBaum(
     const fehlt = (ids: (string | undefined)[]) => ids.some((id) => id !== undefined && !sichtbar.has(id));
     const weiter = !!d && (k.is_ancestry || d.id === mitteId) && endet(d.id);
     const neben = k.coparent ?? k.spouses?.[0] ?? k.spouse;
+    const platz = spalten?.plaetze.get(k);
     const mehr: Kasten["mehr"] = [];
     // Am Rand der Vorfahren steht statt des Pfeils „weitere Vorfahren“.
-    if (d && !weiter && fehlt(alleElternVon(baum, baum.personen[d.id]!).map((e) => e.id))) mehr.push({ wer: "eltern", ...aufsBild(richtung, [0, -1]) });
-    if (d && fehlt(d.rels.children)) mehr.push({ wer: "kinder", ...aufsBild(richtung, [0, 1]) });
+    if (d && !weiter && fehlt(alleElternVon(baum, baum.personen[d.id]!).map((e) => e.id))) mehr.push({ wer: "eltern", ...(platz && platz.reihe > 0 ? aufsBild(richtung, [0.93, -0.5]) : aufsBild(richtung, [0, -1])) });
+    if (d && fehlt(d.rels.children)) mehr.push({ wer: "kinder", ...(platz && !platz.letztes ? aufsBild(richtung, [0.93, 0.5]) : aufsBild(richtung, [0, 1])) });
     // Auf der freien Seite, nicht über dem Zeichen des Paares.
-    if (mitPartnern && fehlt(partner)) mehr.push({ wer: "partner", ...aufsBild(richtung, [neben && neben.x > k.x ? -1 : 1, 0]) });
+    if (mitPartnern && fehlt(partner)) mehr.push({ wer: "partner", ...aufsBild(richtung, [platz || (neben && neben.x > k.x) ? -1 : 1, 0]) });
     return {
       schluessel: schluessel.get(k)!,
-      ...aufsBild(richtung, [k.x, k.y]),
+      ...aufsBild(richtung, platz?.stelle ?? [k.x, k.y]),
       personId: leer?.personId ?? k.data.id,
       ...(leer && { fehlt: leer.fehlt }),
       mehr,
       ...(weiter && { weiter }),
+      ...(platz && !platz.allein && { spalte: { reihe: platz.reihe, fuss: aufsBild(richtung, platz.fuss) } }),
     };
   });
 
@@ -166,17 +175,42 @@ export function berechneBaum(
   return {
     kaesten,
     mitte: { x, y },
-    linien: zeichneLinien(baum, !!gast, richtung, knoten, (k) => schluessel.get(k)!, (id) => platzhalter.has(id) || !!offene?.has(id)),
+    linien: spalten ? spalten.linien((k) => schluessel.get(k)!) : zeichneLinien(baum, !!gast, richtung, knoten, (k) => schluessel.get(k)!, istOffen),
     // Platz für „+ Kind“ bei der mittleren Person und am Rand der Vorfahren für „+ Vater“ oder „weitere Vorfahren“.
     rahmen: rahmenUm(
       [
         ...kaesten,
         ...(nurLesen ? [] : [neben(richtung, { x, y }, 150, 62)]),
+        ...weitereVorfahren(kaesten, richtung).map(({ stelle }) => stelle),
         ...kaesten.filter((k) => k.weiter || (!nurLesen && !k.fehlt)).map((k) => neben(richtung, k, k.weiter ? -225 : -115, -56)),
       ],
       KASTEN,
     ),
   };
+}
+
+/**
+ * Wo „weitere Vorfahren“ steht: vor dem Kästchen, bei Partnern übereinander vor der ganzen Spalte, für jeden eine Zeile.
+ * `mitName`: Dann muss dabeistehen, wessen Vorfahren es sind.
+ */
+export function weitereVorfahren(kaesten: Kasten[], richtung: Richtung): { kasten: Kasten; stelle: { x: number; y: number }; mitName: boolean }[] {
+  const zeilen = new Map<string, number>();
+  return kaesten.filter((k) => k.weiter).map((kasten) => {
+    const davor = istLiegend(richtung) ? KASTEN.breite / 2 + 112 : KASTEN.hoehe / 2 + 25;
+    if (!kasten.spalte) return { kasten, stelle: ab(richtung, kasten, -davor), mitName: false };
+    const { x, y } = kasten.spalte.fuss;
+    const schluessel = `${x} ${y}`;
+    const zeile = zeilen.get(schluessel) ?? 0;
+    zeilen.set(schluessel, zeile + 1);
+    const kopf = kaesten.find((k) => k.spalte?.reihe === 0 && k.spalte.fuss.x === x && k.spalte.fuss.y === y)!;
+    return { kasten, stelle: ab(richtung, kopf, -davor - zeile * 48), mitName: true };
+  });
+}
+
+/** Stelle vor einem Kästchen: mit `tief` über null auf der Seite der Nachkommen, darunter auf der der Vorfahren. */
+export function ab(richtung: Richtung, von: { x: number; y: number }, tief: number): { x: number; y: number } {
+  const v = aufsBild(richtung, [0, tief]);
+  return { x: von.x + v.x, y: von.y + v.y };
 }
 
 /** Wie viele Generationen es bei jedem Vorfahren noch weitergeht. Bei Ahnenschwund zählt der längere Weg. */
@@ -279,7 +313,7 @@ function zeichneLinien(
 }
 
 /** Stehen zwei mehrfach zusammen im Bestand, gilt die Familie, die mehr über sie sagt. */
-function familieVon(baum: Stammbaum, a: string, b: string): Familie | undefined {
+export function familieVon(baum: Stammbaum, a: string, b: string): Familie | undefined {
   const gemeinsame = Object.values(baum.familien).filter((f) => {
     const ids = partnerIds(f);
     return ids.includes(a) && ids.includes(b);

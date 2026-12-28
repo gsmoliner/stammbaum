@@ -166,11 +166,11 @@ export function Baumsuche({ onWahl, nurSymbol, ohne }: { onWahl: (p: Person) => 
         size={nurSymbol ? "icon" : "default"}
         aria-label={nurSymbol ? "Im Baum suchen" : undefined}
         title={nurSymbol ? undefined : "Im Baum suchen"}
-        className={nurSymbol ? "shrink-0" : "border-input bg-card schlank:h-9 print:hidden flach:eng:px-3"}
+        className={nurSymbol ? "shrink-0" : "border-input bg-card schlank:h-9 print:hidden eng:px-3"}
         onClick={() => setzeOffen(true)}
       >
         <Search aria-hidden="true" />
-        {!nurSymbol && <span className="flach:eng:sr-only">Im Baum suchen</span>}
+        {!nurSymbol && <span className="eng:sr-only">Im Baum suchen</span>}
       </Button>
       <SuchDialog titel="Im Baum suchen" hinweis="Vorname, Nachname, Rufname oder Geburtsname." offen={offen} onOffen={setzeOffen} ohne={ohne} onWahl={onWahl} />
     </>

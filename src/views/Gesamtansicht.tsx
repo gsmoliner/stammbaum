@@ -8,6 +8,7 @@ import { ImBaumHinzufuegen } from "@/components/ImBaumHinzufuegen";
 import type { Bezug } from "@/components/PersonHinzufuegen";
 import { Elternwahl } from "@/components/Elternwahl";
 import { Getrenntwahl } from "@/components/Getrenntwahl";
+import { Partnerwahl } from "@/components/Partnerwahl";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -15,7 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAusschnitt, type Ausschnitt } from "@/lib/ausschnitt";
 import { PC } from "@/lib/baumrahmen";
 import { useBaumsicht } from "@/lib/baumsicht";
-import { schalteUeberblick, useGetrennt, useUeberblick } from "@/lib/geraeteschalter";
+import { schalteUeberblick, useGetrennt, useUeberblick, useUebereinander } from "@/lib/geraeteschalter";
 import { hinweisErledigt } from "@/lib/hinweis";
 import { useRichtung } from "@/lib/richtung";
 import { useFlach, useSchmal } from "@/lib/schmal";
@@ -57,13 +58,14 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
   const flach = useFlach();
   const ueberblick = useUeberblick();
   const getrennt = useGetrennt();
+  const uebereinander = useUebereinander();
   // Schlüssel des Kästchens: Nach Familien getrennt kann eine Person zweimal da sein.
   const [gewaehltesKasten, setzeGewaehlt] = useGemerkt<string | undefined>("gewaehlt", undefined);
   const [mitDetails, setzeMitDetails] = useGemerkt("details", false);
   const [neu, setzeNeu] = useState<Bezug>();
   const hinzu = mitbauen?.fuelle ?? setzeNeu;
-  const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}${getrennt ? " getrennt" : ""}`);
-  const gesamt = useMemo(() => berechneGesamtbild(sicht, stammId, !!gast, richtung, getrennt), [sicht, stammId, gast, richtung, getrennt]);
+  const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}${getrennt ? " getrennt" : ""}${uebereinander ? " übereinander" : ""}`);
+  const gesamt = useMemo(() => berechneGesamtbild(sicht, stammId, !!gast, richtung, getrennt, uebereinander), [sicht, stammId, gast, richtung, getrennt, uebereinander]);
   const bild = useMemo(() => {
     const kasten = gesamt.kaesten.find((k) => k.personId === anfangsId);
     return kasten ? { ...gesamt, mitte: { x: kasten.x, y: kasten.y } } : gesamt;
@@ -107,6 +109,7 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
               <Label htmlFor="ueberblick" className="flex min-h-11 items-center text-base">Überblick zeigen</Label>
             </div>
             <Getrenntwahl />
+            <Partnerwahl />
             <Richtungswahl />
             <Elternwahl />
             <Button asChild variant="outline" className="border-input bg-card">
@@ -124,6 +127,7 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
           >
             <Baumsuche ohne={[ausgewaehlt.id]} onWahl={suche} />
             <Getrenntwahl leiste />
+            <Partnerwahl leiste />
             <Richtungswahl leiste />
             <Elternwahl leiste />
             <Button asChild variant="outline" className={LEISTENKNOPF}>

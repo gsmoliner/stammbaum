@@ -324,3 +324,5 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-28 | Im ganzen Stammbaum gehen die Farben immer von der Stammperson aus | Sonst färbte und ordnete sich das ganze Bild bei jeder Auswahl um. |
 | 2026-12-28 | `schemaVersion` 12 für „Nicht verheiratet“, obwohl nur ein Feld dazukam | Eine ältere, noch offene Fassung der App verlöre die Angabe beim Zusammenführen. |
 | 2026-12-28 | Partnerschaften werden nur beim Zeigen nach der Zeit geordnet | Vom Verwalter gewünscht. Die gespeicherte Reihenfolge bleibt, so ordnet sich alles neu ein, sobald ein Datum dazukommt, und das Datenformat ändert sich nicht. |
+| 2026-12-28 | „Partner übereinander“ als Schalter, zu Beginn aus | Vom Verwalter gewünscht. Am echten Bestand ist „Baum“ damit im Schnitt 40 % schmaler, der ganze Stammbaum 23 %, aber gut doppelt so hoch; das Poster braucht mehr Blätter. |
+| 2026-12-28 | Dafür im „Baum“ eigene Berechnung der Stellen (`src/model/spaltenbaum.ts`), family-chart sagt nur, wer zu sehen ist | family-chart kennt Partner nur nebeneinander. |

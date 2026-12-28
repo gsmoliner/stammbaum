@@ -5,12 +5,13 @@ import { Elternschilder, Linien, Posterkasten, Posterpaare } from "@/components/
 import { Elternwahl } from "@/components/Elternwahl";
 import { Getrenntwahl } from "@/components/Getrenntwahl";
 import { Personenwahl } from "@/components/Personenwahl";
+import { Partnerwahl } from "@/components/Partnerwahl";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useBaumsicht } from "@/lib/baumsicht";
-import { useGetrennt } from "@/lib/geraeteschalter";
+import { useGetrennt, useUebereinander } from "@/lib/geraeteschalter";
 import { useRichtung } from "@/lib/richtung";
 import { kurzName } from "@/model/abfragen";
 import type { Baumbild } from "@/model/baumlayout";
@@ -44,6 +45,7 @@ export function Posterdruck() {
   const baum = useMemo(() => ohneVerborgene(ganzer), [ganzer]);
   const richtung = useRichtung();
   const getrennt = useGetrennt();
+  const uebereinander = useUebereinander();
   const [umfang, setzeUmfang] = useGemerkt<Umfang>("umfang", "alle");
   const [gewaehlt, setzeGewaehlt] = useGemerkt("person", startpersonId(baum) ?? "");
   const [format, setzeFormat] = useGemerkt<Papier | "rolle">("format", "a4");
@@ -52,7 +54,7 @@ export function Posterdruck() {
   const person = baum.personen[personId];
 
   const zweig = useMemo(() => waehleAus(baum, umfang, personId), [baum, umfang, personId]);
-  const bild = useMemo(() => berechneGesamtbild(zweig, personId, !!gast, richtung, getrennt), [zweig, personId, gast, richtung, getrennt]);
+  const bild = useMemo(() => berechneGesamtbild(zweig, personId, !!gast, richtung, getrennt, uebereinander), [zweig, personId, gast, richtung, getrennt, uebereinander]);
   const poster = useMemo(() => (format === "rolle" ? alsEinBlatt(bild, punkt) : teileAuf(bild, punkt, format)), [bild, punkt, format]);
   if (!person) return <Navigate to="/" replace />;
 
@@ -90,6 +92,7 @@ export function Posterdruck() {
           </Feld>
           <Richtungswahl className="grid justify-items-start" />
           <Getrenntwahl />
+          <Partnerwahl />
           <Elternwahl />
         </div>
 
