@@ -2,6 +2,7 @@ import { calculateTree } from "family-chart";
 import { alleElternVon, alleKinderVon, elternVon, familienVon, paarart, partnerIn, partnerIds, type Paarart } from "@/model/abfragen";
 import { fehlendeEltern } from "@/model/bearbeiten";
 import { elternpaare, endeVersatz, kennzeichne, reiheEltern, type Ende, type Schild } from "@/model/elternlinien";
+import { planeGeschwister, stelleGeschwister, type Geschwisterplan, type Klappe } from "@/model/geschwister";
 import { aufsBild, istLiegend, linienzug, rahmenUm, type Richtung } from "@/model/richtung";
 import { ordneInSpalten } from "@/model/spaltenbaum";
 import type { Familie, Geschlecht, Stammbaum } from "@/model/typen";
@@ -19,6 +20,8 @@ export interface Kasten {
   fehlt?: "vater" | "mutter";
   /** Wer von den Angehörigen in diesem Ausschnitt nicht zu sehen ist, und in welcher Richtung er stünde. */
   mehr: { wer: "eltern" | "kinder" | "partner"; x: number; y: number }[];
+  /** Hier lassen sich Geschwister oder Partner und Kinder ein- und ausblenden; Lage wie bei `mehr`, `wohin`: dort erscheinen sie. */
+  klappe?: { was: Klappe; offen: boolean; x: number; y: number; wohin: { x: number; y: number } };
   /** Hier endet das Bild, obwohl die Eltern eingetragen sind. */
   weiter?: boolean;
   /** Steht im ganzen Stammbaum zweimal da: bei wem hier, und der Schlüssel des anderen Kästchens. */
@@ -66,6 +69,8 @@ interface Optionen {
   /** Personen, bei denen es über `vorfahren` hinaus weitergeht. */
   aufgeklappt?: readonly string[];
   nachkommen?: number;
+  /** Mit Geschwistern der mittleren Person; darin, was aufgeklappt ist (`klappschluessel`). */
+  geschwister?: ReadonlySet<string>;
   /** Wer Vorschläge für fehlende Eltern hat: Dort steht das leere Feld auch weiter weg von der Mitte. */
   mitVorschlag?: ReadonlySet<string>;
 }
@@ -82,7 +87,7 @@ export type Knoten = ReturnType<typeof calculateTree>["data"][number];
 export function berechneBaum(
   baum: Stammbaum,
   mitteId: string,
-  { mitPartnern, nurLesen, gast = nurLesen, offene, richtung = "runter", uebereinander, vorfahren = 3, aufgeklappt = [], nachkommen = 3, mitVorschlag }: Optionen,
+  { mitPartnern, nurLesen, gast = nurLesen, offene, richtung = "runter", uebereinander, vorfahren = 3, aufgeklappt = [], nachkommen = 3, geschwister, mitVorschlag }: Optionen,
 ): Baumbild {
   const { quer, tief } = abstaende(richtung);
   const offen = reichweite(baum, mitteId, vorfahren, aufgeklappt);
@@ -131,7 +136,7 @@ export function berechneBaum(
     if (nachId.get(rels.parents[0]!)?.data.gender === "F" && nachId.get(rels.parents.at(-1)!)?.data.gender === "F") rels.parents.reverse();
   }
 
-  const knoten = calculateTree(daten, {
+  const knoten: Knoten[] = calculateTree(daten, {
     main_id: mitteId,
     node_separation: quer,
     level_separation: tief,
@@ -142,8 +147,15 @@ export function berechneBaum(
   }).data;
 
   const istOffen = (id: string) => platzhalter.has(id) || !!offene?.has(id);
-  const spalten = uebereinander && !istLiegend(richtung) ? ordneInSpalten(baum, !!gast, richtung, knoten.find((k) => k.data.id === mitteId)!, istOffen) : undefined;
-  if (!spalten) for (const k of knoten) if (k.spouses?.length === 2) stelleInDieMitte(k);
+  const mittlerer = knoten.find((k) => k.data.id === mitteId)!;
+  const plan = geschwister && planeGeschwister(baum, knoten, mittlerer, geschwister, mitPartnern, (id) => platzhalter.has(id));
+  const spalten = uebereinander && !istLiegend(richtung) ? ordneInSpalten(baum, !!gast, richtung, mittlerer, istOffen, plan) : undefined;
+  if (!spalten) {
+    for (const k of knoten) if (k.spouses?.length === 2) stelleInDieMitte(k);
+    if (plan) stelleGeschwister(plan, knoten, mittlerer, quer, tief);
+  }
+  const daneben = new Set([...(plan?.neben.values() ?? [])].flatMap(({ links, rechts }) => [...links, ...rechts]).map((g) => g.knoten));
+  knoten.push(...(plan?.dazu ?? []));
 
   // Dieselbe Person kann mehrfach vorkommen (Ahnenschwund), daher Reihenfolge in den Schlüssel.
   const schluessel = new Map(knoten.map((k, i) => [k, `${k.data.id}_${i}`]));
@@ -158,10 +170,14 @@ export function berechneBaum(
     const platz = spalten?.plaetze.get(k);
     const mehr: Kasten["mehr"] = [];
     // Am Rand der Vorfahren steht statt des Pfeils „weitere Vorfahren“.
-    if (d && !weiter && fehlt(alleElternVon(baum, baum.personen[d.id]!).map((e) => e.id))) mehr.push({ wer: "eltern", ...(platz && platz.reihe > 0 ? aufsBild(richtung, [0.93, -0.5]) : aufsBild(richtung, [0, -1])) });
-    if (d && fehlt(d.rels.children)) mehr.push({ wer: "kinder", ...(platz && !platz.letztes ? aufsBild(richtung, [0.93, 0.5]) : aufsBild(richtung, [0, 1])) });
+    if (d && !weiter && fehlt(alleElternVon(baum, baum.personen[d.id]!).map((e) => e.id))) mehr.push({ wer: "eltern", ...((platz && platz.reihe > 0) || daneben.has(k) ? aufsBild(richtung, [0.93, -0.5]) : aufsBild(richtung, [0, -1])) });
+    const unten = platz && !platz.letztes ? aufsBild(richtung, [0.93, 0.5]) : aufsBild(richtung, [0, 1]);
+    const klappe = plan?.klappen.get(k);
+    // Was sich hier aufklappen lässt, braucht keinen Pfeil, der die Person in die Mitte rückt.
+    const klappbar = klappe?.was === "familie" && !klappe.offen;
+    if (d && !klappbar && fehlt(d.rels.children)) mehr.push({ wer: "kinder", ...unten });
     // Auf der freien Seite, nicht über dem Zeichen des Paares.
-    if (mitPartnern && fehlt(partner)) mehr.push({ wer: "partner", ...aufsBild(richtung, [platz || (neben && neben.x > k.x) ? -1 : 1, 0]) });
+    if (mitPartnern && !klappbar && fehlt(partner)) mehr.push({ wer: "partner", ...aufsBild(richtung, [platz || (neben && neben.x > k.x) ? -1 : 1, 0]) });
     return {
       schluessel: schluessel.get(k)!,
       ...aufsBild(richtung, platz?.stelle ?? [k.x, k.y]),
@@ -169,15 +185,25 @@ export function berechneBaum(
       ...(leer && { fehlt: leer.fehlt }),
       mehr,
       ...(weiter && { weiter }),
+      // In einer Spalte laufen rechts die Linien von den Eltern vorbei.
+      ...(klappe && {
+        klappe: {
+          was: klappe.was,
+          offen: klappe.offen,
+          ...(klappe.was === "familie" ? unten : aufsBild(richtung, [platz ? -0.93 : klappe.seite * 0.93, platz?.reihe ? (platz.letztes ? 0.9 : 0.6) : -0.93])),
+          wohin: aufsBild(richtung, klappe.was === "familie" ? [0, 1] : [klappe.seite, 0]),
+        },
+      }),
       ...(platz && !platz.allein && { spalte: { reihe: platz.reihe, fuss: aufsBild(richtung, platz.fuss) } }),
     };
   });
 
   const { x, y } = kaesten.find((k) => k.personId === mitteId && !k.fehlt)!;
+  const linien = spalten ? spalten.linien((k) => schluessel.get(k)!) : zeichneLinien(baum, !!gast, richtung, knoten, (k) => schluessel.get(k)!, istOffen, plan);
   return {
     kaesten,
     mitte: { x, y },
-    linien: spalten ? spalten.linien((k) => schluessel.get(k)!) : zeichneLinien(baum, !!gast, richtung, knoten, (k) => schluessel.get(k)!, istOffen),
+    linien,
     // Platz für „+ Kind“ bei der mittleren Person und am Rand der Vorfahren für „+ Vater“ oder „weitere Vorfahren“.
     rahmen: rahmenUm(
       [
@@ -187,6 +213,7 @@ export function berechneBaum(
         ...kaesten.filter((k) => k.weiter || (!nurLesen && !k.fehlt)).map((k) => neben(richtung, k, k.weiter ? -225 : -115, -56)),
       ],
       KASTEN,
+      linien.map((l) => l.pfad),
     ),
   };
 }
@@ -253,6 +280,7 @@ function zeichneLinien(
   knoten: Knoten[],
   schluessel: (k: Knoten) => string,
   istOffen: (id: string) => boolean,
+  plan?: Geschwisterplan,
 ): Linie[] {
   const { quer, tief } = abstaende(richtung);
   const linien: Linie[] = [];
@@ -308,6 +336,24 @@ function zeichneLinien(
         const partner = k.spouses?.[nr];
         // Kinder verschiedener Partner auf verschiedener Höhe, damit sich ihre Linien nicht überdecken.
         return { eltern: partner ? [k, partner] : [k], versatz: nr > 0 ? 12 * nr : 0, offen: istOffen(kind.data.id) };
+      }));
+    }
+  }
+  for (const [k, { links, rechts }] of plan?.neben ?? []) {
+    const einzeln = new Map<Knoten, number>();
+    for (const { knoten: g, paare } of [...links, ...rechts]) {
+      if (!paare.length) {
+        // Von den Eltern ist niemand bekannt: Eine Klammer zeigt, dass sie zusammengehören.
+        const knick = k.y - tief / 2;
+        linien.push({ schluessel: `kind_${schluessel(g)}`, pfad: linienzug(richtung, [[k.x, k.y], [k.x, knick], [g.x, knick], [g.x, g.y]]), art: istOffen(g.data.id) ? "offen" : "kind" });
+        continue;
+      }
+      kindlinien(g, paare[0]![0]!.y, paare.map((eltern) => {
+        // Halbgeschwister kommen von einem Elternteil allein, auf eigener Höhe über der Linie des Paares.
+        const [allein] = eltern;
+        const halb = eltern.length === 1 && (k.parents?.length ?? 0) > 1;
+        if (halb && !einzeln.has(allein!)) einzeln.set(allein!, einzeln.size + 1);
+        return { eltern, versatz: halb ? -14 * einzeln.get(allein!)! : 0, offen: istOffen(g.data.id) || eltern.every((e) => istOffen(e.data.id)) };
       }));
     }
   }

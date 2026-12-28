@@ -193,10 +193,15 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   markiert sie, die Details bleiben zu. Im Baum einer Person rückt die gefundene in die Mitte. „Person suchen“ führt weiter
   zur Personenkarte.
 - **Am Computer** schaltet man über dem Bild zwischen „Familie“ (wie am Handy, Geschwister rechts neben der Person), „Verwandte“ (Vorfahren,
-  Nachkommen und deren Partner) und „Alle“ (ganzer Stammbaum) um. Die Namen sagen, wie viel man sieht. Voreingestellt ist „Verwandte“, jedes Gerät merkt sich die letzte Wahl. Alles steht in einer Zeile:
+  Nachkommen und deren Partner, Geschwister) und „Alle“ (ganzer Stammbaum) um. Die Namen sagen, wie viel man sieht. Voreingestellt ist „Verwandte“, jedes Gerät merkt sich die letzte Wahl. Alles steht in einer Zeile:
   Umschalter, „Ausgewählt [Name]“ (grün hinterlegt, in allen drei Ansichten an derselben Stelle; im ganzen Stammbaum
   dahinter die Anzahl der Personen; wird es eng, nur der erste Vorname ohne das Wort davor), Suche, Richtung, Drucken bzw. Poster, Zeichenerklärung (immer nur als Fragezeichen). Bei wenig Platz werden auch Richtung und Drucken zu
   Symbolen, sehr schmal wird es zweizeilig.
+- **Geschwister in „Verwandte“:** Neben der Person, um die der Stammbaum gezeichnet ist, stehen ihre Geschwister, ältere links,
+  jüngere rechts, Halbgeschwister außen auf der Seite des gemeinsamen Elternteils und mit einer eigenen Linie von ihm. Ein
+  Doppelpfeil am Kästchen klappt ihre Partner und Kinder auf. Bei Vorfahren klappt er deren Geschwister auf: beim Vater nach links, bei der Mutter
+  nach rechts, damit das Paar beisammen bleibt. Ein Minus klappt wieder zu, „Ansicht zurücksetzen“ alles. Der einfache Pfeil
+  rückt wie bisher jemanden in die Mitte. Gilt am Computer und am Handy, in allen vier Richtungen und mit „Partner übereinander“.
 - **Eine ausgewählte Person** gilt in allen drei Ansichten und geht beim Umschalten mit. Zu Beginn ist es die, bei der der Stammbaum beginnt. Ein Klick wählt aus und
   öffnet die Details; schließt man sie, bleibt die Auswahl. Im ganzen Stammbaum bleibt das Bild dabei stehen.
 - **Umschalter** immer sichtbar: Auch in der Familienansicht rollt er nicht weg. Am Handy steht über Baum und ganzem Stammbaum darunter eine Zeile mit der

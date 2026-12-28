@@ -21,6 +21,7 @@ import { alterText, elternVon, familienVon, istUnverheiratet, istVerstorben, kas
 import { ab, KASTEN, weitereVorfahren, type Baumbild, type Kasten, type Linie } from "@/model/baumlayout";
 import { fehlendeEltern } from "@/model/bearbeiten";
 import type { Lueckenvorschlag } from "@/model/funde";
+import type { Klappe } from "@/model/geschwister";
 import { KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { istLiegend, mitRundenEcken, type Richtung } from "@/model/richtung";
 import { hauptfoto } from "@/model/fotos";
@@ -196,6 +197,7 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
   );
   const rand = liegend ? mass.breite / 2 : mass.hoehe / 2;
   // „weitere Vorfahren“ und der Pfeil stehen näher am Kästchen.
+  const knopfDarunter = !kasten.spalte && kasten.klappe?.was === "familie" ? 16 : 0;
   const weiter = kasten.weiter ? (liegend ? 215 : 50) : kasten.mehr.some((m) => m.wer === "eltern") ? 14 : 0;
   // Im ganzen Stammbaum laufen dicht vor dem Kästchen fremde Linien vorbei, etwa zu den Eltern des Partners. Dort sitzen
   // die Knöpfe auf dem Rand des Kästchens; liegend auf der Seite, auf der kein Partner anschließt.
@@ -245,7 +247,7 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
         </div>
       ))}
       {!eigene.size && (
-        <div className={cn(HUELLE, liegend && "flex-col")} style={alsLage(ab(richtung, kasten.spalte?.fuss ?? kasten, rand + (liegend ? (paare.length ? 52 : 78) : vorne)))}>
+        <div className={cn(HUELLE, liegend && "flex-col")} style={alsLage(ab(richtung, kasten.spalte?.fuss ?? kasten, rand + (liegend ? (paare.length ? 52 : 78) : vorne) + knopfDarunter))}>
           {knopf({ person, art: "kind" }, "Kind", `Kind hinzufügen für ${kurzName(person)}`)}
           {!paare.length && knopf({ person, art: "partner" }, "Partner/in", `Partner/in hinzufügen für ${kurzName(person)}`)}
         </div>
@@ -285,12 +287,15 @@ interface EckknopfProps {
   y: number;
   /** Zusatz zur Adresse. */
   frage?: string;
+  /** Statt den Stammbaum um diese Person zu öffnen. */
+  onKlick?: () => void;
+  offen?: boolean;
   onFokus: () => void;
   children: React.ReactNode;
 }
 
 /** Kleiner Knopf am Rand eines Kästchens; öffnet den Stammbaum um diese Person. Das Kästchen selbst wählt nur aus. */
-function Eckknopf({ person, titel, x, y, frage = "", onFokus, children }: EckknopfProps) {
+function Eckknopf({ person, titel, x, y, frage = "", onKlick, offen, onFokus, children }: EckknopfProps) {
   const navigiere = useNavigate();
   return (
     <button
@@ -300,7 +305,8 @@ function Eckknopf({ person, titel, x, y, frage = "", onFokus, children }: Eckkno
       aria-label={`${titel}: ${kurzName(person)}`}
       style={{ left: x - 22, top: y - 22 }}
       className="group absolute flex size-[44px] cursor-pointer items-center justify-center outline-none print:hidden"
-      onClick={() => void navigiere(`/baum/${person.id}${frage}`)}
+      aria-expanded={offen}
+      onClick={onKlick ?? (() => void navigiere(`/baum/${person.id}${frage}`))}
       onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFokus()}
     >
       <span className="flex size-[30px] items-center justify-center rounded-full border-2 border-primary bg-card shadow-sm group-hover:bg-primary group-hover:text-primary-foreground group-focus-visible:ring-4 group-focus-visible:ring-ring">
@@ -311,6 +317,9 @@ function Eckknopf({ person, titel, x, y, frage = "", onFokus, children }: Eckkno
 }
 
 const pfeilNach = ({ x, y }: { x: number; y: number }) => (y < 0 ? ArrowUp : y > 0 ? ArrowDown : x < 0 ? ArrowLeft : ArrowRight);
+
+/** Doppelt, weil dabei etwas aufklappt; der einfache Pfeil rückt jemanden in die Mitte. */
+const doppelpfeilNach = ({ x, y }: { x: number; y: number }) => (y < 0 ? ChevronsUp : y > 0 ? ChevronsDown : x < 0 ? ChevronsLeft : ChevronsRight);
 
 /** Pfeile dorthin, wo Eltern, Kinder oder Partner eingetragen, aber nicht gezeichnet sind; sie rücken die Person in die Mitte. */
 export function Pfeile({ kaesten, frage, onFokus }: { kaesten: Kasten[]; frage?: string; onFokus: (k: Kasten) => void }) {
@@ -326,6 +335,32 @@ export function Pfeile({ kaesten, frage, onFokus }: { kaesten: Kasten[]; frage?:
       );
     }),
   );
+}
+
+const KLAPPWORT: Record<Klappe, string> = { geschwister: "Geschwister", familie: "Partner und Kinder" };
+
+/** Blendet Geschwister von Vorfahren oder Partner und Kinder von Geschwistern ein und aus, ohne die Mitte zu wechseln. */
+export function Klappknoepfe({ kaesten, onKlappe, onFokus }: { kaesten: Kasten[]; onKlappe: (k: Kasten, was: Klappe) => void; onFokus: (k: Kasten) => void }) {
+  const { baum } = useStand();
+  return kaesten.map((k) => {
+    if (!k.klappe) return null;
+    const { was, offen, x, y, wohin } = k.klappe;
+    const Pfeil = offen ? Minus : doppelpfeilNach(wohin);
+    return (
+      <Eckknopf
+        key={k.schluessel}
+        person={baum.personen[k.personId]!}
+        titel={`${KLAPPWORT[was]} ${offen ? "ausblenden" : "anzeigen"}`}
+        offen={offen}
+        x={k.x + x * (KASTEN.breite / 2 + 7)}
+        y={k.y + y * (KASTEN.hoehe / 2 + 7)}
+        onKlick={() => onKlappe(k, was)}
+        onFokus={() => onFokus(k)}
+      >
+        <Pfeil aria-hidden="true" className="size-[19px]" />
+      </Eckknopf>
+    );
+  });
 }
 
 /** Im ganzen Stammbaum sind alle zu sehen, dort führt bei der gewählten Person ein Zeichen in der Ecke zu ihrem Zweig. */
@@ -414,6 +449,7 @@ export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: Le
   const paare = (["ehe", "partner", "getrennt"] as const).filter((a) => arten.has(a));
   // Die Partner können links und rechts fehlen; ein Pfeil genügt zur Erklärung.
   const wohin = (["eltern", "kinder", "partner"] as const).flatMap((wer) => pfeile.flatMap((k) => k.mehr).find((m) => m.wer === wer) ?? []);
+  const klappen = (["geschwister", "familie"] as const).flatMap((was) => bild.kaesten.find((k) => k.klappe?.was === was)?.klappe ?? []);
   const zeile = "flex items-center gap-2";
   return (
     <ul aria-label="Zeichenerklärung" className="flex flex-wrap gap-x-4 gap-y-1.5 leading-tight">
@@ -457,6 +493,17 @@ export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: Le
           steht zweimal da{bild.kaesten.some((k) => k.doppelt?.hier === "partner") && ", bei den Eltern und beim Partner"}
         </li>
       )}
+      {klappen.map(({ was, wohin: nach }) => {
+        const Pfeil = doppelpfeilNach(nach);
+        return (
+          <li key={was} className={zeile}>
+            <span aria-hidden="true" className="flex w-8 justify-center">
+              <span className="flex size-6 items-center justify-center rounded-full border-2 border-primary bg-card"><Pfeil className="size-4" /></span>
+            </span>
+            {KLAPPWORT[was]} ein- und ausblenden
+          </li>
+        );
+      })}
       {wohin.map((m) => {
         const Pfeil = pfeilNach(m);
         return (

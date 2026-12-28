@@ -524,6 +524,37 @@ test("Baum: Eltern überall ergänzen, weitere Vorfahren aufklappen, Pfeile am K
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Peter Muster" })).toBeVisible();
 });
 
+test("Verwandte: Geschwister neben der Person, Partner und Kinder sowie Tanten und Onkel zum Aufklappen", async ({ page }) => {
+  const bild = page.getByRole("group", { name: /^Stammbaum, mit/ });
+  const kasten = (name: RegExp) => bild.locator("[data-person]").filter({ hasText: name });
+  const druecke = async (name: string) => {
+    await bild.getByRole("button", { name }).focus();
+    await page.keyboard.press("Enter");
+  };
+  await page.goto("./#/baum/p_friedrich?gross=1");
+  await expect(kasten(/Rosa Muster/)).toHaveCount(1);
+  await expect(kasten(/Johanna Modell/)).toHaveCount(1);
+  await expect(kasten(/Leopold Modell|Brigitte Modell/)).toHaveCount(0);
+  await druecke("Partner und Kinder anzeigen: Johanna Modell");
+  await expect(kasten(/Leopold Modell|Brigitte Modell/)).toHaveCount(2);
+  await expect(kasten(/Johanna Modell/)).toBeInViewport();
+  // Die Mitte bleibt, es klappt nur etwas auf.
+  await expect(page).toHaveURL(/p_friedrich/);
+
+  await expect(kasten(/Georg Beispiel/)).toHaveCount(0);
+  await druecke("Geschwister anzeigen: Maria Muster");
+  await expect(kasten(/Georg Beispiel/)).toHaveCount(1);
+  await pruefeLesbarkeit(page);
+  await druecke("Geschwister ausblenden: Maria Muster");
+  await expect(kasten(/Georg Beispiel/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Ansicht zurücksetzen" }).click();
+  await expect(kasten(/Leopold Modell/)).toHaveCount(0);
+
+  // Halbgeschwister stehen auch da.
+  await page.goto("./#/baum/p_peter?gross=1");
+  await expect(kasten(/Monika Muster|Thomas Muster/)).toHaveCount(2);
+});
+
 test("Richtung: vier Möglichkeiten, gemerkt je Gerät, auch im ganzen Stammbaum", async ({ page, isMobile }) => {
   await page.goto("./#/baum/p_friedrich?gross=1");
   const mitte = async (id: string) => {
