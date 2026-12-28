@@ -8,5 +8,5 @@ export function ImBaumHinzufuegen({ bezug, onZu }: { bezug: Bezug; onZu: () => v
   const baum = mitbauen?.echt ?? gezeigt;
   const { familieId, ...rest } = bezug;
   const person = baum.personen[bezug.person.id] ?? bezug.person;
-  return <Echt><PersonHinzufuegen bezug={{ ...rest, person, ...(familieId && familieId in baum.familien && { familieId }) }} onZu={onZu} /></Echt>;
+  return <Echt><PersonHinzufuegen bezug={{ ...rest, person, ...((familieId === "" || (familieId && familieId in baum.familien)) && { familieId }) }} onZu={onZu} /></Echt>;
 }

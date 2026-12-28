@@ -5,7 +5,7 @@ import { leseDatum } from "@/model/datum";
 import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { punkteAus } from "@/model/richtung";
 import { staple } from "@/model/stapel";
-import type { Stammbaum } from "@/model/typen";
+import type { Person, Stammbaum } from "@/model/typen";
 import { baum, urheber } from "./muster";
 
 /** Aus „vater+mutter: kind kind“ je Familie; „?“ für einen unbekannten Elternteil. */
@@ -98,15 +98,68 @@ describe("Partner übereinander im ganzen Stammbaum", () => {
     zeichen.forEach((a, i) => zeichen.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(36)));
   });
 
-  test("Mehrere Partner stehen nach der Zeit, die Person nach dem ersten", () => {
-    const heirat = (stand: Stammbaum, partner: string, jahr: number): Stammbaum => {
-      const f = stand.familien[stand.personen[partner]!.familienIds[0]!]!;
-      return { ...stand, familien: { ...stand.familien, [f.id]: { ...f, ereignisse: [{ id: `h${jahr}`, art: "heirat", datum: leseDatum(String(jahr))! }] } } };
-    };
-    const stand = heirat(heirat(heirat(familien("m1+w1: m2", "m1+w2: m3", "m1+w3: m4"), "w1", 1930), "w2", 1910), "w3", 1920);
-    const nachHoehe = (bild: Baumbild) => ["m1", "w1", "w2", "w3"].sort((a, b) => ort(bild, a).y - ort(bild, b).y);
-    expect(nachHoehe(gesamt(stand))).toEqual(["w2", "m1", "w3", "w1"]);
-    expect(nachHoehe(berechneBaum(stand, "m1", { mitPartnern: true, uebereinander: true }))).toEqual(["w2", "m1", "w3", "w1"]);
+  /** Drei Ehen mit Kindern, nach der Zeit w2, w3, w1; `beendet`: geschieden oder verstorben. */
+  const dreiMal = (beendet: Record<string, "geschieden" | "verstorben"> = {}, tot = false): Stammbaum => {
+    const stand = familien("m1+w1: m2", "m1+w2: m3", "m1+w3: m4");
+    const sterbe = (p: Person): Person => ({ ...p, lebt: undefined, ereignisse: [{ id: `t${p.id}`, art: "tod", datum: leseDatum("2010")! }] });
+    const neu: Stammbaum = { ...stand, personen: { ...stand.personen }, familien: { ...stand.familien } };
+    if (tot) neu.personen.m1 = sterbe(neu.personen.m1!);
+    for (const [partner, jahr] of [["w1", 1990], ["w2", 1970], ["w3", 1980]] as const) {
+      const f = neu.familien[neu.personen[partner]!.familienIds[0]!]!;
+      const ende = beendet[partner];
+      if (ende === "verstorben") neu.personen[partner] = sterbe(neu.personen[partner]!);
+      neu.familien[f.id] = { ...f, ereignisse: [{ id: `h${jahr}`, art: "heirat", datum: leseDatum(String(jahr))! }, ...(ende === "geschieden" ? [{ id: `s${jahr}`, art: "scheidung" as const }] : [])] };
+    }
+    return neu;
+  };
+  const alle = ["m1", "w1", "w2", "w3"];
+  const bilder = (stand: Stammbaum) => [
+    [gesamt(stand), KLEINER_KASTEN.hoehe] as const,
+    [berechneBaum(stand, "m1", { mitPartnern: true, uebereinander: true }), KASTEN.hoehe] as const,
+  ];
+  const nachHoehe = (bild: Baumbild) => [...alle].sort((a, b) => ort(bild, a).y - ort(bild, b).y);
+  /** Abstände in der Spalte von oben nach unten, in Kastenhöhen. */
+  const abstaende = (bild: Baumbild, hoehe: number) => {
+    const y = nachHoehe(bild).map((id) => ort(bild, id).y);
+    return y.slice(1).map((wert, i) => (wert - y[i]!) / hoehe - 1);
+  };
+
+  test.each([
+    ["die letzte Ehe besteht", {}, false, ["m1", "w1", "w2", "w3"], [0, 0.25, 0.25]],
+    ["eine frühere besteht noch, spätere sind geschieden", { w1: "geschieden", w3: "geschieden" }, false, ["m1", "w2", "w3", "w1"], [0, 0.25, 0.25]],
+    ["alle beendet", { w1: "verstorben", w2: "geschieden", w3: "geschieden" }, false, ["m1", "w2", "w3", "w1"], [0.25, 0.25, 0.25]],
+    ["bei Verstorbenen zählt die letzte", { w1: "verstorben" }, true, ["m1", "w1", "w2", "w3"], [0, 0.25, 0.25]],
+  ] as const)("Ab drei Partnern steht die Person vor allen, nur der aktuelle stößt an: %s", (_, beendet, tot, reihe, luecken) => {
+    for (const [bild, hoehe] of bilder(dreiMal(beendet, tot))) {
+      expect(nachHoehe(bild)).toEqual(reihe);
+      abstaende(bild, hoehe).forEach((a, i) => expect(a).toBeCloseTo(luecken[i]!));
+    }
+  });
+
+  test("Zu drei Partnern führt eine einfache Linie auf einer Seite, die zu den Kindern liegen auf der anderen", () => {
+    for (const [bild] of bilder(dreiMal({ w2: "geschieden" }))) {
+      const paare = bild.linien.filter((l) => l.zeichen);
+      expect(paare.map((l) => l.einfach)).toEqual([true, true, true]);
+      const x = ort(bild, "m1").x;
+      expect(new Set(paare.map((l) => l.zeichen!.x)).size).toBe(1);
+      const seite = Math.sign(paare[0]!.zeichen!.x - x);
+      const spalte = ort(bild, "w3").y;
+      for (const l of bild.linien.filter((k) => k.art === "kind")) {
+        for (const p of punkteAus(l.pfad).filter((q) => q.y <= spalte)) expect(Math.sign(p.x - x)).not.toBe(seite);
+      }
+    }
+  });
+
+  test("Mit zwei Partnern steht die Person dazwischen, der frühere mit Abstand; ein einzelnes Paar stößt immer an", () => {
+    const zwei = familien("m1+w1", "m1+w2");
+    const bild = gesamt(zwei);
+    const [a, m, b] = ["w1", "m1", "w2"].map((id) => ort(bild, id).y) as [number, number, number];
+    expect((m - a) / KLEINER_KASTEN.hoehe).toBeCloseTo(1.25);
+    expect((b - m) / KLEINER_KASTEN.hoehe).toBeCloseTo(1);
+    const eines = familien("m1+w1");
+    const f = Object.values(eines.familien)[0]!;
+    const getrennt = gesamt({ ...eines, familien: { [f.id]: { ...f, ereignisse: [{ id: "s", art: "scheidung" }] } } });
+    expect(Math.abs(ort(getrennt, "m1").y - ort(getrennt, "w1").y)).toBe(KLEINER_KASTEN.hoehe);
   });
 
   test("Liegend ändert sich nichts, dort stehen Partner ohnehin übereinander", () => {
@@ -128,6 +181,12 @@ describe("Partner übereinander im Baum", () => {
 
   test.each([["Muster", baum], ["drei Ehen", dreiEhen], ["beide mit Eltern", beideMitEltern]] as const)("%s: von jeder Person aus verdeckt nichts etwas", (_, stand) => {
     for (const id of Object.keys(stand.personen)) for (const richtung of ["runter", "hoch"] as const) expect(fehler(zeige(stand, id, richtung), KASTEN)).toEqual([]);
+  });
+
+  test("Ist nur einer von mehreren Partnern im Bild, steht er ohne Abstand", () => {
+    const bild = zeige(familien("m1+w1: m2", "m1+w2: m3"), "m2");
+    expect(bild.kaesten.some((k) => k.personId === "w2")).toBe(false);
+    expect(Math.abs(ort(bild, "m1").y - ort(bild, "w1").y)).toBe(KASTEN.hoehe);
   });
 
   test("Vater und Mutter in einer Spalte, die Großeltern beider darüber nebeneinander", () => {

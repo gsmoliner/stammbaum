@@ -37,7 +37,7 @@ const ROLLEN: Record<Verwandtschaft, string> = {
 export interface Bezug {
   person: Person;
   art: Verwandtschaft;
-  /** Bei einem Kind: aus welcher Partnerschaft. Ohne Angabe ist die letzte vorausgewählt. */
+  /** Bei einem Kind: aus welcher Partnerschaft. Ohne Angabe ist die letzte vorausgewählt, leer heißt unbekannt. */
   familieId?: string;
   /** Vater oder Mutter gehört zu einem zweiten Elternpaar. */
   weitere?: true;

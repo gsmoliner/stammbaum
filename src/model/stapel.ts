@@ -10,6 +10,8 @@ export interface Paarung<K> {
   schluessel: string;
   wer: K[];
   kinder: boolean;
+  /** Von mehreren Partnerschaften nicht die aktuelle: Dann steht ein kleiner Abstand dazwischen, außer die anderen sind nicht im Bild. */
+  frueher?: boolean;
 }
 
 export interface Ausgang {
@@ -18,6 +20,8 @@ export interface Ausgang {
   zeichen?: Punkt;
   /** Stehen die beiden nicht direkt übereinander, verbindet sie eine Klammer an der Seite. */
   klammer?: Punkt[];
+  /** Eine von mehreren gleichen Klammern an derselben Seite: Nur das Zeichen sagt, was für ein Paar es ist. */
+  einfach?: true;
 }
 
 export interface Stapel<K> {
@@ -36,7 +40,7 @@ const NEBEN = 20;
 const SPUR = 16;
 /** Mitte des Zeichens vor dem Rand: So bleibt der Text im Kästchen frei. */
 const ZEICHEN = 12;
-/** Zwischen zweien, die kein Paar sind, damit sie nicht wie eines aussehen. */
+/** Zwischen zweien, die kein Paar oder keines mehr sind; nur wer jetzt zusammengehört, stößt an. */
 const KEIN_PAAR = 0.25;
 /** Was weggeht, liegt etwas tiefer als das, was in der Mitte des Kästchens ankommt. */
 const WEG = 0.25;
@@ -49,13 +53,27 @@ type Seite = -1 | 1;
 export const reiheVonOben = <K>(reihe: K[], eltern: ReadonlyMap<K, number>): K[] =>
   !eltern.has(reihe[0]!) && eltern.has(reihe.at(-1)!) ? [...reihe].reverse() : reihe;
 
+/** Mit so vielen Partnern steht jemand nicht mehr zwischen ihnen, sondern vor allen. */
+const VIELE = 3;
+
+/**
+ * Eine Person mit ihren Partnern, die früheste Partnerschaft zuerst. Zwischen zweien steht sie in der Mitte, ab drei vor
+ * allen, gleich danach der aktuelle.
+ */
+export const mitPartnern = <K>(wer: K, partner: K[], aktuell?: K): K[] =>
+  partner.length === 2 ? [partner[0]!, wer, partner[1]!]
+  : partner.length < VIELE || aktuell === undefined ? [wer, ...partner]
+  : [wer, aktuell, ...partner.filter((p) => p !== aktuell)];
+
 /** `eltern`: wie viele Elternpaare jemand im Bild hat. */
 export function staple<K>(reihe: K[], eltern: ReadonlyMap<K, number>, paarungen: Paarung<K>[], halbeBreite: number): Stapel<K> {
-  const sindPaar = (a: K, b: K) => paarungen.some(({ wer }) => wer.length > 1 && wer.includes(a) && wer.includes(b));
+  const paarAus = (a: K, b: K) => paarungen.filter(({ wer }) => wer.length > 1 && wer.includes(a) && wer.includes(b));
+  const [erste, ...uebrige] = reihe;
+  const vorAllen = uebrige.length >= VIELE && uebrige.every((k) => paarAus(erste!, k).length);
   const lagen = new Map<K, number>();
   let tiefe = 0;
   reihe.forEach((k, i) => {
-    if (i) tiefe += sindPaar(reihe[i - 1]!, k) ? 1 : 1 + KEIN_PAAR;
+    if (i) tiefe += paarAus(reihe[i - 1]!, k).some((p) => !p.frueher || reihe.length === 2) ? 1 : 1 + KEIN_PAAR;
     lagen.set(k, tiefe);
   });
 
@@ -70,6 +88,8 @@ export function staple<K>(reihe: K[], eltern: ReadonlyMap<K, number>, paarungen:
     return seite * (halbeBreite + abstand);
   };
 
+  // Die gemeinsame Linie zu allen Partnern gleich neben den Kästchen, Linien von deren Eltern außen daran vorbei.
+  const schiene = vorAllen ? lege(1, 0, tiefe, 18) : 0;
   const an: Stapel<K>["an"] = new Map();
   for (const k of reihe.slice(1)) {
     const paare = eltern.get(k) ?? 0;
@@ -80,15 +100,26 @@ export function staple<K>(reihe: K[], eltern: ReadonlyMap<K, number>, paarungen:
 
   const nach = paarungen.map((p) => {
     const [a, b] = p.wer.map((k) => lagen.get(k)!).sort((x, y) => x - y) as [number, number?];
-    const direkt = b !== undefined && Math.abs(reihe.indexOf(p.wer[0]!) - reihe.indexOf(p.wer[1]!)) === 1;
-    return { p, a, b, direkt, ab: direkt ? (a + b!) / 2 : a + WEG };
+    const direkt = b !== undefined && !vorAllen && Math.abs(reihe.indexOf(p.wer[0]!) - reihe.indexOf(p.wer[1]!)) === 1;
+    return { p, a, b, direkt, ab: direkt ? (a + b!) / 2 : (vorAllen ? (b ?? a) : a) + WEG };
   });
   // Unter der Spalte weg führt die Linie des letzten Paares, oder die des Einzelnen, wenn dort kein Paar endet.
-  const unten = nach.find((n) => n.direkt && n.b === tiefe) ?? nach.find((n) => n.b === undefined && n.a === tiefe && n.p.kinder);
+  const unten = nach.find((n) => (n.direkt || vorAllen) && n.b === tiefe) ?? nach.find((n) => n.b === undefined && n.a === tiefe && n.p.kinder);
   const familien = new Map<string, Ausgang>();
   // Von unten nach oben: Was weiter oben weggeht, läuft außen vorbei.
   for (const n of [...nach].sort((x, y) => y.ab - x.ab || (x.b ?? 0) - (y.b ?? 0))) {
     const { p, a, b, direkt, ab } = n;
+    if (vorAllen && b !== undefined) {
+      // Kommt beim Partner auch die Linie von dessen Eltern an, weicht das Zeichen ihr aus.
+      const stelle = an.has(p.wer.find((k) => k !== erste)!) ? b + WEG : b;
+      familien.set(p.schluessel, {
+        weg: n === unten ? [[0, tiefe]] : p.kinder ? [[0, ab], [lege(-1, ab, Infinity), ab]] : [],
+        klammer: [[0, a], [schiene, a], [schiene, stelle], [0, stelle]],
+        zeichen: [schiene, stelle],
+        einfach: true,
+      });
+      continue;
+    }
     if (n === unten) {
       familien.set(p.schluessel, { weg: [[0, tiefe]] });
       continue;
