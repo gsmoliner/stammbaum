@@ -316,3 +316,13 @@ test("Umzug: Prüfliste übersteht den Weg über die Adresse, Fremdes nicht", ()
   expect(hashMitPruefliste(liste, "#/baum")).toBe("#/baum");
   expect([liesPruefliste("%%"), liesPruefliste(btoa('{"a":1}')), liesPruefliste(btoa('[null,{"gruppe":1}]'))]).toEqual([[], [], []]);
 });
+
+test("Name aus der Antwort füllt nur, was beim Vorhandenen fehlt", () => {
+  const ohne: Stammbaum = { ...stand, personen: { ...stand.personen, Tom: { ...stand.personen.Tom!, nachname: "" }, Lea: { ...stand.personen.Lea!, nachname: "" } } };
+  const antwort: Personenantwort = { ...leer, ehen: [zeile({ vorname: "Tom", nachname: "Beispiel", datum: "2001" })], kinder: [zeile({ vorname: "Lea", nachname: "Beispiel", geschlecht: "w", datum: "2005" })] };
+  const nimm = (baum: Stammbaum) => uebernimm(baum, "Eva", vorschlaege(baum, baum.personen.Eva!, antwort).map((v) => ({ vorschlag: v, ziel: v.art === "feld" ? undefined : v.ziele[0]!.wert })), wer);
+  const gefuellt = nimm(ohne);
+  expect([gefuellt.personen.Tom!.nachname, gefuellt.personen.Lea!.nachname, gefuellt.personen.Lea!.geschlecht]).toEqual(["Beispiel", "Beispiel", "w"]);
+  // Was schon dasteht, bleibt.
+  expect(nimm(stand).personen.Tom!.nachname).toBe("Muster");
+});

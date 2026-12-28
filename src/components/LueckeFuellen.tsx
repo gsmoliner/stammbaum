@@ -108,7 +108,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
       <DialogContent className="sm:max-w-xl">
         <DialogTitle>{TITEL[art]}</DialogTitle>
         <DialogDescription>Für {kurzName(person)}. Trag ein, was du weißt, der Rest bleibt leer.</DialogDescription>
-        <form onSubmit={(e) => void sende(e)} onChange={() => setzeFehler("")} noValidate className="grid gap-4">
+        <form onSubmit={(e) => void sende(e)} onChange={() => setzeFehler("")} noValidate data-geaendert={fotos.length || Object.keys(heirat).length ? "" : undefined} className="grid gap-4">
           {auswahl.length > 1 && (
             <fieldset>
               <legend className="mb-1.5 font-medium">Wer ist das?</legend>

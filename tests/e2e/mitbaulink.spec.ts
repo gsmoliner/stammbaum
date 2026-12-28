@@ -139,6 +139,15 @@ test("Mitbau-Link: ganzer Zweig mit Foto, nichts kommt ohne Abnicken hinein, Ge�
   await bild(page, "8-durchsehen");
   await bild(page, "8-durchsehen-ganz", true);
   await page.getByRole("checkbox", { name: /Xenia Quendler/ }).uncheck();
+  await page.getByRole("link", { name: /^Start(seite)?$/ }).filter({ visible: true }).first().click();
+  await expect(page.getByRole("alertdialog", { name: "Eingaben verwerfen?" })).toContainText("noch nicht 체bernommen");
+  await page.getByRole("button", { name: "Weiter bearbeiten" }).click();
+  // Bricht es ab, ist nichts eingetragen, und es l채sst sich einfach wiederholen.
+  google.netz = false;
+  await page.getByRole("button", { name: /^2 Personen, 1 Foto.* 체bernehmen$/ }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Es hat sich nichts ge채ndert" })).toBeVisible({ timeout: 20_000 });
+  google.netz = true;
+  await expect(page.getByRole("checkbox", { name: /^Zacharias Testmann/ })).toBeChecked();
   await page.getByRole("button", { name: /^2 Personen, 1 Foto.* 체bernehmen$/ }).click();
   await expect(page.getByRole("checkbox", { name: /^Zacharias Testmann/ })).toHaveCount(0, { timeout: 20_000 });
   await expect.poll(() => personen().length, { timeout: 15_000 }).toBe(33);

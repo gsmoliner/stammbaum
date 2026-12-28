@@ -97,6 +97,13 @@ test("Ergänzung: bitten, ohne Anmeldung ausfüllen, prüfen, übernehmen", asyn
   await expect(gast.getByRole("heading", { level: 1, name: "Vielen Dank!" })).toBeVisible();
   await pruefeLesbarkeit(gast);
   expect(fremde).toEqual([]);
+  // Eine zweite Antwort ersetzt die erste; das steht da, wenn das Formular wieder leer beginnt.
+  const spaeter = await fremdes.newPage();
+  await spaeter.goto(adresse);
+  await expect(spaeter.getByText("Eine neue Antwort ersetzt die alte.")).toBeVisible();
+  await expect(spaeter.getByLabel("Ausbildung")).toHaveValue("");
+  await pruefeLesbarkeit(spaeter);
+  await spaeter.close();
 
   await page.goto("./#/ergaenzungen");
   await expect(page.getByRole("link", { name: "Antwort zu Peter Muster ansehen" })).toBeVisible();
@@ -113,14 +120,30 @@ test("Ergänzung: bitten, ohne Anmeldung ausfüllen, prüfen, übernehmen", asyn
   const vorgewaehlt = await neukind.isChecked();
   if (!vorgewaehlt) await neukind.check();
   await pruefeLesbarkeit(page);
+  // Ausgewähltes geht beim Weggehen nicht wortlos verloren.
+  await ausbildung.uncheck();
+  await page.getByRole("link", { name: /Peter Muster/ }).first().click();
+  const verwerfen = page.getByRole("alertdialog", { name: "Eingaben verwerfen?" });
+  await expect(verwerfen).toContainText("noch nicht übernommen");
+  await verwerfen.getByRole("button", { name: "Weiter bearbeiten" }).click();
+  await expect(ausbildung).not.toBeChecked();
+  await ausbildung.check();
+  // Bricht es ab, ist nichts halb eingetragen, und der zweite Versuch trägt nichts doppelt ein.
+  google.netz = false;
   await page.getByRole("button", { name: "3 Angaben übernehmen" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /Peter Muster/ })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Es hat sich nichts geändert" })).toBeVisible({ timeout: 15_000 });
+  google.netz = true;
+  await page.getByRole("button", { name: "3 Angaben übernehmen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Peter Muster/ })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("Musterschule")).toBeVisible();
   await expect.poll(() => Object.values(gespeichert(google).personen).some((p) => p.vorname === "Neukind")).toBe(true);
-  expect(Object.values(gespeichert(google).personen).find((p) => p.ausbildung === "Musterschule")?.medienIds.length).toBeGreaterThan(0);
+  expect(Object.values(gespeichert(google).personen).filter((p) => p.vorname === "Neukind")).toHaveLength(1);
+  expect(Object.values(gespeichert(google).personen).find((p) => p.ausbildung === "Musterschule")?.medienIds).toHaveLength(1);
 
   await page.goto("./#/ergaenzungen");
-  await expect(page.getByRole("link", { name: /Peter Muster noch einmal ansehen/ })).toBeVisible();
+  await page.getByRole("link", { name: /Peter Muster noch einmal ansehen/ }).click();
+  // Beim zweiten Durchsehen lägen die Fotos sonst doppelt da.
+  await expect(page.getByRole("checkbox", { name: "Foto 1 übernehmen" })).not.toBeChecked();
   await gast.reload();
   await expect(gast.getByRole("heading", { level: 1, name: "Dieser Link gilt nicht mehr" })).toBeVisible();
   await fremdes.close();

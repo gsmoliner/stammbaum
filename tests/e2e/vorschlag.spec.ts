@@ -84,7 +84,18 @@ test("Familien-Link: Gast schlägt etwas vor, Eigentümer übernimmt einzeln, ab
   await gast.getByRole("button", { name: "Wohnort", exact: true }).click();
   await gast.getByRole("textbox", { name: "Wohnort" }).fill("Irrtum");
   await gast.getByRole("button", { name: "Wohnort", exact: true }).click();
+  await expect(gast.getByText("Zugeklappt und deshalb nicht dabei: Wohnort.")).toBeVisible();
   await gast.getByRole("button", { name: "Fehlende Person" }).click();
+  // Text bleibt beim Weggehen stehen, Fotos nicht: davor wird gefragt.
+  await gast.getByRole("button", { name: "Fotos", exact: true }).click();
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  await gast.getByLabel("Foto dazugeben").setInputFiles({ name: "1.png", mimeType: "image/png", buffer: png });
+  await expect(gast.getByRole("img", { name: /^Foto 1 zu/ })).toBeVisible();
+  await gast.getByRole("link", { name: "Abbrechen" }).click();
+  await expect(gast.getByRole("alertdialog", { name: "Eingaben verwerfen?" })).toContainText("Die Fotos sind noch nicht abgeschickt");
+  await gast.getByRole("button", { name: "Weiter bearbeiten" }).click();
+  await gast.getByRole("button", { name: "Foto 1 entfernen" }).click();
+  await gast.getByRole("button", { name: "Fotos", exact: true }).click();
   await gast.reload();
   await expect(gast.getByLabel("Geburtsort")).toHaveValue("Neudorf", { timeout: 15_000 });
   await pruefeLesbarkeit(gast);

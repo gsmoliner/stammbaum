@@ -107,12 +107,19 @@ export function Fundkarte({ fund, lage, stand, onAendere }: Props) {
 
 function Nochmal({ fund, onAendere }: Pick<Props, "fund" | "onAendere">) {
   const [arbeitet, setzeArbeitet] = useState(false);
+  const [fehler, setzeFehler] = useState("");
   const vor = async () => {
     setzeArbeitet(true);
-    await onAendere((s) => entscheide(s, fund.id, undefined)).catch(() => {});
+    setzeFehler("");
+    await onAendere((s) => entscheide(s, fund.id, undefined)).catch(() => setzeFehler("Google Drive ist gerade nicht erreichbar. Bitte versuche es noch einmal."));
     setzeArbeitet(false);
   };
-  return <Button variant="outline" className="mt-4" disabled={arbeitet} aria-label={`${fundname(fund)}: Noch einmal vorlegen`} onClick={() => void vor()}>Noch einmal vorlegen</Button>;
+  return (
+    <>
+      <Button variant="outline" className="mt-4" disabled={arbeitet} aria-label={`${fundname(fund)}: Noch einmal vorlegen`} onClick={() => void vor()}>Noch einmal vorlegen</Button>
+      <p role="alert" className="mt-2 font-medium text-destructive empty:hidden">{fehler}</p>
+    </>
+  );
 }
 
 /** Was eingetragen würde, Belege und die drei Knöpfe; auch im Fenster an der Lücke im Stammbaum. */
