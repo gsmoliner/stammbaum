@@ -98,6 +98,11 @@ test("Familien-Link: erstellen, ohne Anmeldung lesen, abschalten", async ({ page
   await zweites.goto(adresse.replace(/#.*/, ""));
   await expect(zweites.getByRole("heading", { level: 1, name: "Hallo Peter!" })).toBeVisible({ timeout: 15_000 });
 
+  // Was am Link umgestellt, aber nicht übernommen ist, gilt nicht; das sagt die App vor dem Weggehen.
+  await page.getByRole("switch", { name: "Gäste können Ergänzungen vorschlagen" }).click();
+  await page.getByRole("link", { name: /^Start(seite)?$/ }).filter({ visible: true }).first().click();
+  await expect(page.getByRole("alertdialog", { name: "Eingaben verwerfen?" })).toContainText("Die Änderungen am Link sind noch nicht übernommen");
+  await page.getByRole("button", { name: "Weiter bearbeiten" }).click();
   await page.getByRole("button", { name: "Link abschalten" }).click();
   await page.getByRole("button", { name: "Abschalten", exact: true }).click();
   await expect(page.getByText("Der Link ist abgeschaltet.")).toBeVisible();

@@ -18,6 +18,7 @@ import { geaenderteGeschichten, type Familienlink } from "@/drive/familienlink";
 import { hakeAb } from "@/lib/ersteschritte";
 import { cn } from "@/lib/utils";
 import { passwortVorschlag } from "@/lib/passwort";
+import { useVerlassensfrage } from "@/lib/verlassen-frage";
 import { kurzName, lebtVielleicht } from "@/model/abfragen";
 import { stufeFuer, zeigtGeburtstage, type Lebende } from "@/model/auszug";
 import type { Mitbauer } from "@/model/mitbau";
@@ -131,6 +132,11 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   const geaenderte = mitGeschichte.filter((p) => freie.has(p.id) && geaenderteIds.has(p.id));
   const neueFassung = geaenderte.filter((p) => bestaetigt.has(p.id));
 
+  // Verglichen wird mit dem, was zuletzt gespeichert wurde; was sich nur durch den Stammbaum verschoben hat, zählt nicht.
+  const umgestellt = !!link && (passwort.trim() !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || stufe !== (link.lebende ?? "name") || geburtstage !== zeigtGeburtstage(link) || vorschlaege !== (link.vorschlaege !== false) ||
+    ungleich(ausgenommen, link.ausgenommen ?? []) || ungleich([...geschichten], link.geschichten) || bestaetigt.size > 0);
+  const { frage } = useVerlassensfrage(umgestellt, "Die Änderungen am Link sind noch nicht übernommen. Er zeigt weiter, was er bisher gezeigt hat.");
+
   if (lage === "laedt") return <p role="status" className="mt-8 text-muted-foreground">Wird geladen …</p>;
   if (lage === "fremd") return <Kasten titel="Nur der Eigentümer kann teilen"><p>Dieser Stammbaum liegt in einem anderen Google Drive. Bitte frag dort nach dem Familien-Link.</p></Kasten>;
   if (lage === "fehler") return <Kasten titel="Google Drive ist gerade nicht erreichbar"><p>Bitte öffne diese Seite später noch einmal.</p></Kasten>;
@@ -160,6 +166,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
       const texte = Object.fromEntries(geaenderte.filter((p) => !bestaetigt.has(p.id)).map((p) => [p.id, link!.texte![p.id]!]));
       setzeLink(await zugang.speichere({ passwort: passwort.trim(), geschichten: frei, texte, zweig, lebende: stufe, ...(geburtstage && { geburtstage }), ausgenommen: ausgenommen.filter((id) => id in baum.personen), ...(!vorschlaege && { vorschlaege }) }));
       setzeGeschichten(new Set(frei));
+      setzeAusgenommen(ausgenommen.filter((id) => id in baum.personen));
       setzeBestaetigt(new Set());
       setzePasswort(passwort.trim());
       hakeAb("link");
@@ -170,6 +177,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   const titel = zweigId && !fehlt ? `Zweig ${kurzName(baum.personen[zweigId]!)}` : titelVon(baum);
   return (
     <>
+      {frage}
       {link && !fehlt && <Teilen link={link} titel={titel} />}
       <div className="print:hidden">
         {fehlt ? (

@@ -2,7 +2,7 @@ import { elternVon, ereignis, familienVon, geschwisterVon, kinderVon, kurzName, 
 import { moeglicheVerwandte, neuePerson, speicherePerson, verknuepfe, verknuepfeGeschwister, type Urheber } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { alleNachnamen } from "@/model/namen";
-import { trageEin, trageSicherEin, type Ziel } from "@/model/ergaenzung";
+import { mitNamensluecken, trageEin, trageSicherEin, type Ziel } from "@/model/ergaenzung";
 import { abstand, gleicherVorname, vereinfache } from "@/model/suche";
 import type { EreignisArt, Geschlecht, Person, Stammbaum } from "@/model/typen";
 
@@ -159,7 +159,7 @@ export function uebernimmNochJemand(baum: Stammbaum, personId: string, n: NochJe
   if (weg === "da") {
     const da = baum.personen[id];
     if (!da) return baum;
-    andere = ergaenze(da);
+    andere = ergaenze(mitNamensluecken(da, { ...n, geschlecht }));
     stand = speicherePerson(baum, andere, wer);
     if (verwandteAls(baum, person, art).some((p) => p.id === id)) return stand;
   } else {

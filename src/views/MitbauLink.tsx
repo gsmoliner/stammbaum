@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { kennungFuerMitbau, type Familienlink } from "@/drive/familienlink";
 import { passwortVorschlag } from "@/lib/passwort";
+import { useVerlassensfrage } from "@/lib/verlassen-frage";
 import { lebtVielleicht } from "@/model/abfragen";
 import { neueId } from "@/model/bearbeiten";
 import { titelVon } from "@/model/titel";
@@ -89,14 +90,16 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
   }, [anfang, id]);
   const lebende = useMemo(() => Object.values(ohneVerborgene(baum).personen).filter((p) => lebtVielleicht(p)), [baum]);
 
+  const fuer = name.trim();
+  const veraendert = !!link && (passwort.trim() !== link.passwort || [...ausgenommen].sort().join() !== [...(link.ausgenommen ?? [])].sort().join());
+  const { frage, erlaube } = useVerlassensfrage(link ? veraendert : !!fuer, link ? "Die Änderungen am Link sind noch nicht übernommen. Er zeigt weiter, was er bisher gezeigt hat." : "Der Link ist noch nicht erstellt.");
+
   if (lage === "laedt") return <p role="status" className="mt-8 text-muted-foreground">Wird geladen …</p>;
   if (lage === "fremd") return <Kasten titel="Nur der Eigentümer kann teilen"><p>Dieser Stammbaum liegt in einem anderen Google Drive. Bitte frag dort nach einem Mitbau-Link.</p></Kasten>;
   if (lage === "fehler") return <Kasten titel="Google Drive ist gerade nicht erreichbar"><p>Bitte öffne diese Seite später noch einmal.</p></Kasten>;
   if (lage === "weg") return <Kasten titel="Diesen Mitbau-Link gibt es nicht mehr"><Button asChild variant="outline"><Link to="/teilen">Zum Familien-Link</Link></Button></Kasten>;
 
-  const fuer = name.trim();
   const kurz = passwort.replace(/[\s-]/g, "").length < KUERZESTES;
-  const veraendert = !!link && (passwort.trim() !== link.passwort || [...ausgenommen].sort().join() !== [...(link.ausgenommen ?? [])].sort().join());
   const tu = async (arbeit: () => Promise<string>) => {
     setzeWartet(true);
     setzeMeldung("");
@@ -118,6 +121,7 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
   const titel = `${titelVon(baum)}, für ${fuer}`;
   return (
     <>
+      {frage}
       {link && <Teilen link={link} titel={titel} />}
       <div className="print:hidden">
         <Kasten titel="Für wen?">
@@ -181,6 +185,7 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
               onClick={() =>
                 void tu(async () => {
                   await zugang.schalteAb(kennungFuerMitbau(link!.mitbau!.id));
+                  erlaube();
                   void navigiere("/teilen", { replace: true });
                   return "";
                 })

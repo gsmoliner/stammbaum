@@ -114,6 +114,27 @@ test("aufhören, bevor jemand eingetragen ist, und später weitermachen", async 
   await frage(page, "Wer bist du?");
 });
 
+test("Begonnenes übersteht Neuladen und wird beim Weggehen noch eingetragen", async ({ page }) => {
+  await beginne(page);
+  await page.getByLabel("Vorname").fill("Hanna");
+  await page.getByRole("link", { name: /^Start(seite)?$/ }).filter({ visible: true }).first().click();
+  await expect(page.getByRole("alertdialog", { name: "Eingaben verwerfen?" })).toContainText("Du bist noch nicht eingetragen.");
+  await page.getByRole("button", { name: "Weiter bearbeiten" }).click();
+  await page.getByLabel("Nachname bei Geburt").fill("Muster");
+  await page.getByRole("button", { name: "Weiter", exact: true }).click();
+  await frage(page, "Hast du Partner und Kinder?");
+  await page.getByLabel("Vorname").fill("Karl");
+  await page.reload();
+  await expect(page.getByLabel("Vorname")).toHaveValue("Karl");
+  await page.getByRole("link", { name: /^Start(seite)?$/ }).filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/#\/$/);
+  await page.goto("./#/personen");
+  await expect(page.getByRole("main").getByRole("link", { name: /Karl/ })).toHaveCount(1);
+  // Nur einmal, und das Feld ist danach wieder leer.
+  await page.goto("./#/anfang/familie");
+  await expect(page.getByLabel("Vorname")).toHaveValue("");
+});
+
 test("ein eingelesener Stammbaum zeigt nichts davon von selbst", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();

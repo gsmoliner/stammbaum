@@ -149,6 +149,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - „Tod“ ohne Angaben heißt „verstorben, Näheres unbekannt“ und bleibt; weg kommt es nur mit „Entfernen“.
 - Ein Klick neben ein Fenster mit Eingabefeldern schließt es nicht; dafür gibt es das Kreuz, Esc und „Abbrechen“. Kreuz und Esc fragen „Eingaben verwerfen?“,
   sobald etwas eingegeben ist; „Abbrechen“ fragt nicht. Dieselbe Frage kommt beim Verlassen von „Orte zuordnen“ mit gesetzter Nadel und von „Fotos hinzufügen“ mit gewählten Fotos.
+  Ebenso bei umgestellter Auswahl beim Durchsehen von Antworten und Mitbau-Einträgen, bei nicht übernommenen Änderungen am Familien- oder Mitbau-Link,
+  bei nicht abgeschickten Fotos eines Gasts und im Formular einer Bitte.
+- **Übernehmen** gilt ganz oder gar nicht: Erst wird die Antwort in Drive als erledigt vermerkt, dann eingetragen. Beim zweiten Durchsehen sind Fotos nicht vorgewählt.
+  Fehlt bei jemandem, den es schon gibt, der Vor- oder Nachname, füllt ihn die Antwort; Vorhandenes bleibt.
+- **Geführter Anfang:** Begonnenes wird beim Weggehen wie bei „Weiter“ eingetragen und übersteht ein Neuladen, solange das Fenster offen ist.
+- **Gäste:** Zugeklappte Teile gehen nicht mit, das steht über „Abschicken“. Wer auf eine Bitte schon geantwortet hat, liest beim nächsten Öffnen, dass eine neue Antwort die alte ersetzt.
 - **Zweiter Elternteil:** Ist er mit dem ersten schon ein Paar, kommen die Kinder zu diesem Paar, statt dass es ein zweites Mal entsteht. Hat das Kind Geschwister
   bei denselben Eltern, steht im Fenster „Gilt auch für …“.
 - Unter „Leben“ stehen die Geburt und was eingetragen ist; Taufe, Tod, Begräbnis und weitere Ereignisse kommen mit einem Knopf dazu.
