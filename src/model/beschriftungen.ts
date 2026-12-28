@@ -35,7 +35,7 @@ export const BESCHRIFTUNGEN: ReadonlySet<string> = new Set([
 export const VORNE: readonly string[] = [
   "Großvater", "Großmutter", "Vater", "Mutter", "Kind", "Partner/in",
   "2× im Bild,", "Vater hinzufügen", "Mutter hinzufügen", "Kind hinzufügen", "Partner/in hinzufügen",
-  "Eltern anzeigen", "Alle Kinder anzeigen", "Partner anzeigen", "Zweig zeigen", "Weitere Vorfahren", "Mögliche Vorfahren", "Möglicher Vater", "Mögliche Mutter", "Alter heute", "Schaubild wählen",
+  "Eltern anzeigen", "Alle Kinder anzeigen", "Partner anzeigen", "Geschwister anzeigen", "Geschwister ausblenden", "Partner und Kinder anzeigen", "Partner und Kinder ausblenden", "Zweig zeigen", "Weitere Vorfahren", "Mögliche Vorfahren", "Möglicher Vater", "Mögliche Mutter", "Alter heute", "Schaubild wählen",
   "Details zu", "Eintrag mit Abschrift ansehen", "Text in heutigem Deutsch in die Lebensgeschichte mitnehmen", "Mehr Angaben", "Erste Person", "Zweite Person", "Zurück zu", "Zurück zum", "Zurück zur", "Zum Stammbaum von", "Verknüpfung mit", "Stimmt so", "Eintragen", "Ändern", "Neues von", "Neu von", "Antwort zu", "Bitte an", "Eintrag von", "Sicherung vom",
   "Neue Fassung von", "Geschichte von", "Kinder von", "Weitere Ehe mit", "Weitere Partnerschaft mit", "Andere Person für", "Person wählen für", "Zurück zu diesem Stand", "Zurücknehmen bei",
   "Sind oder waren", "Wie hieß", "Auch den Namen nach der Heirat entfernen", "Nachname von", "Änderungen bei", "Weißt du etwas über", "Eltern von", "Partner und Kinder von", "Geschwister von", "Großeltern von", "Mitbau-Link für", "Familie von", "Wer war das für", "Geburt von", "Tod von",

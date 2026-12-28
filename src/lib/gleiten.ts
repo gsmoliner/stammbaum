@@ -23,7 +23,7 @@ function merkeLage(bild: Baumbild, mitteId: string, aufgeklappt: number, flaeche
 
 /**
  * Stellt man jemanden in die Mitte, gleiten alle Kästchen von ihrem alten an den neuen Platz, und die vorige Mitte
- * bleibt kurz markiert. Ebenso, wenn weitere Vorfahren aufgeklappt werden. So sieht man, woher man kommt. Direkt am Element, damit React nicht jedes Bild neu zeichnet.
+ * bleibt kurz markiert. Ebenso, wenn weitere Vorfahren oder Geschwister auf- und zugeklappt werden. So sieht man, woher man kommt. Direkt am Element, damit React nicht jedes Bild neu zeichnet.
  */
 export function useGleiten(
   bild: Baumbild,

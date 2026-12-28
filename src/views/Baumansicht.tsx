@@ -2,7 +2,7 @@ import type { ZoomTransform } from "d3";
 import { Printer } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { Anfangshinweis, Details, Elternschilder, Ergaenzen, Kaestchen, KNOPFREIHE, Linien, Legende, Paare, Pfeile, WeitereVorfahren, Zoomknoepfe, Zoomleiste } from "@/components/Baumteile";
+import { Anfangshinweis, Details, Elternschilder, Ergaenzen, Kaestchen, Klappknoepfe, KNOPFREIHE, Linien, Legende, Paare, Pfeile, WeitereVorfahren, Zoomknoepfe, Zoomleiste } from "@/components/Baumteile";
 import { Baumkopf, Baumleiste, Baumsuche, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
 import { Elternwahl } from "@/components/Elternwahl";
 import { VorschlagDialog } from "@/components/Lueckenvorschlag";
@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { kurzName } from "@/model/abfragen";
 import { berechneBaum, KASTEN } from "@/model/baumlayout";
 import type { Elternrolle } from "@/model/funde";
+import { klappschluessel } from "@/model/geschwister";
 import type { Richtung } from "@/model/richtung";
 import { elternseiten } from "@/model/seiten";
 import type { Person } from "@/model/typen";
@@ -85,9 +86,10 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   const vorschlaege = useLueckenvorschlaege();
   const mitVorschlag = useMemo(() => new Set(vorschlaege.keys()), [vorschlaege]);
   const [aufgeklappt, setzeAufgeklappt] = useGemerkt<readonly string[]>("aufgeklappt", []);
+  const [klappen, setzeKlappen] = useGemerkt<readonly string[]>("klappen", []);
   const bild = useMemo(
-    () => berechneBaum(sicht, mitteId, { mitPartnern, nurLesen: !!gast && !eigene, gast: !!gast, offene: eigene, richtung, uebereinander, aufgeklappt, mitVorschlag }),
-    [sicht, mitteId, mitPartnern, gast, eigene, richtung, uebereinander, aufgeklappt, mitVorschlag],
+    () => berechneBaum(sicht, mitteId, { mitPartnern, nurLesen: !!gast && !eigene, gast: !!gast, offene: eigene, richtung, uebereinander, aufgeklappt, geschwister: new Set(klappen), mitVorschlag }),
+    [sicht, mitteId, mitPartnern, gast, eigene, richtung, uebereinander, aufgeklappt, klappen, mitVorschlag],
   );
   // Über den Rand hinaus Platz, denn „weitere Vorfahren“ steht noch vor dem äußersten Kästchen.
   const { flaeche, ebene, passeEin, vergroessere, zeige, zeigeUeberDetails } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, oben: 28, unten: KNOPFREIHE + 16 } : { gemerkt, ...(flach && FLACHER_BAUM) });
@@ -99,11 +101,12 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
     const kasten = bild.kaesten.find((k) => k.personId === id && !k.fehlt);
     if (kasten) zeige(kasten);
   });
-  useGleiten(bild, mitteId, flaeche, ebene, aufgeklappt.length);
+  useGleiten(bild, mitteId, flaeche, ebene, aufgeklappt.length + klappen.length);
   const mitPfeilen = bild.kaesten.filter((k) => k.personId !== mitteId);
   const hinzu = mitbauen?.fuelle ?? setzeNeu;
   const zuruecksetzen = () => {
     setzeAufgeklappt([]);
+    setzeKlappen([]);
     passeEin();
   };
   const ausgewaehlt = baum.personen[gewaehltId] ?? mitte;
@@ -185,6 +188,15 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
                 <Elternschilder linien={bild.linien} />
                 <Paare bild={bild} onFokus={zeige} />
                 <Pfeile kaesten={mitPfeilen} frage={frage} onFokus={zeige} />
+                <Klappknoepfe
+                  kaesten={bild.kaesten}
+                  onFokus={zeige}
+                  onKlappe={(k, was) => {
+                    const schluessel = klappschluessel(was, k.personId);
+                    aufgeklappteId.current = k.personId;
+                    setzeKlappen(klappen.includes(schluessel) ? klappen.filter((s) => s !== schluessel) : [...klappen, schluessel]);
+                  }}
+                />
                 <WeitereVorfahren
                   bild={bild}
                   richtung={richtung}
