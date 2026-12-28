@@ -89,7 +89,6 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
     () => berechneBaum(sicht, mitteId, { mitPartnern, nurLesen: !!gast && !eigene, gast: !!gast, offene: eigene, richtung, uebereinander, aufgeklappt, mitVorschlag }),
     [sicht, mitteId, mitPartnern, gast, eigene, richtung, uebereinander, aufgeklappt, mitVorschlag],
   );
-  const seiten = useMemo(() => elternseiten(sicht, mitteId), [sicht, mitteId]);
   // Über den Rand hinaus Platz, denn „weitere Vorfahren“ steht noch vor dem äußersten Kästchen.
   const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, oben: 28, unten: KNOPFREIHE + 16 } : { gemerkt, ...(flach && FLACHER_BAUM) });
   // Nach dem Aufklappen rückt die Person in den Blick; muss vor `useGleiten` stehen, das vom neuen Ausschnitt ausgeht.
@@ -108,6 +107,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
     passeEin();
   };
   const ausgewaehlt = baum.personen[gewaehltId] ?? mitte;
+  const seiten = useMemo(() => elternseiten(sicht, ausgewaehlt.id), [sicht, ausgewaehlt.id]);
   const gewaehlt = mitDetails ? ausgewaehlt : undefined;
   const stammId = startpersonId(baum);
 
@@ -122,7 +122,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
             <Partnerwahl />
             <Richtungswahl />
             <Elternwahl />
-            <Legende person={mitte} seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />
+            <Legende person={ausgewaehlt} seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />
           </Baumkopf>
         ) : (
           <Baumleiste
@@ -130,7 +130,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
             person={ausgewaehlt}
             mitte={mitte}
             className={PC.leiste}
-            erklaerung={<Legende person={mitte} seiten={seiten} bild={bild} baum={baum} />}
+            erklaerung={<Legende person={ausgewaehlt} seiten={seiten} bild={bild} baum={baum} />}
           >
             <Baumsuche ohne={[mitteId]} onWahl={suche} />
             <Partnerwahl leiste />
