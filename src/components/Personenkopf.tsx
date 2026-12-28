@@ -1,11 +1,11 @@
-import { Network, Pencil, Sprout, TreeDeciduous, UserStar, Waypoints } from "lucide-react";
+import { Network, Pencil, Sprout, TreeDeciduous, UserStar, UsersRound, Waypoints } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
 import { PartnerschaftFenster } from "@/components/PartnerschaftFenster";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { kurzName, vulgozusatz } from "@/model/abfragen";
+import { kurzName, vulgozusatz, type Paarart } from "@/model/abfragen";
 import { beinamen, nameMitGeburtsname } from "@/model/namen";
 import { lebensweg, schildchen, type Station } from "@/model/personenkopf";
 import type { Person } from "@/model/typen";
@@ -136,15 +136,19 @@ function Knoepfe({ person, className }: { person: Person; className?: string }) 
   );
 }
 
-const ZEICHEN: Record<Station["zeichen"], ReactNode> = {
+const ringe = (inhalt: ReactNode) => <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{inhalt}</svg>;
+
+/** Wie im Stammbaum: verschlungene Ringe für die Ehe, getrennte mit Strich für die Scheidung, getrennte ohne eingetragene Heirat. */
+const RINGE: Record<Paarart, ReactNode> = {
+  ehe: ringe(<><circle cx="8.5" cy="12" r="5.5" /><circle cx="15.5" cy="12" r="5.5" /></>),
+  getrennt: ringe(<><circle cx="5" cy="12" r="3.75" /><circle cx="19" cy="12" r="3.75" /><path d="M12 4v16" /></>),
+  partner: ringe(<><circle cx="6.5" cy="12" r="4.25" /><circle cx="17.5" cy="12" r="4.25" /></>),
+  // Gästen verrät der Link bei Lebenden nicht, ob sie verheiratet sind.
+  paar: <UsersRound className="size-5" />,
+};
+
+const ZEICHEN: Record<Exclude<Station["zeichen"], "paar">, ReactNode> = {
   geburt: <Sprout className="size-5" />,
-  // Zwei Ringe; das Zeichen ⚭ fehlt in vielen Schriften.
-  paar: (
-    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="8.5" cy="12" r="5.5" />
-      <circle cx="15.5" cy="12" r="5.5" />
-    </svg>
-  ),
   tod: (
     <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
       <path d="M12 3v18M7 8.5h10" />
@@ -159,13 +163,16 @@ const KREIS = "relative flex size-9 shrink-0 items-center justify-center rounded
 function Lebensweg({ stationen }: { stationen: Station[] }) {
   const { gast } = useStand();
   const [paar, setzePaar] = useState<string>();
+  // Ab drei Partnerschaften wird es nebeneinander zu eng: Dann geht es in einer zweiten Zeile weiter.
+  const umbruch = stationen.length > 6 ? "@min-[38rem]:flex-none @min-[38rem]:basis-1/4" : stationen.length > 4 ? "@min-[38rem]:flex-none @min-[38rem]:basis-1/3" : undefined;
   return (
     <>
-    <ol aria-label="Lebensweg" className="flex flex-col @min-[38rem]:flex-row">
+    <ol aria-label="Lebensweg" className={cn("flex flex-col @min-[38rem]:flex-row", umbruch && "@min-[38rem]:flex-wrap @min-[38rem]:gap-y-3")}>
       {stationen.map((s, i) => {
         const naechste = stationen[i + 1];
+        const zeichen = s.zeichen === "paar" ? RINGE[s.paar ?? "paar"] : ZEICHEN[s.zeichen];
         return (
-          <li key={s.id} className="relative flex min-w-0 gap-3 pb-4 last:pb-0 @min-[38rem]:flex-1 @min-[38rem]:flex-col @min-[38rem]:gap-1 @min-[38rem]:pr-4 @min-[38rem]:pb-0 flach:gap-0">
+          <li key={s.id} className={cn("relative flex min-w-0 gap-3 pb-4 last:pb-0 @min-[38rem]:flex-1 @min-[38rem]:flex-col @min-[38rem]:gap-1 @min-[38rem]:pr-4 @min-[38rem]:pb-0 flach:gap-0", umbruch)}>
             {naechste && (
               <span
                 aria-hidden="true"
@@ -185,9 +192,9 @@ function Lebensweg({ stationen }: { stationen: Station[] }) {
                 onClick={() => setzePaar(s.id)}
                 className="group/ringe relative z-10 -m-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring @min-[38rem]:-m-2"
               >
-                <span aria-hidden="true" className={cn(KREIS, "group-hover/ringe:bg-accent")}>{ZEICHEN.paar}</span>
+                <span aria-hidden="true" className={cn(KREIS, "group-hover/ringe:bg-accent")}>{zeichen}</span>
               </button>
-            ) : <span aria-hidden="true" className={KREIS}>{ZEICHEN[s.zeichen]}</span>}
+            ) : <span aria-hidden="true" className={KREIS}>{zeichen}</span>}
             <div className="min-w-0 leading-snug wrap-break-word">
               {/* Bei wenig Höhe neben dem Zeichen; der Hintergrund unterbricht die Linie. */}
               <p className="text-muted-foreground flach:absolute flach:top-0.5 flach:left-7 flach:bg-card flach:px-2">{s.titel}</p>

@@ -3,7 +3,7 @@ import { PartnerschaftFelder } from "@/components/PartnerschaftFelder";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { paarname } from "@/model/abfragen";
-import { aendertEtwas, liesPartnerschaft, meldungZu, setzePartnerschaft, type Paarstand } from "@/model/partnerschaft";
+import { aendertEtwas, liesPartnerschaft, meldungZu, nurGeaenderteNamen, setzePartnerschaft, type Paarstand } from "@/model/partnerschaft";
 import type { Familie } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 
@@ -22,13 +22,15 @@ export function PartnerschaftFenster({ familieId, ...rest }: Props) {
 
 function Formular({ familie, stand, onZu }: { familie: Familie } & Omit<Props, "familieId">) {
   const { baum, aendere } = useStand();
-  const [wert, setzeWert] = useState(() => ({ ...liesPartnerschaft(familie), ...(stand && { stand }) }));
+  const [anfang] = useState(() => liesPartnerschaft(baum, familie));
+  const [wert, setzeWert] = useState(() => ({ ...anfang, ...(stand && { stand }) }));
   const speichere = (e: FormEvent) => {
     e.preventDefault();
     // Der Dialog kann im React-Baum des Formulars „Bearbeiten“ liegen; dessen Speichern darf nicht mit auslösen.
     e.stopPropagation();
     // „Gespeichert“ nur, wenn sich wirklich etwas ändert.
-    if (aendertEtwas(familie, wert)) aendere(meldungZu(familie, wert), (b, urheber) => setzePartnerschaft(b, familie.id, wert, urheber));
+    const neu = nurGeaenderteNamen(anfang, wert);
+    if (aendertEtwas(baum, familie, neu)) aendere(meldungZu(baum, familie, neu), (b, urheber) => setzePartnerschaft(b, familie.id, neu, urheber));
     onZu();
   };
   return (

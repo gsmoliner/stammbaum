@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef } from "react";
 import { DatumFeld } from "@/components/DatumFeld";
+import { NamensfrageFeld } from "@/components/NamensfrageFeld";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { alleOrte } from "@/model/abfragen";
 import type { Heiratsantwort } from "@/model/heirat";
 import { wahlNachHeirat, type NameBisher } from "@/model/namen";
@@ -59,17 +59,13 @@ export function HeiratAngaben({ paar, wert, onWert }: Props) {
         <Input id={`${id}-ort`} list={`${id}-orte`} value={wert.ort ?? ""} onChange={(e) => onWert({ ...wert, ort: e.target.value })} autoComplete="off" />
       </div>
       {paar.map((person, i) => (
-        <div key={i} className="grid content-start gap-1.5">
-          <Label htmlFor={`${id}-name-${i}`}>Wie hieß {person.vorname.trim() || person.nachname.trim() || "die andere Person"} danach?</Label>
-          <NativeSelect
-            id={`${id}-name-${i}`}
-            value={wert.danach?.[i] ?? ""}
-            onChange={(e) => onWert({ ...wert, danach: i ? [wert.danach?.[0], e.target.value] : [e.target.value, wert.danach?.[1]] })}
-          >
-            <NativeSelectOption value="">Bitte wählen</NativeSelectOption>
-            {wahlNachHeirat(person, paar[1 - i]!).map((w) => <NativeSelectOption key={w.wert} value={w.wert}>{w.text}</NativeSelectOption>)}
-          </NativeSelect>
-        </div>
+        <NamensfrageFeld
+          key={i}
+          beschriftung={`Wie hieß ${person.vorname.trim() || person.nachname.trim() || "die andere Person"} danach?`}
+          wahl={wahlNachHeirat(person, paar[1 - i]!)}
+          wert={wert.danach?.[i] ?? ""}
+          onWert={(name) => onWert({ ...wert, danach: i ? [wert.danach?.[0], name] : [name, wert.danach?.[1]] })}
+        />
       ))}
     </div>
   );

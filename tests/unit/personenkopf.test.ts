@@ -16,6 +16,19 @@ test("Lebensweg: Geburt, Ehen der Reihe nach, Tod mit Alter oder heute", () => {
   expect(titel(p("p_friedrich"))).toEqual(["Geboren", "Verheiratet mit", "Verheiratet mit", "Heute"]);
 });
 
+test("Lebensweg: alle Partner, die Ringe passen zum Stand", () => {
+  const friedrich = p("p_friedrich");
+  const familien = { ...baum.familien };
+  const mehr = ["a", "b"].map((id) => {
+    familien[id] = { ...baum.familien.f_karl!, id, partner1Id: friedrich.id, partner2Id: "p_theresia", kinderIds: [], ereignisse: id === "a" ? [{ id: "s", art: "scheidung", datum: { text: "1999", art: "genau", von: { j: 1999 } } }] : [] };
+    return id;
+  });
+  const person = { ...friedrich, familienIds: [...friedrich.familienIds, ...mehr] };
+  const paare = lebensweg({ ...mit(person), familien }, person).filter((s) => s.zeichen === "paar");
+  expect(paare.map((s) => s.paar)).toEqual(["ehe", "ehe", "getrennt", "partner"]);
+  expect(paare[2]!.weiteres).toEqual(["geschieden 1999"]);
+});
+
 test("Lebensweg: Fehlendes wird benannt, ganz ohne Angaben bleibt er leer", () => {
   const leer = { ...p("p_ignaz"), ereignisse: [] };
   expect(lebensweg(mit(leer), leer)).toEqual([]);

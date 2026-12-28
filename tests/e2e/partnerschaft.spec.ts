@@ -47,6 +47,23 @@ test("Ringe auf der Personenseite und im ganzen Stammbaum; Heirat entfernen frag
   await expect(dialog.getByRole("button", { name: "Geschieden" })).toBeVisible();
 });
 
+test("Kopf der Personenseite: alle Partner, auch der dritte und vierte", async ({ page }) => {
+  await page.goto("./#/person/p_friedrich");
+  const dialog = page.getByRole("dialog");
+  for (const name of ["Emma", "Vera"]) {
+    await page.getByRole("button", { name: "Partner/in", exact: true }).click();
+    await dialog.getByLabel("Vorname").fill(name);
+    await dialog.getByLabel("Nachname").fill("Beispiel");
+    await dialog.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+  }
+  const weg = page.getByRole("list", { name: "Lebensweg" });
+  await expect(weg.getByRole("button", { name: /^Partnerschaft mit/ })).toHaveCount(4);
+  await pruefeLesbarkeit(page);
+  await weg.getByRole("button", { name: "Partnerschaft mit Vera Beispiel ändern" }).click();
+  await expect(dialog.getByRole("heading", { name: /Vera Beispiel/ })).toBeVisible();
+});
+
 test("„Leben“ hat für jede Partnerschaft Felder, auch für den anderen gültig", async ({ page }) => {
   await page.goto("./#/person/p_friedrich/bearbeiten?abschnitt=leben");
   const [gertrude, ingrid] = ["Gertrude", "Ingrid"].map((n) => page.getByRole("group", { name: `Partnerschaft mit ${n} Muster`, exact: true }));

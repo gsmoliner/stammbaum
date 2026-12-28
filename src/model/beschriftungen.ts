@@ -38,7 +38,7 @@ export const VORNE: readonly string[] = [
   "Eltern anzeigen", "Alle Kinder anzeigen", "Partner anzeigen", "Zweig zeigen", "Weitere Vorfahren", "Mögliche Vorfahren", "Möglicher Vater", "Mögliche Mutter", "Alter heute", "Schaubild wählen",
   "Details zu", "Eintrag mit Abschrift ansehen", "Mehr Angaben", "Erste Person", "Zweite Person", "Zurück zu", "Zurück zum", "Zurück zur", "Zum Stammbaum von", "Verknüpfung mit", "Stimmt so", "Eintragen", "Ändern", "Neues von", "Neu von", "Antwort zu", "Bitte an", "Eintrag von", "Sicherung vom",
   "Neue Fassung von", "Geschichte von", "Kinder von", "Weitere Ehe mit", "Weitere Partnerschaft mit", "Andere Person für", "Person wählen für", "Zurück zu diesem Stand", "Zurücknehmen bei",
-  "Sind oder waren", "Nachname von", "Änderungen bei", "Weißt du etwas über", "Eltern von", "Partner und Kinder von", "Geschwister von", "Großeltern von", "Mitbau-Link für", "Familie von", "Wer war das für",
+  "Sind oder waren", "Wie hieß", "Auch den Namen nach der Heirat entfernen", "Nachname von", "Änderungen bei", "Weißt du etwas über", "Eltern von", "Partner und Kinder von", "Geschwister von", "Großeltern von", "Mitbau-Link für", "Familie von", "Wer war das für",
   "Älteste Vorfahren von", "Zeitleiste von", "Stammbaum von", "Wohnort",
 ];
 export const HINTEN: readonly string[] = ["bearbeiten", "entfernen", "ausladen", "ansehen", "nach oben", "nach unten", "doch behalten", "wiederherstellen", "überspringen", "löschen?", "hinzugefügt", "übernehmen", "liegt woanders"];

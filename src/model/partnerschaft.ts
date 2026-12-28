@@ -1,8 +1,9 @@
 import { ereignis, partnerIds } from "@/model/abfragen";
 import { aendereFamilie, neueId, speicherePerson, type Urheber } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
-import { mitHeiratsnamen, mitScheidungsnamen, wahlNachHeirat, wahlNachScheidung, type NameBisher } from "@/model/namen";
-import type { Ereignis, Familie, Person, Stammbaum } from "@/model/typen";
+import { ehenameZu, fragenNachHeirat, gewaehlterName, gleichesDatum, namenDavor } from "@/model/ehename";
+import { mitScheidungsnamen, wahlNachScheidung } from "@/model/namen";
+import type { Ereignis, Familie, Namensaenderung, Person, Stammbaum } from "@/model/typen";
 
 export type Paarstand = "verheiratet" | "geschieden" | "unverheiratet";
 type Art = "heirat" | "scheidung";
@@ -12,16 +13,25 @@ const ARTEN = ["heirat", "scheidung"] as const;
 export interface Partnerschaft extends Record<Art, { datum: string; ort: string }> {
   /** Fehlt, solange nichts eingetragen und nichts gewählt ist. */
   stand?: Paarstand;
-  /** Gewählter Name (`Namenswahl.wert`) nach der Heirat und nach der Scheidung, je Person. */
+  /** Gewählter Name (`Namenswahl.wert` oder selbst getippt) nach der Heirat und nach der Scheidung, je Person. */
   nachHeirat: Record<string, string>;
   nachScheidung: Record<string, string>;
+  /** Mit der Heirat verschwinden auch die Namen danach. */
+  ehenamenWeg?: boolean;
 }
 
-export function liesPartnerschaft(familie: Familie): Partnerschaft {
+export function liesPartnerschaft(baum: Stammbaum, familie: Familie): Partnerschaft {
   const felder = (art: Art) => ({ datum: ereignis(familie, art)?.datum?.text ?? "", ort: ereignis(familie, art)?.ort ?? "" });
   const stand = ereignis(familie, "scheidung") ? "geschieden" : ereignis(familie, "heirat") ? "verheiratet" : undefined;
-  return { ...(stand && { stand }), heirat: felder("heirat"), scheidung: felder("scheidung"), nachHeirat: {}, nachScheidung: {} };
+  return { ...(stand && { stand }), heirat: felder("heirat"), scheidung: felder("scheidung"), nachHeirat: namenswahl(baum, familie), nachScheidung: {} };
 }
+
+const namenswahl = (baum: Stammbaum, familie: Familie) => Object.fromEntries(fragenNachHeirat(baum, familie).flatMap(({ person, bisher }) => (bisher ? [[person.id, bisher]] : [])));
+
+/** Namen, die niemand angefasst hat, bleiben beim Speichern außen vor: Sie können inzwischen anderswo geändert sein. */
+export const nurGeaenderteNamen = (anfang: Partnerschaft, p: Partnerschaft): Partnerschaft => ({
+  ...p, nachHeirat: Object.fromEntries(Object.entries(p.nachHeirat).filter(([id, wert]) => wert !== anfang.nachHeirat[id])),
+});
 
 /** Welche Ereignisse bei diesem Stand wegfielen; danach wird gefragt, bevor es geschieht. */
 export function fielenWeg(familie: Familie, stand: Paarstand): Art[] {
@@ -51,34 +61,71 @@ function neueEreignisse(familie: Familie, p: Partnerschaft): Ereignis[] {
   return [...paar, ...andere];
 }
 
-/** Ob die Eingabe am Paar etwas ändert; „Nicht verheiratet“ ohne eingetragene Heirat tut es nicht. */
-export function aendertEtwas(familie: Familie, p: Partnerschaft): boolean {
+/** Ob die Eingabe etwas ändert; „Nicht verheiratet“ ohne eingetragene Heirat und „Wie bisher“ ohne anderen Namen tun es nicht. */
+export function aendertEtwas(baum: Stammbaum, familie: Familie, p: Partnerschaft): boolean {
   if (!p.stand) return false;
-  const vorher = liesPartnerschaft(familie);
+  const vorher = liesPartnerschaft(baum, familie);
   if (p.stand === "unverheiratet") return !!vorher.stand;
-  if (p.stand !== vorher.stand || Object.values(p.nachHeirat).some(Boolean) || Object.values(p.nachScheidung).some(Boolean)) return true;
-  return ARTEN.some((art) => (art === "heirat" || p.stand === "geschieden") && (p[art].datum.trim() !== vorher[art].datum || p[art].ort.trim() !== vorher[art].ort));
+  if (p.stand !== vorher.stand || Object.values(p.nachScheidung).some(Boolean)) return true;
+  if (ARTEN.some((art) => (art === "heirat" || p.stand === "geschieden") && (p[art].datum.trim() !== vorher[art].datum || p[art].ort.trim() !== vorher[art].ort))) return true;
+  return paarVon(baum, familie).some((person) => mitEhename(baum, familie, p, person) !== person);
 }
 
-/** Nach dem Namen fragt die App nur, wenn die Heirat eben erst dazukommt: Bestehende Paare rührt sie nicht an. */
-export function fragtNachHeiratsname(familie: Familie, p: Partnerschaft): boolean {
-  const vorher = ereignis(familie, "heirat");
-  if (vorher?.datum || vorher?.ort) return false;
-  const angaben = !!(p.heirat.datum.trim() || p.heirat.ort.trim());
-  return (p.stand === "verheiratet" && !vorher) || ((p.stand === "verheiratet" || p.stand === "geschieden") && angaben);
-}
+const paarVon = (baum: Stammbaum, familie: Familie) => partnerIds(familie).flatMap((id) => baum.personen[id] ?? []);
 
-const nameNachHeirat = (familie: Familie, p: Partnerschaft, person: Person, partner: NameBisher) =>
-  fragtNachHeiratsname(familie, p) ? wahlNachHeirat(person, partner).find((w) => w.wert === p.nachHeirat[person.id])?.name : undefined;
+/** Wer durch diese Heirat einen Namen eingetragen hat; danach fragt die App, bevor die Heirat verschwindet. */
+export const ehenamenVon = (baum: Stammbaum, familie: Familie) =>
+  paarVon(baum, familie).flatMap((person) => {
+    const name = ehenameZu(baum, familie, person)?.name;
+    return name ? [{ person, name }] : [];
+  });
+
+const mitNamen = (person: Person, namen: Namensaenderung[]): Person => ({ ...person, namen: namen.length ? namen : undefined });
+
+/** Die Person mit dem Namen nach dieser Heirat. Bleibt alles, wie es war, ist es dieselbe. */
+function mitEhename(baum: Stammbaum, familie: Familie, p: Partnerschaft, person: Person): Person {
+  const alle = person.namen ?? [];
+  const alt = ehenameZu(baum, familie, person);
+  if (p.stand === "unverheiratet") {
+    if (!p.ehenamenWeg || !alt) return person;
+    // Der Name nach der Scheidung ergibt ohne die Heirat keinen Sinn.
+    const scheidung = ereignis(familie, "scheidung");
+    const danach = scheidung && alle.find((n, i) => i > alle.indexOf(alt) && n.anlass === "scheidung" && (scheidung.datum ? gleichesDatum(n.datum, scheidung.datum) : !n.datum));
+    return mitNamen(person, alle.filter((n) => n !== alt && n !== danach));
+  }
+  const frage = fragenNachHeirat(baum, familie, leseDatum(p.heirat.datum)).find((f) => f.person.id === person.id);
+  if (!p.stand || !frage) return person;
+  const vorher = ereignis(familie, "heirat")?.datum;
+  const datum = vorher && vorher.text === p.heirat.datum ? vorher : leseDatum(p.heirat.datum);
+  const wert = p.nachHeirat[person.id];
+  const name = gewaehlterName(frage.wahl, wert);
+  // „Anderer Name“ ohne Namen ist noch keine Antwort.
+  const gewaehlt = !!wert && wert !== frage.bisher && (!!name || frage.wahl.some((w) => w.wert === wert));
+  if (alt) {
+    if (gewaehlt && !name) return mitNamen(person, alle.filter((n) => n !== alt));
+    const neuesDatum = p.heirat.datum.trim() !== (vorher?.text ?? "");
+    // Ein eigenes, abweichendes Datum beim Namen hat jemand bewusst eingetragen.
+    const zieht = (neuesDatum || gewaehlt) && (!alt.datum || gleichesDatum(alt.datum, vorher));
+    const neu: Namensaenderung = { ...alt, ...(gewaehlt && name && { name }) };
+    if (zieht) {
+      delete neu.datum;
+      if (datum) neu.datum = datum;
+    }
+    return neu.name === alt.name && neu.datum?.text === alt.datum?.text ? person : mitNamen(person, alle.map((n) => (n === alt ? neu : n)));
+  }
+  if (!gewaehlt || !name) return person;
+  const schonDa = alle.find((n) => n.anlass === "heirat" && n.name === name && !n.datum);
+  if (schonDa) return datum ? mitNamen(person, alle.map((n) => (n === schonDa ? { ...n, datum } : n))) : person;
+  // Vor alles, was erst später kam, sonst gälte bei fehlenden Daten der falsche Name als der heutige.
+  const davor = namenDavor(baum, familie, person, datum);
+  return mitNamen(person, [...davor, { id: neueId("n"), name, anlass: "heirat", ...(datum && { datum }) }, ...alle.filter((n) => !davor.includes(n))]);
+}
 
 /** Wer mit der Heirat einen anderen Namen bekam, könnte ihn mit der Scheidung wieder abgelegt haben. */
 export function wahlenNachScheidung(baum: Stammbaum, familie: Familie, p: Partnerschaft) {
   if (p.stand !== "geschieden" || ereignis(familie, "scheidung")) return [];
-  const paar = partnerIds(familie).flatMap((id) => baum.personen[id] ?? []);
-  return paar.flatMap((person, i) => {
-    const partner = paar[1 - i];
-    const name = partner && nameNachHeirat(familie, p, person, partner);
-    const wahl = wahlNachScheidung(name ? mitHeiratsnamen(person, { id: "neu", name, anlass: "heirat" }) : person);
+  return paarVon(baum, familie).flatMap((person) => {
+    const wahl = wahlNachScheidung(mitEhename(baum, familie, p, person));
     return wahl.length ? [{ person, wahl }] : [];
   });
 }
@@ -86,26 +133,22 @@ export function wahlenNachScheidung(baum: Stammbaum, familie: Familie, p: Partne
 /** Trägt Heirat, Scheidung und die Namen danach ein. Ändert die Eingabe nichts, bleibt der Stammbaum derselbe. */
 export function setzePartnerschaft(baum: Stammbaum, familieId: string, p: Partnerschaft, urheber: Urheber): Stammbaum {
   const familie = baum.familien[familieId];
-  if (!familie || !aendertEtwas(familie, p)) return baum;
-  const paar = partnerIds(familie).flatMap((id) => baum.personen[id] ?? []);
+  if (!familie || !aendertEtwas(baum, familie, p)) return baum;
+  const paar = paarVon(baum, familie);
   const nachScheidung = wahlenNachScheidung(baum, familie, p);
-  const [heiratsdatum, scheidungsdatum] = [leseDatum(p.heirat.datum), leseDatum(p.scheidung.datum)];
+  const scheidungsdatum = leseDatum(p.scheidung.datum);
   const { notiz, kinderIds } = familie;
   const neu = aendereFamilie(baum, familieId, { ereignisse: neueEreignisse(familie, p), notiz, kinderIds, entfernt: [] }, urheber);
-  return paar.reduce((stand, person, i) => {
-    const alt = stand.personen[person.id]!;
-    let mit = alt;
-    const partner = paar[1 - i];
-    const name = partner && nameNachHeirat(familie, p, person, partner);
-    if (name) mit = mitHeiratsnamen(mit, { id: neueId("n"), name, anlass: "heirat", ...(heiratsdatum && { datum: heiratsdatum }) });
-    const danach = nachScheidung.find((n) => n.person.id === person.id)?.wahl.find((w) => w.wert === p.nachScheidung[person.id])?.name;
+  return paar.reduce((stand, person) => {
+    let mit = mitEhename(baum, familie, p, person);
+    const danach = gewaehlterName(nachScheidung.find((n) => n.person.id === person.id)?.wahl ?? [], p.nachScheidung[person.id]);
     if (danach) mit = mitScheidungsnamen(mit, { id: neueId("n"), name: danach, anlass: "scheidung", ...(scheidungsdatum && { datum: scheidungsdatum }) });
-    return mit === alt ? stand : speicherePerson(stand, mit, urheber);
+    return mit === person ? stand : speicherePerson(stand, mit, urheber);
   }, neu);
 }
 
 /** Für die Meldung nach dem Speichern. */
-export function meldungZu(familie: Familie, p: Partnerschaft): string {
-  if (p.stand === liesPartnerschaft(familie).stand) return "Gespeichert";
+export function meldungZu(baum: Stammbaum, familie: Familie, p: Partnerschaft): string {
+  if (p.stand === liesPartnerschaft(baum, familie).stand) return "Gespeichert";
   return p.stand === "unverheiratet" ? "Heirat entfernt" : `Als ${p.stand} eingetragen`;
 }

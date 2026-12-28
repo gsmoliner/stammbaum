@@ -89,8 +89,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Liste von A bis Z nach Nachnamen, Filter nach einem Nachnamen, Sprung zum Buchstaben.
 
 ### Personenkarte
-- **Kopf:** großes Bild (oder Initiale), Name mit Hofname, Rufname, darunter der Lebensweg als Linie mit Geburt, höchstens zwei Partnerschaften und Tod
-  mit Alter oder heutigem Alter; am PC nebeneinander, am Handy untereinander. Nur zwei Knöpfe: „Bearbeiten“ und „Stammbaum“.
+- **Kopf:** großes Bild (oder Initiale), Name mit Hofname, Rufname, darunter der Lebensweg als Linie mit Geburt, allen Partnerschaften und Tod
+  mit Alter oder heutigem Alter; am PC nebeneinander, ab drei Partnern in zwei Zeilen, am Handy untereinander. Die Ringe zeigen wie im Baum
+  verheiratet, geschieden oder ohne eingetragene Heirat. Nur zwei Knöpfe: „Bearbeiten“ und „Stammbaum“.
 - **Am PC niedrig:** Unter dem Kopf steht eine schlanke Zeile mit „Wie verwandt?“, „Älteste Vorfahren“, „Diashow“, „Drucken“ und bei Verstorbenen „FamilySearch“,
   Selteneres unter „Mehr“; am Handy bleibt dafür der Kasten „Mehr zu dieser Person“ ganz unten. Fotos und Dokumente haben ihre Knöpfe
   neben der Überschrift, ohne Inhalt sind sie nur eine Zeile.
@@ -156,7 +157,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Orte mit Vorschlägen aus bereits verwendeten Orten.
 - **Fenster „Partnerschaft“:** „Verheiratet“, „Geschieden“, „Nicht verheiratet“, darunter nur die passenden Felder, alle freiwillig. Es öffnet sich über die
   Ringe (Baum, ganzer Stammbaum, Lebensweg auf der Personenseite) und die Zeile „geheiratet …“ bzw. „keine Heirat eingetragen“. Die Wahl gilt auch ohne
-  Datum und Ort. Bevor eine Heirat oder Scheidung wegfällt, fragt die App nach. Nach dem Namen fragt sie nur bei einer neuen Heirat, nach der Scheidung nur bei
+  Datum und Ort. Bevor eine Heirat oder Scheidung wegfällt, fragt die App nach. Nach dem Namen fragt sie bei jeder Heirat, nach der Scheidung nur bei
   Personen, die mit der Heirat einen anderen Namen bekommen haben. Gäste können nichts ändern.
 - Familie: Jeder Knopf öffnet nur sein Thema: „Notiz“, „Kinder ordnen“ bzw. „Geschwister ordnen“, „Art der Elternschaft“. „Falsch zugeordnet?“ steht klein
   unter der Gruppe, dort wählt man, wer nicht dazugehört (die Person bleibt). Bei einem Paar fragt die App zuerst, ob es geschieden ist.
@@ -500,8 +501,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Namensänderungen
 - Beim Bearbeiten im Abschnitt „Name“ unter dem Geburtsnamen: neuer Nachname, Anlass (Heirat, Scheidung, Adoption, amtliche
   Änderung, andere Schreibweise oder nicht bekannt), Datum; mehrere möglich. „Weitere Namen“ bleibt für alles Freie.
-- Wird bei einem Paar eine Heirat neu eingetragen, fragt der Dialog für beide „Wie hieß … danach?“: wie bisher, Name des
-  anderen, Doppelname oder nicht bekannt. Nichts ist vorausgewählt; bestehende Paare bleiben unverändert.
+- Bei jeder Hochzeit, neu oder schon eingetragen, steht im Fenster „Partnerschaft“ und unter „Leben“ für beide „Wie hieß … danach?“: wie bisher,
+  Name des anderen, Doppelname, nicht bekannt oder ein anderer Name zum Eintippen. Vorausgewählt ist nur, was schon eingetragen ist; dort lässt es
+  sich auch ändern. „Wie bisher“ und „Nicht bekannt“ werden nicht gespeichert, nehmen einen eingetragenen Namen aber weg.
+- Ändert sich das Datum der Hochzeit, zieht das Datum beim Namen mit, außer dort steht ein eigenes. Wird die Heirat entfernt, fragt die App, ob
+  auch der Name danach wegsoll; angehakt ist das nicht.
+- Bei mehreren Ehen ordnet die App den Namen über Datum oder Nachnamen des Partners zu. Ist das nicht eindeutig, zeigt sie ihn bei keiner an.
 - Beim Anlass „Heirat“ steht „Hochzeit mit … auch eintragen, mit demselben Datum“ dabei, wenn dort noch keine Hochzeit steht. Angehakt ist es nur bei
   einem neuen Eintrag und wenn es genau einen Partner gibt; bei mehreren wählt man aus.
 - Personenkarte und Familienbuch zeigen „Anna Beispiel, geb. Muster“ und alle Namen der Reihe nach. Im Baum bleibt der

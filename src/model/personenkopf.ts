@@ -11,12 +11,12 @@ export interface Station {
   /** Hauptzeile; bei Paaren steht hier der Name von `person`. */
   wert: string;
   person?: Person;
+  /** Bei Paaren: bestimmt die Ringe. */
+  paar?: Paarart;
   weiteres: string[];
 }
 
 const UNBEKANNT = "nicht bekannt";
-/** Mehr Ehen machen den Kopf unübersichtlich; alle stehen unter „Familie“. */
-const MEISTE_PAARE = 2;
 
 const PAAR: Record<Paarart, Record<Person["geschlecht"], string>> = {
   ehe: { m: "Verheiratet mit", w: "Verheiratet mit", u: "Verheiratet mit" },
@@ -37,21 +37,21 @@ export function lebensweg(baum: Stammbaum, person: Person, gast = false): Statio
     const partner = partnerIn(baum, familie, person);
     if (!partner) return [];
     const heirat = ereignis(familie, "heirat")?.datum;
+    const scheidung = ereignis(familie, "scheidung")?.datum;
+    const art = paarart(baum, familie, gast);
     const kinder = kinderVon(baum, familie).length;
     return [{
       id: familie.id,
       zeichen: "paar",
-      titel: PAAR[paarart(baum, familie, gast)][partner.geschlecht],
+      titel: PAAR[art][partner.geschlecht],
       wert: kurzName(partner),
       person: partner,
-      weiteres: [...(heirat ? [zeigeDatum(heirat)] : []), ...(kinder ? [`${kinder}\u00A0${kinder === 1 ? "Kind" : "Kinder"}`] : [])],
+      paar: art,
+      weiteres: [...(heirat ? [zeigeDatum(heirat)] : []), ...(scheidung ? [`geschieden ${zeigeDatum(scheidung)}`] : []), ...(kinder ? [`${kinder}\u00A0${kinder === 1 ? "Kind" : "Kinder"}`] : [])],
     }];
   });
-  const mehr = paare.length - MEISTE_PAARE;
-  const gezeigt = paare.slice(0, MEISTE_PAARE);
-  if (mehr > 0) gezeigt[MEISTE_PAARE - 1]!.weiteres.push(`und ${mehr} weitere, siehe „Familie“`);
   // Bei Lebenden zeigt der Familien-Link keine Lebensdaten; „nicht bekannt“ wäre dort falsch.
-  if (person.lebt) return gezeigt;
+  if (person.lebt) return paare;
 
   const [geburt, tod, begraebnis] = [ereignis(person, "geburt"), ereignis(person, "tod"), ereignis(person, "begraebnis")];
   const alter = alterText(person);
@@ -69,8 +69,8 @@ export function lebensweg(baum: Stammbaum, person: Person, gast = false): Statio
     ende.push({ id: "heute", zeichen: "heute", titel: "Heute", wert: alter, weiteres: [] });
   }
   const bekannt = !!(geburt?.datum || geburt?.ort);
-  if (!bekannt && !gezeigt.length && !ende.length) return [];
-  return [{ id: "geburt", zeichen: "geburt", titel: "Geboren", ...angabe(geburt) }, ...gezeigt, ...ende];
+  if (!bekannt && !paare.length && !ende.length) return [];
+  return [{ id: "geburt", zeichen: "geburt", titel: "Geboren", ...angabe(geburt) }, ...paare, ...ende];
 }
 
 /** Ab hier liest „Urururur…“ niemand mehr. */

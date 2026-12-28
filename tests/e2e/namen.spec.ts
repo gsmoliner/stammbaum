@@ -40,7 +40,7 @@ test("Namensänderung eintragen: Personenkarte, Suche, Buch und Rückgängig", a
   await expect(page.getByRole("heading", { level: 1, name: /^Dr\. Monika Zwetschkenbaum, geb\. / })).toBeVisible();
 });
 
-test("Heirat eintragen fragt nach dem Namen, nimmt nichts an und fragt bei bestehenden Paaren nicht", async ({ page }) => {
+test("Heirat eintragen fragt nach dem Namen, nimmt nichts an und zeigt später, was eingetragen ist", async ({ page }) => {
   await page.goto("./#/person/p_monika/bearbeiten");
   await oeffneAbschnitt(page, "Name");
   // Der Dialog liegt über dem offenen Formular: Dessen Angefangenes darf den neuen Namen nicht wieder löschen.
@@ -73,7 +73,24 @@ test("Heirat eintragen fragt nach dem Namen, nimmt nichts an und fragt bei beste
 
   await page.getByRole("button", { name: "geheiratet 1990" }).click();
   await dialog.getByLabel("Datum der Hochzeit").fill("1991");
-  await expect(dialog.getByLabel(/danach\?$/)).toHaveCount(0);
+  // Der Name steht schon da; das Datum dazu zieht mit, und jeder andere Name lässt sich eintippen.
+  await expect(dialog.getByLabel("Wie hieß Monika danach?", { exact: true }).locator("option:checked")).toHaveText("Beispiel");
+  await dialog.getByLabel("Wie hieß Monika danach?", { exact: true }).selectOption({ label: "Anderer Name" });
+  await dialog.getByLabel("Wie hieß Monika danach? Anderer Name").fill("Beyspiel");
+  await pruefeLesbarkeit(page);
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await page.goto("./#/person/p_monika");
+  await expect(page.getByRole("heading", { level: 1, name: /^Dr\. Monika Beyspiel, geb\. / })).toBeVisible();
+  await expect(page.getByText("Heirat · 1991")).toBeVisible();
+
+  // Wer die Heirat entfernt, entscheidet auch über den Namen.
+  await page.getByRole("button", { name: "geheiratet 1991" }).click();
+  await dialog.getByRole("button", { name: "Nicht verheiratet" }).click();
+  await page.getByRole("alertdialog").getByRole("checkbox", { name: /Monika Beyspiel/ }).check();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("alertdialog").getByRole("button", { name: "Entfernen" }).click();
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).not.toContainText("Beyspiel");
 });
 
 test("„Verheiratet?“ gleich beim Partner und beim zweiten Elternteil", async ({ page }) => {
