@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useAblauf } from "@/lib/nutzung";
-import { elternVon, familienVon, ereignis, nichtLeiblich, partnerIds, partnerIn, vollerName } from "@/model/abfragen";
+import { elternVon, familienVon, ereignis, kurzName, nichtLeiblich, partnerIds, partnerIn, vollerName } from "@/model/abfragen";
 import {
   ergaenzeWeitereEltern,
   moeglicheVerwandte,
@@ -75,6 +75,8 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, onZu, onFertig }: Prop
   const rolle = bezug?.art === "vater" || bezug?.art === "mutter" ? bezug.art : undefined;
   const [fehler, setzeFehler] = useState("");
 
+  // Der zweite Elternteil kommt zur ganzen Familie; bei Halbgeschwistern wäre das falsch.
+  const geschwister = rolle && !bezug?.weitere ? (baum.familien[bezug!.person.elternFamilieId ?? ""]?.kinderIds ?? []).flatMap((k) => (k === bezug!.person.id ? [] : (baum.personen[k] ?? []))) : [];
   const familien = bezug?.art === "kind" && !bezug.geschwister ? familienVon(baum, bezug.person) : [];
   const [familieId, setzeFamilieId] = useState(bezug?.familieId ?? familien.at(-1)?.id ?? "");
   const auswahl = useMemo(
@@ -132,7 +134,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, onZu, onFertig }: Prop
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
         <DialogTitle>{bezug ? `${bezug.weitere ? "Weitere Eltern: " : ""}${rollenname} hinzufügen` : "Person hinzufügen"}</DialogTitle>
         <DialogDescription>
-          {bezug ? `Für ${vollerName(bezug.geschwister ?? bezug.person)}. ` : ""}Weitere Angaben kannst du später ergänzen.
+          {bezug ? `Für ${vollerName(bezug.geschwister ?? bezug.person)}. ` : ""}{vorab ? "Der neue Name ist schon gespeichert, hier kommt noch die Hochzeit dazu." : "Weitere Angaben kannst du später ergänzen."}
         </DialogDescription>
 
         {familien.length > 0 && bezug && (
@@ -161,6 +163,8 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, onZu, onFertig }: Prop
           </div>
         )}
 
+        {geschwister.length > 0 && <p className="leading-snug">Gilt auch für {geschwister.map(kurzName).join(", ")}: {geschwister.length === 1 ? "Beide stehen" : "Alle stehen"} bei denselben Eltern.</p>}
+
         {gewaehlt && gegenueber ? (
           <>
             <PersonenAngaben person={gewaehlt} />
@@ -171,6 +175,9 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, onZu, onFertig }: Prop
         ) : vorhandene ? (
           <>
             <PersonenSuche auswahl={auswahl} onWahl={waehle} autoFocus platzhalter="Schon eingetragene Person suchen …" />
+            {bezug?.art === "kind" && (
+              <p className="leading-snug text-muted-foreground">Wer schon einen Elternteil hat, fehlt in dieser Liste. Trag den zweiten dort ein, auf der Seite des Kindes unter „Familie“.</p>
+            )}
             <Button variant="outline" onClick={() => setzeVorhandene(false)}>Stattdessen neue Person eingeben</Button>
           </>
         ) : (

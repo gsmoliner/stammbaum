@@ -26,6 +26,7 @@ import {
 import type { Ort } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 import { useWeg } from "@/stand/weg";
+import { useVerlassensfrage } from "@/lib/verlassen-frage";
 
 /** Einem Ort seinen Platz geben: suchen, wie ein bekannter Ort oder mit der Nadel. */
 export function OrtZuordnen() {
@@ -67,12 +68,14 @@ function Zuordnen({ ort, bekannte, onUmbenannt }: Props) {
     setzePunkt(neu);
     setzeGeaendert(true);
   };
+  const { frage, erlaube } = useVerlassensfrage(geaendert, "Du hast die Nadel gesetzt, aber noch nicht auf „Hier liegt der Ort“ getippt.");
   const zurueck = () => void (weg.stelle > 0 ? navigiere(-1) : navigiere("/orte", { replace: true }));
   const merke = (meldung: string, lage?: Punkt) => {
     const neue = Object.fromEntries(
       ort.schreibweisen.map((s): [string, Ort] => [s.schluessel, { name: s.name, ...(lage && { lat: lage.lat, lon: lage.lon }), quelle: "hand" }]),
     );
     aendere(meldung, (stand, { zeit }) => setzeOrte(stand, neue, zeit));
+    erlaube();
     zurueck();
   };
 
@@ -163,6 +166,7 @@ function Zuordnen({ ort, bekannte, onUmbenannt }: Props) {
           </ul>
         </section>
       )}
+      {frage}
       {schreibweise && <Schreibweise ort={ort} onUmbenannt={onUmbenannt} onZu={() => setzeSchreibweise(false)} />}
     </div>
   );

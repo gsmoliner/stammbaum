@@ -120,7 +120,9 @@ test("Ein Klick neben das Fenster wirft Eingaben nicht weg", async ({ page }) =>
   await page.getByRole("dialog").getByLabel("Vorname").fill("Emil");
   await page.mouse.click(5, 5);
   await expect(page.getByRole("dialog").getByLabel("Vorname")).toHaveValue("Emil");
+  // Esc fragt nach, statt gleich zu schließen.
   await page.keyboard.press("Escape");
+  await page.getByRole("alertdialog", { name: "Eingaben verwerfen?" }).getByRole("button", { name: "Verwerfen" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
