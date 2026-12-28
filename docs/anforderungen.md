@@ -224,6 +224,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Beim Darüberfahren mit der Maus oder beim Ansteuern mit der Tastatur zeigen die Ringe (Baumansichten, Lebensweg) ein Schild: seit wann, wo und wie die Ehe
   geendet hat, etwa „Verheiratet seit 1990, bis zum Tod von Hans 2003“, darunter „Klicken zum Ändern“, für Gäste nicht. Ist unklar, wer zuerst starb, fehlt
   das Ende. Am Handy öffnet Antippen wie bisher das Fenster „Partnerschaft“.
+- Am Handy bleibt die angetippte Person sichtbar: Lägen die Details unten über ihr, rückt das Bild sie darüber.
 - **Zeichenerklärung** am Computer auf Knopfdruck unter der Kopfzeile, zu Beginn geschlossen, je Gerät gemerkt; auf dem
   Ausdruck steht sie immer.
 - **Die ausgewählte Person** hat als einzige ein gefülltes Kästchen in der Hauptfarbe, ebenso ihr Name in der Kopfzeile; im Überblick ist sie größer

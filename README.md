@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.119.0 | 2026-12-28 | Am Handy bleibt im Baum die angetippte Person zu sehen, wenn unten die Details aufgehen; das Bild rückt, wenn sie sonst verdeckt wäre. |
 | 0.117.0 | 2026-12-28 | Bei einem neuen Namen durch Heirat fragt die App immer „Heirat mit wem?“ und trägt die Hochzeit gleich mit ein. Fehlt der Partner noch, geht danach „Partner/in hinzufügen“ auf, schon mit Heirat und Datum. Bei mehreren Partnern fragt sie nach, statt den Namen allein stehen zu lassen. Beim Darüberfahren zeigen die Ringe, seit wann und wo ein Paar verheiratet ist und wie die Ehe geendet hat. Ist einer der beiden verstorben, steht ein kleines † dabei. |
 | 0.116.0 | 2026-12-28 | Lebensdaten gleich im Kopf der Personenseite ändern: Ein Klick auf „Geboren“, „Gestorben“ oder „Heute“ öffnet ein kleines Fenster mit Datum und Ort. Bei „Heute“ wählt man „Lebt“ oder „Verstorben“, auch ohne Sterbedatum. Fehlt etwas, steht dort zum Beispiel „+ Geburtsdatum“. Gäste können nichts ändern |
 | 0.115.0 | 2026-12-28 | Die Ansichten im Stammbaum heißen jetzt „Familie“, „Verwandte“ und „Alle“, von wenig nach viel; „Zeichenerklärung“ ist am PC nur noch ein Fragezeichen. Hervorgehoben ist im Baum nur noch die ausgewählte Person. Statt „Stammperson“ steht auf der Startseite „Der Stammbaum beginnt bei“, der Knopf zurück nennt den Namen, und umstellen lässt es sich in den „Einstellungen“ |
