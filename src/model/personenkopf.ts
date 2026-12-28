@@ -90,7 +90,7 @@ const ZU_VIELE_UR = /^ur(ur){5}/i;
 
 /** Das Schildchen im Kopf: „Urgroßvater von Friedrich“. Fehlt, wenn die beiden nichts verbindet. */
 export function schildchen(baum: Stammbaum, stamm: Person, person: Person): string | undefined {
-  if (stamm.id === person.id) return "Stammperson";
+  if (stamm.id === person.id) return "Hier beginnt der Stammbaum";
   const v = verwandtschaft(baum, stamm, person);
   if (!v) return undefined;
   const wem = stamm.vorname || kurzName(stamm);

@@ -109,7 +109,6 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   const ausgewaehlt = baum.personen[gewaehltId] ?? mitte;
   const seiten = useMemo(() => elternseiten(sicht, ausgewaehlt.id), [sicht, ausgewaehlt.id]);
   const gewaehlt = mitDetails ? ausgewaehlt : undefined;
-  const stammId = startpersonId(baum);
 
   // Hier sind nur die nächsten Verwandten zu sehen, darum rückt die gesuchte Person in die Mitte.
   const suche = (p: Person) => (p.id === mitteId ? zuruecksetzen() : void navigiere(`/baum/${p.id}${frage}`));
@@ -170,7 +169,6 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
                     person={baum.personen[k.personId]!}
                     offen={eigene?.has(k.personId) ? mitbauen!.marke(k.personId) : undefined}
                     seite={seiten.get(k.personId)}
-                    stamm={!k.fehlt && k.personId === stammId}
                     gewaehlt={!k.fehlt && k.personId === ausgewaehlt.id}
                     vorschlag={k.fehlt && vorschlaege.get(k.personId)?.[k.fehlt]?.[0]}
                     onKlick={() =>

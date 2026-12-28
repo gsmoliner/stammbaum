@@ -1,5 +1,5 @@
-import { ALargeSmall, ArchiveRestore, ChevronDown, Download, Eye, FileInput, History, ListChecks, UserPlus } from "lucide-react";
-import { useId, useSyncExternalStore, type ReactNode } from "react";
+import { ALargeSmall, ArchiveRestore, ChevronDown, Download, Eye, FileInput, History, ListChecks, UserPlus, UserRoundPen } from "lucide-react";
+import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { Aktualisieren } from "@/components/Aktualisieren";
 import { AllesHerunterladen } from "@/components/AllesHerunterladen";
@@ -10,12 +10,15 @@ import { OhneInternet } from "@/components/OhneInternet";
 import { Papierkorb } from "@/components/Papierkorb";
 import { Sicherungen } from "@/components/Sicherungen";
 import { Speicherampel } from "@/components/Speicherampel";
+import { StammpersonDialog } from "@/components/StammpersonDialog";
 import { TitelAendern } from "@/components/TitelAendern";
 import { Button } from "@/components/ui/button";
 import { ladeAlsDatei } from "@/lib/ausgabe";
 import { beginneAnfangshilfe } from "@/lib/ersteschritte";
 import { offlineMoeglich } from "@/lib/offline";
 import { cn } from "@/lib/utils";
+import { vollerName } from "@/model/abfragen";
+import { startpersonId } from "@/model/uebersicht";
 import { ohneVertrauliches } from "@/model/verborgen";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt } from "@/stand/weg";
@@ -36,6 +39,7 @@ export function Einstellungen() {
         <Abschnitt titel="Titel" text="Steht über dem Stammbaum, im Familien-Link und im Familienbuch.">
           <TitelAendern />
         </Abschnitt>
+        <Beginn />
         <Abschnitt titel="Größe und Farben" text="Schrift größer oder kleiner, hell oder dunkel. Gilt nur auf diesem Gerät." daneben>
           <Button asChild variant="outline">
             <Link to="/anzeige"><ALargeSmall aria-hidden="true" />Anzeige ändern</Link>
@@ -157,6 +161,20 @@ export function Einstellungen() {
       </Gruppe>
       <DatenschutzLink />
     </div>
+  );
+}
+
+/** Die einzige Stelle, an der sich das ändern lässt; überall sonst zählt nur, wer ausgewählt ist. */
+function Beginn() {
+  const { baum } = useStand();
+  const [offen, setzeOffen] = useState(false);
+  const start = baum.personen[startpersonId(baum) ?? ""];
+  if (!start) return null;
+  return (
+    <Abschnitt titel="Beginn des Stammbaums" text={`Der Stammbaum beginnt bei ${vollerName(start)}. Auch „Großmutter von …“ und Ähnliches geht von dieser Person aus.`} daneben>
+      <Button variant="outline" onClick={() => setzeOffen(true)}><UserRoundPen aria-hidden="true" />Andere Person wählen</Button>
+      <StammpersonDialog offen={offen} onOffen={setzeOffen} />
+    </Abschnitt>
   );
 }
 

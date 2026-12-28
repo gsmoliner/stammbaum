@@ -12,7 +12,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ## Bedienung und Gestaltung
 - **PC zuerst:** Seitenleiste links (Navigation), Inhalt in der Mitte, Details rechts (ein- und ausklappbar).
 - **Handy:** eine Spalte, untere Navigationsleiste mit höchstens 4 Punkten (Start, Baum, Personen, Mehr).
-  Baumansichten am Handy nur ansehen, nicht bearbeiten. Oben eine einzige Zeile: „Zurück“ mit Ziel, Stammperson,
+  Baumansichten am Handy nur ansehen, nicht bearbeiten. Oben eine einzige Zeile: „Zurück“ mit Ziel, Zeichen für den Beginn des Stammbaums,
   Lupe und Speicher-Ampel; auf der Startseite und ohne Rückweg steht statt der Lupe das Suchfeld.
 - **Menü:** „Startseite“, „Stammbaum“, „Alle Personen“ stehen oben fest in einem kräftigen Kasten ohne Titel, „Einstellungen“ unten. Dazwischen stehen drei Gruppen:
   „Entdecken“, „Zeigen und teilen“, „Ergänzen“; am Handy dieselben unter „Mehr“. Jede ist am Computer
@@ -40,12 +40,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   über die gemeinsamen Vorfahren, sonst über Ehen („verheiratet mit“). Je Generation steht dabei, was die beiden
   füreinander sind („Brüder“, „Cousinen“), dazu ein Satz in Alltagssprache („Ihre Großväter … waren Brüder“).
   Antippen zeigt, was jemand für beide ist. Ein zweiter Verwandtschaftsweg wird genannt.
-- **Älteste bekannte Vorfahren:** Karte auf der Startseite (von der Stammperson aus) und Knopf auf jeder
+- **Älteste bekannte Vorfahren:** Karte auf der Startseite (von der Person aus, bei der der Stammbaum beginnt) und Knopf auf jeder
   Personenkarte: am frühesten geboren und am weitesten zurück, mit dem Weg dorthin, auch je Seite (Vater/Mutter).
   Ohne Geburtsjahr wird nichts geraten.
 - **Vorlesen** der Lebensgeschichte auf der Personenkarte, sofern das Gerät eine eigene deutsche Stimme hat.
-- **Zurückfinden:** Über jeder Seite stehen „Zurück zu …“ mit Namen, die letzten fünf Personen (nur PC) und „Zur
-  Stammperson“. Beim Zurückgehen sind Ausschnitt, Zoom, Suchtext und Rollposition unverändert. Stellt man jemanden in
+- **Zurückfinden:** Über jeder Seite stehen „Zurück zu …“ mit Namen, die letzten fünf Personen (nur PC) und
+  „Zurück zu Alois“, also zu der Person, bei der der Stammbaum beginnt (am Handy nur ein Zeichen); der Knopf fehlt am PC, wenn „Zurück“ schon dorthin führt. Beim Zurückgehen sind Ausschnitt, Zoom, Suchtext und Rollposition unverändert. Stellt man jemanden in
   die Mitte, gleitet der Baum dorthin, die vorige Person bleibt kurz markiert.
 - **Rückgängig** für die letzte Änderung, sichtbar nach jedem Speichern („Gespeichert · Rückgängig“), am PC in der Leiste oben neben „Zurück zu …“.
 - **Speicher-Ampel** immer sichtbar (am PC oben in der Seitenleiste, am Handy als Zeichen neben der Suche, bei Rot samt
@@ -69,11 +69,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Titel (Vorgabe für neue Stammbäume „Unser Ahnenbuch“, änderbar in den „Einstellungen“; bei Stammbäumen, die vor dem 28.12.2026 entstanden sind, gilt „Unser Stammbaum“ als nicht gewählt und zeigt sich als „Alois’ Ahnenbuch“), flach gehalten,
   damit am Laptop die Gedenktage ohne Rollen zu sehen sind.
 - Suchfeld (am Handy nur das oben; am Computer fehlt dafür „Person suchen“ links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
-- **Vorschläge in jedem Suchfeld für Personen,** schon beim Hineinklicken: zuletzt angesehene, dann die Stammperson und ihre
+- **Vorschläge in jedem Suchfeld für Personen,** schon beim Hineinklicken: zuletzt angesehene, dann die Person, bei der der Stammbaum beginnt, und ihre
   nahe Familie, höchstens acht, mit Foto, Name und Lebensjahren; ganz unten „Alle Personen anzeigen“ zum Blättern. Bei „Wie
-  verwandt?“ steht für die erste Person die Stammperson oben. Wer gerade gezeigt wird oder schon gewählt ist, wird nicht
+  verwandt?“ steht für die erste Person die oben, bei der der Stammbaum beginnt. Wer gerade gezeigt wird oder schon gewählt ist, wird nicht
   vorgeschlagen, beim Tippen aber gefunden. „Wer bist du?“ schlägt Gästen keine Verstorbenen vor.
-- Wählbare Stammperson, von der aus Bäume starten. Beim Einlesen fragt die App danach und schlägt Personen mit
+- **Beginn des Stammbaums:** eine Person, von der aus Bäume starten, umzustellen nur in den „Einstellungen“. In der Oberfläche heißt sie nirgends
+  „Stammperson“. Beim Einlesen fragt die App danach und schlägt Personen mit
   vielen Angehörigen vor. Ohne Wahl beginnt der Baum bei der Person mit den meisten. Am Handy eine flache Zeile.
 - **Aktualisieren:** Knopf in den „Einstellungen“ (für Gäste im Menü, am Handy unter „Mehr“) lädt neueste Fassung und neuesten Stand, denn der installierten
   App fehlt der Knopf des Browsers. Offenes wird zuerst gesichert, sonst fragt die App.
@@ -81,8 +82,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   nichts oder seit 8 Minuten nichts getan wurde, alles gespeichert ist (auch in Google Drive, soweit verbunden) und nur eine
   Seite zum Ansehen offen ist: kein Formular, kein Fenster, kein angefangener Text, keine Tonwiedergabe. Sonst wartet der
   Hinweis auf den Knopf. Danach steht kurz „Die App wurde aktualisiert“, nicht bei Gästen.
-- Die Karte der Stammperson auf der Startseite ist so gekennzeichnet; „Stammperson ändern“ stellt sie für den ganzen Stammbaum um.
-- Am Handy führt der Reiter „Start“ (Haus) hierher; „Stammperson“ oben hat ein eigenes Zeichen.
+- Die Karte dieser Person auf der Startseite trägt die Zeile „Der Stammbaum beginnt bei“.
+- Am Handy führt der Reiter „Start“ (Haus) hierher.
 
 ### Alle Personen
 - Oben „Zuletzt angesehen“ (bis zu sechs, je Gerät gemerkt; beim Beispiel und für Gäste nur, bis das Fenster schließt), außer beim Filtern nach einem Nachnamen.
@@ -99,7 +100,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Am PC niedrig:** Unter dem Kopf steht eine schlanke Zeile mit „Wie verwandt?“, „Älteste Vorfahren“, „Diashow“, „Drucken“ und bei Verstorbenen „FamilySearch“,
   Selteneres unter „Mehr“; am Handy bleibt dafür der Kasten „Mehr zu dieser Person“ ganz unten. Fotos und Dokumente haben ihre Knöpfe
   neben der Überschrift, ohne Inhalt sind sie nur eine Zeile.
-- **Schildchen** „Urgroßvater von Friedrich“: was die Person für die Stammperson ist; führt zu „Wie sind wir verwandt?“.
+- **Schildchen** „Urgroßvater von Friedrich“: was die Person für die ist, bei der der Stammbaum beginnt; führt zu „Wie sind wir verwandt?“. Bei ihr selbst steht „Hier beginnt der Stammbaum“.
 - Reihenfolge: vorhandene Fotos und Dokumente, dann Familie, Lebensgeschichte und Lebenslauf; leere Kästen für Fotos und
   Dokumente ganz unten.
 - Familie: Eltern, Partner (mit Heirat/Scheidung), Kinder, Geschwister – alles antippbar zur Navigation.
@@ -189,18 +190,18 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   „Ansicht zurücksetzen“, Klick auf Person öffnet Details rechts.
 - **Am Handy** beginnt der Stammbaum als Familienansicht: Eltern nebeneinander, die Person groß in der Mitte, darunter
   Partner und Kinder; Geschwister und weitere Ehen zum Aufklappen. Antippen stellt in die Mitte. Oben schaltet man zwischen
-  „Baum“, „Familie“ und „Ganzer Stammbaum“ um, die Person bleibt; der Reiter „Baum“ öffnet je Gerät die letzte Ansicht. „Baum“
-  und „Ganzer Stammbaum“ sind gleich aufgebaut: bis auf die Reiter unten im Vollbild, oben eine Zeile mit Umschalter, Lupe und
+  „Familie“, „Verwandte“ und „Alle“ um, die Person bleibt; der Reiter „Baum“ öffnet je Gerät die letzte Ansicht. „Verwandte“
+  und „Alle“ sind gleich aufgebaut: bis auf die Reiter unten im Vollbild, oben eine Zeile mit Umschalter, Lupe und
   Einstellungen (Richtung, Zeichenerklärung samt Pfeilen), Zoom rechts unten.
 - **Im Baum suchen** (Handy: Lupe, Computer: Knopf beim Umschalter): Im ganzen Stammbaum springt das Bild zur Person und
   markiert sie, die Details bleiben zu. Im Baum einer Person rückt die gefundene in die Mitte. „Person suchen“ führt weiter
   zur Personenkarte.
-- **Am Computer** schaltet man über dem Bild zwischen „Baum“, „Familie“ (wie am Handy, Geschwister rechts neben der Person) und
-  „Ganzer Stammbaum“ um. Voreingestellt ist „Baum“, jedes Gerät merkt sich die letzte Wahl. Alles steht in einer Zeile:
-  Umschalter, „Ausgewählt [Name]“ bzw. „Stammperson [Name]“ mit Stern (grün hinterlegt, in allen drei Ansichten an derselben Stelle; im ganzen Stammbaum
-  dahinter die Anzahl der Personen; wird es eng, nur der erste Vorname ohne das Wort davor), Suche, Richtung, Drucken bzw. Poster, Zeichenerklärung. Bei wenig Platz werden Richtung, Drucken und Zeichenerklärung zu
+- **Am Computer** schaltet man über dem Bild zwischen „Familie“ (wie am Handy, Geschwister rechts neben der Person), „Verwandte“ (Vorfahren,
+  Nachkommen und deren Partner) und „Alle“ (ganzer Stammbaum) um. Die Namen sagen, wie viel man sieht. Voreingestellt ist „Verwandte“, jedes Gerät merkt sich die letzte Wahl. Alles steht in einer Zeile:
+  Umschalter, „Ausgewählt [Name]“ (grün hinterlegt, in allen drei Ansichten an derselben Stelle; im ganzen Stammbaum
+  dahinter die Anzahl der Personen; wird es eng, nur der erste Vorname ohne das Wort davor), Suche, Richtung, Drucken bzw. Poster, Zeichenerklärung (immer nur als Fragezeichen). Bei wenig Platz werden auch Richtung und Drucken zu
   Symbolen, sehr schmal wird es zweizeilig.
-- **Eine ausgewählte Person** gilt in allen drei Ansichten und geht beim Umschalten mit. Zu Beginn ist es die Stammperson. Ein Klick wählt aus und
+- **Eine ausgewählte Person** gilt in allen drei Ansichten und geht beim Umschalten mit. Zu Beginn ist es die, bei der der Stammbaum beginnt. Ein Klick wählt aus und
   öffnet die Details; schließt man sie, bleibt die Auswahl. Im ganzen Stammbaum bleibt das Bild dabei stehen.
 - **Umschalter** immer sichtbar: Auch in der Familienansicht rollt er nicht weg. Am Handy steht über Baum und ganzem Stammbaum darunter eine Zeile mit der
   ausgewählten Person.
@@ -221,15 +222,15 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Zeichenerklärung** am Computer auf Knopfdruck unter der Kopfzeile, zu Beginn geschlossen, je Gerät gemerkt; auf dem
   Ausdruck steht sie immer.
 - **Die ausgewählte Person** hat als einzige ein gefülltes Kästchen in der Hauptfarbe, ebenso ihr Name in der Kopfzeile; im Überblick ist sie größer
-  gezeichnet. Die Stammperson trägt einen Stern.
+  gezeichnet. Bei wem der Stammbaum beginnt, ist im Bild nicht gekennzeichnet.
 - Gäste im Familien-Link: Von Lebenden erscheinen weder Wohnort noch Alter (Alter nur, wenn der Link Lebensdaten zeigt),
   und ein Paar ohne sichtbare Heirat hat eine neutrale Linie.
 - **Richtung** wählbar: oben nach unten (voreingestellt), unten nach oben, links nach rechts, rechts nach links. Gilt für den
-  Stammbaum und „Ganzer Stammbaum“, auch für Gäste, und je Gerät. Fächer, Zeitleiste und die Familienansicht am Handy
+  „Verwandte“ und „Alle“, auch für Gäste, und je Gerät. Fächer, Zeitleiste und die Familienansicht am Handy
   bleiben gleich.
 - Linien zu Eltern und Kindern haben runde Ecken, auf kurzen Stücken mit kleinerem Radius.
 - **Partner übereinander** (Schalter; am Computer meist nur als Symbol in der Zeile über dem Bild, am Handy in den Einstellungen), zu
-  Beginn aus, je Gerät gemerkt. Gilt für „Baum“, „Ganzer Stammbaum“ und Poster, nur wenn die Generationen übereinander
+  Beginn aus, je Gerät gemerkt. Gilt für „Verwandte“, „Alle“ und Poster, nur wenn die Generationen übereinander
   liegen; liegend stehen Partner immer so. In „Familie“ steht der Partner ohnehin unter der Person.
   - Ein Paar steht Kante an Kante, das Zeichen dafür an der Naht. Wer Eltern im Bild hat, steht auf deren Seite; haben
     beide welche, führt die zweite Linie seitlich vorbei.
@@ -239,7 +240,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     Zeit nach. Eine einfache Linie an der Seite verbindet sie, nur das Zeichen sagt, was für ein Paar es ist; die Linien
     zu den Kindern laufen auf der anderen Seite.
   - Bei mehreren Partnern gibt es ein einziges „+ Kind“, es fragt, mit wem.
-- **Als Poster drucken** (Knopf bei „Ganzer Stammbaum“): alles, nur Vorfahren, nur Nachkommen oder beides; A4 oder A3, vier
+- **Als Poster drucken** (Knopf bei „Alle“): alles, nur Vorfahren, nur Nachkommen oder beides; A4 oder A3, vier
   Schriftgrößen, Richtung wie am Bildschirm. Vorher stehen Blattzahl und Größe da. Vorne liegt ein Plan mit Anleitung und
   einer Linie zum Nachmessen; jedes Blatt trägt „Reihe 2, Blatt 5“, 1 cm Kleberand und Schnittlinien, leere Blätter
   entfallen. Auch als ein großes Blatt bis 5 m. Im Kästchen Name, Lebensjahre und Foto, kein Wohnort.
@@ -371,7 +372,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Vollbild für den Fernseher, unter „Mehr“ und im Menü links: Der Stammbaum wächst von den ältesten Vorfahren herauf, die
   Jahre laufen mit. Jeder Mensch leuchtet bei der Geburt auf und verblasst nach dem Tod, eine Hochzeit mit Jahr leuchtet kurz.
   Wo viele geboren werden, läuft die Zeit langsamer. Bei rund 500 Personen dauert er etwa zwei Minuten, bei wenigen kürzer.
-- Am Ende leuchtet der Weg aller Vorfahren bis zur gewählten Person (voreingestellt die Stammperson), dann noch einmal alle.
+- Am Ende leuchtet der Weg aller Vorfahren bis zur gewählten Person (voreingestellt die, bei der der Stammbaum beginnt), dann noch einmal alle.
 - **Ohne Geburtsjahr** erscheint ein Ring ohne Jahreszahl, nach den Verwandten ungefähr bei seiner Generation eingereiht. Ohne
   Sterbejahr verblasst jemand langsam, spätestens mit 110 Jahren.
 - Anhalten, Springen mit dem Schieber oder den Pfeiltasten. Namen erscheinen nur, soweit Platz ist: zuerst Vorfahren und
@@ -490,9 +491,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   „Weiter“ im geführten Anfang bleiben immer sichtbar, über Baum und Schaubildern steht eine Zeile, der Baum beginnt nach Möglichkeit
   ganz sichtbar, Hinweise stehen unter dem Bild oder neben den Knöpfen statt über Personen, beim Bearbeiten ist die ganze Liste
   der Abschnitte zu sehen, und ist etwas nicht in Google Drive gesichert, steht das im Menü in einer Zeile mit Knopf.
-  „Zurück“, „Zuletzt besucht“ und „Stammperson“ stehen dann in der Seitenleiste statt über der Seite, die Zoom-Knöpfe
+  „Zurück“, „Zuletzt besucht“ und „Zu Alois“ stehen dann in der Seitenleiste statt über der Seite, die Zoom-Knöpfe
   neben dem Baum, der Überblick im ganzen Stammbaum klein in der Ecke (nur, solange nicht alles zu sehen ist), die Kinder
-  in der Familie zu zweit nebeneinander und „Heute in der Familie“ unter der Stammperson.
+  in der Familie zu zweit nebeneinander und „Heute in der Familie“ unter dem Beginn des Stammbaums.
 
 ### Ohne Internet
 - Je Gerät einschaltbar („Einstellungen“, „Ohne Internet“), Voreinstellung aus. Dann öffnet die App samt Stammbaum und

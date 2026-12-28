@@ -1,4 +1,4 @@
-import { Network, Pencil, Sprout, TreeDeciduous, UserStar, UsersRound, Waypoints } from "lucide-react";
+import { Network, Pencil, Sprout, TreeDeciduous, UsersRound, Waypoints } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
@@ -117,7 +117,7 @@ function Name({ person }: { person: Person }) {
 
 function Schild({ text, ziel, className }: { text: string; ziel?: string; className?: string }) {
   const form = cn("inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-primary/40 bg-card px-3 py-1.5 dicht:min-h-8 dicht:px-2.5 dicht:py-0.5 leading-snug font-medium text-primary", className);
-  const Bild = ziel ? Waypoints : UserStar;
+  const Bild = ziel ? Waypoints : Network;
   const inhalt = <><Bild aria-hidden="true" className="size-5 shrink-0" />{text}</>;
   return ziel ? <Link to={ziel} className={cn(form, "outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring")}>{inhalt}</Link> : <p className={form}>{inhalt}</p>;
 }
