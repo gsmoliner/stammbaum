@@ -93,7 +93,6 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
   const [fehler, setzeFehler] = useState("");
   const [wartet, setzeWartet] = useState(false);
   const umgestellt = an.size !== vorgewaehlt.size || [...an].some((a) => !vorgewaehlt.has(a)) || Object.keys(ziele).length > 0 || Object.keys(sichtbar).length > 0;
-  const { frage, erlaube } = useVerlassensfrage(umgestellt, "Was du ausgewählt hast, ist noch nicht übernommen. Die Antwort selbst bleibt unter „Ergänzungen“.");
   /** Bei einem zweiten Versuch dieselben Kennungen, sonst lägen die Bilder doppelt im Speicher. */
   const medienIds = useRef(new Map<string, string>());
   const medienId = (schluessel: string) => {
@@ -117,7 +116,8 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
   );
   const erste = anfang.personen[anfrage.personIds[0]!];
 
-  const fertig = async (uebernehmen: boolean) => {
+  /** Ohne weiterzuführen; sagt, ob es geklappt hat. */
+  const schliesseAb = async (uebernehmen: boolean): Promise<boolean> => {
     const trageAlleEin = (stand: Stammbaum, wer: Urheber) =>
       teile.reduce((s, { person, liste }) => {
         return uebernimm(s, person.id, gewaehlteVon(person.id, liste).map((v) => ({ vorschlag: v, ziel: zielVon(person.id, v), verborgen: !siehtMan(`${person.id} ${v.id}`, v) })), wer);
@@ -127,7 +127,8 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
         // Zuerst nur probieren: Manches passt einzeln, aber nicht zusammen, etwa zwei neue Mütter.
         trageAlleEin(baum, urheber());
       } catch {
-        return setzeFehler("Das passt nicht zusammen: Jemand hätte mehr als zwei Eltern oder käme zweimal vor. Bitte nimm einen Haken weg.");
+        setzeFehler("Das passt nicht zusammen: Jemand hätte mehr als zwei Eltern oder käme zweimal vor. Bitte nimm einen Haken weg.");
+        return false;
       }
     }
     setzeWartet(true);
@@ -155,12 +156,21 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
           fuegeFotosHinzu(trageAlleEin(stand, wer), neue, wer),
         );
       }
-      erlaube();
-      void navigiere(uebernehmen && erste ? `/person/${erste.id}` : "/ergaenzungen");
+      return true;
     } catch {
       setzeFehler("Google Drive ist gerade nicht erreichbar. Es hat sich nichts geändert, bitte versuche es noch einmal.");
       setzeWartet(false);
+      return false;
     }
+  };
+  const { frage, erlaube } = useVerlassensfrage(
+    umgestellt, "Was du ausgewählt hast, ist noch nicht übernommen. Die Antwort selbst bleibt unter „Ergänzungen“.",
+    anzahl && !wartet ? { wort: "Übernehmen", tu: () => schliesseAb(true) } : undefined,
+  );
+  const fertig = async (uebernehmen: boolean) => {
+    if (!(await schliesseAb(uebernehmen))) return;
+    erlaube();
+    void navigiere(uebernehmen && erste ? `/person/${erste.id}` : "/ergaenzungen");
   };
 
   return (

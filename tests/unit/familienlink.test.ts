@@ -111,7 +111,7 @@ test("Auszug: Dokumente nur mit Einzelfreigabe und nie, wenn jemand Lebender daz
 test("Auszug: mehr von Lebenden nur auf Wunsch, nie für Ausgenommene, nie Adressen oder Krankheiten", () => {
   const mitHeirat: Stammbaum = {
     ...familie,
-    familien: { f: { ...familie.familien.f!, ereignisse: [{ id: "h", art: "heirat", datum: leseDatum("1950"), ort: "Kirche", adresse: `${GEHEIM}-weg`, notiz: GEHEIM }, { id: "s", art: "scheidung", datum: leseDatum("1970"), ort: GEHEIM }] } },
+    familien: { f: { ...familie.familien.f!, ereignisse: [{ id: "h", art: "heirat", datum: leseDatum("1950"), ort: "Kirche", adresse: `${GEHEIM}-weg`, notiz: GEHEIM }, { id: "g", art: "sonstiges", notiz: GEHEIM }] } },
     orte: {},
   };
   const geschichten = new Set(["lebend", "ohne"]);
@@ -122,6 +122,11 @@ test("Auszug: mehr von Lebenden nur auf Wunsch, nie für Ausgenommene, nie Adres
   });
   expect(daten.familien.f!.ereignisse).toEqual([{ id: "h", art: "heirat", datum: leseDatum("1950"), ort: "Kirche" }]);
   expect(JSON.stringify(daten)).not.toContain(GEHEIM);
+
+  // Geschiedene stünden sonst weiter als verheiratet da; ohne Hochzeit verrät der Link auch die Scheidung nicht.
+  const paar = mitHeirat.familien.f!;
+  const geschieden = { ...mitHeirat, familien: { f: { ...paar, ereignisse: [...paar.ereignisse, { id: "s", art: "scheidung" as const, datum: leseDatum("1970"), ort: GEHEIM }] } } };
+  expect(auszug(geschieden, geschichten, JAHR, { lebende: "daten" }).familien.f!.ereignisse).toEqual([]);
 
   const alles = auszug(mitHeirat, geschichten, JAHR, { lebende: "alles", ausgenommen: ["lebend"] });
   expect(alles.personen.ohne!.notiz).toBe("ohne-geschichte");

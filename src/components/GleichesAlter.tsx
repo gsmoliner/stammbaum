@@ -95,7 +95,7 @@ function Lebensstrich({ leben: l, alter }: { leben: Altersleben; alter: number }
 
 /** Was die Zeichen auf den Strichen bedeuten. */
 export function Zeichenerklaerung() {
-  const zeichen: [Lebensmarke["art"], string][] = [["heirat", "Heirat"], ["kind", "Kind geboren"], ["verwitwet", "Partner/in gestorben"], ["elternteil", "Elternteil gestorben"]];
+  const zeichen: [Lebensmarke["art"], string][] = [["heirat", "Hochzeit"], ["kind", "Kind geboren"], ["verwitwet", "Partner/in gestorben"], ["elternteil", "Elternteil gestorben"]];
   return (
     <ul className="flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground">
       {zeichen.map(([art, text]) => <li key={art} className="flex items-center gap-2"><span aria-hidden="true" className={MARKE[art]} />{text}</li>)}

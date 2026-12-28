@@ -2,6 +2,7 @@ import { Trash2, X } from "lucide-react";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { DatumFeld } from "@/components/DatumFeld";
 import { Personenwahl } from "@/components/Personenwahl";
+import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -37,6 +38,7 @@ export function BesitzerDialog({ hof, abschnitt, vorlage, onZu, onFertig }: { ho
   const [vermutet, setzeVermutet] = useState(!!vorlage.vermutet);
   const [fehler, setzeFehler] = useState("");
   const person = personId ? baum.personen[personId] : undefined;
+  const eingetragen = Object.values(baum.hoefe ?? {}).some((h) => h.besitzer?.some((b) => b.id === vorlage.id));
 
   const speichere = (e: FormEvent) => {
     e.preventDefault();
@@ -100,9 +102,7 @@ export function BesitzerDialog({ hof, abschnitt, vorlage, onZu, onFertig }: { ho
               <NativeSelectOption value="vermutet">Vermutet</NativeSelectOption>
             </NativeSelect>
           </Feld>
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="lg">Speichern</Button>
-            <Button type="button" size="lg" variant="outline" onClick={onZu}>Abbrechen</Button>
+          <FensterKnoepfe wort={eingetragen ? "Speichern" : "Hinzufügen"} onAbbrechen={onZu}>
             {abschnitt && abschnitt.stand !== "offen" && (
               <Button
                 type="button"
@@ -117,7 +117,7 @@ export function BesitzerDialog({ hof, abschnitt, vorlage, onZu, onFertig }: { ho
                 <Trash2 aria-hidden="true" />Gehört nicht hierher
               </Button>
             )}
-          </div>
+          </FensterKnoepfe>
         </form>
       </DialogContent>
     </Dialog>
@@ -169,10 +169,7 @@ export function HofDialog({ ansicht: { name: hof, hof: alt, lage: geschaetzt }, 
           <Feld id={`${id}-notiz`} beschriftung="Geschichte und Notizen">
             <Textarea id={`${id}-notiz`} value={form.notiz} onChange={setze("notiz")} />
           </Feld>
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" size="lg">Speichern</Button>
-            <Button type="button" size="lg" variant="outline" onClick={onZu}>Abbrechen</Button>
-          </div>
+          <FensterKnoepfe wort="Speichern" onAbbrechen={onZu} />
         </form>
       </DialogContent>
     </Dialog>

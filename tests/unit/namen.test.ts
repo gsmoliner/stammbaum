@@ -36,7 +36,7 @@ describe("Anzeige", () => {
     const zwei = person({ titel: "Dr.", namen: [n("Probst", "heirat", "1860"), n("Beispiel", "heirat", "um 1848")] });
     expect(nameMitGeburtsname(zwei)).toBe("Dr. Anna Probst, geb.\u00A0Muster");
     expect(spaetererName(person({ namen: [n("Probst", "heirat", "1860"), n("Beispiel")] }))).toBe("Beispiel");
-    expect(namensfolge(zwei).map((x) => [x.name, x.dazu])).toEqual([["Muster", "Geburtsname"], ["Probst", "Heirat · 1860"], ["Beispiel", "Heirat · um 1848"]]);
+    expect(namensfolge(zwei).map((x) => [x.name, x.dazu])).toEqual([["Muster", "Geburtsname"], ["Probst", "Hochzeit · 1860"], ["Beispiel", "Hochzeit · um 1848"]]);
     expect(nameMitGeburtsname(person({ nachname: "", namen: [n("Beispiel", "heirat")] }))).toBe("Anna Beispiel");
   });
 
@@ -114,7 +114,7 @@ describe("Zusammenführen", () => {
     const basis = mit("p_maria", { namen: [n("Beispiel", "heirat", "1950")] });
     const fall = (name: string) => mit("p_maria", { namen: [{ ...n(name, "heirat", "1950"), id: "n_Beispiel" }] }, basis);
     const { streit } = fuehreZusammen(basis, fall("Beispl"), fall("Beispiehl"), wer);
-    expect(streit).toMatchObject([{ was: "Namensänderung", hier: "Beispl (Heirat · 1950)", dort: "Beispiehl (Heirat · 1950)" }]);
+    expect(streit).toMatchObject([{ was: "Namensänderung", hier: "Beispl (Hochzeit · 1950)", dort: "Beispiehl (Hochzeit · 1950)" }]);
     expect(fuehreZusammen(basis, fall("Beispl"), fall("Beispiehl"), wer, { [streit[0]!.schluessel]: "hier" }).baum.personen.p_maria!.namen![0]!.name).toBe("Beispl");
     const weg = fuehreZusammen(basis, mit("p_maria", { namen: undefined }, basis), mit("p_maria", { beruf: "Wirtin" }, basis), wer);
     expect(weg.streit).toEqual([]);
@@ -124,7 +124,7 @@ describe("Zusammenführen", () => {
 
 test("Änderungsverlauf nennt den Namen und führt zurück", () => {
   const neu = protokolliere(baum, mit("p_maria", { namen: [n("Beispiel", "heirat", "1950")] }), urheber, "Gespeichert");
-  expect(neu.verlauf.at(-1)!.details).toEqual(["Namensänderung: leer → Beispiel (Heirat · 1950)"]);
+  expect(neu.verlauf.at(-1)!.details).toEqual(["Namensänderung: leer → Beispiel (Hochzeit · 1950)"]);
   expect(zurueckZu(neu, neu.verlauf.length - 2, urheber).personen.p_maria).not.toHaveProperty("namen");
 });
 

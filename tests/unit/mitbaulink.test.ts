@@ -158,7 +158,7 @@ test("Heirat gleich mitgeschickt: eigener Punkt, hängt an der neuen Person, Nam
   expect(hochzeitZumSchicken(vater, neu, { verheiratet: "nein", datum: "1825" })).toBeUndefined();
   const briefe = [jemand("a", ohneMutter.id, { rolle: "mutter", vorname: "Berta", ...neu }), sendung("b", "p_a_noch0", { ehen: [ehe] })];
   const vorschau = laufe(mitVater, briefe);
-  expect(vorschau.punkte.map((p) => [p.titel, p.art])).toEqual([["Mutter", "person"], ["Hochzeit", "neu"], ["Nachname nach der Heirat", "neu"], [`Nachname nach der Heirat, ${vater.vorname}`, "neu"]]);
+  expect(vorschau.punkte.map((p) => [p.titel, p.art])).toEqual([["Mutter", "person"], ["Hochzeit", "neu"], ["Nachname nach der Hochzeit", "neu"], [`Nachname nach der Hochzeit, ${vater.vorname}`, "neu"]]);
   // Wer schon im Stammbaum steht, behält in der Vorschau seinen Namen.
   expect(vorschau.baum.personen[vater.id]!.namen).toBeUndefined();
   expect([...moegliche(vorschau.punkte, new Set(vorschau.punkte.slice(1).map((p) => p.id)))]).toEqual([]);

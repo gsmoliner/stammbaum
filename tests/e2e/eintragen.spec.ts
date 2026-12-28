@@ -4,7 +4,7 @@ import { pruefeLesbarkeit } from "./lesbarkeit";
 
 test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("beispiel", "1")));
 
-const verwerfen = (page: Page) => page.getByRole("alertdialog", { name: "Eingaben verwerfen?" });
+const verwerfen = (page: Page) => page.getByRole("alertdialog", { name: /^(Eingaben verwerfen|Änderungen speichern)\?$/ });
 
 const ABSCHNITTE = ["Name", "Leben", "Beruf, Hobby, Religion", "Lebensgeschichte", "Kirchenbuch", "Vertrauliches und Gäste"];
 
@@ -45,7 +45,7 @@ test("Jedes Feld beim Bearbeiten steht danach auf der Personenseite und wieder i
     }
   }
   expect(eingegeben.length).toBeGreaterThan(40);
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
 
   const karte = page.getByRole("article");
   await expect(karte.getByRole("heading", { level: 1 })).toContainText("Probe");
@@ -99,4 +99,58 @@ test("Orte: Eine versetzte Nadel geht beim Verlassen nicht wortlos verloren", as
   await page.getByRole("button", { name: "Hier liegt der Ort" }).click();
   await expect(verwerfen(page)).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1, name: "Orte zuordnen" })).toBeVisible();
+});
+
+test("Aus der Rückfrage heraus hinzufügen; fehlt etwas, bleibt das Fenster offen", async ({ page }) => {
+  await page.goto("./#/person/p_andreas");
+  const fenster = page.getByRole("dialog");
+  const auf = page.getByRole("button", { name: /^(Partner\/in|Weiterer Partner)$/ });
+  await auf.click();
+  await expect(fenster.getByRole("button", { name: "Abbrechen" })).toBeVisible();
+  await fenster.getByLabel("Geburtsdatum").fill("1970");
+  await page.keyboard.press("Escape");
+  await verwerfen(page).getByRole("button", { name: "Hinzufügen" }).click();
+  // Es fehlt der Name: Das Fenster bleibt offen und sagt es.
+  await expect(fenster.getByRole("alert")).toContainText("Vornamen oder Nachnamen");
+  await expect(verwerfen(page)).toHaveCount(0);
+  await fenster.getByLabel("Vorname").fill("Vera");
+  await page.keyboard.press("Escape");
+  await pruefeLesbarkeit(page);
+  await verwerfen(page).getByRole("button", { name: "Hinzufügen" }).click();
+  await expect(fenster).toHaveCount(0);
+  await expect(page.getByRole("article").getByRole("link", { name: /^Vera/ }).first()).toBeVisible();
+});
+
+test("Orte: Eine versetzte Nadel lässt sich aus der Rückfrage heraus speichern", async ({ page, isMobile }) => {
+  await page.goto("./#/orte");
+  await page.getByRole("main").locator("a[href*='/orte/']").first().click();
+  await page.locator(".leaflet-container").click({ position: { x: 60, y: 60 } });
+  await expect(page.getByRole("button", { name: "Hier liegt der Ort" })).toBeEnabled();
+  await page.goBack();
+  await verwerfen(page).getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Orte zuordnen" })).toBeVisible();
+  if (!isMobile) await expect(page.getByText(/zugeordnet$/).filter({ visible: true }).first()).toBeVisible();
+});
+
+test("Kind mit nur einem Elternteil: beim anderen wählen, samt Frage nach der Hochzeit", async ({ page }) => {
+  const fenster = page.getByRole("dialog");
+  await page.goto("./#/person/p_peter");
+  await page.getByRole("button", { name: "Kind", exact: true }).click();
+  await fenster.getByLabel("Vorname").fill("Kim");
+  await fenster.getByRole("button", { name: "Hinzufügen" }).click();
+  await expect(fenster).toHaveCount(0);
+
+  await page.goto("./#/person/p_brigitte");
+  await page.getByRole("button", { name: "Kind", exact: true }).click();
+  await fenster.getByRole("button", { name: "Schon eingetragene Person wählen" }).click();
+  await fenster.getByRole("combobox").fill("Kim");
+  await page.getByRole("option", { name: /^Kim/ }).first().click();
+  await expect(fenster).toContainText("Eingetragen ist schon Peter Muster. Brigitte Modell kommt als zweiter Elternteil dazu.");
+  await pruefeLesbarkeit(page);
+  await fenster.getByLabel("Ja", { exact: true }).check();
+  await fenster.getByRole("button", { name: "Hinzufügen" }).click();
+  await expect(fenster).toHaveCount(0);
+  const karte = page.getByRole("article");
+  await expect(karte.getByRole("link", { name: /^Kim/ }).first()).toBeVisible();
+  await expect(karte.getByRole("link", { name: /^Peter Muster/ }).first()).toBeVisible();
 });

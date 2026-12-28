@@ -135,28 +135,20 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
   // Verglichen wird mit dem, was zuletzt gespeichert wurde; was sich nur durch den Stammbaum verschoben hat, zählt nicht.
   const umgestellt = !!link && (passwort.trim() !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || stufe !== (link.lebende ?? "name") || geburtstage !== zeigtGeburtstage(link) || vorschlaege !== (link.vorschlaege !== false) ||
     ungleich(ausgenommen, link.ausgenommen ?? []) || ungleich([...geschichten], link.geschichten) || bestaetigt.size > 0);
-  const { frage } = useVerlassensfrage(umgestellt, "Die Änderungen am Link sind noch nicht übernommen. Er zeigt weiter, was er bisher gezeigt hat.");
-
-  if (lage === "laedt") return <p role="status" className="mt-8 text-muted-foreground">Wird geladen …</p>;
-  if (lage === "fremd") return <Kasten titel="Nur der Eigentümer kann teilen"><p>Dieser Stammbaum liegt in einem anderen Google Drive. Bitte frag dort nach dem Familien-Link.</p></Kasten>;
-  if (lage === "fehler") return <Kasten titel="Google Drive ist gerade nicht erreichbar"><p>Bitte öffne diese Seite später noch einmal.</p></Kasten>;
-
   const kurz = passwort.replace(/[\s-]/g, "").length < KUERZESTES;
-  const fehlt = !!zweigId && !(zweigId in baum.personen);
-  const versteckt = !!zweigId && !!ganzer.personen[zweigId]?.verborgen;
-  const zeigtDokumente = new Set(personen.flatMap((p) => p.dokumentIds ?? []));
-  const veraendert = !!link && (passwort !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || stufe !== (link.lebende ?? "name") || geburtstage !== zeigtGeburtstage(link) || vorschlaege !== (link.vorschlaege !== false) ||
-    ungleich(ausgenommen, link.ausgenommen ?? []) || ungleich([...freie], link.geschichten) || neueFassung.length > 0);
   const tu = async (arbeit: () => Promise<string>) => {
     setzeWartet(true);
     setzeMeldung("");
     setzeFrisch(false);
+    let geklappt = true;
     try {
       setzeMeldung(await arbeit());
     } catch {
+      geklappt = false;
       setzeMeldung("Das hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.");
     }
     setzeWartet(false);
+    return geklappt;
   };
   const speichere = () =>
     tu(async () => {
@@ -173,6 +165,18 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
       setzeFrisch(true);
       return link ? "Der Link zeigt jetzt den neuesten Stand." : "Der Link ist fertig.";
     });
+  const { frage } = useVerlassensfrage(umgestellt, "Die Änderungen am Link sind noch nicht übernommen. Er zeigt weiter, was er bisher gezeigt hat.",
+    umgestellt && !kurz && !wartet && !(zweigId && !(zweigId in baum.personen)) ? { wort: "Speichern", tu: speichere } : undefined);
+
+  if (lage === "laedt") return <p role="status" className="mt-8 text-muted-foreground">Wird geladen …</p>;
+  if (lage === "fremd") return <Kasten titel="Nur der Eigentümer kann teilen"><p>Dieser Stammbaum liegt in einem anderen Google Drive. Bitte frag dort nach dem Familien-Link.</p></Kasten>;
+  if (lage === "fehler") return <Kasten titel="Google Drive ist gerade nicht erreichbar"><p>Bitte öffne diese Seite später noch einmal.</p></Kasten>;
+
+  const fehlt = !!zweigId && !(zweigId in baum.personen);
+  const versteckt = !!zweigId && !!ganzer.personen[zweigId]?.verborgen;
+  const zeigtDokumente = new Set(personen.flatMap((p) => p.dokumentIds ?? []));
+  const veraendert = !!link && (passwort !== link.passwort || vorfahren !== !!link.zweig?.vorfahren || stufe !== (link.lebende ?? "name") || geburtstage !== zeigtGeburtstage(link) || vorschlaege !== (link.vorschlaege !== false) ||
+    ungleich(ausgenommen, link.ausgenommen ?? []) || ungleich([...freie], link.geschichten) || neueFassung.length > 0);
 
   const titel = zweigId && !fehlt ? `Zweig ${kurzName(baum.personen[zweigId]!)}` : titelVon(baum);
   return (
@@ -204,7 +208,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
             <li><strong>Von Verstorbenen</strong> Lebensdaten, Orte, Beruf und Fotos. Todesursachen, Telefonnummern und Notizen zu einzelnen Ereignissen fehlen, weil darin Krankheiten stehen können.</li>
             <li><strong>Lebensgeschichten</strong> nur, wenn du sie unten auswählst.</li>
             {verborgene > 0 && <li><strong>Ausgeblendet</strong> {verborgene === 1 ? "ist 1 Person" : `sind ${verborgene} Personen`} im ganzen Stammbaum. Sie {verborgene === 1 ? "fehlt" : "fehlen"} im Link ganz.</li>}
-            <li><strong>Dokumente</strong> nur, wenn du sie auf der Personenkarte einzeln freigibst. Derzeit: {Object.values(baum.medien).filter((m) => m.dokument?.frei && zeigtDokumente.has(m.id) && !hindernisFuerGaeste(baum, m)).length}.</li>
+            <li><strong>Dokumente</strong> nur, wenn du sie auf der Personenseite einzeln freigibst. Derzeit: {Object.values(baum.medien).filter((m) => m.dokument?.frei && zeigtDokumente.has(m.id) && !hindernisFuerGaeste(baum, m)).length}.</li>
           </ul>
         </Kasten>
         <Lebendewahl lebende={lebende} stufe={stufe} geburtstage={geburtstage} onWahl={(s, g) => { setzeStufe(s); setzeGeburtstage(g); }} ausgenommen={ausgenommen} onAusgenommen={setzeAusgenommen} />
@@ -214,7 +218,7 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
             <Switch id="vorschlaege" checked={vorschlaege} onCheckedChange={setzeVorschlaege} />
             <Label htmlFor="vorschlaege" className="flex min-h-11 items-center text-base">Gäste können Ergänzungen vorschlagen</Label>
           </div>
-          <p>Im Stammbaum sehen Gäste dann „+“ an den Lücken, und ganz unten auf jeder Personenkarte steht „Etwas ergänzen oder berichtigen“, auch für Fotos. Was sie schicken, kommt zu dir unter „Ergänzungen“. In den Stammbaum kommt nur, was du dort übernimmst.</p>
+          <p>Im Stammbaum sehen Gäste dann „+“ an den Lücken, und ganz unten auf jeder Personenseite steht „Etwas ergänzen oder berichtigen“, auch für Fotos. Was sie schicken, kommt zu dir unter „Ergänzungen“. In den Stammbaum kommt nur, was du dort übernimmst.</p>
           {link && vorschlaege && briefkasten && !link.schlitz && <p className="mt-2 font-medium">Der Link hat die Zeile noch nicht. Tippe unten auf „{veraendert ? "Änderungen übernehmen" : "Jetzt aktualisieren"}“.</p>}
         </Kasten>
         {vorschlaege && briefkasten === false && ergaenzungen && (

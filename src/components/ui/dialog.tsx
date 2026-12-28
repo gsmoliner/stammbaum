@@ -59,12 +59,16 @@ function DialogContent({
   const getippt = React.useRef(false)
   const darfZu = React.useRef(false)
   const [frage, setzeFrage] = React.useState(false)
+  /** Der Knopf, der das Formular absendet. Fehlt, solange er gesperrt ist, etwa weil eine Angabe fehlt. */
+  const [absenden, setzeAbsenden] = React.useState<{ knopf: HTMLButtonElement; wort: string }>()
   /** Kreuz und Esc fragen nach, wenn schon etwas eingegeben ist. Was nicht getippt wird, meldet das Formular mit `data-geaendert`. */
   const haltAuf = (e: { preventDefault: () => void }) => {
     if (darfZu.current) return
     const formular = inhalt.current?.querySelector("form")
     if (!formular || !(getippt.current || formular.hasAttribute("data-geaendert"))) return
     e.preventDefault()
+    const knopf = formular.querySelector<HTMLButtonElement>("button[type=submit]:not(:disabled)")
+    setzeAbsenden(knopf ? { knopf, wort: knopf.textContent.trim() } : undefined)
     setzeFrage(true)
   }
   return (
@@ -101,6 +105,11 @@ function DialogContent({
         )}
         <Verwerfen
           offen={frage}
+          // Über den Knopf, damit alle Prüfungen des Formulars gelten; fehlt etwas, bleibt das Fenster offen und sagt es.
+          speichern={absenden && { wort: absenden.wort, tu: () => {
+            setzeFrage(false)
+            absenden.knopf.click()
+          } }}
           onBleiben={() => setzeFrage(false)}
           onVerwerfen={() => {
             setzeFrage(false)

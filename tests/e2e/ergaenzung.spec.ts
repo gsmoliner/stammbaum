@@ -248,7 +248,7 @@ test("Ergänzung: fehlende Verwandte vorschlagen, prüfen, vor Gästen verbergen
   await expect(page.getByLabel("Vertrauliche Notiz")).toHaveValue(/Bitte nicht weitersagen/);
   await page.getByRole("switch", { name: "Gäste sehen diese Person" }).click();
   await pruefeLesbarkeit(page);
-  await page.getByRole("button", { name: "Fertig", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
   // Gespeichert führt dorthin zurück, wo man vorher war.
   await expect(page.getByRole("heading", { level: 1, name: "Familien-Link" })).toBeVisible();
   await expect(page.getByText(/ist 1 Person im ganzen Stammbaum/)).toHaveCount(0);
@@ -287,17 +287,17 @@ test("Ergänzung: Name nach der Heirat, bei neuer und bei eingetragener Hochzeit
 
   // Hochzeit steht schon da: eine eigene Frage, die nichts darüber verrät.
   await bitte("Edith Beispiel", true);
-  const frage = gast.getByLabel("Dein Nachname nach der Heirat", { exact: true });
+  const frage = gast.getByLabel("Dein Nachname nach der Hochzeit", { exact: true });
   await expect(frage).toHaveValue("");
   await expect(frage.locator("option:checked")).toHaveText("Weiß ich nicht");
   await expect(gast.getByRole("button", { name: "Hochzeit eintragen" })).toHaveCount(0);
   await frage.selectOption({ label: "Neuer Name" });
-  const frei = gast.getByLabel("Dein Nachname nach der Heirat: neuer Name");
+  const frei = gast.getByLabel("Dein Nachname nach der Hochzeit: neuer Name");
   await frei.fill("Neuname");
   await gast.reload();
   await expect(frei).toHaveValue("Neuname");
   await schickeUndPruefe("Edith Beispiel");
-  await expect(page.getByRole("checkbox", { name: /Nachname nach der Heirat.*Neuname/ })).toBeChecked();
+  await expect(page.getByRole("checkbox", { name: /Nachname nach der Hochzeit.*Neuname/ })).toBeChecked();
   await pruefeLesbarkeit(page);
   await page.getByRole("button", { name: "1 Angabe übernehmen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^Edith Neuname, geb\.\s/ })).toBeVisible();
@@ -305,7 +305,7 @@ test("Ergänzung: Name nach der Heirat, bei neuer und bei eingetragener Hochzeit
 
   // Neue Hochzeit: Frage für beide, der Name des anderen steht zur Wahl.
   await bitte("Rosa Muster");
-  await expect(gast.getByLabel(/nach der Heirat/)).toHaveCount(0);
+  await expect(gast.getByLabel(/nach der Hochzeit/)).toHaveCount(0);
   await gast.getByRole("button", { name: "Hochzeit eintragen" }).click();
   const hochzeit = gast.getByRole("group", { name: "Partnerin oder Partner" });
   await hochzeit.getByLabel("Vorname").fill("Emil");
@@ -314,7 +314,7 @@ test("Ergänzung: Name nach der Heirat, bei neuer und bei eingetragener Hochzeit
   await hochzeit.getByLabel("Dein Nachname danach").selectOption("Probe");
   await hochzeit.getByLabel("Nachname von Emil danach").selectOption("Probe-Muster");
   await schickeUndPruefe("Rosa Muster");
-  const [paar, emil] = [page.getByRole("checkbox", { name: /Hochzeit.*Emil Probe/ }), page.getByRole("checkbox", { name: /Heirat, Emil.*Probe-Muster/ })];
+  const [paar, emil] = [page.getByRole("checkbox", { name: /^Hochzeit.*Emil Probe/ }), page.getByRole("checkbox", { name: /nach der Hochzeit, Emil.*Probe-Muster/ })];
   await expect(emil).toBeChecked();
   await paar.uncheck();
   await expect(emil).not.toBeChecked();

@@ -2,6 +2,7 @@ import { Check, MapPin, Search, SpellCheck } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { Nadelkarte, type Punkt } from "@/components/Nadelkarte";
+import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -68,13 +69,22 @@ function Zuordnen({ ort, bekannte, onUmbenannt }: Props) {
     setzePunkt(neu);
     setzeGeaendert(true);
   };
-  const { frage, erlaube } = useVerlassensfrage(geaendert, "Du hast die Nadel gesetzt, aber noch nicht auf „Hier liegt der Ort“ getippt.");
   const zurueck = () => void (weg.stelle > 0 ? navigiere(-1) : navigiere("/orte", { replace: true }));
-  const merke = (meldung: string, lage?: Punkt) => {
+  const trageEin = (meldung: string, lage?: Punkt) => {
     const neue = Object.fromEntries(
       ort.schreibweisen.map((s): [string, Ort] => [s.schluessel, { name: s.name, ...(lage && { lat: lage.lat, lon: lage.lon }), quelle: "hand" }]),
     );
     aendere(meldung, (stand, { zeit }) => setzeOrte(stand, neue, zeit));
+  };
+  const { frage, erlaube } = useVerlassensfrage(geaendert, "Du hast die Nadel gesetzt, aber noch nicht gespeichert.", {
+    wort: "Speichern",
+    tu: () => {
+      trageEin(`${ort.name} zugeordnet`, punkt);
+      return true;
+    },
+  });
+  const merke = (meldung: string, lage?: Punkt) => {
+    trageEin(meldung, lage);
     erlaube();
     zurueck();
   };
@@ -263,7 +273,7 @@ function Schreibweise({ ort, onUmbenannt, onZu }: { ort: Kartenort; onUmbenannt:
               </li>
             ))}
           </ul>
-          <Button type="submit" size="lg" disabled={!anders} className="justify-self-start">Überall ändern</Button>
+          <FensterKnoepfe wort="Speichern" gesperrt={!anders} onAbbrechen={onZu} />
         </form>
       </DialogContent>
     </Dialog>

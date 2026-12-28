@@ -1,4 +1,5 @@
-import { alleElternVon, alleKinderVon, ereignis, familienVon, kurzName, lebensjahre, nichtLeiblich } from "@/model/abfragen";
+import { alleElternVon, alleKinderVon, ereignis, familienVon, kurzName, lebensjahre, nichtLeiblich, partnerIn } from "@/model/abfragen";
+import { doppeltePaare } from "@/model/doppeltepaare";
 import { heute, jahreZwischen, sortierwert, zeigeDatum } from "@/model/datum";
 import { vereinfache } from "@/model/suche";
 import type { Datum, Person, Stammbaum } from "@/model/typen";
@@ -10,6 +11,8 @@ export interface Fund {
   personId: string;
   /** Zweite beteiligte Person, etwa die mögliche Doppelgängerin. */
   andereId?: string;
+  /** Dieses Paar steht zweimal da und lässt sich ohne Verlust zusammenlegen. */
+  zusammenlegen?: [vonId: string, nachId: string];
   text: string;
 }
 
@@ -44,8 +47,8 @@ export function findeLuecken(baum: Stammbaum, stichtag = heute()): Fund[] {
   const personen = Object.values(baum.personen).sort((a, b) => a.nachname.localeCompare(b.nachname, "de") || a.vorname.localeCompare(b.vorname, "de"));
   const reihenfolge = new Map<string, Fund[]>(
     [
-      "Reihenfolge der Daten", "Alter der Eltern", "Widersprüchliches Alter", "Unklare Daten", "Vielleicht doppelt",
-      "Ohne Verbindung zur Familie", "Ohne Geburtsdatum",
+      "Reihenfolge der Daten", "Alter der Eltern", "Widersprüchliches Alter", "Unklare Daten", "Vielleicht doppelt", "Paar doppelt eingetragen",
+      "Neuer Name ohne Partner", "Ohne Verbindung zur Familie", "Ohne Geburtsdatum",
     ].map((g) => [g, []]),
   );
   const melde = (gruppe: string, art: string, person: Person, text: string, werte: (string | undefined)[], andere?: Person) =>
@@ -103,10 +106,28 @@ export function findeLuecken(baum: Stammbaum, stichtag = heute()): Fund[] {
     if (!alleElternVon(baum, p).length && !familienVon(baum, p).some((f) => (f.partner1Id && f.partner2Id) || alleKinderVon(baum, f).length)) {
       melde("Ohne Verbindung zur Familie", "allein", p, "Keine Eltern, Partner oder Kinder eingetragen", []);
     }
+    // Steht ein Partner da, fragt die App schon beim Bearbeiten des Namens nach der Hochzeit.
+    if (!familienVon(baum, p).some((f) => partnerIn(baum, f, p))) {
+      for (const n of p.namen ?? []) {
+        if (n.anlass === "heirat") melde("Neuer Name ohne Partner", "heiratsname", p, `„${n.name}“ seit der Hochzeit, aber mit wem, ist nicht eingetragen`, [n.id, n.name]);
+      }
+    }
     if (!geburt) melde("Ohne Geburtsdatum", "geburt", p, "Kein Geburtsdatum eingetragen", []);
   }
   for (const [a, b] of doppelte(baum, personen)) {
     melde("Vielleicht doppelt", "doppelt", a, `Gleicher Name: ${kurzName(a)} (${lebensjahre(a)}) und ${kurzName(b)} (${lebensjahre(b)})`, [], b);
+  }
+  for (const { paar: [a, b], familien, vereinbar } of doppeltePaare(baum)) {
+    const [bleibt, ...weitere] = familien;
+    for (const f of weitere) {
+      melde(
+        "Paar doppelt eingetragen", "paar", a,
+        vereinbar(f) ? "Die beiden stehen zweimal als Paar da. Beim Zusammenlegen bleiben alle Kinder und Angaben."
+          : "Die beiden stehen zweimal als Paar da, mit verschiedenen Angaben zu Hochzeit oder Scheidung. Haben sie zweimal geheiratet, passt das so. Sonst gleiche die Angaben auf der Personenseite an, dann lassen sie sich zusammenlegen.",
+        [bleibt!.id, f.id].sort(), b,
+      );
+      if (vereinbar(f)) reihenfolge.get("Paar doppelt eingetragen")!.at(-1)!.zusammenlegen = [f.id, bleibt!.id];
+    }
   }
   return [...reihenfolge.values()].flat();
 }

@@ -233,7 +233,7 @@ test("Name nach einer eingetragenen Hochzeit: Datum der Hochzeit, Geburtsname bl
   const neu = uebernimm(da, "Eva", wie(liste), wer);
   expect(neu.personen.Eva).toMatchObject({ nachname: "Muster", namen: [{ name: "Beispiel", anlass: "heirat", datum: { text: "3.6.2005" } }] });
   expect(neu.familien).toEqual(da.familien);
-  expect(jetzigerWert(neu, neu.personen.Eva!, wie(liste)[0]!)).toMatch(/^Beispiel \(Heirat/);
+  expect(jetzigerWert(neu, neu.personen.Eva!, wie(liste)[0]!)).toMatch(/^Beispiel \(Hochzeit/);
   expect(uebernimm(neu, "Eva", wie(liste), wer)).toBe(neu);
   for (const n of [NAME_BLIEB, "", undefined, "muster"]) expect(vorschlaege(da, p, { ...leer, nameDanach: n })).toEqual([]);
   expect(vorschlaege(neu, neu.personen.Eva!, { ...leer, nameDanach: "Beispiel" })).toEqual([]);

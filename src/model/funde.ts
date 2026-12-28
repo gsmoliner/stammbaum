@@ -670,7 +670,7 @@ function aenderungen(f: Fund, p: Person | undefined, familie: Familie | undefine
   const { nameNachHeirat: danach, heirat } = f;
   if (danach && !(p && alleNachnamen(p).some((n) => gleich(n, danach)))) {
     const datum = heirat?.datum ? leseDatum(heirat.datum) : undefined;
-    zeilen.push({ id: "nameNachHeirat", titel: "Nachname nach der Heirat", neu: danach, person: (x) => mitHeiratsnamen(x, { id: `n_${x.id}_heirat`, name: danach, anlass: "heirat", ...(datum && { datum }) }) });
+    zeilen.push({ id: "nameNachHeirat", titel: "Nachname nach der Hochzeit", neu: danach, person: (x) => mitHeiratsnamen(x, { id: `n_${x.id}_heirat`, name: danach, anlass: "heirat", ...(datum && { datum }) }) });
   }
   if (angaben.notiz) {
     const notiz = angaben.notiz;

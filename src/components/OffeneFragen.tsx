@@ -67,7 +67,7 @@ export function OffeneFragen() {
         ) : (
           <Personenwahl text="Zu einer Person" onWahl={(p) => setzePersonId(p.id)} />
         )}
-        <Button type="submit" disabled={!text.trim()}>Merken</Button>
+        <Button type="submit" disabled={!text.trim()}>Hinzufügen</Button>
       </form>
       {fertig.length > 0 && (
         <>

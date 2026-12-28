@@ -41,9 +41,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   füreinander sind („Brüder“, „Cousinen“), dazu ein Satz in Alltagssprache („Ihre Großväter … waren Brüder“).
   Antippen zeigt, was jemand für beide ist. Ein zweiter Verwandtschaftsweg wird genannt.
 - **Älteste bekannte Vorfahren:** Karte auf der Startseite (von der Person aus, bei der der Stammbaum beginnt) und Knopf auf jeder
-  Personenkarte: am frühesten geboren und am weitesten zurück, mit dem Weg dorthin, auch je Seite (Vater/Mutter).
+  Personenseite: am frühesten geboren und am weitesten zurück, mit dem Weg dorthin, auch je Seite (Vater/Mutter).
   Ohne Geburtsjahr wird nichts geraten.
-- **Vorlesen** der Lebensgeschichte auf der Personenkarte, sofern das Gerät eine eigene deutsche Stimme hat.
+- **Vorlesen** der Lebensgeschichte auf der Personenseite, sofern das Gerät eine eigene deutsche Stimme hat.
 - **Zurückfinden:** Über jeder Seite stehen „Zurück zu …“ mit Namen, die letzten fünf Personen (nur PC) und
   „Zurück zu Alois“, also zu der Person, bei der der Stammbaum beginnt (am Handy nur ein Zeichen); der Knopf fehlt am PC, wenn „Zurück“ schon dorthin führt. Beim Zurückgehen sind Ausschnitt, Zoom, Suchtext und Rollposition unverändert. Stellt man jemanden in
   die Mitte, gleitet der Baum dorthin, die vorige Person bleibt kurz markiert.
@@ -89,10 +89,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Oben „Zuletzt angesehen“ (bis zu sechs, je Gerät gemerkt; beim Beispiel und für Gäste nur, bis das Fenster schließt), außer beim Filtern nach einem Nachnamen.
 - Liste von A bis Z nach Nachnamen, Filter nach einem Nachnamen, Sprung zum Buchstaben.
 
-### Personenkarte
+### Personenseite
 - **Kopf:** großes Bild (oder Initiale), Name mit Hofname, Rufname, darunter der Lebensweg als Linie mit Geburt, allen Partnerschaften und Tod
   mit Alter oder heutigem Alter; am PC nebeneinander in einer Zeile (ab fünf Partnern oder in schmalen Fenstern in zwei), am Handy untereinander. Die Ringe zeigen wie im Baum
-  verheiratet, geschieden oder ohne eingetragene Heirat. Nur zwei Knöpfe: „Bearbeiten“ und „Stammbaum“.
+  verheiratet, geschieden oder ohne eingetragene Hochzeit. Nur zwei Knöpfe: „Bearbeiten“ und „Stammbaum“.
 - **Lebensdaten im Kopf ändern:** Ein Klick auf „Geboren“, „Gestorben“ oder „Heute“ öffnet ein kleines Fenster mit Datum und Ort; bei „Heute“ und „Gestorben“
   wählt man zuerst „Lebt“ oder „Verstorben“ (nur, wenn weder Begräbnis noch Geburtsjahr „Lebt“ ausschließen). „Verstorben“ gilt auch ohne Datum und Ort. Bevor mit
   „Lebt“ Angaben zum Tod wegfallen, fragt die App nach. Fehlt etwas, steht dort „+ Geburtsdatum“ oder „+ Geburtsort“ bzw. „+ Sterbedatum“ oder „+ Sterbeort“. Ein Stift
@@ -112,10 +112,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Ausgabe der Altersangabe: aus Daten berechnet; ist nur ein gespeichertes Alter vorhanden, dieses zeigen.
 
 ### Eintrag vorlesen lassen
-- Knopf im Lebenslauf der Personenkarte, nur bei Verstorbenen und nur für den Eigentümer. Foto des Eintrags einfügen (Strg + V,
+- Knopf im Lebenslauf der Personenseite, nur bei Verstorbenen und nur für den Eigentümer. Foto des Eintrags einfügen (Strg + V,
   „Einfügen“, auswählen, hineinziehen, aufnehmen), auf Wunsch der Link zur Seite, abschicken. Mehr ist nicht zu tun.
 - Gelesen wird zweimal am Tag, mittags und abends, höchstens 5 Einträge am Tag; der Rest kommt am nächsten Tag dran.
-- Danach steht auf Startseite und Personenkarte „Dein Eintrag ist gelesen“: Text in heutigem Deutsch groß neben dem Bild, darunter die
+- Danach steht auf Startseite und Personenseite „Dein Eintrag ist gelesen“: Text in heutigem Deutsch groß neben dem Bild, darunter die
   buchstabengetreue Abschrift. Je Angabe „Stimmt“ oder „Stimmt nicht“. **Eingetragen wird nur, was bestätigt ist**, einzeln und
   rückgängig machbar, mit Quelle in der vertraulichen Notiz und Link im Kirchenbuch. Was ersetzt würde und was schwer lesbar war,
   steht dabei.
@@ -130,52 +130,60 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Braucht den verbundenen Briefkasten und die Einrichtung in `docs/einrichtung.md`, 2c.
 
 ### Bearbeiten
-- Auf der Personenkarte haben „Lebensgeschichte“ und „Lebenslauf“ je einen Knopf „Bearbeiten“. Er führt gleich zum Abschnitt, bei der
+- Auf der Personenseite haben „Lebensgeschichte“ und „Lebenslauf“ je einen Knopf „Bearbeiten“. Er führt gleich zum Abschnitt, bei der
   Geschichte mit dem Cursor ans Ende des Textes; ebenso „Geschichte erzählen“ und „Etwas erzählen“ unter „Erste Schritte“.
 - Wer mit ungespeicherten Änderungen weggeht, wird gefragt: „Speichern“ (Hauptknopf), „Weiter bearbeiten“ oder „Verwerfen“. Eine eben
   hinzugefügte, leere Zeile zählt nicht als Änderung.
 - **Doppelklick zählt einmal** bei Links, „Zurück“, Aufklappern, Umschaltern und Knöpfen, die eine Zeile hinzufügen. Der zweite Klick trifft auch nichts,
   was nach dem ersten neu an der Stelle steht. Pfeile zum Blättern und Vergrößern nehmen jeden Klick.
 - „Bearbeiten“ steht auch bei Familie und Fotos (sobald es welche gibt) und unter den Angaben zu Beruf, Hobby, Religion. Ist der Kopf der
-  Personenkarte aus dem Bild gerollt, bleibt oben eine schmale Leiste mit Bild, Name, „Bearbeiten“ und am PC „Stammbaum“.
+  Personenseite aus dem Bild gerollt, bleibt oben eine schmale Leiste mit Bild, Name, „Bearbeiten“ und am PC „Stammbaum“.
 - Ein Formular je Person, gezeigt wird immer nur ein Abschnitt, vom Wichtigsten zum Seltensten (Name samt Namensänderungen · Leben ·
   Familie · Beruf, Hobby, Religion · Fotos · Lebensgeschichte · Kirchenbuch · Vertrauliches und Gäste). Die Liste der Abschnitte steht am
   PC links und nennt je Abschnitt, was schon eingetragen ist (mit Häkchen), sonst „Noch leer“; am Handy kommt zuerst die Liste, „Alle Abschnitte“ führt dorthin zurück.
-- **Durchleitung:** „Weiter: …“ speichert und öffnet den nächsten Abschnitt, „Fertig“ speichert alles und schließt. Fehlt eine Pflichtangabe, bleibt
+- **Durchleitung:** „Weiter: …“ speichert und öffnet den nächsten Abschnitt, „Speichern“ speichert alles und schließt. Fehlt eine Pflichtangabe, bleibt
   man dort und sieht, was. „Verwerfen“ gilt nur für das seit dem letzten Speichern Geänderte.
 - Wer in der Liste einen anderen Abschnitt anklickt, speichert noch nicht; die Eingaben bleiben stehen. Bei Familie und Fotos steht „Wird sofort gespeichert“.
 - Unter „Leben“ steht nach der Firmung je Partner ein Block „Partnerschaft mit …“ mit denselben Feldern wie im Fenster „Partnerschaft“. Gespeichert ist es
   beim Paar, daher „Gilt auch für …“.
 - „Tod“ ohne Angaben heißt „verstorben, Näheres unbekannt“ und bleibt; weg kommt es nur mit „Entfernen“.
-- Ein Klick neben ein Fenster mit Eingabefeldern schließt es nicht; dafür gibt es das Kreuz, Esc und „Abbrechen“. Kreuz und Esc fragen „Eingaben verwerfen?“,
+- Ein Klick neben ein Fenster mit Eingabefeldern schließt es nicht; dafür gibt es das Kreuz, Esc und „Abbrechen“. Kreuz und Esc fragen nach,
   sobald etwas eingegeben ist; „Abbrechen“ fragt nicht. Dieselbe Frage kommt beim Verlassen von „Orte zuordnen“ mit gesetzter Nadel und von „Fotos hinzufügen“ mit gewählten Fotos.
   Ebenso bei umgestellter Auswahl beim Durchsehen von Antworten und Mitbau-Einträgen, bei nicht übernommenen Änderungen am Familien- oder Mitbau-Link,
   bei nicht abgeschickten Fotos eines Gasts und im Formular einer Bitte.
+- **Rückfragen überall gleich:** „Weiter bearbeiten“, „Verwerfen“ und als Hauptknopf derselbe Knopf wie im Fenster oder auf der Seite („Speichern“, „Hinzufügen“,
+  „Übernehmen“, „Abschicken“). Klappt es nicht oder fehlt eine Angabe, bleibt alles offen und nennt den Grund. Der Hauptknopf fehlt, wo er gerade
+  nicht geht, etwa bei Fotos, die noch niemandem zugeordnet sind.
+- **Knöpfe:** Jedes Fenster zum Eintragen hat links den Hauptknopf und daneben „Abbrechen“. „Hinzufügen“ steht bei Neuem, „Speichern“ bei Änderungen,
+  „Abschicken“ bei Gästen, „Fertig“ nur am Ende eines Ablaufs.
+- **Wörter:** „Hochzeit“ ist der Tag, „verheiratet“ der Stand, dazu „Personenseite“ und „jemand anderer“. „Durch Heirat mit … verwandt“ bleibt als Redewendung.
 - **Übernehmen** gilt ganz oder gar nicht: Erst wird die Antwort in Drive als erledigt vermerkt, dann eingetragen. Beim zweiten Durchsehen sind Fotos nicht vorgewählt.
   Fehlt bei jemandem, den es schon gibt, der Vor- oder Nachname, füllt ihn die Antwort; Vorhandenes bleibt.
 - **Geführter Anfang:** Begonnenes wird beim Weggehen wie bei „Weiter“ eingetragen und übersteht ein Neuladen, solange das Fenster offen ist.
 - **Gäste:** Zugeklappte Teile gehen nicht mit, das steht über „Abschicken“. Wer auf eine Bitte schon geantwortet hat, liest beim nächsten Öffnen, dass eine neue Antwort die alte ersetzt.
 - **Zweiter Elternteil:** Ist er mit dem ersten schon ein Paar, kommen die Kinder zu diesem Paar, statt dass es ein zweites Mal entsteht. Hat das Kind Geschwister
   bei denselben Eltern, steht im Fenster „Gilt auch für …“.
+- **Kind mit nur einem Elternteil:** Beim Hinzufügen eines Kindes stehen auch Kinder zur Wahl, die erst einen Elternteil haben. Das Fenster nennt ihn und die
+  Geschwister, für die es auch gilt, und fragt nach der Hochzeit, wenn noch keine eingetragen ist.
 - Unter „Leben“ stehen die Geburt und was eingetragen ist; Taufe, Tod, Begräbnis und weitere Ereignisse kommen mit einem Knopf dazu.
 - Am PC drei Felder nebeneinander, bei den Größen bis „Mittel“ niedrigere Felder und Knöpfe; am Handy bleiben sie groß zum Tippen.
-- Aus der Personenkarte direkt: „Vater/Mutter/Partner/Kind hinzufügen“ (neue oder vorhandene Person).
+- Aus der Personenseite direkt: „Vater/Mutter/Partner/Kind hinzufügen“ (neue oder vorhandene Person).
 - **„Verstorben“** ist beim Hinzufügen ein Häkchen, das Sterbedatum darunter freiwillig. Dasselbe Häkchen steht im geführten Anfang bei Eltern und
   Großeltern und in den Formularen für Gäste.
-- **Heirat gleich mitfragen:** Beim Partner und beim zweiten Elternteil steht „Sind oder waren … verheiratet?“ mit Ja, Nein, Weiß ich nicht, ohne
+- **Hochzeit gleich mitfragen:** Beim Partner und beim zweiten Elternteil steht „Sind oder waren … verheiratet?“ mit Ja, Nein, Weiß ich nicht, ohne
   Vorauswahl. Bei „Ja“ kommen Datum, Ort und „Wie hieß … danach?“ für beide dazu, alles freiwillig. Gilt im geführten Anfang, beim „+“ im
   Baum, auf der Personenseite und beim Bearbeiten, auch wenn man eine schon eingetragene Person wählt. „Nein“ und „Weiß ich nicht“ werden nicht gespeichert, das Paar steht
-  weiter mit „keine Heirat eingetragen“ da. Eine schon eingetragene Hochzeit überschreibt die Frage nie.
+  weiter mit „keine Hochzeit eingetragen“ da. Eine schon eingetragene Hochzeit überschreibt die Frage nie.
 - **Unscharfe Daten** frei eingeben: „1922“, „4.5.1922“, „um 1900“, „vor 1750“, „zwischen 1800 und 1810“,
   Freitext. Die App erkennt das Format und zeigt, wie sie es verstanden hat.
 - Orte mit Vorschlägen aus bereits verwendeten Orten.
 - **Mehrere Partnerschaften** stehen nach der Zeit, die früheste zuerst: nach der Hochzeit, sonst nach dem ersten gemeinsamen Kind; was sich nicht
-  einordnen lässt, behält seinen Platz. Das gilt auf der Personenkarte, in ihrem Kopf, beim Bearbeiten und in der Familienansicht. Dort steht die jetzige
+  einordnen lässt, behält seinen Platz. Das gilt auf der Personenseite, in ihrem Kopf, beim Bearbeiten und in der Familienansicht. Dort steht die jetzige
   oder letzte weiter offen oben. „3 Kinder“ klappt auf und zu, je Partnerschaft und Gerät gemerkt; der Ausdruck zeigt immer alle.
-- **Weiterer Partner:** Hat jemand schon einen Partner, heißt derselbe Knopf überall „Weiterer Partner“: Personenkarte, Bearbeiten, Familienansicht und
+- **Weiterer Partner:** Hat jemand schon einen Partner, heißt derselbe Knopf überall „Weiterer Partner“: Personenseite, Bearbeiten, Familienansicht und
   Details im Baum.
 - **Fenster „Partnerschaft“:** „Verheiratet“, „Geschieden“, „Nicht verheiratet“, darunter nur die passenden Felder, alle freiwillig. Es öffnet sich über die
-  Ringe (Baum, ganzer Stammbaum, Lebensweg auf der Personenseite) und die Zeile „geheiratet …“ bzw. „keine Heirat eingetragen“. „Nicht verheiratet“ bleibt gespeichert und steht dann dort, auch
+  Ringe (Baum, ganzer Stammbaum, Lebensweg auf der Personenseite) und die Zeile „geheiratet …“ bzw. „keine Hochzeit eingetragen“. „Nicht verheiratet“ bleibt gespeichert und steht dann dort, auch
   nach „Verheiratet? Nein“ beim Hinzufügen; eine später eingetragene Heirat geht vor. Gäste sehen es nur bei Verstorbenen. Die Wahl gilt auch ohne
   Datum und Ort. Bevor eine Heirat oder Scheidung wegfällt, fragt die App nach. Nach dem Namen fragt sie bei jeder Heirat, nach der Scheidung nur bei
   Personen, die mit der Heirat einen anderen Namen bekommen haben. Gäste können nichts ändern.
@@ -204,7 +212,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Einstellungen (Richtung, Zeichenerklärung samt Pfeilen), Zoom rechts unten.
 - **Im Baum suchen** (Handy: Lupe, Computer: Knopf beim Umschalter): Im ganzen Stammbaum springt das Bild zur Person und
   markiert sie, die Details bleiben zu. Im Baum einer Person rückt die gefundene in die Mitte. „Person suchen“ führt weiter
-  zur Personenkarte.
+  zur Personenseite.
 - **Am Computer** schaltet man über dem Bild zwischen „Familie“ (wie am Handy, Geschwister rechts neben der Person), „Verwandte“ (Vorfahren,
   Nachkommen und deren Partner, Geschwister) und „Alle“ (ganzer Stammbaum) um. Die Namen sagen, wie viel man sieht. Voreingestellt ist „Verwandte“, jedes Gerät merkt sich die letzte Wahl. Alles steht in einer Zeile:
   Umschalter, „Ausgewählt [Name]“ (grün hinterlegt, in allen drei Ansichten an derselben Stelle; im ganzen Stammbaum
@@ -230,8 +238,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Im Kästchen: Name, Geburtsjahr mit Alter („* 1958 · 68 Jahre“) oder Todesjahr mit erreichtem Alter („* 1923 · † 1994,
   mit 71“). Wer rechnerisch über 110 wäre und keinen Todeseintrag hat, bekommt „Tod unbekannt“ statt eines Alters.
   Verstorbene haben ein gedämpftes Kästchen. Am Computer dazu der letzte Wohnort, nur der Ort ohne Straße; am Handy steht
-  er auf der Personenkarte.
-- Verheiratete Paare: doppelte Linie mit verschlungenen Ringen (⚭). Partner ohne eingetragene Heirat: gestrichelte Linie.
+  er auf der Personenseite.
+- Verheiratete Paare: doppelte Linie mit verschlungenen Ringen (⚭). Partner ohne eingetragene Hochzeit: gestrichelte Linie.
   Ein Klick auf das Zeichen öffnet bei jedem Paar das Fenster „Partnerschaft“.
 - Ist genau einer der beiden verstorben, steht in den Ringen ein kleines †, in allen Baumansichten, am Poster, im Lebensweg und in der Zeichenerklärung.
   Bei Geschiedenen und wenn beide verstorben sind, fehlt es. Gäste sehen es nicht, weil der Link bei Lebenden keine Scheidung zeigt.
@@ -345,8 +353,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Geburtsdaten, widersprüchliche Altersangaben.
 - Einzelne Hinweise als „passt so“ markierbar (bleiben dann ausgeblendet).
 - **Offene Fragen:** eigener Merkzettel oben auf der Seite, je Frage auf Wunsch eine Person, zum Abhaken. Gäste sehen ihn
-  nie; auf der Personenkarte steht nichts davon. Er liegt im Stammbaum und in der ganzen Sicherung, nicht im Export für
+  nie; auf der Personenseite steht nichts davon. Er liegt im Stammbaum und in der ganzen Sicherung, nicht im Export für
   andere Programme.
+- **Paar doppelt eingetragen:** Dieselben zwei stehen zweimal als Paar da. „Zusammenlegen“ führt Kinder, Hochzeit und Notizen zusammen, rückgängig machbar. Bei
+  verschiedenen Angaben zu Hochzeit oder Scheidung gibt es den Knopf nicht, denn das kann eine zweite Ehe sein.
+- **Neuer Name ohne Partner:** ein Name seit der Hochzeit, aber kein Partner eingetragen.
 
 ### Familienbuch / Druck
 - Auswahl: Person mit Vorfahren oder Nachkommen, Anzahl Generationen.
@@ -413,14 +424,14 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Zweifel lebend, außer das Geburtsjahr schließt es aus.
 - **Mehr von Lebenden** auf Wunsch, je Link getrennt: Voreinstellung wie oben; „Auch Lebensdaten“ (Geburtstag, Geburtsort,
   Hochzeit, Beruf); „Alles Freigegebene“ (dazu Lebensgeschichten). Einzelne Personen lassen sich ausnehmen, eine Hochzeit
-  zeigt der Link dann auch beim Partner nicht. Adressen und Telefonnummern Lebender nie. Dokumente bleiben ausgenommen.
+  zeigt der Link dann auch beim Partner nicht; ebenso fehlt sie, wenn die beiden geschieden sind. Adressen und Telefonnummern Lebender nie. Dokumente bleiben ausgenommen.
 - **Geschichten auswählen:** einzeln, oder „Alle auswählen“ (bei einer Suche nur die Treffer) nach Rückfrage. Nennt eine
   Geschichte vielleicht geschützte Lebende, eine Krankheit, Adresse, Telefonnummer oder E-Mail, steht sie unter „Bitte erst
   lesen“ und lässt sich nur einzeln freigeben.
 - **Geänderte Geschichten:** Gäste sehen weiter die freigegebene Fassung, bis der Eigentümer die neue unter „Familien-Link“
   einschaltet; die Startseite weist darauf hin. Eine gelöschte Geschichte verschwindet auch im Link, eine später neu
   geschriebene ist nicht freigegeben.
-- **Zweig teilen** („Zweig teilen“ auf der Personenkarte oder unter „Familien-Link“): eigener Link mit eigenem Passwort,
+- **Zweig teilen** („Zweig teilen“ auf der Personenseite oder unter „Familien-Link“): eigener Link mit eigenem Passwort,
   der nur eine Person, ihre Partner und alle Nachkommen samt deren Partnern zeigt, auf Wunsch auch die geraden
   Vorfahren. Mehrere Zweige gleichzeitig möglich, jeder einzeln abschaltbar. Es gelten dieselben Schutzregeln.
 - **„Gäste sehen diese Person“** je Person abschaltbar (unter „Bearbeiten“): Sie fehlt dann in jedem Link und im
@@ -436,7 +447,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Eigentümers: War sie zu oder kam die Änderung von einem anderen Bearbeiter, dann beim nächsten Öffnen. Gäste sehen
   auf ihrer Startseite „Stand: heute, 22:40“; wer den Link schon offen hat, lädt einmal neu.
 
-- **Vorschläge von Gästen:** Ganz unten auf jeder Personenkarte steht eine einzige Zeile „Etwas ergänzen oder berichtigen“;
+- **Vorschläge von Gästen:** Ganz unten auf jeder Personenseite steht eine einzige Zeile „Etwas ergänzen oder berichtigen“;
   mehr nicht, damit die Karte am Handy nicht überladen wird. Dahinter ein kurzes Formular: ein Textfeld, der eigene Name, auf
   Wunsch die Quelle. Genaue Angaben (Name, Geburt, Tod, Hochzeit, Kinder, fehlende Person, Beruf, Wohnort, Geschichte) klappen
   einzeln auf, dazu bis zu 3 Fotos. Keine Frage nach Krankheiten, kein Google-Konto.
@@ -447,7 +458,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     in der Familienansicht auch „Geschwister“, bei Verstorbenen das fehlende Geburts- oder Sterbedatum. Von Lebenden, die der Link nur mit Namen zeigt,
     fragt er kein Datum. In einem Zweig-Link gibt es kein „+“, wo die Eltern nur abgeschnitten sind.
   - Der eigene Eintrag steht sofort gestrichelt da, „von dir, wird geprüft“, nur auf diesem Gerät und nur in den Stammbaum-Ansichten; auf der
-    Personenkarte als Kasten. Er verschwindet, sobald der Eigentümer entschieden hat und der Link neu ist, spätestens nach 60 Tagen.
+    Personenseite als Kasten. Er verschwindet, sobald der Eigentümer entschieden hat und der Link neu ist, spätestens nach 60 Tagen.
   - Beim Eigentümer ist eine so vorgeschlagene Person schon angehakt, wenn es niemand Ähnlichen gibt und nichts Vertrauliches dabei steht.
   - **„Neu in der Familie“** auf der Startseite der Gäste: wer bei wem welche Art von Angabe beigetragen hat, nie der Wert, nur zu Personen
     in diesem Link, bei Lebenden mit Namen allein nur „Angaben“. Der Eigentümer kann das Nennen abwählen und Einträge unter „Ergänzungen“ entfernen.
@@ -471,7 +482,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     Eigentümers offen ist.
 
 ### Ergänzungen von Verwandten
-- „Um Ergänzung bitten“ auf der Personenkarte erzeugt einen Link für eine Person, 30 Tage gültig, jederzeit
+- „Um Ergänzung bitten“ auf der Personenseite erzeugt einen Link für eine Person, 30 Tage gültig, jederzeit
   zurückziehbar. Verschickt wird er per WhatsApp, E-Mail oder Kopieren. Nur der Eigentümer kann bitten.
 - Das Formular braucht kein Google-Konto. Es nennt nur Namen und fragt nur nach dem, was fehlt, auf Wunsch auch zu
   verstorbenen Eltern und Großeltern. Nach Krankheiten und Todesursachen wird nicht gefragt. Bis zu 5 Fotos je Person.
@@ -481,9 +492,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Scheidung und Tod ohne Datum** haben eigene Felder. Im Familien-Link hakt der Gast unter „Scheidung“ an, von wem, und unter „Tod“ „Verstorben“;
   bei einer neuen Hochzeit gibt es „Inzwischen geschieden“. Das Ergänzungsformular fragt eigens nach der Scheidung, wenn es nach der Hochzeit nicht fragt.
   Beim Durchsehen steht die Scheidung als eigene Angabe da. Ist unklar, welche Ehe gemeint ist, ist sie nicht vorgewählt.
-- **Name nach der Heirat:** Bei „Hochzeit eintragen“ fragt das Formular, auch das im Familien-Link, für beide nach dem Nachnamen danach, bei schon
+- **Name nach der Hochzeit:** Bei „Hochzeit eintragen“ fragt das Formular, auch das im Familien-Link, für beide nach dem Nachnamen danach, bei schon
   eingetragenen Hochzeiten einmal eigens (nicht bei Männern, nur ohne eingetragenen Namen). Voreingestellt ist „Weiß ich
-  nicht“. Beim Prüfen ist er ein eigener Vorschlag und wird zur Namensänderung mit Anlass Heirat und Datum der Hochzeit.
+  nicht“. Beim Prüfen ist er ein eigener Vorschlag und wird zur Namensänderung mit Anlass Hochzeit und Datum der Hochzeit.
 - **„Da fehlt noch jemand?“** Im selben Formular lassen sich fehlende nächste Verwandte vorschlagen (Geschwister, Kinder,
   Partner, Eltern) mit Namen, Daten, „Woher weißt du das?“ und einem vertraulichen Feld. Neue Personen sind hier nie
   vorgewählt. Die App nennt Personen, die es schon sein könnten, und lässt wählen, wohin die neue gehört.
@@ -496,7 +507,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **GEDCOM-Export** jederzeit (Ausstiegsweg, Weitergabe an andere Programme).
 - **Foto-Import:** Ordner auswählen oder ins Fenster ziehen → Zuordnung über Dateinamen aus den
   WinAhnen-Fotoverknüpfungen → Kontrollliste „Foto → Person“ (ändern, überspringen) → Upload nach Drive.
-  Ohne passenden Fotonamen schlägt die App anhand des Personennamens vor. Einzelne Fotos auch auf der Personenkarte.
+  Ohne passenden Fotonamen schlägt die App anhand des Personennamens vor. Einzelne Fotos auch auf der Personenseite.
   Original bleibt, zusätzlich verkleinerte Fassung (max. 1600 px) für die Anzeige. EXIF-Drehung beachten.
 
 ### Anzeige
@@ -529,7 +540,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 
 ### Vulgoname (Hofname)
 - Eigenes Feld beim Bearbeiten, ordnet die Person einem Hof zu; bei einem unbekannten Namen steht darunter „Legt einen neuen Hof an“. Überall, wo der Name steht, folgt er dem Nachnamen: „Anna Muster vlg. Hofbauer“. Die Suche findet beides.
-- „Alle Personen“ lässt sich auf einen Hof einschränken; von der Personenkarte führt „alle 7 Personen“ dorthin.
+- „Alle Personen“ lässt sich auf einen Hof einschränken; von der Personenseite führt „alle 7 Personen“ dorthin.
 - Hofnamen im Nachnamen („vlg.“, „vulgo“) übernimmt die App beim Umstellen und beim Einlesen von selbst. Steht dahinter noch anderes
   (Zahl, Beistrich, „geb.“), bleibt der Name unverändert. Die Startseite weist einmal darauf hin; die Liste zeigt jede Änderung, jede ist
   einzeln zurücknehmbar. Notizen bleiben unberührt.
@@ -542,13 +553,13 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   den Grund; „Stimmt so“ oder „Ändern“ macht daraus einen Eintrag, „Gehört nicht hierher“ blendet den Vorschlag aus. Lücken bleiben offen.
 - Auch Leute außerhalb des Stammbaums lassen sich eintragen. Umbenennen ändert den Vulgonamen bei allen Personen vom Hof.
 - Löschen kommt in den Papierkorb. Lebensgeschichten wertet die App nicht aus.
-- Die Personenkarte nennt den Hof („Hatte den Hof Lindenhof, 1928 – 1960, von den Eltern übernommen“), Geschätztes mit „vermutlich“. Geändert wird nur auf der
+- Die Personenseite nennt den Hof („Hatte den Hof Lindenhof, 1928 – 1960, von den Eltern übernommen“), Geschätztes mit „vermutlich“. Geändert wird nur auf der
   Seite des Hofs.
 - Bei der Person: Beruf mit „von“ und „bis“, „Vermögen“ als freier Text.
 - Gäste sehen weder Höfe noch Vermögen. Die Datei für andere Programme enthält die Höfe nicht, die Sicherung schon.
 
 ### Namensänderungen
-- Beim Bearbeiten im Abschnitt „Name“ unter dem Geburtsnamen: neuer Nachname, Anlass (Heirat, Scheidung, Adoption, amtliche
+- Beim Bearbeiten im Abschnitt „Name“ unter dem Geburtsnamen: neuer Nachname, Anlass (Hochzeit, Scheidung, Adoption, amtliche
   Änderung, andere Schreibweise oder nicht bekannt), Datum; mehrere möglich. „Weitere Namen“ bleibt für alles Freie.
 - Bei jeder Hochzeit, neu oder schon eingetragen, steht im Fenster „Partnerschaft“ und unter „Leben“ für beide „Wie hieß … danach?“: wie bisher,
   Name des anderen, Doppelname, nicht bekannt oder ein anderer Name zum Eintippen. Vorausgewählt ist nur, was schon eingetragen ist; dort lässt es
@@ -556,12 +567,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Ändert sich das Datum der Hochzeit, zieht das Datum beim Namen mit, außer dort steht ein eigenes. Wird die Heirat entfernt, fragt die App, ob
   auch der Name danach wegsoll; angehakt ist das nicht.
 - Bei mehreren Ehen ordnet die App den Namen über Datum oder Nachnamen des Partners zu. Ist das nicht eindeutig, zeigt sie ihn bei keiner an.
-- Beim Anlass „Heirat“ steht immer „Heirat mit wem?“ mit allen eingetragenen Partnern, bei eingetragener Hochzeit mit Datum. Vorausgewählt wird nur
+- Beim Anlass „Hochzeit“ steht immer „Hochzeit mit wem?“ mit allen eingetragenen Partnern, bei eingetragener Hochzeit mit Datum. Vorausgewählt wird nur
   bei einem neuen Eintrag und genau einem Partner, nicht bei „Nicht verheiratet“. Fehlt bei einem neuen Eintrag die Antwort, fragt die App beim Speichern nach.
   - Fehlt die Hochzeit, wird sie mit demselben Datum eingetragen. Steht sie schon da, kommt ihr Datum zum Namen; fehlt ihr das Datum, bekommt sie das vom Namen.
-  - „Jemand anderes“ öffnet nach dem Speichern „Partner/in hinzufügen“, mit „Ja“ und Datum schon ausgefüllt. „Weiß ich nicht“ trägt nur den Namen ein.
+  - „Jemand anderer“ öffnet nach dem Speichern „Partner/in hinzufügen“, mit „Ja“ und Datum schon ausgefüllt. „Weiß ich nicht“ trägt nur den Namen ein.
   - Gespeichert wird die Antwort nicht eigens; ältere Namen ohne erkennbare Hochzeit stehen als „Nicht zugeordnet“ da.
-- Personenkarte und Familienbuch zeigen „Anna Beispiel, geb. Muster“ und alle Namen der Reihe nach. Im Baum bleibt der
+- Personenseite und Familienbuch zeigen „Anna Beispiel, geb. Muster“ und alle Namen der Reihe nach. Im Baum bleibt der
   Name im Stammbaum groß; Suche und Listen kennen auch die späteren Namen.
 - Der Familien-Link zeigt von Lebenden nur den heutigen Namen, ohne Anlass und Datum; ebenso ohne beides, wenn jemand
   Verstorbener mit jemandem Lebenden verbunden war.
@@ -583,7 +594,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   und Löschen. Namen vergibt der Verwalter selbst, sie bleiben auf seinem Gerät. Nicht Zuordenbares steht unter „Früher“. Ergänzungen und Leseaufträge bleiben unberührt, aufgezeichnet wird weiter.
 
 ### Bei FamilySearch suchen
-- Auf der Personenkarte Verstorbener, nicht für Gäste: öffnet die Suche von FamilySearch in einem neuen Fenster, vorausgefüllt mit
+- Auf der Personenseite Verstorbener, nicht für Gäste: öffnet die Suche von FamilySearch in einem neuen Fenster, vorausgefüllt mit
   erstem Vornamen, Geburtsnamen (ohne Vulgonamen), einem Zeitraum um das Geburtsjahr (sonst Sterbejahr) und „Kärnten, Österreich“ als
   beliebigem Ort. Unscharfe Daten suchen weiter. Dort lässt sich alles ändern.
 - Häkchen „Eltern und Ehepartner mitsuchen“, voreingestellt aus, gemerkt je Gerät: schickt auch Vater, Mutter und den ersten Ehepartner mit,
@@ -647,7 +658,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Fotos in voller Größe legt die App beim Bearbeiter in dessen eigenes Drive. PDF und Ton gehen dort nur bis 2 MB.
 - **„Von diesem Gerät entfernen“** löscht den geöffneten Stammbaum aus dem Browser, aber nur, wenn alles davon in
   Google Drive liegt.
-- Änderungsverlauf („Einstellungen“, je Person auf der Personenkarte): wer hat wann was geändert, mit altem und neuem Wert.
+- Änderungsverlauf („Einstellungen“, je Person auf der Personenseite): wer hat wann was geändert, mit altem und neuem Wert.
   „Zurück zu diesem Stand“ nimmt alles Spätere zurück; auch das steht im Verlauf und ist umkehrbar. Seither
   Hinzugefügtes kommt in den Papierkorb.
 
