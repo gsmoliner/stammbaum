@@ -147,6 +147,8 @@ interface ErgaenzenProps {
   onNeu: (bezug: Bezug) => void;
 }
 
+/** So weit liegt die Mitte der Knöpfe vor dem Rand: 34 hoch, also außen 23; ab 26 kommen die Linien (`LINIEN_RAND`). */
+const AM_RAND = 6;
 const HUELLE = "absolute flex -translate-x-1/2 -translate-y-1/2 gap-2 print:hidden";
 
 /** Stelle vor einem Kästchen: mit `tief` über null auf der Seite der Nachkommen, darunter auf der der Vorfahren. */
@@ -191,10 +193,20 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
   const rand = liegend ? mass.breite / 2 : mass.hoehe / 2;
   // „weitere Vorfahren“ und der Pfeil stehen näher am Kästchen.
   const weiter = kasten.weiter ? (liegend ? 215 : 50) : kasten.mehr.some((m) => m.wer === "eltern") ? 14 : 0;
+  // Im ganzen Stammbaum laufen dicht vor dem Kästchen fremde Linien vorbei, etwa zu den Eltern des Partners. Dort sitzen
+  // die Knöpfe auf dem Rand des Kästchens; liegend auf der Seite, auf der kein Partner anschließt.
+  const amRand = mass !== KASTEN;
+  const darueber = [...eigene.values()].some((z) => z.y < kasten.y);
+  const seite = darueber ? 1 : -1;
+  // Zwischen zwei Partnern bleibt in der Mitte Platz für die Linie und ihr Zeichen.
+  const beidseits = liegend && darueber && [...eigene.values()].some((z) => z.y > kasten.y);
+  const elternlage = !amRand
+    ? ab(richtung, kasten, -(rand + (liegend ? 62 : 25) + weiter))
+    : liegend ? { left: kasten.x, top: kasten.y + seite * (mass.hoehe / 2 + AM_RAND) } : ab(richtung, kasten, -(rand + AM_RAND));
   return (
     <>
       {eltern.length > 0 && (
-        <div className={cn(HUELLE, liegend && "flex-col")} style={ab(richtung, kasten, -(rand + (liegend ? 62 : 25) + weiter))}>
+        <div data-elternknoepfe="" className={cn(HUELLE, liegend && !amRand && "flex-col", amRand && ["*:h-[34px] *:px-2", beidseits ? "gap-10" : "gap-1"])} style={elternlage}>
           {eltern.map((art) => {
             const wer = art === "vater" ? "Vater" : "Mutter";
             return knopf({ person, art }, wer, `${wer} hinzufügen für ${kurzName(person)}`);
@@ -292,9 +304,11 @@ export function Pfeile({ kaesten, frage, onFokus }: { kaesten: Kasten[]; frage?:
 }
 
 /** Im ganzen Stammbaum sind alle zu sehen, dort führt bei der gewählten Person ein Zeichen in der Ecke zu ihrem Zweig. */
-export function Zweigknopf({ kasten: k, person, onFokus }: { kasten: Kasten; person: Person; onFokus: (k: Kasten) => void }) {
+export function Zweigknopf({ kasten: k, person, richtung, onFokus }: { kasten: Kasten; person: Person; richtung: Richtung; onFokus: (k: Kasten) => void }) {
+  // Nie auf der Seite der Vorfahren, dort stehen „+ Vater“ und „+ Mutter“.
+  const oben = richtung === "hoch" ? -1 : 1;
   return (
-    <Eckknopf person={person} titel="Zweig zeigen" x={k.x + KLEINER_KASTEN.breite / 2 - 4} y={k.y + KLEINER_KASTEN.hoehe / 2 - 4} onFokus={() => onFokus(k)}>
+    <Eckknopf person={person} titel="Zweig zeigen" x={k.x + KLEINER_KASTEN.breite / 2 - 4} y={k.y + oben * (KLEINER_KASTEN.hoehe / 2 - 4)} onFokus={() => onFokus(k)}>
       <Network aria-hidden="true" className="size-[17px]" />
     </Eckknopf>
   );
@@ -305,13 +319,12 @@ export function Zweigknopf({ kasten: k, person, onFokus }: { kasten: Kasten; per
  * Einmal je Gerät, bis jemand eine Person anklickt oder den Hinweis schließt. Am PC unten rechts neben der Zoomleiste, am
  * Handy an der Seite der Jüngsten: Bei den Ältesten stehen „Vater hinzufügen“ und „Mutter hinzufügen“.
  */
-export function Anfangshinweis({ schmal, flach, ohneKurze, className }: { schmal?: boolean; flach?: boolean; ohneKurze?: boolean; className?: string }) {
+export function Anfangshinweis({ schmal, flach, className }: { schmal?: boolean; flach?: boolean; className?: string }) {
   const { gast, mitbauen } = useStand();
   const richtung = useRichtung();
   const offen = useHinweisOffen();
   const kurze = useKurzhinweise("baum");
   // Bei wenig Höhe eine Zeile unter dem Bild, darin läge der Hinweis über den Kästchen.
-  if (kurze && ohneKurze) return null;
   if (flach && kurze) return <Kurzhinweise ansicht="baum" einzeilig className={className} />;
   if (kurze) {
     return (
@@ -335,7 +348,7 @@ export function Anfangshinweis({ schmal, flach, ohneKurze, className }: { schmal
       "pointer-events-none absolute flex w-max items-center gap-1 rounded-xl border border-input bg-card py-1 pl-4 shadow-md print:hidden",
       schmal
         ? ["left-1/2 max-w-[calc(100%-1.5rem)] -translate-x-1/2", richtung === "hoch" ? "top-3" : "bottom-15"]
-        : "right-3 bottom-3 max-w-[calc(100%-20.5rem)] leading-snug max-xl:bottom-17 max-xl:max-w-[calc(100%-1.5rem)] flach:right-2 flach:bottom-1.5 flach:max-w-[calc(100%-11rem)] flach:py-0",
+        : "right-3 bottom-3 max-w-[calc(100%-20.5rem)] leading-snug max-xl:bottom-17 max-xl:max-w-[calc(100%-1.5rem)]",
       className,
     )}>
       Person {schmal ? "antippen" : "anklicken"}, um Verwandte hinzuzufügen
@@ -439,13 +452,13 @@ const Musterlinie = ({ art }: { art: Zeichenart }) => (
 
 type Zoom = Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin">;
 
-/** Größer, kleiner, zurück zum Anfang. */
-export function Zoomleiste({ vergroessere, passeEin }: Zoom) {
+/** Größer, kleiner, zurück zum Anfang. `daneben`: als Spalte neben dem Bild, damit niemand darunter liegt. */
+export function Zoomleiste({ vergroessere, passeEin, daneben }: Zoom & { daneben?: boolean }) {
   return (
-    <div className="absolute bottom-3 left-3 flex cursor-default print:hidden overflow-hidden rounded-xl border border-input bg-card shadow-sm">
+    <div className={cn("flex cursor-default overflow-hidden rounded-xl border border-input bg-card shadow-sm print:hidden", daneben ? "shrink-0 flex-col self-end" : "absolute bottom-3 left-3")}>
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Button>
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Button>
-      <Button variant="ghost" className="rounded-none border-l border-border px-4" aria-label="Ansicht zurücksetzen" title="Ansicht zurücksetzen" onClick={passeEin}>
+      <Button variant="ghost" className={cn("rounded-none border-border", daneben ? "border-t px-0" : "border-l px-4")} aria-label="Ansicht zurücksetzen" title="Ansicht zurücksetzen" onClick={passeEin}>
         <RotateCcw aria-hidden="true" />
         <span className="flach:hidden">Ansicht zurücksetzen</span>
       </Button>

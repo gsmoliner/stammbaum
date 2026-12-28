@@ -10,7 +10,7 @@ import { NutzungHinweis } from "@/components/Nutzung";
 import { SuchDialog } from "@/components/PersonenSuche";
 import { Speicherampel, Speicherzeichen } from "@/components/Speicherampel";
 import { VerbesserungVorschlagen } from "@/components/Verbesserung";
-import { Handyweg, Wegleiste } from "@/components/Wegleiste";
+import { Handyweg, Seitenweg, Wegleiste } from "@/components/Wegleiste";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { titelVon } from "@/model/titel";
@@ -40,13 +40,14 @@ export function Rahmen({ children }: { children: ReactNode }) {
     <WegKontext value={weg}>
       <Mitschrift />
       <div className="min-h-dvh lg:grid print:block lg:grid-cols-[min(17rem,22vw)_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-dvh flex-col gap-2 border-r bg-leiste p-3 lg:flex print:hidden">
+        <aside className="sticky top-0 hidden h-dvh flex-col gap-2 border-r bg-leiste p-3 lg:flex flach:gap-1.5 flach:py-2 print:hidden">
           <div className="flex items-center gap-2.5 px-2 pt-1">
             <Logo />
             <p className="min-w-0 font-serif text-xl leading-tight font-semibold wrap-break-word">{titelVon(baum)}</p>
           </div>
           {drive?.geteiltVon && <p className="-mt-2 px-2 leading-snug text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
           <Speicherampel knapp className="shrink-0" />
+          <Seitenweg />
           {/* Die Startseite hat selbst ein Suchfeld. Die Taste Strg+K geht überall, wird aber nirgends genannt. */}
           {(gast || pathname !== "/") && (
             <Button
@@ -81,7 +82,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
             />
             <Speicherzeichen />
           </header>
-          <div className="sticky top-0 z-20 border-b bg-background max-lg:hidden print:hidden"><Wegleiste /></div>
+          <div className="sticky top-0 z-20 bg-background max-lg:hidden print:hidden"><Wegleiste /></div>
           <NeueFassung />
           <NutzungHinweis />
           <Speicherampel nurRot className="m-3 mb-0 lg:hidden print:hidden" />

@@ -448,6 +448,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   „Weiter“ im geführten Anfang bleiben immer sichtbar, über Baum und Schaubildern steht eine Zeile, der Baum beginnt nach Möglichkeit
   ganz sichtbar, Hinweise stehen unter dem Bild oder neben den Knöpfen statt über Personen, beim Bearbeiten ist die ganze Liste
   der Abschnitte zu sehen, und ist etwas nicht in Google Drive gesichert, steht das im Menü in einer Zeile mit Knopf.
+  „Zurück“, „Zuletzt besucht“ und „Stammperson“ stehen dann in der Seitenleiste statt über der Seite, die Zoom-Knöpfe
+  neben dem Baum, der Überblick im ganzen Stammbaum klein in der Ecke (nur, solange nicht alles zu sehen ist), die Kinder
+  in der Familie zu zweit nebeneinander und „Heute in der Familie“ unter der Stammperson.
 
 ### Ohne Internet
 - Je Gerät einschaltbar („Einstellungen“, „Ohne Internet“), Voreinstellung aus. Dann öffnet die App samt Stammbaum und
