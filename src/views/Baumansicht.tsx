@@ -92,7 +92,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
     [sicht, mitteId, mitPartnern, gast, eigene, richtung, uebereinander, aufgeklappt, klappen, mitVorschlag],
   );
   // Über den Rand hinaus Platz, denn „weitere Vorfahren“ steht noch vor dem äußersten Kästchen.
-  const { flaeche, ebene, passeEin, vergroessere, zeige } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, oben: 28, unten: KNOPFREIHE + 16 } : { gemerkt, ...(flach && FLACHER_BAUM) });
+  const { flaeche, ebene, passeEin, vergroessere, zeige, zeigeUeberDetails } = useAusschnitt(bild, vollbild ? { gemerkt, startgroesse: 0.5, rand: 16, oben: 28, unten: KNOPFREIHE + 16 } : { gemerkt, ...(flach && FLACHER_BAUM) });
   // Nach dem Aufklappen rückt die Person in den Blick; muss vor `useGleiten` stehen, das vom neuen Ausschnitt ausgeht.
   const aufgeklappteId = useRef<string>(undefined);
   useLayoutEffect(() => {
@@ -174,12 +174,14 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
                     seite={seiten.get(k.personId)}
                     gewaehlt={!k.fehlt && k.personId === ausgewaehlt.id}
                     vorschlag={k.fehlt && vorschlaege.get(k.personId)?.[k.fehlt]?.[0]}
-                    onKlick={() =>
-                      eigene?.has(k.personId) && !mitbauen!.weiter && !k.fehlt ? mitbauen!.zeige(k.personId)
-                        : k.fehlt
-                        ? (vorschlaege.get(k.personId)?.[k.fehlt] ? setzePruefe : hinzu)({ person: baum.personen[k.personId]!, art: k.fehlt })
-                        : (setzeGewaehltId(k.personId), setzeMitDetails(true), hinweisErledigt())
-                    }
+                    onKlick={() => {
+                      if (eigene?.has(k.personId) && !mitbauen!.weiter && !k.fehlt) return mitbauen!.zeige(k.personId);
+                      if (k.fehlt) return (vorschlaege.get(k.personId)?.[k.fehlt] ? setzePruefe : hinzu)({ person: baum.personen[k.personId]!, art: k.fehlt });
+                      setzeGewaehltId(k.personId);
+                      setzeMitDetails(true);
+                      hinweisErledigt();
+                      if (vollbild) zeigeUeberDetails(k, KASTEN.hoehe);
+                    }}
                     onFokus={() => zeige(k)}
                   />
                 ))}
