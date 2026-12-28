@@ -70,7 +70,10 @@ export function Familienansicht({ person, vorigeId }: Props) {
   const geschwister = geschwisterVon(sicht, gezeigt);
   const familien = familienVon(baum, person);
   // Die jetzige oder letzte Ehe offen, die anderen zum Aufklappen.
-  const offen = familien.findLast((f) => !ereignis(f, "scheidung")) ?? familien.at(-1);
+  const ungeschieden = familien.findLast((f) => !ereignis(f, "scheidung"));
+  const ungeschiedenMit = ungeschieden && partnerIn(baum, ungeschieden, person);
+  // Nach einer Scheidung rückt keine frühere, durch Tod beendete Ehe nach vorn, sonst wäre das eben Eingetragene verschwunden.
+  const offen = ungeschiedenMit && istVerstorben(ungeschiedenMit) ? familien.at(-1) : (ungeschieden ?? familien.at(-1));
   const weitere = familien.filter((f) => f !== offen);
 
   // Gäste kommen sonst nur über die Eltern dorthin; die sind oft gerade die Lücke.
