@@ -101,6 +101,15 @@ export function paarname(baum: Stammbaum, familieId: string): string {
   return familie ? partnerIds(familie).flatMap((id) => (baum.personen[id] ? kurzName(baum.personen[id]) : [])).join(" und ") : "";
 }
 
+export const PARTNERWORT = "Partner/in";
+
+/** Beschriftung zum Hinzufügen: Wo schon jemand steht, ist es eine weitere Partnerschaft. */
+export const partnerwort = (baum: Stammbaum, person: Person): string =>
+  familienVon(baum, person).some((f) => partnerIn(baum, f, person)) ? "Weiterer Partner" : PARTNERWORT;
+
+/** Jemand hat „Nicht verheiratet“ gewählt; ohne diese Angabe ist nur nichts eingetragen. */
+export const istUnverheiratet = (familie: Familie): boolean => !!familie.unverheiratet && !ereignis(familie, "heirat") && !ereignis(familie, "scheidung");
+
 /** „paar“: Mehr ist über die beiden nicht zu sagen, etwa weil Gäste von Lebenden keine Heirat sehen. */
 export type Paarart = "ehe" | "partner" | "getrennt" | "paar";
 

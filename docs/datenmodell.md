@@ -148,7 +148,7 @@ Picker gewählt).
 ## stammbaum.json
 ```ts
 interface Stammbaum {
-  schemaVersion: 11;                        // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen · 6 seit 0.46.0: offene Fragen · 7 seit 0.61.0: Kirchenbuch · 8 seit 0.71.0: Vulgoname · 9 seit 0.73.0: Höfe · 10 seit 0.86.0: Hobby · 11 seit 0.87.0: Art der Elternschaft
+  schemaVersion: 12;                        // 2 seit 0.17.0: Verlauf · 3 seit 0.18.0: Dokumente · 4 seit 0.24.0: Vertrauliches · 5 seit 0.30.0: Namen · 6 seit 0.46.0: offene Fragen · 7 seit 0.61.0: Kirchenbuch · 8 seit 0.71.0: Vulgoname · 9 seit 0.73.0: Höfe · 10 seit 0.86.0: Hobby · 11 seit 0.87.0: Art der Elternschaft · 12 seit 0.108.0: Nicht verheiratet
   meta: { titel: string; stammpersonId?: string; erstellt: string; geaendert: string };
   personen: Record<string, Person>;
   familien: Record<string, Familie>;
@@ -206,6 +206,7 @@ interface Familie extends Basis {
   partner1Id?: string; partner2Id?: string;
   kinderIds: string[];                          // Reihenfolge = Geburtsreihenfolge
   ereignisse: Ereignis[];                       // Heirat, Scheidung
+  unverheiratet?: true;                         // ausdrücklich nicht verheiratet; fehlt = nichts gesagt, eine Heirat geht vor
   notiz?: string;
 }
 
@@ -303,6 +304,7 @@ Umgesetzt in `src/drive/abgleich.ts` und `src/model/zusammenfuehren.ts`. Als Ver
 | `_VERTRAULICH` (nur in Sicherungen) | `vertraulich` |
 | `_BERUF_VON`, `_BERUF_BIS` | `berufVon`, `berufBis` |
 | `_HOBBY` | `hobby` |
+| `_UNVERHEIRATET Y` (bei `FAM`) | `unverheiratet` |
 | `OCCU` mit einer Zeile „Hobby - …“ (WinAhnen) | `beruf` und `hobby`, als eigener Eintrag im Verlauf |
 | `_VERMOEGEN` (nur in Sicherungen) | `vermoegen` |
 | `_KIRCHENBUCH` mit `TITL` | `kirchenbuch[]` |

@@ -116,10 +116,11 @@ export function Familienansicht({ person, vorigeId }: Props) {
       {schmal ? (
         <>
           <h1 className="sr-only">Stammbaum von {kurzName(person)}</h1>
-          <Baumumschalter aktiv="familie" personId={person.id} className="mb-3" />
+          {/* Rollt nicht weg, sonst findet man am Ende einer großen Familie nicht zurück. */}
+          <div className="sticky top-(--kopfzeile) z-10 -mx-3 -mt-3 mb-1 bg-baumflaeche px-3 py-2"><Baumumschalter aktiv="familie" personId={person.id} /></div>
         </>
       ) : (
-        <div className="mb-5 flach:mb-3"><Baumleiste aktiv="familie" person={person}><Elternwahl leiste /></Baumleiste></div>
+        <div className="sticky top-[calc(var(--wegleiste)+1px)] z-10 -mx-4 -mt-4 mb-2 bg-baumflaeche px-4 py-3 xl:-mx-5 xl:-mt-5 xl:px-5 flach:-mx-3 flach:-mt-2 flach:mb-1 flach:px-3 flach:py-2 print:static"><Baumleiste aktiv="familie" person={person}><Elternwahl leiste /></Baumleiste></div>
       )}
       <Kurzhinweise ansicht="familie" className="mx-auto mb-4 max-w-xl" />
       <Wegzeile />
@@ -211,6 +212,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
               </Klappe>
             );
           })}
+          {!nurLesen && familien.some((f) => partnerIn(baum, f, person)) && <div className="mt-3"><Ergaenzen art="weiterer" onKlick={() => hinzu({ person, art: "partner" })} /></div>}
           {schmal && betroffen && <Elternwahl className="mt-3" />}
           {/* Am Handy ganz unten, damit die Linie zum Partner nicht unterbrochen ist. */}
           {schmal && geschwisterfeld && <div className="mt-3">{geschwisterfeld}</div>}
@@ -352,14 +354,14 @@ function Elternkarte({ person, wort, markiert }: { person: Person; wort?: string
 }
 
 /** Leeres Feld wie bei fehlenden Eltern, nur flacher. */
-const Ergaenzen = ({ art, onKlick }: { art: "partner" | "kind" | "geschwister"; onKlick: () => void }) => (
+const Ergaenzen = ({ art, onKlick }: { art: "partner" | "weiterer" | "kind" | "geschwister"; onKlick: () => void }) => (
   <button
     type="button"
     onClick={onKlick}
     className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-1 rounded-xl border-2 border-dashed border-baumlinie px-2 py-1 text-center leading-tight outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring"
   >
     <Plus aria-hidden="true" className="size-5 shrink-0" />
-    {{ kind: "Kind", partner: "Partner/in", geschwister: "Geschwister" }[art]} hinzufügen
+    {{ kind: "Kind", partner: "Partner/in", weiterer: "Weiteren Partner", geschwister: "Geschwister" }[art]} hinzufügen
   </button>
 );
 

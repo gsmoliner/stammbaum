@@ -72,6 +72,7 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
 
   const zeige = (feld: string, wert: unknown): string => {
     if (feld === "verborgen") return wert ? "ausgeblendet" : "sichtbar";
+    if (feld === "unverheiratet") return wert ? "ja" : "keine Angabe";
     if (wert === undefined || wert === "") return "keine Angabe";
     if (feld === "datum") return zeigeDatum(wert as Datum);
     if (feld === "geschlecht") return { m: "männlich", w: "weiblich", u: "unbekannt" }[wert as "m" | "w" | "u"];

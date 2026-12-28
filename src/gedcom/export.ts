@@ -1,6 +1,6 @@
 import { datumAusGedcom, datumNachGedcom } from "@/gedcom/datum";
 import { maskiere, schreibeZeile } from "@/gedcom/zeilen";
-import { alleKinderVon, partnerIds } from "@/model/abfragen";
+import { alleKinderVon, istUnverheiratet, partnerIds } from "@/model/abfragen";
 import { titelVon } from "@/model/titel";
 import type { Datum, Elternart, Ereignis, EreignisArt, Familie, Person, Stammbaum } from "@/model/typen";
 
@@ -144,6 +144,7 @@ export function exportiereGedcom(baum: Stammbaum, version: string): string {
       if (f.partner2Id) z(2, "_MREL", art(f.partner2Id));
     }
     f.ereignisse.forEach(ereignis);
+    if (istUnverheiratet(f)) z(1, "_UNVERHEIRATET", "Y");
     feld(1, "NOTE", f.notiz);
   };
 

@@ -500,23 +500,26 @@ test("Richtung: vier Möglichkeiten, gemerkt je Gerät, auch im ganzen Stammbaum
   await expect(wahl).toHaveValue("runter");
 });
 
-test("PC: Kopfzeile in einer Zeile, Zeichenerklärung klappt auf und bleibt gemerkt, Ausgangsperson gefüllt", async ({ page, isMobile }) => {
+test("PC: Kopfzeile in einer Zeile, Zeichenerklärung klappt auf und bleibt gemerkt, ausgewählte Person gefüllt", async ({ page, isMobile }) => {
   test.skip(isMobile, "am Handy steht sie in den Einstellungen");
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto("./#/baum/alle?person=p_peter");
   const main = page.getByRole("main");
-  await expect(main.getByTitle(/^von Peter Muster aus/)).toBeVisible();
+  await expect(main.getByTitle(/^Ausgewählt Peter Muster/)).toBeVisible();
   const oben = async (art: "link" | "button", name: string) => (await main.getByRole(art, { name, exact: true }).boundingBox())!.y;
   const knopf = main.getByRole("button", { name: "Zeichenerklärung" });
   expect(Math.abs((await oben("link", "Ganzer Stammbaum")) - (await oben("button", "Zeichenerklärung")))).toBeLessThan(10);
   const legende = main.getByRole("list", { name: "Zeichenerklärung" });
   await expect(legende).toBeHidden();
   await knopf.click();
+  // Im ganzen Stammbaum gehen die Farben immer von der Stammperson aus.
+  await expect(legende).toContainText("Von Friedrich Muster aus:");
+  await expect(legende).toContainText("Stammperson");
   await expect(legende).toContainText("alle anderen");
   await pruefeLesbarkeit(page);
   const grund = (id: string) => page.locator(`[data-person^="${id}"]`).first().evaluate((e) => getComputedStyle(e).backgroundColor);
   expect(await grund("p_peter")).not.toBe(await grund("p_friedrich"));
-  // Im Baum ist sie ebenso offen, und die Farben gehen von derselben Person aus.
+  // Im Baum ist sie ebenso offen, dort steht die ausgewählte Person in der Mitte.
   await main.getByRole("link", { name: "Baum", exact: true }).click();
   await expect(legende).toContainText("Von Peter Muster aus:");
   await page.reload();
@@ -568,10 +571,55 @@ test("PC: Der grüne Name steht in allen drei Ansichten an derselben Stelle, wir
     expect((await ansicht.boundingBox())!.height).toBeLessThan(40);
   }
   expect(Math.max(...links) - Math.min(...links)).toBeLessThan(1);
-  await expect(main.getByTitle("von Peter Muster aus · 31 Personen")).toContainText("31 Personen");
+  await expect(main.getByTitle("Ausgewählt Peter Muster · 31 Personen")).toContainText("31 Personen");
   await page.evaluate(() => localStorage.setItem("anzeige", JSON.stringify({ groesse: "normal", fassung: 2 })));
   await page.reload();
   expect((await ansicht.boundingBox())!.height).toBeGreaterThan(44);
+});
+
+test("Ausgewählt ist eine Person, und sie geht beim Wechsel der Ansicht mit", async ({ page }) => {
+  await page.goto("./#/baum/alle");
+  const ansicht = page.getByRole("navigation", { name: "Ansicht" });
+  const kasten = (id: string) => page.locator(`[data-person^="${id}"]`).first();
+  // Zu Beginn die Stammperson, mit Stern.
+  const auswahl = page.locator("[data-auswahl]").filter({ visible: true });
+  await expect(auswahl).toContainText(/^Stammperson Friedrich Muster/);
+  await expect(kasten("p_friedrich")).toContainText(", Stammperson");
+  const lage = async () => (await kasten("p_friedrich").boundingBox())!;
+  await kasten("p_karl").focus();
+  const vorher = await lage();
+  await kasten("p_karl").press("Enter");
+  await expect(page.getByRole("complementary", { name: "Details zu Karl Muster" })).toBeVisible();
+  // Nur die Hervorhebung wandert, das Bild bleibt stehen; Schließen ändert nichts an der Auswahl.
+  expect(Math.abs((await lage()).x - vorher.x)).toBeLessThan(2);
+  await page.getByRole("button", { name: "Details schließen" }).click();
+  await expect(auswahl).toContainText(/^Ausgewählt Karl Muster/);
+  await pruefeLesbarkeit(page);
+  await ansicht.getByRole("link", { name: "Familie", exact: true }).click();
+  await expect(page).toHaveURL(/baum\/p_karl/);
+  // Der Umschalter rollt nicht weg.
+  await page.addStyleTag({ content: "main { padding-bottom: 60rem }" });
+  await expect.poll(() => page.evaluate(() => (window.scrollTo(0, 400), window.scrollY))).toBeGreaterThan(300);
+  await expect(ansicht.getByRole("link", { name: "Ganzer Stammbaum" })).toBeInViewport({ ratio: 1 });
+  await ansicht.getByRole("link", { name: "Ganzer Stammbaum" }).click();
+  await expect(auswahl).toContainText(/^Ausgewählt Karl Muster/);
+});
+
+test("„Weiterer Partner“ in Familie und bei den Details im Baum", async ({ page }) => {
+  await page.goto("./#/baum/alle?person=p_friedrich");
+  await page.locator('[data-person^="p_friedrich"]').first().press("Enter");
+  await page.getByRole("complementary", { name: /^Details/ }).getByRole("button", { name: "Weiterer Partner" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("navigation", { name: "Ansicht" }).getByRole("link", { name: "Familie", exact: true }).click();
+  await page.getByRole("button", { name: "Weiteren Partner hinzufügen" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Vorname").fill("Emma");
+  await dialog.getByLabel("Nachname").fill("Beispiel");
+  await dialog.getByRole("radio", { name: "Nein", exact: true }).check();
+  await dialog.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(page.getByText("nicht verheiratet").filter({ visible: true }).first()).toBeVisible();
+  await pruefeLesbarkeit(page);
 });
 
 test("Bearbeiten: Uhrzeit, Alter und Telefon", async ({ page }) => {
@@ -1233,9 +1281,9 @@ test("Handy: zum ganzen Stammbaum aus der Familie und über „Mehr“, von dort
   // Ohne Rollen ganz zu sehen.
   await expect(bild).toBeInViewport({ ratio: 0.95 });
   await pruefeLesbarkeit(page);
-  // Fast der ganze Schirm, und die Person, von der man kommt, steht frei darin.
+  // Bis auf Umschalter, Name und Reiter der ganze Schirm, und die Person, von der man kommt, steht frei darin.
   const [flaeche, person] = [(await bild.boundingBox())!, (await bild.locator('[data-person="p_friedrich"]').boundingBox())!];
-  expect(flaeche.height).toBeGreaterThan(page.viewportSize()!.height * 0.75);
+  expect(flaeche.height).toBeGreaterThan(page.viewportSize()!.height * 0.7);
   expect(person.x).toBeGreaterThanOrEqual(0);
   expect(person.x + person.width).toBeLessThanOrEqual(flaeche.width);
   expect(person.y).toBeGreaterThan(flaeche.y);

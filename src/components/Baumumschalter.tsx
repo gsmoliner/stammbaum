@@ -5,7 +5,7 @@ import { merkeBaumreiter } from "@/lib/baumreiter";
 import { useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 
-/** Über dem Stammbaum. Beim Wechseln bleibt dieselbe Person in der Mitte. */
+/** Über dem Stammbaum. Die ausgewählte Person geht beim Wechseln mit. */
 export function Baumumschalter({ aktiv, personId, className }: { aktiv: Baumform | "ganz"; personId: string; className?: string }) {
   const schmal = useSchmal();
   // Zwischen Baum und Familie entscheidet am PC die gewählte Form, am Handy der Reiter.

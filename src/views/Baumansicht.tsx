@@ -74,7 +74,9 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
   // Der Schalter steht nur am PC.
   const mitPartnern = vollbild || partnerAn;
   const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}`);
-  const [gewaehltId, setzeGewaehltId] = useGemerkt<string | undefined>("gewaehlt", vollbild ? undefined : mitteId);
+  // Ausgewählt ist immer jemand; die Details dazu lassen sich schließen, ohne dass die Auswahl springt.
+  const [gewaehltId, setzeGewaehltId] = useGemerkt("gewaehlt", mitteId);
+  const [mitDetails, setzeMitDetails] = useGemerkt("details", !vollbild);
   const [neu, setzeNeu] = useState<Bezug>();
   const [pruefe, setzePruefe] = useState<Bezug & { art: Elternrolle }>();
   const vorschlaege = useLueckenvorschlaege();
@@ -102,7 +104,9 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
     setzeAufgeklappt([]);
     passeEin();
   };
-  const gewaehlt = gewaehltId ? baum.personen[gewaehltId] : undefined;
+  const ausgewaehlt = baum.personen[gewaehltId] ?? mitte;
+  const gewaehlt = mitDetails ? ausgewaehlt : undefined;
+  const stammId = startpersonId(baum);
 
   // Hier sind nur die nächsten Verwandten zu sehen, darum rückt die gesuchte Person in die Mitte.
   const suche = (p: Person) => (p.id === mitteId ? zuruecksetzen() : void navigiere(`/baum/${p.id}${frage}`));
@@ -111,7 +115,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
     <div className={vollbild ? VOLLBILD : PC.aussen}>
       <div className={cn("flex min-w-0 flex-1 flex-col", !vollbild && PC.spalte)}>
         {vollbild ? (
-          <Baumkopf aktiv="baum" personId={mitteId} titel={`Stammbaum von ${kurzName(mitte)}`} onSuche={suche}>
+          <Baumkopf aktiv="baum" person={ausgewaehlt} titel={`Stammbaum von ${kurzName(mitte)}`} onSuche={suche}>
             <Richtungswahl />
             <Elternwahl />
             <Legende person={mitte} seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />
@@ -119,7 +123,8 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
         ) : (
           <Baumleiste
             aktiv="baum"
-            person={mitte}
+            person={ausgewaehlt}
+            mitte={mitte}
             className={PC.leiste}
             erklaerung={<Legende person={mitte} seiten={seiten} bild={bild} baum={baum} />}
           >
@@ -160,14 +165,14 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
                     person={baum.personen[k.personId]!}
                     offen={eigene?.has(k.personId) ? mitbauen!.marke(k.personId) : undefined}
                     seite={seiten.get(k.personId)}
-                    istMitte={!k.fehlt && k.personId === mitteId}
-                    gewaehlt={!k.fehlt && k.personId === gewaehltId}
+                    stamm={!k.fehlt && k.personId === stammId}
+                    gewaehlt={!k.fehlt && k.personId === ausgewaehlt.id}
                     vorschlag={k.fehlt && vorschlaege.get(k.personId)?.[k.fehlt]?.[0]}
                     onKlick={() =>
                       eigene?.has(k.personId) && !mitbauen!.weiter && !k.fehlt ? mitbauen!.zeige(k.personId)
                         : k.fehlt
                         ? (vorschlaege.get(k.personId)?.[k.fehlt] ? setzePruefe : hinzu)({ person: baum.personen[k.personId]!, art: k.fehlt })
-                        : (setzeGewaehltId(k.personId), hinweisErledigt())
+                        : (setzeGewaehltId(k.personId), setzeMitDetails(true), hinweisErledigt())
                     }
                     onFokus={() => zeige(k)}
                   />
@@ -204,7 +209,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
           istMitte={gewaehlt.id === mitteId}
           onNeu={hinzu}
           frage={frage}
-          onZu={() => setzeGewaehltId(undefined)}
+          onZu={() => setzeMitDetails(false)}
         />
       )}
       {pruefe && <VorschlagDialog person={pruefe.person} rolle={pruefe.art} onZu={() => setzePruefe(undefined)} onSelbst={() => setzeNeu(pruefe)} />}

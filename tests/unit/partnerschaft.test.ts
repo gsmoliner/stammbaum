@@ -1,11 +1,16 @@
 import { describe, expect, test } from "vitest";
+import { exportiereGedcom } from "@/gedcom/export";
+import { importiereGedcom } from "@/gedcom/import";
 import { ereignis } from "@/model/abfragen";
+import { auszug } from "@/model/auszug";
 import { aendereFamilie, neuePerson, speicherePerson, verknuepfe } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { fragenNachHeirat, selbstGetippt } from "@/model/ehename";
 import { leererStammbaum } from "@/model/leer";
+import { migriere } from "@/model/migration";
 import { nameMitGeburtsname } from "@/model/namen";
-import { aendertEtwas, ehenamenVon, fielenWeg, liesPartnerschaft, nurGeaenderteNamen, setzePartnerschaft, wahlenNachScheidung, type Partnerschaft } from "@/model/partnerschaft";
+import { aendertEtwas, ehenamenVon, fielenWeg, liesPartnerschaft, meldungZu, nurGeaenderteNamen, setzePartnerschaft, wahlenNachScheidung, type Partnerschaft } from "@/model/partnerschaft";
+import { fuehreZusammen } from "@/model/zusammenfuehren";
 import type { Ereignis, Familie, Namensaenderung, Stammbaum } from "@/model/typen";
 
 const wer = { von: "test", zeit: "2026-12-28T10:00:00Z" };
@@ -38,12 +43,46 @@ test("Leere Felder löschen die Heirat nicht, „Nicht verheiratet“ schon", ()
 
 test("Ohne Änderung bleibt der Stammbaum derselbe, Übriges und andere Angaben bleiben", () => {
   expect(setze(paar, {})).toBe(paar);
-  expect(setze(paar, { stand: "unverheiratet" })).toBe(paar);
   const b = mit({ id: "h", art: "heirat", notiz: "In der Kapelle" }, { id: "s", art: "sonstiges", notiz: "Verlobung" });
   expect(aendertEtwas(b, familie(b), liesPartnerschaft(b, familie(b)))).toBe(false);
   expect(familie(setze(b, { stand: "geschieden", scheidung: { datum: "1990", ort: "" } })).ereignisse).toMatchObject([
     { id: "h", notiz: "In der Kapelle" }, { art: "scheidung", datum: { text: "1990" } }, { id: "s", notiz: "Verlobung" },
   ]);
+});
+
+test("„Nicht verheiratet“ bleibt gespeichert, bis eine Heirat dazukommt", () => {
+  const b = setze(paar, { stand: "unverheiratet" });
+  expect(familie(b).unverheiratet).toBe(true);
+  expect(meldungZu(paar, familie(paar), { ...liesPartnerschaft(paar, familie(paar)), stand: "unverheiratet" })).toBe("Als nicht verheiratet eingetragen");
+  expect(liesPartnerschaft(b, familie(b)).stand).toBe("unverheiratet");
+  expect(setze(b, {})).toBe(b);
+  // Eine geänderte Notiz lässt die Angabe stehen, eine Heirat nicht.
+  expect(familie(aendereFamilie(b, familie(b).id, { ereignisse: [], notiz: "Nachbarn", kinderIds: [], entfernt: [] }, wer)).unverheiratet).toBe(true);
+  const verheiratet = setze(b, { stand: "verheiratet" });
+  expect(familie(verheiratet).unverheiratet).toBeUndefined();
+  expect(familie(setze(verheiratet, { stand: "unverheiratet" }))).toMatchObject({ ereignisse: [], unverheiratet: true });
+});
+
+test("„Nicht verheiratet“ übersteht Ausgabe und Einlesen, Gäste sehen es nur bei Verstorbenen", () => {
+  const b = setze(paar, { stand: "unverheiratet" });
+  const datei = exportiereGedcom(b, "0");
+  const { baum, hinweise } = importiereGedcom(datei, wer);
+  expect(hinweise).toEqual([]);
+  expect(familie(baum).unverheiratet).toBe(true);
+  expect(exportiereGedcom({ ...baum, meta: b.meta }, "0")).toBe(datei);
+  expect(familie(auszug(b, new Set(), 2026)).unverheiratet).toBeUndefined();
+  const tot = [hanna.id, paul.id].reduce((s, id) => speicherePerson(s, { ...s.personen[id]!, ereignisse: [{ id: `t${id}`, art: "tod" }] }, wer), b);
+  expect(familie(auszug(tot, new Set(), 2026)).unverheiratet).toBe(true);
+});
+
+test("Ein Stammbaum mit altem Aufbau bleibt beim Umstellen, wie er ist", () => {
+  expect(migriere({ ...paar, schemaVersion: 11 })).toEqual(paar);
+});
+
+test("Haben zwei zugleich „Nicht verheiratet“ und eine Heirat eingetragen, gilt die Heirat", () => {
+  const { baum, streit } = fuehreZusammen(paar, setze(paar, { stand: "unverheiratet" }), setze(paar, { stand: "verheiratet" }), wer);
+  expect(streit).toEqual([]);
+  expect(liesPartnerschaft(baum, familie(baum)).stand).toBe("verheiratet");
 });
 
 test("Namen nach Heirat und Scheidung nur auf Wunsch", () => {

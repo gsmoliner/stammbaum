@@ -406,7 +406,7 @@ function Vorschau({ baum, ichId }: { baum: Stammbaum; ichId: string }) {
       <div ref={ebene} className="absolute top-0 left-0 origin-top-left">
         <Linien bild={bild} />
         {bild.kaesten.map((k) => (
-          <Kaestchen key={k.schluessel} klein={klein} ohneWohnort kasten={k} person={baum.personen[k.personId]!} seite={seiten.get(k.personId)} istMitte={k.personId === ichId} gewaehlt={false} onKlick={nichts} onFokus={nichts} />
+          <Kaestchen key={k.schluessel} klein={klein} ohneWohnort kasten={k} person={baum.personen[k.personId]!} seite={seiten.get(k.personId)} gewaehlt={k.personId === ichId} onKlick={nichts} onFokus={nichts} />
         ))}
       </div>
     </div>

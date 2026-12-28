@@ -346,6 +346,8 @@ class Leser {
         else this.setzePartner(familie, person, e.tag, name);
       } else if (e.tag === "NOTE") {
         notizen.push(this.notiztext(e));
+      } else if (e.tag === "_UNVERHEIRATET" && klartext(e) === "Y") {
+        familie.unverheiratet = true;
       } else if (e.tag in EREIGNISSE || e.tag in SONSTIGE) {
         const ereignis = this.liesEreignis(e, EREIGNISSE[e.tag] ?? "sonstiges", undefined, reste);
         if (ereignis) familie.ereignisse.push(ereignis);

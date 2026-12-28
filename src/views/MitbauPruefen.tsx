@@ -322,7 +322,7 @@ function KleinerBaum({ baum, neue, punkte }: { baum: Stammbaum; neue: ReadonlyMa
             <Linien bild={bild} />
             {bild.kaesten.map((k) => (
               <Kaestchen
-                key={k.schluessel} klein ohneWohnort kasten={k} person={teil.personen[k.personId]!} istMitte={false} gewaehlt={false} neu={neue.has(k.personId)}
+                key={k.schluessel} klein ohneWohnort kasten={k} person={teil.personen[k.personId]!} gewaehlt={false} neu={neue.has(k.personId)}
                 onKlick={() => zeige(k.personId)} onFokus={() => {}}
               />
             ))}

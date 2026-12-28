@@ -146,6 +146,7 @@ export function auszug(ganzer: Stammbaum, geschichten: ReadonlySet<string>, jahr
         partner1Id: f.partner1Id,
         partner2Id: f.partner2Id,
         kinderIds: f.kinderIds,
+        unverheiratet: paar.some((id) => lebend.has(id)) ? undefined : f.unverheiratet,
         ereignisse: !paar.some((id) => lebend.has(id)) ? ereignisse(f.ereignisse)
           // Eine Hochzeit verrät etwas über beide.
           : paar.some((id) => baum.personen[id] && stufeFuer(baum.personen[id], regeln, jahr) === "name") ? []

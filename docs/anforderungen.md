@@ -155,8 +155,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Unscharfe Daten** frei eingeben: „1922“, „4.5.1922“, „um 1900“, „vor 1750“, „zwischen 1800 und 1810“,
   Freitext. Die App erkennt das Format und zeigt, wie sie es verstanden hat.
 - Orte mit Vorschlägen aus bereits verwendeten Orten.
+- **Weiterer Partner:** Hat jemand schon einen Partner, heißt derselbe Knopf überall „Weiterer Partner“: Personenkarte, Bearbeiten, Familienansicht und
+  Details im Baum.
 - **Fenster „Partnerschaft“:** „Verheiratet“, „Geschieden“, „Nicht verheiratet“, darunter nur die passenden Felder, alle freiwillig. Es öffnet sich über die
-  Ringe (Baum, ganzer Stammbaum, Lebensweg auf der Personenseite) und die Zeile „geheiratet …“ bzw. „keine Heirat eingetragen“. Die Wahl gilt auch ohne
+  Ringe (Baum, ganzer Stammbaum, Lebensweg auf der Personenseite) und die Zeile „geheiratet …“ bzw. „keine Heirat eingetragen“. „Nicht verheiratet“ bleibt gespeichert und steht dann dort, auch
+  nach „Verheiratet? Nein“ beim Hinzufügen; eine später eingetragene Heirat geht vor. Gäste sehen es nur bei Verstorbenen. Die Wahl gilt auch ohne
   Datum und Ort. Bevor eine Heirat oder Scheidung wegfällt, fragt die App nach. Nach dem Namen fragt sie bei jeder Heirat, nach der Scheidung nur bei
   Personen, die mit der Heirat einen anderen Namen bekommen haben. Gäste können nichts ändern.
 - Familie: Jeder Knopf öffnet nur sein Thema: „Notiz“, „Kinder ordnen“ bzw. „Geschwister ordnen“, „Art der Elternschaft“. „Falsch zugeordnet?“ steht klein
@@ -187,15 +190,19 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   zur Personenkarte.
 - **Am Computer** schaltet man über dem Bild zwischen „Baum“, „Familie“ (wie am Handy, Geschwister rechts neben der Person) und
   „Ganzer Stammbaum“ um. Voreingestellt ist „Baum“, jedes Gerät merkt sich die letzte Wahl. Alles steht in einer Zeile:
-  Umschalter, „von [Name]“ (grün hinterlegt, in allen drei Ansichten an derselben Stelle; im ganzen Stammbaum dahinter die Anzahl der
-  Personen; wird es eng, nur der erste Vorname), Suche, Richtung, Drucken bzw. Poster, Zeichenerklärung. Bei wenig Platz werden Richtung, Drucken und Zeichenerklärung zu
+  Umschalter, „Ausgewählt [Name]“ bzw. „Stammperson [Name]“ mit Stern (grün hinterlegt, in allen drei Ansichten an derselben Stelle; im ganzen Stammbaum
+  dahinter die Anzahl der Personen; wird es eng, nur der erste Vorname ohne das Wort davor), Suche, Richtung, Drucken bzw. Poster, Zeichenerklärung. Bei wenig Platz werden Richtung, Drucken und Zeichenerklärung zu
   Symbolen, sehr schmal wird es zweizeilig.
+- **Eine ausgewählte Person** gilt in allen drei Ansichten und geht beim Umschalten mit. Zu Beginn ist es die Stammperson. Ein Klick wählt aus und
+  öffnet die Details; schließt man sie, bleibt die Auswahl. Im ganzen Stammbaum bleibt das Bild dabei stehen.
+- **Umschalter** immer sichtbar: Auch in der Familienansicht rollt er nicht weg. Am Handy steht über Baum und ganzem Stammbaum darunter eine Zeile mit der
+  ausgewählten Person.
 - **Durchwandern** in der Familienansicht: ↑ bei Eltern, die selbst Eltern haben, ↓ bei Kindern und Geschwistern, die Kinder
   haben; ohne Pfeil endet der Zweig. Darüber der Weg mit Vornamen, ein Tipp springt zurück. „Ganz zurück“ und „Ganz nach vorn“
   führen zur entferntesten Generation und zum frühesten bzw. spätesten Geborenen; bei mehreren wählt man aus einer Liste. Kein
   Wischen, weil das beim Blättern aus Versehen geschieht.
-- Seite des Vaters mit ockerfarbenem Rand links, Seite der Mutter mit violettem Rand rechts, von der Person in der Mitte
-  aus; mit Legende. Wer über beide Seiten verwandt ist (Geschwister, gemeinsame Vorfahren der Eltern und deren Nachkommen),
+- Seite des Vaters mit ockerfarbenem Rand links, Seite der Mutter mit violettem Rand rechts, im Baum von der Person in der Mitte
+  aus, im ganzen Stammbaum immer von der Stammperson; mit Legende, die sie nennt. Wer über beide Seiten verwandt ist (Geschwister, gemeinsame Vorfahren der Eltern und deren Nachkommen),
   hat links und rechts einen petrolfarbenen Rand. Ohne Rand bleiben Angeheiratete, die Person selbst und ihre
   Nachkommen. Im ganzen Stammbaum auch im Überblick, dort ist Grau in der Legende erklärt.
 - Im Kästchen: Name, Geburtsjahr mit Alter („* 1958 · 68 Jahre“) oder Todesjahr mit erreichtem Alter („* 1923 · † 1994,
@@ -206,8 +213,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Ein Klick auf das Zeichen öffnet bei jedem Paar das Fenster „Partnerschaft“.
 - **Zeichenerklärung** am Computer auf Knopfdruck unter der Kopfzeile, zu Beginn geschlossen, je Gerät gemerkt; auf dem
   Ausdruck steht sie immer.
-- **Die Person, von der die Farben ausgehen,** hat als einzige ein gefülltes Kästchen in der Hauptfarbe, ebenso ihr Name in
-  der Kopfzeile bzw. Zeichenerklärung; im Überblick ist sie größer gezeichnet.
+- **Die ausgewählte Person** hat als einzige ein gefülltes Kästchen in der Hauptfarbe, ebenso ihr Name in der Kopfzeile; im Überblick ist sie größer
+  gezeichnet. Die Stammperson trägt einen Stern.
 - Gäste im Familien-Link: Von Lebenden erscheinen weder Wohnort noch Alter (Alter nur, wenn der Link Lebensdaten zeigt),
   und ein Paar ohne sichtbare Heirat hat eine neutrale Linie.
 - **Richtung** wählbar: oben nach unten (voreingestellt), unten nach oben, links nach rechts, rechts nach links. Gilt für den
@@ -218,7 +225,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   einer Linie zum Nachmessen; jedes Blatt trägt „Reihe 2, Blatt 5“, 1 cm Kleberand und Schnittlinien, leere Blätter
   entfallen. Auch als ein großes Blatt bis 5 m. Im Kästchen Name, Lebensjahre und Foto, kein Wohnort.
 - **Ergänzen im Stammbaum:** Für jede angeklickte Person gilt dasselbe: „+ Vater“ und „+ Mutter“, soweit sie fehlen, je
-  Partnerschaft „+ Kind“ (beide Eltern gleich eingetragen), ohne Partner auch „+ Partner/in“. Nahe der Mitte stehen für
+  Partnerschaft „+ Kind“ (beide Eltern gleich eingetragen), ohne Partner auch „+ Partner/in“, sonst bei den Details „Weiterer Partner“. Nahe der Mitte stehen für
   fehlende Eltern leere Felder. Ein Hinweis erklärt das einmal je Gerät, bis zum ersten Klick auf eine Person. In der Familienansicht am Handy stehen sie unter den
   Kindern. Gäste sehen davon nur etwas, wenn der Link Vorschläge annimmt (siehe „Mitbauen“).
 - **Weitere Vorfahren:** Gezeichnet werden drei Generationen zurück. Wo noch jemand eingetragen ist, steht am Rand

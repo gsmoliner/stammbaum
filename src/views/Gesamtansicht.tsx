@@ -36,10 +36,20 @@ export function Gesamtansicht() {
   const richtung = useRichtung();
   if (!Object.keys(baum.personen).length) return <Navigate to="/" replace />;
   const gesucht = suche.get("person") ?? "";
-  return <Gesamt key={richtung} richtung={richtung} baum={baum} mitteId={gesucht in baum.personen ? gesucht : startpersonId(baum)!} />;
+  const stammId = startpersonId(baum)!;
+  return <Gesamt key={richtung} richtung={richtung} baum={baum} stammId={stammId} anfangsId={gesucht in baum.personen ? gesucht : stammId} />;
 }
 
-function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string; richtung: Richtung }) {
+interface GesamtProps {
+  baum: Stammbaum;
+  /** Von ihr gehen Anordnung und Farben aus, egal, wer ausgewählt ist; sonst sähe das Bild jedes Mal anders aus. */
+  stammId: string;
+  /** Zu Beginn ausgewählt und in der Mitte. */
+  anfangsId: string;
+  richtung: Richtung;
+}
+
+function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
   const { gast, mitbauen } = useStand();
   const schmal = useSchmal();
   const liegend = istLiegend(richtung);
@@ -49,11 +59,16 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
   const getrennt = useGetrennt();
   // Schlüssel des Kästchens: Nach Familien getrennt kann eine Person zweimal da sein.
   const [gewaehltesKasten, setzeGewaehlt] = useGemerkt<string | undefined>("gewaehlt", undefined);
+  const [mitDetails, setzeMitDetails] = useGemerkt("details", false);
   const [neu, setzeNeu] = useState<Bezug>();
   const hinzu = mitbauen?.fuelle ?? setzeNeu;
   const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}${getrennt ? " getrennt" : ""}`);
-  const bild = useMemo(() => berechneGesamtbild(sicht, mitteId, !!gast, richtung, getrennt), [sicht, mitteId, gast, richtung, getrennt]);
-  const seiten = useMemo(() => elternseiten(sicht, mitteId), [sicht, mitteId]);
+  const gesamt = useMemo(() => berechneGesamtbild(sicht, stammId, !!gast, richtung, getrennt), [sicht, stammId, gast, richtung, getrennt]);
+  const bild = useMemo(() => {
+    const kasten = gesamt.kaesten.find((k) => k.personId === anfangsId);
+    return kasten ? { ...gesamt, mitte: { x: kasten.x, y: kasten.y } } : gesamt;
+  }, [gesamt, anfangsId]);
+  const seiten = useMemo(() => elternseiten(sicht, stammId), [sicht, stammId]);
   const sichtbar = useRef<SVGRectElement>(null);
   const { flaeche, ebene, passeEin, vergroessere, zeige, springeZu, zeigeUeberDetails } = useAusschnitt(bild, {
     kleinster: 0.05,
@@ -69,22 +84,23 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
     if (kasten) springe(kasten);
   };
   const springe = (kasten: Kasten) => {
-    setzeGewaehlt(undefined);
+    setzeGewaehlt(kasten.schluessel);
+    setzeMitDetails(false);
     setzeGefunden(kasten.schluessel);
     springeZu(kasten);
   };
   const gewaehlterKasten = bild.kaesten.find((k) => k.schluessel === gewaehltesKasten);
-  const gewaehlt = gewaehlterKasten && baum.personen[gewaehlterKasten.personId];
+  const ausgewaehlt = baum.personen[gewaehlterKasten?.personId ?? anfangsId]!;
+  const gewaehlt = gewaehlterKasten && mitDetails ? ausgewaehlt : undefined;
   const verfolgt = useMemo(() => (gewaehlt ? linienVon(bild, gewaehlt) : undefined), [bild, gewaehlt]);
 
-  const mitte = baum.personen[mitteId]!;
-  const legende = { seiten, bild, baum, uebrige: true };
+  const legende = { person: baum.personen[stammId]!, seiten, bild, baum, uebrige: true };
   const zahl = `${Object.keys((mitbauen?.echt ?? baum).personen).length} Personen`;
   return (
     <div className={schmal ? VOLLBILD : PC.aussen}>
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", !schmal && "gap-3 p-5 flach:contents")}>
         {schmal ? (
-          <Baumkopf aktiv="ganz" personId={mitteId} titel="Ganzer Stammbaum" onSuche={suche}>
+          <Baumkopf aktiv="ganz" person={ausgewaehlt} titel="Ganzer Stammbaum" onSuche={suche}>
             <p className="w-full">{zahl}, die ältesten {RICHTUNGEN.find((r) => r.wert === richtung)!.aelteste}</p>
             <div className="flex min-h-11 items-center gap-2">
               <Switch id="ueberblick" checked={ueberblick} onCheckedChange={schalteUeberblick} />
@@ -96,17 +112,17 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
             <Button asChild variant="outline" className="border-input bg-card">
               <Link to="/poster"><Printer aria-hidden="true" />Als Poster drucken</Link>
             </Button>
-            <Legende person={mitte} {...legende} />
+            <Legende {...legende} />
           </Baumkopf>
         ) : (
           <Baumleiste
             aktiv="ganz"
-            person={mitte}
+            person={ausgewaehlt}
             className={PC.leiste}
             zahl={zahl}
             erklaerung={<Legende {...legende} />}
           >
-            <Baumsuche ohne={[mitteId]} onWahl={suche} />
+            <Baumsuche ohne={[ausgewaehlt.id]} onWahl={suche} />
             <Getrenntwahl leiste />
             <Richtungswahl leiste />
             <Elternwahl leiste />
@@ -118,7 +134,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
         <div className={schmal ? "contents" : PC.bild}>
           <div className={cn("relative flex min-h-0 flex-1", !schmal && "gap-3 flach:gap-2", !liegend && !flach && "flex-col")}>
             {flach && <Zoomleiste daneben vergroessere={vergroessere} passeEin={passeEin} />}
-            {(ueberblick || !schmal) && <Ueberblick mitteId={mitteId} schmal={schmal} ecke={flach} liegend={liegend} bild={bild} seiten={seiten} sichtbar={sichtbar} onZeige={zeige} />}
+            {(ueberblick || !schmal) && <Ueberblick auswahlId={ausgewaehlt.id} schmal={schmal} ecke={flach} liegend={liegend} bild={bild} seiten={seiten} sichtbar={sichtbar} onZeige={zeige} />}
             <div
               ref={flaeche}
               role="group"
@@ -138,12 +154,13 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
                     kasten={k}
                     person={baum.personen[k.personId]!}
                     seite={seiten.get(k.personId)}
-                    istMitte={k.personId === mitteId}
-                    gewaehlt={k.schluessel === gewaehltesKasten}
+                    stamm={k.personId === stammId}
+                    gewaehlt={gewaehlterKasten ? k === gewaehlterKasten : k.personId === ausgewaehlt.id}
                     gefunden={k.schluessel === gefunden}
                     onKlick={() => {
                       if (mitbauen?.eigene.has(k.personId) && !mitbauen.weiter) return mitbauen.zeige(k.personId);
                       setzeGewaehlt(k.schluessel);
+                      setzeMitDetails(true);
                       setzeGefunden(undefined);
                       hinweisErledigt();
                       if (schmal) zeigeUeberDetails(k, KLEINER_KASTEN.hoehe);
@@ -171,7 +188,7 @@ function Gesamt({ baum, mitteId, richtung }: { baum: Stammbaum; mitteId: string;
           istMitte={false}
           onNeu={hinzu}
           oeffnen="Nur diesen Zweig zeigen"
-          onZu={() => setzeGewaehlt(undefined)}
+          onZu={() => setzeMitDetails(false)}
         />
       )}
       {neu && <ImBaumHinzufuegen bezug={neu} onZu={() => setzeNeu(undefined)} />}
@@ -196,7 +213,7 @@ function zeichneRahmen(rahmen: SVGRectElement | null, { x, y, breite, hoehe }: A
 }
 
 interface UeberblickProps {
-  mitteId: string;
+  auswahlId: string;
   /** Am Handy ein schmaler Streifen, so flach, wie der Stammbaum breit ist. */
   schmal: boolean;
   /** Bei wenig Höhe klein in der Ecke des Bildes, und nur, solange nicht ohnehin alles zu sehen ist. */
@@ -210,7 +227,7 @@ interface UeberblickProps {
 }
 
 /** Kleines Bild des Ganzen; ein Klick springt an die Stelle. Für die Tastatur reicht das große Bild darunter. */
-function Ueberblick({ mitteId, schmal, ecke, liegend, bild: { kaesten, rahmen }, seiten, sichtbar, onZeige }: UeberblickProps) {
+function Ueberblick({ auswahlId, schmal, ecke, liegend, bild: { kaesten, rahmen }, seiten, sichtbar, onZeige }: UeberblickProps) {
   const springe = (e: PointerEvent<SVGSVGElement>) => {
     if (e.type === "pointermove" && !e.buttons) return;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse());
@@ -247,7 +264,7 @@ function Ueberblick({ mitteId, schmal, ecke, liegend, bild: { kaesten, rahmen },
       ))}
       <rect ref={sichtbar} className="fill-primary/15 stroke-primary" strokeWidth={3} vectorEffect="non-scaling-stroke" />
       {/* Größer als die übrigen und mit hellem Rand, sonst ginge sie unter Hunderten verloren. */}
-      {kaesten.filter((k) => k.personId === mitteId).map((k) => (
+      {kaesten.filter((k) => k.personId === auswahlId).map((k) => (
         <rect
           key={k.schluessel}
           x={k.x - KLEINER_KASTEN.breite}
