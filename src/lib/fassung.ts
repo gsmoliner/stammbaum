@@ -12,20 +12,20 @@ let neu = false;
 let zuletzt = 0;
 const zuhoerer = new Set<() => void>();
 
-/** Ob im Netz eine andere Fassung liegt. Der Name der Hauptdatei ändert sich mit jeder. */
-async function andereImNetz(): Promise<boolean> {
+/** Hauptdatei der Fassung im Netz, wenn es eine andere ist. Ihr Name ändert sich mit jeder Fassung. */
+async function andereImNetz(frist = 15_000): Promise<string | undefined> {
   // Der Zusatz geht am Speicher für „Ohne Internet“ vorbei, der nur die geladene Fassung kennt.
-  const antwort = await fetch(`${import.meta.env.BASE_URL}?fassung=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
-  if (!antwort.ok) return false;
+  const antwort = await fetch(`${import.meta.env.BASE_URL}?fassung=${Date.now()}`, { cache: "no-store", signal: AbortSignal.timeout(frist) });
+  if (!antwort.ok) return undefined;
   const dort = skript(new DOMParser().parseFromString(await antwort.text(), "text/html"));
-  return !!hier && !!dort && hier !== dort;
+  return hier && dort && hier !== dort ? dort : undefined;
 }
 
 async function sieh() {
   if (neu || document.visibilityState !== "visible" || Date.now() - zuletzt < ABSTAND) return;
   zuletzt = Date.now();
   try {
-    neu = await andereImNetz();
+    neu = !!(await andereImNetz());
     if (neu) zuhoerer.forEach((ruf) => ruf());
   } catch {
     // Ohne Internet beim nächsten Mal.
@@ -108,6 +108,29 @@ export function wennUngestoert(gesichert: () => boolean, lade: () => void): () =
     vorbei = true;
     clearInterval(takt);
   };
+}
+
+const GESTOLPERT = "fassung-gestolpert";
+/** Länger schaut niemand gern auf „Einen Moment“; danach steht die Fehlerseite mit ihren Knöpfen da. */
+const GEDULD = 5000;
+
+/**
+ * Nach einem Absturz: Fehlt ein Teil der App nur, weil inzwischen eine neue Fassung online ging, hilft Neuladen. Je neuer
+ * Fassung nur einmal, sonst liefe es im Kreis, wenn der Fehler bleibt oder die alte Fassung vom Gerät kommt. Ohne Internet
+ * nie, denn dann käme vielleicht gar nichts mehr. Sagt, ob neu geladen wird.
+ */
+export async function ladeNeueFassung(lade: () => void): Promise<boolean> {
+  try {
+    const dort = await andereImNetz(GEDULD);
+    if (!dort || sessionStorage.getItem(GESTOLPERT) === dort) return false;
+    sessionStorage.setItem(GESTOLPERT, dort);
+    // Gilt auch als Versuch von `wennUngestoert`; kommt wieder die alte Fassung, lüde sonst gleich der nächste.
+    sessionStorage.setItem(VERSUCH, String(Date.now()));
+  } catch {
+    return false;
+  }
+  lade();
+  return true;
 }
 
 /** Beim letzten Mal lief hier noch eine andere Fassung, gleich auf welchem Weg die neue kam. */

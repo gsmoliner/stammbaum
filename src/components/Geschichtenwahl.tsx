@@ -1,3 +1,4 @@
+import { Check, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Kasten } from "@/components/Kasten";
 import {
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
 import { kurzName, lebensjahre } from "@/model/abfragen";
 import type { Person } from "@/model/typen";
 
@@ -88,36 +90,62 @@ interface GeaenderteProps extends Props {
 
 /** Freigegebene Geschichten, die seither geändert wurden: Gäste sehen die neue Fassung erst nach einem Ja. */
 export function GeaenderteWahl({ personen, bisher, vorsicht, frei, onFrei }: GeaenderteProps) {
+  const [frage, setzeFrage] = useState(false);
   if (!personen.length) return null;
-  const schalte = (id: string, an: boolean) => {
+  const schalte = (ids: string[], an: boolean) => {
     const neu = new Set(frei);
-    if (an) neu.add(id);
-    else neu.delete(id);
+    ids.forEach((id) => (an ? neu.add(id) : neu.delete(id)));
     onFrei(neu);
   };
+  const offen = personen.filter((p) => !frei.has(p.id));
+  const alle = offen.filter((p) => !vorsicht.has(p.id));
+  const ausgenommen = offen.length - alle.length;
   return (
     <section aria-labelledby="geaenderte" className="mt-6 rounded-xl border-2 border-warten-rand bg-warten/50 p-5">
       <h2 id="geaenderte" className="text-2xl font-semibold">Geänderte Lebensgeschichten</h2>
-      <p>Gäste sehen noch die frühere Fassung. Lies die neue und schalte sie ein, wenn sie sie sehen dürfen. Tippe danach unten auf „Änderungen übernehmen“.</p>
+      <p>Gäste sehen noch die frühere Fassung. Tippe auf einen Namen, lies die neue und gib sie frei. Tippe danach unten auf „Änderungen übernehmen“.</p>
+      {personen.length > 1 && (
+        <Button variant="outline" className="mt-3 border-input bg-card" disabled={!alle.length} onClick={() => setzeFrage(true)}>Alle neuen Fassungen freigeben</Button>
+      )}
       <ul className="mt-2 divide-y">
-        {personen.map((p) => (
-          <li key={p.id} className="flex items-start gap-3 py-1">
-            <details className="min-w-0 flex-1">
-              <summary className="min-h-11 cursor-pointer py-2.5 leading-snug outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
-                {kurzName(p)} <span className="text-muted-foreground">({lebensjahre(p)})</span>
-                {vorsicht.has(p.id) && <span className="block pl-4">{vorsicht.get(p.id)}</span>}
-              </summary>
-              <h3 className="font-semibold">Neu</h3>
-              <p className="mb-3 font-serif leading-relaxed whitespace-pre-line wrap-break-word">{p.notiz}</p>
-              <h3 className="font-semibold">Bisher für Gäste</h3>
-              <p className="mb-3 font-serif leading-relaxed whitespace-pre-line wrap-break-word">{bisher[p.id]}</p>
-            </details>
-            <span className="flex min-h-11 items-center">
-              <Switch aria-label={`Neue Fassung von ${kurzName(p)} zeigen`} checked={frei.has(p.id)} onCheckedChange={(an) => schalte(p.id, an)} />
-            </span>
-          </li>
-        ))}
+        {personen.map((p) => {
+          const an = frei.has(p.id);
+          return (
+            <li key={p.id} className="py-1">
+              <details>
+                <summary className="min-h-11 cursor-pointer py-2.5 leading-snug outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
+                  {kurzName(p)} <span className="text-muted-foreground">({lebensjahre(p)})</span>
+                  <span className={cn("block pl-4", an ? "font-medium text-primary" : "text-muted-foreground")}>{an ? "Neue Fassung ausgewählt" : "Gäste sehen die frühere Fassung"}</span>
+                  {vorsicht.has(p.id) && <span className="block pl-4">Bitte erst lesen: {vorsicht.get(p.id)}</span>}
+                </summary>
+                <h3 className="font-semibold">Neu</h3>
+                <p className="font-serif leading-relaxed whitespace-pre-line wrap-break-word">{p.notiz}</p>
+                <Button variant={an ? "secondary" : "outline"} className={cn("mt-2 mb-4", !an && "border-input bg-card")} data-knopf={an ? "Doch nicht freigeben" : "Für Gäste freigeben"} onClick={() => schalte([p.id], !an)}>
+                  {an ? <Undo2 aria-hidden="true" /> : <Check aria-hidden="true" />}
+                  {an ? "Doch nicht freigeben" : "Für Gäste freigeben"}<span className="sr-only">: neue Fassung von {kurzName(p)}</span>
+                </Button>
+                <h3 className="font-semibold">Bisher für Gäste</h3>
+                <p className="mb-3 font-serif leading-relaxed whitespace-pre-line wrap-break-word">{bisher[p.id]}</p>
+              </details>
+            </li>
+          );
+        })}
       </ul>
+      <AlertDialog open={frage} onOpenChange={setzeFrage}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{alle.length === 1 ? "1 neue Fassung" : `${alle.length} neue Fassungen`} freigeben?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {ausgenommen > 0 && `${anzahl(ausgenommen)} mit „Bitte erst lesen“ ${ausgenommen === 1 ? "bleibt" : "bleiben"} ausgenommen. `}
+              Eine Geschichte kann auch etwas über Lebende erzählen. Gäste sehen die neuen Fassungen erst, wenn du unten auf „Änderungen übernehmen“ tippst.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction onClick={() => schalte(alle.map((p) => p.id), true)}>Freigeben</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }

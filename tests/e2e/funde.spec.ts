@@ -188,6 +188,32 @@ test("Funde: Bild aus dem Kirchenbuch mit Abschrift", async ({ page, context }, 
   await expect(mutter).toHaveAttribute("aria-pressed", "true");
   await pruefeLesbarkeit(page);
   await page.screenshot({ path: info.outputPath("gewaehlt.png") });
+  // Ein Tipp ins Bild neben die Felder: zuerst wieder das ganze Bild, dann die Stelle groß, dann zurück.
+  const flaeche = fenster.locator("[data-bildflaeche]");
+  const breite = () => flaeche.evaluate((e) => e.getBoundingClientRect().width / e.parentElement!.clientWidth);
+  const rahmen = flaeche.locator("..");
+  const tippe = async () => {
+    // Eine sichtbare Stelle ohne Feld suchen.
+    const stelle = await rahmen.evaluate((r) => {
+      const { left, top, width, height } = r.getBoundingClientRect();
+      for (let y = 0.9; y > 0.05; y -= 0.05) for (let x = 0.9; x > 0.05; x -= 0.05) {
+        const [px, py] = [left + width * x, top + height * y];
+        const da = document.elementFromPoint(px, py);
+        if (da && r.contains(da) && !da.closest("[data-feld]")) return { x: px, y: py };
+      }
+      throw new Error("keine freie Stelle");
+    });
+    await page.mouse.click(stelle.x, stelle.y);
+  };
+  await tippe();
+  await expect(mutter).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(breite).toBeCloseTo(1, 1);
+  await tippe();
+  await expect(fenster.getByRole("button", { name: "Verkleinern" })).toBeVisible();
+  await expect.poll(breite).toBeCloseTo(2.2, 1);
+  await expect.poll(() => rahmen.evaluate((r) => r.scrollLeft)).toBeGreaterThan(0);
+  await tippe();
+  await expect.poll(breite).toBeCloseTo(1, 1);
   await page.keyboard.press("Escape");
   await expect(vorschau).toBeFocused();
 

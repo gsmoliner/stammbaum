@@ -46,15 +46,16 @@ export function VorschlagDialog({ person, rolle, onZu, onSelbst }: Props) {
   return (
     <Dialog open onOpenChange={(auf) => !auf && onZu()}>
       <DialogContent className="sm:max-w-2xl">
-        <div className="min-w-0">
+        {/* Mit der Tastatur Angesprungenes darf nicht unter den stehenden Knöpfen landen. */}
+        <div className="min-w-0 [&_a]:scroll-mb-36 [&_input]:scroll-mb-36 [&_select]:scroll-mb-36">
           <div className="flex flex-wrap gap-2 pr-10"><Artmarke art={artVon(baum, stand, fund)} /><Einstufung wert={fund.sicherheit} /></div>
           <DialogTitle className="mt-3 wrap-break-word">{fundname(fund)}</DialogTitle>
           <DialogDescription className="text-lg wrap-break-word">{[`${MOEGLICH[rolle]} von ${kurzName(person)}`, jahreVon(vorschlaege[0]!)].filter(Boolean).join(" · ")}</DialogDescription>
           {weitere > 0 && <p className="mt-1">{weitere === 1 ? "Es gibt noch einen anderen Vorschlag" : `Es gibt noch ${weitere} andere Vorschläge`} für diese Stelle.</p>}
           {dahinter > 0 && <p className="mt-1">{dahinter === 1 ? "Dahinter wartet noch 1 möglicher Vorfahre." : `Dahinter warten noch ${dahinter} mögliche Vorfahren.`}</p>}
-          <Entscheiden key={fund.id} fund={fund} stand={stand} onAendere={async (wandle) => void (await drive.funde.aendere(wandle))} />
+          <Entscheiden key={fund.id} fest fund={fund} stand={stand} onAendere={async (wandle) => void (await drive.funde.aendere(wandle))} />
           <p className="mt-4 text-muted-foreground">„Später“ nimmt den Vorschlag hier weg. Er bleibt unter „Ergänzungen“ bei den Funden.</p>
-          <Button variant="ghost" className="mt-1 -ml-2 px-2 text-primary" onClick={() => { onZu(); onSelbst(); }}>Selbst eintragen</Button>
+          <Button variant="ghost" className="mt-1 -ml-2 px-2 text-primary" onClick={() => { onZu(); onSelbst(); }}>Andere Person eintragen</Button>
         </div>
       </DialogContent>
     </Dialog>

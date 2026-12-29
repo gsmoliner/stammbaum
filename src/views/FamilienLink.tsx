@@ -161,7 +161,10 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
       setzePasswort(passwort.trim());
       hakeAb("link");
       setzeFrisch(true);
-      return link ? "Der Link zeigt jetzt den neuesten Stand." : "Der Link ist fertig.";
+      const frueher = Object.keys(texte).length;
+      return !link ? "Der Link ist fertig."
+        : !frueher ? "Der Link zeigt jetzt den neuesten Stand."
+        : `Der Link zeigt jetzt den neuesten Stand, nur ${frueher === 1 ? "1 geänderte Lebensgeschichte" : `${frueher} geänderte Lebensgeschichten`} noch in der früheren Fassung. Oben kannst du ${frueher === 1 ? "sie" : "sie einzeln"} freigeben.`;
     });
   const { frage } = useVerlassensfrage(umgestellt, "Die Änderungen am Link sind noch nicht übernommen. Er zeigt weiter, was er bisher gezeigt hat.",
     umgestellt && !kurz && !wartet && !(zweigId && !(zweigId in baum.personen)) ? { wort: "Speichern", tu: speichere } : undefined);

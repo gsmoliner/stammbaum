@@ -172,9 +172,13 @@ test("Familien-Link folgt Änderungen nach fünf Minuten Ruhe, auch denen von an
   await expect(geaendert.getByText(ersterText)).toBeVisible();
   await pruefeLesbarkeit(page);
   await page.getByRole("button", { name: "Jetzt aktualisieren" }).click();
-  await expect(page.getByText("Der Link zeigt jetzt den neuesten Stand.")).toBeVisible({ timeout: 15_000 });
+  // Nichts freigegeben: Die Meldung sagt, dass Gäste noch die frühere Fassung sehen.
+  await expect(page.getByText("nur 1 geänderte Lebensgeschichte noch in der früheren Fassung")).toBeVisible({ timeout: 15_000 });
   expect(freigegeben()).toEqual([ersterText]);
-  await page.getByRole("switch", { name: `Neue Fassung von ${wer} zeigen` }).click();
+  if (process.env.BILDER) { await geaendert.scrollIntoViewIfNeeded(); await page.screenshot({ path: `${process.env.BILDER}/${test.info().project.name}-3-geschichten.png` }); }
+  await geaendert.getByRole("button", { name: /^Für Gäste freigeben/ }).click();
+  await expect(geaendert.getByText("Neue Fassung ausgewählt")).toBeVisible();
+  await pruefeLesbarkeit(page);
   await page.getByRole("button", { name: "Änderungen übernehmen" }).click();
   await expect(geaendert).toBeHidden({ timeout: 15_000 });
   expect(freigegeben()).toEqual(["Zweite Fassung."]);

@@ -44,7 +44,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "PDF öffnen", "Person", "Person hinzufügen", "Person löschen", "Person suchen", "Person vorschlagen",
   "Person wählen", "Personen tauschen", "Personen übernehmen", "QR-Code mit dem Link", "Richtung", "Rückgängig",
   "Schließen", "Schon eingetragene Person wählen", "Schreibweise überall korrigieren",
-  "Selbst eintragen", "Selbst zuordnen", "Sicherung auf diesem Gerät", "Sicherung zurückspielen", "Sicherungen",
+  "Selbst eintragen", "Andere Person eintragen", "Für Gäste freigeben", "Doch nicht freigeben", "Alle neuen Fassungen freigeben", "Freigeben", "Selbst zuordnen", "Sicherung auf diesem Gerät", "Sicherung zurückspielen", "Sicherungen",
   "Speichern", "Stammbaum", "Stammbaum öffnen", "Start",
   "Startseite", "Stattdessen neue Person eingeben", "Suche leeren", "Suchen", "Sucht …", "Titel, Datum, Personen",
   "Überblick zeigen", "Übernehmen", "Überspringen", "Um Ergänzung bitten", "Vater", "Vater hinzufügen",
