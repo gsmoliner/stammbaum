@@ -27,6 +27,9 @@ test("Kalender: andere Person aus dem Menü heraus wählen, danach geht es dort 
   await expect(fenster).toBeHidden();
   await expect(andere).toBeFocused();
   await andere.click();
+  await expect(fenster).toBeVisible();
+  // Das Fenster hört erst einen Augenblick nach dem Erscheinen auf Klicks daneben, damit es der öffnende Klick nicht gleich schließt.
+  await page.evaluate(() => new Promise((weiter) => setTimeout(weiter, 100)));
   await page.mouse.click(3, 3);
   await expect(fenster).toBeHidden();
   await andere.click();
