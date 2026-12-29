@@ -303,6 +303,7 @@ test("Alles herunterladen: eine Datei mit allem, Erinnerung nach 30 Tagen", asyn
   await expect(page.getByText("Auf diesem Gerät gibt es noch keine Sicherung.")).toBeVisible();
   await pruefeLesbarkeit(page);
   await page.getByRole("link", { name: "Zur Sicherung" }).click();
+  await expect(page.getByRole("region", { name: "Sicherung auf diesem Gerät" })).toBeFocused();
   const laden = page.waitForEvent("download");
   await page.getByRole("button", { name: "Alles herunterladen" }).click();
   expect((await laden).suggestedFilename()).toMatch(/^stammbaum-sicherung-\d{4}-\d\d-\d\d\.zip$/);

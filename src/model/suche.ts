@@ -42,6 +42,8 @@ export const gleicherVorname = (a: string, b: string) => {
 export function bewerteWort(gesucht: string, wort: string): number | undefined {
   if (wort === gesucht) return 0;
   if (wort.startsWith(gesucht)) return 1;
+  // Bei Jahreszahlen und Hausnummern ist eine andere Ziffer kein Tippfehler: 1920 ist nicht 1921.
+  if (/^\d+$/.test(gesucht)) return undefined;
   if (gesucht.length >= 3 && wort.includes(gesucht)) return 2;
   const erlaubt = gesucht.length >= 8 ? 2 : gesucht.length >= 4 ? 1 : 0;
   if (!erlaubt) return undefined;
@@ -50,8 +52,14 @@ export function bewerteWort(gesucht: string, wort: string): number | undefined {
   return fehler <= erlaubt ? 2 + fehler : undefined;
 }
 
+const VULGO = /^(vlg|vulgo)$/;
+
 export function suchePersonen(baum: Stammbaum, eingabe: string, hoechstens = 12): Person[] {
-  const gesucht = vereinfache(eingabe).split(" ").filter(Boolean);
+  const getippt = vereinfache(eingabe).split(" ").filter(Boolean);
+  // „vlg.“ steht überall vor dem Hofnamen, gespeichert ist er ohne. Allein getippt findet es alle mit Hofnamen.
+  const ohne = getippt.filter((g) => !VULGO.test(g));
+  const mitHof = ohne.length < getippt.length;
+  const gesucht = ohne.length ? ohne : getippt;
   if (!gesucht.length) return [];
   const treffer: { person: Person; punkte: number }[] = [];
   for (const person of Object.values(baum.personen)) {
@@ -59,9 +67,10 @@ export function suchePersonen(baum: Stammbaum, eingabe: string, hoechstens = 12)
       .filter((e) => e.art === "geburt" || e.art === "tod")
       .map((e) => e.datum?.von?.j ?? "");
     const woerter = vereinfache(
-      [person.vorname, person.rufname, ...alleNachnamen(person), ...jahre].join(" "),
+      [person.vorname, person.rufname, ...alleNachnamen(person), ...(person.vulgoname ? ["vlg vulgo"] : []), ...jahre].join(" "),
     ).split(" ");
-    let punkte = 0;
+    // Wer nach dem Hof sucht, will zuerst sehen, wer einen hat, und nicht, wer so heißt.
+    let punkte = mitHof && !person.vulgoname ? 1 : 0;
     const alle = gesucht.every((g) => {
       const beste = Math.min(...woerter.map((w) => bewerteWort(g, w) ?? Infinity));
       punkte += beste;

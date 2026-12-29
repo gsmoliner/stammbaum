@@ -4,7 +4,7 @@ import { Link, ScrollRestoration, useLocation, useNavigate, useNavigationType } 
 import { Aktualisieren, NeueFassung, WurdeAktualisiert } from "@/components/Aktualisieren";
 import { LetzteAenderung } from "@/components/LetzteAenderung";
 import { Logo } from "@/components/Logo";
-import { useMenuegruppen, type Menuegruppe } from "@/components/menue";
+import { BAUM, gehoertZu, PERSONEN, START, useMenuegruppen, type Menuegruppe } from "@/components/menue";
 import { Mitschrift } from "@/components/Mitschrift";
 import { NutzungHinweis } from "@/components/Nutzung";
 import { SuchDialog } from "@/components/PersonenSuche";
@@ -94,10 +94,11 @@ export function Rahmen({ children }: { children: ReactNode }) {
           aria-label="Hauptmenü"
           className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t bg-leiste pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
         >
-          <Reiter ziel="/" symbol={<House />}>Start</Reiter>
-          <Reiter ziel="/baum" symbol={<Network />}>Baum</Reiter>
+          <Reiter ziel="/" aktivBei={START} symbol={<House />}>Start</Reiter>
+          <Reiter ziel="/baum" aktivBei={BAUM} symbol={<Network />}>Baum</Reiter>
           <Reiter ziel="/personen" aktivBei={PERSONEN} symbol={<UsersRound />}>Personen</Reiter>
-          <Reiter ziel="/mehr" symbol={<Menu />}>Mehr</Reiter>
+          {/* Alles andere öffnet man am Handy über „Mehr“. */}
+          <Reiter ziel="/mehr" aktivBei={gehoertZu(pathname, [...START, ...BAUM, ...PERSONEN]) ? [] : [pathname]} symbol={<Menu />}>Mehr</Reiter>
         </nav>
 
         <WurdeAktualisiert />
@@ -116,8 +117,6 @@ export function Rahmen({ children }: { children: ReactNode }) {
   );
 }
 
-// Seiten, die zu einem Menüpunkt gehören, auch wenn sie anders heißen.
-const PERSONEN = ["/personen", "/person"];
 const EINSTELLUNGEN = ["/einstellungen", "/anzeige", "/verlauf", "/bearbeiter", "/einlesen", "/zurueckspielen", "/auswertung"];
 
 /** Am PC: Die wichtigsten Punkte stehen oben fest, die Einstellungen unten, dazwischen die Gruppen. */
@@ -129,7 +128,7 @@ function Seitenmenue() {
   const { menue, oben, unten, eng, luftig, dicht, mitInhalt } = useEng(gruppen);
 
   // Ist es eng, steht immer nur eine Gruppe offen: die der geöffneten Seite, sonst die zuletzt benutzte.
-  const hier = gruppen.find((g) => g.punkte.some((p) => gehoertZu(pathname, [p.ziel])))?.titel;
+  const hier = gruppen.find((g) => g.punkte.some((p) => gehoertZu(pathname, p.aktivBei ?? [p.ziel])))?.titel;
   const [offen, setzeOffen] = useState(hier ?? gruppen[0]?.titel);
   const [zuletztHier, setzeZuletztHier] = useState(hier);
   if (hier !== zuletztHier) {
@@ -144,15 +143,15 @@ function Seitenmenue() {
         <div ref={oben} className="shrink-0 px-1">
           {/* Der kräftigste Kasten im Menü, ohne Titel: Das hier braucht man am häufigsten. */}
           <div className="rounded-lg border-2 border-primary bg-accent/60">
-            <Menuepunkt wichtig ziel="/" symbol={<House />}>Startseite</Menuepunkt>
-            <Menuepunkt wichtig ziel="/baum" symbol={<Network />}>Stammbaum</Menuepunkt>
+            <Menuepunkt wichtig ziel="/" aktivBei={START} symbol={<House />}>Startseite</Menuepunkt>
+            <Menuepunkt wichtig ziel="/baum" aktivBei={BAUM} symbol={<Network />}>Stammbaum</Menuepunkt>
             <Menuepunkt wichtig ziel="/personen" aktivBei={PERSONEN} symbol={<UsersRound />}>Alle Personen</Menuepunkt>
           </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-1 niedrig:flex-none niedrig:overflow-visible">
           {gruppen.map(({ titel, neu, inhalt, punkte }, i) => {
             const auf = !eng || offen === titel;
-            const zeilen = punkte.map((p) => <Menuepunkt key={p.ziel} dicht={dicht} ziel={p.ziel} symbol={p.symbol}>{p.name}</Menuepunkt>);
+            const zeilen = punkte.map((p) => <Menuepunkt key={p.ziel} dicht={dicht} ziel={p.ziel} aktivBei={p.aktivBei} symbol={p.symbol}>{p.name}</Menuepunkt>);
             // Ein Kasten um Balken und Punkte: So sieht man, was zusammengehört, und zugeklappt, was sich aufklappen lässt.
             const kasten = cn("border border-input bg-card", luftig ? "mt-1.5 rounded-lg" : "-mt-px first:mt-1.5 first:rounded-t-lg last:rounded-b-lg");
             if (!eng) {
@@ -291,9 +290,6 @@ function useAktiv(ziel: string, aktivBei: readonly string[] = [ziel]): boolean {
   const { pathname } = useLocation();
   return gehoertZu(pathname, aktivBei);
 }
-
-const gehoertZu = (pathname: string, anfaenge: readonly string[]) =>
-  anfaenge.some((anfang) => pathname === anfang || (anfang !== "/" && pathname.startsWith(`${anfang}/`)));
 
 // Mit der Maus genügen 32 px; nur mit dem Finger bedient bleiben es 44 px.
 const ZEILE =

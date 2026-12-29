@@ -1,4 +1,4 @@
-import { ALargeSmall, Expand, Settings, UserPlus } from "lucide-react";
+import { ALargeSmall, Settings, UserPlus } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { Aktualisieren } from "@/components/Aktualisieren";
@@ -23,7 +23,6 @@ export function Mehr() {
     <div className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-8 kompakt:gap-2.5 kompakt:py-5">
       <h1 className="text-3xl font-semibold">Mehr</h1>
       {drive?.geteiltVon && <p className="-mt-4 text-muted-foreground">Gemeinsam mit {drive.geteiltVon}</p>}
-      <VerbesserungVorschlagen size="lg" className="border-input bg-card" />
       <Speicherampel />
       {!gast && (
         <Button size="lg" onClick={() => setzeNeu(true)}>
@@ -34,7 +33,6 @@ export function Mehr() {
       {gruppen.map(({ titel, punkte }, i) => (
         <section key={titel} aria-labelledby={`${id}-${i}`} className="grid grid-cols-2 gap-3 kompakt:gap-2">
           <h2 id={`${id}-${i}`} className="col-span-2 mt-1 text-xl font-semibold">{titel}</h2>
-          {i === 0 && <Punkt kachel ziel="/baum/alle" symbol={<Expand aria-hidden="true" />}>Ganzer Stammbaum</Punkt>}
           {punkte.map((p) => <Punkt kachel key={p.ziel} ziel={p.ziel} symbol={p.symbol}>{p.name}</Punkt>)}
         </section>
       ))}
@@ -47,6 +45,7 @@ export function Mehr() {
         ) : (
           <Punkt ziel="/einstellungen" symbol={<Settings aria-hidden="true" />}>Einstellungen</Punkt>
         )}
+        <VerbesserungVorschlagen size="lg" className="border-input bg-card" />
       </div>
       <Zugang />
       <DatenschutzLink />

@@ -1,4 +1,4 @@
-import { BookOpenText, ChartColumn, Images, Inbox, Network, ScanText, UserPlus, UsersRound } from "lucide-react";
+import { BookOpenText, Inbox, Network, ScanText, UserPlus, UsersRound } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
@@ -41,18 +41,9 @@ export function Startseite() {
           <Logo className="size-12 lg:hidden" />
           <h1 className="min-w-0 text-4xl font-semibold sm:max-lg:text-5xl">{titelVon(baum)}</h1>
         </div>
-        <div className="flex flex-wrap items-baseline gap-x-4">
-          <p className="text-lg text-muted-foreground">
-            {Object.keys(baum.personen).length} Personen · {Object.keys(baum.familien).length} Familien
-          </p>
-          {/* Am Handy fehlt dafür der Platz, dort steht beides unter „Mehr“. */}
-          {[["/fotowand", Images, "Fotowand"] as const, ["/zahlen", ChartColumn, "Familie in Zahlen"] as const].map(([ziel, Symbol, name]) => (
-            <Link key={ziel} to={ziel} className="flex min-h-11 items-center gap-1.5 rounded-md px-1 font-medium text-primary underline underline-offset-4 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring max-lg:hidden">
-              <Symbol aria-hidden="true" className="size-5" />
-              {name}
-            </Link>
-          ))}
-        </div>
+        <p className="text-lg text-muted-foreground">
+          {Object.keys(baum.personen).length} Personen · {Object.keys(baum.familien).length} Familien
+        </p>
       </div>
 
       {antworten > 0 && (

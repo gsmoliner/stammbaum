@@ -1417,8 +1417,7 @@ test("Handy: zum ganzen Stammbaum aus der Familie und über „Mehr“, von dort
   await pruefeLesbarkeit(page);
   await page.getByRole("link", { name: "Als Poster drucken" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Als Poster drucken" })).toBeVisible();
-  await page.goto("./#/mehr");
-  await page.getByRole("link", { name: "Ganzer Stammbaum" }).click();
+  await page.goto("./#/baum/alle");
   await expect(bild).toBeVisible();
 });
 
@@ -1619,9 +1618,7 @@ test("Wie verwandt?: zuerst die Person, bei der der Stammbaum beginnt, die schon
 test("Familie in Zahlen: Älteste, Vornamen, Alter und Geschwister, mit Weg zur Person", async ({ page, isMobile }) => {
   await page.clock.setFixedTime(new Date(2026, 5, 20, 12));
   await page.goto(isMobile ? "./#/mehr" : "./");
-  // Am PC führen das Menü und die Startseite hin.
-  if (!isMobile) await expect(page.getByRole("complementary").getByRole("link", { name: "Familie in Zahlen" })).toBeVisible();
-  await page.getByRole("main").getByRole("link", { name: "Familie in Zahlen" }).click();
+  await page.getByRole(isMobile ? "main" : "complementary").getByRole("link", { name: "Familie in Zahlen" }).click();
   const kasten = (name: string) => page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name }) });
   await expect(kasten("Älteste Lebende").getByRole("link").first()).toContainText("Rudolf Motiv");
   await expect(kasten("Die längsten Leben").getByRole("link").first()).toContainText("wurde 88 Jahre alt");

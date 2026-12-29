@@ -70,9 +70,13 @@ export function nachAnfangsbuchstaben(personen: Person[]): { buchstabe: string; 
   return [...abschnitte].map(([buchstabe, liste]) => ({ buchstabe, personen: liste }));
 }
 
-/** Nachnamen mit Anzahl, alphabetisch. */
+/** Der Name im Stammbaum und alle späteren, etwa durch Hochzeit. */
+const nachnamenVon = (p: Person) => new Set([p.nachname, ...(p.namen ?? []).map((n) => n.name)].filter(Boolean));
+export const hiessAuch = (p: Person, name: string) => nachnamenVon(p).has(name);
+
+/** Nachnamen mit Anzahl, alphabetisch. Wer mehrere trug, zählt bei jedem. */
 export function nachnamen(personen: Person[]): { name: string; anzahl: number }[] {
   const zahl = new Map<string, number>();
-  for (const { nachname } of personen) if (nachname) zahl.set(nachname, (zahl.get(nachname) ?? 0) + 1);
+  for (const p of personen) for (const name of nachnamenVon(p)) zahl.set(name, (zahl.get(name) ?? 0) + 1);
   return [...zahl].map(([name, anzahl]) => ({ name, anzahl })).sort((a, b) => vergleiche(a.name, b.name));
 }
