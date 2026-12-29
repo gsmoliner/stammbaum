@@ -52,7 +52,7 @@ function Uebersicht({ zugang, children }: { zugang: DriveZugang["ergaenzungen"];
   const melde = (e: unknown) => {
     const grund = e instanceof BriefkastenFehler ? e.grund : "netz";
     setzeMeldung(
-      grund === "fehlt" ? "An dieser Adresse gibt es keinen Briefkasten. Neue Antworten holt die App nur an der neuen Adresse ab."
+      grund === "fehlt" ? "An dieser Adresse gibt es keinen Briefkasten. Neue Antworten holt die App nur unter alois-ahnenbuch.pages.dev ab."
       : grund === "code" ? "Der Code des Briefkastens hat sich geändert. Bitte gib ihn neu ein."
       : "Gerade nicht erreichbar. Bitte versuche es später noch einmal.",
     );

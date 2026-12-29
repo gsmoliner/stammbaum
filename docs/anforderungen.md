@@ -111,7 +111,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Gäste sehen ein Dokument nur nach Einzelfreigabe, und nie, wenn es auch zu jemand Lebendem gehört.
 - Ausgabe der Altersangabe: aus Daten berechnet; ist nur ein gespeichertes Alter vorhanden, dieses zeigen.
 
-### Eintrag vorlesen lassen
+### Handschrift entziffern lassen
 - Knopf im Lebenslauf der Personenseite, nur bei Verstorbenen und nur für den Eigentümer. Foto des Eintrags einfügen (Strg + V,
   „Einfügen“, auswählen, hineinziehen, aufnehmen), auf Wunsch der Link zur Seite, abschicken. Mehr ist nicht zu tun.
 - Gelesen wird zweimal am Tag, mittags und abends, höchstens 5 Einträge am Tag; der Rest kommt am nächsten Tag dran.

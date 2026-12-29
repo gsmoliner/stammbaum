@@ -35,7 +35,7 @@ const KASTEN = "mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:mt-4 kompak
 
 const istCodefehler = (e: unknown) => (e instanceof LesenFehler || e instanceof BriefkastenFehler) && e.grund === "code";
 const TEXTE: Partial<Record<LesenFehler["grund"], string>> = {
-  fehlt: "Das Vorlesen ist hier noch nicht eingerichtet. Bitte versuche es später noch einmal.",
+  fehlt: "Das Entziffern ist hier noch nicht eingerichtet. Bitte versuche es später noch einmal.",
   gross: "Das Bild ist zu groß. Bitte schneide es auf den einen Eintrag zu.",
   voll: "Es warten schon viele Einträge. Bitte versuche es wieder, sobald die ersten gelesen sind.",
 };
@@ -49,14 +49,14 @@ export function EintragVorlesen() {
   if (!person) return <NichtGefunden />;
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   const grund =
-    beispiel ? "Im Beispiel lässt sich nichts vorlesen."
-    : drive?.geteiltVon ? "Vorlesen lassen kann nur, wem der Stammbaum gehört."
+    beispiel ? "Im Beispiel lässt sich nichts entziffern."
+    : drive?.geteiltVon ? "Entziffern lassen kann nur, wem der Stammbaum gehört."
     : lebtVielleicht(person) ? "Das geht nur bei Verstorbenen."
     : !verbunden ? "Dafür muss der Stammbaum mit Google verbunden sein."
     : "";
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
-      <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">Eintrag vorlesen lassen</h1>
+      <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">Handschrift entziffern lassen</h1>
       <p className="mt-2 text-lg">Zu <Link to={`/person/${id}`} className="font-medium text-primary underline underline-offset-4">{vollerName(person)}</Link></p>
       {drive && !grund ? (
         <Bereich key={id} person={person} drive={drive} />
@@ -115,7 +115,7 @@ function Bereich({ person, drive }: { person: Person; drive: DriveZugang }) {
       {!eigene.length || weiterer ? (
         <Abgeben person={person} lesen={lesen} onFertig={() => setzeWeiterer(false)} />
       ) : (
-        <Button variant="outline" size="lg" className="mt-6 border-input bg-card" onClick={() => setzeWeiterer(true)}><ScanText aria-hidden="true" />Noch einen Eintrag vorlesen lassen</Button>
+        <Button variant="outline" size="lg" className="mt-6 border-input bg-card" onClick={() => setzeWeiterer(true)}><ScanText aria-hidden="true" />Noch einen Eintrag entziffern lassen</Button>
       )}
     </>
   );
@@ -183,7 +183,7 @@ function Abgeben({ person, lesen, onFertig }: { person: Person; lesen: DriveZuga
       return false;
     }
   };
-  const { frage } = useVerlassensfrage(!!bild, "Das Foto ist noch nicht verschickt.", arbeitet ? undefined : { wort: "Vorlesen lassen", tu: schicke });
+  const { frage } = useVerlassensfrage(!!bild, "Das Foto ist noch nicht verschickt.", arbeitet ? undefined : { wort: "Entziffern lassen", tu: schicke });
 
   return (
     <section
@@ -202,7 +202,7 @@ function Abgeben({ person, lesen, onFertig }: { person: Person; lesen: DriveZuga
             <Input id={`${id}-link`} type="url" inputMode="url" autoComplete="off" value={link} onChange={(e) => setzeLink(e.target.value)} />
           </div>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Button size="lg" disabled={arbeitet} onClick={() => void schicke()}><ScanText aria-hidden="true" />{arbeitet ? "Wird verschickt …" : "Vorlesen lassen"}</Button>
+            <Button size="lg" disabled={arbeitet} onClick={() => void schicke()}><ScanText aria-hidden="true" />{arbeitet ? "Wird verschickt …" : "Entziffern lassen"}</Button>
             <Button size="lg" variant="outline" disabled={arbeitet} onClick={() => setzeBild(undefined)}><RotateCcw aria-hidden="true" />Anderes Foto</Button>
           </div>
           <p className="mt-3 text-muted-foreground">Bild, Link und die wichtigsten Angaben zu {kurzName(person)} gehen verschlüsselt an den Briefkasten. Gelesen wird der Eintrag von der KI Claude, mittags und abends.</p>
@@ -278,12 +278,12 @@ function Wartet({ auftrag: { id, auftrag }, lesen }: { auftrag: Leseauftrag; les
       <p role="status" className="mt-2 text-lg">Das dauert meist einen halben Tag. Du brauchst nicht zu warten: Auf der Startseite steht dann „Dein Eintrag ist gelesen“.</p>
       <p className="mt-1 text-muted-foreground">Abgegeben am {new Date(auftrag.zeit).toLocaleString("de-AT", { dateStyle: "long", timeStyle: "short" })}</p>
       {bild && <img src={bild.adresse} alt="Foto des Eintrags" className="mt-4 max-h-[40dvh] rounded-lg bg-muted object-contain" />}
-      <Button variant="outline" className="mt-4" disabled={arbeitet} onClick={() => setzeFrage(true)}>Doch nicht vorlesen</Button>
+      <Button variant="outline" className="mt-4" disabled={arbeitet} onClick={() => setzeFrage(true)}>Doch nicht entziffern</Button>
       <p role="alert" className={fehler ? "mt-3 font-medium text-destructive" : undefined}>{fehler}</p>
       <AlertDialog open={frage} onOpenChange={setzeFrage}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Doch nicht vorlesen?</AlertDialogTitle>
+            <AlertDialogTitle>Doch nicht entziffern?</AlertDialogTitle>
             <AlertDialogDescription>Das abgegebene Foto wird gelöscht und nicht mehr gelesen.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

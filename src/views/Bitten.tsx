@@ -81,7 +81,7 @@ function Formular({ person, zugang }: { person: Person; zugang: DriveZugang["erg
       const grund = e instanceof BriefkastenFehler ? e.grund : "netz";
       // Der Code wurde bei Cloudflare geändert: noch einmal fragen.
       if (grund === "code") setzeStand({ ...stand, code: undefined });
-      else setzeFehler(grund === "fehlt" ? "An dieser Adresse gibt es keinen Briefkasten. Bitte öffne die App an der neuen Adresse." : "Das hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.");
+      else setzeFehler(grund === "fehlt" ? "An dieser Adresse gibt es keinen Briefkasten. Bitte öffne die App unter alois-ahnenbuch.pages.dev." : "Das hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.");
     }
     setzeWartet(false);
   };

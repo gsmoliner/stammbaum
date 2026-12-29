@@ -132,7 +132,7 @@ export function Personenkarte() {
         <div className="mt-5 border-t pt-5 print:hidden">
           {gelesen && <p className="mb-2 font-medium">Dein Eintrag ist gelesen.</p>}
           <Button asChild variant={gelesen ? "default" : "outline"} className={gelesen ? undefined : "border-input bg-card"}>
-            <Link to={`/vorlesen/${id}`}><ScanText aria-hidden="true" />{gelesen ? "Eintrag ansehen" : "Eintrag vorlesen lassen"}</Link>
+            <Link to={`/vorlesen/${id}`}><ScanText aria-hidden="true" />{gelesen ? "Eintrag ansehen" : "Handschrift entziffern lassen"}</Link>
           </Button>
         </div>
       )}

@@ -78,7 +78,7 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
       setzeMeldung("");
     } catch (e) {
       if (e instanceof NutzungFehler && e.status === 401) onFalsch();
-      else setzeMeldung("Gerade nicht erreichbar. Die Auswertung gibt es nur an der neuen Adresse und mit Internet.");
+      else setzeMeldung("Gerade nicht erreichbar. Die Auswertung gibt es nur mit Internet und unter alois-ahnenbuch.pages.dev.");
     }
     // `onFalsch` ist bei jedem Zeichnen neu, tut aber immer dasselbe.
   }, [code]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -189,7 +189,7 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
               {einzeln
                 ? "Die Aufzeichnungen und Verbesserungsvorschläge dazu werden endgültig gelöscht, die der anderen bleiben."
                 : "Die Aufzeichnungen und Verbesserungsvorschläge aller Geräte werden endgültig gelöscht."}{" "}
-              Der Stammbaum selbst, Ergänzungen von Verwandten und Einträge zum Vorlesen bleiben. Aufgezeichnet wird danach weiter.
+              Der Stammbaum selbst, Ergänzungen von Verwandten und Einträge zum Entziffern bleiben. Aufgezeichnet wird danach weiter.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

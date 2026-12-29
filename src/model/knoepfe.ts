@@ -16,7 +16,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Aus WinAhnen einlesen", "Ausladen", "Auslösen", "auswählen", "Auswählen", "Baum", "Bearbeiten",
   "Bearbeiter einladen", "Beenden", "Behalten", "Bei FamilySearch suchen", "FamilySearch", "Beispiel", "Beispiel ansehen",
   "Beispiel beenden", "Betroffene Angaben", "Bild der Kamera", "Bisherigen öffnen", "Bitte warten …",
-  "Blatt drucken", "Code anzeigen", "Code vergessen?", "Das bin ich nicht", "Das hat nicht geklappt",
+  "Blatt drucken", "Code anzeigen", "Das bin ich nicht", "Das hat nicht geklappt",
   "Das ist dein eigener Stammbaum", "Das ist kein Ort", "Datei einlesen", "Datei herunterladen", "Dateien auswählen",
   "Deckblatt", "Derselbe Ort wie einer auf deiner Karte?", "Details schließen", "Diashow",
   "Diese Person gibt es nicht mehr", "Dieser Link gilt nicht mehr", "Dokument hinzufügen", "Dokument löschen",
@@ -74,5 +74,5 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Neu in der Familie", "Zusammenlegen", "Paar doppelt eingetragen", "Neuer Name ohne Partner",
   "Erste Schritte", "Ausblenden", "Mit dir beginnen", "Noch einmal zeigen", "Nächster Hinweis", "Hinweise schließen", "Zu den Eltern", "Weiter", "Zurück", "Bruder oder Schwester", "Weitere/r Partner/in",
   "Weitere Funde einlesen", "Funde einlesen", "Kirchenbuch", "Im Kirchenbuch ansehen", "Link hinzufügen", "Nicht angenommen", "Wer ist das im Stammbaum?",
-  "Als Bild speichern", "Ohne Bild abschließen", "Anderes Foto", "Buchstabe für Buchstabe", "Doch nicht vorlesen", "Einfügen", "Eintrag ansehen", "Eintrag vorlesen lassen", "Foto auswählen", "Neues Foto abgeben", "Noch einen Eintrag vorlesen lassen", "Vorlesen lassen",
+  "Als Bild speichern", "Ohne Bild abschließen", "Anderes Foto", "Buchstabe für Buchstabe", "Doch nicht entziffern", "Handschrift entziffern lassen", "Entziffern lassen", "Noch einen Eintrag entziffern lassen", "Für den Betreuer der App", "Neu laden", "Einfügen", "Eintrag ansehen", "Foto auswählen", "Neues Foto abgeben",
 ]);

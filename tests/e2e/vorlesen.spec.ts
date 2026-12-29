@@ -23,7 +23,7 @@ const zeichne = async (page: Page) =>
     return c.toDataURL("image/png");
   })).split(",")[1]!, "base64");
 
-test("Eintrag vorlesen lassen: Foto abgeben, Antwort bestätigen, fertig", async ({ page, context }) => {
+test("Handschrift entziffern lassen: Foto abgeben, Antwort bestätigen, fertig", async ({ page, context }) => {
   test.setTimeout(90_000);
   const google = new FalschesGoogle();
   const kasten = new Briefkasten();
@@ -42,8 +42,8 @@ test("Eintrag vorlesen lassen: Foto abgeben, Antwort bestätigen, fertig", async
   await page.goto("./#/");
   await (await suchfeld(page)).fill("Johann Muster");
   await page.getByRole("option", { name: /Johann Muster/ }).first().click();
-  await page.getByRole("link", { name: "Eintrag vorlesen lassen" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Eintrag vorlesen lassen" })).toBeVisible();
+  await page.getByRole("link", { name: "Handschrift entziffern lassen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Handschrift entziffern lassen" })).toBeVisible();
   // Beim ersten Mal fehlt der Zugang zum Briefkasten.
   await page.getByLabel("Code des Briefkastens").fill(CODE);
   await page.getByRole("button", { name: "Verbinden" }).click();
@@ -61,12 +61,12 @@ test("Eintrag vorlesen lassen: Foto abgeben, Antwort bestätigen, fertig", async
   }, bild.toString("base64"));
   await expect(page.getByRole("heading", { name: "Ist der Eintrag gut zu sehen?" })).toBeVisible();
   await page.getByLabel("Link zur Seite im Kirchenbuch (freiwillig)").fill("kein link");
-  await page.getByRole("button", { name: "Vorlesen lassen" }).click();
+  await page.getByRole("button", { name: "Entziffern lassen" }).click();
   await expect(page.getByRole("alert").filter({ hasText: /\S/ })).toContainText("Internetadresse");
   const link = "https://data.matricula-online.eu/de/beispiel/taufbuch-41";
   await page.getByLabel("Link zur Seite im Kirchenbuch (freiwillig)").fill(link);
   await pruefeLesbarkeit(page);
-  await page.getByRole("button", { name: "Vorlesen lassen" }).click();
+  await page.getByRole("button", { name: "Entziffern lassen" }).click();
   await expect(page.getByRole("heading", { name: "Dein Eintrag wird gelesen" })).toBeVisible();
   await pruefeLesbarkeit(page);
 
@@ -158,7 +158,7 @@ test("Eintrag vorlesen lassen: Foto abgeben, Antwort bestätigen, fertig", async
 
   // Unlesbar: gleich ein neues Foto.
   await page.getByLabel("Foto auswählen").setInputFiles({ name: "b.png", mimeType: "image/png", buffer: bild });
-  await page.getByRole("button", { name: "Vorlesen lassen" }).click();
+  await page.getByRole("button", { name: "Entziffern lassen" }).click();
   await expect(page.getByRole("heading", { name: "Dein Eintrag wird gelesen" })).toBeVisible();
   const [zweiter] = await dienst.offene();
   await dienst.antworte(zweiter!.id, { v: 1, lesbar: false, hinweis: "Das Bild ist zu unscharf." });
