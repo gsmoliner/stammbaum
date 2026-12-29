@@ -29,7 +29,11 @@ function useWegziele() {
   const ziel = (id: string) => (imBaum(pathname) ? `/baum/${id}` : `/person/${id}`);
   // Wer schon dort ist, braucht den Knopf nicht.
   const heim = start && pathname !== ziel(start) && pathname !== "/baum" ? { ziel: ziel(start), ...heimtext(baum.personen[start]!) } : undefined;
-  return { baum, weg, pathname, zurueck: start ? zurueckZiel(baum, weg) : undefined, start, ziel, heim };
+  const zurueck = start ? zurueckZiel(baum, weg) : undefined;
+  // Führt „Zurück“ schon dorthin, stünde daneben dasselbe noch einmal. Im Stammbaum heißt es „Zurück zum Stammbaum von …“, führt aber zur selben Person.
+  const zuvor = zurueck?.pfad.split("?")[0];
+  const schonZurueck = !!heim && (zuvor === heim.ziel || zuvor === "/baum");
+  return { baum, weg, pathname, zurueck, start, ziel, heim, schonZurueck };
 }
 
 /** Am PC immer an derselben Stelle: zurück, die letzten Personen, heim zu der Person, bei der der Stammbaum beginnt. Bei wenig Höhe übernimmt das `Seitenweg`. */
@@ -37,7 +41,7 @@ export function Wegleiste() {
   const { letzteAenderung } = useStand();
   const flach = useFlach();
   const navigiere = useNavigate();
-  const { baum, weg, pathname, zurueck, start, ziel, heim } = useWegziele();
+  const { baum, weg, pathname, zurueck, start, ziel, heim, schonZurueck } = useWegziele();
   const aenderung = <LetzteAenderung inLeiste className="min-w-0 rounded-md bg-accent pl-3" />;
   if (flach) {
     return (
@@ -50,9 +54,6 @@ export function Wegleiste() {
   if (!start) return <div className="border-b">{aenderung}</div>;
   const hier = pathname === "/baum" ? start : personAus(pathname);
   const spur = weg.spur.flatMap((id) => baum.personen[id] ?? []);
-  // Im Stammbaum heißt der Weg zurück „Zurück zum Stammbaum von …“, führt aber zur selben Person.
-  const zuvor = zurueck?.pfad.split("?")[0];
-  const schonZurueck = heim && (zuvor === heim.ziel || (zuvor === "/baum" && heim.ziel === ziel(start)));
 
   return (
     <nav aria-label="Weg" className="flex h-(--wegleiste) items-center gap-2 border-b px-5">
@@ -80,7 +81,6 @@ export function Wegleiste() {
           ))}
         </ol>
       )}
-      {/* Führt „Zurück“ schon dorthin, stünde links dasselbe noch einmal. */}
       {heim && !schonZurueck && (
         <Button asChild variant="outline" className="ml-auto border-input bg-card schlank:h-9">
           <Link to={heim.ziel} data-knopf={HEIMKNOPF} aria-label={heim.text} title={heim.text}>Zurück zu {heim.vorname}</Link>
@@ -94,7 +94,7 @@ export function Wegleiste() {
 export function Seitenweg() {
   const flach = useFlach();
   const navigiere = useNavigate();
-  const { baum, weg, pathname, zurueck, start, ziel, heim } = useWegziele();
+  const { baum, weg, pathname, zurueck, start, ziel, heim, schonZurueck } = useWegziele();
   const [offen, setzeOffen] = useState(false);
   if (!flach || !start) return null;
   const hier = pathname === "/baum" ? start : personAus(pathname);
@@ -113,7 +113,7 @@ export function Seitenweg() {
         </Button>
       )}
       {/* Neben „Zurück“ ist nur Platz für „Zu Alois“. */}
-      {heim && (
+      {heim && !schonZurueck && (
         <Button asChild variant="outline" className="ml-auto border-input bg-card px-2 has-[>svg]:px-2 schlank:h-9">
           <Link to={heim.ziel} data-knopf={HEIMKNOPF} aria-label={heim.text} title={heim.text}><UserRound aria-hidden="true" className="xl:hidden" /><span className="max-w-24 truncate max-xl:sr-only">Zu {heim.vorname}</span></Link>
         </Button>
@@ -134,8 +134,9 @@ export function Seitenweg() {
 /** Dasselbe in der Kopfzeile am Handy. Auf der Startseite und ohne Rückweg bekommt die Suche den Platz. */
 export function Handyweg({ suche }: { suche: (mitRueckweg: boolean) => ReactNode }) {
   const navigiere = useNavigate();
-  const { pathname, zurueck: vorher, heim } = useWegziele();
+  const { pathname, zurueck: vorher, heim: immer, schonZurueck } = useWegziele();
   const zurueck = pathname === "/" ? undefined : vorher;
+  const heim = zurueck && schonZurueck ? undefined : immer;
   return (
     <>
       {!zurueck && suche(false)}
@@ -145,7 +146,7 @@ export function Handyweg({ suche }: { suche: (mitRueckweg: boolean) => ReactNode
             <Button variant="ghost" className="mr-auto -ml-2 min-w-0 shrink justify-start px-2 text-primary" data-einmal aria-label={zurueck.text} onClick={() => void navigiere(zurueck.schritte)}>
               <ArrowLeft aria-hidden="true" />
               {/* Hier ist nur Platz für den Namen, und der ist das Wichtige. */}
-              <span className="truncate">{zurueck.text.replace(/^Zurück zu( den|[mr])? ((Stammbaum|Schaubildern|Zeitleiste) von |ganzen )?/, "")}</span>
+              <span className="truncate">{zurueck.text.replace(/^Zurück zu( den|[mr])? ((Stammbaum|Schaubildern|Zeitleiste|ältesten Vorfahren|Familienbuch) von |ganzen )?/, "")}</span>
             </Button>
           )}
           {heim && (

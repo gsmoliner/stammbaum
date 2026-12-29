@@ -366,3 +366,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-29 | „Handschrift entziffern lassen“ statt „Eintrag vorlesen lassen“; „Vorlesen“ ist nur die Sprachausgabe | Beides stand auf derselben Seite und hieß gleich. |
 | 2026-12-29 | Technik zum Briefkasten-Code nur zugeklappt „Für den Betreuer der App“ | Wer den Code nur eingibt, braucht keine Anleitung für Cloudflare. |
 | 2026-12-29 | Eigene Fehlerseite am Router, ohne Stammbaum und Rahmen | Der Router zeigte sonst eine englische Meldung, etwa wenn nach einer neuen Version ein Teil der App nicht mehr lädt. |
+| 2026-12-29 | Löschende Hauptknöpfe („Verbindung lösen“) kommen in der Rückfrage beim Abbrechen nicht vor | Vom Verwalter freigegeben. Wer abbricht, will nichts lösen; die Rückfrage bot es bisher grün an. |
+| 2026-12-29 | Schalter bleiben 24 px hoch, treffen lässt sich eine unsichtbare Fläche von 44 px | Gilt so überall, auch wo keine Beschriftung daneben anklickbar ist. |
+| 2026-12-29 | „Andere Person wählen“ leert die Angaben zur Hochzeit | Sonst stünde das Datum der einen bei der nächsten Person. |

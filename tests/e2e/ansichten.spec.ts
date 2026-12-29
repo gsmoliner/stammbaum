@@ -808,12 +808,13 @@ test("zurückfinden: Knopf mit Namen, Filter, Rollposition und Spur", async ({ p
     // Dort angekommen, täte der Knopf nichts.
     await expect(heim).toHaveCount(0);
     await page.goBack();
-    // Von Friedrich kommend, steht links schon „Zurück zu Friedrich Muster“.
-    await expect(weg.getByRole("button", { name: "Zurück zu Friedrich Muster" })).toBeVisible();
-    await expect(heim).toHaveCount(0);
-    await page.getByRole("link", { name: /Gertrude Muster/ }).filter({ visible: true }).last().click();
-    await expect(heim).toHaveText("Zurück zu Friedrich");
   }
+  // Von Friedrich kommend, steht links schon „Zurück zu Friedrich Muster“.
+  await expect(weg.getByRole("button", { name: "Zurück zu Friedrich Muster" })).toBeVisible();
+  await expect(heim).toHaveCount(0);
+  await page.getByRole("link", { name: /Gertrude Muster/ }).filter({ visible: true }).last().click();
+  await expect(page.getByRole("heading", { level: 1, name: /^Gertrude/ })).toBeVisible();
+  if (!isMobile) await expect(heim).toHaveText("Zurück zu Friedrich");
   await heim.click();
   await expect(page.getByRole("heading", { level: 1, name: "Friedrich Muster" })).toBeVisible();
   await expect(heim).toHaveCount(0);

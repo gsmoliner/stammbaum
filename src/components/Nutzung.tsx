@@ -34,7 +34,7 @@ export function NutzungSchalter() {
     <>
       <div className="flex min-h-11 items-center gap-3">
         <Switch id={id} checked={an} onCheckedChange={stelleEin} />
-        <Label htmlFor={id} className="text-base">{an ? "Bedienung wird aufgezeichnet" : "Bedienung wird nicht aufgezeichnet"}</Label>
+        <Label htmlFor={id} className="flex min-h-11 items-center text-base">{an ? "Bedienung wird aufgezeichnet" : "Bedienung wird nicht aufgezeichnet"}</Label>
       </div>
       <p className="mt-2 text-muted-foreground">Dazu gehören Klicks, Mausbewegungen, Rollen, Pausen und welche Felder ausgefüllt werden, aber nie Namen oder was darin steht. Beim Ausschalten wird gelöscht, was von diesem Gerät schon aufgezeichnet ist.</p>
       <Button asChild variant="outline" className="mt-4">

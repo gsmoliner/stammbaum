@@ -23,7 +23,7 @@ const buttonVariants = cva(
         // Mindestens 44 px hoch (1rem = 18 px), damit jeder Knopf gut zu treffen ist; `dicht` nur mit der Maus, siehe index.css.
         default: "h-11 px-5 has-[>svg]:px-4 dicht:h-9",
         lg: "h-13 px-7 text-lg has-[>svg]:px-5 dicht:h-10 dicht:px-5 dicht:text-base",
-        icon: "size-11",
+        icon: "size-11 dicht:size-9",
       },
     },
     defaultVariants: {

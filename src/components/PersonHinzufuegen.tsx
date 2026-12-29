@@ -142,7 +142,12 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
     );
   };
 
-  const andere = <Button type="button" size="lg" variant="ghost" onClick={() => setzeGewaehlt(undefined)}>Andere Person wählen</Button>;
+  const waehleAndere = () => {
+    setzeGewaehlt(undefined);
+    // Datum und Namen galten der Hochzeit mit der bisher Gewählten.
+    setzeHeirat(vorab ?? {});
+  };
+  const andere = <Button type="button" size="lg" variant="ghost" onClick={waehleAndere}>Andere Person wählen</Button>;
   return (
     <Dialog open onOpenChange={(offen) => !offen && onZu()}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">

@@ -19,7 +19,7 @@ export function LetzteAenderung({ className, inLeiste }: { className?: string; i
             <Undo2 aria-hidden="true" />
             Rückgängig
           </Button>
-          <Button variant="ghost" size="icon" className={cn("ml-auto shrink-0", inLeiste && "schlank:h-9")} aria-label="Hinweis schließen" title="Hinweis schließen" onClick={schliesseAenderung}><X aria-hidden="true" /></Button>
+          <Button variant="ghost" size="icon" className={cn("ml-auto shrink-0", inLeiste && "schlank:size-9")} aria-label="Hinweis schließen" title="Hinweis schließen" onClick={schliesseAenderung}><X aria-hidden="true" /></Button>
         </div>
       )}
     </div>

@@ -37,6 +37,14 @@ export async function pruefeLesbarkeit(page: Page) {
   });
   expect(zuSchmal).toEqual([]);
 
+  // Ein Schalter selbst ist 24 hoch, seine unsichtbare Fläche und die Beschriftung daneben müssen größer sein.
+  const schalter = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLButtonElement>("button[role=switch]")]
+      .filter((el) => el.offsetParent && (parseFloat(getComputedStyle(el, "::after").height) < 44 || [...el.labels].some((l) => l.offsetHeight < (l.closest("[data-dicht]") ? 32 : 44))))
+      .map((el) => el.outerHTML.slice(0, 120)),
+  );
+  expect(schalter).toEqual([]);
+
   const ueberstand = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(ueberstand).toBeLessThanOrEqual(0);
 

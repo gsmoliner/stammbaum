@@ -153,8 +153,8 @@ const RINGE: Record<Paarart, ReactNode> = {
 
 /** Einer der beiden ist verstorben: dieselben Ringe, daneben ein †. */
 const RINGE_VERWITWET: Partial<Record<Paarart, ReactNode>> = {
-  ehe: ringe(<><circle cx="5.5" cy="12" r="4" /><circle cx="11" cy="12" r="4" /><path d="M20 6v12M17.25 9.5h5.5" /></>),
-  partner: ringe(<><circle cx="4" cy="12" r="2.75" /><circle cx="12" cy="12" r="2.75" /><path d="M20 6v12M17.25 9.5h5.5" /></>),
+  ehe: ringe(<><circle cx="6" cy="12" r="5" /><circle cx="12" cy="12" r="5" /><path d="M21 6v12M18.75 9.5h4.5" /></>),
+  partner: ringe(<><circle cx="4.5" cy="12" r="3.5" /><circle cx="13.5" cy="12" r="3.5" /><path d="M21 6v12M18.75 9.5h4.5" /></>),
 };
 
 const ZEICHEN: Record<Exclude<Station["zeichen"], "paar">, ReactNode> = {
@@ -222,16 +222,16 @@ function Lebensweg({ person, stationen }: { person: Person; stationen: Station[]
                     onClick={() => setzePaar(s.id)}
                     className="group/ringe relative z-10 -m-1 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring @min-[38rem]:-m-2"
                   >
-                    <span aria-hidden="true" className={cn(KREIS, "group-hover/ringe:bg-accent")}>{zeichen}</span>
+                    <span aria-hidden="true" className={cn(KREIS, verwitwet && "@min-[38rem]:*:size-5", "group-hover/ringe:bg-accent")}>{zeichen}</span>
                   </button>
                   </Ringschild>
                 ) : s.zeichen === "paar" && s.paar !== "paar" ? (
-                  <Ringschild familieId={s.id}><span aria-hidden="true" className={KREIS}>{zeichen}</span></Ringschild>
+                  <Ringschild familieId={s.id}><span aria-hidden="true" className={cn(KREIS, verwitwet && "@min-[38rem]:*:size-5")}>{zeichen}</span></Ringschild>
                 ) : <span aria-hidden="true" className={KREIS}>{zeichen}</span>}
                 <div className="min-w-0 leading-snug wrap-break-word">
                   {s.zeichen === "paar" && !gast ? (
                     // Dasselbe wie die Ringe. Mit der Tastatur genügen die, sonst käme man zweimal an dieselbe Stelle.
-                    <button type="button" tabIndex={-1} data-knopf="Partnerschaft" title="Partnerschaft ändern" onClick={() => setzePaar(s.id)} className={cn("group/titel -my-2.5 block min-h-11 cursor-pointer py-2.5 text-left dicht:-my-1 dicht:min-h-8 dicht:py-1", titelform)}>
+                    <button type="button" tabIndex={-1} data-knopf="Partnerschaft" title="Partnerschaft ändern" onClick={() => setzePaar(s.id)} className={cn("group/titel -my-3 block cursor-pointer py-3 text-left dicht:-my-1.5 dicht:py-1.5", titelform)}>
                       {s.titel}<Pencil aria-hidden="true" className={cn(STIFT, "group-hover/titel:text-primary")} />
                     </button>
                   ) : <p className={titelform}>{s.titel}</p>}

@@ -112,7 +112,7 @@ export function AllePersonen() {
 
       {abschnitte.map(({ buchstabe, personen: liste }) => (
         <section key={buchstabe} aria-labelledby={`${id}-${buchstabe}`} className="mt-6">
-          <h2 id={`${id}-${buchstabe}`} tabIndex={-1} className="scroll-mt-[calc(var(--kopfzeile)+0.5rem)] border-b pb-1 text-2xl font-semibold outline-none lg:scroll-mt-18">
+          <h2 id={`${id}-${buchstabe}`} tabIndex={-1} className="scroll-mt-[calc(var(--kopfzeile)+0.5rem)] border-b pb-1 text-2xl font-semibold outline-none lg:scroll-mt-[calc(var(--wegleiste)+1rem)]">
             {buchstabe === "?" ? "Ohne Nachnamen" : buchstabe}
           </h2>
           <ul className="-mx-2 mt-2 grid sm:grid-cols-2">

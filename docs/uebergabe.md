@@ -8,13 +8,19 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.130.0** (2026-12-29), Datenformat `schemaVersion` 12.
-- Zuletzt: Seite „Teilen und mitarbeiten“, einheitliche Knöpfe zum Verschicken, klarere Wörter, Stifte immer sichtbar,
-  Fehlerseite (Pull Request 141, zum Onlinestellen freigegeben; ist er noch offen, fehlt nur: Prüfung grün, Entwurf
-  aufheben, Squash-Merge). Davor Menü „Ansicht“ (0.129.0).
+- Version **0.131.0** (2026-12-29), Datenformat `schemaVersion` 12.
+- Zuletzt online: 0.130.0, Seite „Teilen und mitarbeiten“ (Pull Request 141).
 
 ## Angefangen
-Nichts.
+Branch `claude/project-thread-ydvdw0`. Zweites Audit, vom Verwalter am 29.12. für drei Versionen freigegeben, je ein eigener
+Pull Request, vor jedem Onlinestellen fragen:
+1. **0.131.0** Fehler und Optik: umgesetzt, wartet auf die Freigabe zum Onlinestellen.
+2. **0.132.0** Eintragen: „Speichern“ grün und „Weiter“ umrandet, Punkt bei Abschnitten mit Ungespeichertem, Hinweis bei Tippfehlern im
+   Datum, Warnung vor doppelten Personen, kein Geschlecht bei Vater und Mutter, „Verstorben“ im geführten Anfang bei allen,
+   Taufe und Begräbnis entfernen, Hinweise verdecken keine Felder.
+3. **0.133.0** Ohne Internet gelb statt rot, Texte bei Konflikten, Weltgeschichte in dunklen Farben, Fotowand, Karte am
+   Handy, Gästeseite.
+Bewusst nicht: „Rückgängig“ nach dem Schließen des Hinweises, eigene Schalter fürs Poster, Suche nach Ort und Beruf.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->

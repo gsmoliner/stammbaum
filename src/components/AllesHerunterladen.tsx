@@ -59,7 +59,7 @@ export function AllesHerunterladen() {
           {erinnerung.zuletzt && <p className="mt-3 text-muted-foreground">Zuletzt am {tag(erinnerung.zuletzt)}.</p>}
           <div className="mt-2 flex min-h-11 items-center gap-3">
             <Switch id="erinnern" checked={!erinnerung.aus} onCheckedChange={(an) => merke({ ...erinnerung, aus: an ? undefined : true })} />
-            <Label htmlFor="erinnern" className="cursor-pointer text-base">Auf diesem Gerät alle 30 Tage erinnern</Label>
+            <Label htmlFor="erinnern" className="flex min-h-11 cursor-pointer items-center text-base">Auf diesem Gerät alle 30 Tage erinnern</Label>
           </div>
         </>
       )}
