@@ -1,12 +1,12 @@
 import { ChevronDown, Printer, UserRound } from "lucide-react";
 import { useId, useState } from "react";
 import { useNavigate } from "react-router";
-import { BESCHRIFTUNG, LEISTENKNOPF, Titel } from "@/components/Baumkopf";
+import { Ansichtsmenue, Wahlzeile } from "@/components/Ansichtsmenue";
+import { LEISTENKNOPF, Titel } from "@/components/Baumkopf";
 import { Elternwahl } from "@/components/Elternwahl";
 import { SuchDialog } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { schaubildadresse, SCHAUBILDER, type Art } from "@/lib/schaubilder";
 import { useSchmal } from "@/lib/schmal";
@@ -42,17 +42,17 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
   const navigiere = useNavigate();
   const [sucht, setzeSucht] = useState(false);
   const suche = <SuchDialog titel="Person wählen" hinweis="Vorname, Nachname, Rufname oder Geburtsname." offen={sucht} onOffen={setzeSucht} ohne={[person.id]} onWahl={(p) => void navigiere(schaubildadresse(p.id, art))} />;
+  const menue = <><Zahlwahl {...zahl} /><Elternwahl zeile /></>;
   if (schmal) {
     return (
       <div data-baumleiste="" className="grid gap-2">
         <div className="flex items-center gap-2 print:hidden">
           <Schaubildwahl art={art} onWahl={(a) => void navigiere(schaubildadresse(person.id, a), { replace: true })} />
-          <Elternwahl leiste className="px-3 [&>span]:sr-only" />
-          <Button variant="outline" size="icon" className="border-input bg-card" aria-label="Andere Person" onClick={() => setzeSucht(true)}><UserRound aria-hidden="true" /></Button>
+          <Ansichtsmenue>{menue}</Ansichtsmenue>
         </div>
         <div className="flex items-center gap-2">
           <Titel person={person} vor={titel} className="basis-[8.5rem]" />
-          <Zahlwahl {...zahl} />
+          <Button variant="outline" className="border-input bg-card px-3 has-[>svg]:px-3" onClick={() => setzeSucht(true)}><UserRound aria-hidden="true" />Andere Person</Button>
         </div>
         {suche}
       </div>
@@ -61,31 +61,28 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
   return (
     <div data-baumleiste="" className="@container/kopf">
       <div data-voll="" className="@container">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 flach:eng:gap-x-1">
-          <div role="group" aria-label="Darstellung" className="flex flex-wrap rounded-lg border border-input bg-card p-0.5 print:hidden">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+          {/* Alle neun nebeneinander, wenn sie gut lesbar Platz haben, sonst dieselbe Auswahl wie am Handy. */}
+          <Schaubildwahl art={art} onWahl={(a) => void navigiere(schaubildadresse(person.id, a), { replace: true })} className="min-w-48 flex-none schlank:h-9 @min-[84rem]/kopf:hidden print:hidden" />
+          <div role="group" aria-label="Darstellung" className="hidden rounded-lg border border-input bg-card p-0.5 @min-[84rem]/kopf:flex print:hidden">
             {SCHAUBILDER.map(({ art: a, name, Symbol }) => (
               <button
                 key={a}
                 type="button"
                 aria-pressed={a === art}
                 onClick={() => void navigiere(schaubildadresse(person.id, a), { replace: true })}
-                className="flex min-h-11 schlank:min-h-[max(32px,2rem-2px)] cursor-pointer items-center justify-center gap-1.5 rounded-md px-1 flach:px-[3px] text-base leading-tight font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground @min-[76rem]/kopf:px-2.5 flach:@min-[76rem]/kopf:px-2.5"
+                className="flex min-h-11 schlank:min-h-[max(32px,2rem-2px)] cursor-pointer items-center justify-center gap-1.5 rounded-md px-2.5 text-base leading-tight font-medium outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:text-primary-foreground"
               >
                 <Symbol aria-hidden="true" className="hidden size-5 @min-[108rem]/kopf:block" />
                 {name}
               </button>
             ))}
           </div>
-          <Titel person={person} vor={titel} className="basis-[8.5rem] flach:eng:basis-20" />
-          <div className="flex shrink-0 items-center gap-2 flach:eng:gap-1">
-            <Zahlwahl {...zahl} />
-            <Button variant="outline" className={cn(LEISTENKNOPF, "eng:px-2 flach:eng:has-[>svg]:px-2.5")} title="Andere Person" onClick={() => setzeSucht(true)}>
-              <UserRound aria-hidden="true" /><span className={BESCHRIFTUNG}>Andere Person</span>
-            </Button>
-            <Elternwahl leiste className="eng:px-2 flach:eng:has-[>svg]:px-2.5" />
-            <Button variant="outline" className={cn(LEISTENKNOPF, "eng:px-2 flach:eng:has-[>svg]:px-2.5")} title="Drucken" onClick={() => window.print()}>
-              <Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Drucken</span>
-            </Button>
+          <Titel person={person} vor={titel} className="basis-[8.5rem]" />
+          <div className="flex shrink-0 items-center gap-2">
+            <Button variant="outline" className={LEISTENKNOPF} onClick={() => setzeSucht(true)}><UserRound aria-hidden="true" />Andere Person</Button>
+            <Ansichtsmenue>{menue}</Ansichtsmenue>
+            <Button variant="outline" className={LEISTENKNOPF} onClick={() => window.print()}><Printer aria-hidden="true" />Drucken</Button>
           </div>
         </div>
       </div>
@@ -94,13 +91,13 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
   );
 }
 
-/** Am Handy: Der Knopf nennt das Schaubild, das zu sehen ist, und öffnet alle zur Auswahl. */
-function Schaubildwahl({ art, onWahl }: { art: Art; onWahl: (art: Art) => void }) {
+/** Am Handy und in schmaleren Fenstern: Der Knopf nennt das Schaubild, das zu sehen ist, und öffnet alle zur Auswahl. */
+function Schaubildwahl({ art, onWahl, className }: { art: Art; onWahl: (art: Art) => void; className?: string }) {
   const [offen, setzeOffen] = useState(false);
   const { name, Symbol } = SCHAUBILDER.find((a) => a.art === art)!;
   return (
     <>
-      <Button variant="outline" className="min-w-0 flex-1 justify-start border-input bg-card px-3 font-semibold" aria-label={`Schaubild wählen: ${name}`} aria-haspopup="dialog" onClick={() => setzeOffen(true)}>
+      <Button variant="outline" className={cn("min-w-0 flex-1 justify-start border-input bg-card px-3 font-semibold", className)} aria-label={`Schaubild wählen: ${name}`} aria-haspopup="dialog" onClick={() => setzeOffen(true)}>
         <Symbol aria-hidden="true" className="text-primary" />
         <span className="truncate">{name}</span>
         <ChevronDown aria-hidden="true" className="ml-auto" />
@@ -111,7 +108,7 @@ function Schaubildwahl({ art, onWahl }: { art: Art; onWahl: (art: Art) => void }
             <DialogTitle className="text-2xl">Schaubild wählen</DialogTitle>
             <DialogDescription className="sr-only">Neun Arten, dieselbe Familie zu zeigen.</DialogDescription>
           </DialogHeader>
-          <div role="group" aria-label="Darstellung" className="grid grid-cols-2 gap-2">
+          <div role="group" aria-label="Darstellung" className="grid grid-cols-2 gap-2 lg:grid-cols-3">
             {SCHAUBILDER.map(({ art: a, name: n, Symbol: S }) => (
               <button
                 key={a}
@@ -134,15 +131,14 @@ function Schaubildwahl({ art, onWahl }: { art: Art; onWahl: (art: Art) => void }
   );
 }
 
-/** „Generationen“ oder „Plätze“, immer gleich breit. */
+/** „Generationen“ oder „Plätze“. */
 function Zahlwahl({ name, kurz, text, wahl, wert, onWert }: Zahl) {
   const feld = useId();
   return (
-    <div className="flex shrink-0 items-center gap-2 print:hidden">
-      <Label htmlFor={feld} className="sr-only text-base">{name}</Label>
-      <NativeSelect id={feld} title={name} className="w-[5.75rem] schlank:h-9" value={wert} onChange={(e) => onWert(Number(e.target.value))}>
-        {wahl.map((n) => <NativeSelectOption key={n} value={n}>{text ? text(n) : `${n} ${kurz}`}</NativeSelectOption>)}
+    <Wahlzeile id={feld} name={name}>
+      <NativeSelect id={feld} value={wert} onChange={(e) => onWert(Number(e.target.value))}>
+        {wahl.map((n) => <NativeSelectOption key={n} value={n}>{text ? text(n) : name === "Generationen" ? n : `${n} ${kurz}`}</NativeSelectOption>)}
       </NativeSelect>
-    </div>
+    </Wahlzeile>
   );
 }

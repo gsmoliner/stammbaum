@@ -1,8 +1,9 @@
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, ChevronsDown, ChevronsUp, Plus, UserRound } from "lucide-react";
 import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Paarangaben } from "@/components/Angehoerige";
-import { Baumleiste } from "@/components/Baumkopf";
+import { Ansichtsmenue } from "@/components/Ansichtsmenue";
+import { Baumleiste, Baumsuche } from "@/components/Baumkopf";
 import { Baumumschalter } from "@/components/Baumumschalter";
 import { Bildnis } from "@/components/Bildnis";
 import { Datenluecken } from "@/components/Datenluecken";
@@ -41,7 +42,7 @@ import {
   type Paarart,
 } from "@/model/abfragen";
 import { fehlendeEltern } from "@/model/bearbeiten";
-import { besonderesElternwort, besonderesKindwort, elternwort, geschwisterwort, hatElternangaben, titelWeitereEltern } from "@/model/elternart";
+import { besonderesElternwort, besonderesKindwort, elternwort, geschwisterwort, gibtElternangaben, hatElternangaben, titelWeitereEltern } from "@/model/elternart";
 import type { Elternrolle } from "@/model/funde";
 import type { Familie, Person } from "@/model/typen";
 import { nachkommen, zweigenden } from "@/model/wandern";
@@ -59,6 +60,8 @@ export function Familienansicht({ person, vorigeId }: Props) {
   const { baum, gast, mitbauen } = useStand();
   const schmal = useSchmal();
   const flach = useFlach();
+  const navigiere = useNavigate();
+  const suche = (p: Person) => void navigiere(`/baum/${p.id}`);
   const [neu, setzeNeu] = useState<Bezug>();
   const nurLesen = !!gast && !mitbauen;
   const hinzu = mitbauen?.fuelle ?? setzeNeu;
@@ -119,10 +122,10 @@ export function Familienansicht({ person, vorigeId }: Props) {
         <>
           <h1 className="sr-only">Stammbaum von {kurzName(person)}</h1>
           {/* Rollt nicht weg, sonst findet man am Ende einer großen Familie nicht zurück. */}
-          <div className="sticky top-(--kopfzeile) z-10 -mx-3 -mt-3 mb-1 bg-baumflaeche px-3 py-2"><Baumumschalter aktiv="familie" personId={person.id} /></div>
+          <div className="sticky top-(--kopfzeile) z-10 -mx-3 -mt-3 mb-1 bg-baumflaeche px-3 py-2"><div className="flex items-center gap-1"><Baumumschalter aktiv="familie" personId={person.id} className="min-w-0 flex-1" /><Baumsuche nurSymbol ohne={[person.id]} onWahl={suche} /></div></div>
         </>
       ) : (
-        <div className="sticky top-[calc(var(--wegleiste)+1px)] z-10 -mx-4 -mt-4 mb-2 bg-baumflaeche px-4 py-3 xl:-mx-5 xl:-mt-5 xl:px-5 flach:-mx-3 flach:-mt-2 flach:mb-1 flach:px-3 flach:py-2 print:static"><Baumleiste aktiv="familie" person={person}><Elternwahl leiste /></Baumleiste></div>
+        <div className="sticky top-[calc(var(--wegleiste)+1px)] z-10 -mx-4 -mt-4 mb-2 bg-baumflaeche px-4 py-3 xl:-mx-5 xl:-mt-5 xl:px-5 flach:-mx-3 flach:-mt-2 flach:mb-1 flach:px-3 flach:py-2 print:static"><Baumleiste aktiv="familie" person={person}><Baumsuche ohne={[person.id]} onWahl={suche} />{gibtElternangaben(baum) && <Ansichtsmenue><Elternwahl zeile /></Ansichtsmenue>}</Baumleiste></div>
       )}
       <Kurzhinweise ansicht="familie" className="mx-auto mb-4 max-w-xl" />
       <Wegzeile />

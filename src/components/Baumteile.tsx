@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronRight, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, X } from "lucide-react";
 import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -442,13 +442,18 @@ const SEITENTEXT: Record<Elternseite, string> = { vater: "Seite des Vaters", mut
 const PFEILTEXT = { eltern: "hier geht es zu den Eltern", kinder: "hier geht es zu den Kindern", partner: "hier geht es zum Partner" };
 const PAARTEXT = { ehe: "verheiratet", partner: "keine Hochzeit eingetragen", getrennt: "geschieden" };
 
-/** Wer ausgewählt ist, gefüllt wie das Kästchen dieser Person im Bild. `text`: kürzer, wo es eng ist. */
+/** Wer ausgewählt ist, gefüllt wie das Kästchen dieser Person im Bild; führt zur Personenseite. `text`: kürzer, wo es eng ist. */
 export function Ausgangsperson({ person, text, className }: { person: Person; text?: string; className?: string }) {
   return (
     // `relative`: Der volle Name fürs Vorlesen ragte sonst unsichtbar über den Rand und ließe die Seite seitlich rollen.
-    <span className={cn("relative rounded-md bg-primary px-2 py-0.5 font-semibold text-primary-foreground", className)}>
-      {text ? <><span aria-hidden="true" className="print:hidden">{text}</span><span className="sr-only print:not-sr-only">{kurzName(person)}</span></> : kurzName(person)}
-    </span>
+    <Link
+      to={`/person/${person.id}`}
+      title={`Zur Personenseite von ${kurzName(person)}`}
+      className={cn("relative inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary pr-1.5 pl-3 font-semibold text-primary-foreground outline-none hover:bg-primary/85 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 schlank:min-h-9 print:min-h-0 print:bg-transparent print:p-0 print:text-foreground", className)}
+    >
+      <span className="min-w-0 truncate">{text ? <><span aria-hidden="true" className="print:hidden">{text}</span><span className="sr-only print:not-sr-only">{kurzName(person)}</span></> : kurzName(person)}</span>
+      <ChevronRight aria-hidden="true" className="size-5 shrink-0 print:hidden" />
+    </Link>
   );
 }
 

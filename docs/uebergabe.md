@@ -8,9 +8,9 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.128.0** (2026-12-29), Datenformat `schemaVersion` 12.
-- Zuletzt: Suche, „Alle Personen“ und Menü (Pull Request 139, freigegeben; ist er noch offen, fehlt nur: Prüfung grün,
-  0.127.0 live, Entwurf aufheben, Squash-Merge). Davor Schutz vor verlorenen Eingaben und Kontrast (0.127.0).
+- Version **0.129.0** (2026-12-29), Datenformat `schemaVersion` 12.
+- Zuletzt: Menü „Ansicht“ über Stammbaum und Schaubildern (Pull Request 140, zum Onlinestellen freigegeben; ist er noch
+  offen, fehlt nur: Prüfung grün, Entwurf aufheben, Squash-Merge). Davor Suche und Menü (0.128.0).
 
 ## Angefangen
 Nichts.
@@ -19,8 +19,7 @@ Nichts.
      was noch rot oder ungeprüft ist -->
 
 ## Offen
-- Freigegeben und in dieser Reihenfolge online zu stellen, jeweils nach dem vorigen und mit `main` eingeführt: Pull Request
-  140 (Leisten im Baum), 141 (Texte, Teilen). Den Stand beschreibt die Übergabeseite auf dem Branch.
+- Freigegeben und danach online zu stellen, mit `main` eingeführt: Pull Request 141 (Texte, Teilen). Den Stand beschreibt die Übergabeseite auf dem Branch.
 - Die Neuerungen seit 0.104.0 sind nur mit Familie Muster geprüft, nicht am echten Bestand und nicht auf echten Handys.
 - „Weniger Text in der App“ wartet auf mehr Aufzeichnungen der Bedienung. Nicht bauen, bevor der Verwalter es sagt.
 

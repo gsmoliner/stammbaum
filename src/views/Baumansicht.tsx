@@ -2,8 +2,9 @@ import type { ZoomTransform } from "d3";
 import { Printer } from "lucide-react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
+import { Ansichtsmenue, Schalterzeile } from "@/components/Ansichtsmenue";
 import { Anfangshinweis, Details, Elternschilder, Ergaenzen, Kaestchen, Klappknoepfe, KNOPFREIHE, Linien, Legende, Paare, Pfeile, WeitereVorfahren, Zoomknoepfe, Zoomleiste } from "@/components/Baumteile";
-import { Baumkopf, Baumleiste, Baumsuche, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
+import { Baumkopf, Baumleiste, Baumsuche, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
 import { Elternwahl } from "@/components/Elternwahl";
 import { VorschlagDialog } from "@/components/Lueckenvorschlag";
 import { ImBaumHinzufuegen } from "@/components/ImBaumHinzufuegen";
@@ -12,8 +13,6 @@ import type { Bezug } from "@/components/PersonHinzufuegen";
 import { Partnerwahl } from "@/components/Partnerwahl";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { useBaumform } from "@/lib/baumansicht";
 import { PC } from "@/lib/baumrahmen";
 import { useBaumsicht } from "@/lib/baumsicht";
@@ -121,10 +120,10 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
       <div className={cn("flex min-w-0 flex-1 flex-col", !vollbild && PC.spalte)}>
         {vollbild ? (
           <Baumkopf aktiv="baum" person={ausgewaehlt} titel={`Stammbaum von ${kurzName(mitte)}`} onSuche={suche}>
-            <Partnerwahl />
-            <Richtungswahl />
-            <Elternwahl />
-            <Legende person={ausgewaehlt} seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />
+            <Richtungswahl zeile />
+            <Partnerwahl zeile />
+            <Elternwahl zeile />
+            <div className="py-3"><Legende person={ausgewaehlt} seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} /></div>
           </Baumkopf>
         ) : (
           <Baumleiste
@@ -135,16 +134,13 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
             erklaerung={<Legende person={ausgewaehlt} seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />}
           >
             <Baumsuche ohne={[mitteId]} onWahl={suche} />
-            <Partnerwahl leiste />
-            <Richtungswahl leiste />
-            <Elternwahl leiste />
-            <Button variant="outline" className={LEISTENKNOPF} title="Drucken" onClick={() => window.print()}>
-              <Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Drucken</span>
-            </Button>
-            <div className="flex min-h-11 schlank:min-h-9 items-center gap-2 print:hidden">
-              <Switch id="partner" checked={mitPartnern} onCheckedChange={setzePartnerAn} />
-              <Label htmlFor="partner" className="flex min-h-11 schlank:min-h-9 items-center text-base">Partner zeigen</Label>
-            </div>
+            <Ansichtsmenue>
+              <Richtungswahl zeile />
+              <Schalterzeile name="Partner zeigen" an={mitPartnern} onAn={setzePartnerAn} />
+              <Partnerwahl zeile gesperrt={!mitPartnern} />
+              <Elternwahl zeile />
+            </Ansichtsmenue>
+            <Button variant="outline" className={LEISTENKNOPF} onClick={() => window.print()}><Printer aria-hidden="true" />Drucken</Button>
           </Baumleiste>
         )}
 

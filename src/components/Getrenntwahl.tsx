@@ -1,20 +1,20 @@
 import { useId } from "react";
+import { Schalterzeile } from "@/components/Ansichtsmenue";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { schalteGetrennt, useGetrennt } from "@/lib/geraeteschalter";
-import { cn } from "@/lib/utils";
 
-/** Jede Familie für sich, Eingeheiratete stehen dafür zweimal da. `leiste`: in der Zeile über dem Baum, bei wenig Platz kürzer. */
-export function Getrenntwahl({ leiste }: { leiste?: boolean }) {
+const NAME = "Nach Familien getrennt";
+
+/** Jede Familie für sich, Eingeheiratete stehen dafür zweimal da. `zeile`: im Menü „Ansicht“ samt Erklärung. */
+export function Getrenntwahl({ zeile }: { zeile?: boolean }) {
   const id = useId();
   const getrennt = useGetrennt();
-  const hoehe = leiste ? "min-h-11 schlank:min-h-9" : "min-h-11";
+  if (zeile) return <Schalterzeile name={NAME} hinweis="Keine Linien quer durchs Bild. Wer eingeheiratet hat, steht zweimal da." an={getrennt} onAn={schalteGetrennt} />;
   return (
-    <div className={cn("flex items-center gap-2 print:hidden", hoehe)} title="Jede Familie steht für sich; wer eingeheiratet hat, steht zweimal da">
-      <Switch id={id} aria-label="Nach Familien getrennt" checked={getrennt} onCheckedChange={schalteGetrennt} />
-      <Label htmlFor={id} className={cn("flex items-center text-base", hoehe)}>
-        {leiste ? <><span className="@max-[92rem]:hidden">Nach Familien getrennt</span><span aria-hidden="true" className="@min-[92rem]:hidden">Getrennt</span></> : "Nach Familien getrennt"}
-      </Label>
+    <div className="flex min-h-11 items-center gap-2 print:hidden" title="Jede Familie steht für sich; wer eingeheiratet hat, steht zweimal da">
+      <Switch id={id} aria-label={NAME} checked={getrennt} onCheckedChange={schalteGetrennt} />
+      <Label htmlFor={id} className="flex min-h-11 items-center text-base">{NAME}</Label>
     </div>
   );
 }

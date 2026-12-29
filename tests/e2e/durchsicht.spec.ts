@@ -90,7 +90,7 @@ test("Rückfragen am Handy: der rote Knopf steht unten", async ({ page, isMobile
   expect(await y("Weiter bearbeiten")).toBeGreaterThan(await y("Speichern"));
 });
 
-test("Große Bäume am Handy: „Rückgängig“ ist zu sehen, daneben tippen schließt die Einstellungen", async ({ page, isMobile }) => {
+test("Große Bäume am Handy: „Rückgängig“ ist zu sehen, daneben tippen schließt das Menü „Ansicht“", async ({ page, isMobile }) => {
   test.skip(!isMobile, "nur am Handy");
   await aendereNamen(page);
   for (const adresse of ["./#/baum/p_friedrich?gross=1", "./#/baum/alle"]) {
@@ -99,11 +99,11 @@ test("Große Bäume am Handy: „Rückgängig“ ist zu sehen, daneben tippen sc
     // Wirklich obenauf, nicht nur im Dokument.
     await rueckgaengig(page).click({ trial: true });
     await pruefeLesbarkeit(page);
-    const einstellungen = page.getByRole("button", { name: "Einstellungen und Zeichenerklärung" });
-    await einstellungen.click();
-    await expect(einstellungen).toHaveAttribute("aria-expanded", "true");
-    await page.mouse.click(200, 740);
-    await expect(einstellungen).toHaveAttribute("aria-expanded", "false");
+    await page.getByRole("button", { name: "Ansicht", exact: true }).click();
+    const menue = (await page.getByRole("dialog", { name: "Ansicht" }).boundingBox())!;
+    // Am Rand neben dem Menü, denn es reicht fast bis unten.
+    await page.mouse.click(2, menue.y + 100);
+    await expect(page.getByRole("dialog", { name: "Ansicht" })).toHaveCount(0);
     await expect(page.getByRole("complementary")).toHaveCount(0);
   }
   await page.getByRole("button", { name: "Hinweis schließen" }).filter({ visible: true }).first().click();

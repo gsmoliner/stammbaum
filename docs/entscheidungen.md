@@ -358,3 +358,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-29 | Nachname und Hof filtern in „Alle Personen“ zugleich, jede Auswahl zeigt nur, was zur anderen passt | Vom Verwalter gewünscht: Bisher löschte die eine die andere wortlos. So kann die Liste nie leer werden. |
 | 2026-12-29 | Am Handy ist „Mehr“ markiert, sobald keiner der drei anderen Reiter passt | Neue Seiten sind damit von selbst richtig, statt in einer Liste zu fehlen. |
 | 2026-12-29 | „Fotowand“ und „Familie in Zahlen“ nicht mehr auf der Startseite, „Ganzer Stammbaum“ nicht mehr unter „Mehr“ | Vom Verwalter gewünscht: Beides steht schon im Menü bzw. im Reiter „Baum“ als „Alle“. |
+| 2026-12-29 | Seltene Schalter der Stammbäume und Schaubilder in einem Menü „Ansicht“, am PC und Handy dasselbe; Knöpfe am PC immer beschriftet | Vom Verwalter anhand von Bildern freigegeben. Auf üblichen Monitoren blieben sonst nur Symbole und das missverständliche „Getrennt“. |
+| 2026-12-29 | Neun Schaubilder nebeneinander nur, wenn sie mit Abstand Platz haben, sonst ein Auswahlknopf | Vom Verwalter freigegeben. Eng gesetzt lasen sie sich wie ein Satz und verdrängten die Beschriftung der übrigen Knöpfe. |
+| 2026-12-29 | Die Leiste steht am PC immer über Bild und Details | Neben den offenen Details brach sie in zwei Zeilen um. |
