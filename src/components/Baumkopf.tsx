@@ -34,7 +34,7 @@ export function Baumkopf({ aktiv, person, titel, onSuche, children }: KopfProps)
         <Baumumschalter aktiv={aktiv} personId={person.id} className="min-w-0 flex-1" />
         <Baumsuche nurSymbol ohne={[person.id]} onWahl={onSuche} />
       </div>
-      <div className="flex items-center justify-between gap-2 border-b bg-leiste px-2 pb-1.5 whitespace-nowrap">
+      <div className="flex items-center justify-between gap-2 border-b bg-leiste px-2 pb-1 whitespace-nowrap">
         <p data-auswahl="" className="flex min-w-0"><span className="sr-only">Ausgewählt </span><Ausgangsperson person={person} className="min-w-0" /></p>
         <Ansichtsmenue>{children}</Ansichtsmenue>
       </div>

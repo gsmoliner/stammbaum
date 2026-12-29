@@ -13,13 +13,18 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
   und uneinheitliche Bedienung durchgesehen (0.120.0 bis 0.125.0).
 
 ## Angefangen
-**Leisten im Stammbaum und in den Schaubildern entrümpeln** (Branch `claude/project-thread-kyiuj1`, Entwurf).
-- Freigegeben sind nur Bilder des Vorschlags. Umsetzen und online stellen erst nach dem Ja des Verwalters.
-- Gebaut: Menü „Ansicht“ (`src/components/Ansichtsmenue.tsx`) am PC und Handy, Name im Kopf führt zur Personenseite, Suche
-  in „Familie“, Leiste am PC immer über Bild und Details, Auswahl des Geburtstagskalenders unter „Wer kommt hinein“.
-- Nächster Schritt nach dem Ja: Ansichtstests (`tests/e2e`) auf die neuen Knöpfe umstellen, sie sind noch rot; Version,
-  README, Anforderungen und Entscheidungen nachziehen. Fehler in denselben Dateien behebt eine eigene Arbeit, danach
-  zusammenführen.
+**Leisten im Stammbaum und in den Schaubildern entrümpeln** (Pull Request 140, Branch `claude/project-thread-kyiuj1`, Entwurf).
+- **Freigabe des Verwalters vom 29.12.:** Bilder gesehen und „Ja, fertig machen und online“ gewählt. Der Merge ist damit nach
+  ganz grüner Prüfung erlaubt. Die neun Schaubilder stehen nur im breiten Fenster nebeneinander, sonst hinter einem Knopf.
+- **Fertig:** Menü „Ansicht“ (`src/components/Ansichtsmenue.tsx`) am PC und Handy, alle Knöpfe am PC beschriftet, Name im Kopf
+  führt zur Personenseite, Suche in „Familie“, Leiste am PC über Bild und Details, Auswahl des Geburtstagskalenders unter
+  „Wer kommt hinein“. Alle Tests sind umgestellt; Vitest, Lint und Bau grün.
+- **Reihenfolge:** Zuerst geht Pull Request 138 online (0.127.0), dann 139, dieser hier und Schritt 4 einzeln nacheinander.
+- **Nächster Schritt, erst wenn 138 online ist:** `main` hier zusammenführen. Konflikte sind in den Baumansichten zu
+  erwarten. Von 138 gelten die Fehlerbehebungen (Startperson, Zurücksetzen, Legende, „Rückgängig“ im großen Baum), von hier der
+  Aufbau der Leisten; das Einstellungsfenster in `Baumkopf.tsx` gibt es nicht mehr. Danach Version und Versionshistorie
+  im README, `docs/anforderungen.md`, `docs/entscheidungen.md`, alle Prüfungen, Merge, live ansehen.
+- **Ungeprüft:** nach der letzten Änderung (Abstand im Kopf am Handy) lief am PC nicht mehr jede Ansicht; die ganze Prüfung macht die CI.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
