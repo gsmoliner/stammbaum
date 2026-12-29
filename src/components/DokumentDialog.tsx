@@ -49,7 +49,7 @@ export function DokumentDialog({ medienId, neu = false, onZu }: Props) {
           {[DOKUMENTARTEN[medium.dokument.art], medium.datum && zeigeDatum(medium.datum), personen.map(kurzName).join(", ")].filter(Boolean).join(" · ")}
         </DialogDescription>
         <Inhalt medium={medium} />
-        {bearbeiten && !gast && <Angaben medium={medium} abbrechen={neu ? "Später ausfüllen" : "Abbrechen"} onZu={onZu} />}
+        {bearbeiten && !gast && <Angaben medium={medium} abbrechen={neu ? "Später ausfüllen" : "Abbrechen"} onZu={onZu} onLoeschen={() => setzeLoeschen(true)} />}
         {!bearbeiten && !gast && (
           <>
             <p className="text-muted-foreground">{medium.dokument.frei && !hindernisFuerGaeste(baum, medium) ? "Gäste sehen es im Familien-Link." : "Gäste sehen es nicht."}</p>
@@ -134,7 +134,7 @@ function Inhalt({ medium }: { medium: Medium }) {
   );
 }
 
-function Angaben({ medium, abbrechen, onZu }: { medium: Medium; abbrechen: string; onZu: () => void }) {
+function Angaben({ medium, abbrechen, onZu, onLoeschen }: { medium: Medium; abbrechen: string; onZu: () => void; onLoeschen: () => void }) {
   const { baum, aendere } = useStand();
   const id = useId();
   const [titel, setzeTitel] = useState(medium.titel ?? "");
@@ -187,7 +187,9 @@ function Angaben({ medium, abbrechen, onZu }: { medium: Medium; abbrechen: strin
         </p>
       </div>
       {!personIds.length && <p role="status" className="font-medium">Bitte wähle noch, zu wem es gehört. Soll es ganz weg, nimm „Dokument löschen“.</p>}
-      <FensterKnoepfe wort="Speichern" gesperrt={!personIds.length} abbrechen={abbrechen} onAbbrechen={onZu} />
+      <FensterKnoepfe wort="Speichern" gesperrt={!personIds.length} abbrechen={abbrechen} onAbbrechen={onZu}>
+        <Button type="button" size="lg" variant="ghost" className="text-destructive hover:text-destructive sm:ml-auto" onClick={onLoeschen}><Trash2 aria-hidden="true" />Dokument löschen</Button>
+      </FensterKnoepfe>
     </form>
   );
 }

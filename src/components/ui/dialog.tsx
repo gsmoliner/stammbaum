@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 import { Verwerfen } from "@/components/Verwerfen"
+import { feldstand, FensterschutzKontext } from "@/lib/fensterschutz"
 
 function Dialog({
   ...props
@@ -57,19 +58,37 @@ function DialogContent({
   const inhalt = React.useRef<HTMLDivElement>(null)
   const kreuz = React.useRef<HTMLButtonElement>(null)
   const getippt = React.useRef(false)
+  /** Die Felder, bevor jemand sie berührt hat: Wer Getipptes wieder löscht, wird nicht gefragt. */
+  const vorher = React.useRef<{ formular: HTMLFormElement; felder: string }>(null)
+  /** Was nach „Verwerfen“ geschieht. */
+  const danach = React.useRef<() => void>(null)
   const darfZu = React.useRef(false)
+  const merkeVorher = (e: React.SyntheticEvent) => {
+    const formular = (e.target as HTMLElement).closest("form")
+    if (!vorher.current && formular && inhalt.current?.contains(formular)) vorher.current = { formular, felder: feldstand(formular) }
+  }
   const [frage, setzeFrage] = React.useState(false)
   /** Der Knopf, der das Formular absendet. Fehlt, solange er gesperrt ist, etwa weil eine Angabe fehlt. */
   const [absenden, setzeAbsenden] = React.useState<{ knopf: HTMLButtonElement; wort: string }>()
-  /** Kreuz und Esc fragen nach, wenn schon etwas eingegeben ist. Was nicht getippt wird, meldet das Formular mit `data-geaendert`. */
-  const haltAuf = (e: { preventDefault: () => void }) => {
-    if (darfZu.current) return
+  /** Kreuz, Esc und „Abbrechen“ fragen nach, wenn schon etwas eingegeben ist. Was nicht getippt wird, meldet das Formular mit `data-geaendert`. */
+  const mussFragen = (dann: () => void): boolean => {
     const formular = inhalt.current?.querySelector("form")
-    if (!formular || !(getippt.current || formular.hasAttribute("data-geaendert"))) return
-    e.preventDefault()
+    if (!formular) return false
+    const unveraendert = vorher.current?.formular === formular && vorher.current.felder === feldstand(formular)
+    if (!(getippt.current && !unveraendert) && !formular.hasAttribute("data-geaendert")) return false
+    danach.current = dann
     const knopf = formular.querySelector<HTMLButtonElement>("button[type=submit]:not(:disabled)")
     setzeAbsenden(knopf ? { knopf, wort: knopf.textContent.trim() } : undefined)
     setzeFrage(true)
+    return true
+  }
+  const schliesse = () => {
+    darfZu.current = true
+    kreuz.current?.click()
+    darfZu.current = false
+  }
+  const haltAuf = (e: { preventDefault: () => void }) => {
+    if (!darfZu.current && mussFragen(schliesse)) e.preventDefault()
   }
   return (
     <DialogPortal data-slot="dialog-portal">
@@ -85,19 +104,21 @@ function DialogContent({
           const feld = e.target as HTMLElement
           if (inhalt.current?.contains(feld) && feld.closest("form") && !feld.closest("[cmdk-root]")) getippt.current = true
         }}
+        onFocusCapture={merkeVorher}
+        onPointerDownCapture={merkeVorher}
         className={cn(
           "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-full overflow-y-auto max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
           className
         )}
         {...props}
       >
-        {children}
+        <FensterschutzKontext value={(dann) => void (mussFragen(dann) || dann())}>{children}</FensterschutzKontext>
         {showCloseButton && (
           <DialogPrimitive.Close
             ref={kreuz}
             onClick={haltAuf}
             data-slot="dialog-close"
-            className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-lg ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5"
+            className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-lg ring-offset-background transition-opacity hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring outline-none disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5"
           >
             <XIcon />
             <span className="sr-only">Schließen</span>
@@ -113,9 +134,7 @@ function DialogContent({
           onBleiben={() => setzeFrage(false)}
           onVerwerfen={() => {
             setzeFrage(false)
-            darfZu.current = true
-            kreuz.current?.click()
-            darfZu.current = false
+            danach.current?.()
           }}
         />
       </DialogPrimitive.Content>

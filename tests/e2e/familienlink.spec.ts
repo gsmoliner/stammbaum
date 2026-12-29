@@ -241,6 +241,13 @@ test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", a
   // Peter lebt; seine Lebensdaten zeigt nur dieser Link.
   await gast.goto(gast.url().replace("/baum/", "/person/"));
   await expect(gast.getByText("28. Juni 1960", { exact: false }).first()).toBeVisible();
+
+  // Die Seite für Bearbeiter gibt es für Gäste nicht, und „Das bin ich nicht“ gilt auch nach dem Neuladen.
+  await gast.goto(gast.url().replace(/#.*/, "#/bearbeiter"));
+  await expect(gast).toHaveURL(/#\/$/);
+  await gast.getByRole("button", { name: "Das bin ich nicht" }).click();
+  await gast.reload();
+  await expect(gast.getByRole("heading", { name: "Wer bist du?" })).toBeVisible({ timeout: 15_000 });
   await fremdes.close();
 
   // Abschalten trifft nur den Zweig.

@@ -8,9 +8,9 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.126.0** (2026-12-29), Datenformat `schemaVersion` 12.
-- Zuletzt: „Hochzeit mit wem?“ als Suchfeld (`src/components/MitWemFeld.tsx`), davor die ganze App auf verlorene Eingaben
-  und uneinheitliche Bedienung durchgesehen (0.120.0 bis 0.125.0).
+- Version **0.127.0** (2026-12-29), Datenformat `schemaVersion` 12.
+- Zuletzt: Eingaben gehen bei „Abbrechen“ und bei Partnerschaften nicht mehr verloren, Knöpfe und dunkle Farben sind besser
+  zu sehen; davor „Hochzeit mit wem?“ als Suchfeld (0.126.0).
 
 ## Angefangen
 Nichts.
@@ -19,13 +19,16 @@ Nichts.
      was noch rot oder ungeprüft ist -->
 
 ## Offen
+- Freigegeben und in dieser Reihenfolge online zu stellen, jeweils nach dem vorigen und mit `main` eingeführt: Pull Request
+  139 (Suche und Menü), 140 (Leisten im Baum), 141 (Texte, Teilen). Den Stand beschreibt die Übergabeseite auf dem Branch.
 - Die Neuerungen seit 0.104.0 sind nur mit Familie Muster geprüft, nicht am echten Bestand und nicht auf echten Handys.
 - „Weniger Text in der App“ wartet auf mehr Aufzeichnungen der Bedienung. Nicht bauen, bevor der Verwalter es sagt.
 
 ## Fallen
 - Seiten mit Eingaben brauchen die Rückfrage beim Weggehen: `useVerlassensfrage` (`src/lib/verlassen-frage.tsx`), höchstens
   eine je Seite. Tests müssen dafür einen Link anklicken, eine geänderte Adresse löst sie nicht aus.
-- Fenster zum Eintragen verwenden `FensterKnoepfe` (`src/components/FensterKnoepfe.tsx`).
+- Fenster zum Eintragen verwenden `FensterKnoepfe` innerhalb des `<form>`; „Abbrechen“ fragt dann wie Kreuz und Esc nach
+  (`src/lib/fensterschutz.ts`).
 - Das Wort „Stammperson“ kommt in der Oberfläche nicht mehr vor.
 - Nicht zwei Merges kurz hintereinander: Der ältere Stand geht dann nicht online.
 - Nach dem Merge dauert es rund 5 bis 10 Minuten bis zur Hauptadresse.

@@ -29,7 +29,7 @@ export function merkeGast(gast: Gastmerker, dauerhaft: boolean) {
   else localStorage.setItem(NAME, JSON.stringify({ dateiId: gast.dateiId, ich: gast.ich }));
 }
 
-export function merkeIch(ich: string) {
+export function merkeIch(ich: string | undefined) {
   for (const speicher of [sessionStorage, localStorage]) {
     const gast = lies(speicher);
     if (gast) speicher.setItem(NAME, JSON.stringify({ ...gast, ich }));

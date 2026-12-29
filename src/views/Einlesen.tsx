@@ -126,7 +126,7 @@ export function Einlesen({ bisher, onFertig, onAbbrechen }: Props) {
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-              <AlertDialogAction onClick={uebernimm}>Ersetzen</AlertDialogAction>
+              <AlertDialogAction variant="destructive" onClick={uebernimm}>Ersetzen</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

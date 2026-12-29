@@ -108,11 +108,11 @@ function beschreibe(baum: Stammbaum, adresse: string): string | undefined {
 }
 
 /** Wohin „Zurück“ führt: `schritte` im Browser-Verlauf. Gelöschte Personen und Formulare werden übersprungen. */
-export function zurueckZiel(baum: Stammbaum, { halte, stelle }: Weg): { text: string; schritte: number } | undefined {
+export function zurueckZiel(baum: Stammbaum, { halte, stelle }: Weg): { text: string; schritte: number; pfad: string } | undefined {
   const hier = halte[stelle]?.pfad;
   for (let i = stelle - 1; i >= 0; i--) {
     const text = beschreibe(baum, halte[i]!.pfad);
-    if (text && halte[i]!.pfad !== hier) return { text, schritte: i - stelle };
+    if (text && halte[i]!.pfad !== hier) return { text, schritte: i - stelle, pfad: halte[i]!.pfad };
   }
   return undefined;
 }

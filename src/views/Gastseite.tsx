@@ -55,7 +55,7 @@ export function Gastseite() {
             <Button asChild><Link to={`/baum/${person.id}`}><Network aria-hidden="true" />Mein Stammbaum</Link></Button>
             <Button asChild variant="outline"><Link to={`/verwandt/${person.id}/-`}><Waypoints aria-hidden="true" />Wie bin ich verwandt mit …?</Link></Button>
             <Button asChild variant="outline"><Link to={`/diashow/${person.id}`}><GalleryHorizontalEnd aria-hidden="true" />Diashow</Link></Button>
-            <Button variant="ghost" onClick={() => setzeIch(undefined)}><UserRound aria-hidden="true" />Das bin ich nicht</Button>
+            <Button variant="ghost" onClick={() => { merkeIch(undefined); setzeIch(undefined); }}><UserRound aria-hidden="true" />Das bin ich nicht</Button>
           </div>
         </section>
       ) : (
