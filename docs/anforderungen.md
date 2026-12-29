@@ -167,6 +167,12 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Gäste:** Zugeklappte Teile gehen nicht mit, das steht über „Abschicken“. Wer auf eine Bitte schon geantwortet hat, liest beim nächsten Öffnen, dass eine neue Antwort die alte ersetzt.
 - **Zweiter Elternteil:** Ist er mit dem ersten schon ein Paar, kommen die Kinder zu diesem Paar, statt dass es ein zweites Mal entsteht. Hat das Kind Geschwister
   bei denselben Eltern, steht im Fenster „Gilt auch für …“.
+- **Kind mit jemand anderem:** Hat jemand schon einen Partner, steht beim Hinzufügen eines Kindes offen „Mit wem hat … dieses Kind?“: jeder Partner und
+  „Jemand anderer“. Bei einem Partner ist er vorgewählt, bei mehreren nichts. „Jemand anderer“ fragt freiwillig nach Name und „Verheiratet?“ (zu Beginn „Nein“)
+  oder nimmt eine schon eingetragene Person. Ohne Namen bekommt das Kind immer eine eigene Familie mit nur einem Elternteil. Gäste sehen dieselbe Frage; Name und
+  „Verheiratet?“ des anderen Elternteils gibt es nur im Mitbau-Link.
+- **Person ohne Namen:** Sind beim Bearbeiten beide Namen leer, stehen neben der Meldung „Person löschen“ und „Änderung verwerfen“. Beim Weggehen bietet die
+  Rückfrage „Speichern“ nur an, wenn es gehen würde.
 - **Kind mit nur einem Elternteil:** Beim Hinzufügen eines Kindes stehen auch Kinder zur Wahl, die erst einen Elternteil haben. Das Fenster nennt ihn und die
   Geschwister, für die es auch gilt, und fragt nach der Hochzeit, wenn noch keine eingetragen ist.
 - Unter „Leben“ stehen die Geburt und was eingetragen ist; Taufe, Tod, Begräbnis und weitere Ereignisse kommen mit einem Knopf dazu und
@@ -199,6 +205,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Personen, die mit der Heirat einen anderen Namen bekommen haben. Gäste können nichts ändern.
 - Familie: Jeder Knopf öffnet nur sein Thema: „Notiz“, „Kinder ordnen“ bzw. „Geschwister ordnen“, „Art der Elternschaft“. „Falsch zugeordnet?“ steht klein
   unter der Gruppe, dort wählt man, wer nicht dazugehört (die Person bleibt). Bei einem Paar fragt die App zuerst, ob es geschieden ist.
+- **Kind umhängen:** „Falsch zugeordnet?“ unter den Eltern des Kindes und „Eltern ändern“ neben einem Kind in der Liste bei den Eltern öffnen „Wer sind die Eltern von …?“:
+  ein anderes Paar, nur einer der beiden oder keiner. Es betrifft nur dieses Kind, Geschwister bleiben. „Rückgängig“ stellt es wieder her.
 - Fehlt bei einem Elternteil das Geschlecht, steht darunter „Vater oder Mutter?“, ein Klick trägt es ein.
 - „Geschwister“ fügt den eigenen Eltern ein Kind hinzu; der Knopf steht da, sobald ein Elternteil eingetragen ist.
 - **Stief-, Adoptiv- und Pflegeeltern:** auf der Personenseite und beim Bearbeiten unter den Eltern, für Vater und Mutter einzeln (leiblich, adoptiv, Stief-,

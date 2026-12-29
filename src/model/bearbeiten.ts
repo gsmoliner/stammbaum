@@ -93,9 +93,13 @@ export function fehlendeEltern(baum: Stammbaum, person: Person): ("vater" | "mut
   return ["vater", "mutter"];
 }
 
+/** Statt einer `familieId`: Das Kind kommt mit diesem Elternteil allein in eine eigene Familie. */
+export const EIGENE_FAMILIE = "eigene";
+
 /**
- * Verknüpft `andere` mit `person`. Bei einem Kind bestimmt `familieId`, aus welcher Partnerschaft es stammt;
- * ohne Angabe entsteht eine Familie mit nur einem bekannten Elternteil.
+ * Verknüpft `andere` mit `person`. Bei einem Kind bestimmt `familieId`, aus welcher Partnerschaft es stammt; ohne Angabe
+ * kommt es in die Familie mit nur einem bekannten Elternteil. Mit `EIGENE_FAMILIE` entsteht immer eine neue: Kinder
+ * verschiedener Mütter in einer Familie bekämen sonst später stillschweigend dieselbe.
  */
 export function verknuepfe(
   baum: Stammbaum,
@@ -147,7 +151,7 @@ export function verknuepfe(
     if (personen[andere.id]!.elternFamilieId) throw new Error("Diese Person hat schon Eltern.");
     // Eine Familie mit unbekanntem zweitem Elternteil wiederverwenden, statt je Kind eine neue anzulegen.
     const alleinige = familienVon(stand, person).find((f) => partnerIds(f).length === 1);
-    const alt = familieId ? familien[familieId] : alleinige;
+    const alt = familieId === EIGENE_FAMILIE ? undefined : familieId ? familien[familieId] : alleinige;
     const id = setzeFamilie(alt?.id, {
       ...(alt ? {} : person.geschlecht === "w" ? { partner2Id: person.id } : { partner1Id: person.id }),
       kinderIds: nachGeburt(personen, [...(alt?.kinderIds ?? []), andere.id]),
@@ -156,6 +160,69 @@ export function verknuepfe(
     aendere(andere.id, { elternFamilieId: id });
   }
   return { ...stand, personen, familien };
+}
+
+/** Trägt ein Kind mit einem anderen Elternteil ein, der eben erst dazukommt oder noch kein Partner von `person` ist. */
+export function verknuepfeKindMit(baum: Stammbaum, personId: string, kind: Person, anderer: Person, urheber: Urheber): Stammbaum {
+  const vorher = new Set(baum.personen[personId]?.familienIds);
+  const stand = verknuepfe(baum, personId, anderer, "partner", urheber);
+  return verknuepfe(stand, personId, kind, "kind", urheber, stand.personen[personId]!.familienIds.find((f) => !vorher.has(f)));
+}
+
+/** Wohin ein falsch zugeordnetes Kind kommt: zu einem Paar, zu einem Elternteil allein oder nirgends hin. */
+export type Elternziel = { familieId: string } | { nurBei: string } | "keine";
+
+/**
+ * Hängt ein Kind von einer Familie in eine andere um. Betroffen ist nur dieses Elternpaar und nur dieses Kind: Geschwister,
+ * das zweite Elternpaar und die Art der Elternschaft bei dem, der bleibt, ändern sich nicht.
+ */
+export function haengeUm(baum: Stammbaum, kindId: string, vonId: string, ziel: Elternziel, urheber: Urheber): Stammbaum {
+  const kind = baum.personen[kindId];
+  const von = baum.familien[vonId];
+  const platz = kind?.elternFamilieId === vonId ? "elternFamilieId" : kind?.weitereElternFamilieId === vonId ? "weitereElternFamilieId" : undefined;
+  if (!kind || !von || !platz) return baum;
+  if (ziel === "keine") return aendereFamilie(baum, vonId, { ereignisse: von.ereignisse, notiz: von.notiz, kinderIds: von.kinderIds, entfernt: [kindId] }, urheber);
+  if ("familieId" in ziel && (ziel.familieId === vonId || !baum.familien[ziel.familieId])) return baum;
+
+  const personen = { ...baum.personen };
+  const familien = { ...baum.familien };
+  let nachId: string;
+  if ("familieId" in ziel) nachId = ziel.familieId;
+  else {
+    const elternteil = personen[ziel.nurBei];
+    if (!elternteil) return baum;
+    nachId = neueId("f");
+    // Derselbe Platz wie bisher: Beim Export hängt daran, wer Vater und wer Mutter ist.
+    const zweiter = von.partner2Id === elternteil.id || (von.partner1Id !== elternteil.id && elternteil.geschlecht === "w");
+    familien[nachId] = { ...neueBasis(nachId, urheber), ...(zweiter ? { partner2Id: elternteil.id } : { partner1Id: elternteil.id }), kinderIds: [], ereignisse: [] };
+    personen[elternteil.id] = { ...angefasst(elternteil, urheber), familienIds: [...elternteil.familienIds, nachId] };
+  }
+
+  const neu = { ...angefasst(personen[kindId]!, urheber) };
+  const anderer = platz === "elternFamilieId" ? neu.weitereElternFamilieId : neu.elternFamilieId;
+  if (anderer === nachId) {
+    // Dort steht es schon als zweites Paar; doppelt braucht es das nicht.
+    neu.elternFamilieId = nachId;
+    delete neu.weitereElternFamilieId;
+  } else neu[platz] = nachId;
+  personen[kindId] = neu;
+  familien[vonId] = { ...von, kinderIds: von.kinderIds.filter((k) => k !== kindId) };
+  // Beim zweiten Elternpaar steht das Kind nicht in der Liste der Familie.
+  const nach = familien[nachId]!;
+  if (neu.elternFamilieId === nachId && !nach.kinderIds.includes(kindId)) {
+    familien[nachId] = { ...angefasst(nach, urheber), kinderIds: nachGeburt(personen, [...nach.kinderIds, kindId]) };
+  }
+  // Bleibt dort nur noch einer, sagt die Familie nichts mehr aus.
+  loeseAus(personen, familien, vonId, [], urheber);
+  personen[kindId] = raeumeElternart(personen[kindId]!, familien);
+  const entfaellt = !familien[vonId] && (von.notiz || von.ereignisse.length);
+  return {
+    ...baum,
+    meta: mitZeit(baum, urheber),
+    personen,
+    familien,
+    papierkorb: entfaellt ? [...baum.papierkorb, { geloescht: urheber.zeit, von: urheber.von, art: "familie", daten: von, ...elternangaben(baum, von.id) }] : baum.papierkorb,
+  };
 }
 
 /** Verschiebt alles aus der ersten Familie in die zweite, etwa bei einem doppelt eingetragenen Paar; danach gibt es nur noch diese. */

@@ -1,5 +1,5 @@
 import { elternVon, ereignis, familienVon, geschwisterVon, kinderVon, kurzName, lebensjahre, nachkommenIds, partnerIn, vorfahrenIds } from "@/model/abfragen";
-import { moeglicheVerwandte, neuePerson, speicherePerson, verknuepfe, verknuepfeGeschwister, type Urheber } from "@/model/bearbeiten";
+import { EIGENE_FAMILIE, moeglicheVerwandte, neuePerson, speicherePerson, verknuepfe, verknuepfeGeschwister, type Urheber } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { alleNachnamen } from "@/model/namen";
 import { mitNamensluecken, trageEin, trageSicherEin, type Ziel } from "@/model/ergaenzung";
@@ -169,7 +169,7 @@ export function uebernimmNochJemand(baum: Stammbaum, personId: string, n: NochJe
 
   if (art === "elternteil") return verknuepfe(stand, personId, andere, n.rolle as "vater" | "mutter", wer);
   if (art === "partner") return verknuepfe(stand, personId, andere, "partner", wer);
-  if (weg === "neu-bei") return verknuepfe(stand, id, andere, "kind", wer);
+  if (weg === "neu-bei") return verknuepfe(stand, id, andere, "kind", wer, EIGENE_FAMILIE);
   if (art === "geschwister") return verknuepfeGeschwister(stand, personId, andere, wer);
   const einzige = person.familienIds.length === 1 && !n.andere ? person.familienIds[0] : undefined;
   return verknuepfe(stand, personId, andere, "kind", wer, weg === "neu" && id ? id : einzige);

@@ -86,7 +86,7 @@ const REIHE = ["elternteil", "partner", "geschwister", "kind"];
 /** Zuerst, woran anderes hängt. */
 function rang(v: Vorschlag): number {
   if (v.art === "ehe") return 0;
-  if (v.art === "name" || v.art === "scheidung") return 1;
+  if (v.art === "name" || v.art === "scheidung" || v.art === "unverheiratet") return 1;
   return v.art === "nochJemand" ? 2 + REIHE.indexOf(ROLLEN[v.wer.rolle].art) : v.art === "kind" ? 6 : 7;
 }
 
@@ -132,7 +132,7 @@ export function laufe(echt: Stammbaum, sendungen: Sendung[], { gleich = {}, wahl
       const [weg = "", rest = ""] = p.ziel?.split(":") ?? [];
       const legtAn = v.art === "nochJemand" ? weg.startsWith("neu") : (v.art === "ehe" || v.art === "kind") && weg === "neu";
       // An einer Familie oder Person, die selbst erst dazukommt.
-      for (const id of [rest, v.art === "ehe" || v.art === "name" || v.art === "scheidung" ? p.ziel : undefined]) if (id && durch.has(id)) p.braucht.push(durch.get(id)!);
+      for (const id of [rest, v.art === "ehe" || v.art === "name" || v.art === "scheidung" || v.art === "unverheiratet" ? p.ziel : undefined]) if (id && durch.has(id)) p.braucht.push(durch.get(id)!);
       if (v.art === "nochJemand") {
         // Eine zweite Mutter kann stimmen, gehört aber angesehen, auch wenn sie ganz anders heißt.
         const { art, geschlecht } = ROLLEN[v.wer.rolle];

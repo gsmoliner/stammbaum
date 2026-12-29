@@ -196,6 +196,38 @@ test("Mitbau-Link: ganzer Zweig mit Foto, nichts kommt ohne Abnicken hinein, Ge�
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByText("Neu von Martin:")).toHaveCount(0, { timeout: 20_000 });
 
+  // Kind mit jemand anderem: Die Mutter und das „Nein“ kommen in einem mit.
+  await gast.goto(karte);
+  await gast.getByRole("main").getByRole("link", { name: "Stammbaum", exact: true }).click();
+  await gast.getByRole("button", { name: /^Kind hinzufügen/ }).first().click();
+  const kind = gast.getByRole("dialog", { name: "Kind eintragen" });
+  await kind.getByRole("radio", { name: "Sohn" }).check();
+  await kind.getByLabel("Vorname", { exact: true }).fill("Jakobus");
+  await kind.getByRole("radio", { name: "Jemand anderer" }).check();
+  await kind.getByLabel("Vorname der Mutter").fill("Ottilie");
+  await kind.getByLabel("Nachname der Mutter").fill("Probst");
+  await expect(kind.getByRole("radio", { name: "Nein" })).toBeChecked();
+  await pruefeLesbarkeit(gast);
+  await bild(gast, "9-kind-mit-jemand-anderem");
+  await kind.getByRole("button", { name: "Abschicken" }).click();
+  await expect(kind).toHaveCount(0, { timeout: 15_000 });
+  await page.goto("./");
+  await page.reload();
+  await page.getByRole("link", { name: "Neues von Martin ansehen" }).first().click({ timeout: 20_000 });
+  await expect(page.getByRole("checkbox", { name: /^Jakobus/ })).toBeChecked();
+  await pruefeLesbarkeit(page);
+  await bild(page, "10-kind-durchsehen");
+  await page.getByRole("button", { name: / übernehmen$/ }).click();
+  // Der vorhin wieder vorgelegte Beruf wartet weiter.
+  await expect(page.getByRole("checkbox", { name: /Jakobus/ })).toHaveCount(0, { timeout: 20_000 });
+  type Datei = { personen: Record<string, { vorname?: string; elternFamilieId?: string }>; familien: Record<string, { partner1Id?: string; partner2Id?: string; kinderIds: string[]; unverheiratet?: boolean }> };
+  const neueFamilie = () => {
+    const d = JSON.parse(google.finde("stammbaum.json")[0]!.inhalt) as Datei;
+    const f = d.familien[Object.values(d.personen).find((p) => p.vorname === "Jakobus")?.elternFamilieId ?? ""];
+    return f && { partner: [f.partner1Id, f.partner2Id].map((p) => d.personen[p ?? ""]?.vorname).sort(), kinder: f.kinderIds.length, unverheiratet: f.unverheiratet };
+  };
+  await expect.poll(neueFamilie, { timeout: 15_000 }).toEqual({ partner: ["Johann", "Ottilie"], kinder: 1, unverheiratet: true });
+
   // Einzeln abschalten.
   await page.goto("./#/zusammen");
   await page.getByRole("link", { name: "Mitbau-Link für Martin" }).click();

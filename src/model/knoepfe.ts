@@ -3,7 +3,7 @@
  * den Namen einer Person enthalten und heißt dort „anderer Knopf“. Neue Knöpfe hier ergänzen.
  */
 export const KNOEPFE: ReadonlySet<string> = new Set([
-  "Diese Person nehmen", "Datum so übernehmen", "Abschnitte", "Name", "Leben", "In Google Drive sichern", "Sichern", "Verbinden", "Versuchen",
+  "Eltern ändern", "Änderung verwerfen", "Ist schon eingetragen", "Stattdessen Namen eingeben", "Jemand anderer", "Diese Person nehmen", "Datum so übernehmen", "Abschnitte", "Name", "Leben", "In Google Drive sichern", "Sichern", "Verbinden", "Versuchen",
   "Teilen und mitarbeiten", "Zum Familien-Link", "Anders verschicken", "Nur ansehen", "Etwas beitragen", "Neuer Mitbau-Link", "Geburtsdaten von Lebenden zeigen", "Beim Mitbauen abgelehnt", "Noch einmal vorlegen", "Vielleicht schon im Stammbaum", "Ohne Platz im Stammbaum", "Rest ablehnen", "Ablehnen", "Gelesen", "Weglegen", "Zurücknehmen",
   "Art der Elternschaft", "Scheidung", "Notiz", "Kinder ordnen", "Kinder auf- und zuklappen", "Geschwister ordnen", "Verbindung lösen", "Falsch zugeordnet?", "Als geschieden eintragen", "Steht irrtümlich hier", "Geschieden", "Nicht verheiratet", "Geschwister hinzufügen", "Stief-, Adoptiv- und Pflegeeltern zeigen", "Weiterer Vater", "Weiterer Partner", "Weiteren Partner hinzufügen", "Weitere Mutter", "Weitere Eltern lösen",
   "Abbrechen", "Abschalten", "Abschicken", "Abspielen", "abwählen", "Aktualisieren", "Alle", "Alle Änderungen zeigen",

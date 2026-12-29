@@ -57,12 +57,40 @@ test("beim Weggehen speichern, auch wenn vorher nur im Fenster gespeichert wurde
   await page.getByLabel("Nachname", { exact: true }).fill("");
   await oeffneAbschnitt(page, "Fotos");
   await page.getByRole("button", { name: "Abbrechen" }).click();
-  await rueckfrage(page).getByRole("button", { name: "Speichern" }).click();
-  await expect(rueckfrage(page)).toHaveCount(0);
-  await expect(page.getByRole("alert").filter({ hasText: "Vornamen oder Nachnamen" })).toBeInViewport();
+  // „Speichern“ führte nur im Kreis; stattdessen gibt es den Ausweg.
+  const ohneNamen = page.getByRole("alertdialog", { name: "Person ohne Namen" });
+  await expect(ohneNamen.getByRole("button")).toHaveText(["Weiter bearbeiten", "Änderung verwerfen", "Person löschen"]);
+  await pruefeLesbarkeit(page);
+  await ohneNamen.getByRole("button", { name: "Weiter bearbeiten" }).click();
+  await expect(ohneNamen).toHaveCount(0);
+  await expect(page.getByRole("alert").filter({ hasText: "Ohne Namen" })).toBeInViewport();
+  await expect(page.getByLabel("Vorname")).toBeFocused();
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Änderung verwerfen" }).click();
+  await expect(page.getByLabel("Vorname")).toHaveValue("Andreas");
+  await expect(page.getByRole("alert").filter({ hasText: "Ohne Namen" })).toHaveCount(0);
+
+  await page.getByLabel("Vorname").fill("");
+  await page.getByLabel("Nachname", { exact: true }).fill("");
   await page.getByRole("button", { name: "Abbrechen" }).click();
-  await rueckfrage(page).getByRole("button", { name: "Verwerfen" }).click();
+  await ohneNamen.getByRole("button", { name: "Person löschen" }).click();
+  await page.getByRole("alertdialog", { name: /löschen\?$/ }).getByRole("button", { name: "Abbrechen" }).click();
+  await page.getByRole("button", { name: "Abbrechen" }).click();
+  await ohneNamen.getByRole("button", { name: "Änderung verwerfen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Andreas/ })).toBeVisible();
+});
+
+test("Kind unter „Familie“ hinzugefügt: Danach fragt niemand nach dem Speichern", async ({ page }) => {
+  await page.goto("./#/person/p_walter/bearbeiten?abschnitt=familie");
+  await page.locator("form").getByRole("button", { name: /^Kind hinzufügen für/ }).first().click();
+  const fenster = page.getByRole("dialog");
+  await expect(fenster.getByLabel("Vorname")).toBeFocused();
+  await fenster.getByLabel("Vorname").fill("Probe");
+  await fenster.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(fenster).toBeHidden();
+  await page.locator("form").getByRole("link", { name: /Andreas/ }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: /Andreas/ })).toBeVisible();
+  await expect(rueckfrage(page)).toHaveCount(0);
 });
 
 test("ein Doppelklick zählt einmal, außer beim Blättern", async ({ page, isMobile }) => {

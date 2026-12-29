@@ -322,12 +322,12 @@ test("Partner übereinander: Bei mehreren Partnern fragt ein einziges „+ Kind�
   await expect(dialog).toContainText("Mit wem hat Friedrich Muster dieses Kind?");
   await pruefeLesbarkeit(page);
   await dialog.getByRole("button", { name: "Jemand anderer oder unbekannt" }).click();
-  await expect(page.getByLabel("Anderer Elternteil").locator("option:checked")).toHaveText("Unbekannt");
+  await expect(page.getByRole("radio", { name: "Jemand anderer" })).toBeChecked();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await druecke();
   await dialog.getByRole("button", { name: "Gertrude Muster" }).click();
-  await expect(page.getByLabel("Anderer Elternteil").locator("option:checked")).toHaveText("Gertrude Muster");
+  await expect(page.getByRole("radio", { name: "Gertrude Muster" })).toBeChecked();
   await page.getByLabel("Vorname").fill("Kurt");
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect(dialog).toBeHidden();
@@ -417,7 +417,7 @@ test("Baum: „+“ bei der gewählten Person trägt Kind und Partner richtig ei
   await page.goto("./#/baum/p_friedrich");
   if (isMobile) await page.getByRole("button", { name: "Weitere Ehe mit Gertrude Muster" }).click();
   await page.getByRole("button", { name: isMobile ? "Kind hinzufügen" : /^Kind hinzufügen für .*Gertrude/ }).last().click();
-  await expect(page.getByLabel("Anderer Elternteil").locator("option:checked")).toHaveText("Gertrude Muster");
+  await expect(page.getByRole("radio", { name: "Gertrude Muster" })).toBeChecked();
   await eintragen("Kurt");
   await expect(page.getByRole("main").getByText("Kurt Muster").first()).toBeVisible();
 
@@ -428,7 +428,7 @@ test("Baum: „+“ bei der gewählten Person trägt Kind und Partner richtig ei
   await eintragen("Emil");
   await expect(page.getByRole("button", { name: /^Partner\/in hinzufügen/ })).toHaveCount(0);
   await page.getByRole("button", { name: /^Kind hinzufügen/ }).click();
-  await expect(page.getByLabel("Anderer Elternteil").locator("option:checked")).toHaveText("Emil");
+  await expect(page.getByRole("radio", { name: "Emil" })).toBeChecked();
   await eintragen("Nora");
   await expect(page.getByRole("main").getByText("Nora Muster").first()).toBeVisible();
 
