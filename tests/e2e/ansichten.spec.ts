@@ -42,6 +42,7 @@ const SEITEN = {
   "Ein Hof": "./#/hof/Lindenhof",
   "Fotowand ohne Fotos": "./#/fotowand",
   "Familie in Zahlen": "./#/zahlen",
+  "Teilen und mitarbeiten": "./#/zusammen",
   "Familien-Link": "./#/teilen",
   Mehr: "./#/mehr",
   Einstellungen: "./#/einstellungen",

@@ -15,8 +15,8 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
 ## Angefangen
 Branch `claude/project-thread-hqrslr`, Entwurfs-Pull-Request offen: Schritt 4 der Durchsicht vom 28.12. (Texte, Teilen, ruhigeres
 Bild). Vom Verwalter am 29.12. in allen fünf Punkten freigegeben. **Vor dem Onlinestellen sieht er Bilder** (PC und Handy, Familie
-Muster) und sagt Ja; Version und Versionshistorie fehlen noch.
-`main` mit 0.129.0 ist eingeführt. Zwei Pakete: Punkte 1, 2, 3, 5 gebaut; dann Punkt 4.
+Muster) und sagt Ja.
+`main` mit 0.129.0 ist eingeführt. Alle fünf Punkte sind gebaut, Version 0.130.0 samt Doku ist eingetragen.
 
 1. **Briefkasten-Code** (`BriefkastenCode.tsx`), fertig. Unter dem Feld: „Den Code hat, wer die App für dich betreut. Es ist nicht das Passwort
    vom Familien-Link.“ Falsch: „Dieser Code passt nicht. Schau bitte, ob er vollständig ist, oder frag, wer die App betreut.“ Nicht eingerichtet:
@@ -25,7 +25,7 @@ Muster) und sagt Ja; Version und Versionshistorie fehlen noch.
    (`Baumteile`, `Familienansicht`), „Zur Karte“ (`Verwandtschaftsbild`), „Zur Person“ (`Hofseite`) heißen überall „Personenseite“. Fertig.
 3. **Anklickbares sehen**, fertig. `Personenkopf`: Stift bei Geboren, Gestorben, Heute am PC immer da, klein und gedämpft, mit der Maus kräftig; derselbe
    Stift bei den Ringen. `Verlauf`: Links zu Personen grün und unterstrichen.
-4. **Teilen**, offen. Seite „Teilen und mitarbeiten“ im Menü statt „Familien-Link“, drei Wege: „Nur ansehen“ (Familien-Link, auch nur ein Zweig),
+4. **Teilen**, fertig (`Zusammen.tsx`, Adresse `/zusammen`). Seite „Teilen und mitarbeiten“ im Menü statt „Familien-Link“, drei Wege: „Nur ansehen“ (Familien-Link, auch nur ein Zweig),
    „Etwas beitragen“ (um Ergänzung bitten oder Mitbau-Link), „Gemeinsam bearbeiten“ (mit eigenem Google-Konto; zieht aus den Einstellungen
    hierher). Dort stehen auch die schon erstellten Links, verschickte gelten weiter; Knöpfe auf der Personenseite bleiben. Überall
    `NachrichtTeilen`: WhatsApp, E-Mail, „Anders verschicken“, „Link kopieren“. Nachricht: „Hier ist unser Stammbaum zum Ansehen. Das Passwort sage
@@ -34,7 +34,7 @@ Muster) und sagt Ja; Version und Versionshistorie fehlen noch.
    rund, Zeichenerklärung nennt es; Zoom überall − , + , zurücksetzen; Titelgröße und Abstand oben auf Textseiten gleich; doppelte Kästen
    in `Ergaenzungen`, `Auswertung` (`Teil`) und `Hofseite` durch `components/Kasten.tsx` ersetzen (eigens freigegeben).
 
-**Nächster Schritt:** Punkt 4, dann Bilder an den Verwalter, Version 0.130.0 mit README und Doku.
+**Nächster Schritt:** Ja des Verwalters zu den Bildern, Prüfung grün, hier „Angefangen“ auf „Nichts“, Squash-Merge.
 **Ungeprüft:** mit echten Daten, auf echten Geräten; Bilder gibt es noch keine.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·

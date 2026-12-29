@@ -361,3 +361,8 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-29 | Seltene Schalter der Stammbäume und Schaubilder in einem Menü „Ansicht“, am PC und Handy dasselbe; Knöpfe am PC immer beschriftet | Vom Verwalter anhand von Bildern freigegeben. Auf üblichen Monitoren blieben sonst nur Symbole und das missverständliche „Getrennt“. |
 | 2026-12-29 | Neun Schaubilder nebeneinander nur, wenn sie mit Abstand Platz haben, sonst ein Auswahlknopf | Vom Verwalter freigegeben. Eng gesetzt lasen sie sich wie ein Satz und verdrängten die Beschriftung der übrigen Knöpfe. |
 | 2026-12-29 | Die Leiste steht am PC immer über Bild und Details | Neben den offenen Details brach sie in zwei Zeilen um. |
+| 2026-12-29 | Eine Seite „Teilen und mitarbeiten“ statt „Familien-Link“ im Menü und „Gemeinsam bearbeiten“ in den Einstellungen | Vom Verwalter freigegeben: Fünf Wege standen an drei Orten. Alte Adressen und verschickte Links gelten weiter. |
+| 2026-12-29 | Stift bei Lebensdaten und Partnerschaft immer zu sehen, nicht erst beim Darüberfahren | Vom Verwalter freigegeben: Sonst weiß niemand, dass man dort klicken kann. |
+| 2026-12-29 | „Handschrift entziffern lassen“ statt „Eintrag vorlesen lassen“; „Vorlesen“ ist nur die Sprachausgabe | Beides stand auf derselben Seite und hieß gleich. |
+| 2026-12-29 | Technik zum Briefkasten-Code nur zugeklappt „Für den Betreuer der App“ | Wer den Code nur eingibt, braucht keine Anleitung für Cloudflare. |
+| 2026-12-29 | Eigene Fehlerseite am Router, ohne Stammbaum und Rahmen | Der Router zeigte sonst eine englische Meldung, etwa wenn nach einer neuen Version ein Teil der App nicht mehr lädt. |

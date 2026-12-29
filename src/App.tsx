@@ -49,6 +49,7 @@ import { Bearbeiter } from "@/views/Bearbeiter";
 import { Mitarbeit } from "@/views/Mitarbeit";
 import { Einzug, Umzugsleiste, Weiterleitung } from "@/views/Umzug";
 import { Zeitleiste } from "@/views/Zeitleiste";
+import { Zusammen } from "@/views/Zusammen";
 import { SicherungZurueckspielen } from "@/views/SicherungZurueckspielen";
 import { Vorschlagen } from "@/views/Vorschlagen";
 import { Vulgonamen } from "@/views/Vulgonamen";
@@ -323,6 +324,7 @@ function Ansichten() {
               <Route path="/hof/:name" element={<Hofseite />} />
               <Route path="/geburtstage" element={<Geburtstagskalender />} />
               <Route path="/luecken" element={<Luecken />} />
+              <Route path="/zusammen" element={<Zusammen />} />
               <Route path="/teilen/:id?" element={<FamilienLink />} />
               <Route path="/teilen/mitbau/:id" element={<MitbauLink />} />
               <Route path="/mitbau/:id" element={<MitbauPruefen />} />

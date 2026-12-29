@@ -1,4 +1,4 @@
-import { ALargeSmall, ArchiveRestore, ChevronDown, Download, Eye, FileInput, History, ListChecks, UserPlus, UserRoundPen } from "lucide-react";
+import { ALargeSmall, ArchiveRestore, ChevronDown, Download, Eye, FileInput, History, ListChecks, UserRoundPen } from "lucide-react";
 import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, useNavigate, useNavigationType, useSearchParams } from "react-router";
 import { Aktualisieren } from "@/components/Aktualisieren";
@@ -85,13 +85,6 @@ export function Einstellungen() {
                 {verbunden ? " Das Hochladen läuft im Hintergrund." : " Verbinde dich mit Google, dann werden sie hochgeladen."}
               </p>
             )}
-          </Abschnitt>
-        )}
-        {drive && eigener && (
-          <Abschnitt titel="Gemeinsam bearbeiten" text="Lade jemanden ein, der diesen Stammbaum mit dem eigenen Google-Konto mitbearbeitet." daneben>
-            <Button asChild variant="outline">
-              <Link to="/bearbeiter"><UserPlus aria-hidden="true" />Bearbeiter einladen</Link>
-            </Button>
           </Abschnitt>
         )}
         <Abschnitt titel="Änderungsverlauf" text="Was wann geändert wurde. Du kannst zu einem früheren Stand zurück." daneben>

@@ -35,7 +35,7 @@ test("Einladen, mitbearbeiten, wechseln, ausladen und vom Gerät entfernen", asy
   const opa = new FalschesGoogle();
   await opa.richteEin(context);
   await beginne(page, opa);
-  await page.goto(`${BASIS}#/einstellungen`);
+  await page.goto(`${BASIS}#/zusammen`);
   await page.getByRole("link", { name: "Bearbeiter einladen" }).click();
   await page.getByLabel("E-Mail-Adresse des Google-Kontos").fill("enkel");
   await page.getByRole("button", { name: "Einladen" }).click();

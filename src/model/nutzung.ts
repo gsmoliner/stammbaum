@@ -120,6 +120,7 @@ const SEITEN: [muster: string, name: string][] = [
   ["/anzeige", "Anzeige"],
   ["/mehr", "Mehr"],
   ["/luecken", "Lücken und Fehler"],
+  ["/zusammen", "Teilen und mitarbeiten"],
   ["/teilen/:id?", "Familien-Link"],
   ["/teilen/mitbau/:id", "Mitbau-Link"],
   ["/mitbau/:id", "Neues vom Mitbauen"],
