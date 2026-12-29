@@ -113,6 +113,8 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
     setzeStand((s) => (s.vorher ? { baum: s.vorher.baum, hinweise: s.vorher.hinweise ?? s.hinweise } : s));
   }, []);
 
+  const schliesseAenderung = useCallback(() => setzeStand(({ baum, hinweise }) => ({ baum, hinweise })), []);
+
   const hakeAb = useCallback<Stand["hakeAb"]>((hinweis) => {
     setzeStand((s) => ({ ...s, hinweise: s.hinweise.filter((h) => h !== hinweis) }));
   }, []);
@@ -128,6 +130,7 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
       aendere,
       ersetze,
       rueckgaengig,
+      schliesseAenderung,
       urheber,
       hinweise: stand.hinweise,
       hakeAb,
@@ -144,7 +147,7 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
       fotos,
       drive,
     }),
-    [stand, zuletzt, aendere, ersetze, rueckgaengig, hakeAb, merkeAngesehen, schreiber, abgleich, gast, onWechsel, speicherstand, urheber, fotos, drive],
+    [stand, zuletzt, aendere, ersetze, rueckgaengig, schliesseAenderung, hakeAb, merkeAngesehen, schreiber, abgleich, gast, onWechsel, speicherstand, urheber, fotos, drive],
   );
   return (
     <StandKontext value={wert}>

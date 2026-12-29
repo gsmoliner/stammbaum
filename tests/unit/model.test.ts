@@ -50,6 +50,13 @@ describe("Suche", () => {
     const mit = { ...baum, personen: { ...baum.personen, [p.id]: p } };
     for (const text of ["Weissmueller", "weißmüller", "Juergen"]) expect(suchePersonen(mit, text)[0]?.id).toBe(p.id);
   });
+  test("Jahreszahlen gelten genau, halb getippte auch", () => {
+    const jahre = (text: string) => suchePersonen(baum, text, Infinity).map((p) => p.ereignisse.filter((e) => e.art === "geburt" || e.art === "tod").map((e) => String(e.datum?.von?.j)));
+    expect(jahre("1935").length).toBeGreaterThan(1);
+    for (const j of jahre("1935")) expect(j).toContain("1935");
+    for (const j of jahre("193")) expect(j.some((x) => x.startsWith("193"))).toBe(true);
+    expect(erste("Hermine 1923")).toBeUndefined();
+  });
   test("Unsinn findet nichts", () => expect(erste("xyzqw")).toBeUndefined());
 });
 

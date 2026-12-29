@@ -94,17 +94,27 @@ const FARBE = {
 
 /**
  * Ganze Anzeige mit Knopf. `nurRot`: am Handy unter der Kopfzeile, wo für mehr kein Platz ist.
+ * `leiste`: nur Rotes in einer Zeile, über den großen Bäumen am Handy.
  * `knapp`: in der Seitenleiste eine Zeile, solange nichts zu tun ist; das Menü darunter braucht die Höhe.
  */
-export function Speicherampel({ nurRot, knapp, className }: { nurRot?: boolean; knapp?: boolean; className?: string }) {
+export function Speicherampel({ nurRot, knapp, leiste, className }: { nurRot?: boolean; knapp?: boolean; leiste?: boolean; className?: string }) {
   const ampel = useAmpel();
   const { drive } = useStand();
   const flach = useFlach();
   // Ohne Internet sagt das schon der Text darüber.
   const fehler = useOnline() ? drive?.fehler : undefined;
-  if (!ampel || (nurRot && ampel.farbe !== "rot" && !fehler)) return null;
+  if (!ampel || ((nurRot || leiste) && ampel.farbe !== "rot" && !fehler)) return null;
   const Symbol = ampel.symbol ?? SYMBOL[ampel.farbe];
   const alles = [ampel.titel, ampel.zusatz].filter(Boolean).join(". ");
+  if (leiste) {
+    return (
+      <div title={alles} className={cn("flex items-center gap-2 border-b-2 py-1 pr-1 pl-2 leading-tight", FARBE.rot, className)}>
+        <Symbol aria-hidden="true" className="size-5 shrink-0" />
+        <p role="status" className="min-w-0 flex-1 font-semibold"><span aria-hidden="true">{fehler ?? ampel.titel}</span><span className="sr-only">{alles}{fehler && `. ${fehler}`}</span></p>
+        {ampel.knopf && <Button className="shrink-0 px-3" aria-label={ampel.knopf.text} onClick={ampel.knopf.tu}>{ampel.knopf.wort}</Button>}
+      </div>
+    );
+  }
   if (knapp && ampel.kurz && !fehler) {
     return (
       <div role="status" title={alles} className={cn("flex items-center gap-2.5 rounded-xl border-2 px-3 py-1.5 leading-snug", FARBE[ampel.farbe], className)}>

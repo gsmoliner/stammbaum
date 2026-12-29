@@ -196,7 +196,7 @@ function Lebensweg({ person, stationen }: { person: Person; stationen: Station[]
         const verwitwet = s.zeichen === "paar" && !!baum.familien[s.id] && istVerwitwet(baum, baum.familien[s.id]!, !!gast);
         const zeichen = s.zeichen === "paar" ? (verwitwet && RINGE_VERWITWET[s.paar ?? "paar"]) || RINGE[s.paar ?? "paar"] : ZEICHEN[s.zeichen];
         // Bei wenig Höhe neben dem Zeichen; der Hintergrund unterbricht die Linie. In schmalen Spalten ist dort kein Platz.
-        const titelform = cn("text-muted-foreground", !VIELE[stationen.length] && "flach:absolute flach:top-0.5 flach:left-7 flach:bg-card flach:px-2");
+        const titelform = cn("text-muted-foreground", !viele && "flach:absolute flach:top-0.5 flach:left-7 flach:bg-card flach:px-2");
         return (
           <li key={s.id} className={cn("relative flex min-w-0 gap-3 pb-4 last:pb-0 @min-[38rem]:flex-1 @min-[38rem]:flex-col @min-[38rem]:gap-1 @min-[38rem]:pr-4 @min-[38rem]:pb-0 flach:gap-0", viele?.li)}>
             {naechste && (

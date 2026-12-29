@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useFensterschutz } from "@/lib/fensterschutz";
 import { useAblauf } from "@/lib/nutzung";
 import { elternVon, familienVon, ereignis, kurzName, nichtLeiblich, partnerIds, partnerIn, vollerName } from "@/model/abfragen";
 import {
@@ -121,6 +122,8 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
     e.preventDefault();
     // Der Dialog liegt im React-Baum des Formulars „Bearbeiten“; dessen Speichern darf nicht mit auslösen.
     e.stopPropagation();
+    if (gewaehlt) return uebernimm(gewaehlt);
+    if (vorhandene) return;
     if (!vorname.trim() && !nachname.trim()) {
       setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
       return;
@@ -148,103 +151,112 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
           {bezug ? `Für ${vollerName(bezug.geschwister ?? bezug.person)}. ` : ""}{vorab ? "Der neue Name ist schon gespeichert, hier kommt noch die Hochzeit dazu." : "Weitere Angaben kannst du später ergänzen."}
         </DialogDescription>
 
-        {familien.length > 0 && bezug && !zweiter && (
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${id}-familie`}>Anderer Elternteil</Label>
-            <NativeSelect id={`${id}-familie`} value={familieId} onChange={(e) => setzeFamilieId(e.target.value)}>
-              {familien.map((f) => {
-                const partner = partnerIn(baum, f, bezug.person);
-                return (
-                  <NativeSelectOption key={f.id} value={f.id}>
-                    {partner ? vollerName(partner) : "Unbekannt"}
-                  </NativeSelectOption>
-                );
-              })}
-              {familien.every((f) => partnerIn(baum, f, bezug.person)) && (
-                <NativeSelectOption value="">Unbekannt</NativeSelectOption>
+        {/* Ein Formular um alles, auch um die Fragen zu einer schon eingetragenen Person: Nur so fragt das Fenster vor dem Schließen nach. */}
+        <form onSubmit={sende} noValidate className="grid min-w-0 gap-4">
+          {familien.length > 0 && bezug && !zweiter && (
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${id}-familie`}>Anderer Elternteil</Label>
+              <NativeSelect id={`${id}-familie`} value={familieId} onChange={(e) => setzeFamilieId(e.target.value)}>
+                {familien.map((f) => {
+                  const partner = partnerIn(baum, f, bezug.person);
+                  return (
+                    <NativeSelectOption key={f.id} value={f.id}>
+                      {partner ? vollerName(partner) : "Unbekannt"}
+                    </NativeSelectOption>
+                  );
+                })}
+                {familien.every((f) => partnerIn(baum, f, bezug.person)) && (
+                  <NativeSelectOption value="">Unbekannt</NativeSelectOption>
+                )}
+              </NativeSelect>
+            </div>
+          )}
+
+          {rolle && (
+            <div className="grid gap-1.5">
+              <Label htmlFor={`${id}-art`}>Verhältnis zum Kind</Label>
+              <Artwahl id={`${id}-art`} wort={ROLLEN[rolle]} wert={elternart} onWert={setzeElternwahl} />
+            </div>
+          )}
+
+          {geschwister.length > 0 && <p className="leading-snug">Gilt auch für {geschwister.map(kurzName).join(", ")}: {geschwister.length === 1 ? "Beide stehen" : "Alle stehen"} bei denselben Eltern.</p>}
+
+          {gewaehlt && zweiter && bezug ? (
+            <>
+              <PersonenAngaben person={gewaehlt} />
+              <p className="leading-snug">Eingetragen ist schon {kurzName(zweiter.neben)}. {kurzName(bezug.person)} kommt als zweiter Elternteil dazu.</p>
+              {!schonPaar(bezug.person, zweiter.neben) && <HeiratFragen paar={[zweiter.neben, bezug.person]} wert={heirat} onWert={setzeHeirat} />}
+              <FensterKnoepfe wort="Hinzufügen" onAbbrechen={onZu}>{andere}</FensterKnoepfe>
+            </>
+          ) : gewaehlt && gegenueber ? (
+            <>
+              <PersonenAngaben person={gewaehlt} />
+              <HeiratFragen paar={[gegenueber, gewaehlt]} wert={heirat} onWert={setzeHeirat} />
+              <FensterKnoepfe wort="Hinzufügen" onAbbrechen={onZu}>{andere}</FensterKnoepfe>
+            </>
+          ) : vorhandene ? (
+            <>
+              <PersonenSuche auswahl={auswahl} onWahl={waehle} autoFocus platzhalter="Schon eingetragene Person suchen …" />
+              {bezug?.art === "kind" && (
+                <p className="leading-snug text-muted-foreground">{bezug.geschwister ? "Wer hier fehlt, hat meist schon Eltern." : "Wer hier fehlt, hat meist schon beide Eltern."} Ändern lässt sich das auf der Seite des Kindes unter „Familie“.</p>
               )}
-            </NativeSelect>
-          </div>
-        )}
-
-        {rolle && (
-          <div className="grid gap-1.5">
-            <Label htmlFor={`${id}-art`}>Verhältnis zum Kind</Label>
-            <Artwahl id={`${id}-art`} wort={ROLLEN[rolle]} wert={elternart} onWert={setzeElternwahl} />
-          </div>
-        )}
-
-        {geschwister.length > 0 && <p className="leading-snug">Gilt auch für {geschwister.map(kurzName).join(", ")}: {geschwister.length === 1 ? "Beide stehen" : "Alle stehen"} bei denselben Eltern.</p>}
-
-        {gewaehlt && zweiter && bezug ? (
-          <>
-            <PersonenAngaben person={gewaehlt} />
-            <p className="leading-snug">Eingetragen ist schon {kurzName(zweiter.neben)}. {kurzName(bezug.person)} kommt als zweiter Elternteil dazu.</p>
-            {!schonPaar(bezug.person, zweiter.neben) && <HeiratFragen paar={[zweiter.neben, bezug.person]} wert={heirat} onWert={setzeHeirat} />}
-            <FensterKnoepfe wort="Hinzufügen" onTu={() => uebernimm(gewaehlt)} onAbbrechen={onZu}>{andere}</FensterKnoepfe>
-          </>
-        ) : gewaehlt && gegenueber ? (
-          <>
-            <PersonenAngaben person={gewaehlt} />
-            <HeiratFragen paar={[gegenueber, gewaehlt]} wert={heirat} onWert={setzeHeirat} />
-            <FensterKnoepfe wort="Hinzufügen" onTu={() => uebernimm(gewaehlt)} onAbbrechen={onZu}>{andere}</FensterKnoepfe>
-          </>
-        ) : vorhandene ? (
-          <>
-            <PersonenSuche auswahl={auswahl} onWahl={waehle} autoFocus platzhalter="Schon eingetragene Person suchen …" />
-            {bezug?.art === "kind" && (
-              <p className="leading-snug text-muted-foreground">{bezug.geschwister ? "Wer hier fehlt, hat meist schon Eltern." : "Wer hier fehlt, hat meist schon beide Eltern."} Ändern lässt sich das auf der Seite des Kindes unter „Familie“.</p>
-            )}
-            <div className="flex flex-wrap gap-2">
-              <Button size="lg" variant="outline" onClick={onZu}>Abbrechen</Button>
-              <Button size="lg" variant="ghost" onClick={() => setzeVorhandene(false)}>Stattdessen neue Person eingeben</Button>
-            </div>
-          </>
-        ) : (
-          <form onSubmit={sende} noValidate className="grid gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-1.5">
-                <Label htmlFor={`${id}-vorname`}>Vorname</Label>
-                <Input
-                  id={`${id}-vorname`}
-                  value={vorname}
-                  onChange={(e) => setzeVorname(e.target.value)}
-                  aria-invalid={!!fehler}
-                  aria-describedby={fehler ? `${id}-fehler` : undefined}
-                  autoComplete="off"
-                />
+              <div className="flex flex-wrap gap-2">
+                <Abbrechen onZu={onZu} />
+                <Button type="button" size="lg" variant="ghost" onClick={() => setzeVorhandene(false)}>Stattdessen neue Person eingeben</Button>
               </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor={`${id}-nachname`}>Nachname</Label>
-                <Input
-                  id={`${id}-nachname`}
-                  value={nachname}
-                  onChange={(e) => setzeNachname(e.target.value)}
-                  autoComplete="off"
-                />
+            </>
+          ) : (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-1.5">
+                  <Label htmlFor={`${id}-vorname`}>Vorname</Label>
+                  <Input
+                    id={`${id}-vorname`}
+                    value={vorname}
+                    onChange={(e) => setzeVorname(e.target.value)}
+                    aria-invalid={!!fehler}
+                    aria-describedby={fehler ? `${id}-fehler` : undefined}
+                    autoComplete="off"
+                  />
+                </div>
+                <div className="grid gap-1.5">
+                  <Label htmlFor={`${id}-nachname`}>Nachname</Label>
+                  <Input
+                    id={`${id}-nachname`}
+                    value={nachname}
+                    onChange={(e) => setzeNachname(e.target.value)}
+                    autoComplete="off"
+                  />
+                </div>
               </div>
-            </div>
-            {fehler && <p id={`${id}-fehler`} role="alert" className="text-destructive">{fehler}</p>}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid content-start gap-1.5">
-                <Label htmlFor={`${id}-geschlecht`}>Geschlecht</Label>
-                <GeschlechtWahl id={`${id}-geschlecht`} wert={geschlecht} onWert={setzeGeschlecht} />
+              {fehler && <p id={`${id}-fehler`} role="alert" className="text-destructive">{fehler}</p>}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid content-start gap-1.5">
+                  <Label htmlFor={`${id}-geschlecht`}>Geschlecht</Label>
+                  <GeschlechtWahl id={`${id}-geschlecht`} wert={geschlecht} onWert={setzeGeschlecht} />
+                </div>
+                <DatumFeld beschriftung="Geburtsdatum" wert={geburt} onWert={setzeGeburt} />
+                <VerstorbenFelder {...tod} onWert={setzeTod} className="sm:col-start-2" />
               </div>
-              <DatumFeld beschriftung="Geburtsdatum" wert={geburt} onWert={setzeGeburt} />
-              <VerstorbenFelder {...tod} onWert={setzeTod} className="sm:col-start-2" />
-            </div>
-            {gegenueber && <HeiratFragen paar={[gegenueber, { vorname, nachname }]} wert={heirat} onWert={setzeHeirat} />}
-            {bezug && auswahl.length > 0 && (
-              <Button type="button" variant="outline" onClick={() => setzeVorhandene(true)}>
-                Schon eingetragene Person wählen
-              </Button>
-            )}
-            <FensterKnoepfe wort="Hinzufügen" onAbbrechen={onZu} />
-          </form>
-        )}
+              {gegenueber && <HeiratFragen paar={[gegenueber, { vorname, nachname }]} wert={heirat} onWert={setzeHeirat} />}
+              {bezug && auswahl.length > 0 && (
+                <Button type="button" variant="outline" onClick={() => setzeVorhandene(true)}>
+                  Schon eingetragene Person wählen
+                </Button>
+              )}
+              <FensterKnoepfe wort="Hinzufügen" onAbbrechen={onZu} />
+            </>
+          )}
+        </form>
       </DialogContent>
     </Dialog>
   );
+}
+
+/** Auch neben der Suche: Es kann vorher schon ein Name getippt worden sein. */
+function Abbrechen({ onZu }: { onZu: () => void }) {
+  const schuetze = useFensterschutz();
+  return <Button type="button" size="lg" variant="outline" onClick={() => schuetze(onZu)}>Abbrechen</Button>;
 }
 
 function vorgabe(bezug: Props["bezug"]): Geschlecht {

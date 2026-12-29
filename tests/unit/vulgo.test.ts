@@ -60,7 +60,10 @@ test("Anzeige, Suche und Hofliste", () => {
   expect(kurzName(p)).toBe(`${kurzName(baum.personen.p_maria!)} vlg. Zwetschkenhof`);
   expect(vollerName(p)).toMatch(/ vlg\. Zwetschkenhof$/);
   expect(nameMitGeburtsname({ ...p, namen: [{ id: "n", name: "Beispiel", anlass: "heirat" }], weitereNamen: ["geb. Muster"] })).toMatch(/ Beispiel vlg\. Zwetschkenhof, geb\.\u00A0Muster$/);
-  expect(suchePersonen(stand, "Maria Zwetschkenhof")[0]?.id).toBe("p_maria");
+  for (const text of ["Maria Zwetschkenhof", "vlg. Zwetschkenhof", "Maria Muster vlg. Zwetschkenhof", "Vulgo Zwetschkenhof"]) expect(suchePersonen(stand, text).map((x) => x.id)).toEqual(["p_maria"]);
+  // Allein: alle mit Hofnamen. Mit einem Namen, der auch Nachname ist: zuerst der Hof.
+  expect(suchePersonen(stand, "vlg.").map((x) => x.id)).toEqual(["p_maria"]);
+  expect(suchePersonen(mit("p_rudolf", { vulgoname: "Muster" }), "vlg. Muster")[0]?.id).toBe("p_rudolf");
   expect(vulgonamen(Object.values(mit("p_karl", { vulgoname: "Zwetschkenhof" }, stand).personen))).toEqual([{ name: "Zwetschkenhof", anzahl: 2 }]);
 });
 

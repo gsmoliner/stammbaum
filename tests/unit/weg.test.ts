@@ -9,9 +9,9 @@ const besuche = (...pfade: string[]) =>
 
 test("Zurück nennt das Ziel und folgt dem Verlauf", () => {
   let weg = besuche("/", "/person/p_maria", "/baum/p_friedrich", "/person/p_peter");
-  expect(zurueckZiel(baum, weg)).toEqual({ text: "Zurück zum Stammbaum von Friedrich Muster", schritte: -1 });
+  expect(zurueckZiel(baum, weg)).toEqual({ text: "Zurück zum Stammbaum von Friedrich Muster", schritte: -1, pfad: "/baum/p_friedrich" });
   weg = geheWeiter(weg, weg.halte[1]!, "POP");
-  expect(zurueckZiel(baum, weg)).toEqual({ text: "Zurück zur Startseite", schritte: -1 });
+  expect(zurueckZiel(baum, weg)).toEqual({ text: "Zurück zur Startseite", schritte: -1, pfad: "/" });
   weg = geheWeiter(weg, { schluessel: "neu", pfad: "/personen" }, "PUSH");
   expect(weg.halte.map((h) => h.pfad)).toEqual(["/", "/person/p_maria", "/personen"]);
 });
@@ -19,7 +19,7 @@ test("Zurück nennt das Ziel und folgt dem Verlauf", () => {
 test("Formulare, gelöschte Personen und dieselbe Seite werden übersprungen", () => {
   const weg = besuche("/personen", "/person/p_maria", "/person/p_peter", "/person/p_peter/bearbeiten", "/person/p_peter");
   expect(zurueckZiel(baum, weg)?.schritte).toBe(-3);
-  expect(zurueckZiel(loeschePerson(baum, "p_maria", urheber), weg)).toEqual({ text: "Zurück zu „Alle Personen“", schritte: -4 });
+  expect(zurueckZiel(loeschePerson(baum, "p_maria", urheber), weg)).toEqual({ text: "Zurück zu „Alle Personen“", schritte: -4, pfad: "/personen" });
   expect(zurueckZiel(baum, besuche("/"))).toBeUndefined();
 });
 

@@ -63,6 +63,12 @@ export function andereNamen(p: Person): string[] {
   return [...(spaeter && spaeter !== p.nachname ? [`später ${spaeter}`] : []), ...schreibweisen(p), ...(p.weitereNamen ?? [])];
 }
 
+/** Unter dem Namen in Suche und Listen: Rufname und ein weiterer Name. Sonst bliebe unklar, warum „Sepp“ einen Josef findet. */
+export function namenszusatz(p: Person): string | undefined {
+  const rufname = p.rufname && !p.vorname.split(/[\s-]+/).includes(p.rufname) ? `genannt ${p.rufname}` : undefined;
+  return [rufname, andereNamen(p)[0]].filter(Boolean).join(" · ") || undefined;
+}
+
 /** Alle Namen für Suche und Vergleich. */
 export const alleNachnamen = (p: Person): string[] => [p.nachname, ...(p.namen ?? []).map((n) => n.name), ...(p.weitereNamen ?? []), ...(p.vulgoname ? [p.vulgoname] : [])];
 

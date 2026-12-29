@@ -7,7 +7,7 @@ import { leseDatum } from "@/model/datum";
 import { fragenAn } from "@/model/ergaenzung";
 import { bitteLesen } from "@/model/lesevorsicht";
 import { migriere } from "@/model/migration";
-import { andereNamen, beinamen, geburtsname, mitHeiratsnamen, nameMitGeburtsname, namensfolge, spaetererName, wahlNachHeirat } from "@/model/namen";
+import { andereNamen, namenszusatz, beinamen, geburtsname, mitHeiratsnamen, nameMitGeburtsname, namensfolge, spaetererName, wahlNachHeirat } from "@/model/namen";
 import { suchePersonen } from "@/model/suche";
 import type { Ereignis, Namensaenderung, NamensAnlass, Person, Stammbaum } from "@/model/typen";
 import { protokolliere, zurueckZu } from "@/model/verlauf";
@@ -46,6 +46,8 @@ describe("Anzeige", () => {
     const wieder = person({ namen: [n("Beispiel", "heirat", "1950"), n("Muster", "scheidung", "1960")] });
     expect(nameMitGeburtsname(wieder)).toBe("Anna Muster");
     expect(andereNamen(wieder)).toEqual([]);
+    expect(namenszusatz({ ...p, rufname: "Nannerl" })).toBe("genannt Nannerl · auch Musterer");
+    expect(namenszusatz({ ...wieder, rufname: "Anna" })).toBeUndefined();
   });
 
   test("steht im Stammbaum schon der Ehename, wird kein falscher Geburtsname behauptet", () => {

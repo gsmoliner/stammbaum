@@ -1,6 +1,7 @@
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -17,15 +18,6 @@ interface Props {
 /** Was man selten umstellt, hinter einem beschrifteten Knopf. Überall dasselbe Fenster; ein Klick daneben schließt es. */
 export function Ansichtsmenue({ name = "Ansicht", symbol = <SlidersHorizontal aria-hidden="true" />, className, children }: Props) {
   const [offen, setzeOffen] = useState(false);
-  // Die verschiebbaren Bilder (`touch-none`) fangen Klicks für das Verschieben ab, das Fenster bliebe dort sonst offen.
-  useEffect(() => {
-    if (!offen) return;
-    const schliesse = (e: PointerEvent) => {
-      if (e.target instanceof Element && e.target.closest(".touch-none")) setzeOffen(false);
-    };
-    document.addEventListener("pointerdown", schliesse, true);
-    return () => document.removeEventListener("pointerdown", schliesse, true);
-  }, [offen]);
   return (
     <Popover.Root open={offen} onOpenChange={setzeOffen}>
       <Popover.Trigger asChild>
@@ -33,6 +25,8 @@ export function Ansichtsmenue({ name = "Ansicht", symbol = <SlidersHorizontal ar
           {symbol}{name}<ChevronDown aria-hidden="true" className="-ml-1" />
         </Button>
       </Popover.Trigger>
+      {/* Ein Klick daneben schließt nur das Menü. Sonst wählte er im Bild jemanden aus, oder das Bild finge ihn zum Verschieben ab. */}
+      {offen && createPortal(<div aria-hidden="true" className="fixed inset-0 z-40 print:hidden" onClick={() => setzeOffen(false)} />, document.body)}
       <Popover.Portal>
         <Popover.Content
           aria-label={name}

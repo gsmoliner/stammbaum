@@ -265,7 +265,7 @@ test("Ganzer Stammbaum: Linien verfolgen, nach Familien getrennt mit Sprung zur 
   await page.getByRole("switch", { name: "Nach Familien getrennt" }).click();
   await expect(page.getByText(/31 Personen/).first()).toBeAttached();
   await pruefeLesbarkeit(page);
-  await ansichtsmenue(page).click();
+  await page.keyboard.press("Escape");
   const zeichen = bild.getByRole("button", { name: /^2× im Bild, zur Stelle bei den Eltern/ }).first();
   const person = (await zeichen.getAttribute("data-doppelt"))!;
   await zeichen.focus();
@@ -518,8 +518,9 @@ test("Baum: Eltern überall ergänzen, weitere Vorfahren aufklappen, Pfeile am K
   // Das Zeichen für den Zweig steht nur bei der gewählten Person.
   const zweig = page.getByRole("button", { name: /^Zweig zeigen/ });
   await expect(page.locator('[data-person="p_peter"]')).toBeVisible();
-  await expect(zweig).toHaveCount(0);
-  await page.locator('[data-person="p_peter"]').click();
+  // Am PC sind die Details von Anfang an offen, am Handy verdeckten sie das halbe Bild.
+  await expect(zweig).toHaveCount(isMobile ? 0 : 1);
+  if (isMobile) await page.locator('[data-person="p_peter"]').click();
   await expect(zweig).toHaveCount(1);
   await page.getByRole("button", { name: "Zweig zeigen: Peter Muster" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Peter Muster" })).toBeVisible();
@@ -565,7 +566,7 @@ test("Richtung: vier Möglichkeiten, gemerkt je Gerät, auch im ganzen Stammbaum
   const wahl = page.getByRole("combobox", { name: "Richtung" });
   // Das Menü geht nach jedem Wechsel zu, damit das Bild frei ist.
   const oeffne = async () => {
-    if ((await ansichtsmenue(page).getAttribute("aria-expanded")) !== "true") await ansichtsmenue(page).click();
+    if (!(await wahl.isVisible())) await ansichtsmenue(page).click();
   };
   await oeffne();
   await expect(wahl).toHaveValue("runter");
@@ -1428,7 +1429,7 @@ test("Familienbuch: Umfang wählen, Deckblatt für sich, Einzelperson ohne Deckb
   expect(seiten).toBeGreaterThan(1);
 });
 
-test("Handy: zum ganzen Stammbaum aus der Familie und über „Mehr“, von dort zum Poster", async ({ page, isMobile }) => {
+test("Handy: zum ganzen Stammbaum aus der Familie und am Reiter „Baum“, von dort zum Poster", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Am Computer steht der Knopf über dem Stammbaum");
   await page.goto("./#/baum/p_friedrich");
   await page.getByRole("navigation", { name: "Ansicht" }).getByRole("link", { name: "Alle", exact: true }).click();
@@ -1456,8 +1457,7 @@ test("Handy: zum ganzen Stammbaum aus der Familie und über „Mehr“, von dort
   await pruefeLesbarkeit(page);
   await page.getByRole("link", { name: "Als Poster drucken" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Als Poster drucken" })).toBeVisible();
-  await page.goto("./#/mehr");
-  await page.getByRole("link", { name: "Ganzer Stammbaum" }).click();
+  await page.goto("./#/baum/alle");
   await expect(bild).toBeVisible();
 });
 
@@ -1472,7 +1472,7 @@ test("Handy: Menü „Ansicht“ im Baum einer Person mit Richtung, Zeichenerkl�
   await expect(liste).toContainText("hier geht es zu den Kindern");
   await expect(page.getByRole("combobox", { name: "Richtung" })).toBeVisible();
   await pruefeLesbarkeit(page);
-  await knopf.click();
+  await page.keyboard.press("Escape");
   await expect(liste).toHaveCount(0);
 });
 
@@ -1572,7 +1572,7 @@ test("Handy: durch die Familie wandern, mit Pfeilen, Weg und Sprung ans Ende", a
   await expect(page.getByText("Ganz nach vorn")).toBeVisible();
 });
 
-test("Im Baum suchen: im ganzen Stammbaum springt das Bild hin, sonst rückt die Person in die Mitte", async ({ page }) => {
+test("Im Baum suchen: im ganzen Stammbaum springt das Bild hin, sonst rückt die Person in die Mitte", async ({ page, isMobile }) => {
   const finde = async (text: string, name: RegExp) => {
     await page.getByRole("button", { name: "Im Baum suchen" }).click();
     await page.getByRole("dialog").getByRole("combobox").fill(text);
@@ -1586,7 +1586,8 @@ test("Im Baum suchen: im ganzen Stammbaum springt das Bild hin, sonst rückt die
   await finde("Ignatz Muster", /^Ignaz Muster/);
   const kasten = bild.locator('[data-person="p_ignaz"]');
   await expect(kasten).toContainText("gefunden");
-  await expect(page.getByRole("complementary", { name: /^Details/ })).toHaveCount(0);
+  // Am Handy verdeckten die Details das halbe Bild, am PC gehen sie mit.
+  await expect(page.getByRole("complementary", { name: isMobile ? /^Details/ : "Details zu Ignaz Muster" })).toHaveCount(isMobile ? 0 : 1);
   const [f, k] = [(await bild.boundingBox())!, (await kasten.boundingBox())!];
   expect(Math.abs(k.x + k.width / 2 - f.x - f.width / 2)).toBeLessThan(3);
   expect(Math.abs(k.y + k.height / 2 - f.y - f.height / 2)).toBeLessThan(3);
@@ -1652,9 +1653,7 @@ test("Wie verwandt?: zuerst die Person, bei der der Stammbaum beginnt, die schon
 test("Familie in Zahlen: Älteste, Vornamen, Alter und Geschwister, mit Weg zur Person", async ({ page, isMobile }) => {
   await page.clock.setFixedTime(new Date(2026, 5, 20, 12));
   await page.goto(isMobile ? "./#/mehr" : "./");
-  // Am PC führen das Menü und die Startseite hin.
-  if (!isMobile) await expect(page.getByRole("complementary").getByRole("link", { name: "Familie in Zahlen" })).toBeVisible();
-  await page.getByRole("main").getByRole("link", { name: "Familie in Zahlen" }).click();
+  await page.getByRole(isMobile ? "main" : "complementary").getByRole("link", { name: "Familie in Zahlen" }).click();
   const kasten = (name: string) => page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name }) });
   await expect(kasten("Älteste Lebende").getByRole("link").first()).toContainText("Rudolf Motiv");
   await expect(kasten("Die längsten Leben").getByRole("link").first()).toContainText("wurde 88 Jahre alt");

@@ -20,9 +20,10 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   offen: die der geöffneten Seite, sonst die zuletzt gewählte. Der Balken hat dann einen Pfeil im Kreis; zugeklappt steht darunter, was darin
   steckt, solange dafür Platz ist. Bei „Mittel“ ist ab rund 860 px Fensterhöhe alles offen (mit Prüfliste 895), gerollt wird erst unter
   rund 600 px.
-  „Alle Personen“ ist auch auf jeder Personenseite markiert. Gäste haben statt der Einstellungen „Anzeige“ und „Aktualisieren“.
+  Auch auf Unterseiten ist der Punkt markiert, zu dem sie gehören (Personenseite → „Alle Personen“, Hof → „Höfe“, Orte → „Karte der Orte“, Poster →
+  „Stammbaum“), am Handy sonst „Mehr“. Gäste haben statt der Einstellungen „Anzeige“ und „Aktualisieren“.
 - **Einstellungen** (bis 0.52.0 „Daten“, die alte Adresse führt weiter hin): eine Seite mit „Aussehen“, „Speichern und Sichern“,
-  „App und Gerät“ und, zugeklappt, „Selten gebraucht“.
+  „App und Gerät“ und, zugeklappt, „Selten gebraucht“. Links wie „Zur Sicherung“ springen gleich zum Abschnitt und hinterlegen ihn.
 - **Lesbarkeit:** Grundschrift 18 px, Klickflächen mindestens 44 px, Kontrast mindestens WCAG AA,
   nichts nur per Mauszeiger erreichbar, keine Tooltips als einzige Erklärung.
 - **Höchstens zwei Ebenen** bis zu jeder Funktion. Keine verschachtelten Menüs.
@@ -32,7 +33,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Hell und dunkel** (System folgt, umschaltbar).
 - **Sprache:** Deutsch (Österreich). Daten als „4. Mai 1922“, Monate mit „Jänner“.
 - **„Person suchen“** immer erreichbar (am PC im Menü links, am Handy oben; die Taste Strg+K geht auch, steht aber nirgends), findet Personen auch mit
-  Tippfehlern und alten Schreibweisen (ß/ss, ä/ae, Vulgonamen).
+  Tippfehlern und alten Schreibweisen (ß/ss, ä/ae, Vulgonamen, auch mit „vlg.“ davor). Jahreszahlen gelten genau. Beim Treffer stehen Rufname und
+  weiterer Name; bei mehr als zwölf steht darunter, wie viele es sind. Auf Seiten schwebt die Liste über dem Inhalt.
 - **Heute in der Familie** (Startseite): Geburts-, Hochzeits- und Todestage von heute und den nächsten sieben Tagen,
   nur aus vollständigen, genauen Daten; Hochzeitstage geschiedener Paare nicht. Am Handy zuerst drei Einträge.
   Nur Einträge von heute sind zart getönt, mit Streifen links und dem Datum neben der Überschrift.
@@ -87,7 +89,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 
 ### Alle Personen
 - Oben „Zuletzt angesehen“ (bis zu sechs, je Gerät gemerkt; beim Beispiel und für Gäste nur, bis das Fenster schließt), außer beim Filtern nach einem Nachnamen.
-- Liste von A bis Z nach Nachnamen, Filter nach einem Nachnamen, Sprung zum Buchstaben.
+- Liste von A bis Z nach Nachnamen, Filter nach Nachname (auch nach dem durch Hochzeit) und Hof, beide zugleich, Sprung zum Buchstaben. Jede Auswahl
+  bietet nur an, was zur anderen passt. Unter dem Namen stehen Rufname und weiterer Name.
 
 ### Personenseite
 - **Kopf:** großes Bild (oder Initiale), Name mit Hofname, Rufname, darunter der Lebensweg als Linie mit Geburt, allen Partnerschaften und Tod
@@ -208,16 +211,19 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Am Handy** beginnt der Stammbaum als Familienansicht: Eltern nebeneinander, die Person groß in der Mitte, darunter
   Partner und Kinder; Geschwister und weitere Ehen zum Aufklappen. Antippen stellt in die Mitte. Oben schaltet man zwischen
   „Familie“, „Verwandte“ und „Alle“ um, die Person bleibt; der Reiter „Baum“ öffnet je Gerät die letzte Ansicht. „Verwandte“
-  und „Alle“ sind gleich aufgebaut: bis auf die Reiter unten im Vollbild, oben eine Zeile mit Umschalter, Lupe und
-  Einstellungen (Richtung, Zeichenerklärung samt Pfeilen), Zoom rechts unten.
-- **Im Baum suchen** (Handy: Lupe, Computer: Knopf beim Umschalter): Im ganzen Stammbaum springt das Bild zur Person und
-  markiert sie, die Details bleiben zu. Im Baum einer Person rückt die gefundene in die Mitte. „Person suchen“ führt weiter
+  und „Alle“ sind gleich aufgebaut: bis auf die Reiter unten im Vollbild, oben Umschalter und Lupe, darunter die
+  ausgewählte Person und das Menü „Ansicht“ (Schalter, Zeichenerklärung samt Pfeilen), Zoom rechts unten.
+- **Im Baum suchen** (Handy: Lupe, Computer: „Suchen“), in allen drei Ansichten: Im ganzen Stammbaum springt das Bild zur Person und
+  markiert sie, die Details bleiben zu. In „Verwandte“ und „Familie“ rückt die gefundene in die Mitte. „Person suchen“ führt weiter
   zur Personenseite.
 - **Am Computer** schaltet man über dem Bild zwischen „Familie“ (wie am Handy, Geschwister rechts neben der Person), „Verwandte“ (Vorfahren,
   Nachkommen und deren Partner, Geschwister) und „Alle“ (ganzer Stammbaum) um. Die Namen sagen, wie viel man sieht. Voreingestellt ist „Verwandte“, jedes Gerät merkt sich die letzte Wahl. Alles steht in einer Zeile:
   Umschalter, „Ausgewählt [Name]“ (grün hinterlegt, in allen drei Ansichten an derselben Stelle; im ganzen Stammbaum
-  dahinter die Anzahl der Personen; wird es eng, nur der erste Vorname ohne das Wort davor), Suche, Richtung, Drucken bzw. Poster, Zeichenerklärung (immer nur als Fragezeichen). Bei wenig Platz werden auch Richtung und Drucken zu
-  Symbolen, sehr schmal wird es zweizeilig.
+  dahinter die Anzahl der Personen; wird es eng, nur der erste Vorname ohne das Wort davor), „Suchen“, „Ansicht“, „Drucken“ bzw. „Poster“, „Zeichenerklärung“,
+  immer beschriftet; sehr schmal wird es zweizeilig. Die Zeile steht über Bild und Details.
+- **Menü „Ansicht“** (am PC und Handy gleich, auch über den Schaubildern): was man selten umstellt, je mit Name, kurzer Erklärung und
+  Schalter. Ein Klick daneben oder Esc schließt es, ohne im Bild jemanden auszuwählen.
+- **Der Name im Kopf** führt zur Personenseite, über allen Stammbäumen und Schaubildern.
 - **Geschwister in „Verwandte“:** Neben der Person, um die der Stammbaum gezeichnet ist, stehen ihre Geschwister, ältere links,
   jüngere rechts, Halbgeschwister außen auf der Seite des gemeinsamen Elternteils und mit einer eigenen Linie von ihm. Ein
   Doppelpfeil am Kästchen klappt ihre Partner und Kinder auf. Bei Vorfahren klappt er deren Geschwister auf: beim Vater nach links, bei der Mutter
@@ -257,7 +263,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   „Verwandte“ und „Alle“, auch für Gäste, und je Gerät. Fächer, Zeitleiste und die Familienansicht am Handy
   bleiben gleich.
 - Linien zu Eltern und Kindern haben runde Ecken, auf kurzen Stücken mit kleinerem Radius.
-- **Partner übereinander** (Schalter; am Computer meist nur als Symbol in der Zeile über dem Bild, am Handy in den Einstellungen), zu
+- **Partner übereinander** (Schalter im Menü „Ansicht“; gesperrt, solange „Partner zeigen“ aus ist), zu
   Beginn aus, je Gerät gemerkt. Gilt für „Verwandte“, „Alle“ und Poster, nur wenn die Generationen übereinander
   liegen; liegend stehen Partner immer so. In „Familie“ steht der Partner ohnehin unter der Person.
   - Ein Paar steht Kante an Kante, das Zeichen dafür an der Naht. Wer Eltern im Bild hat, steht auf deren Seite; haben
@@ -282,21 +288,21 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Kinder auf der der Nachkommen, Partner seitlich. Ein Klick stellt die Person in die Mitte. Im ganzen Stammbaum sind alle zu
   sehen, dort öffnet ein Zeichen in der Ecke der gewählten Person ihren Zweig.
 - Geschiedene Paare: gepunktete Linie mit dem Zeichen für Scheidung (zwei getrennte Ringe), Datum auf der Karte.
-- **Ganzer Stammbaum** (am Handy über den Umschalter im Reiter „Baum“ und unter „Mehr“, dort liegen auch Poster und
-  Überblick in den Einstellungen): alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
+- **Ganzer Stammbaum** (am Handy über den Umschalter im Reiter „Baum“, dort liegen auch Poster und Überblick im
+  Menü „Ansicht“): alle Personen auf einem Bild, nach Generationen geordnet, oben ein kleiner Überblick zum
   Hinspringen. Am Handy bis auf die Reiter unten im Vollbild, der Überblick als schmaler Streifen, je Gerät
   ausblendbar.
   - Geschwister stehen samt Partnern und Kindern als Block beisammen, zur nächsten Familie ist mehr Abstand. Linien kreuzen
     sich so selten wie möglich; wo doch, springt eine im Bogen über die andere. Querlinien liegen nie aufeinander.
   - Klick auf eine Person: Ihre Linien zu Eltern, Partnern und Kindern werden kräftig, alle anderen blass.
-  - Schalter **„Nach Familien getrennt“** (am Computer bei wenig Platz „Getrennt“), zu Beginn aus, je Gerät gemerkt: Jede
+  - Schalter **„Nach Familien getrennt“** (im Menü „Ansicht“), zu Beginn aus, je Gerät gemerkt: Jede
     Familie steht für sich, nichts kreuzt sich. Wer eingeheiratet hat und selbst Eltern im Stammbaum hat, steht zweimal da
     und trägt „2×“; ein Klick darauf springt zur anderen Stelle. Beim Paar bleibt die Familie des Mannes verbunden. Gezählt
     wird jeder einmal, „Im Baum suchen“ führt zur Stelle bei den Eltern. Das Poster druckt die gewählte Ansicht.
 - **Schaubilder** (so heißt der Menüpunkt), beginnt mit dem **Fächer** (Vorfahren als Halbkreis, 4–6 Generationen). Dort umschaltbar:
-  - Über jedem steht dieselbe Zeile wie beim Stammbaum: Umschalter, „von [Name]“ grün hinterlegt, Zahl der Generationen
-    (bei „Namen“: welche Vornamen zählen, bei „Wanderung“: Ahnen, Familie oder alle, bei „Gesichter“: beide Eltern, Väter oder Mütter), „Andere Person“, „Drucken“. Beim Wechseln ändert nichts davon seinen Platz, Hinweise stehen unter dem Bild.
-    Am Handy nennt ein Knopf das gewählte Schaubild und öffnet die Auswahl aller neun.
+  - Über jedem steht dieselbe Zeile wie beim Stammbaum: Umschalter, „von [Name]“ grün hinterlegt, „Andere Person“, „Ansicht“, „Drucken“. Im Menü „Ansicht“ steht die Zahl der Generationen
+    (bei „Namen“: welche Vornamen zählen, bei „Wanderung“: Ahnen, Familie oder alle, bei „Gesichter“: beide Eltern, Väter oder Mütter). Beim Wechseln ändert nichts davon seinen Platz, Hinweise stehen unter dem Bild.
+    Nur am breiten Monitor stehen alle neun nebeneinander; sonst und am Handy nennt ein Knopf das gewählte Schaubild und öffnet die Auswahl.
   - **Leiter:** ein Paar in der Mitte, seine Vorfahren links, ihre rechts. Bei mehreren Partnern wählbar, ohne Partner
     die väterliche Seite links und die mütterliche rechts. Am Handy hochkant: das Paar links untereinander, alle
     Vorfahren rechts davon.
@@ -368,7 +374,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Unter „Zeigen und teilen“, nicht für Gäste. Zuerst der Kalender zum Nachschauen: am PC ein Monatsblatt zum Blättern mit
   Foto, Name und Alter, am Handy eine Liste ab dem nächsten Eintrag. Ein Klick führt zur Person. Runde Geburtstage und
   Hochzeitstage (Zehner, 25, ab 75 auch die halben) sind hervorgehoben.
-- Datei, Ausdruck und Auswahl liegen unter „Exportieren und drucken“; die Auswahl gilt auch für die Ansicht. Auswahl: nahe Verwandtschaft einer Person (bis zu Cousins und Cousinen, mit
+- Wer hineinkommt, wählt man über dem Kalender unter „Wer kommt hinein“; das gilt für Ansicht, Datei und Ausdruck. Diese beiden und das Abwählen einzelner Einträge liegen unter „Exportieren und drucken“. Auswahl: nahe Verwandtschaft einer Person (bis zu Cousins und Cousinen, mit
   Partnern, dazu Eltern, Geschwister und Kinder des eigenen Partners) oder alle Lebenden, einzeln abwählbar.
 - Nur vollständige Geburtstage; wo er fehlt, nennt die Seite die Person. Auf Wunsch Hochzeitstage (beide leben, nicht
   geschieden) und Todestage. Für Gäste ausgeblendete Personen fehlen wie im Familienbuch.
@@ -589,7 +595,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Nie aufgezeichnet: Namen, Eingetipptes, Texte, Fotos, Kennungen aus der Adresse. Namen von Knöpfen, Feldern und Meldungen kommen nur aus festen Listen
   im Code (`src/model/knoepfe.ts`, `src/model/beschriftungen.ts`); Unbekanntes heißt „anderer Knopf“. Dieselbe Person erscheint nur als laufende Nummer seit dem Öffnen.
 - Der Hinweis nennt die Mausbewegung; wer die erste Fassung schon weggetippt hatte, sieht ihn einmal neu.
-- „Verbesserung vorschlagen“: am Computer als Glühbirne neben „Einstellungen“, am Handy oben unter „Mehr“; mitgeschickt wird die Seite davor.
+- „Verbesserung vorschlagen“: am Computer als Glühbirne neben „Einstellungen“, am Handy unter „Mehr“ ganz unten; mitgeschickt wird die Seite davor.
   Ohne Verbindung bleibt der Vorschlag liegen und geht später von selbst hinaus.
 - „Auswertung“ (in den „Einstellungen“) mit dem Code des Briefkastens: je Gerät Version (aktuell/veraltet) und zuletzt offen, Vorschläge, Abläufe, wo es hakt, Schritt für Schritt je Tag,
   „Für die Analyse herunterladen“ speichert alles Aufgezeichnete der Auswahl als kompakte Datei mit Lesehilfe, die kurze Übersicht ist als Text kopierbar. „Alles löschen“ entfernt nach einer Rückfrage Aufzeichnungen und Vorschläge aller Geräte endgültig, einzelne Vorschläge

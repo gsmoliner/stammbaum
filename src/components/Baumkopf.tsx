@@ -2,8 +2,10 @@ import { CircleQuestionMark, Search } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Ansichtsmenue } from "@/components/Ansichtsmenue";
 import { Ausgangsperson } from "@/components/Baumteile";
+import { LetzteAenderung } from "@/components/LetzteAenderung";
 import { Baumumschalter } from "@/components/Baumumschalter";
 import { SuchDialog } from "@/components/PersonenSuche";
+import { Speicherampel } from "@/components/Speicherampel";
 import { Button } from "@/components/ui/button";
 import type { Baumform } from "@/lib/baumansicht";
 import { schalteErklaerung, useErklaerung } from "@/lib/geraeteschalter";
@@ -38,6 +40,9 @@ export function Baumkopf({ aktiv, person, titel, onSuche, children }: KopfProps)
         <p data-auswahl="" className="flex min-w-0"><span className="sr-only">Ausgewählt </span><Ausgangsperson person={person} className="min-w-0" /></p>
         <Ansichtsmenue>{children}</Ansichtsmenue>
       </div>
+      {/* Das Bild liegt über der Kopfzeile der App, darum stehen beide hier noch einmal. */}
+      <Speicherampel leiste />
+      <LetzteAenderung inLeiste className="border-b bg-accent pl-2" />
     </div>
   );
 }

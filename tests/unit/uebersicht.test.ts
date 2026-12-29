@@ -5,7 +5,7 @@ import { lebtVielleicht } from "@/model/abfragen";
 import { neuePerson, speicherePerson, verknuepfe } from "@/model/bearbeiten";
 import { trageHeiratEin } from "@/model/heirat";
 import type { Stammbaum } from "@/model/typen";
-import { nachAnfangsbuchstaben, nachnamen, startpersonId, vorschlaegeStammperson } from "@/model/uebersicht";
+import { hiessAuch, nachAnfangsbuchstaben, nachnamen, startpersonId, vorschlaegeStammperson } from "@/model/uebersicht";
 import { baum, urheber } from "./muster";
 
 const ohneStammperson = { ...baum, meta: { ...baum.meta, stammpersonId: undefined } };
@@ -75,6 +75,10 @@ test("Liste: nach Nachname geordnet, Umlaute beim Grundbuchstaben, ohne Nachname
     { name: "Öller", anzahl: 2 },
     { name: "Ziegler", anzahl: 1 },
   ]);
+  // Wer durch Hochzeit anders heißt, zählt bei beiden Namen.
+  const verheiratet = { ...personen[1]!, namen: [{ id: "n", name: "Ober", anlass: "heirat" as const }] };
+  expect(nachnamen([verheiratet, personen[3]!])).toEqual([{ name: "Ober", anzahl: 2 }, { name: "Ziegler", anzahl: 1 }]);
+  expect([hiessAuch(verheiratet, "Ober"), hiessAuch(verheiratet, "Ziegler"), hiessAuch(verheiratet, "Öller")]).toEqual([true, true, false]);
 });
 
 test("jedes Paar trägt in beiden Ansichten das passende Zeichen; Gäste sehen bei Lebenden ohne Heirat eine neutrale Linie", () => {
