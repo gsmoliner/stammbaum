@@ -7,11 +7,11 @@ test("Lädt eine Ansicht nicht, steht eine ruhige deutsche Seite da, und Neulade
   await page.goto("./");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   // Wie nach einer neuen Version: Der alte Teil der App liegt nicht mehr am Server.
-  await page.route("**/assets/Zeitleiste-*.js", (route) => route.abort());
-  await page.evaluate(() => void (window.location.hash = "#/zeitleiste"));
+  await page.route("**/assets/Kette-*.js", (route) => route.abort());
+  await page.evaluate(() => void (window.location.hash = "#/kette"));
   await expect(page.getByRole("heading", { level: 1, name: "Hier ist etwas schiefgegangen" })).toBeVisible();
   await pruefeLesbarkeit(page);
-  await page.unroute("**/assets/Zeitleiste-*.js");
+  await page.unroute("**/assets/Kette-*.js");
   await page.getByRole("button", { name: "Neu laden" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /^Zeitleiste von/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Händedruck-Kette" })).toBeVisible();
 });

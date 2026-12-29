@@ -36,7 +36,7 @@ Baum) ändert ebenfalls `Baumteile`, `Familienansicht` und `knoepfe.ts`. Zwei Pa
    in `Ergaenzungen`, `Auswertung` (`Teil`) und `Hofseite` durch `components/Kasten.tsx` ersetzen (eigens freigegeben).
 
 **Nächster Schritt:** Kästen zusammenlegen, dann nach PR 138 und 139 der Rest.
-**Ungeprüft:** Ansichtstests zum Fertigen liefen noch nicht durch, siehe Prüfung am Pull Request.
+**Ungeprüft:** mit echten Daten, auf echten Geräten; Bilder gibt es noch keine.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
