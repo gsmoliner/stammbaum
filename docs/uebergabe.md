@@ -8,8 +8,9 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.135.0** (2026-12-30), Datenformat `schemaVersion` 12.
-- Zuletzt online: 0.135.0, Fotos, geänderte Geschichten und Neuladen bei neuer Version, nach dem Praxistest (Pull Request 146).
+- Version **0.136.0** (2026-12-30), Datenformat `schemaVersion` 12.
+- Zuletzt online: 0.136.0, Fenster im ganzen Stammbaum und Gesichtssuche ohne Hänger (Pull Request 147). Verschlechtert sich etwas, wird
+  laut Verwalter nur diese Version zurückgenommen.
 
 ## Angefangen
 Nichts.
@@ -22,9 +23,7 @@ Nichts.
   Bewusst nicht: „Rückgängig“ nach dem Schließen des Hinweises, eigene Schalter fürs Poster, Suche nach Ort und Beruf.
 - Die Neuerungen seit 0.104.0 sind nur mit Familie Muster geprüft, nicht am echten Bestand und nicht auf echten Handys.
 - „Weniger Text in der App“ wartet auf mehr Aufzeichnungen der Bedienung. Nicht bauen, bevor der Verwalter es sagt.
-
-- **Tempo (0.136.0)** ist gebaut und kommt als eigener Pull Request: Fenster im ganzen Stammbaum ohne Hänger, Gesichtssuche im
-  Hintergrund. Vor dem Onlinestellen den Verwalter fragen.
+- Eine andere Person im ganzen Stammbaum auswählen dauert vierfach gebremst noch rund 340 ms, vor allem Stilberechnung.
 - Die Seite „Bearbeiten“ in Reiter teilen: vom Verwalter zurückgestellt.
 
 ## Fallen
