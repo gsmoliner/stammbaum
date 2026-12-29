@@ -6,7 +6,7 @@ import { elternVon, ereignis } from "@/model/abfragen";
 import { auszug } from "@/model/auszug";
 import { leereAntwort, type Personenantwort } from "@/model/ergaenzung";
 import { anschliessende, laufe, moegliche, umgebung, vorgewaehlt, zusammengefasst, type Lauf, type Sendung } from "@/model/mitbau";
-import { hochzeitZumSchicken } from "@/model/heirat";
+import { heiratZumSchicken, hochzeitZumSchicken } from "@/model/heirat";
 import { LEERE_PERSON, type NochJemand } from "@/model/nochjemand";
 import { fehlendeEltern, neuePerson, verknuepfe } from "@/model/bearbeiten";
 import { CODE, FalscherSpeicher } from "../kasten";
@@ -180,4 +180,37 @@ test("Heirat ohne Näheres zwischen zwei Neuen", () => {
   const { baum: danach } = laufe(baum, briefe, { nimm: alles(vorschau), wer: urheber });
   expect(ereignis(danach.familien[danach.personen.p_a_noch0!.elternFamilieId!]!, "heirat")).toMatchObject({ art: "heirat" });
   expect(verknuepfungsfehler(danach)).toEqual([]);
+});
+
+test("Kind mit jemand anderem: eigene Familie, Mutter und „nicht verheiratet“ kommen einzeln an", () => {
+  const walter = baum.personen.p_walter!;
+  const nein = heiratZumSchicken(walter, { nachname: "Neuhaus" }, { verheiratet: "nein" })!;
+  const briefe = [
+    jemand("a", "p_walter", { rolle: "sohn", vorname: "Anton", andere: true }),
+    jemand("b", "p_a_noch0", { rolle: "mutter", vorname: "Berta", nachname: "Neuhaus" }),
+    sendung("c", "p_b_noch0", nein),
+    jemand("d", "p_walter", { rolle: "tochter", vorname: "Dora", andere: true }),
+  ];
+  const vorschau = laufe(baum, briefe);
+  expect(vorschau.punkte.map((p) => p.titel)).toEqual(["Sohn", "Mutter", "Nicht verheiratet", "Tochter"]);
+  expect(vorschau.punkte[2]!.braucht).toEqual(expect.arrayContaining(["b noch0"]));
+  const { baum: danach } = laufe(baum, briefe, { nimm: alles(vorschau), wer: urheber });
+  const familie = danach.familien[danach.personen.p_a_noch0!.elternFamilieId!]!;
+  expect([familie.partner1Id, familie.partner2Id, familie.unverheiratet]).toEqual(["p_walter", "p_b_noch0", true]);
+  // Dora hat eine andere, noch unbekannte Mutter.
+  expect(elternVon(danach, danach.personen.p_d_noch0!).map((p) => p.id)).toEqual(["p_walter"]);
+  expect(danach.familien.f_walter).toEqual(baum.familien.f_walter);
+  expect(verknuepfungsfehler(danach)).toEqual([]);
+  // Nur das Kind ist auch ohne die Mutter möglich.
+  expect([...moegliche(vorschau.punkte, new Set(["a noch0", "c unverheiratet"]))]).toEqual(["a noch0"]);
+  expect(laufe(danach, briefe).punkte).toEqual([]);
+});
+
+test("„Nicht verheiratet“ übersteht den Weg durch den Briefkasten und ändert nie eine eingetragene Hochzeit", async () => {
+  const angaben = { ...leereAntwort(), nichtVerheiratet: { vorname: "Helga", nachname: "Beispiel" } };
+  const zeit = new Date().toISOString();
+  const { antwort } = entpackeAntwort(await packeAntwort({ schemaVersion: 1, zeit, personId: "p_walter", hinweis: "", personen: [angaben] }, new Map()));
+  expect(antwort.personen[0]!.nichtVerheiratet).toEqual({ vorname: "Helga", nachname: "Beispiel" });
+  expect(ereignis(baum.familien.f_walter!, "heirat")).toBeDefined();
+  expect(laufe(baum, [sendung("a", "p_walter", angaben)]).punkte).toEqual([]);
 });

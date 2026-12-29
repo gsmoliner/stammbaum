@@ -2,6 +2,7 @@ import { Pencil, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { ElternBearbeiten } from "@/components/ElternBearbeiten";
 import { FamilieBearbeiten, type Familienthema } from "@/components/FamilieBearbeiten";
+import { KindUmhaengen } from "@/components/KindUmhaengen";
 import { PartnerschaftFenster } from "@/components/PartnerschaftFenster";
 import { VorschlagDialog, Vorschlagsinhalt } from "@/components/Lueckenvorschlag";
 import { Kinderklappe } from "@/components/Kinderklappe";
@@ -44,6 +45,7 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
   const vorschlaege = useLueckenvorschlaege().get(person.id);
   const [geschieden, setzeGeschieden] = useState<string>();
   const [familieOffen, setzeFamilieOffen] = useState<{ familieId: string; thema: Familienthema }>();
+  const [umhaengen, setzeUmhaengen] = useState<{ kindId: string; familieId: string }>();
   const eltern = elternVon(baum, person);
   const weitereEltern = weitereElternVon(baum, person);
   const familien = partnerschaftenVon(baum, person);
@@ -67,12 +69,14 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
   const elternheirat = (familieId: string) => !nurLesen && partnerIds(baum.familien[familieId]!).length > 1 && <Paarangaben familie={baum.familien[familieId]!} ohneNotiz />;
   const ordnen = (familieId: string, text: string) => !nurLesen && kinderVon(baum, baum.familien[familieId]!).length > 1 && aendern(familieId, "kinder", text);
   /** Klein ganz unten: Es ist nur für Irrtümer da und keine Scheidung. */
-  const loesen = (familieId: string) =>
+  const loesen = (familieId: string, klick = () => setzeFamilieOffen({ familieId, thema: "loesen" })) =>
     !nurLesen && (
-      <Button type="button" variant="ghost" className="px-2 font-normal text-muted-foreground underline underline-offset-4" data-knopf="Falsch zugeordnet?" aria-label={`Falsch zugeordnet? ${paarname(baum, familieId) || "Familie"}`} onClick={() => setzeFamilieOffen({ familieId, thema: "loesen" })}>
+      <Button type="button" variant="ghost" className="px-2 font-normal text-muted-foreground underline underline-offset-4" data-knopf="Falsch zugeordnet?" aria-label={`Falsch zugeordnet? ${paarname(baum, familieId) || "Familie"}`} onClick={klick}>
         Falsch zugeordnet?
       </Button>
     );
+  /** Vom Kind aus geht es gleich um dessen Eltern, nicht um die ganze Familie. */
+  const haengeUm = (familieId: string) => () => setzeUmhaengen({ kindId: person.id, familieId });
   const elternzeile = (p: Person) => (
     <div key={p.id}>
       <PersonenZeile person={p} zusatz={mitUnklarem(elternwort(person, p), person, p)} />
@@ -107,7 +111,7 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
                 <Pencil aria-hidden="true" />
                 Art der Elternschaft
               </Button>
-              {loesen(person.elternFamilieId!)}
+              {loesen(person.elternFamilieId!, haengeUm(person.elternFamilieId!))}
             </Leiste>
           )}
         </Gruppe>
@@ -117,7 +121,7 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
         <Gruppe titel={titelWeitereEltern(baum, person)} formular={formular}>
           {weitereEltern.map(elternzeile)}
           {elternheirat(person.weitereElternFamilieId!)}
-          {!nurLesen && <Leiste>{notizknopf(person.weitereElternFamilieId!)}{loesen(person.weitereElternFamilieId!)}</Leiste>}
+          {!nurLesen && <Leiste>{notizknopf(person.weitereElternFamilieId!)}{loesen(person.weitereElternFamilieId!, haengeUm(person.weitereElternFamilieId!))}</Leiste>}
         </Gruppe>
       )}
 
@@ -161,7 +165,8 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
           {eltern[0] && hinzu("kind", "Geschwister", { person: eltern[0], familieId: person.elternFamilieId, geschwister: echt })}
         </Knoepfe>
       )}
-      {familieOffen && <FamilieBearbeiten {...familieOffen} onZu={() => setzeFamilieOffen(undefined)} onGeschieden={() => (setzeGeschieden(familieOffen.familieId), setzeFamilieOffen(undefined))} />}
+      {familieOffen && <FamilieBearbeiten {...familieOffen} onZu={() => setzeFamilieOffen(undefined)} onGeschieden={() => (setzeGeschieden(familieOffen.familieId), setzeFamilieOffen(undefined))} onKind={(kindId) => (setzeUmhaengen({ kindId, familieId: familieOffen.familieId }), setzeFamilieOffen(undefined))} />}
+      {umhaengen && <KindUmhaengen {...umhaengen} onZu={() => setzeUmhaengen(undefined)} />}
       {geschieden && <PartnerschaftFenster familieId={geschieden} stand="geschieden" onZu={() => setzeGeschieden(undefined)} />}
       {pruefe && <VorschlagDialog person={echt} rolle={pruefe} onZu={() => setzePruefe(undefined)} onSelbst={() => setzeNeu({ art: pruefe })} />}
       {elternOffen && <ElternBearbeiten personId={person.id} onZu={() => setzeElternOffen(false)} onNeu={(art) => (setzeElternOffen(false), setzeNeu({ art, weitere: true }))} />}

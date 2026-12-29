@@ -88,6 +88,11 @@ export interface Personenantwort {
   nochJemand: NochJemand[];
   /** Nachname nach einer schon eingetragenen Hochzeit, sonst wie bei `Ehe`. */
   nameDanach?: string;
+  /**
+   * Mit wem ausdrücklich keine Ehe besteht. Ein eigenes Feld und keine `Ehe`: Eine ältere Fassung beim Eigentümer
+   * trüge die sonst als Hochzeit ein; so überliest sie es.
+   */
+  nichtVerheiratet?: { vorname: string; nachname: string };
   /** Kennungen der mitgeschickten Bilder. */
   fotos: string[];
 }
@@ -231,6 +236,11 @@ export function liesAntwort(roh: unknown): Antwort {
     return { geschieden: true, ...(datum && { scheidungsdatum: datum }), ...(ort && { scheidungsort: ort }), ...(familieId && { familieId }) };
   };
   const ehen = (w: unknown) => liste(w, HOECHSTENS_ZEILEN).map((e): Ehe => ({ ...zeile(e), ...danach(e, "nameDanach"), ...danach(e, "partnerDanach"), ...scheidung(e) })).filter(ausgefuellt);
+  const unverheiratet = (w: unknown): Pick<Personenantwort, "nichtVerheiratet"> => {
+    const o = objekt(objekt(w).nichtVerheiratet);
+    const mit = { vorname: text(o.vorname), nachname: text(o.nachname) };
+    return mit.vorname || mit.nachname ? { nichtVerheiratet: mit } : {};
+  };
   const alles = objekt(roh);
   if (alles.schemaVersion !== 1) throw new AndereFassung("Antwort einer anderen Fassung der App");
   const dazu = Object.fromEntries((["personId", "von", "quelle", "zurueck"] as const).map((f) => [f, text(alles[f])] as const).filter(([, wert]) => wert));
@@ -249,6 +259,7 @@ export function liesAntwort(roh: unknown): Antwort {
         ),
         ehen: ehen(objekt(p).ehen),
         ...danach(p, "nameDanach"),
+        ...unverheiratet(p),
         kinder: zeilen(objekt(p).kinder),
         nochJemand: liste(objekt(p).nochJemand, HOECHSTENS_ZEILEN).flatMap((n) => liesNochJemand(objekt(n), text) ?? []),
         fotos: liste(objekt(p).fotos, HOECHSTENS_FOTOS).map((f) => text(f)),
@@ -295,6 +306,7 @@ export type Vorschlag =
       zu?: string;
       ziele: Ziel[];
     }
+  | { id: string; art: "unverheiratet"; mit: string; ziele: Ziel[] }
   | { id: string; art: "kind"; kind: Kind; ziele: Ziel[] }
   | { id: string; art: "nochJemand"; wer: NochJemand; ziele: Ziel[]; aehnliche: Person[] };
 
@@ -372,7 +384,15 @@ export function vorschlaege(baum: Stammbaum, person: Person, antwort: Personenan
     return { id: `kind${i}`, art: "kind", kind, ziele: da[0] && gleicherVorname(da[0].vorname, kind.vorname) ? [...ziele, ...neu] : [...neu, ...ziele] };
   });
   const nochJemand = antwort.nochJemand.map((n, i): Vorschlag => ({ id: `noch${i}`, art: "nochJemand", wer: n, ...vorschlagNochJemand(baum, person, n) }));
-  return [...felder, ...ehen, ...nachHeirat("nameDanach", antwort.nameDanach), ...kinder, ...nochJemand];
+  const ohneEhe = antwort.nichtVerheiratet;
+  // Steht schon etwas zur Ehe da, gilt das; ein „Nein“ löscht nie eine Hochzeit.
+  const offene = ohneEhe ? mit.filter(({ partner, ziel }) => {
+    const f = baum.familien[ziel.wert]!;
+    return !f.unverheiratet && !ereignis(f, "heirat") && !ereignis(f, "scheidung")
+      && (ohneEhe.vorname ? gleicherVorname(partner.vorname, ohneEhe.vorname) : vereinfache(partner.nachname) === vereinfache(ohneEhe.nachname));
+  }) : [];
+  const unverheiratet: Vorschlag[] = offene.length ? [{ id: "unverheiratet", art: "unverheiratet", mit: name(offene[0]!.partner), ziele: offene.map((m) => ({ ...m.ziel, name: `Mit ${name(m.partner)}` })) }] : [];
+  return [...felder, ...ehen, ...unverheiratet, ...nachHeirat("nameDanach", antwort.nameDanach), ...kinder, ...nochJemand];
 }
 
 /** Steht die Scheidung schon genau so da, gibt es nichts vorzuschlagen. */
@@ -393,6 +413,7 @@ export function jetzigerWert(baum: Stammbaum, person: Person, { vorschlag, ziel 
     return namenstext(p?.namen?.filter((n) => n.anlass === "heirat").at(-1)) || undefined;
   }
   if (!ziel || ziel.startsWith("neu") || vorschlag.art === "nochJemand") return undefined;
+  if (vorschlag.art === "unverheiratet") return undefined;
   if (vorschlag.art === "ehe") return lebensangabe(baum.familien[ziel] && ereignis(baum.familien[ziel], "heirat"));
   if (vorschlag.art === "scheidung") {
     const da = baum.familien[ziel] && ereignis(baum.familien[ziel], "scheidung");
@@ -486,6 +507,12 @@ export function uebernimm(baum: Stammbaum, personId: string, auswahl: Auswahl[],
     if (!familie) continue;
     const ereignisse = trageSicherEin(familie.ereignisse, "scheidung", { datum: leseDatum(v.datum), ort: v.ort });
     stand = aendereFamilie(stand, familie.id, { ereignisse, notiz: familie.notiz, kinderIds: familie.kinderIds, entfernt: [] }, wer);
+  }
+
+  for (const { vorschlag: v, ziel } of auswahl) {
+    const familie = v.art === "unverheiratet" ? stand.familien[ziel ?? ""] : undefined;
+    if (!familie || ereignis(familie, "heirat") || ereignis(familie, "scheidung")) continue;
+    stand = aendereFamilie(stand, familie.id, { ereignisse: familie.ereignisse, notiz: familie.notiz, kinderIds: familie.kinderIds, entfernt: [], unverheiratet: true }, wer);
   }
 
   // Nach den Ehen, damit das Datum der Hochzeit und neue Partner schon da sind.

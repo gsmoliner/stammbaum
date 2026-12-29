@@ -8,8 +8,8 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.133.0** (2026-12-29), Datenformat `schemaVersion` 12.
-- Zuletzt online: 0.133.0, Ohne Internet und Nebenansichten nach dem zweiten Audit (Pull Request 144).
+- Version **0.134.0** (2026-12-29), Datenformat `schemaVersion` 12.
+- Zuletzt online: 0.134.0, Kind mit jemand anderem und Kind umhängen, nach dem Praxistest (Pull Request 145).
 
 ## Angefangen
 Nichts.

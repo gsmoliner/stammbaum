@@ -1,5 +1,5 @@
 import { bisher, trageEin, trageSicherEin, FELDER, type Feld, type Personenantwort, type Vorschlag } from "@/model/ergaenzung";
-import { fehlendeEltern, neuePerson, verknuepfe, verknuepfeGeschwister } from "@/model/bearbeiten";
+import { EIGENE_FAMILIE, fehlendeEltern, neuePerson, verknuepfe, verknuepfeGeschwister } from "@/model/bearbeiten";
 import { leseDatum, zeigeDatum } from "@/model/datum";
 import { ROLLEN, verwandteAls, type NochJemand } from "@/model/nochjemand";
 import { gleicherVorname } from "@/model/suche";
@@ -50,7 +50,7 @@ export function mitEigenen(baum: Stammbaum, beitraege: Beitrag[]): { baum: Stamm
       const geburt = trageEin([], "geburt", { datum: leseDatum(n.geburt) });
       const ereignisse = (n.verstorben ? trageSicherEin : trageEin)(geburt, "tod", { datum: leseDatum(n.tod) });
       const neu: Person = { ...neuePerson({ vorname: n.vorname, nachname: n.nachname, geschlecht, ereignisse }, wer), id: `eigen-${b.brief}-${i}` };
-      const familieId = n.familieId && stand.familien[n.familieId] ? n.familieId : person.familienIds.length === 1 ? person.familienIds[0] : undefined;
+      const familieId = n.andere ? EIGENE_FAMILIE : n.familieId && stand.familien[n.familieId] ? n.familieId : person.familienIds.length === 1 ? person.familienIds[0] : undefined;
       stand =
         art === "geschwister" ? verknuepfeGeschwister(stand, person.id, neu, wer)
         : verknuepfe(stand, person.id, neu, art === "elternteil" ? (n.rolle as "vater" | "mutter") : art, wer, art === "kind" ? familieId : undefined);
@@ -79,6 +79,7 @@ export function beitragszeilen(person: Person | undefined, { angaben, hinweis, b
       const hochzeit = scheidung && !e.datum && !e.ort ? [] : [`Hochzeit: ${[name(e), wann(e.datum), e.ort].filter(Boolean).join(", ")}`];
       return [...hochzeit, ...(scheidung ? [scheidung] : [])];
     }),
+    ...(angaben.nichtVerheiratet ? [`Nicht verheiratet mit ${name(angaben.nichtVerheiratet)}`] : []),
     ...angaben.kinder.map((k) => `Kind: ${[name(k), wann(k.datum), k.ort].filter(Boolean).join(", ")}`),
     ...angaben.nochJemand.map(nochJemandText),
     ...(bilder?.length ? [bilder.length === 1 ? "1 Foto" : `${bilder.length} Fotos`] : []),
@@ -92,6 +93,7 @@ export function wasUebernommen(auswahl: { vorschlag: Vorschlag; verborgen?: bool
     v.art === "feld" ? [FELDER[v.feld]]
     : v.art === "ehe" ? ["Hochzeit"]
     : v.art === "scheidung" ? ["Scheidung"]
+    : v.art === "unverheiratet" ? ["Nicht verheiratet"]
     : v.art === "name" ? ["Name nach der Hochzeit"]
     : v.art === "kind" ? ["Kind"]
     : verborgen ? []

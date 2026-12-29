@@ -25,6 +25,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { gleich } from "@/lib/gleich";
 import { useAblauf } from "@/lib/nutzung";
 import { useFlach, useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
@@ -72,8 +73,6 @@ type Namenszeile = {
 };
 
 const namenszeile = ({ id, name, anlass, datum }: Namensaenderung): Namenszeile => ({ id, name, anlass: anlass ?? "", datumText: datum?.text ?? "" });
-
-const gleich = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * Die Person hat sich geändert, während das Formular offen ist: durch ein Fenster darin, „Rückgängig“ oder ein anderes
@@ -232,9 +231,7 @@ function PersonFormular({ person }: { person: Person }) {
   const [abbruch, setzeAbbruch] = useState(false);
   /** Partner, die zu einem Namen durch Heirat noch einzutragen sind, und wohin es danach geht. */
   const [fehlend, setzeFehlend] = useState<{ antworten: { name: string; heirat: Heiratsantwort }[]; dann: () => void }>();
-  const [fehler, setzeFehler] = useState("");
-  const [fehlerNamen, setzeFehlerNamen] = useState("");
-  const [fehlerKirchenbuch, setzeFehlerKirchenbuch] = useState("");
+  const [fehler, setzeFehler] = useState<Fehler>();
   const jetzig = ohneNeueLeere(baum, form, anfang, paare);
   const geaendert = !gleich(jetzig, anfang);
   const offeneTeile = geaendert ? ungespeichert(jetzig, anfang) : undefined;
@@ -260,9 +257,10 @@ function PersonFormular({ person }: { person: Person }) {
     setzeForm((f) => ({ ...f, namen: f.namen.map((n) => (n.id === nid ? { ...n, ...felder } : n)) }));
   const setzeKirchenbuch = (kid: string, felder: Partial<Kirchenbucheintrag>) =>
     setzeForm((f) => ({ ...f, kirchenbuch: f.kirchenbuch.map((k) => (k.id === kid ? { ...k, ...felder } : k)) }));
+  const namenlos = !form.person.vorname.trim() && !form.person.nachname.trim();
   const text = (feld: Exclude<keyof Formular["person"], "geschlecht">, beschriftung: string) => (
     <Feld id={`${id}-${feld}`} beschriftung={beschriftung}>
-      <Input id={`${id}-${feld}`} value={form.person[feld]} onChange={(e) => setze(feld, e.target.value)} autoComplete="off" />
+      <Input id={`${id}-${feld}`} value={form.person[feld]} onChange={(e) => setze(feld, e.target.value)} autoComplete="off" {...(feld === "vorname" && fehler?.art === "leer" && namenlos && { "aria-invalid": true, "aria-describedby": `${id}-namenlos` })} />
     </Feld>
   );
   const flach = useFlach();
@@ -294,7 +292,7 @@ function PersonFormular({ person }: { person: Person }) {
   const rahmen = useRef<HTMLFormElement>(null);
   const [gemeldet, setzeGemeldet] = useState(0);
   useEffect(() => {
-    if (gemeldet) rahmen.current?.querySelector("[role=alert]")?.scrollIntoView({ block: "center" });
+    if (gemeldet) zeigeFehler(rahmen.current);
   }, [gemeldet, gesucht]);
   // Zurück statt weiter, damit das Formular nicht im Verlauf zwischen den Seiten steht.
   const zurueck = () => {
@@ -330,35 +328,27 @@ function PersonFormular({ person }: { person: Person }) {
     setzeName(n.id, { ...felder, ...(jetzt ? { datumText: jetzt } : vorher && vorher === n.datumText && { datumText: "" }) });
   };
 
-  /** Der Abschnitt, in dem noch etwas fehlt; die Meldung steht dann dort. */
-  const sucheFehler = (): Abschnitt | undefined => {
-    setzeFehler("");
-    setzeFehlerNamen("");
-    setzeFehlerKirchenbuch("");
-    if (!form.person.vorname.trim() && !form.person.nachname.trim()) {
-      setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
-      return "name";
-    }
+  /** Was dem Speichern im Weg steht und in welchem Abschnitt es zu beheben ist. */
+  const sucheFehler = (): Fehler | undefined => {
+    if (!form.person.vorname.trim() && !form.person.nachname.trim()) return { art: "leer", abschnitt: "name", text: "Ohne Namen lässt sich die Person nicht speichern." };
     if (form.namen.some((n) => !n.name.trim() && (n.anlass || n.datumText.trim()))) {
-      setzeFehlerNamen("Bitte den neuen Namen eingeben oder die Zeile entfernen.");
-      return "name";
+      return { art: "namen", abschnitt: "name", text: "Bitte den neuen Namen eingeben oder die Zeile entfernen." };
     }
     if (form.namen.some((n) => n.name.trim() && !mitWem(n) && (istNeueHeirat(n) || (nurGetippt(n) && n.hochzeit !== GETIPPT)))) {
-      setzeFehlerNamen("Bitte bei „Hochzeit mit wem?“ jemanden aus der Liste wählen. Wenn du es nicht weißt, nimm „Weiß ich nicht“.");
-      return "name";
+      return { art: "namen", abschnitt: "name", text: "Bitte bei „Hochzeit mit wem?“ jemanden aus der Liste wählen. Wenn du es nicht weißt, nimm „Weiß ich nicht“." };
     }
     if (form.kirchenbuch.some((k) => (k.link.trim() || k.titel.trim()) && !pruefeLink(k.link))) {
-      setzeFehlerKirchenbuch("Bitte bei jedem Eintrag die ganze Internetadresse einfügen, zum Beispiel https://data.matricula-online.eu/…, oder ihn entfernen.");
-      return "kirchenbuch";
+      return { art: "kirchenbuch", abschnitt: "kirchenbuch", text: "Bitte bei jedem Eintrag die ganze Internetadresse einfügen, zum Beispiel https://data.matricula-online.eu/…, oder ihn entfernen." };
     }
     return undefined;
   };
   /** Fehlt etwas, geht es dorthin statt weiter. */
   const pruefe = (): boolean => {
     const fehlt = sucheFehler();
+    setzeFehler(fehlt);
     if (!fehlt) return true;
     // Im selben Abschnitt nicht neu aufrufen, sonst rollte die Seite von der Meldung wieder weg.
-    if (fehlt !== abschnitt) zeige(fehlt);
+    if (fehlt.abschnitt !== abschnitt) zeige(fehlt.abschnitt);
     setzeGemeldet((n) => n + 1);
     return false;
   };
@@ -410,6 +400,16 @@ function PersonFormular({ person }: { person: Person }) {
   const bleibe = () => {
     setzeAbbruch(false);
     sperre.reset?.();
+  };
+  const gehtWeg = abbruch || sperre.state === "blocked";
+  /** „Speichern“ anzubieten hilft nicht, solange noch etwas fehlt. */
+  const hindernis = gehtWeg ? sucheFehler() : undefined;
+  /** Nach der Rückfrage zur Stelle, an der etwas fehlt, statt zurück zum Link, mit dem man wegwollte. */
+  const zumFehler = useRef(false);
+  /** Nur der Name kommt zurück; was sonst geändert ist, bleibt offen. */
+  const holeNamenZurueck = () => {
+    setzeFehler(undefined);
+    setzeForm((f) => ({ ...f, person: { ...f.person, vorname: anfang.person.vorname, nachname: anfang.person.nachname } }));
   };
 
   const reihenfolge = [...FESTE.slice(0, 2), ...WEITERE, ...FESTE.slice(2)];
@@ -465,7 +465,16 @@ function PersonFormular({ person }: { person: Person }) {
           </Button>
         )}
         <Teil wert="name" aktiv={abschnitt} kopf={kopf}>
-          {fehler && <p role="alert" className="mb-4 text-destructive">{fehler}</p>}
+          {fehler?.art === "leer" && namenlos && (
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <p id={`${id}-namenlos`} role="alert" className="w-full text-destructive">{fehler.text} Möchtest du sie ganz löschen?</p>
+              <Button type="button" variant="destructive" onClick={() => setzeLoeschen(true)}>
+                <Trash2 aria-hidden="true" />
+                Person löschen
+              </Button>
+              {(anfang.person.vorname || anfang.person.nachname) && <Button type="button" variant="outline" className="border-input bg-card" onClick={holeNamenZurueck}>Änderung verwerfen</Button>}
+            </div>
+          )}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3">
             {text("vorname", "Vorname")}
             {text("nachname", "Nachname")}
@@ -502,7 +511,7 @@ function PersonFormular({ person }: { person: Person }) {
               <p className="leading-snug text-muted-foreground">Zum Beispiel nach einer Hochzeit, der Reihe nach. Im Stammbaum bleibt der Name von oben stehen, am besten der Geburtsname.</p>
               {paare.length > 0 && <p className="mt-1 leading-snug text-muted-foreground">Den Namen nach einer Hochzeit trägst du am einfachsten unter „Leben“ bei der Hochzeit ein.</p>}
             </div>
-            {fehlerNamen && <p role="alert" className="text-destructive">{fehlerNamen}</p>}
+            {fehler?.art === "namen" && <p role="alert" className="text-destructive">{fehler.text}</p>}
             {form.namen.map((n, i) => (
               <Namensfelder
                 key={n.id}
@@ -583,7 +592,7 @@ function PersonFormular({ person }: { person: Person }) {
         </Teil>
 
         <Teil wert="kirchenbuch" aktiv={abschnitt} kopf={kopf}>
-          {fehlerKirchenbuch && <p role="alert" className="mb-4 text-destructive">{fehlerKirchenbuch}</p>}
+          {fehler?.art === "kirchenbuch" && <p role="alert" className="mb-4 text-destructive">{fehler.text}</p>}
           <div className="grid gap-6 lg:gap-4">
             <p className="leading-snug text-muted-foreground">
               Links zu Seiten im Kirchenbuch, etwa bei Matricula: für Taufe, Hochzeit oder Tod. Bei Verstorbenen sehen auch Gäste den Link und die Bezeichnung.
@@ -672,10 +681,14 @@ function PersonFormular({ person }: { person: Person }) {
       </div>
 
       <Verwerfen
-        offen={!fehlend && (abbruch || sperre.state === "blocked")}
-        text="Du hast etwas geändert, aber noch nicht gespeichert."
-        speichern={{ wort: "Speichern", tu: () => {
-          if (!pruefe()) return bleibe();
+        offen={!fehlend && gehtWeg}
+        text={hindernis?.art === "leer" ? "Ohne Namen lässt sie sich nicht speichern. Möchtest du sie ganz löschen?" : hindernis ? `So lässt es sich noch nicht speichern. ${hindernis.text}` : "Du hast etwas geändert, aber noch nicht gespeichert."}
+        {...(hindernis?.art === "leer" && {
+          titel: "Person ohne Namen",
+          verwerfen: "Änderung verwerfen",
+          loeschen: { wort: "Person löschen", tu: () => { bleibe(); setzeLoeschen(true); } },
+        })}
+        speichern={hindernis ? undefined : { wort: "Speichern", tu: () => {
           setzeAbbruch(false);
           sichereUnd(() => {
             darfWeg.current = true;
@@ -688,7 +701,16 @@ function PersonFormular({ person }: { person: Person }) {
           darfWeg.current = true;
           zurueck();
         }}
-        onBleiben={bleibe}
+        onBleiben={() => {
+          bleibe();
+          zumFehler.current = !pruefe();
+        }}
+        onDanach={(e) => {
+          if (!zumFehler.current) return;
+          zumFehler.current = false;
+          e.preventDefault();
+          zeigeFehler(rahmen.current);
+        }}
       />
       {fehlend && (
         <PersonHinzufuegen
@@ -746,6 +768,14 @@ function ungespeichert(f: Formular, anfang: Formular): ReadonlySet<Abschnitt> {
     ...(anders("kirchenbuch") ? ["kirchenbuch" as const] : []),
     ...(anders("sichtbar") ? ["vertraulich" as const] : []),
   ]);
+}
+
+type Fehler = { art: "leer" | "namen" | "kirchenbuch"; abschnitt: Abschnitt; text: string };
+
+/** Rollt zur Meldung und stellt den Cursor gleich in das Feld, um das es geht. */
+function zeigeFehler(formular: HTMLFormElement | null) {
+  formular?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus({ preventScroll: true });
+  formular?.querySelector("[role=alert]")?.scrollIntoView({ block: "center" });
 }
 
 /** Was in jedem Abschnitt schon steht, damit man nicht hineinschauen muss. */

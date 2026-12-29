@@ -9,6 +9,7 @@ const zeile = (z: Ehe) => [[z.vorname, z.nachname].filter(Boolean).join(" "), da
 export function beschreibe(v: Vorschlag): { titel: string; neu: string } {
   if (v.art === "ehe") return { titel: "Hochzeit", neu: zeile(v.ehe) };
   if (v.art === "scheidung") return { titel: "Scheidung", neu: [v.von && `von ${v.von}`, datum(v.datum) ?? "Datum unbekannt", v.ort].filter(Boolean).join(" · ") };
+  if (v.art === "unverheiratet") return { titel: "Nicht verheiratet", neu: `mit ${v.mit}` };
   if (v.art === "name") return { titel: v.wessen === "person" ? "Nachname nach der Hochzeit" : `Nachname nach der Hochzeit, ${v.von ?? "Partnerin oder Partner"}`, neu: v.name };
   if (v.art === "kind") return { titel: "Kind", neu: zeile(v.kind) };
   if (v.art === "nochJemand") {
