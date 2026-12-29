@@ -19,7 +19,8 @@ Verwalter hat Bauen und Testen freigegeben. Alles geht **einmal gesammelt** onli
    „nicht verheiratet“); Kind umhängen statt nur lösen, vom Kind und von den Eltern aus.
 3. Dasselbe im Mitbau- und Familien-Link, „Nein“ bei „Verheiratet?“ kommt an.
 
-Nächster Schritt: Schritt 1.
+Alle drei Schritte sind gebaut und getestet. Nächster Schritt: Bilder zeigen, Freigabe zum Onlinestellen abwarten. Vor dem Merge
+„Stand“ auf 0.134.0 setzen und diesen Abschnitt leeren.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->

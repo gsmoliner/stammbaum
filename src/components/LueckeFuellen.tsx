@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type FormEvent } from "react";
+import { AndererElternteil, MitWemWahl } from "@/components/AndererElternteil";
 import { DatumFeld } from "@/components/DatumFeld";
 import { Fotowahl, type Bilder } from "@/components/Fotowahl";
 import { HeiratFragen } from "@/components/HeiratAngaben";
@@ -7,15 +8,15 @@ import { VerstorbenFelder } from "@/components/VerstorbenFelder";
 import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { Schlitz } from "@/lib/paket";
 import { neuesGeheimnis } from "@/lib/umschlag";
 import { schickeVorschlag, useAbsender, vorschlagsfehler } from "@/lib/vorschlag";
-import { familienVon, kurzName, partnerIn } from "@/model/abfragen";
+import { familienVon, kurzName } from "@/model/abfragen";
+import { anfangswert, JEMAND_ANDERER } from "@/model/andererelternteil";
 import { leereAntwort, type Personenantwort } from "@/model/ergaenzung";
-import { hochzeitZumSchicken, zweiterPartner, type Heiratsantwort } from "@/model/heirat";
+import { heiratZumSchicken, zweiterPartner, type Heiratsantwort } from "@/model/heirat";
 import { LEERE_PERSON, ROLLEN, type Rolle } from "@/model/nochjemand";
-import type { Person, Stammbaum } from "@/model/typen";
+import type { Stammbaum } from "@/model/typen";
 import { useStand, type Luecke } from "@/stand/kontext";
 
 const TITEL: Record<Luecke["art"], string> = {
@@ -60,11 +61,16 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
   const [bilder, setzeBilder] = useState<Bilder>({});
   // Selbst vorgeschlagene Partnerschaften kennt der Eigentümer noch nicht.
   const familien = art === "kind" ? familienVon(baum, baum.personen[person.id] ?? person) : [];
-  const [familieId, setzeFamilieId] = useState(() => (luecke.familieId === "" ? "" : luecke.familieId && baum.familien[luecke.familieId] ? luecke.familieId : (familien.at(-1)?.id ?? "")));
+  // Eine unbekannte Familie ist eine selbst vorgeschlagene: Dann ist es für den Eigentümer jemand anderer.
+  const [mit, setzeMit] = useState(() => anfangswert(familien, luecke.familieId === undefined || baum.familien[luecke.familieId] ? luecke.familieId : ""));
+  const jemand = familien.length > 0 && mit.wahl === JEMAND_ANDERER;
+  /** Den Namen kann nur schicken, wer an der eben vorgeschlagenen Person weiterbauen darf. */
+  const elternrolle: Rolle | undefined = !mitbau || !jemand ? undefined : person.geschlecht === "m" ? "mutter" : person.geschlecht === "w" ? "vater" : undefined;
   const [sendet, setzeSendet] = useState(false);
   const [fehler, setzeFehler] = useState("");
   const brief = useRef("");
   const dazubrief = useRef("");
+  const ehebrief = useRef("");
   const nurDatum = !auswahl.length;
 
   const sende = async (e: FormEvent) => {
@@ -73,6 +79,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
       return setzeFehler(nurDatum ? "Bitte trag ein Datum oder einen Ort ein." : "Bitte trag zumindest einen Vornamen oder Nachnamen ein.");
     }
     if (!nurDatum && !rolle) return setzeFehler("Bitte wähle noch, wer das ist.");
+    if (familien.length && !mit.wahl) return setzeFehler("Bitte wähle noch, wer der andere Elternteil ist.");
     if (!von.trim()) return setzeFehler("Bitte schreib noch deinen Namen dazu.");
     setzeSendet(true);
     setzeFehler("");
@@ -81,20 +88,28 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
       const [d, o] = art === "tod" ? (["sterbedatum", "sterbeort"] as const) : (["geburtsdatum", "geburtsort"] as const);
       angaben.felder = { ...(datum.trim() && { [d]: datum.trim() }), ...(ort.trim() && { [o]: ort.trim() }) };
     } else {
-      angaben.nochJemand = [{ ...LEERE_PERSON, rolle: rolle as Rolle, vorname: vorname.trim(), nachname: nachname.trim(), geburt: datum.trim(), tod: tod.tod.trim(), ...(tod.verstorben && { verstorben: true as const }), ...(familieId && { familieId }) }];
+      angaben.nochJemand = [{ ...LEERE_PERSON, rolle: rolle as Rolle, vorname: vorname.trim(), nachname: nachname.trim(), geburt: datum.trim(), tod: tod.tod.trim(), ...(tod.verstorben && { verstorben: true as const }), ...(jemand ? { andere: true } : mit.wahl && { familieId: mit.wahl }) }];
     }
     try {
       brief.current ||= neuesGeheimnis();
       await schickeVorschlag(schlitz, brief.current, { personId: person.id, von: von.trim(), quelle: quelle.trim(), hinweis: "", angaben });
-      const hochzeit = gegenueber && hochzeitZumSchicken(gegenueber, { nachname: nachname.trim() }, heirat);
-      if (fotos.length || hochzeit) {
-        // Fotos und Hochzeit gehören zur neuen Person, daher ein zweiter Brief, der an den ersten anschließt.
+      const heiratDazu = gegenueber && heiratZumSchicken(gegenueber, { nachname: nachname.trim() }, heirat);
+      const anderer = { vorname: mit.vorname.trim(), nachname: mit.nachname.trim() };
+      const elternteil = elternrolle && (anderer.vorname || anderer.nachname) ? { ...LEERE_PERSON, ...anderer, rolle: elternrolle } : undefined;
+      if (fotos.length || heiratDazu || elternteil) {
+        // Fotos, Hochzeit und der andere Elternteil gehören zur neuen Person, daher ein zweiter Brief, der an den ersten anschließt.
         dazubrief.current ||= neuesGeheimnis();
         await schickeVorschlag(
           schlitz, dazubrief.current,
-          { personId: `p_${brief.current}_noch0`, von: von.trim(), quelle: "", hinweis: "", angaben: { ...leereAntwort(), fotos, ...(hochzeit && { ehen: [hochzeit] }) } },
+          { personId: `p_${brief.current}_noch0`, von: von.trim(), quelle: "", hinweis: "", angaben: { ...leereAntwort(), fotos, ...heiratDazu, ...(elternteil && { nochJemand: [elternteil] }) } },
           new Map(fotos.map((f) => [f, bilder[f]!.blob])),
         );
+      }
+      const ehe = elternteil && heiratZumSchicken(person, anderer, mit.heirat);
+      if (ehe) {
+        // Ob die beiden verheiratet waren, hängt am anderen Elternteil und damit am zweiten Brief.
+        ehebrief.current ||= neuesGeheimnis();
+        await schickeVorschlag(schlitz, ehebrief.current, { personId: `p_${dazubrief.current}_noch0`, von: von.trim(), quelle: "", hinweis: "", angaben: { ...leereAntwort(), ...ehe } });
       }
       onFertig();
     } catch (grund) {
@@ -122,15 +137,10 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
               </div>
             </fieldset>
           )}
-          {familien.length > 1 && (
-            <div className="grid gap-1.5">
-              <Label htmlFor={`${id}-familie`}>Anderer Elternteil</Label>
-              <NativeSelect id={`${id}-familie`} value={familieId} onChange={(e) => setzeFamilieId(e.target.value)}>
-                {familien.map((f) => {
-                  const partner: Person | undefined = partnerIn(baum, f, person);
-                  return <NativeSelectOption key={f.id} value={f.id}>{partner ? kurzName(partner) : "Unbekannt"}</NativeSelectOption>;
-                })}
-              </NativeSelect>
+          {familien.length > 0 && (
+            <div className="grid min-w-0 gap-2">
+              <MitWemWahl person={person} baum={baum} familien={familien} wahl={mit.wahl} onWahl={(wahl) => setzeMit({ ...mit, wahl })} />
+              {elternrolle && <AndererElternteil person={person} wert={mit} onWert={setzeMit} nurNeu />}
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2">

@@ -2,7 +2,7 @@ import { ereignis, familienVon, partnerIds } from "@/model/abfragen";
 import { aendereFamilie, neueId, speicherePerson, type Urheber } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
 import { gewaehlterName } from "@/model/ehename";
-import { NAME_BLIEB, type Ehe } from "@/model/ergaenzung";
+import { NAME_BLIEB, type Ehe, type Personenantwort } from "@/model/ergaenzung";
 import { mitHeiratsnamen, wahlNachHeirat, type NameBisher } from "@/model/namen";
 import type { Ereignis, Familie, Person, Stammbaum } from "@/model/typen";
 
@@ -60,6 +60,13 @@ export function zweiterPartner(baum: Stammbaum, person: Person, art: string, wei
   if (!familie || ereignis(familie, "heirat") || ereignis(familie, "scheidung")) return undefined;
   const [einziger, ...rest] = partnerIds(familie);
   return einziger && !rest.length ? baum.personen[einziger] : undefined;
+}
+
+/** Die ganze Antwort, wie sie Gäste schicken; leer, wenn es nichts zu melden gibt. */
+export function heiratZumSchicken(andere: Person, neu: NameBisher, antwort: Heiratsantwort): Pick<Personenantwort, "nichtVerheiratet"> & Partial<Pick<Personenantwort, "ehen">> | undefined {
+  if (antwort.verheiratet === "nein") return { nichtVerheiratet: { vorname: andere.vorname, nachname: andere.nachname } };
+  const hochzeit = hochzeitZumSchicken(andere, neu, antwort);
+  return hochzeit && { ehen: [hochzeit] };
 }
 
 /** Die Antwort als Hochzeit, wie sie Gäste schicken: aus Sicht der neuen Person, `andere` ist schon da. */

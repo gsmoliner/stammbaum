@@ -8,6 +8,7 @@ test("Verbindung lösen abbrechen: Das Lösen wird nicht als Hauptknopf angebote
   await page.getByRole("button", { name: /^Falsch zugeordnet\? / }).last().click();
   const fenster = page.getByRole("dialog");
   await fenster.getByRole("button", { name: /^Verknüpfung mit/ }).last().click();
+  await page.getByRole("button", { name: "Steht irrtümlich hier" }).click();
   await fenster.getByRole("button", { name: "Abbrechen" }).click();
   const frage = page.getByRole("alertdialog", { name: "Eingaben verwerfen?" });
   await expect(frage.getByRole("button")).toHaveText(["Weiter bearbeiten", "Verwerfen"]);

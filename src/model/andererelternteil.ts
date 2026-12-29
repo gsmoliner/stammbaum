@@ -15,7 +15,10 @@ export interface AndererWert {
 }
 
 /** „Mutter“, wenn das Kind beim Vater eingetragen wird, und umgekehrt. */
-export const andererWort = (g: Geschlecht) => (g === "m" ? { wer: "Die Mutter", von: "der Mutter" } : g === "w" ? { wer: "Den Vater", von: "des Vaters" } : { wer: "Den anderen Elternteil", von: "des anderen Elternteils" });
+export const andererWort = (g: Geschlecht) =>
+  g === "m" ? { wer: "Die Mutter", vorname: "Vorname der Mutter", nachname: "Nachname der Mutter" }
+  : g === "w" ? { wer: "Den Vater", vorname: "Vorname des Vaters", nachname: "Nachname des Vaters" }
+  : { wer: "Den anderen Elternteil", vorname: "Vorname des anderen Elternteils", nachname: "Nachname des anderen Elternteils" };
 export const anderesGeschlecht = (g: Geschlecht): Geschlecht => (g === "m" ? "w" : g === "w" ? "m" : "u");
 
 /** Mit nur einem Partner ist der vorgewählt; bei mehreren träfe eine Vorauswahl zu oft den Falschen. */
