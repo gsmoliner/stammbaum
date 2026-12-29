@@ -253,6 +253,8 @@ test("fremder Stammbaum schon in Drive: die nicht gewählte Fassung liegt danach
   await page.getByRole("button", { name: "Mit Google verbinden" }).filter({ visible: true }).first().click();
   const frage = page.getByRole("alertdialog", { name: "In Google Drive liegt eine andere Fassung" });
   await expect(frage).toBeVisible();
+  await expect(frage.getByText("32 Personen")).toBeVisible();
+  await expect(frage.getByText("31 Personen")).toBeVisible();
   await pruefeLesbarkeit(page);
   await frage.getByRole("button", { name: "Meine Fassung behalten" }).click();
   await expect(frage).toBeHidden();
@@ -279,7 +281,7 @@ test("ohne Internet öffnen, weiterarbeiten, von selbst nachreichen; wieder auss
   await page.reload();
   await status(page, "31 Personen · 10 Familien");
   await neuePerson(page, "Lena");
-  await status(page, "1 Änderung offen, bisher nur auf diesem Gerät. Du bist ohne Internet");
+  await status(page, "1 Änderung noch nicht in Google Drive. Du bist ohne Internet");
   // Auch Ansichten, die hier noch nie offen waren.
   await page.goto("./#/faecher");
   await expect(titel(page, "Vorfahren von Lena")).toBeVisible();

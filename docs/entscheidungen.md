@@ -373,3 +373,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-29 | Hinweise beim Bearbeiten stehen immer unter dem Feld (ersetzt: der Hinweis zum Vulgonamen schwebt); nur im niedrigen Fenster schweben sie | Schwebend verdeckten sie das nächste Feld. Fest verschieben sie auch nichts. |
 | 2026-12-29 | Verdächtige Datumsangaben nur mit Hinweis, sie werden nie geändert oder abgelehnt | Freitext und Ungenaues sind normal und dürfen nicht verloren gehen. |
 | 2026-12-29 | „Schon im Stammbaum?“ erst mit Vor- und Nachname, ohne das Hinzufügen aufzuhalten | Gleiche Namen sind in einer Familie häufig; nur ein Vorname träfe fast immer jemanden. |
+| 2026-12-29 | Ampel ohne Internet gelb statt rot, auch mit offenen Änderungen | Vom Verwalter freigegeben. Am Gerät ist alles gespeichert und es gibt nichts zu tun; Rot bleibt für Fälle, in denen man etwas tun muss. Der Text steht am Handy trotzdem da. |
+| 2026-12-29 | Fotowand: jeder Klick öffnet das Bild groß, von dort geht es weiter (ersetzt: ein Klick führt zur Person) | Vorher tat derselbe Klick je nach Foto etwas anderes. |
+| 2026-12-29 | Karte der Orte am Handy: ein Finger rollt die Seite, zwei bewegen die Karte | Die Karte ist halb so hoch wie der Bildschirm; beim Rollen blieb man auf ihr hängen. |

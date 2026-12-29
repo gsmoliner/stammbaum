@@ -191,7 +191,7 @@ test("Familien-Link folgt Änderungen nach fünf Minuten Ruhe, auch denen von an
   await expect.poll(stand, { timeout: 15_000 }).toBe(fassung());
 });
 
-test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", async ({ page, context, browser }) => {
+test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", async ({ page, context, browser, isMobile }) => {
   const google = new FalschesGoogle();
   await google.richteEin(context);
   await page.goto("./");
@@ -250,6 +250,13 @@ test("Zweig teilen: eigener Link zeigt nur die Nachkommen, der andere bleibt", a
   await gast.getByRole("button", { name: "Das bin ich nicht" }).click();
   await gast.reload();
   await expect(gast.getByRole("heading", { name: "Wer bist du?" })).toBeVisible({ timeout: 15_000 });
+  await gast.getByRole("button", { name: "Ich stehe nicht drin oder schaue nur" }).click();
+  await expect(gast.getByRole("link", { name: "Zum Stammbaum" })).toBeVisible();
+  await expect(gast.getByRole("heading", { name: "Wen suchst du?" })).toBeVisible({ visible: !isMobile });
+  await expect(gast.getByRole("link", { name: "Datenschutz" })).toBeVisible({ visible: !isMobile });
+  await pruefeLesbarkeit(gast);
+  await gast.getByRole("button", { name: "Doch meinen Namen suchen" }).click();
+  await expect(gast.getByRole("heading", { name: "Wer bist du?" })).toBeVisible();
   await fremdes.close();
 
   // Abschalten trifft nur den Zweig.

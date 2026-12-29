@@ -12,7 +12,7 @@ import { useFoto, useStand } from "@/stand/kontext";
 
 const KACHEL = "block w-full cursor-pointer overflow-hidden rounded-lg border bg-card text-left shadow-sm outline-none hover:shadow-md focus-visible:ring-[3px] focus-visible:ring-ring";
 
-/** Alle Fotos auf einer Seite. Ein Klick führt zur Person; sind mehrere darauf, fragt ein Fenster, zu wem. Hoffotos führen zum Hof. */
+/** Alle Fotos auf einer Seite. Ein Klick zeigt das Bild groß, von dort geht es zu den Personen oder zum Hof. */
 export function Fotowand() {
   const { baum, fotos, gast } = useStand();
   const [offen, setzeOffen] = useState<string>();
@@ -45,7 +45,7 @@ export function Fotowand() {
           <Button asChild variant="outline" className="border-input bg-card"><Link to="/fotos">Fotos hinzufügen</Link></Button>
         </div>
       )}
-      {gewaehlt && (gewaehlt.personen.length ? <Auswahl foto={gewaehlt} onZu={() => setzeOffen(undefined)} /> : <FotoDialog medienId={gewaehlt.medium.id} onZu={() => setzeOffen(undefined)} />)}
+      {gewaehlt && (gewaehlt.personen.length || gewaehlt.hof ? <Auswahl foto={gewaehlt} onZu={() => setzeOffen(undefined)} /> : <FotoDialog medienId={gewaehlt.medium.id} onZu={() => setzeOffen(undefined)} />)}
     </div>
   );
 }
@@ -61,9 +61,9 @@ function Kachel({ foto: { medium, personen, hof }, onWahl }: { foto: Wandfoto; o
   const adresse = useFoto(medium.id);
   // Am Handy zwei Bilder nebeneinander, Querformate über die ganze Breite: Sonst wären Gruppen am Rand abgeschnitten.
   const [quer, setzeQuer] = useState(false);
-  const ziel = personen.length === 1 ? `/person/${personen[0]!.id}` : hof && hofadresse(hof);
-  const inhalt = (
-    <>
+  return (
+    <li className={cn("min-w-0 sm:max-w-full sm:min-w-28 sm:grow", quer && "col-span-2")}>
+      <button type="button" onClick={onWahl} className={KACHEL}>
       <img
         src={adresse}
         alt=""
@@ -75,28 +75,22 @@ function Kachel({ foto: { medium, personen, hof }, onWahl }: { foto: Wandfoto; o
         <span className="block font-serif font-semibold">{hof ? `Hof ${hof}` : namen(personen)}</span>
         {medium.titel && <span className="block text-muted-foreground">{medium.titel}</span>}
       </span>
-    </>
-  );
-  return (
-    <li className={cn("min-w-0 sm:max-w-full sm:min-w-28 sm:grow", quer && "col-span-2")}>
-      {ziel
-        ? <Link to={ziel} className={KACHEL}>{inhalt}</Link>
-        : <button type="button" onClick={onWahl} className={KACHEL}>{inhalt}</button>}
+      </button>
     </li>
   );
 }
 
-function Auswahl({ foto: { medium, personen }, onZu }: { foto: Wandfoto; onZu: () => void }) {
+function Auswahl({ foto: { medium, personen, hof }, onZu }: { foto: Wandfoto; onZu: () => void }) {
   const adresse = useFoto(medium.id);
   return (
     <Dialog open onOpenChange={(offen) => !offen && onZu()}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
-        <DialogTitle className="pr-10 wrap-break-word">{medium.titel ?? "Zu wem möchtest du?"}</DialogTitle>
-        <DialogDescription>{personen.length} Personen sind auf diesem Foto.</DialogDescription>
+        <DialogTitle className="pr-10 wrap-break-word">{medium.titel ?? (hof ? `Hof ${hof}` : personen.length === 1 ? kurzName(personen[0]!) : "Zu wem möchtest du?")}</DialogTitle>
+        <DialogDescription>{hof ? "Ein Foto vom Hof." : personen.length === 1 ? "1 Person ist auf diesem Foto." : `${personen.length} Personen sind auf diesem Foto.`}</DialogDescription>
         <img src={adresse} alt="" className="mx-auto max-h-[45dvh] rounded-lg object-contain" />
-        <ul className="-mx-2">
-          {personen.map((p) => <li key={p.id}><PersonenZeile person={p} /></li>)}
-        </ul>
+        {hof
+          ? <Button asChild variant="outline"><Link to={hofadresse(hof)}>Zum Hof {hof}</Link></Button>
+          : <ul className="-mx-2">{personen.map((p) => <li key={p.id}><PersonenZeile person={p} /></li>)}</ul>}
       </DialogContent>
     </Dialog>
   );

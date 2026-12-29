@@ -164,6 +164,7 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
       <KonfliktDialog
         offen={drive?.stand === "konflikt" && !!drive.ganz && speicherstand !== "konflikt"}
         drive
+        dort={drive?.dort}
         fehler={drive?.fehler}
         baum={stand.baum}
         onAndere={() => void abgleich?.nimmAndere()}

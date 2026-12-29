@@ -286,7 +286,7 @@ test("ohne gemeinsamen Ausgangspunkt gilt eine Fassung ganz", async () => {
   const b = browser(fassung("neu"));
   await b.abgleich.verbinde();
   await b.abgleich.klaere(wer);
-  expect(b.abgleich.jetzt).toMatchObject({ stand: "konflikt", ganz: true });
+  expect(b.abgleich.jetzt).toMatchObject({ stand: "konflikt", ganz: true, dort: { personen: Object.keys(fassung("alt").personen).length } });
   // Lässt sich die andere nicht aufheben, wird auch nichts ersetzt.
   ferne.netz = false;
   await b.abgleich.behalteEigene();

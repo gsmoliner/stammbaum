@@ -181,7 +181,7 @@ test("Dokumente: ablegen, freigeben, auf dem zweiten Gerät und als Gast öffnen
   await zweites.close();
 });
 
-test("Fotowand: ein Klick führt zur Person, bei mehreren fragt ein Fenster", async ({ page }) => {
+test("Fotowand: ein Klick zeigt das Bild groß, von dort geht es zur Person", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Beispiel ansehen" }).click();
   for (const [id, name, farbe, breite] of [["p_peter", "a.jpg", "#7a5", 900], ["p_johann", "b.jpg", "#57a", 450]] as const) {
@@ -211,6 +211,8 @@ test("Fotowand: ein Klick führt zur Person, bei mehreren fragt ein Fenster", as
   await expect(page.getByRole("heading", { level: 1, name: "Peter Muster" })).toBeVisible();
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("button", { name: /Zurück zur Fotowand/ }).click();
-  await fotos.getByRole("link", { name: "Johann Muster" }).click();
+  await fotos.getByRole("button", { name: "Johann Muster" }).click();
+  await expect(page.getByText("1 Person ist auf diesem Foto.")).toBeVisible();
+  await page.getByRole("dialog").getByRole("link", { name: /Johann Muster/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Johann Muster" })).toBeVisible();
 });

@@ -164,7 +164,7 @@ function Bild({ person, art }: { person: Person; art: Flaechenart }) {
           </NativeSelect>
         )}
         {!schmal && schalter}
-        <p className={cn("min-w-0 flex-1 text-lg leading-snug max-lg:text-base flach:text-base", leben && "h-[2lh] overflow-y-auto max-lg:h-[3lh]")}>{welt && ereignis ? weltsatz(welt, ereignis) : satz}{gestrichelt && " Gestrichelt: Stief-, Adoptiv- oder Pflegeeltern."}</p>
+        <p className={cn("min-w-0 flex-1 text-lg leading-snug max-lg:text-base flach:text-base", leben && "min-h-[2lh] max-lg:min-h-[3lh]")}>{welt && ereignis ? weltsatz(welt, ereignis) : satz}{gestrichelt && " Gestrichelt: Stief-, Adoptiv- oder Pflegeeltern."}</p>
       </div>
       <Stationsliste station={station} onZu={() => setzeStation(undefined)} />
     </div>

@@ -494,6 +494,11 @@
   --ort-6: #008a17;
   /* Wer im Schaubild „Namenserbe“ den gewählten Namen trägt. */
   --erbe: #c26a00;
+  /* Weltgeschichte hinter den Lebenslinien */
+  --welt: #b06f24;
+  --welt-stark: #8a4b0a;
+  --welt-flaeche: #fbe9c8;
+  --welt-text: #5d3204;
 }
 @media screen {
   [data-farben="dunkel"],
@@ -505,11 +510,19 @@
     --ort-5: #e24d8b;
     --ort-6: #0aac23;
     --erbe: #ffb545;
+    --welt: #c98a3f;
+    --welt-stark: #f3bd75;
+    --welt-flaeche: #3d2e1a;
+    --welt-text: #f7dcb0;
   }
 }
 
 @theme inline {
   --color-erbe: var(--erbe);
+  --color-welt: var(--welt);
+  --color-welt-stark: var(--welt-stark);
+  --color-welt-flaeche: var(--welt-flaeche);
+  --color-welt-text: var(--welt-text);
   --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
   --font-serif: "Source Serif 4 Variable", Georgia, serif;
   --radius-sm: calc(var(--radius) - 4px);

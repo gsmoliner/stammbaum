@@ -52,7 +52,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Rückgängig** für die letzte Änderung, sichtbar nach jedem Speichern („Gespeichert · Rückgängig“), am PC in der Leiste oben neben „Zurück zu …“.
 - **Speicher-Ampel** immer sichtbar (am PC oben in der Seitenleiste, am Handy als Zeichen neben der Suche, bei Rot samt
   Text): grün „In Google Drive gesichert“ mit Uhrzeit (in der Seitenleiste kurz „Gesichert · 14:30“), gelb „Wird gespeichert …“ oder „Alles gesichert“,
-  wenn die Anmeldung abgelaufen, das Internet weg oder Drive gestört ist (mit „Wieder verbinden“), rot „Noch nicht in Google Drive“ mit
+  wenn die Anmeldung abgelaufen, das Internet weg oder Drive gestört ist (mit „Wieder verbinden“), gelb „Auf diesem Gerät gespeichert“ mit Zahl der
+  offenen Änderungen, solange das Internet fehlt (am Handy ebenfalls samt Text), rot „Noch nicht in Google Drive“ mit
   Zahl der offenen Änderungen und Knopf „Jetzt sichern“. Beim Schließen fragt der Browser nach, solange etwas offen ist.
 
 ## Funktionen erste Version (Phasen siehe Roadmap in CLAUDE.md)
@@ -349,7 +350,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Ereignisse einer Person bzw. Familie chronologisch, optional mit Geschwistern/Kindern.
 
 ### Karte der Orte
-- Geburts-, Wohn- und Sterbeorte auf einer Karte, Filter nach Person/Familie/Zeitraum.
+- Geburts-, Wohn- und Sterbeorte auf einer Karte, Filter nach Person/Familie/Zeitraum. Am Handy rollt ein Finger die Seite, zwei Finger bewegen die
+  Karte; nach dem Antippen eines Orts rückt das Gewählte unter der Karte ins Bild.
 - **Zeitregler:** Schieber mit Jahreszahl und „Abspielen“. Zeigt, wer in dem Jahr gelebt hat, jeweils beim letzten Ort, zu
   dem ein Jahr eingetragen ist. Ohne genaues Datum zählt nur der gesicherte Zeitraum, geraten wird nichts. Personen ohne
   Ort in diesem Jahr stehen darunter.
@@ -394,8 +396,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 
 ### Fotowand
 - Im Menü unter „Zeigen und teilen“, am PC auch von der Startseite aus: alle Fotos auf einer Seite, die früh Geborenen zuerst, mit Namen und Titel. Dokumente
-  fehlen. Ein Klick führt zur Person; sind mehrere darauf, fragt ein Fenster mit dem großen Bild, zu wem.
-- Danach kommen Fotos, die nur zu einem Hof gehören; sie führen zum Hof. Fotos ohne beides stehen am Schluss und öffnen das Fenster zum Zuordnen. Fehlt zu Fotonamen das Bild, steht dabei, bei wie vielen.
+  fehlen. Ein Klick zeigt das Bild groß, darunter stehen die Personen darauf zum Weitergehen.
+- Danach kommen Fotos, die nur zu einem Hof gehören; im Fenster steht der Weg zum Hof. Fotos ohne beides stehen am Schluss und öffnen das Fenster zum Zuordnen. Fehlt zu Fotonamen das Bild, steht dabei, bei wie vielen.
 
 ### Familie in Zahlen
 - Im Menü unter „Zeigen und teilen“, am PC auch von der Startseite aus: älteste Lebende, längste Leben, Alter beim Tod je

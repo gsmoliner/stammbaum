@@ -1,4 +1,4 @@
-import { GalleryHorizontalEnd, Network, UserRound, Waypoints } from "lucide-react";
+import { GalleryHorizontalEnd, Network, UserRound, UsersRound, Waypoints } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
@@ -76,8 +76,20 @@ export function Gastseite() {
         )
       )}
 
+      {!person && ueberspringe && (
+        <section aria-labelledby="umsehen" className="mt-8 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
+          <h2 id="umsehen" className="text-2xl font-semibold">Schau dich um</h2>
+          <p className="mt-1 mb-4">Im Stammbaum kommst du mit einem Tipp auf einen Namen immer weiter.</p>
+          <div className="flex flex-wrap gap-2 max-sm:grid">
+            <Button asChild><Link to="/baum"><Network aria-hidden="true" />Zum Stammbaum</Link></Button>
+            <Button asChild variant="outline"><Link to="/personen"><UsersRound aria-hidden="true" />Alle Personen</Link></Button>
+            <Button variant="ghost" onClick={() => setzeUeberspringe(false)}><UserRound aria-hidden="true" />Doch meinen Namen suchen</Button>
+          </div>
+        </section>
+      )}
+      {/* Am Handy steht dieselbe Suche schon in der Kopfzeile. */}
       {(person || ueberspringe) && (
-        <section aria-labelledby="suche" className="mt-8">
+        <section aria-labelledby="suche" className="mt-8 max-lg:hidden">
           <h2 id="suche" className="mb-3 text-2xl font-semibold">Wen suchst du?</h2>
           <PersonenSuche merken onWahl={(p) => void navigiere(`/person/${p.id}`)} />
         </section>
