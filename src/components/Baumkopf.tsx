@@ -1,8 +1,10 @@
 import { CircleQuestionMark, Search, Settings2 } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Ausgangsperson } from "@/components/Baumteile";
+import { LetzteAenderung } from "@/components/LetzteAenderung";
 import { Baumumschalter } from "@/components/Baumumschalter";
 import { SuchDialog } from "@/components/PersonenSuche";
+import { Speicherampel } from "@/components/Speicherampel";
 import { Button } from "@/components/ui/button";
 import type { Baumform } from "@/lib/baumansicht";
 import { schalteErklaerung, useErklaerung } from "@/lib/geraeteschalter";
@@ -27,9 +29,17 @@ interface KopfProps {
 /** Am Handy über beiden Bäumen dasselbe: Umschalter, Suche, Einstellungen, darunter, wer ausgewählt ist. */
 export function Baumkopf({ aktiv, person, titel, onSuche, children }: KopfProps) {
   const [offen, setzeOffen] = useState(false);
+  useEffect(() => {
+    if (!offen) return;
+    const taste = (e: KeyboardEvent) => e.key === "Escape" && setzeOffen(false);
+    window.addEventListener("keydown", taste);
+    return () => window.removeEventListener("keydown", taste);
+  }, [offen]);
   return (
     <div className="relative z-10">
-      <div className="relative flex items-center border-b bg-leiste pb-1.5 pr-1 pl-2 pt-[calc(0.375rem+env(safe-area-inset-top))]">
+      {/* Ein Tippen daneben schließt die Einstellungen, statt im Bild etwas auszuwählen. */}
+      {offen && <div aria-hidden="true" className="fixed inset-x-0 top-0 bottom-(--reiter) z-10" onClick={() => setzeOffen(false)} />}
+      <div className="relative z-10 flex items-center border-b bg-leiste pb-1.5 pr-1 pl-2 pt-[calc(0.375rem+env(safe-area-inset-top))]">
         <h1 className="sr-only">{titel}</h1>
         <Baumumschalter aktiv={aktiv} personId={person.id} className="mr-auto min-w-0" />
         <Baumsuche
@@ -48,6 +58,9 @@ export function Baumkopf({ aktiv, person, titel, onSuche, children }: KopfProps)
       <p data-auswahl="" className="flex items-center gap-1.5 border-b bg-leiste px-2 py-1 leading-tight whitespace-nowrap">
         Ausgewählt <Ausgangsperson person={person} className="min-w-0 truncate" />
       </p>
+      {/* Das Bild liegt über der Kopfzeile der App, darum stehen beide hier noch einmal. */}
+      <Speicherampel leiste />
+      <LetzteAenderung inLeiste className="border-b bg-accent pl-2" />
     </div>
   );
 }

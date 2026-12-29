@@ -37,7 +37,7 @@ import type { Heiratsantwort } from "@/model/heirat";
 import { GETIPPT, heiratspartner, heiratZumNamen, JEMAND_ANDERES, NEUE_PERSON, PERSON, trageHeiratMitPersonEin, trageNamensheiratEin, WEISS_NICHT, type Heiratspartner } from "@/model/namensheirat";
 import { ANLAESSE } from "@/model/namen";
 import { hofnamen } from "@/model/hoefe";
-import { aendertEtwas, liesPartnerschaft, nurGeaenderteNamen, setzePartnerschaft, type Partnerschaft } from "@/model/partnerschaft";
+import { aendertEtwas, liesPartnerschaft, nurGeaenderteNamen, setzePartnerschaft, zieheNachPaar, type Partnerschaft } from "@/model/partnerschaft";
 import { ohneVlg } from "@/model/vulgo";
 import type { Ereignis, EreignisArt, Familie, Kirchenbucheintrag, Namensaenderung, NamensAnlass, Person, Stammbaum } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
@@ -77,9 +77,9 @@ const gleich = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(
 
 /**
  * Die Person hat sich geändert, während das Formular offen ist: durch ein Fenster darin, „Rückgängig“ oder ein anderes
- * Gerät. Angefangenes bleibt, alles Übrige zeigt den neuen Stand.
+ * Gerät. Angefangenes bleibt, alles Übrige zeigt den neuen Stand. `eigenes`: Es wurde eben hier gespeichert.
  */
-function zieheNach(f: Formular, anfang: Formular, neu: Formular, vorher: Person, person: Person): Formular {
+function zieheNach(f: Formular, anfang: Formular, neu: Formular, vorher: Person, person: Person, eigenes: boolean): Formular {
   const angaben = Object.entries(neu.person).map(([feld, wert]) => {
     const k = feld as keyof Formular["person"];
     return [k, gleich(f.person[k], anfang.person[k]) ? wert : f.person[k]];
@@ -90,7 +90,7 @@ function zieheNach(f: Formular, anfang: Formular, neu: Formular, vorher: Person,
     sichtbar: nimm("sichtbar"),
     weitereNamen: nimm("weitereNamen"),
     ereignisse: nimm("ereignisse"),
-    paare: Object.fromEntries(Object.entries(neu.paare).map(([id, wert]) => [id, f.paare[id] && !gleich(f.paare[id], anfang.paare[id]) ? f.paare[id] : wert])),
+    paare: Object.fromEntries(Object.entries(neu.paare).map(([id, wert]) => [id, f.paare[id] && anfang.paare[id] ? zieheNachPaar(f.paare[id], anfang.paare[id], wert, eigenes) : wert])),
     kirchenbuch: nimm("kirchenbuch"),
     namen: gleich(f.namen, anfang.namen) ? neu.namen : zieheNamenNach(f.namen, vorher.namen, person.namen),
   };
@@ -204,7 +204,7 @@ export function Bearbeiten() {
 }
 
 function PersonFormular({ person }: { person: Person }) {
-  const { baum, aendere } = useStand();
+  const { baum, aendere, letzteAenderung } = useStand();
   const navigiere = useNavigate();
   const [suche, setzeSuche] = useSearchParams();
   const id = useId();
@@ -220,7 +220,7 @@ function PersonFormular({ person }: { person: Person }) {
     const neu = ausPerson(baum, person, paare);
     setzeStand({ person, paare });
     setzeAnfang(neu);
-    setzeForm(frisch ? neu : zieheNach(form, anfang, neu, stand.person, person));
+    setzeForm(frisch ? neu : zieheNach(form, anfang, neu, stand.person, person, !!letzteAenderung));
     setzeFrisch(false);
   }
   const schmal = useSchmal();

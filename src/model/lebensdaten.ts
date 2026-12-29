@@ -1,9 +1,9 @@
 import { ereignis, istVerstorben, lebtVielleicht } from "@/model/abfragen";
-import { neueId, speicherePerson, type Urheber } from "@/model/bearbeiten";
+import { neueId } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
-import type { Ereignis, Person, Stammbaum } from "@/model/typen";
+import type { Ereignis, Person } from "@/model/typen";
 
-export type Lebensart = "geburt" | "tod";
+export type Lebensart = "geburt" | "tod" | "begraebnis";
 
 /** Geburt oder Tod, wie es im Fenster steht. */
 export interface Lebensdatum {
@@ -25,6 +25,12 @@ export const kannLeben = (person: Person): boolean => lebtVielleicht(ohneTod(per
 
 /** Ob mit „Lebt“ mehr verschwindet als die bloße Angabe „verstorben“; danach wird vorher gefragt. */
 export const verliertAngaben = (person: Person): boolean => person.ereignisse.some((e) => e.art === "tod" && Object.keys(e).length > 2);
+
+/** Weiß man vom Tod nur das Begräbnis, steht es im Lebensweg und gehört mit ins Fenster. */
+export const nurBegraebnis = (person: Person): boolean => {
+  const tod = ereignis(person, "tod");
+  return !tod?.datum && !tod?.ort && !!ereignis(person, "begraebnis");
+};
 
 /**
  * Die Person mit den neuen Angaben; ändert sich nichts, ist es dieselbe. Übernommen wird nur, was sich gegenüber `anfang`
@@ -48,13 +54,12 @@ export function mitLebensdatum(person: Person, art: Lebensart, anfang: Lebensdat
     delete e.ort;
     if (neu.ort.trim()) e.ort = neu.ort.trim();
   }
+  if (art === "begraebnis" && Object.keys(e).length === 2) {
+    // Das Begräbnis kann das Einzige sein, woran die App erkennt, dass jemand verstorben ist.
+    const ereignisse = ereignis(person, "tod") ? person.ereignisse.filter((x) => x !== vorher) : person.ereignisse.map((x) => (x === vorher ? { ...e, art: "tod" as const } : x));
+    return { ...person, ereignisse };
+  }
   // Eine Geburt ohne jede Angabe sagt nichts; „Tod“ ohne Angaben heißt „verstorben, Näheres unbekannt“ und bleibt.
   if (art === "geburt" && Object.keys(e).length === 2) return { ...person, ereignisse: person.ereignisse.filter((x) => x !== vorher) };
   return { ...person, ereignisse: vorher ? person.ereignisse.map((x) => (x === vorher ? e : x)) : [...person.ereignisse, e] };
-}
-
-export function setzeLebensdatum(baum: Stammbaum, personId: string, art: Lebensart, anfang: Lebensdatum, neu: Lebensdatum, urheber: Urheber): Stammbaum {
-  const person = baum.personen[personId];
-  const mit = person && mitLebensdatum(person, art, anfang, neu);
-  return !mit || mit === person ? baum : speicherePerson(baum, mit, urheber);
 }

@@ -9,7 +9,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { alleOrte, kurzName } from "@/model/abfragen";
-import { kannLeben, liesLebensdatum, mitLebensdatum, setzeLebensdatum, verliertAngaben, type Lebensart } from "@/model/lebensdaten";
+import { kannLeben, liesLebensdatum, mitLebensdatum, nurBegraebnis, verliertAngaben, type Lebensart } from "@/model/lebensdaten";
+import { speicherePerson } from "@/model/bearbeiten";
 import type { Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
 
@@ -27,14 +28,24 @@ export function LebensdatenFenster({ person, art, onZu }: Props) {
   const [anfang] = useState(() => liesLebensdatum(person, art));
   const [wert, setzeWert] = useState(anfang);
   const [frage, setzeFrage] = useState(false);
+  const [grabAnfang] = useState(() => (art === "tod" && nurBegraebnis(person) ? liesLebensdatum(person, "begraebnis") : undefined));
+  const [grab, setzeGrab] = useState(grabAnfang);
   const waehlbar = art === "tod" && kannLeben(person);
   const mitFeldern = art === "geburt" || wert.verstorben;
   const speichere = (e: FormEvent) => {
     e.preventDefault();
     // „Gespeichert“ nur, wenn sich wirklich etwas ändert.
-    if (mitLebensdatum(person, art, anfang, wert) !== person) {
+    const mit = (p: Person) => {
+      const neu = mitLebensdatum(p, art, anfang, wert);
+      return grabAnfang && grab ? mitLebensdatum(neu, "begraebnis", grabAnfang, grab) : neu;
+    };
+    if (mit(person) !== person) {
       const meldung = wert.verstorben === anfang.verstorben ? "Gespeichert" : wert.verstorben ? "Als verstorben eingetragen" : "Als lebend eingetragen";
-      aendere(meldung, (b, urheber) => setzeLebensdatum(b, person.id, art, anfang, wert, urheber));
+      aendere(meldung, (b, urheber) => {
+        const jetzt = b.personen[person.id];
+        const neu = jetzt && mit(jetzt);
+        return !neu || neu === jetzt ? b : speicherePerson(b, neu, urheber);
+      });
     }
     onZu();
   };
@@ -53,7 +64,7 @@ export function LebensdatenFenster({ person, art, onZu }: Props) {
           feld.focus();
         }}
       >
-        <DialogTitle className="pr-10 leading-snug">{art === "geburt" ? "Geburt von " : anfang.verstorben ? "Tod von " : ""}{kurzName(person)}</DialogTitle>
+        <DialogTitle className="pr-10 leading-snug">{art === "geburt" ? "Geburt von " : grabAnfang ? "Tod und Begräbnis von " : anfang.verstorben ? "Tod von " : ""}{kurzName(person)}</DialogTitle>
         <DialogDescription>{mitFeldern ? "Trag ein, was du weißt, der Rest kann leer bleiben." : "Lebt oder verstorben?"}</DialogDescription>
         <form onSubmit={speichere} noValidate data-geaendert={wert.verstorben !== anfang.verstorben ? "" : undefined} className="grid gap-5">
           {waehlbar && (
@@ -78,8 +89,17 @@ export function LebensdatenFenster({ person, art, onZu }: Props) {
               <div className="grid content-start gap-1.5">
                 <Label htmlFor={`${id}-ort`}>{ortswort}</Label>
                 <Input id={`${id}-ort`} list={`${id}-orte`} value={wert.ort} onChange={(e) => setzeWert({ ...wert, ort: e.target.value })} autoComplete="off" />
-                <datalist id={`${id}-orte`}>{alleOrte(baum).map((o) => <option key={o} value={o} />)}</datalist>
               </div>
+              {grab && (
+                <>
+                  <DatumFeld beschriftung="Datum des Begräbnisses" wert={grab.datum} onWert={(datum) => setzeGrab({ ...grab, datum })} />
+                  <div className="grid content-start gap-1.5">
+                    <Label htmlFor={`${id}-grabort`}>Ort des Begräbnisses</Label>
+                    <Input id={`${id}-grabort`} list={`${id}-orte`} value={grab.ort} onChange={(e) => setzeGrab({ ...grab, ort: e.target.value })} autoComplete="off" />
+                  </div>
+                </>
+              )}
+              <datalist id={`${id}-orte`}>{alleOrte(baum).map((o) => <option key={o} value={o} />)}</datalist>
             </div>
           )}
           <FensterKnoepfe wort="Speichern" onAbbrechen={onZu} />

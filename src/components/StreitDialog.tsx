@@ -53,7 +53,7 @@ export function StreitDialog({ streit, baum, onFertig }: Props) {
                   {SEITEN.map(({ seite, titel }) => (
                     <label
                       key={seite}
-                      className="flex cursor-pointer items-start gap-3 rounded-lg border-2 p-3 leading-snug has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-[3px] has-focus-visible:ring-ring"
+                      className="flex cursor-pointer items-start gap-3 rounded-lg border-2 border-input p-3 leading-snug has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-[3px] has-focus-visible:ring-ring"
                     >
                       <input
                         type="radio"

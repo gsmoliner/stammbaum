@@ -1,14 +1,14 @@
-import { Undo2 } from "lucide-react";
+import { Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useStand } from "@/stand/kontext";
 
 /**
- * Rückgängig nach jeder Änderung. `inLeiste`: am Computer in einer Zeile oben, wo der Hinweis kommen und gehen kann, ohne
+ * Rückgängig nach jeder Änderung. `inLeiste`: am Computer und über den großen Bäumen am Handy in einer Zeile, wo der Hinweis kommen und gehen kann, ohne
  * dass sich etwas verschiebt. In der Seitenleiste nähme er dem Menü Höhe weg, und die Gruppen klappten zu.
  */
 export function LetzteAenderung({ className, inLeiste }: { className?: string; inLeiste?: boolean }) {
-  const { letzteAenderung, rueckgaengig } = useStand();
+  const { letzteAenderung, rueckgaengig, schliesseAenderung } = useStand();
   return (
     // Leer bleibt der Bereich zum Vorlesen da, nimmt aber keinen Platz ein.
     <div role="status" className={letzteAenderung ? className : "absolute"}>
@@ -19,6 +19,7 @@ export function LetzteAenderung({ className, inLeiste }: { className?: string; i
             <Undo2 aria-hidden="true" />
             Rückgängig
           </Button>
+          <Button variant="ghost" size="icon" className={cn("ml-auto shrink-0", inLeiste && "schlank:h-9")} aria-label="Hinweis schließen" title="Hinweis schließen" onClick={schliesseAenderung}><X aria-hidden="true" /></Button>
         </div>
       )}
     </div>
