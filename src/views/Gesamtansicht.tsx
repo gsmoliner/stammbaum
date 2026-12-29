@@ -38,7 +38,8 @@ export function Gesamtansicht() {
   if (!Object.keys(baum.personen).length) return <Navigate to="/" replace />;
   const gesucht = suche.get("person") ?? "";
   const stammId = startpersonId(baum)!;
-  return <Gesamt key={richtung} richtung={richtung} baum={baum} stammId={stammId} anfangsId={gesucht in baum.personen ? gesucht : stammId} />;
+  const anfangsId = gesucht in baum.personen ? gesucht : stammId;
+  return <Gesamt key={`${richtung} ${anfangsId}`} richtung={richtung} baum={baum} stammId={stammId} anfangsId={anfangsId} />;
 }
 
 interface GesamtProps {
@@ -61,7 +62,7 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
   const uebereinander = useUebereinander();
   // Schlüssel des Kästchens: Nach Familien getrennt kann eine Person zweimal da sein.
   const [gewaehltesKasten, setzeGewaehlt] = useGemerkt<string | undefined>("gewaehlt", undefined);
-  const [mitDetails, setzeMitDetails] = useGemerkt("details", false);
+  const [mitDetails, setzeMitDetails] = useGemerkt("details", !schmal);
   const [neu, setzeNeu] = useState<Bezug>();
   const hinzu = mitbauen?.fuelle ?? setzeNeu;
   const gemerkt = useMerkzettel<ZoomTransform>(`ausschnitt ${richtung}${getrennt ? " getrennt" : ""}${uebereinander ? " übereinander" : ""}`);
@@ -70,27 +71,31 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
     const kasten = gesamt.kaesten.find((k) => k.personId === anfangsId);
     return kasten ? { ...gesamt, mitte: { x: kasten.x, y: kasten.y } } : gesamt;
   }, [gesamt, anfangsId]);
+  const kastenVon = (id: string) => {
+    const seine = bild.kaesten.filter((k) => k.personId === id);
+    return seine.find((k) => k.doppelt?.hier === "eltern") ?? seine[0];
+  };
+  const gewaehlterKasten = bild.kaesten.find((k) => k.schluessel === gewaehltesKasten) ?? kastenVon(anfangsId);
   const sichtbar = useRef<SVGRectElement>(null);
   const { flaeche, ebene, passeEin, vergroessere, zeige, springeZu, zeigeUeberDetails } = useAusschnitt(bild, {
     kleinster: 0.05,
     ...(schmal && { rand: 12, unten: KNOPFREIHE }),
     gemerkt,
+    bezug: gewaehlterKasten,
     onAusschnitt: (a) => zeichneRahmen(sichtbar.current, a, bild.rahmen),
   });
   const [gefunden, setzeGefunden] = useGemerkt<string | undefined>("gefunden", undefined);
-  // Die Details bleiben zu, am Handy läge sonst das halbe Bild dahinter.
   const suche = ({ id }: Person) => {
-    const seine = bild.kaesten.filter((k) => k.personId === id);
-    const kasten = seine.find((k) => k.doppelt?.hier === "eltern") ?? seine[0];
+    const kasten = kastenVon(id);
     if (kasten) springe(kasten);
   };
   const springe = (kasten: Kasten) => {
     setzeGewaehlt(kasten.schluessel);
-    setzeMitDetails(false);
+    // Am Handy läge sonst das halbe Bild dahinter.
+    if (schmal) setzeMitDetails(false);
     setzeGefunden(kasten.schluessel);
     springeZu(kasten);
   };
-  const gewaehlterKasten = bild.kaesten.find((k) => k.schluessel === gewaehltesKasten);
   const ausgewaehlt = baum.personen[gewaehlterKasten?.personId ?? anfangsId]!;
   // Nur die Farben folgen der Auswahl; angeordnet wird immer von der Stammperson aus, sonst spränge das Bild.
   const seiten = useMemo(() => elternseiten(sicht, ausgewaehlt.id), [sicht, ausgewaehlt.id]);

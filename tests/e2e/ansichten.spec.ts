@@ -517,8 +517,9 @@ test("Baum: Eltern überall ergänzen, weitere Vorfahren aufklappen, Pfeile am K
   // Das Zeichen für den Zweig steht nur bei der gewählten Person.
   const zweig = page.getByRole("button", { name: /^Zweig zeigen/ });
   await expect(page.locator('[data-person="p_peter"]')).toBeVisible();
-  await expect(zweig).toHaveCount(0);
-  await page.locator('[data-person="p_peter"]').click();
+  // Am PC sind die Details von Anfang an offen, am Handy verdeckten sie das halbe Bild.
+  await expect(zweig).toHaveCount(isMobile ? 0 : 1);
+  if (isMobile) await page.locator('[data-person="p_peter"]').click();
   await expect(zweig).toHaveCount(1);
   await page.getByRole("button", { name: "Zweig zeigen: Peter Muster" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Peter Muster" })).toBeVisible();
@@ -1538,7 +1539,7 @@ test("Handy: durch die Familie wandern, mit Pfeilen, Weg und Sprung ans Ende", a
   await expect(page.getByText("Ganz nach vorn")).toBeVisible();
 });
 
-test("Im Baum suchen: im ganzen Stammbaum springt das Bild hin, sonst rückt die Person in die Mitte", async ({ page }) => {
+test("Im Baum suchen: im ganzen Stammbaum springt das Bild hin, sonst rückt die Person in die Mitte", async ({ page, isMobile }) => {
   const finde = async (text: string, name: RegExp) => {
     await page.getByRole("button", { name: "Im Baum suchen" }).click();
     await page.getByRole("dialog").getByRole("combobox").fill(text);
@@ -1552,7 +1553,8 @@ test("Im Baum suchen: im ganzen Stammbaum springt das Bild hin, sonst rückt die
   await finde("Ignatz Muster", /^Ignaz Muster/);
   const kasten = bild.locator('[data-person="p_ignaz"]');
   await expect(kasten).toContainText("gefunden");
-  await expect(page.getByRole("complementary", { name: /^Details/ })).toHaveCount(0);
+  // Am Handy verdeckten die Details das halbe Bild, am PC gehen sie mit.
+  await expect(page.getByRole("complementary", { name: isMobile ? /^Details/ : "Details zu Ignaz Muster" })).toHaveCount(isMobile ? 0 : 1);
   const [f, k] = [(await bild.boundingBox())!, (await kasten.boundingBox())!];
   expect(Math.abs(k.x + k.width / 2 - f.x - f.width / 2)).toBeLessThan(3);
   expect(Math.abs(k.y + k.height / 2 - f.y - f.height / 2)).toBeLessThan(3);

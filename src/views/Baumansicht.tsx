@@ -132,7 +132,7 @@ function Baum({ mitteId, richtung, vollbild }: { mitteId: string; richtung: Rich
             person={ausgewaehlt}
             mitte={mitte}
             className={PC.leiste}
-            erklaerung={<Legende person={ausgewaehlt} seiten={seiten} bild={bild} baum={baum} />}
+            erklaerung={<Legende person={ausgewaehlt} seiten={seiten} bild={bild} baum={baum} pfeile={mitPfeilen} />}
           >
             <Baumsuche ohne={[mitteId]} onWahl={suche} />
             <Partnerwahl leiste />

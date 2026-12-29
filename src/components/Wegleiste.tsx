@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight, History, UserRound, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, History, UserRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { LetzteAenderung } from "@/components/LetzteAenderung";
@@ -36,17 +36,13 @@ function useWegziele() {
 export function Wegleiste() {
   const { letzteAenderung } = useStand();
   const flach = useFlach();
-  // Welcher Stand beim Schließen galt: Nach der nächsten Änderung ist der Hinweis wieder da.
-  const [geschlossen, setzeGeschlossen] = useState<object>();
   const navigiere = useNavigate();
   const { baum, weg, pathname, zurueck, start, ziel, heim } = useWegziele();
   const aenderung = <LetzteAenderung inLeiste className="min-w-0 rounded-md bg-accent pl-3" />;
   if (flach) {
-    const zu = geschlossen === baum;
     return (
-      <div data-dicht="" data-wegleiste={letzteAenderung && !zu ? "" : undefined} className={cn("flex items-center gap-2", letzteAenderung && !zu && "h-(--wegleiste) border-b px-3")}>
-        {!zu && aenderung}
-        {letzteAenderung && !zu && <Button variant="ghost" size="icon" className="schlank:h-9" aria-label="Hinweis schließen" onClick={() => setzeGeschlossen(baum)}><X aria-hidden="true" /></Button>}
+      <div data-dicht="" data-wegleiste={letzteAenderung ? "" : undefined} className={cn("flex items-center gap-2", letzteAenderung && "h-(--wegleiste) border-b px-3")}>
+        {aenderung}
       </div>
     );
   }
@@ -54,6 +50,9 @@ export function Wegleiste() {
   if (!start) return <div className="border-b">{aenderung}</div>;
   const hier = pathname === "/baum" ? start : personAus(pathname);
   const spur = weg.spur.flatMap((id) => baum.personen[id] ?? []);
+  // Im Stammbaum heißt der Weg zurück „Zurück zum Stammbaum von …“, führt aber zur selben Person.
+  const zuvor = zurueck?.pfad.split("?")[0];
+  const schonZurueck = heim && (zuvor === heim.ziel || (zuvor === "/baum" && heim.ziel === ziel(start)));
 
   return (
     <nav aria-label="Weg" className="flex h-(--wegleiste) items-center gap-2 border-b px-5">
@@ -82,7 +81,7 @@ export function Wegleiste() {
         </ol>
       )}
       {/* Führt „Zurück“ schon dorthin, stünde links dasselbe noch einmal. */}
-      {heim && zurueck?.text !== heim.text && (
+      {heim && !schonZurueck && (
         <Button asChild variant="outline" className="ml-auto border-input bg-card schlank:h-9">
           <Link to={heim.ziel} data-knopf={HEIMKNOPF} aria-label={heim.text} title={heim.text}>Zurück zu {heim.vorname}</Link>
         </Button>

@@ -8,34 +8,27 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.126.0** (2026-12-29), Datenformat `schemaVersion` 12.
-- Zuletzt: „Hochzeit mit wem?“ als Suchfeld (`src/components/MitWemFeld.tsx`), davor die ganze App auf verlorene Eingaben
-  und uneinheitliche Bedienung durchgesehen (0.120.0 bis 0.125.0).
+- Version **0.128.0** (2026-12-29), Datenformat `schemaVersion` 12.
+- Zuletzt: Suche, „Alle Personen“ und Menü (Pull Request 139, freigegeben; ist er noch offen, fehlt nur: Prüfung grün,
+  0.127.0 live, Entwurf aufheben, Squash-Merge). Davor Schutz vor verlorenen Eingaben und Kontrast (0.127.0).
 
 ## Angefangen
-**Suche und Menü** (Schritt 2 der Durchsicht vom 28.12.), Branch `claude/project-thread-lino4b`, Pull Request 139 (Entwurf).
-Vom Verwalter am 29.12. freigegeben, auch das Onlinestellen, sobald die Prüfung grün ist.
-- **Fertig, als 0.128.0:** Suche („vlg.“, Jahreszahlen genau, Rufname im Treffer, Hinweis bei mehr als 12, Liste schwebt, Esc,
-  Löschen-Knopf); „Alle Personen“ (Namen durch Hochzeit, Zusätze, beide Filter zugleich); Menü (Unterseiten markiert, doppelte
-  Links weg, „Verbesserung vorschlagen“ unten, Sprünge in die Einstellungen). Tests dazu: `tests/e2e/suche-und-menue.spec.ts`.
-- **Reihenfolge:** Zuerst geht Pull Request 138 online (Schritt 1, 0.127.0: Datenverlust, Kontrast, Knöpfe).
-- **Nächster Schritt danach:** `main` in diesen Branch holen. Konflikte sind in `README.md`, dieser Seite, `Mehr.tsx`,
-  `Einstellungen.tsx` und `Rahmen.tsx` zu erwarten; dort beide Änderungen behalten. Versionsnummer prüfen, hier unter „Stand“
-  0.128.0 und unter „Angefangen“ „Nichts“ eintragen, Prüfung bei GitHub abwarten, Entwurf aufheben, Squash-Merge.
-- **Offen:** Der Stand nach dem Zusammenführen ist noch zu prüfen. Schritt 3 (Leisten im Baum) ist Pull Request 140, Schritt 4
-  beginnt nach diesem hier.
+Nichts.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
 
 ## Offen
+- Freigegeben und in dieser Reihenfolge online zu stellen, jeweils nach dem vorigen und mit `main` eingeführt: Pull Request
+  140 (Leisten im Baum), 141 (Texte, Teilen). Den Stand beschreibt die Übergabeseite auf dem Branch.
 - Die Neuerungen seit 0.104.0 sind nur mit Familie Muster geprüft, nicht am echten Bestand und nicht auf echten Handys.
 - „Weniger Text in der App“ wartet auf mehr Aufzeichnungen der Bedienung. Nicht bauen, bevor der Verwalter es sagt.
 
 ## Fallen
 - Seiten mit Eingaben brauchen die Rückfrage beim Weggehen: `useVerlassensfrage` (`src/lib/verlassen-frage.tsx`), höchstens
   eine je Seite. Tests müssen dafür einen Link anklicken, eine geänderte Adresse löst sie nicht aus.
-- Fenster zum Eintragen verwenden `FensterKnoepfe` (`src/components/FensterKnoepfe.tsx`).
+- Fenster zum Eintragen verwenden `FensterKnoepfe` innerhalb des `<form>`; „Abbrechen“ fragt dann wie Kreuz und Esc nach
+  (`src/lib/fensterschutz.ts`).
 - Das Wort „Stammperson“ kommt in der Oberfläche nicht mehr vor.
 - Nicht zwei Merges kurz hintereinander: Der ältere Stand geht dann nicht online.
 - Nach dem Merge dauert es rund 5 bis 10 Minuten bis zur Hauptadresse.

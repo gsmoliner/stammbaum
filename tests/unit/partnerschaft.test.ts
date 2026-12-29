@@ -9,7 +9,7 @@ import { fragenNachHeirat, selbstGetippt } from "@/model/ehename";
 import { leererStammbaum } from "@/model/leer";
 import { migriere } from "@/model/migration";
 import { nameMitGeburtsname } from "@/model/namen";
-import { aendertEtwas, ehenamenVon, fielenWeg, liesPartnerschaft, meldungZu, nurGeaenderteNamen, setzePartnerschaft, wahlenNachScheidung, type Partnerschaft } from "@/model/partnerschaft";
+import { aendertEtwas, ehenamenVon, fielenWeg, liesPartnerschaft, meldungZu, nurGeaenderteNamen, setzePartnerschaft, wahlenNachScheidung, zieheNachPaar, type Partnerschaft } from "@/model/partnerschaft";
 import { fuehreZusammen } from "@/model/zusammenfuehren";
 import type { Ereignis, Familie, Namensaenderung, Stammbaum } from "@/model/typen";
 
@@ -193,5 +193,30 @@ describe("Name nach der Heirat bei schon eingetragenen Hochzeiten", () => {
     const { bisher, wahl } = frage(b, familie(b));
     expect([bisher, wahl[0]!.text]).toEqual(["gleich", "Beispiel, geb. Muster"]);
     expect(setze(b, {})).toBe(b);
+  });
+});
+
+describe("Angefangenes im Formular und ein neuer Stand", () => {
+  const leer = { datum: "", ort: "" };
+  const anfang: Partnerschaft = { stand: "verheiratet", heirat: { datum: "1980", ort: "" }, scheidung: leer, nachHeirat: {}, nachScheidung: {} };
+  const form: Partnerschaft = { ...anfang, heirat: { datum: "1981", ort: "" } };
+
+  test("Verschiedene Felder ergänzen sich", () => {
+    const neu = { ...anfang, heirat: { datum: "1980", ort: "Musterdorf" } };
+    for (const eigenes of [true, false]) expect(zieheNachPaar(form, anfang, neu, eigenes).heirat).toEqual({ datum: "1981", ort: "Musterdorf" });
+  });
+
+  test("Dasselbe Feld: hier Gespeichertes gilt, vom anderen Gerät bleibt das Getippte", () => {
+    const neu = { ...anfang, heirat: { datum: "1982", ort: "" } };
+    expect(zieheNachPaar(form, anfang, neu, true).heirat.datum).toBe("1982");
+    expect(zieheNachPaar(form, anfang, neu, false).heirat.datum).toBe("1981");
+  });
+
+  test("Ein ungespeichertes „Nicht verheiratet“ löscht nicht, was eben gespeichert wurde", () => {
+    const weg: Partnerschaft = { ...anfang, stand: "unverheiratet", ehenamenWeg: true };
+    const neu = { ...anfang, heirat: { datum: "1980", ort: "Musterdorf" } };
+    expect(zieheNachPaar(weg, anfang, neu, true)).toEqual(neu);
+    expect(zieheNachPaar(weg, anfang, neu, false)).toMatchObject({ stand: "unverheiratet", ehenamenWeg: true });
+    expect(zieheNachPaar(weg, anfang, anfang, true)).toEqual(weg);
   });
 });

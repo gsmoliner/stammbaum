@@ -33,7 +33,7 @@ export function Verwerfen({ offen, text = "Du hast etwas eingegeben, aber noch n
           <AlertDialogCancel>Weiter bearbeiten</AlertDialogCancel>
           <AlertDialogAction
             variant={speichern ? "ghost" : "destructive"}
-            className={speichern && "text-destructive hover:text-destructive"}
+            className={speichern && "text-destructive hover:text-destructive max-sm:-order-1"}
             onClick={() => {
               weg.current = true;
               onVerwerfen();

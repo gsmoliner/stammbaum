@@ -16,12 +16,14 @@ interface Optionen {
   unten?: number;
   /** Wo der Ausschnitt zuletzt stand; ohne Angabe beginnt die Ansicht bei der mittleren Person. */
   gemerkt?: { lies: () => ZoomTransform | undefined; schreibe: (t: ZoomTransform) => void };
+  /** Wohin „Ansicht zurücksetzen“ führt, etwa zur ausgewählten Person; ohne Angabe zur mittleren. */
+  bezug?: { x: number; y: number };
   /** Bei jeder Bewegung: welcher Teil des Bildes gerade zu sehen ist. */
   onAusschnitt?: (sichtbar: Ausschnitt) => void;
 }
 
 /** Verschieben und Zoomen; `passeEin` zeigt alles oder, wenn das zu klein würde, die Umgebung der mittleren Person. */
-export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, startgroesse = 0.8, rand = 32, oben = rand, unten = 72, gemerkt, onAusschnitt }: Optionen = {}) {
+export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, startgroesse = 0.8, rand = 32, oben = rand, unten = 72, gemerkt, bezug, onAusschnitt }: Optionen = {}) {
   // Die Kästchen haben feste Maße; wer größer eingestellt hat, sieht sie gleich näher.
   const faktor = FAKTOR[useAnzeige().groesse];
   const flaeche = useRef<HTMLDivElement>(null);
@@ -30,9 +32,9 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, s
   const bewegt = useRef(false);
   const { x, y, breite, hoehe } = rahmen;
   const { x: mitteX, y: mitteY } = mitte;
-  const aussen = useRef({ gemerkt, onAusschnitt });
+  const aussen = useRef({ gemerkt, bezug, onAusschnitt });
   useLayoutEffect(() => {
-    aussen.current = { gemerkt, onAusschnitt };
+    aussen.current = { gemerkt, bezug, onAusschnitt };
   });
 
   useLayoutEffect(() => {
@@ -56,9 +58,10 @@ export function useAusschnitt({ rahmen, mitte }: Baumbild, { kleinster = 0.25, s
     const frei = { b: el.clientWidth - 2 * rand, h: el.clientHeight - oben - unten };
     const passend = Math.min(frei.b / breite, frei.h / hoehe, faktor);
     const k = Math.max(passend, startgroesse * faktor);
-    // Was nicht ganz Platz hat, wird auf die mittlere Person ausgerichtet.
-    const mx = breite * k <= frei.b ? x + breite / 2 : begrenze(mitteX, x + frei.b / 2 / k, x + breite - frei.b / 2 / k);
-    const my = hoehe * k <= frei.h ? y + hoehe / 2 : begrenze(mitteY, y + frei.h / 2 / k, y + hoehe - frei.h / 2 / k);
+    // Was nicht ganz Platz hat, wird auf die ausgewählte oder die mittlere Person ausgerichtet.
+    const ziel = aussen.current.bezug ?? { x: mitteX, y: mitteY };
+    const mx = breite * k <= frei.b ? x + breite / 2 : begrenze(ziel.x, x + frei.b / 2 / k, x + breite - frei.b / 2 / k);
+    const my = hoehe * k <= frei.h ? y + hoehe / 2 : begrenze(ziel.y, y + frei.h / 2 / k, y + hoehe - frei.h / 2 / k);
     select(el).call(
       verhalten.current!.transform,
       zoomIdentity.translate(rand + frei.b / 2 - mx * k, oben + frei.h / 2 - my * k).scale(k),

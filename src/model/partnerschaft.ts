@@ -33,6 +33,33 @@ export const nurGeaenderteNamen = (anfang: Partnerschaft, p: Partnerschaft): Par
   ...p, nachHeirat: Object.fromEntries(Object.entries(p.nachHeirat).filter(([id, wert]) => wert !== anfang.nachHeirat[id])),
 });
 
+const STUFE: Record<Paarstand, number> = { unverheiratet: 0, verheiratet: 1, geschieden: 2 };
+
+/**
+ * Angefangenes im Formular und ein inzwischen gespeicherter Stand, Feld für Feld. Haben beide dasselbe Feld geändert, gilt
+ * nach eigenem Speichern (`eigenes`) das Gespeicherte, denn es kam später; sonst das Getippte.
+ */
+export function zieheNachPaar(form: Partnerschaft, anfang: Partnerschaft, neu: Partnerschaft, eigenes: boolean): Partnerschaft {
+  const nimm = <T>(meins: T, vorher: T, jetzt: T): T => (meins === vorher || (eigenes && jetzt !== vorher) ? jetzt : meins);
+  const jeFeld = <T extends object>(meins: T, vorher: T, jetzt: T): T =>
+    Object.fromEntries([...new Set([...Object.keys(meins), ...Object.keys(jetzt)])].flatMap((k) => {
+      const wert = nimm(meins[k as keyof T], vorher[k as keyof T], jetzt[k as keyof T]);
+      return wert === undefined ? [] : [[k, wert]];
+    })) as T;
+  const gespeichert = JSON.stringify(neu) !== JSON.stringify(anfang);
+  let stand = nimm(form.stand, anfang.stand, neu.stand);
+  // Ein noch nicht gespeichertes „Nicht verheiratet“ löschte sonst, was eben erst zur Hochzeit gespeichert wurde.
+  if (eigenes && gespeichert && neu.stand && stand && STUFE[stand] < STUFE[neu.stand]) stand = neu.stand;
+  return {
+    ...(stand && { stand }),
+    heirat: jeFeld(form.heirat, anfang.heirat, neu.heirat),
+    scheidung: jeFeld(form.scheidung, anfang.scheidung, neu.scheidung),
+    nachHeirat: jeFeld(form.nachHeirat, anfang.nachHeirat, neu.nachHeirat),
+    nachScheidung: jeFeld(form.nachScheidung, anfang.nachScheidung, neu.nachScheidung),
+    ...(form.ehenamenWeg && stand === "unverheiratet" && { ehenamenWeg: true }),
+  };
+}
+
 /** Welche Ereignisse bei diesem Stand wegfielen; danach wird gefragt, bevor es geschieht. */
 export function fielenWeg(familie: Familie, stand: Paarstand): Art[] {
   if (stand === "geschieden") return [];

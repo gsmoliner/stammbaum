@@ -65,6 +65,8 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
   const [wartet, setzeWartet] = useState(false);
   const [meldung, setzeMeldung] = useState("");
   const [abschalten, setzeAbschalten] = useState(false);
+  // Nur nach dem Speichern weitergeben lassen, nicht neben einer Fehlermeldung.
+  const [frisch, setzeFrisch] = useState(false);
 
   // Nur einmal laden; `zugang` ist bei jeder Änderung am Stammbaum ein neues Objekt.
   const [anfang] = useState({ zugang, ergaenzungen });
@@ -96,6 +98,7 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
   const tu = async (arbeit: () => Promise<string>) => {
     setzeWartet(true);
     setzeMeldung("");
+    setzeFrisch(false);
     let geklappt = true;
     try {
       setzeMeldung(await arbeit());
@@ -112,6 +115,7 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
       const neu = await zugang.speichere({ passwort: passwort.trim(), geschichten: [], lebende: "daten", mitbau, ausgenommen: ausgenommen.filter((p) => p in baum.personen) });
       setzeLink(neu);
       setzePasswort(neu.passwort);
+      setzeFrisch(true);
       return link ? "Der Link zeigt jetzt den neuesten Stand." : "Der Link ist fertig. Schick ihn mit „Link kopieren“ weiter.";
     });
   const { frage, erlaube } = useVerlassensfrage(link ? veraendert : !!fuer, link ? "Die Änderungen am Link sind noch nicht übernommen. Er zeigt weiter, was er bisher gezeigt hat." : "Der Link ist noch nicht erstellt.",
@@ -173,7 +177,7 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
         </div>
         {!link && (!fuer || !briefkasten) && <p className="mt-2 text-muted-foreground">{!fuer ? "Schreib zuerst oben, für wen der Link ist." : "Verbinde zuerst den Briefkasten."}</p>}
         <p role="status" className="mt-3 font-medium">{meldung}</p>
-        {link && meldung && <div className="my-2"><Weitergeben link={link} titel={titel} /></div>}
+        {link && frisch && <div className="my-2"><Weitergeben link={link} titel={titel} /></div>}
         {link && <p className="text-muted-foreground">Zuletzt aktualisiert am {new Date(link.zeit).toLocaleString("de-AT", { dateStyle: "long", timeStyle: "short" })}. Nach Änderungen am Stammbaum geschieht das von selbst.</p>}
       </div>
       <AlertDialog open={abschalten} onOpenChange={setzeAbschalten}>

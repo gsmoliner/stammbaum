@@ -301,7 +301,6 @@ function Ansichten() {
           <Route path="/kette/:id?/:ziel?" element={<Kette />} />
           <Route path="/fotowand" element={<Fotowand />} />
           <Route path="/zahlen" element={<Zahlen />} />
-          <Route path="/bearbeiter" element={<Bearbeiter />} />
           <Route path="/baum/alle" element={<Mitbauen><Gesamtansicht /></Mitbauen>} />
           <Route path="/poster" element={<Posterdruck />} />
           <Route path="/personen" element={<AllePersonen />} />
@@ -317,6 +316,7 @@ function Ansichten() {
           {gast?.schlitz && <Route path="/vorschlagen/:id" element={<Vorschlagen schlitz={gast.schlitz} />} />}
           {!gast && (
             <>
+              <Route path="/bearbeiter" element={<Bearbeiter />} />
               <Route path="/person/:id/bearbeiten" element={<Bearbeiten />} />
               <Route path="/anfang/:schritt?" element={<Anfang />} />
               <Route path="/hoefe" element={<Hoefe />} />

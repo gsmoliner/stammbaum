@@ -21,7 +21,9 @@ import { geheWeiter, personAus, stelleImVerlauf, WegKontext, type Weg } from "@/
 export function Rahmen({ children }: { children: ReactNode }) {
   const [sucheOffen, setzeSucheOffen] = useState(false);
   const navigiere = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  // Der große Baum liegt am Handy über allem und zeigt beides selbst (`Baumkopf`).
+  const imVollbild = pathname === "/baum/alle" || (pathname.startsWith("/baum") && new URLSearchParams(search).has("gross"));
   const { baum, gast, drive } = useStand();
   const weg = useMitgeschriebenerWeg();
 
@@ -85,8 +87,9 @@ export function Rahmen({ children }: { children: ReactNode }) {
           <div className="sticky top-0 z-20 bg-background max-lg:hidden print:hidden"><Wegleiste /></div>
           <NeueFassung />
           <NutzungHinweis />
-          <Speicherampel nurRot className="m-3 mb-0 lg:hidden print:hidden" />
-          <LetzteAenderung className="border-b bg-accent px-4 py-1 lg:hidden print:hidden" />
+          {/* Auf diesen beiden Seiten steht die ganze Anzeige ohnehin. */}
+          {!imVollbild && !["/mehr", "/einstellungen"].includes(pathname) && <Speicherampel nurRot className="m-3 mb-0 lg:hidden print:hidden" />}
+          {!imVollbild && <LetzteAenderung className="border-b bg-accent py-1 pr-1 pl-4 lg:hidden print:hidden" />}
           <main className="flex flex-1 flex-col">{children}</main>
         </div>
 

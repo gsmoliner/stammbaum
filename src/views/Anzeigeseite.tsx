@@ -27,7 +27,7 @@ const GROESSEN: { wert: Groesse; name: string; schrift: string }[] = [
 ];
 
 const karte =
-  "flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border-2 p-3 leading-snug has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-[3px] has-focus-visible:ring-ring";
+  "flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border-2 border-input p-3 leading-snug has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-[3px] has-focus-visible:ring-ring";
 const punkt = "size-5 shrink-0 accent-primary";
 
 /** Farben und Größe; gilt sofort und nur für dieses Gerät. */
