@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Undo2, Unlink } from "lucide-react";
+import { ArrowDown, ArrowUp, Pencil, Undo2, Unlink } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import {
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useFensterschutz } from "@/lib/fensterschutz";
 import { ereignis, kinderVon, kurzName, partnerIds, weitereKinderVon } from "@/model/abfragen";
 import { aendereFamilie } from "@/model/bearbeiten";
 import type { Familie, Person } from "@/model/typen";
@@ -21,7 +22,7 @@ export type Familienthema = "kinder" | "notiz" | "loesen";
 const HINWEIS: Record<Familienthema, string> = {
   kinder: "In dieser Reihenfolge stehen die Kinder im Stammbaum.",
   notiz: "Sie steht bei diesem Paar auf der Personenseite.",
-  loesen: "Wer gehört hier nicht dazu? Gelöst wird nur die Verbindung, die Person bleibt im Stammbaum.",
+  loesen: "Wer gehört hier nicht dazu? Es ändert sich nur die Verbindung, die Person bleibt im Stammbaum.",
 };
 
 interface Props {
@@ -30,6 +31,8 @@ interface Props {
   onZu: () => void;
   /** Gemeint war eine Scheidung, nicht das Lösen. */
   onGeschieden: () => void;
+  /** Das Kind gehört zu anderen Eltern. */
+  onKind: (kindId: string) => void;
 }
 
 /** Nur einbinden, solange der Dialog offen sein soll; so beginnt er jedes Mal mit dem aktuellen Stand. */
@@ -38,7 +41,18 @@ export function FamilieBearbeiten({ familieId, ...rest }: Props) {
   return familie ? <Formular familie={familie} {...rest} /> : null;
 }
 
-function Formular({ familie, thema, onZu, onGeschieden }: { familie: Familie } & Omit<Props, "familieId">) {
+/** Eigener Baustein, weil der Schutz vor dem Schließen erst innerhalb des Fensters gilt. */
+function ElternAendern({ name, onKlick }: { name: string; onKlick: () => void }) {
+  const schuetze = useFensterschutz();
+  return (
+    <Button type="button" variant="ghost" className="px-2 text-primary" data-knopf="Eltern ändern" aria-label={`Eltern ändern bei ${name}`} onClick={() => schuetze(onKlick)}>
+      <Pencil aria-hidden="true" />
+      Eltern ändern
+    </Button>
+  );
+}
+
+function Formular({ familie, thema, onZu, onGeschieden, onKind }: { familie: Familie } & Omit<Props, "familieId">) {
   const { baum, aendere } = useStand();
   const id = useId();
   const partner = partnerIds(familie).flatMap((p) => baum.personen[p] ?? []);
@@ -121,7 +135,12 @@ function Formular({ familie, thema, onZu, onGeschieden }: { familie: Familie } &
           {thema === "loesen" && kinder.length + zweitkinder.length > 0 && (
             <section aria-labelledby={`${id}-kinder`}>
               <h3 id={`${id}-kinder`} className="font-serif text-lg font-semibold">Kinder</h3>
-              <ul className="divide-y">{[...kinder, ...zweitkinder].map((k) => mitglied(k))}</ul>
+              <ul className="divide-y">{[...kinder, ...zweitkinder].map((k) => (
+                <li key={k.id} className="flex flex-wrap items-center gap-1 py-1.5">
+                  <div className="min-w-40 flex-1"><PersonenAngaben person={k} /></div>
+                  <ElternAendern name={kurzName(k)} onKlick={() => onKind(k.id)} />
+                </li>
+              ))}</ul>
             </section>
           )}
           {thema === "notiz" && <div className="grid gap-1.5">

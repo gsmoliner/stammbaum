@@ -7,7 +7,7 @@ import { useStand } from "@/stand/kontext";
 interface Props {
   person: Person;
   onZu: () => void;
-  /** Leer, wenn der andere Elternteil unbekannt ist. */
+  /** Leer bei jemand anderem; wer das ist, fragt dann das nächste Fenster. */
   onWahl: (familieId: string) => void;
 }
 
@@ -28,7 +28,7 @@ export function KindMitWem({ person, onZu, onWahl }: Props) {
           {familien.map(({ id, partner }) => partner && (
             <Button key={id} size="lg" variant="outline" data-knopf="Anderer Elternteil" className="h-auto min-h-12 border-input bg-card whitespace-normal" onClick={() => waehle(id)}>{vollerName(partner)}</Button>
           ))}
-          <Button size="lg" variant="outline" className="border-input bg-card" onClick={() => waehle(familien.find((f) => !f.partner)?.id ?? "")}>Jemand anderer oder unbekannt</Button>
+          <Button size="lg" variant="outline" className="border-input bg-card" onClick={() => waehle("")}>Jemand anderer oder unbekannt</Button>
         </div>
       </DialogContent>
     </Dialog>

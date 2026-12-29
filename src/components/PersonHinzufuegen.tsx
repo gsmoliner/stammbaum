@@ -1,10 +1,12 @@
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { AndererElternteil, MitWemWahl } from "@/components/AndererElternteil";
 import { DatumFeld } from "@/components/DatumFeld";
 import { Artwahl } from "@/components/ElternBearbeiten";
 import { HeiratFragen } from "@/components/HeiratAngaben";
 import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import { PersonenSuche } from "@/components/PersonenSuche";
+import { SchonDa } from "@/components/SchonDa";
 import { VerstorbenFelder } from "@/components/VerstorbenFelder";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -13,9 +15,11 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useFensterschutz } from "@/lib/fensterschutz";
 import { useAblauf } from "@/lib/nutzung";
-import { elternVon, familienVon, ereignis, kurzName, nichtLeiblich, partnerIds, partnerIn, vollerName } from "@/model/abfragen";
+import { elternVon, familienVon, ereignis, kurzName, nichtLeiblich, partnerIds, vollerName } from "@/model/abfragen";
+import { anderesGeschlecht, anfangswert, JEMAND_ANDERER } from "@/model/andererelternteil";
 import {
   alsZweiterElternteil,
+  EIGENE_FAMILIE,
   ergaenzeWeitereEltern,
   kinderMitPlatz,
   moeglicheVerwandte,
@@ -23,6 +27,7 @@ import {
   setzeElternart,
   speicherePerson,
   verknuepfe,
+  verknuepfeKindMit,
   type Verwandtschaft,
 } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
@@ -43,7 +48,7 @@ const ROLLEN: Record<Verwandtschaft, string> = {
 export interface Bezug {
   person: Person;
   art: Verwandtschaft;
-  /** Bei einem Kind: aus welcher Partnerschaft. Ohne Angabe ist die letzte vorausgewählt, leer heißt unbekannt. */
+  /** Bei einem Kind: aus welcher Partnerschaft. Ohne Angabe wird gefragt, sobald es mehrere gibt; leer heißt jemand anderer. */
   familieId?: string;
   /** Vater oder Mutter gehört zu einem zweiten Elternpaar. */
   weitere?: true;
@@ -66,6 +71,7 @@ interface Props {
 export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }: Props) {
   const { baum, aendere, urheber } = useStand();
   const id = useId();
+  const vornamefeld = useRef<HTMLInputElement>(null);
   const rollenname = bezug && (bezug.geschwister ? "Geschwister" : ROLLEN[bezug.art]);
   const fertig = useAblauf(rollenname ? `${rollenname} hinzufügen` : "Person hinzufügen");
   const [vorhandene, setzeVorhandene] = useState(false);
@@ -91,7 +97,9 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
   const kind = zweiter ? gewaehlt : rolle && !bezug?.weitere ? bezug!.person : undefined;
   const geschwister = kind ? (baum.familien[kind.elternFamilieId ?? ""]?.kinderIds ?? []).flatMap((k) => (k === kind.id ? [] : (baum.personen[k] ?? []))) : [];
   const familien = bezug?.art === "kind" && !bezug.geschwister ? familienVon(baum, bezug.person) : [];
-  const [familieId, setzeFamilieId] = useState(bezug?.familieId ?? familien.at(-1)?.id ?? "");
+  const [mit, setzeMit] = useState(() => anfangswert(familien, bezug?.geschwister ? undefined : bezug?.familieId));
+  const [fehlerMit, setzeFehlerMit] = useState("");
+  const fragtMitWem = !!bezug && familien.length > 0 && !zweiter;
   const auswahl = useMemo(
     () => (bezug ? [...moeglicheVerwandte(baum, bezug.person, bezug.art), ...(bezug.art === "kind" && !bezug.geschwister ? kinderMitPlatz(baum, bezug.person) : [])] : []),
     [baum, bezug],
@@ -106,18 +114,28 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
   const schonPaar = (a: Person, b: Person) => familienVon(baum, a).some((f) => partnerIds(f).includes(b.id) && (ereignis(f, "heirat") || ereignis(f, "scheidung")));
   const gegenueber = bezug && zweiterPartner(baum, bezug.person, bezug.art, bezug.weitere);
   const [heirat, setzeHeirat] = useState<Heiratsantwort>(vorab ?? {});
+  const weissMitWem = () => {
+    if (!fragtMitWem || mit.wahl) return true;
+    setzeFehlerMit("Bitte wähle noch, wer der andere Elternteil ist.");
+    return false;
+  };
   const waehle = (person: Person) => {
     if ((gegenueber && !schonPaar(person, gegenueber)) || (bezug?.art === "kind" && person.elternFamilieId)) setzeGewaehlt(person);
-    else uebernimm(person);
+    else if (weissMitWem()) uebernimm(person);
   };
 
   const uebernimm = (person: Person) => {
+    const jemand = fragtMitWem && mit.wahl === JEMAND_ANDERER;
+    const benannt = { vorname: mit.vorname.trim(), nachname: mit.nachname.trim() };
+    const anderer = !jemand ? undefined : (mit.person ?? (benannt.vorname || benannt.nachname ? neuePerson({ ...benannt, geschlecht: anderesGeschlecht(bezug.person.geschlecht) }, urheber()) : undefined));
     aendere(`${vollerName(person)} hinzugefügt`, (stand, urheber) => {
       if (!bezug) return speicherePerson(stand, person, urheber);
       if (zweiter) return uebernimmAntwort(verknuepfe(stand, person.id, bezug.person, zweiter.rolle, urheber), zweiter.neben.id, bezug.person.id, heirat, urheber);
       const mitHeirat = (neu: Stammbaum) => (gegenueber ? uebernimmAntwort(neu, gegenueber.id, person.id, heirat, urheber) : neu);
       if (rolle && bezug.weitere) return mitHeirat(ergaenzeWeitereEltern(stand, bezug.person.id, person, rolle, elternart, urheber));
-      const neu = verknuepfe(stand, bezug.person.id, person, bezug.art, urheber, familieId || undefined);
+      if (anderer) return uebernimmAntwort(verknuepfeKindMit(stand, bezug.person.id, person, anderer, urheber), bezug.person.id, anderer.id, mit.heirat, urheber);
+      const familieId = jemand ? EIGENE_FAMILIE : fragtMitWem ? mit.wahl : bezug.familieId || undefined;
+      const neu = verknuepfe(stand, bezug.person.id, person, bezug.art, urheber, familieId);
       return mitHeirat(rolle && elternart ? setzeElternart(neu, bezug.person.id, { [person.id]: elternart }, urheber) : neu);
     });
     fertig();
@@ -131,6 +149,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
     e.stopPropagation();
     if (gewaehlt) return uebernimm(gewaehlt);
     if (vorhandene) return;
+    if (!weissMitWem()) return;
     if (!vorname.trim() && !nachname.trim()) {
       setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
       return;
@@ -157,7 +176,14 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
   const andere = <Button type="button" size="lg" variant="ghost" onClick={waehleAndere}>Andere Person wählen</Button>;
   return (
     <Dialog open onOpenChange={(offen) => !offen && onZu()}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl">
+      <DialogContent
+        className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl"
+        // Eingetippt wird zuerst der Name, auch wenn darüber noch eine Auswahl steht.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          vornamefeld.current?.focus();
+        }}
+      >
         <DialogTitle>{bezug ? `${bezug.weitere ? "Weitere Eltern: " : ""}${rollenname} hinzufügen` : "Person hinzufügen"}</DialogTitle>
         <DialogDescription>
           {bezug ? `Für ${vollerName(bezug.geschwister ?? bezug.person)}. ` : ""}{vorab ? "Der neue Name ist schon gespeichert, hier kommt noch die Hochzeit dazu." : "Weitere Angaben kannst du später ergänzen."}
@@ -165,22 +191,15 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
 
         {/* Ein Formular um alles, auch um die Fragen zu einer schon eingetragenen Person: Nur so fragt das Fenster vor dem Schließen nach. */}
         <form onSubmit={sende} noValidate className="grid min-w-0 gap-4">
-          {familien.length > 0 && bezug && !zweiter && (
-            <div className="grid gap-1.5">
-              <Label htmlFor={`${id}-familie`}>Anderer Elternteil</Label>
-              <NativeSelect id={`${id}-familie`} value={familieId} onChange={(e) => setzeFamilieId(e.target.value)}>
-                {familien.map((f) => {
-                  const partner = partnerIn(baum, f, bezug.person);
-                  return (
-                    <NativeSelectOption key={f.id} value={f.id}>
-                      {partner ? vollerName(partner) : "Unbekannt"}
-                    </NativeSelectOption>
-                  );
-                })}
-                {familien.every((f) => partnerIn(baum, f, bezug.person)) && (
-                  <NativeSelectOption value="">Unbekannt</NativeSelectOption>
-                )}
-              </NativeSelect>
+          {fragtMitWem && (
+            <div className="grid min-w-0 gap-2">
+              <MitWemWahl
+                person={bezug!.person} baum={baum} familien={familien} wahl={mit.wahl}
+                fehlerId={fehlerMit ? `${id}-mit-fehler` : undefined}
+                onWahl={(wahl) => { setzeFehlerMit(""); setzeMit({ ...mit, wahl }); }}
+              />
+              {fehlerMit && <p id={`${id}-mit-fehler`} role="alert" className="text-destructive">{fehlerMit}</p>}
+              {mit.wahl === JEMAND_ANDERER && <AndererElternteil person={bezug!.person} wert={mit} onWert={setzeMit} />}
             </div>
           )}
 
@@ -208,7 +227,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
             </>
           ) : vorhandene ? (
             <>
-              <PersonenSuche auswahl={auswahl} onWahl={waehle} autoFocus platzhalter="Schon eingetragene Person suchen …" />
+              <PersonenSuche auswahl={auswahl.filter((p) => p.id !== mit.person?.id)} onWahl={waehle} autoFocus platzhalter="Schon eingetragene Person suchen …" />
               {bezug?.art === "kind" && (
                 <p className="leading-snug text-muted-foreground">{bezug.geschwister ? "Wer hier fehlt, hat meist schon Eltern." : "Wer hier fehlt, hat meist schon beide Eltern."} Ändern lässt sich das auf der Seite des Kindes unter „Familie“.</p>
               )}
@@ -224,6 +243,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
                   <Label htmlFor={`${id}-vorname`}>Vorname</Label>
                   <Input
                     id={`${id}-vorname`}
+                    ref={vornamefeld}
                     value={vorname}
                     onChange={(e) => setzeVorname(e.target.value)}
                     aria-invalid={!!fehler}
@@ -254,20 +274,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
                 <VerstorbenFelder {...tod} onWert={setzeTod} className={rolle ? "sm:pt-7" : "sm:col-start-2"} />
               </div>
               {gegenueber && <HeiratFragen paar={[gegenueber, { vorname, nachname }]} wert={heirat} onWert={setzeHeirat} />}
-              {schonDa.length > 0 && (
-                <section aria-label="Schon im Stammbaum?" className="rounded-lg border-2 border-warten-rand bg-warten/50 px-3 py-2">
-                  <p className="font-semibold">Schon im Stammbaum?</p>
-                  <ul>
-                    {schonDa.map((p) => (
-                      <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1">
-                        <div className="min-w-40 flex-1"><PersonenAngaben person={p} /></div>
-                        {auswahl.some((a) => a.id === p.id) && <Button type="button" variant="outline" className="border-input bg-card" data-knopf="Diese Person nehmen" aria-label={`Diese nehmen: ${kurzName(p)}`} onClick={() => waehle(p)}>Diese nehmen</Button>}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="leading-snug">Ist es jemand anderer, geh einfach auf „Hinzufügen“.</p>
-                </section>
-              )}
+              <SchonDa personen={schonDa} waehlbar={auswahl} onWahl={waehle} sonst="Ist es jemand anderer, geh einfach auf „Hinzufügen“." />
               {bezug && auswahl.length > 0 && (
                 <Button type="button" variant="outline" onClick={() => setzeVorhandene(true)}>
                   Schon eingetragene Person wählen
