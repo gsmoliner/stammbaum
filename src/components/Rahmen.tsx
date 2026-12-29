@@ -2,6 +2,7 @@ import { ALargeSmall, ChevronDown, House, Menu, Network, Search, Settings, Users
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, ScrollRestoration, useLocation, useNavigate, useNavigationType } from "react-router";
 import { Aktualisieren, NeueFassung, WurdeAktualisiert } from "@/components/Aktualisieren";
+import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { LetzteAenderung } from "@/components/LetzteAenderung";
 import { Logo } from "@/components/Logo";
 import { BAUM, gehoertZu, PERSONEN, START, useMenuegruppen, type Menuegruppe } from "@/components/menue";
@@ -63,6 +64,8 @@ export function Rahmen({ children }: { children: ReactNode }) {
           )}
           <Seitenmenue />
           <Zugang className="shrink-0 px-2" />
+          {/* Gäste haben keine „Einstellungen“, wo der Link sonst steht. */}
+          {gast && <DatenschutzLink className="shrink-0 px-2" />}
         </aside>
 
         <div className="flex min-w-0 flex-col pb-(--reiter) max-lg:min-h-dvh lg:pb-0 print:min-h-0 print:pb-0">

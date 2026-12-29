@@ -19,6 +19,8 @@ interface Ampel {
   knopf?: { text: string; wort: string; tu: () => void };
   /** Bei wenig Höhe in der Seitenleiste eine Zeile mit Knopf. Fehlt sie, steht dort alles. */
   zeile?: string;
+  /** Steht auch am Handy als Text da, obwohl nichts rot ist. */
+  zeigen?: true;
 }
 
 /** Was der Nutzer über das Speichern wissen muss: zuerst dieser Browser, dann Google Drive samt Fotos. */
@@ -53,7 +55,7 @@ function useAmpel(): Ampel | undefined {
   const gesichert = { farbe: "gelb", titel: "Alles gesichert", symbol: CloudOff } as const;
   if (!online) {
     return offen
-      ? { farbe: "rot", titel: "Noch nicht in Google Drive", zusatz: `${offen} offen, bisher nur auf diesem Gerät. Du bist ohne Internet, das Sichern geht danach weiter.` }
+      ? { farbe: "gelb", titel: "Auf diesem Gerät gespeichert", symbol: CloudOff, zeigen: true, zusatz: `${offen} noch nicht in Google Drive. Du bist ohne Internet, das Sichern geht danach weiter.` }
       : { ...gesichert, zusatz: "Du bist gerade ohne Internet. Neue Änderungen bleiben bis dahin auf diesem Gerät." };
   }
   if (drive.stand === "konflikt" && !drive.fehler) return { farbe: "gelb", titel: "Wird zusammengeführt …", zusatz: imFormular ? "Speichere zuerst dieses Formular." : undefined };
@@ -93,8 +95,8 @@ const FARBE = {
 };
 
 /**
- * Ganze Anzeige mit Knopf. `nurRot`: am Handy unter der Kopfzeile, wo für mehr kein Platz ist.
- * `leiste`: nur Rotes in einer Zeile, über den großen Bäumen am Handy.
+ * Ganze Anzeige mit Knopf. `nurRot`: am Handy unter der Kopfzeile, wo für mehr kein Platz ist; ohne Internet steht auch Offenes dort.
+ * `leiste`: dasselbe in einer Zeile, über den großen Bäumen am Handy.
  * `knapp`: in der Seitenleiste eine Zeile, solange nichts zu tun ist; das Menü darunter braucht die Höhe.
  */
 export function Speicherampel({ nurRot, knapp, leiste, className }: { nurRot?: boolean; knapp?: boolean; leiste?: boolean; className?: string }) {
@@ -103,12 +105,12 @@ export function Speicherampel({ nurRot, knapp, leiste, className }: { nurRot?: b
   const flach = useFlach();
   // Ohne Internet sagt das schon der Text darüber.
   const fehler = useOnline() ? drive?.fehler : undefined;
-  if (!ampel || ((nurRot || leiste) && ampel.farbe !== "rot" && !fehler)) return null;
+  if (!ampel || ((nurRot || leiste) && ampel.farbe !== "rot" && !ampel.zeigen && !fehler)) return null;
   const Symbol = ampel.symbol ?? SYMBOL[ampel.farbe];
   const alles = [ampel.titel, ampel.zusatz].filter(Boolean).join(". ");
   if (leiste) {
     return (
-      <div title={alles} className={cn("flex items-center gap-2 border-b-2 py-1 pr-1 pl-2 leading-tight", FARBE.rot, className)}>
+      <div title={alles} className={cn("flex items-center gap-2 border-b-2 py-1 pr-1 pl-2 leading-tight", FARBE[fehler ? "rot" : ampel.farbe], className)}>
         <Symbol aria-hidden="true" className="size-5 shrink-0" />
         <p role="status" className="min-w-0 flex-1 font-semibold"><span aria-hidden="true">{fehler ?? ampel.titel}</span><span className="sr-only">{alles}{fehler && `. ${fehler}`}</span></p>
         {ampel.knopf && <Button className="shrink-0 px-3" aria-label={ampel.knopf.text} onClick={ampel.knopf.tu}>{ampel.knopf.wort}</Button>}

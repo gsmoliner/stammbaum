@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { erzeugeKarte } from "@/lib/karte";
+import { useSchmal } from "@/lib/schmal";
 import { EREIGNIS_NAMEN, kurzName, nachkommenIds, vorfahrenIds } from "@/model/abfragen";
 import { heisst, kartenorte, setzeOrte, uebersprungen, verortet, type Kartenort } from "@/model/orte";
 import { jahresbild, lebenslaeufe, zeitraum } from "@/model/zeitregler";
@@ -28,6 +29,8 @@ const ZEITRAEUME: [string, number | undefined, number | undefined][] = [
 const JE_SEITE = 40;
 /** Hier beginnt der Zeitregler; außerhalb der bekannten Jahre rückt er von selbst an den Rand. */
 const ANFANGSJAHR = 1900;
+/** Hier rollt ein Finger die Seite; für die Karte braucht es zwei, sonst bliebe man auf ihr hängen. */
+const BLAETTERT = window.matchMedia("(pointer: coarse) and (max-width: 63.99rem)");
 /** Millisekunden je Jahr beim Abspielen. */
 const TAKT = 180;
 
@@ -41,6 +44,7 @@ export function Karte() {
   const [mehr, setzeMehr] = useGemerkt("mehr", 1);
   const [sucheOffen, setzeSucheOffen] = useState(false);
   const navigiere = useNavigate();
+  const schmal = useSchmal();
   const person = personId ? baum.personen[personId] : undefined;
   /** Gewähltes Jahr; fehlt, solange der Zeitregler aus ist. */
   const [jahr, setzeJahr] = useGemerkt<number | undefined>("jahr", undefined);
@@ -58,6 +62,12 @@ export function Karte() {
   const orte = damals?.orte ?? alle;
   const offene = useMemo(() => kartenorte(baum).filter((o) => !verortet(o) && !uebersprungen(o)), [baum]);
   const ort = orte.find((o) => heisst(o, gewaehlt));
+  const details = useRef<HTMLDivElement>(null);
+  const waehle = (schluessel: string) => {
+    setzeGewaehlt(schluessel);
+    // Schmal steht das Gewählte unter der Karte, oft außerhalb des Bildes. Ein Stück Karte bleibt darüber sichtbar.
+    if (schmal) requestAnimationFrame(() => details.current?.scrollIntoView());
+  };
 
   return (
     <div className="flex flex-1 flex-col gap-3 p-3 lg:h-[calc(100dvh-var(--wegleiste)-1px)] lg:flex-none lg:p-5 flach:gap-2 flach:p-3">
@@ -99,8 +109,8 @@ export function Karte() {
       )}
       {mitRegler && <Jahresregler key={person?.id ?? ""} spanne={zeitraum(laeufe)} jahr={jahr} onJahr={setzeJahr} />}
       <div className="flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
-        <Kartenbild orte={orte} rahmen={alle} gewaehlt={ort?.schluessel} onWahl={setzeGewaehlt} />
-        <div className="rounded-xl border bg-card p-3 lg:w-96 lg:shrink-0 lg:overflow-y-auto">
+        <Kartenbild orte={orte} rahmen={alle} gewaehlt={ort?.schluessel} onWahl={waehle} />
+        <div ref={details} className="scroll-mt-[40dvh] rounded-xl border bg-card p-3 max-lg:min-h-[60dvh] lg:w-96 lg:shrink-0 lg:overflow-y-auto">
           {ort ? (
             <Ortsdetails ort={ort} onZu={() => setzeGewaehlt(undefined)} aenderbar={!gast} />
           ) : (
@@ -119,7 +129,7 @@ export function Karte() {
                   <li key={o.schluessel}>
                     <button
                       type="button"
-                      onClick={() => setzeGewaehlt(o.schluessel)}
+                      onClick={() => waehle(o.schluessel)}
                       className="flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-left leading-snug outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
                     >
                       <MapPin aria-hidden="true" className={verortet(o) ? "shrink-0 text-primary" : "shrink-0 text-baumlinie/60"} />
@@ -213,7 +223,7 @@ function Kartenbild({ orte, rahmen, gewaehlt, onWahl }: BildProps) {
   });
 
   useEffect(() => {
-    const { karte: k, entferne } = erzeugeKarte(feld.current!);
+    const { karte: k, entferne } = erzeugeKarte(feld.current!, { karte: { dragging: !BLAETTERT.matches } });
     punkte.current = L.layerGroup().addTo(k);
     karte.current = k;
     return entferne;
@@ -259,8 +269,11 @@ function Kartenbild({ orte, rahmen, gewaehlt, onWahl }: BildProps) {
   }, [ziel]);
 
   return (
+    <>
     <div className="isolate h-[52dvh] shrink-0 overflow-hidden rounded-xl border border-baumlinie/50 lg:h-auto lg:min-w-0 lg:flex-1">
       <div ref={feld} role="region" aria-label="Karte; alle Orte stehen auch in der Liste" className="size-full font-sans! text-base!" />
     </div>
+    <p className="hidden text-muted-foreground pointer-coarse:max-lg:block">Mit zwei Fingern verschiebst und vergrößerst du die Karte.</p>
+    </>
   );
 }

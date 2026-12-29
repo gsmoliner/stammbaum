@@ -7,7 +7,7 @@ import { breiteVon, damals, REIHE, reihen, type Weltereignis } from "@/model/wel
 export function Weltlinien({ bild, gewaehlt }: { bild: Lebensbild; gewaehlt?: Weltereignis }) {
   const { hoehe } = lebensrahmen(bild);
   return (
-    <g aria-hidden="true" className="text-[#b06f24]">
+    <g aria-hidden="true" className="text-welt">
       {reihen(bild).map(({ e, x, reihe }) => {
         const an = e === gewaehlt;
         return (
@@ -38,8 +38,8 @@ export function Weltmarken({ bild, gewaehlt, onWahl, leiste }: Marken) {
         const b = Math.max(28, text.length * 9 + 10);
         return (
           <g key={l.person.id} className="pointer-events-none" transform={`translate(${xVon(bild, alsJahr(gewaehlt.von))},${yVon(l.zeile)})`}>
-            <rect x={-b / 2} y={-BALKEN / 2} width={b} height={BALKEN} rx={13} className="fill-[#8a4b0a] stroke-white" strokeWidth={2} />
-            <text textAnchor="middle" y={5.5} className="fill-white text-[15px] font-bold">{text}</text>
+            <rect x={-b / 2} y={-BALKEN / 2} width={b} height={BALKEN} rx={13} className="fill-welt-stark stroke-card" strokeWidth={2} />
+            <text textAnchor="middle" y={5.5} className="fill-card text-[15px] font-bold">{text}</text>
           </g>
         );
       })}
@@ -49,8 +49,8 @@ export function Weltmarken({ bild, gewaehlt, onWahl, leiste }: Marken) {
           return (
             <g key={e.name} {...alsKnopf(`${e.name}, ${e.wann}`, () => onWahl(an ? undefined : e))} aria-pressed={an} className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-primary [&:focus-visible>rect]:stroke-3">
               <title>{`${e.wann}: ${e.text}`}</title>
-              <rect x={x - 1} y={-(reihe + 1) * REIHE} width={breiteVon(e)} height={25} rx={5} className={an ? "fill-[#8a4b0a] stroke-white" : "fill-[#fbe9c8] stroke-[#c08a45]"} />
-              <text x={x + 10} y={-(reihe + 1) * REIHE + 17.5} className={`text-[15px] font-semibold ${an ? "fill-white" : "fill-[#5d3204]"}`}>{e.name}</text>
+              <rect x={x - 1} y={-(reihe + 1) * REIHE} width={breiteVon(e)} height={25} rx={5} className={an ? "fill-welt-stark stroke-card" : "fill-welt-flaeche stroke-welt"} />
+              <text x={x + 10} y={-(reihe + 1) * REIHE + 17.5} className={`text-[15px] font-semibold ${an ? "fill-card" : "fill-welt-text"}`}>{e.name}</text>
             </g>
           );
         })}

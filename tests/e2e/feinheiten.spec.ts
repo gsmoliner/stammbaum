@@ -116,3 +116,26 @@ test("Bearbeiten: Ungespeichertes ist markiert, Taufe lässt sich entfernen", as
   await expect(page.getByRole("heading", { level: 1, name: /Maria/ })).toBeVisible();
   await expect(page.getByRole("main").getByText("Taufe", { exact: true })).toHaveCount(0);
 });
+
+test("Karte der Orte: Ein Finger rollt am Handy die Seite, Gewähltes rückt ins Bild", async ({ page, isMobile }) => {
+  await page.route("https://tile.openstreetmap.org/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: "<svg xmlns='http://www.w3.org/2000/svg'/>" }));
+  await page.goto("./#/karte");
+  const karte = page.getByRole("region", { name: /^Karte; alle Orte/ });
+  await expect(page.getByText("Mit zwei Fingern verschiebst")).toBeVisible({ visible: isMobile });
+  expect(await karte.evaluate((e) => getComputedStyle(e).touchAction)).toBe(isMobile ? "pan-x pan-y" : "none");
+  await page.getByRole("button", { name: /^Beispielbach/ }).first().click();
+  await expect(page.getByRole("region", { name: "Beispielbach" }).getByRole("heading")).toBeInViewport();
+  await pruefeLesbarkeit(page);
+});
+
+test("Weltgeschichte ist auch in dunklen Farben lesbar", async ({ page }) => {
+  await page.goto("./");
+  await page.evaluate(() => (document.documentElement.dataset.farben = "dunkel"));
+  await page.goto("./#/faecher/p_karl?art=leben");
+  const marke = page.getByRole("button", { name: /^Zweiter Weltkrieg/ });
+  await expect(marke).toBeVisible();
+  const farbe = (wo: string) => marke.locator(wo).evaluate((e) => getComputedStyle(e).fill);
+  expect([await farbe("rect"), await farbe("text")]).toEqual(["rgb(61, 46, 26)", "rgb(247, 220, 176)"]);
+  await marke.click();
+  await pruefeLesbarkeit(page);
+});

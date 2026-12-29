@@ -8,6 +8,17 @@ import { Schreiber, type Speicherstand } from "@/speicher/schreiber";
 /** „getrennt“: Es wird nur in diesem Browser gespeichert. */
 export type Fernstand = "getrennt" | "verbindet" | Speicherstand;
 
+export interface Kennzeichen {
+  personen: number;
+  /** Letzte Änderung. */
+  zeit: string;
+}
+
+export const kennzeichen = (baum: Stammbaum): Kennzeichen => ({
+  personen: Object.keys(baum.personen).length,
+  zeit: baum.verlauf.at(-1)?.zeit ?? baum.meta.geaendert,
+});
+
 export interface Fernzustand {
   stand: Fernstand;
   /** Konto, mit dem der Stammbaum verbunden ist, auch wenn die Anmeldung gerade abgelaufen ist. */
@@ -23,6 +34,8 @@ export interface Fernzustand {
   streit?: Streitfall[];
   /** Der gemeinsame Ausgangspunkt fehlt: Es kann nur eine der beiden Fassungen ganz gelten. */
   ganz?: true;
+  /** Nur mit `ganz`: woran sich die andere Fassung erkennen lässt. */
+  dort?: Kennzeichen;
   /** Wem der Stammbaum gehört, wenn hier nur mitgearbeitet wird. */
   geteiltVon?: string;
   /** Datei in der Ferne, sobald es sie gibt. */
@@ -63,7 +76,7 @@ class Hinderung extends Error {}
  * Was hier geändert wird, bleibt erhalten, auch ohne Internet oder Anmeldung.
  */
 export class Abgleich {
-  private zustand: Pick<Fernzustand, "stand" | "email" | "fehler" | "streit" | "ganz">;
+  private zustand: Pick<Fernzustand, "stand" | "email" | "fehler" | "streit" | "ganz" | "dort">;
   private gesichert: Verbindung["gesichert"];
   private aktuell: Stammbaum;
   private fern: Geladen | undefined;
@@ -211,7 +224,7 @@ export class Abgleich {
       if (!fern) throw new Unerreichbar();
       const bekannt = this.verbindung?.fern;
       const basis = this.basis?.version === bekannt ? this.basis : await this.umgebung.basis.lade().catch(() => undefined);
-      if (!basis || basis.version !== bekannt) return this.setze({ stand: "konflikt", ganz: true });
+      if (!basis || basis.version !== bekannt) return this.setze({ stand: "konflikt", ganz: true, dort: kennzeichen(fern.baum) });
       if (!darfTauschen()) return;
       const { baum, streit } = fuehreZusammen(basis.baum, this.aktuell, fern.baum, wer, wahl);
       if (streit.length) return this.setze({ stand: "konflikt", streit });
@@ -258,14 +271,14 @@ export class Abgleich {
   }
 
   private async hebeAuf(ablage: Fernablage, woher: "hier" | "dort"): Promise<boolean> {
-    const { ganz } = this.zustand;
+    const { ganz, dort } = this.zustand;
     this.setze({ stand: "speichert" });
     try {
       const baum = woher === "hier" ? this.aktuell : (await ablage.lade())?.baum;
       if (baum) await this.umgebung.sichere(ablage, baum, woher);
       return true;
     } catch (e) {
-      this.setze({ stand: "konflikt", ...(ganz && { ganz }), fehler: this.fehlertext(e) });
+      this.setze({ stand: "konflikt", ...(ganz && { ganz, dort }), fehler: this.fehlertext(e) });
       return false;
     }
   }

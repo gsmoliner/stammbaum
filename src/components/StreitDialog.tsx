@@ -34,7 +34,7 @@ export function StreitDialog({ streit, baum, onFertig }: Props) {
           <AlertDialogTitle>Was soll gelten?</AlertDialogTitle>
           <AlertDialogDescription>
             {streit.length === 1 ? "Diese Angabe wurde" : `Diese ${streit.length} Angaben wurden`} an zwei Geräten verschieden geändert. Alles andere führt
-            die App von selbst zusammen. Überschrieben wurde nichts.
+            die App von selbst zusammen. Überschrieben wurde nichts. Die Datei zum Sichern enthält keine Fotos und Dokumente.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {streit.length > 1 && (
