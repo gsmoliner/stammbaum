@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { BitteTeilen } from "@/components/BitteTeilen";
 import { BriefkastenCode } from "@/components/BriefkastenCode";
+import { Kasten } from "@/components/Kasten";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
@@ -20,7 +21,7 @@ export function Ergaenzungen() {
   const { drive, beispiel } = useStand();
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Ergänzungen</h1>
       <p className="mt-2 text-lg">Bitte Verwandte, fehlende Angaben selbst einzutragen. Den Link dafür findest du auf jeder Personenseite unter „Um Ergänzung bitten“. Hier landet auch, was Gäste im Familien-Link vorschlagen.</p>
       {drive && verbunden ? (
@@ -52,7 +53,7 @@ function Uebersicht({ zugang, children }: { zugang: DriveZugang["ergaenzungen"];
   const melde = (e: unknown) => {
     const grund = e instanceof BriefkastenFehler ? e.grund : "netz";
     setzeMeldung(
-      grund === "fehlt" ? "An dieser Adresse gibt es keinen Briefkasten. Neue Antworten holt die App nur an der neuen Adresse ab."
+      grund === "fehlt" ? "An dieser Adresse gibt es keinen Briefkasten. Neue Antworten holt die App nur unter alois-ahnenbuch.pages.dev ab."
       : grund === "code" ? "Der Code des Briefkastens hat sich geändert. Bitte gib ihn neu ein."
       : "Gerade nicht erreichbar. Bitte versuche es später noch einmal.",
     );
@@ -204,14 +205,5 @@ function Uebersicht({ zugang, children }: { zugang: DriveZugang["ergaenzungen"];
         </AlertDialogContent>
       </AlertDialog>
     </>
-  );
-}
-
-function Kasten({ titel, children }: { titel: string; children: ReactNode }) {
-  return (
-    <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
-      <h2 className="mb-3 text-2xl font-semibold">{titel}</h2>
-      {children}
-    </section>
   );
 }

@@ -1,9 +1,10 @@
 import { Check, Pencil, Plus, Trash2, Undo2, UserRound } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { Fotoleiste } from "@/components/Fotoleiste";
 import { Farblegende, Hofband, Jahreslinien } from "@/components/Hofband";
 import { BesitzerDialog, HofDialog } from "@/components/HofDialoge";
+import { Kasten } from "@/components/Kasten";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
@@ -37,7 +38,7 @@ function Seite({ name }: { name: string }) {
 
   if (!hof && !abschnitte.length && !weitere.length) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4">
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
         <h1 className="text-3xl font-semibold">Diesen Hof gibt es nicht mehr</h1>
         <Button asChild className="mt-6"><Link to="/hoefe">Zu allen Höfen</Link></Button>
       </div>
@@ -56,7 +57,7 @@ function Seite({ name }: { name: string }) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 lg:py-12 flach:py-4 kompakt:py-5">
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <header className="flex flex-wrap items-start gap-4">
         <div className="min-w-[min(100%,16rem)] flex-1">
           <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">{name}</h1>
@@ -83,7 +84,7 @@ function Seite({ name }: { name: string }) {
       )}
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
-        <Kasten titel="Wer hatte den Hof?">
+        <Kasten className="mt-0" titel="Wer hatte den Hof?">
           {abschnitte.length === 0 && <p className="text-muted-foreground">Noch niemand eingetragen.</p>}
           <ol>
             {abschnitte.map((a, i) => (
@@ -127,7 +128,7 @@ function Seite({ name }: { name: string }) {
 
         <div className="grid gap-6">
           {gewaehlt?.person && <Einzelheiten abschnitt={gewaehlt} />}
-          <Kasten titel="Der Hof">
+          <Kasten className="mt-0" titel="Der Hof">
             <dl className="grid gap-3">
               <Angabe name="Lage" wert={ansicht.lage} zusatz={!hof?.lage && ansicht.lage ? "aus den Wohnorten" : undefined} />
               <Angabe name="Art" wert={hof?.art} />
@@ -138,7 +139,7 @@ function Seite({ name }: { name: string }) {
             <Fotoleiste hof={name} />
           </Kasten>
           {linien.length > 0 && (
-            <Kasten titel="Verbunden mit">
+            <Kasten className="mt-0" titel="Verbunden mit">
               <ul className="grid gap-1">
                 {linien.map((l) => {
                   const andere = l.von === name ? l.nach : l.von;
@@ -208,15 +209,6 @@ function neueFamilie(abschnitte: Abschnitt[], i: number, namen: (f: string) => s
   return familie && davor && familie !== davor ? namen(familie) : undefined;
 }
 
-function Kasten({ titel, children }: { titel: string; children: ReactNode }) {
-  return (
-    <section aria-label={titel} className="min-w-0 rounded-xl border bg-card p-4 shadow-sm sm:p-6">
-      <h2 className="mb-4 text-2xl font-semibold">{titel}</h2>
-      {children}
-    </section>
-  );
-}
-
 function Angabe({ name, wert, zusatz }: { name: string; wert?: string; zusatz?: string }) {
   return (
     <div>
@@ -279,7 +271,7 @@ function Einzelheiten({ abschnitt: { person, name, jahre, wie, grund, stand } }:
   if (!person) return null;
   const familie = familienVon(baum, person).flatMap((f) => partnerIn(baum, f, person) ?? []);
   return (
-    <Kasten titel={name}>
+    <Kasten className="mt-0" titel={name}>
       <p className="-mt-3 mb-4 text-muted-foreground">{[lebensjahre(person), person.beruf].filter(Boolean).join(" · ")}</p>
       <dl className="grid gap-3">
         <Angabe name="Am Hof" wert={`${jahre}${stand === "vermutet" ? " (vermutet)" : ""}`} />
@@ -287,7 +279,7 @@ function Einzelheiten({ abschnitt: { person, name, jahre, wie, grund, stand } }:
         {familie.length > 0 && <Angabe name="Familie" wert={familie.map((p) => [kurzName(p), lebensjahre(p)].filter(Boolean).join(", ")).join("\n")} />}
         {grund && <Angabe name={stand === "bestaetigt" ? "Quelle" : "Woher"} wert={grund.replace(/^Quelle: /, "")} />}
       </dl>
-      <Button asChild variant="outline" className="mt-5 border-input bg-card"><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Zur Person</Link></Button>
+      <Button asChild variant="outline" className="mt-5 border-input bg-card"><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Personenseite</Link></Button>
     </Kasten>
   );
 }

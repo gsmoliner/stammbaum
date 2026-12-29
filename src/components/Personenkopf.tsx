@@ -229,7 +229,12 @@ function Lebensweg({ person, stationen }: { person: Person; stationen: Station[]
                   <Ringschild familieId={s.id}><span aria-hidden="true" className={KREIS}>{zeichen}</span></Ringschild>
                 ) : <span aria-hidden="true" className={KREIS}>{zeichen}</span>}
                 <div className="min-w-0 leading-snug wrap-break-word">
-                  <p className={titelform}>{s.titel}</p>
+                  {s.zeichen === "paar" && !gast ? (
+                    // Dasselbe wie die Ringe. Mit der Tastatur genügen die, sonst käme man zweimal an dieselbe Stelle.
+                    <button type="button" tabIndex={-1} data-knopf="Partnerschaft" title="Partnerschaft ändern" onClick={() => setzePaar(s.id)} className={cn("group/titel -my-2.5 block min-h-11 cursor-pointer py-2.5 text-left dicht:-my-1 dicht:min-h-8 dicht:py-1", titelform)}>
+                      {s.titel}<Pencil aria-hidden="true" className={cn(STIFT, "group-hover/titel:text-primary")} />
+                    </button>
+                  ) : <p className={titelform}>{s.titel}</p>}
                   {s.person ? (
                     <Link to={`/person/${s.person.id}`} className="-my-3 inline-block py-3 dicht:-my-1.5 dicht:py-1.5 font-serif text-lg leading-snug font-semibold text-primary underline decoration-1 underline-offset-4">{s.wert}</Link>
                   ) : (
@@ -254,6 +259,9 @@ function Lebensweg({ person, stationen }: { person: Person; stationen: Station[]
   );
 }
 
+/** Immer zu sehen, damit man weiß, was sich ändern lässt, aber leise genug für den Kopf. */
+const STIFT = "ml-1.5 inline size-3.5 align-[-0.1em] text-muted-foreground print:hidden";
+
 const KNOPFNAME: Record<Exclude<Station["zeichen"], "paar">, string> = { geburt: "Geburt", tod: "Tod", heute: "Heute" };
 
 /** Geburt, Tod oder „Heute“ für den Eigentümer: Die ganze Station öffnet das Fenster mit Datum und Ort. */
@@ -272,8 +280,7 @@ function Lebensknopf({ station: s, titelform, zeichen, onKlick }: { station: Sta
       <span className="block min-w-0 leading-snug wrap-break-word">
         <span className={cn("block", titelform)}>
           {s.titel}
-          {/* Mit der Maus erst beim Darüberfahren, zum Tippen immer. */}
-          <Pencil aria-hidden="true" className="ml-1.5 inline size-4 align-[-0.125em] text-primary opacity-0 group-hover/leben:opacity-100 group-focus-visible/leben:opacity-100 pointer-coarse:opacity-100 print:hidden" />
+          <Pencil aria-hidden="true" className={cn(STIFT, "group-hover/leben:text-primary group-focus-visible/leben:text-primary")} />
         </span>
         <span className="block font-serif text-lg leading-snug font-semibold">
           {leer ? <>{plus(leer)}<span className="hidden print:inline">{s.wert}</span></> : s.wert}

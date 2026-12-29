@@ -42,6 +42,7 @@ const SEITEN = {
   "Ein Hof": "./#/hof/Lindenhof",
   "Fotowand ohne Fotos": "./#/fotowand",
   "Familie in Zahlen": "./#/zahlen",
+  "Teilen und mitarbeiten": "./#/zusammen",
   "Familien-Link": "./#/teilen",
   Mehr: "./#/mehr",
   Einstellungen: "./#/einstellungen",
@@ -827,10 +828,10 @@ test("Baum: Ausschnitt und Auswahl sind beim Zurückgehen unverändert", async (
   await page.getByRole("button", { name: "Vergrößern" }).click();
   await bild.getByRole("button", { name: /^Friedrich Muster/ }).click();
   const vorher = await lage();
-  await page.getByRole("link", { name: "Ganze Karte" }).click();
+  await page.getByRole("link", { name: "Personenseite" }).click();
   await expect(page.getByRole("link", { name: "Bearbeiten", exact: true })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("link", { name: "Ganze Karte" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Personenseite" })).toBeVisible();
   expect(await lage()).toBe(vorher);
 });
 
@@ -893,7 +894,7 @@ test("Wie sind wir verwandt: von der Karte aus wählen, tauschen", async ({ page
   await page.getByRole("button", { name: /^Friedrich Muster/ }).click();
   await expect(page.getByText("Friedrich Muster ist der Vater von Peter und der Bruder von Rosa.")).toBeVisible();
   await pruefeLesbarkeit(page);
-  await page.getByRole("link", { name: "Zur Karte" }).click();
+  await page.getByRole("link", { name: "Personenseite" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Friedrich Muster" })).toBeVisible();
 });
 

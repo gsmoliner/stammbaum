@@ -98,8 +98,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   verheiratet, geschieden oder ohne eingetragene Hochzeit. Nur zwei Knöpfe: „Bearbeiten“ und „Stammbaum“.
 - **Lebensdaten im Kopf ändern:** Ein Klick auf „Geboren“, „Gestorben“ oder „Heute“ öffnet ein kleines Fenster mit Datum und Ort; bei „Heute“ und „Gestorben“
   wählt man zuerst „Lebt“ oder „Verstorben“ (nur, wenn weder Begräbnis noch Geburtsjahr „Lebt“ ausschließen). „Verstorben“ gilt auch ohne Datum und Ort. Bevor mit
-  „Lebt“ Angaben zum Tod wegfallen, fragt die App nach. Fehlt etwas, steht dort „+ Geburtsdatum“ oder „+ Geburtsort“ bzw. „+ Sterbedatum“ oder „+ Sterbeort“. Ein Stift
-  erscheint mit der Maus beim Darüberfahren, am Handy immer. Uhrzeit, Todesursache und Anmerkung bleiben unter „Bearbeiten“, „Leben“. Gäste sehen davon nichts.
+  „Lebt“ Angaben zum Tod wegfallen, fragt die App nach. Fehlt etwas, steht dort „+ Geburtsdatum“ oder „+ Geburtsort“ bzw. „+ Sterbedatum“ oder „+ Sterbeort“. Ein leiser Stift
+  steht immer dabei, auch bei der Partnerschaft. Uhrzeit, Todesursache und Anmerkung bleiben unter „Bearbeiten“, „Leben“. Gäste sehen davon nichts.
 - **Am PC niedrig:** Unter dem Kopf steht eine schlanke Zeile mit „Wie verwandt?“, „Älteste Vorfahren“, „Diashow“, „Drucken“ und bei Verstorbenen „FamilySearch“,
   Selteneres unter „Mehr“; am Handy bleibt dafür der Kasten „Mehr zu dieser Person“ ganz unten. Fotos und Dokumente haben ihre Knöpfe
   neben der Überschrift, ohne Inhalt sind sie nur eine Zeile.
@@ -114,7 +114,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Gäste sehen ein Dokument nur nach Einzelfreigabe, und nie, wenn es auch zu jemand Lebendem gehört.
 - Ausgabe der Altersangabe: aus Daten berechnet; ist nur ein gespeichertes Alter vorhanden, dieses zeigen.
 
-### Eintrag vorlesen lassen
+### Handschrift entziffern lassen
 - Knopf im Lebenslauf der Personenseite, nur bei Verstorbenen und nur für den Eigentümer. Foto des Eintrags einfügen (Strg + V,
   „Einfügen“, auswählen, hineinziehen, aufnehmen), auf Wunsch der Link zur Seite, abschicken. Mehr ist nicht zu tun.
 - Gelesen wird zweimal am Tag, mittags und abends, höchstens 5 Einträge am Tag; der Rest kommt am nächsten Tag dran.
@@ -437,7 +437,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Geänderte Geschichten:** Gäste sehen weiter die freigegebene Fassung, bis der Eigentümer die neue unter „Familien-Link“
   einschaltet; die Startseite weist darauf hin. Eine gelöschte Geschichte verschwindet auch im Link, eine später neu
   geschriebene ist nicht freigegeben.
-- **Zweig teilen** („Zweig teilen“ auf der Personenseite oder unter „Familien-Link“): eigener Link mit eigenem Passwort,
+- **„Teilen und mitarbeiten“** (im Menü): „Nur ansehen“ (Familien-Link, Zweig), „Etwas beitragen“ (Ergänzung, Mitbau-Link), „Gemeinsam
+  bearbeiten“, samt schon erstellten Links. Jeder Link hat dieselben Knöpfe: WhatsApp, E-Mail, „Anders verschicken“, „Link kopieren“.
+- **Zweig teilen** („Zweig teilen“ auf der Personenseite oder unter „Teilen und mitarbeiten“): eigener Link mit eigenem Passwort,
   der nur eine Person, ihre Partner und alle Nachkommen samt deren Partnern zeigt, auf Wunsch auch die geraden
   Vorfahren. Mehrere Zweige gleichzeitig möglich, jeder einzeln abschaltbar. Es gelten dieselben Schutzregeln.
 - **„Gäste sehen diese Person“** je Person abschaltbar (unter „Bearbeiten“): Sie fehlt dann in jedem Link und im
@@ -472,7 +474,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   - Braucht den verbundenen Briefkasten. Schon verteilte Links bekommen die Zeile danach von selbst, ohne neue Adresse.
 - **„Geburtsdaten von Lebenden zeigen“** je Link: Gäste sehen Geburtsdatum und Alter, auch von Kindern, aber weder Ort noch Adresse,
   Geschichte oder Notizen. Bei neuen Links ein, bei schon verteilten aus, bis der Eigentümer es einschaltet. Einzelne lassen sich ausnehmen.
-- **Mitbau-Link für Vertraute** (unter „Familien-Link“): je Person ein eigener Link mit Namen („für Martin“) und Passwort, ohne
+- **Mitbau-Link für Vertraute** (unter „Teilen und mitarbeiten“): je Person ein eigener Link mit Namen („für Martin“) und Passwort, ohne
   Google-Konto, einzeln abschaltbar.
   - Zeigt von Lebenden auch Geburtsdatum, Orte, Hochzeit und Beruf; nie vertrauliche Notizen, Adressen, Todesursachen oder Ausgeblendete.
     Lebensgeschichten dieselben wie der Familien-Link. Wer dort ausgenommen ist, ist es hier zu Beginn auch.
@@ -659,7 +661,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Drive-Versionsverlauf ist eine zusätzliche, keine alleinige Sicherung.
 
 ### Gemeinsam bearbeiten
-- „Einstellungen“ → „Bearbeiter einladen“: Der Eigentümer gibt die E-Mail-Adresse eines Google-Kontos ein und verschickt danach
+- „Teilen und mitarbeiten“ → „Bearbeiter einladen“: Der Eigentümer gibt die E-Mail-Adresse eines Google-Kontos ein und verschickt danach
   den Link. Eingeladene sehen und ändern alles. „Ausladen“ sperrt weitere Änderungen.
 - Eingeladene öffnen den Link, melden sich an und wählen die angezeigten 9 Dateien einmal in der Dateiauswahl von Google.
 - Auf einem Gerät liegen der eigene und ein geteilter Stammbaum getrennt nebeneinander, gewechselt wird in den „Einstellungen“.

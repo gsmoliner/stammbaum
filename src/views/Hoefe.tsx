@@ -25,8 +25,8 @@ export function Hoefe() {
 
   if (!hoefe.length) {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
-        <h1 className="text-4xl font-semibold">Höfe</h1>
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
+        <h1 className="text-3xl font-semibold sm:text-4xl">Höfe</h1>
         <p className="mt-3 text-lg">
           Hier erscheint jeder Hof, sobald bei einer Person unter „Bearbeiten“ ein Vulgoname steht. Die App zeigt dann, wer den Hof wann hatte.
         </p>
@@ -37,8 +37,8 @@ export function Hoefe() {
   const art = breite >= schrift * 48 ? "breit" : "schmal";
   const rand = art === "breit" ? 12 : 0;
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 lg:py-12 flach:py-4 kompakt:py-5">
-      <h1 className="text-4xl font-semibold">Höfe</h1>
+    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
+      <h1 className="text-3xl font-semibold sm:text-4xl">Höfe</h1>
       <p className="mt-2 text-lg text-muted-foreground">Wer war wann auf welchem Hof? Ein Klick auf ein Band zeigt die Einzelheiten.</p>
       <div className="mt-6 rounded-xl border bg-card p-3 shadow-sm sm:p-6">
         <Farblegende farben={farben} namen={(f) => familienname(hoefe, f)} uebrige={uebrige} />

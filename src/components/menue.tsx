@@ -58,7 +58,7 @@ export function useMenuegruppen(): Menuegruppe[] {
         { ziel: "/film", symbol: <Clapperboard aria-hidden="true" />, name: "Familienfilm" },
         // Gäste sehen von Lebenden keine Geburtsdaten.
         !gast && { ziel: "/geburtstage", symbol: <CalendarDays aria-hidden="true" />, name: "Geburtstagskalender" },
-        eigener && { ziel: "/teilen", symbol: <Share2 aria-hidden="true" />, name: "Familien-Link" },
+        eigener && { ziel: "/zusammen", symbol: <Share2 aria-hidden="true" />, name: "Teilen und mitarbeiten", aktivBei: ["/zusammen", "/teilen", "/bearbeiter"] },
       ],
     },
     {

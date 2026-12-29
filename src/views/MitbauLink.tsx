@@ -30,7 +30,7 @@ export function MitbauLink() {
   const { drive, beispiel } = useStand();
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
-    <div className="linkblatt mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5 print:p-0">
+    <div className="linkblatt mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5 print:p-0">
       <div className="print:hidden">
         <h1 className="text-3xl font-semibold sm:text-4xl">Mitbau-Link</h1>
         <p className="mt-2 text-lg">Für jemanden, dem du vertraust: ganze Zweige samt Fotos eintragen, mit Passwort und ohne Google-Konto. Was kommt, siehst du zuerst durch.</p>
@@ -116,7 +116,7 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
       setzeLink(neu);
       setzePasswort(neu.passwort);
       setzeFrisch(true);
-      return link ? "Der Link zeigt jetzt den neuesten Stand." : "Der Link ist fertig. Schick ihn mit „Link kopieren“ weiter.";
+      return link ? "Der Link zeigt jetzt den neuesten Stand." : "Der Link ist fertig. Schick ihn gleich weiter.";
     });
   const { frage, erlaube } = useVerlassensfrage(link ? veraendert : !!fuer, link ? "Die Änderungen am Link sind noch nicht übernommen. Er zeigt weiter, was er bisher gezeigt hat." : "Der Link ist noch nicht erstellt.",
     link && !kurz && !wartet ? { wort: "Speichern", tu: speichere } : undefined);
@@ -124,7 +124,7 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
   if (lage === "laedt") return <p role="status" className="mt-8 text-muted-foreground">Wird geladen …</p>;
   if (lage === "fremd") return <Kasten titel="Nur der Eigentümer kann teilen"><p>Dieser Stammbaum liegt in einem anderen Google Drive. Bitte frag dort nach einem Mitbau-Link.</p></Kasten>;
   if (lage === "fehler") return <Kasten titel="Google Drive ist gerade nicht erreichbar"><p>Bitte öffne diese Seite später noch einmal.</p></Kasten>;
-  if (lage === "weg") return <Kasten titel="Diesen Mitbau-Link gibt es nicht mehr"><Button asChild variant="outline"><Link to="/teilen">Zum Familien-Link</Link></Button></Kasten>;
+  if (lage === "weg") return <Kasten titel="Diesen Mitbau-Link gibt es nicht mehr"><Button asChild variant="outline"><Link to="/zusammen">Zu „Teilen und mitarbeiten“</Link></Button></Kasten>;
 
   const titel = `${titelVon(baum)}, für ${fuer}`;
   return (
@@ -176,8 +176,9 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
           {link && <Button size="lg" variant="outline" disabled={wartet} onClick={() => setzeAbschalten(true)}><Unlink aria-hidden="true" />Link abschalten</Button>}
         </div>
         {!link && (!fuer || !briefkasten) && <p className="mt-2 text-muted-foreground">{!fuer ? "Schreib zuerst oben, für wen der Link ist." : "Verbinde zuerst den Briefkasten."}</p>}
+        {kurz && <p className="mt-2 text-muted-foreground">Das Passwort braucht mindestens {KUERZESTES} Zeichen.</p>}
         <p role="status" className="mt-3 font-medium">{meldung}</p>
-        {link && frisch && <div className="my-2"><Weitergeben link={link} titel={titel} /></div>}
+        {link && frisch && <div className="my-2"><Weitergeben link={link} /></div>}
         {link && <p className="text-muted-foreground">Zuletzt aktualisiert am {new Date(link.zeit).toLocaleString("de-AT", { dateStyle: "long", timeStyle: "short" })}. Nach Änderungen am Stammbaum geschieht das von selbst.</p>}
       </div>
       <AlertDialog open={abschalten} onOpenChange={setzeAbschalten}>
@@ -194,7 +195,7 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
                 void tu(async () => {
                   await zugang.schalteAb(kennungFuerMitbau(link!.mitbau!.id));
                   erlaube();
-                  void navigiere("/teilen", { replace: true });
+                  void navigiere("/zusammen", { replace: true });
                   return "";
                 })
               }

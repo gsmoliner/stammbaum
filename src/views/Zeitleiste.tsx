@@ -27,7 +27,7 @@ export function Zeitleiste() {
   const ohne = punkte.filter((p) => !p.ereignis.datum?.von);
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <div className="flex flex-wrap items-center gap-4">
         <Bildnis person={person} groesse="mittel" />
         <h1 className="min-w-48 flex-1 text-3xl font-semibold sm:text-4xl">Zeitleiste von {kurzName(person)}</h1>

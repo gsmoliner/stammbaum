@@ -122,7 +122,7 @@ test("Niedriges Fenster, Familie: Partner und Kinder ohne Rollen, drei Knöpfe i
   const main = page.getByRole("main");
   for (const name of [/^F? ?Friedrich Muster/, /Rosa Muster/, /Johanna Modell/]) await expect(main.getByRole("link", { name })).toBeInViewport({ ratio: 1 });
   await expect(main.getByRole("button", { name: "Kind hinzufügen" })).toBeInViewport({ ratio: 1 });
-  const zeilen = await main.getByRole("region", { name: /^Karl/ }).getByText(/^Ganz/).evaluateAll((alle) => alle.map((k) => Math.round(k.getBoundingClientRect().y)));
+  const zeilen = await main.getByRole("region", { name: /^Karl/ }).getByText(/^(Ganz|Personenseite)/).evaluateAll((alle) => alle.map((k) => Math.round(k.getBoundingClientRect().y)));
   expect(zeilen).toHaveLength(3);
   expect(new Set(zeilen).size).toBe(1);
   await pruefeLesbarkeit(page);

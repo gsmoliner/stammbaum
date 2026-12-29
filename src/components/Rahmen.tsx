@@ -120,7 +120,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
   );
 }
 
-const EINSTELLUNGEN = ["/einstellungen", "/anzeige", "/verlauf", "/bearbeiter", "/einlesen", "/zurueckspielen", "/auswertung"];
+const EINSTELLUNGEN = ["/einstellungen", "/anzeige", "/verlauf", "/einlesen", "/zurueckspielen", "/auswertung"];
 
 /** Am PC: Die wichtigsten Punkte stehen oben fest, die Einstellungen unten, dazwischen die Gruppen. */
 function Seitenmenue() {

@@ -47,7 +47,7 @@ test("Ergänzung: bitten, ohne Anmeldung ausfüllen, prüfen, übernehmen", asyn
   await expect(page.getByLabel("Code des Briefkastens")).toHaveAttribute("type", "text");
   await page.getByRole("button", { name: "Verbinden" }).click();
   await expect(page.getByRole("alert")).toContainText("mindestens 20 Zeichen, eingegeben sind 7");
-  await page.getByText("Code vergessen?").click();
+  await page.getByText("Für den Betreuer der App").click();
   await pruefeLesbarkeit(page);
   await page.getByLabel("Code des Briefkastens").fill("falscher-code-0123456789");
   await page.getByRole("button", { name: "Verbinden" }).click();
@@ -158,7 +158,8 @@ test("Ergänzung: zurückziehen, und ohne Briefkasten eine klare Meldung", async
   await oeffneBitte(page);
   await page.getByLabel("Code des Briefkastens").fill(CODE);
   await page.getByRole("button", { name: "Verbinden" }).click();
-  await expect(page.getByRole("alert")).toContainText("noch keinen Briefkasten");
+  await expect(page.getByRole("alert")).toContainText("keinen Briefkasten");
+  await expect(page.getByRole("link", { name: "Die App an der richtigen Adresse öffnen" })).toHaveAttribute("href", /^https:\/\/alois-ahnenbuch\.pages\.dev\/#\/bitten\//);
 
   await kasten.richteEin(context);
   await page.getByRole("button", { name: "Verbinden" }).click();

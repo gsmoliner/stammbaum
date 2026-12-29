@@ -43,7 +43,7 @@ export function Verlauf() {
   const zurueckgenommen = wahl ? verlauf.length - 1 - wahl.stelle : 0;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">{person ? `Änderungen bei ${kurzName(person)}` : "Änderungsverlauf"}</h1>
       <p className="mt-3 text-lg">
         {!passend.length ? "Hier steht, was sich ändert, sobald du etwas bearbeitest."
@@ -125,7 +125,7 @@ function Eintragstext({ eintrag }: { eintrag: VerlaufEintrag }) {
   if (!id || zweite || !baum.personen[id]) return <p className={klasse}>{eintrag.text}</p>;
   return (
     <p>
-      <Link to={`/person/${id}`} className={`${klasse} flex min-h-11 items-center underline-offset-4 hover:underline`}>{eintrag.text}</Link>
+      <Link to={`/person/${id}`} className={`${klasse} flex min-h-11 items-center text-primary underline decoration-1 underline-offset-4`}>{eintrag.text}</Link>
     </p>
   );
 }

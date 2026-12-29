@@ -120,6 +120,7 @@ const SEITEN: [muster: string, name: string][] = [
   ["/anzeige", "Anzeige"],
   ["/mehr", "Mehr"],
   ["/luecken", "Lücken und Fehler"],
+  ["/zusammen", "Teilen und mitarbeiten"],
   ["/teilen/:id?", "Familien-Link"],
   ["/teilen/mitbau/:id", "Mitbau-Link"],
   ["/mitbau/:id", "Neues vom Mitbauen"],
@@ -129,7 +130,7 @@ const SEITEN: [muster: string, name: string][] = [
   ["/ergaenzungen/:geheim", "Antwort prüfen"],
   ["/funde", "Funde aus der Recherche"],
   ["/funde/:gruppe", "Funde zu einer Person"],
-  ["/vorlesen/:id", "Eintrag vorlesen lassen"],
+  ["/vorlesen/:id", "Handschrift entziffern lassen"],
   ["/verlauf", "Änderungsverlauf"],
   ["/vulgonamen", "Vulgonamen"],
   ["/hoefe", "Höfe"],
@@ -222,7 +223,8 @@ class Zaehler {
 }
 
 /** Ältere Aufzeichnungen nennen die Seite noch anders; sonst stünde sie in der Auswertung zweimal da. */
-const heutigerName = (e: Ereignis): Ereignis => (e.a === "seite" && e.w === "Personenkarte" ? { ...e, w: "Personenseite" } : e);
+const UMBENANNT: Record<string, string> = { Personenkarte: "Personenseite", "Eintrag vorlesen lassen": "Handschrift entziffern lassen" };
+const heutigerName = (e: Ereignis): Ereignis => (e.a === "seite" && UMBENANNT[e.w] ? { ...e, w: UMBENANNT[e.w]! } : e);
 
 export function werteAus(tage: Tag[]): Auswertung {
   const [seiten, knoepfe, gleichZurueck, leer, fehler, zeit, wege, fertig, abbruch] = Array.from({ length: 9 }, () => new Zaehler()) as [Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler, Zaehler];

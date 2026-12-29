@@ -6,6 +6,7 @@ import { uebernimmAnmeldung } from "@/drive/anmeldung";
 import "@/index.css";
 import { richteAnzeigeEin } from "@/lib/anzeige";
 import { zaehleDoppelklickEinmal } from "@/lib/doppelklick";
+import { Fehlerseite } from "@/views/Fehlerseite";
 
 richteAnzeigeEin();
 zaehleDoppelklickEinmal();
@@ -17,7 +18,7 @@ const ordner = pathname.replace(/[^/]+$/, "");
 if (ordner !== pathname) window.history.replaceState(null, "", `${ordner}${search}${hash}`);
 
 // Daten-Router statt <HashRouter>: Nur damit lässt sich das Verlassen eines ungespeicherten Formulars aufhalten.
-const router = createHashRouter([{ path: "*", element: <App /> }]);
+const router = createHashRouter([{ path: "*", element: <App />, errorElement: <Fehlerseite /> }]);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

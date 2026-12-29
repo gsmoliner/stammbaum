@@ -1,11 +1,11 @@
-import { Copy, KeyRound, Printer, RefreshCw, Share2, Unlink, UserPlus } from "lucide-react";
+import { KeyRound, Printer, RefreshCw, Share2, Unlink } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router";
-import { PersonenSuche } from "@/components/PersonenSuche";
+import { useParams } from "react-router";
 import { GeaenderteWahl, Geschichtenwahl } from "@/components/Geschichtenwahl";
 import { BriefkastenCode } from "@/components/BriefkastenCode";
 import { Kasten } from "@/components/Kasten";
 import { Lebendewahl } from "@/components/Lebendewahl";
+import { NachrichtTeilen } from "@/components/NachrichtTeilen";
 import { QrBild } from "@/components/QrBild";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -16,12 +16,10 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { geaenderteGeschichten, type Familienlink } from "@/drive/familienlink";
 import { hakeAb } from "@/lib/ersteschritte";
-import { cn } from "@/lib/utils";
 import { passwortVorschlag } from "@/lib/passwort";
 import { useVerlassensfrage } from "@/lib/verlassen-frage";
 import { kurzName, lebtVielleicht } from "@/model/abfragen";
 import { stufeFuer, zeigtGeburtstage, type Lebende } from "@/model/auszug";
-import type { Mitbauer } from "@/model/mitbau";
 import { hindernisFuerGaeste } from "@/model/dokumente";
 import { bitteLesen } from "@/model/lesevorsicht";
 import { titelVon } from "@/model/titel";
@@ -41,7 +39,7 @@ export function FamilienLink() {
   const person = id ? baum.personen[id] : undefined;
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
-    <div className="linkblatt mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 print:p-0">
+    <div className="linkblatt mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5 print:p-0">
       <div className="print:hidden">
         <h1 className="text-3xl font-semibold sm:text-4xl">{id ? `Zweig ${person ? kurzName(person) : "einer gelöschten Person"} teilen` : "Familien-Link"}</h1>
         <p className="mt-2 text-lg">
@@ -191,8 +189,6 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
           </Kasten>
         ) : (<>
         <GeaenderteWahl personen={geaenderte} bisher={link?.texte ?? {}} vorsicht={vorsicht} frei={bestaetigt} onFrei={setzeBestaetigt} />
-        {!zweigId && <Zweige alle={zugang.alle} />}
-        {!zweigId && <Mitbauende alle={zugang.alle} />}
         {zweigId && (
           <Kasten titel="Wer gezeigt wird">
             <div className="flex min-h-11 items-center gap-3">
@@ -243,8 +239,9 @@ function Verwaltung({ link: zugang, zweigId }: { link: DriveZugang["familienlink
           </Button>}
           {link && <Button size="lg" variant="outline" disabled={wartet} onClick={() => setzeAbschalten(true)}><Unlink aria-hidden="true" />Link abschalten</Button>}
         </div>
+        {!fehlt && kurz && <p className="mt-2 text-muted-foreground">Das Passwort braucht mindestens {KUERZESTES} Zeichen.</p>}
         <p role="status" className="mt-3 font-medium">{meldung}</p>
-        {link && frisch && <div className="my-2"><Weitergeben link={link} titel={titel} /></div>}
+        {link && frisch && <div className="my-2"><Weitergeben link={link} /></div>}
         {link && <p className="text-muted-foreground">Zuletzt aktualisiert am {new Date(link.zeit).toLocaleString("de-AT", { dateStyle: "long", timeStyle: "short" })}. Nach Änderungen am Stammbaum geschieht das von selbst, etwa 5 Minuten nach der letzten. Was andere ändern, kommt dazu, sobald bei dir die App offen ist. Geänderte Lebensgeschichten zeigt der Link erst, wenn du sie hier neu freigibst.</p>}
       </div>
       <AlertDialog open={abschalten} onOpenChange={setzeAbschalten}>
@@ -285,7 +282,7 @@ export function Teilen({ link, titel }: { link: Familienlink; titel: string }) {
       <p className="font-mono text-base break-all select-all">{adresse}</p>
       <p className="mt-10 hidden text-xl print:block">Passwort: ______________________________</p>
       <div className="mt-4 print:hidden">
-        <Weitergeben link={link} titel={titel} className="justify-center">
+        <Weitergeben link={link} className="justify-center">
           <Button variant="outline" onClick={() => window.print()}><Printer aria-hidden="true" />Blatt drucken</Button>
         </Weitergeben>
       </div>
@@ -293,81 +290,15 @@ export function Teilen({ link, titel }: { link: Familienlink; titel: string }) {
   );
 }
 
-export function Weitergeben({ link, titel, className, children }: { link: Familienlink; titel: string; className?: string; children?: ReactNode }) {
-  const adresse = adresseVon(link);
-  const [kopiert, setzeKopiert] = useState("");
-  const kopiere = async () => {
-    try {
-      await navigator.clipboard.writeText(adresse);
-      setzeKopiert("Kopiert. Du kannst den Link jetzt in eine Nachricht einfügen.");
-    } catch {
-      setzeKopiert(`Kopieren geht hier nicht. Bitte markiere die Adresse: ${adresse}`);
-    }
-  };
+export function Weitergeben({ link, className, children }: { link: Familienlink; className?: string; children?: ReactNode }) {
   return (
-    <>
-      <div className={cn("flex flex-wrap gap-2", className)}>
-        <Button onClick={() => void kopiere()}><Copy aria-hidden="true" />Link kopieren</Button>
-        {"share" in navigator && (
-          <Button variant="outline" onClick={() => void navigator.share({ title: titel, text: `${titel}${link.mitbau ? " zum Mitbauen" : " zum Ansehen"}. Das Passwort sage ich dir extra.`, url: adresse }).catch(() => {})}>
-            <Share2 aria-hidden="true" />Verschicken
-          </Button>
-        )}
-        {children}
-      </div>
-      <p role="status" className="mt-1 wrap-anywhere">{kopiert}</p>
-    </>
-  );
-}
-
-/** Bestehende Mitbau-Links und der Weg zu einem neuen. */
-function Mitbauende({ alle }: { alle: DriveZugang["familienlink"]["alle"] }) {
-  const [liste, setzeListe] = useState<Mitbauer[]>([]);
-  const [laden] = useState(() => alle);
-  useEffect(() => {
-    laden().then((links) => setzeListe(links.flatMap((l) => l.mitbau ?? []))).catch(() => {});
-  }, [laden]);
-  return (
-    <Kasten titel="Mitbau-Link für Vertraute">
-      <p>Für jemanden, dem du vertraust, etwa Bruder oder Schwester: ganze Zweige samt Fotos eintragen, ohne Google-Konto. In den Stammbaum kommt alles erst, wenn du es durchgesehen hast.</p>
-      <ul className="mt-2">
-        {liste.map(({ id, name }) => (
-          <li key={id}><Link to={`/teilen/mitbau/${id}`} className="flex min-h-11 items-center text-primary underline underline-offset-4">Mitbau-Link für {name}</Link></li>
-        ))}
-      </ul>
-      <Button asChild variant="outline" className="mt-2"><Link to="/teilen/mitbau/neu"><UserPlus aria-hidden="true" />Neuer Mitbau-Link</Link></Button>
-    </Kasten>
-  );
-}
-
-/** Bestehende Zweig-Links und der Weg zu einem neuen. */
-function Zweige({ alle }: { alle: DriveZugang["familienlink"]["alle"] }) {
-  const { baum } = useStand();
-  const navigiere = useNavigate();
-  const [ids, setzeIds] = useState<string[]>([]);
-  const [laden] = useState(() => alle);
-  useEffect(() => {
-    // Ohne die Liste geht alles andere weiter; jeder Zweig ist auch über seine Person erreichbar.
-    laden().then((links) => setzeIds(links.flatMap((l) => l.zweig?.personId ?? []))).catch(() => {});
-  }, [laden]);
-  return (
-    <Kasten titel="Nur einen Zweig teilen">
-      <p className="mb-3">Such eine Person. Ihr eigener Link zeigt nur sie und ihre Nachkommen, mit eigenem Passwort.</p>
-      <PersonenSuche onWahl={(p) => void navigiere(`/teilen/${p.id}`)} platzhalter="Zweig ab …" />
-      {ids.length > 0 && (
-        <>
-          <h3 className="mt-4 font-semibold">Schon geteilt</h3>
-          <ul>
-            {ids.map((id) => (
-              <li key={id}>
-                <Link to={`/teilen/${id}`} className="flex min-h-11 items-center text-primary underline underline-offset-4">
-                  {baum.personen[id] ? kurzName(baum.personen[id]) : "Gelöschte Person"}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </Kasten>
+    <NachrichtTeilen
+      adresse={adresseVon(link)}
+      text={link.mitbau ? "Hier kannst du an unserem Stammbaum mitbauen. Das Passwort sage ich dir extra." : "Hier ist unser Stammbaum zum Ansehen. Das Passwort sage ich dir extra."}
+      ohneAdresse
+      className={className}
+    >
+      {children}
+    </NachrichtTeilen>
   );
 }

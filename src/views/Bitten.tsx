@@ -21,7 +21,7 @@ export function Bitten() {
   if (!person) return <NichtGefunden />;
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">Um Ergänzung bitten</h1>
       <p className="mt-2 text-lg">Zu <Link to={`/person/${id}`} className="font-medium text-primary underline underline-offset-4">{vollerName(person)}</Link>. Wer den Link bekommt, trägt fehlende Angaben selbst ein. In den Stammbaum kommt nur, was du danach übernimmst.</p>
       {drive && verbunden ? (
@@ -81,7 +81,7 @@ function Formular({ person, zugang }: { person: Person; zugang: DriveZugang["erg
       const grund = e instanceof BriefkastenFehler ? e.grund : "netz";
       // Der Code wurde bei Cloudflare geändert: noch einmal fragen.
       if (grund === "code") setzeStand({ ...stand, code: undefined });
-      else setzeFehler(grund === "fehlt" ? "An dieser Adresse gibt es keinen Briefkasten. Bitte öffne die App an der neuen Adresse." : "Das hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.");
+      else setzeFehler(grund === "fehlt" ? "An dieser Adresse gibt es keinen Briefkasten. Bitte öffne die App unter alois-ahnenbuch.pages.dev." : "Das hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.");
     }
     setzeWartet(false);
   };

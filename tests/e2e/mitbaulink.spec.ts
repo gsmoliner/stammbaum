@@ -28,6 +28,9 @@ test("Mitbau-Link: ganzer Zweig mit Foto, nichts kommt ohne Abnicken hinein, GeÃ
   await expect(schalter).toBeChecked();
   await schalter.scrollIntoViewIfNeeded();
   await bild(page, "1-familien-link");
+  await page.goto("./#/zusammen");
+  await pruefeLesbarkeit(page);
+  await bild(page, "0-teilen", true);
   await page.getByRole("link", { name: "Neuer Mitbau-Link" }).click();
   await expect(page.getByRole("button", { name: "Link erstellen" })).toBeDisabled();
   await page.getByLabel("Name", { exact: true }).fill("Martin");
@@ -172,7 +175,7 @@ test("Mitbau-Link: ganzer Zweig mit Foto, nichts kommt ohne Abnicken hinein, GeÃ
   await expect(page.getByText(/^Von Martin Ã¼bernommen: 2 Personen, 1 Foto/).filter({ visible: true }).first()).toBeVisible();
 
   // Ãœbernommenes ist beim Mitbauenden nicht mehr gestrichelt, und er baut an derselben Person weiter.
-  await page.goto("./#/teilen");
+  await page.goto("./#/zusammen");
   await page.getByRole("link", { name: "Mitbau-Link fÃ¼r Martin" }).click();
   await page.getByRole("button", { name: "Jetzt aktualisieren" }).click();
   await expect(page.getByText("Der Link zeigt jetzt den neuesten Stand.")).toBeVisible({ timeout: 15_000 });
@@ -194,11 +197,11 @@ test("Mitbau-Link: ganzer Zweig mit Foto, nichts kommt ohne Abnicken hinein, GeÃ
   await expect(page.getByText("Neu von Martin:")).toHaveCount(0, { timeout: 20_000 });
 
   // Einzeln abschalten.
-  await page.goto("./#/teilen");
+  await page.goto("./#/zusammen");
   await page.getByRole("link", { name: "Mitbau-Link fÃ¼r Martin" }).click();
   await page.getByRole("button", { name: "Link abschalten" }).click();
   await page.getByRole("button", { name: "Abschalten", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Mitbau-Link fÃ¼r Vertraute" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Teilen und mitarbeiten" })).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => google.finde(/^mitbau-link/).length).toBe(0);
   await gast.reload();
   await expect(gast.getByRole("alert")).toContainText("gilt nicht mehr", { timeout: 15_000 });
