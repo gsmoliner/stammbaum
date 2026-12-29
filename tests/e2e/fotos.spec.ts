@@ -216,3 +216,46 @@ test("Fotowand: ein Klick zeigt das Bild groß, von dort geht es zur Person", as
   await page.getByRole("dialog").getByRole("link", { name: /Johann Muster/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Johann Muster" })).toBeVisible();
 });
+
+test("Fehlt zu einem Foto das Bild, lässt sich der Eintrag löschen, oder es geht zu „Fotos hinzufügen“", async ({ page }) => {
+  const ged = readFileSync("tests/fixtures/familie-muster.ged", "utf8").replace(/(1 NAME Friedrich \/Muster\/\r?\n)/, "$11 OBJE\n2 FORM jpg\n2 FILE C:\\Bilder\\Fritz am Hof.jpg\n");
+  await page.goto("./");
+  await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+  await page.getByLabel("Datei").setInputFiles({ name: "muster.ged", mimeType: "text/plain", buffer: Buffer.from(ged) });
+  await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await page.goto("./#/personen");
+  await page.getByRole("main").getByRole("link", { name: /Friedrich Muster/ }).click();
+  const fehlt = page.getByRole("button", { name: "Fehlendes Bild Fritz am Hof.jpg" });
+  const seite = page.url();
+  await fehlt.click();
+  const fenster = page.getByRole("dialog");
+  await pruefeLesbarkeit(page);
+  if (process.env.BILDER) await page.screenshot({ path: `${process.env.BILDER}/${test.info().project.name}-1-foto-fehlt.png` });
+  await fenster.getByRole("button", { name: "Fotos hinzufügen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Fotos hinzufügen" })).toBeVisible();
+  await page.goto(seite);
+  await fehlt.click();
+  await fenster.getByRole("button", { name: "Foto löschen" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("Ein Bild dazu gibt es auf diesem Gerät nicht.");
+  await page.getByRole("button", { name: "Löschen", exact: true }).click();
+  await expect(fehlt).toBeHidden();
+  await page.getByRole("button", { name: "Rückgängig" }).first().click();
+  await expect(fehlt).toBeVisible();
+});
+
+test("Fotos lassen sich überall auf der Seite ablegen, auch im halben Fenster", async ({ page, isMobile }) => {
+  await page.addInitScript(() => sessionStorage.setItem("beispiel", "1"));
+  if (!isMobile) await page.setViewportSize({ width: 720, height: 850 });
+  await page.goto("./#/fotos");
+  await expect(page.getByText("oder aus dem Ordner hierher ziehen")).toBeVisible({ visible: !isMobile });
+  await pruefeLesbarkeit(page);
+  if (process.env.BILDER) await page.screenshot({ path: `${process.env.BILDER}/${test.info().project.name}-2-fotos.png` });
+  const { buffer } = await bild(page, "IMG_1.jpg", "#7a5", 300, 200);
+  const angenommen = await page.getByRole("heading", { level: 1 }).evaluate((ziel, daten) => {
+    const paket = new DataTransfer();
+    paket.items.add(new File([Uint8Array.from(atob(daten), (z) => z.charCodeAt(0))], "IMG_1.jpg", { type: "image/jpeg" }));
+    return ["dragover", "drop"].map((art) => !ziel.dispatchEvent(new DragEvent(art, { bubbles: true, cancelable: true, dataTransfer: paket })));
+  }, buffer.toString("base64"));
+  expect(angenommen).toEqual([true, true]);
+  await expect(page.getByText("0 von 1 Fotos sind zugeordnet.")).toBeVisible();
+});

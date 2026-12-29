@@ -123,7 +123,7 @@ function Nochmal({ fund, onAendere }: Pick<Props, "fund" | "onAendere">) {
 }
 
 /** Was eingetragen würde, Belege und die drei Knöpfe; auch im Fenster an der Lücke im Stammbaum. */
-export function Entscheiden({ fund, stand, onAendere, zurueckgestellt }: Omit<Props, "lage"> & { zurueckgestellt?: boolean }) {
+export function Entscheiden({ fund, stand, onAendere, zurueckgestellt, fest }: Omit<Props, "lage"> & { zurueckgestellt?: boolean; /** Im Fenster: Die Knöpfe bleiben beim Rollen unten stehen. */ fest?: boolean }) {
   const { baum, aendere, urheber } = useStand();
   const id = useId();
   const { ziele, aehnliche, besetzt } = useMemo(() => zieleVon(baum, stand, fund), [baum, stand, fund]);
@@ -228,7 +228,7 @@ export function Entscheiden({ fund, stand, onAendere, zurueckgestellt }: Omit<Pr
           <Link to={`/person/${bezug.id}`} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">{kurzName(bezug)}</Link>.
         </p>
       )}
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div data-entscheiden="" className={cn("mt-5 flex flex-wrap gap-3", fest && "sticky -bottom-6 z-10 -mx-6 border-t bg-background px-6 py-3 [@media(height<30rem)]:static")}>
         <Button size="lg" disabled={arbeitet || !ziel} aria-describedby={fund.nurHinweis ? `${id}-hinweis` : undefined} onClick={uebernimm}>
           <Check aria-hidden="true" />{fund.nurHinweis ? "Link merken" : "Übernehmen"}
         </Button>

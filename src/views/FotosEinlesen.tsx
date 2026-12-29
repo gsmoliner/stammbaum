@@ -1,5 +1,5 @@
 import { Check, ImagePlus } from "lucide-react";
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { SuchDialog } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
@@ -92,25 +92,30 @@ export function FotosEinlesen() {
     void navigiere("/");
   };
 
-  const ziehe = (e: DragEvent, an: boolean) => {
-    e.preventDefault();
-    setzeUeber(an);
-  };
+  // Auf der ganzen Seite: Neben dem Feld losgelassen, öffnete der Browser sonst das Bild statt der App.
+  const abgelegt = useRef(lies);
+  useEffect(() => void (abgelegt.current = lies));
+  useEffect(() => {
+    const ende = new AbortController();
+    const hoere = (art: "dragenter" | "dragover" | "dragleave" | "drop", tu: (e: DragEvent) => void) =>
+      window.addEventListener(art, (e) => { if (e.dataTransfer?.types.includes("Files")) tu(e); }, { signal: ende.signal });
+    const zeige = (e: DragEvent) => { e.preventDefault(); setzeUeber(true); };
+    hoere("dragenter", zeige);
+    hoere("dragover", zeige);
+    // Ohne `relatedTarget` hat die Maus das Fenster verlassen, sonst nur ein Element darin.
+    hoere("dragleave", (e) => { if (!e.relatedTarget) setzeUeber(false); });
+    hoere("drop", (e) => { e.preventDefault(); setzeUeber(false); void abgelegt.current([...e.dataTransfer!.files]); });
+    return () => ende.abort();
+  }, []);
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Fotos hinzufügen</h1>
       <p className="mt-3 text-lg">
-        Wähle alle Fotos auf einmal aus. Du siehst zuerst, zu wem sie gehören, übernommen wird noch nichts.
+        Wähle alle Fotos auf einmal aus. Du siehst zuerst, zu wem sie gehören, übernommen wird noch nichts. Wie die Dateien
+        heißen, ist egal: Wen die App nicht erkennt, wählst du danach selbst aus.
       </p>
       <label
-        onDragEnter={(e) => ziehe(e, true)}
-        onDragOver={(e) => ziehe(e, true)}
-        onDragLeave={(e) => ziehe(e, false)}
-        onDrop={(e) => {
-          ziehe(e, false);
-          void lies([...e.dataTransfer.files]);
-        }}
         className={cn(
           "mt-6 flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-input bg-card p-4 text-center hover:bg-accent has-focus-visible:ring-[3px] has-focus-visible:ring-ring",
           ueber && "border-primary bg-accent",
@@ -118,7 +123,7 @@ export function FotosEinlesen() {
       >
         <ImagePlus aria-hidden="true" className="size-8" />
         <span className="font-medium">Fotos auswählen</span>
-        <span className="text-muted-foreground max-lg:hidden">oder aus dem Ordner hierher ziehen</span>
+        <span className="text-muted-foreground pointer-coarse:hidden">oder aus dem Ordner hierher ziehen</span>
         <input
           type="file"
           accept="image/*"

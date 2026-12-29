@@ -56,7 +56,10 @@ test("Vorschläge stehen dort, wo die Eltern fehlen: im Baum, in der Familie und
   await expect(fenster.getByText("Taufdatum des Sohnes stimmt auf den Tag")).toBeVisible();
   await pruefeLesbarkeit(page);
   await page.screenshot({ path: info.outputPath("fenster.png") });
-  await fenster.getByRole("button", { name: "Selbst eintragen" }).click();
+  if (process.env.BILDER) await page.screenshot({ path: `${process.env.BILDER}/${info.project.name}-4-vorschlag.png` });
+  // Ohne Rollen zu sehen, auch wenn darunter noch viel steht.
+  await expect(fenster.getByRole("button", { name: "Übernehmen" })).toBeInViewport({ ratio: 1 });
+  await fenster.getByRole("button", { name: "Andere Person eintragen" }).click();
   await expect(fenster.getByLabel("Vorname")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(fenster).toBeHidden();

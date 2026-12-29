@@ -1,5 +1,6 @@
-import { Star, Trash2 } from "lucide-react";
+import { ImagePlus, Star, Trash2 } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
 import { DatumFeld } from "@/components/DatumFeld";
 import { PersonenZuordnung } from "@/components/PersonenZuordnung";
 import {
@@ -18,6 +19,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { kurzName } from "@/model/abfragen";
+import { useFensterschutz } from "@/lib/fensterschutz";
 import { leseDatum, zeigeDatum } from "@/model/datum";
 import { aendereFoto, hoefeAuf, loescheFoto, personenAuf } from "@/model/fotos";
 import { useFoto, useStand } from "@/stand/kontext";
@@ -50,6 +52,13 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
     onZu();
   };
 
+  const loeschknopf = (
+    <Button type="button" size={bearbeiten ? "lg" : undefined} variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setzeLoeschen(true)}>
+      <Trash2 aria-hidden="true" />
+      Foto löschen
+    </Button>
+  );
+
   return (
     <Dialog open onOpenChange={(offen) => !offen && onZu()}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-4xl">
@@ -60,18 +69,17 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
         {adresse ? (
           <img src={adresse} alt={name} className="mx-auto max-h-[62dvh] rounded-lg object-contain" />
         ) : (
-          <p>
-            Von diesem Foto ist nur der Name „{medium.dateiname}“ bekannt. Füge die Bilddatei im Menü unter „Fotos
-            hinzufügen“ dazu.
-          </p>
+          <div>
+            <p>
+              Von diesem Foto ist nur der Name „{medium.dateiname}“ bekannt.{!gast && " Hast du die Bilddatei, dann füge sie hinzu. Sonst kannst du den Eintrag löschen."}
+            </p>
+            {!gast && <ZuDenFotos onZu={onZu} />}
+          </div>
         )}
         {gast ? null : !bearbeiten ? (
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setzeBearbeiten(true)}>Titel, Datum, Personen</Button>
-            <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setzeLoeschen(true)}>
-              <Trash2 aria-hidden="true" />
-              Foto löschen
-            </Button>
+            {loeschknopf}
           </div>
         ) : (
           <form onSubmit={speichere} noValidate data-geaendert={geaendert ? "" : undefined} className="grid gap-5">
@@ -96,7 +104,7 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
                 )}
               />
             </section>
-            <FensterKnoepfe wort="Speichern" onAbbrechen={onZu} />
+            <FensterKnoepfe wort="Speichern" onAbbrechen={onZu}>{loeschknopf}</FensterKnoepfe>
           </form>
         )}
         <AlertDialog open={loeschen} onOpenChange={setzeLoeschen}>
@@ -104,7 +112,9 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
             <AlertDialogHeader>
               <AlertDialogTitle>Foto löschen?</AlertDialogTitle>
               <AlertDialogDescription>
-                Es kommt für 30 Tage in den Papierkorb. Das Original im Google-Drive-Ordner „Fotos“ bleibt erhalten.
+                {adresse
+                  ? "Es kommt für 30 Tage in den Papierkorb. Das Original im Google-Drive-Ordner „Fotos“ bleibt erhalten."
+                  : "Der Eintrag kommt für 30 Tage in den Papierkorb. Ein Bild dazu gibt es auf diesem Gerät nicht."}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -123,5 +133,17 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
         </AlertDialog>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Eigener Baustein, weil nur innerhalb des Fensters nachgefragt wird, ob Eingetipptes verworfen werden darf. */
+function ZuDenFotos({ onZu }: { onZu: () => void }) {
+  const schuetze = useFensterschutz();
+  const navigiere = useNavigate();
+  return (
+    <Button type="button" variant="outline" className="mt-3" onClick={() => schuetze(() => { onZu(); void navigiere("/fotos"); })}>
+      <ImagePlus aria-hidden="true" />
+      Fotos hinzufügen
+    </Button>
   );
 }

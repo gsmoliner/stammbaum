@@ -1,5 +1,5 @@
 import { ZoomIn, ZoomOut } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { FELDFARBEN, FELDZEILE } from "@/lib/lesebild";
 import { cn } from "@/lib/utils";
@@ -26,6 +26,9 @@ interface Props {
 export function Lesefoto({ adresse, felder, auswahl, onAuswahl, className }: Props) {
   const rahmen = useRef<HTMLDivElement>(null);
   const [gross, setzeGross] = useState(false);
+  /** Wohin getippt wurde, als Anteil am Bild; dort wird vergrößert. */
+  const [ziel, setzeZiel] = useState<{ x: number; y: number }>();
+  const gedrueckt = useRef({ x: 0, y: 0 });
   const flaechen = auswahl === undefined ? undefined : felder[auswahl]?.flaechen;
   const links = flaechen && Math.min(...flaechen.map((f) => f[0]));
   const rechts = flaechen && Math.max(...flaechen.map((f) => f[2]));
@@ -43,16 +46,33 @@ export function Lesefoto({ adresse, felder, auswahl, onAuswahl, className }: Pro
       top: Math.min(((oben + unten) / 2000) * r.scrollHeight - r.clientHeight / 2, (oben / 1000) * r.scrollHeight - 12),
     });
   }, [links, rechts, oben, unten, lupe]);
+  useEffect(() => {
+    const r = rahmen.current;
+    if (r && gross && ziel) r.scrollTo({ left: ziel.x * r.scrollWidth - r.clientWidth / 2, top: ziel.y * r.scrollHeight - r.clientHeight / 2 });
+  }, [gross, ziel]);
+
+  const schalte = (an: boolean, wo?: { x: number; y: number }) => {
+    onAuswahl(undefined);
+    setzeZiel(wo);
+    setzeGross(an);
+  };
+  const tippe = (e: MouseEvent<HTMLDivElement>) => {
+    // Wer mit der Maus zieht, will verschieben oder markieren.
+    if (Math.hypot(e.clientX - gedrueckt.current.x, e.clientY - gedrueckt.current.y) > 6) return;
+    const bild = e.currentTarget.getBoundingClientRect();
+    schalte(lupe === 1, { x: (e.clientX - bild.left) / bild.width, y: (e.clientY - bild.top) / bild.height });
+  };
 
   return (
     <div className={className}>
       <div ref={rahmen} className="max-h-[35dvh] overflow-auto rounded-lg bg-muted motion-safe:scroll-smooth sm:max-h-[45dvh] lg:max-h-[calc(100dvh-13rem)]" tabIndex={0} role="group" aria-label="Foto des Eintrags, verschiebbar">
-        <div className="relative" style={{ width: `${lupe * 100}%` }}>
+        {/* Nur für Maus und Finger; mit der Tastatur geht es über den Knopf darunter. */}
+        <div data-bildflaeche="" className={cn("relative", lupe === 1 ? "cursor-zoom-in" : "cursor-zoom-out")} style={{ width: `${lupe * 100}%` }} onPointerDown={(e) => void (gedrueckt.current = { x: e.clientX, y: e.clientY })} onClick={tippe}>
           <img src={adresse} alt="Foto des Eintrags" className="w-full max-w-none" />
           {/* Nur für Maus und Finger, mit der Tastatur geht es über die Liste daneben. */}
           <svg aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="none" className="absolute inset-0 size-full">
             {felder.map((f, i) => (
-              <g key={i} data-feld={i + 1} onClick={() => onAuswahl(i)} className="cursor-pointer" fill={FELDFARBEN[f.art]} stroke={FELDFARBEN[f.art]} strokeWidth={auswahl === i ? 5 : 2} opacity={auswahl === undefined || auswahl === i ? 1 : 0.35}>
+              <g key={i} data-feld={i + 1} onClick={(e) => { e.stopPropagation(); onAuswahl(i); }} className="cursor-pointer" fill={FELDFARBEN[f.art]} stroke={FELDFARBEN[f.art]} strokeWidth={auswahl === i ? 5 : 2} opacity={auswahl === undefined || auswahl === i ? 1 : 0.35}>
                 {f.flaechen.map(([l, o, r, u], j) => <rect key={j} x={l} y={o} width={r - l} height={u - o} fillOpacity={auswahl === i ? 0.08 : 0.16} vectorEffect="non-scaling-stroke" />)}
               </g>
             ))}
@@ -67,7 +87,7 @@ export function Lesefoto({ adresse, felder, auswahl, onAuswahl, className }: Pro
           })}
         </div>
       </div>
-      <Button variant="outline" className="mt-2" aria-pressed={gross} onClick={() => { onAuswahl(undefined); setzeGross(!gross); }}>{gross ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}{gross ? "Verkleinern" : "Vergrößern"}</Button>
+      <Button variant="outline" className="mt-2" aria-pressed={gross} onClick={() => schalte(!gross)}>{gross ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}{gross ? "Verkleinern" : "Vergrößern"}</Button>
     </div>
   );
 }
