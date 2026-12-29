@@ -7,7 +7,17 @@ export interface Menueeintrag {
   ziel: string;
   symbol: ReactNode;
   name: string;
+  /** Unterseiten, die zu diesem Punkt gehören, auch wenn ihre Adresse anders heißt. */
+  aktivBei?: readonly string[];
 }
+
+/** Dasselbe für die festen Punkte. Jede neue Seite, die nicht im Menü steht, hier oder unten bei ihrem Punkt eintragen. */
+export const START = ["/", "/anfang"];
+export const BAUM = ["/baum", "/poster"];
+export const PERSONEN = ["/personen", "/person", "/aelteste", "/vorlesen", "/vorschlagen"];
+
+export const gehoertZu = (pathname: string, anfaenge: readonly string[]) =>
+  anfaenge.some((anfang) => pathname === anfang || (anfang !== "/" && pathname.startsWith(`${anfang}/`)));
 
 export interface Menuegruppe {
   titel: string;
@@ -31,9 +41,9 @@ export function useMenuegruppen(): Menuegruppe[] {
         { ziel: "/verwandt", symbol: <Waypoints aria-hidden="true" />, name: "Wie verwandt?" },
         { ziel: "/faecher", symbol: <Fan aria-hidden="true" />, name: "Schaubilder" },
         { ziel: "/zeitleiste", symbol: <ChartGantt aria-hidden="true" />, name: "Zeitleiste" },
-        { ziel: "/karte", symbol: <MapPinned aria-hidden="true" />, name: "Karte der Orte" },
+        { ziel: "/karte", symbol: <MapPinned aria-hidden="true" />, name: "Karte der Orte", aktivBei: ["/karte", "/orte"] },
         // Gäste sehen keine Höfe: Dort können Angaben über Besitz und Lebende stehen.
-        !gast && { ziel: "/hoefe", symbol: <House aria-hidden="true" />, name: "Höfe" },
+        !gast && { ziel: "/hoefe", symbol: <House aria-hidden="true" />, name: "Höfe", aktivBei: ["/hoefe", "/hof", "/vulgonamen"] },
         { ziel: "/kette", symbol: <Handshake aria-hidden="true" />, name: "Händedruck-Kette" },
       ],
     },
@@ -59,7 +69,7 @@ export function useMenuegruppen(): Menuegruppe[] {
         !gast && { ziel: "/fotos", symbol: <ImagePlus aria-hidden="true" />, name: "Fotos hinzufügen" },
         !gast && { ziel: "/luecken", symbol: <SearchCheck aria-hidden="true" />, name: "Lücken und Fehler" },
         !gast && hinweise.length > 0 && { ziel: "/pruefliste", symbol: <ListChecks aria-hidden="true" />, name: `Prüfliste (${hinweise.length})` },
-        eigener && !!drive && { ziel: "/ergaenzungen", symbol: <Inbox aria-hidden="true" />, name: `Ergänzungen${neue > 0 ? ` (${neue} neu)` : ""}` },
+        eigener && !!drive && { ziel: "/ergaenzungen", symbol: <Inbox aria-hidden="true" />, name: `Ergänzungen${neue > 0 ? ` (${neue} neu)` : ""}`, aktivBei: ["/ergaenzungen", "/funde", "/mitbau", "/bitten"] },
       ],
     },
   ];

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { ereignis } from "@/model/abfragen";
-import { kannLeben, liesLebensdatum, mitLebensdatum, setzeLebensdatum, verliertAngaben, type Lebensart, type Lebensdatum } from "@/model/lebensdaten";
+import { kannLeben, liesLebensdatum, mitLebensdatum, nurBegraebnis, verliertAngaben, type Lebensart, type Lebensdatum } from "@/model/lebensdaten";
 import type { Ereignis, Person } from "@/model/typen";
 import { baum } from "./muster";
 
@@ -10,7 +10,6 @@ const aendere = (person: Person, art: Lebensart, neu: Partial<Lebensdatum>) => {
   const anfang = liesLebensdatum(person, art);
   return mitLebensdatum(person, art, anfang, { ...anfang, ...neu });
 };
-const URHEBER = { von: "Test", zeit: "2026-12-28T20:00:00Z" };
 
 test("Geburt: Datum und Ort ändern, alles andere am Ereignis bleibt", () => {
   const person = mit([{ id: "g", art: "geburt", zeit: "04:00", notiz: "zu Hause", ort: "Musterdorf" }]);
@@ -23,7 +22,7 @@ test("Ohne Änderung bleibt es dieselbe Person, auch bei einem Todesfall, der nu
   expect(aendere(alt, "geburt", { datum: " 1850 " })).toBe(alt);
   expect(aendere(alt, "tod", {})).toBe(alt);
   expect(kannLeben(alt)).toBe(false);
-  expect(setzeLebensdatum(baum, "p_johann", "tod", liesLebensdatum(p("p_johann"), "tod"), liesLebensdatum(p("p_johann"), "tod"), URHEBER)).toBe(baum);
+  expect(aendere(p("p_johann"), "tod", {})).toBe(p("p_johann"));
 });
 
 test("Geburt: leere Felder lassen kein leeres Ereignis zurück", () => {
@@ -42,6 +41,16 @@ test("Verstorben gilt ohne Angaben und lässt sich zurücknehmen", () => {
   expect(verliertAngaben(p("p_walter"))).toBe(true);
   // Ein geleertes Sterbedatum macht niemanden wieder lebendig.
   expect(ereignis(aendere(p("p_walter"), "tod", { datum: "", ort: "" }), "tod")).toBeDefined();
+});
+
+test("Begräbnis: ändern, und ganz geleert bleibt die Person verstorben", () => {
+  const person = mit([{ id: "b", art: "begraebnis", ort: "Musterdorf" }]);
+  expect(nurBegraebnis(person)).toBe(true);
+  expect(aendere(person, "begraebnis", { datum: "3.4.1920" }).ereignisse).toMatchObject([{ id: "b", art: "begraebnis", ort: "Musterdorf", datum: { text: "3.4.1920" } }]);
+  expect(aendere(person, "begraebnis", { ort: "" }).ereignisse).toEqual([{ id: "b", art: "tod" }]);
+  const mitTod = aendere(person, "tod", { datum: "1920" });
+  expect(nurBegraebnis(mitTod)).toBe(false);
+  expect(aendere(mitTod, "begraebnis", { ort: "" }).ereignisse.map((e) => e.art)).toEqual(["tod"]);
 });
 
 test("Was inzwischen anderswo eingetragen wurde, bleibt", () => {

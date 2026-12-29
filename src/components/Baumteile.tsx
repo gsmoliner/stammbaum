@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronRight, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, X } from "lucide-react";
 import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -442,13 +442,18 @@ const SEITENTEXT: Record<Elternseite, string> = { vater: "Seite des Vaters", mut
 const PFEILTEXT = { eltern: "hier geht es zu den Eltern", kinder: "hier geht es zu den Kindern", partner: "hier geht es zum Partner" };
 const PAARTEXT = { ehe: "verheiratet", partner: "keine Hochzeit eingetragen", getrennt: "geschieden" };
 
-/** Wer ausgewählt ist, gefüllt wie das Kästchen dieser Person im Bild. `text`: kürzer, wo es eng ist. */
+/** Wer ausgewählt ist, gefüllt wie das Kästchen dieser Person im Bild; führt zur Personenseite. `text`: kürzer, wo es eng ist. */
 export function Ausgangsperson({ person, text, className }: { person: Person; text?: string; className?: string }) {
   return (
     // `relative`: Der volle Name fürs Vorlesen ragte sonst unsichtbar über den Rand und ließe die Seite seitlich rollen.
-    <span className={cn("relative rounded-md bg-primary px-2 py-0.5 font-semibold text-primary-foreground", className)}>
-      {text ? <><span aria-hidden="true" className="print:hidden">{text}</span><span className="sr-only print:not-sr-only">{kurzName(person)}</span></> : kurzName(person)}
-    </span>
+    <Link
+      to={`/person/${person.id}`}
+      title={`Zur Personenseite von ${kurzName(person)}`}
+      className={cn("relative inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary pr-1.5 pl-3 font-semibold text-primary-foreground outline-none hover:bg-primary/85 focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 schlank:min-h-9 print:min-h-0 print:bg-transparent print:p-0 print:text-foreground", className)}
+    >
+      <span className="min-w-0 truncate">{text ? <><span aria-hidden="true" className="print:hidden">{text}</span><span className="sr-only print:not-sr-only">{kurzName(person)}</span></> : kurzName(person)}</span>
+      <ChevronRight aria-hidden="true" className="size-5 shrink-0 print:hidden" />
+    </Link>
   );
 }
 
@@ -537,7 +542,7 @@ export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: Le
       {wohin.map((m) => {
         const Pfeil = pfeilNach(m);
         return (
-          <li key={m.wer} className={zeile}>
+          <li key={m.wer} className={cn(zeile, "print:hidden")}>
             <span aria-hidden="true" className="flex w-8 justify-center">
               <span className="flex size-6 items-center justify-center rounded-full border-2 border-primary bg-card"><Pfeil className="size-4" /></span>
             </span>
@@ -558,7 +563,7 @@ type Zoom = Pick<ReturnType<typeof useAusschnitt>, "vergroessere" | "passeEin">;
 /** Größer, kleiner, zurück zum Anfang. `daneben`: als Spalte neben dem Bild, damit niemand darunter liegt. */
 export function Zoomleiste({ vergroessere, passeEin, daneben }: Zoom & { daneben?: boolean }) {
   return (
-    <div className={cn("flex cursor-default overflow-hidden rounded-xl border border-input bg-card shadow-sm print:hidden", daneben ? "shrink-0 flex-col self-end" : "absolute bottom-3 left-3")}>
+    <div className={cn("flex cursor-default overflow-hidden rounded-xl border border-input bg-card shadow-sm *:focus-visible:ring-inset *:focus-visible:ring-offset-0 print:hidden", daneben ? "shrink-0 flex-col self-end" : "absolute bottom-3 left-3")}>
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Button>
       <Button variant="ghost" size="icon" className="rounded-none" aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Button>
       <Button variant="ghost" className={cn("rounded-none border-border", daneben ? "border-t px-0" : "border-l px-4")} aria-label="Ansicht zurücksetzen" title="Ansicht zurücksetzen" onClick={passeEin}>

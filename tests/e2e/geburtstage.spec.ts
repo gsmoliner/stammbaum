@@ -12,8 +12,12 @@ test("Geburtstagskalender: auswählen, Kalenderdatei laden, zwölf Blätter druc
   await page.getByRole("main").getByRole("link", { name: "Geburtstagskalender" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Geburtstagskalender" })).toBeVisible();
   await page.getByRole("button", { name: "Exportieren und drucken" }).click();
+  // Die Auswahl steht über dem Kalender und gilt auch hier.
+  await page.getByRole("button", { name: "Wer kommt hinein" }).click();
   await page.getByLabel("Auswahl").selectOption("Alle Lebenden");
-  await page.getByLabel("Auch Hochzeitstage").check();
+  await page.getByRole("switch", { name: "Auch Hochzeitstage" }).click();
+  await pruefeLesbarkeit(page);
+  await page.keyboard.press("Escape");
   const peter = page.getByRole("checkbox", { name: /Peter Muster/ });
   await expect(peter).toBeChecked();
   await expect(page.getByText("28. Peter Muster · wird 67")).toBeVisible();

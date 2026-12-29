@@ -133,7 +133,7 @@ export function SicherungZurueckspielen({ bisher, fotos, sichereVorher, onFertig
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-              <AlertDialogAction onClick={() => void spieleZurueck()}>Ersetzen</AlertDialogAction>
+              <AlertDialogAction variant="destructive" onClick={() => void spieleZurueck()}>Ersetzen</AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

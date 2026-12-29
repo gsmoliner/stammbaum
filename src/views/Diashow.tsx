@@ -78,7 +78,7 @@ export function Diashow() {
         <Button size="icon" aria-label="Nächste Person" onClick={() => gehe(1)}><ArrowRight /></Button>
         <span className="min-w-20 text-center">{stelle + 1} von {reihe.length}</span>
         {document.fullscreenEnabled && (
-          <Button variant="outline" size="icon" className="border-input bg-card" aria-label="Ganzer Bildschirm" onClick={() => void document.documentElement.requestFullscreen()}><Maximize /></Button>
+          <Button variant="outline" size="icon" className="border-input bg-card" aria-label="Ganzer Bildschirm" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())}><Maximize /></Button>
         )}
         <Button variant="outline" className="border-input bg-card" onClick={beende}><X aria-hidden="true" />Beenden</Button>
       </div>

@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { useFensterschutz } from "@/lib/fensterschutz";
 
 interface Props {
   /** „Hinzufügen“ für Neues, „Speichern“ für Änderungen, „Abschicken“ für Gäste. */
   wort: string;
   onAbbrechen: () => void;
-  /** Ohne Angabe sendet der Knopf das Formular ab. */
-  onTu?: () => void;
   gesperrt?: boolean;
   loeschend?: boolean;
   abbrechen?: string;
@@ -14,12 +13,13 @@ interface Props {
   children?: ReactNode;
 }
 
-/** Die Knöpfe unten in jedem Fenster zum Eintragen, überall gleich. */
-export function FensterKnoepfe({ wort, onAbbrechen, onTu, gesperrt, loeschend, abbrechen = "Abbrechen", children }: Props) {
+/** Die Knöpfe unten in jedem Fenster zum Eintragen, überall gleich. Gehört ins `<form>`; „Abbrechen“ fragt nach wie Kreuz und Esc. */
+export function FensterKnoepfe({ wort, onAbbrechen, gesperrt, loeschend, abbrechen = "Abbrechen", children }: Props) {
+  const schuetze = useFensterschutz();
   return (
     <div className="flex flex-wrap gap-2">
-      <Button type={onTu ? "button" : "submit"} size="lg" variant={loeschend ? "destructive" : "default"} disabled={gesperrt} onClick={onTu}>{wort}</Button>
-      <Button type="button" size="lg" variant="outline" onClick={onAbbrechen}>{abbrechen}</Button>
+      <Button type="submit" size="lg" variant={loeschend ? "destructive" : "default"} disabled={gesperrt}>{wort}</Button>
+      <Button type="button" size="lg" variant="outline" onClick={() => schuetze(onAbbrechen)}>{abbrechen}</Button>
       {children}
     </div>
   );

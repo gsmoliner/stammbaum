@@ -118,6 +118,8 @@ export interface Stand {
   /** Tauscht den ganzen Stammbaum samt Prüfliste, etwa nach dem Einlesen. Ohne `hinweise` ist es derselbe in anderem Stand: Prüfliste und Verlauf bleiben. */
   ersetze: (text: string, baum: Stammbaum, hinweise?: Hinweis[]) => void;
   rueckgaengig: () => void;
+  /** Nimmt den Hinweis auf die letzte Änderung weg; danach ist sie nicht mehr rückgängig zu machen. */
+  schliesseAenderung: () => void;
   urheber: () => Urheber;
   /** Offene Punkte aus dem Einlesen. */
   hinweise: Hinweis[];

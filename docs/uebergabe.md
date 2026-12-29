@@ -8,9 +8,9 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.126.0** (2026-12-29), Datenformat `schemaVersion` 12.
-- Zuletzt: „Hochzeit mit wem?“ als Suchfeld (`src/components/MitWemFeld.tsx`), davor die ganze App auf verlorene Eingaben
-  und uneinheitliche Bedienung durchgesehen (0.120.0 bis 0.125.0).
+- Version **0.129.0** (2026-12-29), Datenformat `schemaVersion` 12.
+- Zuletzt: Menü „Ansicht“ über Stammbaum und Schaubildern (Pull Request 140, zum Onlinestellen freigegeben; ist er noch
+  offen, fehlt nur: Prüfung grün, Entwurf aufheben, Squash-Merge). Davor Suche und Menü (0.128.0).
 
 ## Angefangen
 Branch `claude/project-thread-hqrslr`, Entwurfs-Pull-Request offen: Schritt 4 der Durchsicht vom 28.12. (Texte, Teilen, ruhigeres
@@ -42,13 +42,15 @@ Baum) ändert ebenfalls `Baumteile`, `Familienansicht` und `knoepfe.ts`. Zwei Pa
      was noch rot oder ungeprüft ist -->
 
 ## Offen
+- Freigegeben und danach online zu stellen, mit `main` eingeführt: Pull Request 141 (Texte, Teilen). Den Stand beschreibt die Übergabeseite auf dem Branch.
 - Die Neuerungen seit 0.104.0 sind nur mit Familie Muster geprüft, nicht am echten Bestand und nicht auf echten Handys.
 - „Weniger Text in der App“ wartet auf mehr Aufzeichnungen der Bedienung. Nicht bauen, bevor der Verwalter es sagt.
 
 ## Fallen
 - Seiten mit Eingaben brauchen die Rückfrage beim Weggehen: `useVerlassensfrage` (`src/lib/verlassen-frage.tsx`), höchstens
   eine je Seite. Tests müssen dafür einen Link anklicken, eine geänderte Adresse löst sie nicht aus.
-- Fenster zum Eintragen verwenden `FensterKnoepfe` (`src/components/FensterKnoepfe.tsx`).
+- Fenster zum Eintragen verwenden `FensterKnoepfe` innerhalb des `<form>`; „Abbrechen“ fragt dann wie Kreuz und Esc nach
+  (`src/lib/fensterschutz.ts`).
 - Das Wort „Stammperson“ kommt in der Oberfläche nicht mehr vor.
 - Nicht zwei Merges kurz hintereinander: Der ältere Stand geht dann nicht online.
 - Nach dem Merge dauert es rund 5 bis 10 Minuten bis zur Hauptadresse.

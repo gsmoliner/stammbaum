@@ -64,13 +64,16 @@ export function linientext(kind: Person, eltern: Person[]): string | undefined {
 
 export const hatElternangaben = (p: Person): boolean => !!p.elternArt || !!p.weitereElternFamilieId;
 
+/** Ob der Schalter für solche Angaben überhaupt etwas ändern würde. */
+export const gibtElternangaben = (baum: Stammbaum): boolean => Object.values(baum.personen).some(hatElternangaben);
+
 const schlichte = new WeakMap<Stammbaum, Stammbaum>();
 
 /** Der Stammbaum, wie er ohne Stief-, Adoptiv- und Pflegeeltern aussieht: jeder nur bei den Eltern, die für den Baum gewählt sind. */
 export function ohneElternangaben(baum: Stammbaum): Stammbaum {
   const da = schlichte.get(baum);
   if (da) return da;
-  const schlicht = Object.values(baum.personen).some(hatElternangaben)
+  const schlicht = gibtElternangaben(baum)
     ? { ...baum, personen: Object.fromEntries(Object.entries(baum.personen).map(([id, p]) => [id, hatElternangaben(p) ? ohneAngaben(p) : p])) }
     : baum;
   schlichte.set(baum, schlicht);

@@ -153,7 +153,8 @@ function AlertDialogAction({
     <Button variant={variant} size={size} asChild>
       <AlertDialogPrimitive.Action
         data-slot="alert-dialog-action"
-        className={cn(className)}
+        // Am Handy untereinander steht Löschen zuunterst, nie dort, wo sonst der harmlose Knopf ist.
+        className={cn(variant === "destructive" && "max-sm:-order-1", className)}
         {...props}
       />
     </Button>

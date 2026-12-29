@@ -30,10 +30,8 @@ test("Stiefmutter eintragen: Personenseite, Baum, ganzer Stammbaum, Schalter", a
   await expect(page.getByText("Stiefmutter").first()).toBeVisible();
 
   await page.goto("./#/baum/p_peter");
-  const schalter = isMobile
-    ? page.getByRole("switch", { name: "Stief-, Adoptiv- und Pflegeeltern zeigen" })
-    : page.getByRole("button", { name: "Stief-, Adoptiv- und Pflegeeltern zeigen" });
-  await schalter.click();
+  if (!isMobile) await page.getByRole("button", { name: "Ansicht", exact: true }).click();
+  await page.getByRole("switch", { name: "Stief-, Adoptiv- und Pflegeeltern zeigen" }).click();
   await expect(page.getByText("Stiefmutter")).toHaveCount(0);
   await expect(familie(page).getByText("Gertrude").first()).toBeVisible();
   // Das Gerät merkt sich die Wahl, die Personenseite zeigt die Angabe trotzdem.
