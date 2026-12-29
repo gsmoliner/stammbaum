@@ -12,7 +12,11 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
 - Zuletzt online: 0.135.0, Fotos, geänderte Geschichten und Neuladen bei neuer Version, nach dem Praxistest (Pull Request 146).
 
 ## Angefangen
-Nichts.
+**0.136.0, Tempo (Paket B aus dem Praxistest)** · Branch `claude/project-thread-5i76vx`, Entwurf offen. Der Verwalter hat am 29.12., 23:11
+(Wien) den Bau freigegeben, das Onlinestellen noch nicht. Ist danach etwas schlechter, wird nur diese Version zurückgenommen.
+- Fenster im ganzen Stammbaum ohne Hänger, Gesichtssuche im Hintergrund mit Rückweg, Tests in `tests/e2e/tempo.spec.ts`. Alles gebaut.
+- Der Auswahlwechsel im ganzen Stammbaum ist kaum schneller geworden (rund 340 ms, vierfach gebremst).
+- Nächster Schritt: Freigabe abwarten, dann „Stand“ auf 0.136.0 setzen und diesen Abschnitt leeren.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
@@ -22,9 +26,6 @@ Nichts.
   Bewusst nicht: „Rückgängig“ nach dem Schließen des Hinweises, eigene Schalter fürs Poster, Suche nach Ort und Beruf.
 - Die Neuerungen seit 0.104.0 sind nur mit Familie Muster geprüft, nicht am echten Bestand und nicht auf echten Handys.
 - „Weniger Text in der App“ wartet auf mehr Aufzeichnungen der Bedienung. Nicht bauen, bevor der Verwalter es sagt.
-
-- **Tempo (0.136.0)** ist gebaut und kommt als eigener Pull Request: Fenster im ganzen Stammbaum ohne Hänger, Gesichtssuche im
-  Hintergrund. Vor dem Onlinestellen den Verwalter fragen.
 - Die Seite „Bearbeiten“ in Reiter teilen: vom Verwalter zurückgestellt.
 
 ## Fallen

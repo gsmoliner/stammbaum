@@ -1,6 +1,6 @@
 import type { ZoomTransform } from "d3";
 import { Printer } from "lucide-react";
-import { useMemo, useRef, useState, type PointerEvent } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type PointerEvent, type RefObject } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { Ansichtsmenue, Schalterzeile } from "@/components/Ansichtsmenue";
 import { Anfangshinweis, Details, Doppelt, Elternschilder, Ergaenzen, Kaestchen, KNOPFREIHE, Legende, Linien, Paare, Zoomknoepfe, Zoomleiste, Zweigknopf } from "@/components/Baumteile";
@@ -101,6 +101,21 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
   const gewaehlt = gewaehlterKasten && mitDetails ? ausgewaehlt : undefined;
   const verfolgt = useMemo(() => (gewaehlt ? linienVon(bild, gewaehlt) : undefined), [bild, gewaehlt]);
 
+  const griffe = useRef<Griffe>({ klick: () => {}, fokus: () => {} });
+  useLayoutEffect(() => {
+    griffe.current = {
+      klick: (k) => {
+        if (mitbauen?.eigene.has(k.personId) && !mitbauen.weiter) return mitbauen.zeige(k.personId);
+        setzeGewaehlt(k.schluessel);
+        setzeMitDetails(true);
+        setzeGefunden(undefined);
+        hinweisErledigt();
+        if (schmal) zeigeUeberDetails(k, KLEINER_KASTEN.hoehe);
+      },
+      fokus: zeige,
+    };
+  });
+
   const legende = { person: ausgewaehlt, seiten, bild, baum, uebrige: true };
   const zahl = `${Object.keys((mitbauen?.echt ?? baum).personen).length} Personen`;
   return (
@@ -155,25 +170,16 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
               <div ref={ebene} className="absolute top-0 left-0 origin-top-left">
                 <Linien bild={bild} hervor={verfolgt} />
                 {bild.kaesten.map((k) => (
-                  <Kaestchen
+                  <Kastenfeld
                     key={k.schluessel}
-                    klein
-                    offen={mitbauen?.eigene.has(k.personId) ? mitbauen.marke(k.personId) : undefined}
-                    ohneWohnort={schmal}
                     kasten={k}
                     person={baum.personen[k.personId]!}
                     seite={seiten.get(k.personId)}
+                    offen={mitbauen?.eigene.has(k.personId) ? mitbauen.marke(k.personId) : undefined}
+                    ohneWohnort={schmal}
                     gewaehlt={gewaehlterKasten ? k === gewaehlterKasten : k.personId === ausgewaehlt.id}
                     gefunden={k.schluessel === gefunden}
-                    onKlick={() => {
-                      if (mitbauen?.eigene.has(k.personId) && !mitbauen.weiter) return mitbauen.zeige(k.personId);
-                      setzeGewaehlt(k.schluessel);
-                      setzeMitDetails(true);
-                      setzeGefunden(undefined);
-                      hinweisErledigt();
-                      if (schmal) zeigeUeberDetails(k, KLEINER_KASTEN.hoehe);
-                    }}
-                    onFokus={() => zeige(k)}
+                    griffe={griffe}
                   />
                 ))}
                 <Elternschilder linien={bild.linien} />
@@ -203,6 +209,16 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
     </div>
   );
 }
+
+interface Griffe {
+  klick: (kasten: Kasten) => void;
+  fokus: (kasten: Kasten) => void;
+}
+
+/** Zeichnet nur neu, was sich ändert: Bei einem Klick sind das zwei Kästchen und nicht alle. Darum die Griffe als Ref. */
+const Kastenfeld = memo(function Kastenfeld({ griffe, ...rest }: Omit<ComponentProps<typeof Kaestchen>, "onKlick" | "onFokus" | "klein"> & { griffe: RefObject<Griffe> }) {
+  return <Kaestchen klein {...rest} onKlick={() => griffe.current.klick(rest.kasten)} onFokus={() => griffe.current.fokus(rest.kasten)} />;
+});
 
 /** Die Linien zu Eltern, Partnern und Kindern einer Person. */
 const linienVon = ({ linien }: Baumbild, { id, familienIds, elternFamilieId, weitereElternFamilieId }: Person): ReadonlySet<string> =>

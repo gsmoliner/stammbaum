@@ -676,6 +676,19 @@
   }
 }
 
+/*
+ * Öffnet sich ein Fenster, setzt Radix am body `pointer-events: none` und eine eigene Variable. Beides vererbt sich, der
+ * Browser rechnete dafür jedes Element der Seite neu, im ganzen Stammbaum eine halbe Sekunde lang. Klicks auf die Seite
+ * dahinter fängt der dunkle Hintergrund des Fensters ab (`DialogOverlay`, `AlertDialogOverlay`), Rollen sperrt der body.
+ */
+@property --removed-body-scroll-bar-size {
+  syntax: "*";
+  inherits: false;
+}
+#root {
+  pointer-events: auto;
+}
+
 /* Poster: Das Papiermaß setzt src/views/Posterdruck.tsx, die Ränder stecken in den Blättern. */
 @media print {
   body:has(.poster) {

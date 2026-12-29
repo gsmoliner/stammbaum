@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronRight, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, X } from "lucide-react";
-import { Fragment, useState } from "react";
+import { Fragment, useState, memo } from "react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
@@ -41,7 +41,7 @@ interface LinienProps {
   hervor?: ReadonlySet<string>;
 }
 
-export function Linien({ bild: { rahmen, linien }, grund, hervor }: LinienProps) {
+export const Linien = memo(function Linien({ bild: { rahmen, linien }, grund, hervor }: LinienProps) {
   return (
     <svg
       aria-hidden="true"
@@ -62,7 +62,7 @@ export function Linien({ bild: { rahmen, linien }, grund, hervor }: LinienProps)
       )}
     </svg>
   );
-}
+});
 
 /** Die Ehe als doppelte Linie: breit in der Linienfarbe, darüber schmal in der Farbe des Grundes. */
 function Strich({ art, d, grund = "var(--baumflaeche)", kraeftig, gestrichelt }: { art: Linie["art"]; d: string; grund?: string; kraeftig?: boolean; gestrichelt?: boolean }) {

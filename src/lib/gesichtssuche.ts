@@ -1,16 +1,13 @@
-import merkmaleDatei from "@vladmandic/face-api/model/face_landmark_68_tiny_model.bin?url";
-import merkmaleListe from "@vladmandic/face-api/model/face_landmark_68_tiny_model-weights_manifest.json";
-import sucheDatei from "@vladmandic/face-api/model/tiny_face_detector_model.bin?url";
-import sucheListe from "@vladmandic/face-api/model/tiny_face_detector_model-weights_manifest.json";
 import { useEffect, useState } from "react";
-import type { Fotogesichter, Gesicht } from "@/model/gesichter";
+import { findeGesichter, ladeGewichte, type Werkzeug } from "@/lib/gesichtsfinder";
+import type { Antwort, Auftrag } from "@/lib/gesichtswerker";
+import type { Fotogesichter } from "@/model/gesichter";
 
 /**
  * Findet Gesichter auf Fotos, damit Augen und Kinn gleich hoch stehen. Alles geschieht im Browser, kein Foto verlässt das
- * Gerät. Erkannt wird nur, wo ein Gesicht ist, nicht wem es gehört.
+ * Gerät. Erkannt wird nur, wo ein Gesicht ist, nicht wem es gehört. Gesucht wird im Hintergrund; ältere Geräte können das
+ * nicht, dort sucht die Seite selbst und steht beim ersten Foto kurz still.
  */
-type Werkzeug = typeof import("@vladmandic/face-api");
-
 let werkzeug: Promise<Werkzeug> | undefined;
 const hole = () => (werkzeug ??= lade().catch((fehler: unknown) => {
   werkzeug = undefined;
@@ -19,41 +16,72 @@ const hole = () => (werkzeug ??= lade().catch((fehler: unknown) => {
 
 async function lade(): Promise<Werkzeug> {
   const f = await import("@vladmandic/face-api");
-  const gewichte = async (liste: typeof sucheListe | typeof merkmaleListe, datei: string) => {
-    const holeDatei = f.tf.io.weightsLoaderFactory(async (pfade) => Promise.all(pfade.map(async () => {
-      const antwort = await fetch(datei);
-      if (!antwort.ok) throw new Error(`Gesichtssuche: ${antwort.status}`);
-      return antwort.arrayBuffer();
-    })));
-    return holeDatei(liste as Parameters<typeof holeDatei>[0]);
-  };
-  const [suche, merkmale] = await Promise.all([gewichte(sucheListe, sucheDatei), gewichte(merkmaleListe, merkmaleDatei)]);
-  f.nets.tinyFaceDetector.loadFromWeightMap(suche);
-  f.nets.faceLandmark68TinyNet.loadFromWeightMap(merkmale);
+  await ladeGewichte(f);
   return f;
 }
 
-/** Seitenlänge, auf die das Foto zum Suchen verkleinert wird. Große Gesichter findet die Suche eher im kleinen Bild. */
-const GROESSEN = [416, 224];
-const SICHER = 0.4;
-
-async function suche(adresse: string): Promise<Fotogesichter> {
+async function sucheInDerSeite(adresse: string): Promise<Fotogesichter> {
   const f = await hole();
   const bild = new Image();
   bild.src = adresse;
   await bild.decode();
-  const masse = { breite: bild.naturalWidth, hoehe: bild.naturalHeight };
-  for (const inputSize of GROESSEN) {
-    const funde = await f.detectAllFaces(bild, new f.TinyFaceDetectorOptions({ inputSize, scoreThreshold: SICHER })).withFaceLandmarks(true);
-    const gesichter = funde.map(({ landmarks }): Gesicht => {
-      const augen = [...landmarks.getLeftEye(), ...landmarks.getRightEye()];
-      const rand = landmarks.getJawOutline();
-      const y = augen.reduce((summe, p) => summe + p.y, 0) / augen.length;
-      return { x: Math.round((rand[0]!.x + rand.at(-1)!.x) / 2), y: Math.round(y), kinn: Math.round(rand[8]!.y - y) };
-    }).filter((g) => g.kinn > 0);
-    if (gesichter.length) return { ...masse, gesichter: gesichter.sort((a, b) => b.kinn - a.kinn) };
+  return { breite: bild.naturalWidth, hoehe: bild.naturalHeight, gesichter: await findeGesichter(f, bild) };
+}
+
+type Hintergrund = (bild: ImageBitmap) => Promise<Fotogesichter>;
+/** `undefined` als Ergebnis: Hier geht es nicht im Hintergrund. */
+let hintergrund: Promise<Hintergrund | undefined> | undefined;
+/** Länger als Laden und Anlaufen bei schlechtem Netz; danach gilt der Hintergrund als hängengeblieben. */
+const GEDULD = 60_000;
+
+function starteHintergrund(): Promise<Hintergrund | undefined> {
+  return new Promise((ja) => {
+    if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined" || typeof createImageBitmap === "undefined") return ja(undefined);
+    let werker: Worker;
+    try {
+      werker = new Worker(new URL("./gesichtswerker.ts", import.meta.url), { type: "module" });
+    } catch {
+      return ja(undefined);
+    }
+    const wartend = new Map<number, { fertig: (daten: Fotogesichter) => void; fehler: (grund: Error) => void }>();
+    let nummer = 0;
+    const gibAuf = () => {
+      clearTimeout(uhr);
+      werker.terminate();
+      hintergrund = Promise.resolve(undefined);
+      ja(undefined);
+      for (const { fehler } of wartend.values()) fehler(new Error("Hintergrund beendet"));
+      wartend.clear();
+    };
+    const uhr = setTimeout(gibAuf, GEDULD);
+    werker.onerror = gibAuf;
+    werker.onmessage = ({ data }: MessageEvent<Antwort>) => {
+      if (data.art === "fehlt") return gibAuf();
+      if (data.art === "bereit") {
+        clearTimeout(uhr);
+        return ja((bild) => new Promise((fertig, fehler) => {
+          wartend.set(++nummer, { fertig, fehler });
+          werker.postMessage({ nummer, bild } satisfies Auftrag, [bild]);
+        }));
+      }
+      const wer = wartend.get(data.nummer);
+      wartend.delete(data.nummer);
+      if (data.art === "fertig") wer?.fertig(data.daten);
+      else wer?.fehler(new Error("Gesichtssuche im Hintergrund"));
+    };
+  });
+}
+
+async function suche(adresse: string): Promise<Fotogesichter> {
+  const imHintergrund = await (hintergrund ??= starteHintergrund());
+  if (imHintergrund) {
+    try {
+      return await imHintergrund(await createImageBitmap(await (await fetch(adresse)).blob()));
+    } catch {
+      // Dann noch einmal wie auf älteren Geräten.
+    }
   }
-  return { ...masse, gesichter: [] };
+  return sucheInDerSeite(adresse);
 }
 
 /** Je Gerät gemerkt, denn die Suche dauert je Foto bis zu einer halben Sekunde. Die Kennung wechselt mit dem Foto. */

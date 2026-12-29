@@ -35,6 +35,8 @@ export default defineConfig({
   // GitHub Pages liefert die App unter dem Repo-Namen aus, Cloudflare Pages (setzt CF_PAGES) direkt unter der Adresse.
   base: process.env.CF_PAGES ? "/" : "/stammbaum/",
   plugins: [react(), tailwindcss(), offline()],
+  // Der Hintergrund der Gesichtssuche ist ein Modul wie der Rest der App.
+  worker: { format: "es" },
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
     environment: "jsdom",
