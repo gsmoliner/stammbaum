@@ -1,6 +1,6 @@
 import { ALargeSmall, ArchiveRestore, ChevronDown, Download, Eye, FileInput, History, ListChecks, UserPlus, UserRoundPen } from "lucide-react";
-import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router";
+import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Link, useNavigate, useNavigationType, useSearchParams } from "react-router";
 import { Aktualisieren } from "@/components/Aktualisieren";
 import { AllesHerunterladen } from "@/components/AllesHerunterladen";
 import { AufDiesemGeraet } from "@/components/AufDiesemGeraet";
@@ -30,6 +30,17 @@ export function Einstellungen() {
   const offeneFotos = useSyncExternalStore(fotos.beobachte, fotos.anzahlOffen);
   const verbunden = !!drive && ["gespeichert", "speichert", "fehler"].includes(drive.stand);
   const eigener = !drive?.geteiltVon;
+  // „/einstellungen?bei=…“ springt zu einem Abschnitt. Kein „#…“: Den Teil der Adresse braucht die App für ihre Seiten.
+  const bei = useSearchParams()[0].get("bei");
+  const art = useNavigationType();
+  useEffect(() => {
+    // Beim Zurückgehen steht man schon dort, wo man war.
+    if (!bei || art === "POP") return;
+    // Die Sicherungen in Google Drive fehlen ohne Verbindung; dann hilft das Verbinden weiter, im Beispiel nur die Datei.
+    const ziel = [bei, "drive", "geraet"].map((a) => document.getElementById(`bei-${a}`)).find((e) => !!e);
+    ziel?.scrollIntoView();
+    ziel?.focus({ preventScroll: true });
+  }, [bei, art]);
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-8 px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:gap-6 kompakt:py-5">
       <h1 className="text-4xl font-semibold">Einstellungen</h1>
@@ -50,6 +61,7 @@ export function Einstellungen() {
       <Gruppe titel="Speichern und Sichern">
         {drive && (
           <Abschnitt
+            anker="drive"
             titel="Google Drive"
             text={
               drive.email
@@ -91,11 +103,11 @@ export function Einstellungen() {
           <Papierkorb />
         </Abschnitt>
         {drive && verbunden && eigener && (
-          <Abschnitt titel="Sicherungen" text="Einmal pro Woche sichert die App von selbst, sobald du mit Google verbunden bist. Die letzten 12 Sicherungen bleiben erhalten.">
+          <Abschnitt anker="sicherungen" titel="Sicherungen" text="Einmal pro Woche sichert die App von selbst, sobald du mit Google verbunden bist. Die letzten 12 Sicherungen bleiben erhalten.">
             <Sicherungen drive={drive} />
           </Abschnitt>
         )}
-        <Abschnitt titel="Sicherung auf diesem Gerät" text="Lädt alle Personen, Notizen, Fotos und Dokumente in einer einzigen Datei herunter. Sie gehört dir, auch ohne Google.">
+        <Abschnitt anker="geraet" titel="Sicherung auf diesem Gerät" text="Lädt alle Personen, Notizen, Fotos und Dokumente in einer einzigen Datei herunter. Sie gehört dir, auch ohne Google.">
           <AllesHerunterladen />
           {!beispiel && eigener && (
             <Button asChild variant="outline" className="mt-3">
@@ -202,10 +214,16 @@ function Gruppe({ titel, zugeklappt, children }: { titel: string; zugeklappt?: b
   );
 }
 
-/** `daneben`: Ein einzelner Knopf steht am Computer rechts statt darunter. */
-function Abschnitt({ titel, text, daneben, children }: { titel: string; text: string; daneben?: boolean; children: ReactNode }) {
+/** `daneben`: Ein einzelner Knopf steht am Computer rechts statt darunter. `anker`: So heißt der Abschnitt in Links hierher. */
+function Abschnitt({ anker, titel, text, daneben, children }: { anker?: string; titel: string; text: string; daneben?: boolean; children: ReactNode }) {
   return (
-    <section className={cn("py-5 kompakt:py-4", daneben && "sm:flex sm:items-center sm:justify-between sm:gap-6")}>
+    <section
+      id={anker && `bei-${anker}`}
+      tabIndex={anker ? -1 : undefined}
+      aria-label={anker && titel}
+      // Hinterlegt, damit man nach dem Sprung gleich sieht, was gemeint war.
+      className={cn("scroll-mt-[calc(var(--kopfzeile)+0.5rem)] py-5 outline-none lg:scroll-mt-18 kompakt:py-4", anker && "focus:-mx-5 focus:bg-accent focus:px-5 kompakt:focus:-mx-4 kompakt:focus:px-4", daneben && "sm:flex sm:items-center sm:justify-between sm:gap-6")}
+    >
       <div className={daneben ? "max-sm:mb-3" : "mb-3"}>
         <h3 className="text-xl font-semibold">{titel}</h3>
         <p className="mt-1 leading-snug text-muted-foreground">{text}</p>

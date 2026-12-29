@@ -355,3 +355,6 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-29 | „Abbrechen“ fragt nach wie Kreuz und Esc, aber nur, wenn die Felder anders sind als vorher | Vom Verwalter freigegeben. Ein Fehltipp kostete sonst alles. Wer nichts geändert hat, soll nicht gefragt werden. |
 | 2026-12-29 | Der Hinweis mit „Rückgängig“ lässt sich überall schließen; danach ist die Änderung nicht mehr rückgängig zu machen | Vom Verwalter gewünscht, damit „Zuletzt besucht“ wieder Platz hat. Der Änderungsverlauf bleibt als Weg zurück. |
 | 2026-12-29 | `dark:` gilt für „Dunkel“ und „Nacht“, die Farben kommen aber aus den Farbprofilen | Vorher griff es nie. Eigene dunkle Hintergründe je Baustein gäben zehn Profile mit zweierlei Regeln. |
+| 2026-12-29 | Nachname und Hof filtern in „Alle Personen“ zugleich, jede Auswahl zeigt nur, was zur anderen passt | Vom Verwalter gewünscht: Bisher löschte die eine die andere wortlos. So kann die Liste nie leer werden. |
+| 2026-12-29 | Am Handy ist „Mehr“ markiert, sobald keiner der drei anderen Reiter passt | Neue Seiten sind damit von selbst richtig, statt in einer Liste zu fehlen. |
+| 2026-12-29 | „Fotowand“ und „Familie in Zahlen“ nicht mehr auf der Startseite, „Ganzer Stammbaum“ nicht mehr unter „Mehr“ | Vom Verwalter gewünscht: Beides steht schon im Menü bzw. im Reiter „Baum“ als „Alle“. |

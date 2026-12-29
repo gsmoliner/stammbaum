@@ -37,7 +37,7 @@ export function PersonenAngaben({ person, zusatz }: { person: Person; zusatz?: R
       <span className="block leading-snug text-muted-foreground">
         {zusatz}
         {zusatz && lebensjahre(person) && " · "}
-        {lebensjahre(person)}
+        <span className="whitespace-nowrap">{lebensjahre(person)}</span>
       </span>
     </span>
   );

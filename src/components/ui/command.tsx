@@ -21,8 +21,9 @@ function Command({
 
 function CommandInput({
   className,
+  ende,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
+}: React.ComponentProps<typeof CommandPrimitive.Input> & { ende?: React.ReactNode }) {
   return (
     <div
       data-slot="command-input-wrapper"
@@ -37,6 +38,7 @@ function CommandInput({
         )}
         {...props}
       />
+      {ende}
     </div>
   )
 }

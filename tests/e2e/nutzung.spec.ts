@@ -94,7 +94,8 @@ test("Bedienung aufzeichnen: Hinweis, nichts aus dem Stammbaum, Vorschlag, Auswe
   // Der Vorschlag nennt die Seite davor, auch wenn man am Handy über „Mehr“ geht.
   if (isMobile) await page.getByRole("link", { name: "Mehr", exact: true }).click();
   const knopf = page.getByRole("button", { name: "Verbesserung vorschlagen" }).filter({ visible: true });
-  await expect(knopf).toBeInViewport({ ratio: 1 });
+  // Am Handy steht er unter „Mehr“ ganz unten, am PC immer im Bild.
+  if (!isMobile) await expect(knopf).toBeInViewport({ ratio: 1 });
   await knopf.click();
   await expect(page.getByRole("dialog")).toContainText("„Stammbaum“");
   await page.getByLabel("Was könnte einfacher oder besser sein?").fill("Schrift im Baum größer");

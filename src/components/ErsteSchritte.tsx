@@ -37,7 +37,7 @@ export function ErsteSchritte() {
   }
 
   const punkte: Punkt[] = [
-    ...(drive ? [{ id: "google", titel: "In Google Drive sichern", text: "Damit nichts verloren geht und der Stammbaum auch am Handy da ist", ziel: "/einstellungen" }] : []),
+    ...(drive ? [{ id: "google", titel: "In Google Drive sichern", text: "Damit nichts verloren geht und der Stammbaum auch am Handy da ist", ziel: "/einstellungen?bei=drive" }] : []),
     { id: "eltern", titel: "Eltern eintragen", text: "Ein Name genügt fürs Erste", ziel: "/anfang/eltern" },
     { id: "geschwister", titel: "Geschwister und Kinder", text: "Die engste Familie zuerst", ziel: ich.familienIds.length ? "/anfang/geschwister" : "/anfang/familie" },
     { id: "grosseltern", titel: "Großeltern eintragen", text: "„um 1935“ oder nur ein Jahr reicht", ziel: "/anfang/grosseltern" },
