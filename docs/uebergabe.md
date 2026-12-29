@@ -13,7 +13,12 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
   und uneinheitliche Bedienung durchgesehen (0.120.0 bis 0.125.0).
 
 ## Angefangen
-Nichts.
+**Suche und Menü** (Schritt 2 der Durchsicht vom 28.12.), Branch `claude/project-thread-lino4b`. Vom Verwalter am 29.12.
+freigegeben, nach grüner Prüfung online. Umfang: Suche („vlg.“, Jahreszahlen genau, Rufname im Treffer, Hinweis bei mehr
+als 12, Liste schwebt, Esc, Löschen-Knopf), „Alle Personen“ (Namen durch Heirat, Zusätze, beide Filter zugleich), Menü
+(Hervorhebung für Unterseiten, doppelte Links weg, „Verbesserung vorschlagen“ unten, Sprünge in die Einstellungen).
+Nächster Schritt: bauen. Schritt 1 (eigener Pull Request: Datenverlust, Kontrast, Knöpfe) geht zuerst online, dann diesen
+Branch auf `main` bringen. Schritt 3 (Leisten im Baum) und 4 nicht hier.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
