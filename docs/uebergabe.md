@@ -13,7 +13,11 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
   und uneinheitliche Bedienung durchgesehen (0.120.0 bis 0.125.0).
 
 ## Angefangen
-Nichts.
+Branch `claude/project-thread-8gjbr5`, Version 0.127.0, Entwurfs-Pull-Request offen.
+- **Ziel:** Schritt 1 aus der Durchsicht vom 28.12.: Datenverlust, klare Fehler, Kontrast, Handy. Vom Verwalter am 29.12.
+  freigegeben, auch zum Onlinestellen nach grüner Prüfung.
+- **Reihenfolge:** Überschreiben bei Partnerschaften, „Abbrechen“ fragt nach, Kontrast und dunkle Farben, Handy, Einzelfehler.
+- **Nicht hier:** Suche und Menü (Schritt 2), Leisten über dem Baum (Schritt 3), Texte und Teilen (Schritt 4) laufen getrennt.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
