@@ -33,7 +33,7 @@ export function Funde() {
   const [war, setzeWar] = useState(verbunden);
   if (verbunden && !war) setzeWar(true);
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       {drive && war ? <Inhalt gruppe={gruppe} /> : (
         <>
           <h1 className="text-3xl font-semibold sm:text-4xl">Funde aus der Recherche</h1>

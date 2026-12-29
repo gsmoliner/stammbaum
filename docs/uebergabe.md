@@ -16,33 +16,31 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
 Branch `claude/project-thread-hqrslr`, Entwurfs-Pull-Request offen: Schritt 4 der Durchsicht vom 28.12. (Texte, Teilen, ruhigeres
 Bild). Vom Verwalter am 29.12. in allen fünf Punkten freigegeben. **Vor dem Onlinestellen sieht er Bilder** (PC und Handy, Familie
 Muster) und sagt Ja; Version und Versionshistorie fehlen noch.
-**Zuerst müssen PR 138 (Schritt 1) und PR 139 (Schritt 2) online sein**, danach `main` hereinholen: dieselben Dateien. PR 140 (Leisten im
-Baum) ändert ebenfalls `Baumteile`, `Familienansicht` und `knoepfe.ts`. Zwei Pakete: Punkte 1, 2, 3, 5, dann Punkt 4.
+`main` mit 0.129.0 ist eingeführt. Zwei Pakete: Punkte 1, 2, 3, 5 gebaut; dann Punkt 4.
 
 1. **Briefkasten-Code** (`BriefkastenCode.tsx`), fertig. Unter dem Feld: „Den Code hat, wer die App für dich betreut. Es ist nicht das Passwort
    vom Familien-Link.“ Falsch: „Dieser Code passt nicht. Schau bitte, ob er vollständig ist, oder frag, wer die App betreut.“ Nicht eingerichtet:
    „Der Briefkasten ist noch nicht fertig eingerichtet. Bitte sag Bescheid, wer die App betreut.“ Technik zugeklappt unter „Für den Betreuer der App“.
-2. **Wörter.** „Handschrift entziffern lassen“ statt „Eintrag vorlesen lassen“, fertig; „Vorlesen“ heißt nur noch die Sprachausgabe. Offen: „Ganze Karte“
-   (`Baumteile`, `Familienansicht`), „Zur Karte“ (`Verwandtschaftsbild`), „Zur Person“ (`Hofseite`) werden überall „Personenseite“.
-3. **Anklickbares sehen**, offen. `Personenkopf`: Stift bei Geboren, Gestorben, Heute am PC immer da, klein und gedämpft, mit der Maus kräftig; derselbe
+2. **Wörter.** „Handschrift entziffern lassen“ statt „Eintrag vorlesen lassen“, „Vorlesen“ heißt nur noch die Sprachausgabe. „Ganze Karte“
+   (`Baumteile`, `Familienansicht`), „Zur Karte“ (`Verwandtschaftsbild`), „Zur Person“ (`Hofseite`) heißen überall „Personenseite“. Fertig.
+3. **Anklickbares sehen**, fertig. `Personenkopf`: Stift bei Geboren, Gestorben, Heute am PC immer da, klein und gedämpft, mit der Maus kräftig; derselbe
    Stift bei den Ringen. `Verlauf`: Links zu Personen grün und unterstrichen.
 4. **Teilen**, offen. Seite „Teilen und mitarbeiten“ im Menü statt „Familien-Link“, drei Wege: „Nur ansehen“ (Familien-Link, auch nur ein Zweig),
    „Etwas beitragen“ (um Ergänzung bitten oder Mitbau-Link), „Gemeinsam bearbeiten“ (mit eigenem Google-Konto; zieht aus den Einstellungen
    hierher). Dort stehen auch die schon erstellten Links, verschickte gelten weiter; Knöpfe auf der Personenseite bleiben. Überall
    `NachrichtTeilen`: WhatsApp, E-Mail, „Anders verschicken“, „Link kopieren“. Nachricht: „Hier ist unser Stammbaum zum Ansehen. Das Passwort sage
    ich dir extra.“, beim Mitbau-Link „zum Mitbauen“. Zu kurzes Passwort: Grund neben dem grauen Knopf nennen.
-5. **Ruhigeres Bild.** Fehlerseite (`Fehlerseite.tsx`) fertig. Offen: Frauen auch als Partnerin (`Familienansicht`) und im leeren Feld „Mutter hinzufügen“
+5. **Ruhigeres Bild.** Fertig: Fehlerseite (`Fehlerseite.tsx`); Frauen auch als Partnerin (`Familienansicht`) und im leeren Feld „Mutter hinzufügen“
    rund, Zeichenerklärung nennt es; Zoom überall − , + , zurücksetzen; Titelgröße und Abstand oben auf Textseiten gleich; doppelte Kästen
    in `Ergaenzungen`, `Auswertung` (`Teil`) und `Hofseite` durch `components/Kasten.tsx` ersetzen (eigens freigegeben).
 
-**Nächster Schritt:** Kästen zusammenlegen, dann nach PR 138 und 139 der Rest.
+**Nächster Schritt:** Punkt 4, dann Bilder an den Verwalter, Version 0.130.0 mit README und Doku.
 **Ungeprüft:** mit echten Daten, auf echten Geräten; Bilder gibt es noch keine.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
 
 ## Offen
-- Freigegeben und danach online zu stellen, mit `main` eingeführt: Pull Request 141 (Texte, Teilen). Den Stand beschreibt die Übergabeseite auf dem Branch.
 - Die Neuerungen seit 0.104.0 sind nur mit Familie Muster geprüft, nicht am echten Bestand und nicht auf echten Handys.
 - „Weniger Text in der App“ wartet auf mehr Aufzeichnungen der Bedienung. Nicht bauen, bevor der Verwalter es sagt.
 

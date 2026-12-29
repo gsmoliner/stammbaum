@@ -104,7 +104,7 @@ test("Mitbauen: Gast füllt Lücken im Baum, sieht sie gestrichelt, Eigentümer 
   }
 
   // Fotos: höchstens drei, der Gast sieht sie bei sich.
-  await gast.getByRole("link", { name: "Ganze Karte" }).click();
+  await gast.getByRole("link", { name: "Personenseite" }).click();
   await gast.getByRole("link", { name: "Etwas ergänzen oder berichtigen" }).click();
   await gast.getByRole("button", { name: "Fotos", exact: true }).click();
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");

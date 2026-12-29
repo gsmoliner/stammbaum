@@ -482,6 +482,8 @@ export function Legende({ person, seiten, bild, baum, uebrige, pfeile = [] }: Le
   return (
     <ul aria-label="Zeichenerklärung" className="flex flex-wrap gap-x-4 gap-y-1.5 leading-tight">
       <li className={zeile}><span aria-hidden="true" className="h-5 w-8 rounded-md bg-primary" />ausgewählt</li>
+      <li className={zeile}><span aria-hidden="true" className={cn("h-5 w-8 rounded-sm border-2", geschlechtsfarbe("m"))} />Mann</li>
+      <li className={zeile}><span aria-hidden="true" className={cn("h-5 w-8 rounded-full border-2", geschlechtsfarbe("w"))} />Frau</li>
       {da.size > 0 && <li>Von <strong>{kurzName(person)}</strong> aus:</li>}
       {(["vater", "mutter", "beide"] as const).filter((s) => da.has(s)).map((s) => (
         <li key={s} className={zeile}>
@@ -629,7 +631,7 @@ export function Kaestchen({ kasten, person, seite, klein, ohneWohnort, gewaehlt,
         onClick={onKlick}
         onFocus={beiTastatur}
         aria-label={`${wer} hinzufügen für ${vollerName(person)}`}
-        className="absolute flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-baumlinie bg-baumflaeche text-[18px] leading-tight outline-none hover:bg-card focus-visible:ring-4 focus-visible:ring-ring"
+        className={cn("absolute flex cursor-pointer flex-col items-center justify-center border-2 border-dashed border-baumlinie bg-baumflaeche text-[18px] leading-tight outline-none hover:bg-card focus-visible:ring-4 focus-visible:ring-ring", kasten.fehlt === "mutter" ? "rounded-[1.6rem]" : "rounded-xl")}
       >
         <Plus aria-hidden="true" className="size-[22px]" />
         {wer} hinzufügen
@@ -765,9 +767,9 @@ export const KNOPFREIHE = 60;
 export function Zoomknoepfe({ vergroessere, passeEin }: Zoom) {
   return (
     <div className="absolute right-2 bottom-2 flex">
-      <Rundknopf aria-label="Ansicht zurücksetzen" onClick={passeEin}><RotateCcw /></Rundknopf>
       <Rundknopf aria-label="Verkleinern" onClick={() => vergroessere(1 / 1.25)}><Minus /></Rundknopf>
       <Rundknopf aria-label="Vergrößern" onClick={() => vergroessere(1.25)}><Plus /></Rundknopf>
+      <Rundknopf aria-label="Ansicht zurücksetzen" onClick={passeEin}><RotateCcw /></Rundknopf>
     </div>
   );
 }
@@ -811,7 +813,7 @@ export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", fr
       <EigeneBeitraege person={person} className="mt-3" />
       <div className="my-4 grid gap-2">
         <div className="flex flex-wrap gap-2 *:flex-1">
-          <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Ganze Karte</Link></Button>
+          <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Personenseite</Link></Button>
           {!gast && (
             <Button asChild variant="outline" className="border-input bg-card max-lg:hidden">
               <Link to={`/person/${person.id}/bearbeiten`}><Pencil aria-hidden="true" />Bearbeiten</Link>

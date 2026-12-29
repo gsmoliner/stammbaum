@@ -106,7 +106,7 @@ function Zuordnen({ ort, bekannte, onUmbenannt }: Props) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 lg:py-10 flach:py-4">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold wrap-break-word sm:text-4xl">Wo liegt „{ort.name}“?</h1>
       <p className="mt-2 leading-snug text-muted-foreground">Kommt vor bei {wer(ort)}.</p>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">

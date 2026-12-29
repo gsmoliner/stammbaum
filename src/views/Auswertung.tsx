@@ -1,6 +1,7 @@
 import { ClipboardCopy, FileDown, RefreshCw, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { BriefkastenCode } from "@/components/BriefkastenCode";
+import { Kasten } from "@/components/Kasten";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
@@ -41,7 +42,7 @@ export function Auswertung() {
     if (sucht && ladeListe) void ladeListe().then((s) => setzeCode((c) => c ?? s?.code), () => {}).finally(() => setzeSucht(false));
   }, [sucht, ladeListe]);
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Auswertung</h1>
       <p className="mt-2 text-lg">Wie die App bedient wird und was besser werden soll. Namen und Inhalte aus dem Stammbaum sind nicht dabei.</p>
       {code ? (
@@ -216,7 +217,7 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
       </AlertDialog>
 
       {geraete.length > 0 && (
-        <Teil titel="Geräte">
+        <Kasten titel="Geräte">
           <ul className="grid gap-3">
             {geraete.map(({ geraet: id, angaben: g, zuletzt, aktuell }, i) => (
               <li key={id} className="border-t pt-3 first:border-0 first:pt-0">
@@ -225,10 +226,10 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
               </li>
             ))}
           </ul>
-        </Teil>
+        </Kasten>
       )}
 
-      <Teil titel="Verbesserungsvorschläge">
+      <Kasten titel="Verbesserungsvorschläge">
         {vorschlaege.length ? (
           <ul className="grid gap-3">
             {vorschlaege.map((v) => (
@@ -253,12 +254,12 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
         ) : (
           <p className="text-muted-foreground">Noch keine.</p>
         )}
-      </Teil>
+      </Kasten>
 
       {tage.length ? (
         <>
           <p className="mt-6 text-lg font-medium">{a.tage === 1 ? "1 Tag" : `${a.tage} Tage`} benutzt, zusammen etwa {a.minuten} {a.minuten === 1 ? "Minute" : "Minuten"}</p>
-          <Teil titel="Was klappt und was abgebrochen wird">
+          <Kasten titel="Was klappt und was abgebrochen wird">
             {a.ablaeufe.length ? (
               <table className="w-full text-left">
                 <thead><tr className="border-b"><th className="py-1.5 pr-3">Ablauf</th><th className="pr-3">Fertig</th><th className="pr-3">Abgebrochen</th><th>Dauer</th></tr></thead>
@@ -273,9 +274,9 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
             ) : (
               <p className="text-muted-foreground">Noch nichts begonnen.</p>
             )}
-          </Teil>
+          </Kasten>
           {a.schritteAnfang.length > 0 && (
-            <Teil titel="Geführter Anfang">
+            <Kasten titel="Geführter Anfang">
               <table className="w-full text-left">
                 <thead><tr className="border-b"><th className="py-1.5 pr-3">Schritt</th><th className="pr-3">Geöffnet</th><th className="pr-3">Dauer</th><th>Aufgehört</th></tr></thead>
                 <tbody>
@@ -286,7 +287,7 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
                   ))}
                 </tbody>
               </table>
-            </Teil>
+            </Kasten>
           )}
           <div className="grid gap-x-6 md:grid-cols-2">
             <Liste titel="Gezögert" zeilen={a.gezoegert.map((g) => ({ ...g, name: `${g.name} · je ${g.sekunden} s` }))} />
@@ -300,14 +301,14 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
             <Liste titel="Knöpfe" zeilen={a.knoepfe} />
             <Liste titel="Häufige Wege" zeilen={a.wege} />
           </div>
-          <Teil titel="Schritt für Schritt">
+          <Kasten titel="Schritt für Schritt">
             {tage.map((t) => (
               <details key={`${t.geraet}${t.datum}${t.stammbaum}`} className="border-t first:border-0">
                 <summary className="min-h-11 cursor-pointer py-2.5 font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring">{zusatz(t.stammbaum)}{tag(t.datum)} · {beschreibeGeraet(t.inhalt.geraet)}</summary>
                 <ol className="mb-4 grid gap-0.5">{schritte(t.inhalt).map((s, i) => <li key={i}>{s}</li>)}</ol>
               </details>
             ))}
-          </Teil>
+          </Kasten>
         </>
       ) : (
         <p className="mt-6 text-lg">Noch keine Aufzeichnung da. Sie kommt alle paar Minuten, solange die App offen und mit Google verbunden ist.</p>
@@ -316,18 +317,11 @@ function Ergebnis({ code, onFalsch }: { code: string; onFalsch: () => void }) {
   );
 }
 
-const Teil = ({ titel, children }: { titel: string; children: ReactNode }) => (
-  <section className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
-    <h2 className="mb-3 text-2xl font-semibold">{titel}</h2>
-    {children}
-  </section>
-);
-
 const KURZ = 8;
 function Liste({ titel, zeilen }: { titel: string; zeilen: Zaehlung[] }) {
   const [alle, setzeAlle] = useState(false);
   return (
-    <Teil titel={titel}>
+    <Kasten titel={titel}>
       {!zeilen.length && <p className="text-muted-foreground">Nichts.</p>}
       <ul className="grid gap-1">
         {zeilen.slice(0, alle ? undefined : KURZ).map((z) => (
@@ -335,6 +329,6 @@ function Liste({ titel, zeilen }: { titel: string; zeilen: Zaehlung[] }) {
         ))}
       </ul>
       {zeilen.length > KURZ && !alle && <Button variant="outline" className="mt-3" onClick={() => setzeAlle(true)}>Alle {zeilen.length} zeigen</Button>}
-    </Teil>
+    </Kasten>
   );
 }

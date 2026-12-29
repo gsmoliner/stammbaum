@@ -17,7 +17,7 @@ export function Bearbeiter() {
   const { drive, beispiel } = useStand();
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Gemeinsam bearbeiten</h1>
       <p className="mt-2 text-lg">Wer eingeladen ist, sieht den ganzen Stammbaum samt allen Angaben zu Lebenden und kann alles ändern. Zum bloßen Ansehen gibt es den Familien-Link.</p>
       {drive?.geteiltVon ? (

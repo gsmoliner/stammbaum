@@ -14,7 +14,7 @@ test("Höfe: Übersicht, Klick auf ein Band, Lücke eintragen, Vermutetes bestä
   await expect(page.getByRole("heading", { level: 1, name: "Lindenhof" })).toBeVisible();
   // Der angeklickte Abschnitt ist gewählt und steht daneben im Einzelnen.
   await expect(wer(page).getByRole("button", { name: "Karl Muster", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("region", { name: "Karl Muster" }).getByRole("link", { name: "Zur Person" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Karl Muster" }).getByRole("link", { name: "Personenseite" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Verbunden mit" }).getByRole("link", { name: "Mühle" })).toBeVisible();
 
   await wer(page).getByRole("button", { name: /^Ändern: Leopold Modell/ }).click();
@@ -90,7 +90,7 @@ test("Personenkarte nennt den Hof; was auf der Hofseite geändert wird, steht au
   await wer(page).getByRole("button", { name: /^Ändern: Karl Muster/ }).click();
   await dialog(page).getByLabel("Bis").fill("1955");
   await dialog(page).getByRole("button", { name: "Speichern" }).click();
-  await page.getByRole("region", { name: "Karl Muster" }).getByRole("link", { name: "Zur Person" }).click();
+  await page.getByRole("region", { name: "Karl Muster" }).getByRole("link", { name: "Personenseite" }).click();
   await expect(zeile).toContainText("1928 – 1955");
   await pruefeLesbarkeit(page);
 });

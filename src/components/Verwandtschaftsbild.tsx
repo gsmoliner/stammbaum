@@ -44,7 +44,7 @@ export function Verwandtschaftsbild({ a, b, v }: Props) {
     gewaehlt && zeile.includes(gewaehlt) && (
       <div className="mx-auto my-2 flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border-2 border-primary bg-card px-4 py-2 shadow-md">
         <p role="status" className="min-w-52 flex-1 font-serif text-lg leading-snug">{fuerBeide(baum, gewaehlt, a, b)}</p>
-        <Button asChild variant="outline"><Link to={`/person/${gewaehlt.id}`}><UserRound aria-hidden="true" />Zur Karte</Link></Button>
+        <Button asChild variant="outline"><Link to={`/person/${gewaehlt.id}`}><UserRound aria-hidden="true" />Personenseite</Link></Button>
         <Button variant="ghost" size="icon" aria-label="Schließen" onClick={() => setzeGewaehlt(undefined)}><X /></Button>
       </div>
     );

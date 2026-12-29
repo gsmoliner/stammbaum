@@ -25,7 +25,7 @@ export function Gastseite() {
   const person = ich ? baum.personen[ich] : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <div className="flex items-center gap-3">
         <Logo className="size-12 lg:hidden" />
         <h1 className="min-w-0 text-4xl font-semibold sm:text-5xl">{person ? `Hallo ${person.rufname ?? person.vorname}!` : titelVon(baum)}</h1>

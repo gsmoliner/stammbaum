@@ -106,7 +106,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
         key={art}
         type="button"
         onClick={() => hinzu({ person, art })}
-        className="flex size-full min-h-32 flach:min-h-16 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-baumlinie p-2 text-center leading-tight outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring"
+        className={cn("flex size-full min-h-32 flach:min-h-16 cursor-pointer flex-col items-center justify-center border-2 border-dashed border-baumlinie p-2 text-center leading-tight outline-none hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring", art === "mutter" ? "rounded-[1.6rem]" : "rounded-xl")}
       >
         <Plus aria-hidden="true" className="size-5" />
         {art === "vater" ? "Vater" : "Mutter"} hinzufügen
@@ -171,7 +171,7 @@ export function Familienansicht({ person, vorigeId }: Props) {
           {/* Bei wenig Höhe alle drei in einer Zeile. */}
           <div data-dicht={flach ? "" : undefined} className="flach:mt-2 flach:flex flach:flex-wrap flach:gap-2">
             <div className="mt-3 flex flex-wrap gap-2 *:flex-1 flach:contents">
-              <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Ganze Karte</Link></Button>
+              <Button asChild><Link to={`/person/${person.id}`}><UserRound aria-hidden="true" />Personenseite</Link></Button>
             </div>
             <div className="mt-2 flex flex-wrap gap-2 *:flex-1 empty:hidden flach:contents">
               <Zweigsprung person={person} wohin="zurueck" />
@@ -390,7 +390,7 @@ function Familienblock({ familie, person, vorigeId, onNeu }: FamilienblockProps)
   return (
     <>
       {partner && (
-        <div className={cn("rounded-xl border-2 p-1 shadow-sm", geschlechtsfarbe(partner.geschlecht, istVerstorben(partner)), partner.id === vorigeId && "animate-woher")}>
+        <div className={cn("border-2 p-1 shadow-sm", partner.geschlecht === "w" ? "rounded-[1.6rem]" : "rounded-xl", geschlechtsfarbe(partner.geschlecht, istVerstorben(partner)), partner.id === vorigeId && "animate-woher")}>
           <PersonenZeile
             person={partner}
             ziel={`/baum/${partner.id}`}

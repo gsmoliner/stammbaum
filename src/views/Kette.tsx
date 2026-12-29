@@ -34,7 +34,7 @@ export function Kette() {
   const gehe = (p: Person, bis?: Person) => void navigiere(`/kette/${p.id}${bis ? `/${bis.id}` : ""}`, { replace: true });
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-14 flach:py-4 kompakt:py-5">
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <h1 className="text-3xl font-semibold sm:text-4xl">Händedruck-Kette</h1>
       <p className="mt-2 text-lg">Über wie viele Menschen reicht die Familie von {kurzName(start)} aus in die Vergangenheit?</p>
       <div className="mt-4 flex flex-wrap gap-2">
