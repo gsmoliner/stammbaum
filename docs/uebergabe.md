@@ -8,19 +8,11 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.133.0** (2026-12-29), Datenformat `schemaVersion` 12.
-- Zuletzt online: 0.133.0, Ohne Internet und Nebenansichten nach dem zweiten Audit (Pull Request 144).
+- Version **0.134.0** (2026-12-29), Datenformat `schemaVersion` 12.
+- Zuletzt online: 0.134.0, Kind mit jemand anderem und Kind umhängen, nach dem Praxistest (Pull Request 145).
 
 ## Angefangen
-**0.134.0, Befunde aus dem Praxistest vom 29.12.** Branch `claude/project-thread-yl67g8`, Pull Request als Entwurf. Der
-Verwalter hat Bauen und Testen freigegeben. Alles geht **einmal gesammelt** online, erst nachdem er Bilder gesehen hat.
-1. „Bearbeiten“: falsche Frage „Änderungen speichern?“, Ausweg bei leerem Namen, Fokus auf „Vorname“ beim Hinzufügen.
-2. „Mit wem hat A dieses Kind?“ mit „Jemand anderer“ (ohne Namen immer eine eigene Familie, neue Partnerschaft zu Beginn
-   „nicht verheiratet“); Kind umhängen statt nur lösen, vom Kind und von den Eltern aus.
-3. Dasselbe im Mitbau- und Familien-Link, „Nein“ bei „Verheiratet?“ kommt an.
-
-Alle drei Schritte sind gebaut und getestet. Nächster Schritt: Bilder zeigen, Freigabe zum Onlinestellen abwarten. Vor dem Merge
-„Stand“ auf 0.134.0 setzen und diesen Abschnitt leeren.
+Nichts.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
