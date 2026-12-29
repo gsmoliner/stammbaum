@@ -369,3 +369,7 @@ Je Entscheidung eine Zeile Warum. Vor dem Ändern eines hier genannten Verhalten
 | 2026-12-29 | Löschende Hauptknöpfe („Verbindung lösen“) kommen in der Rückfrage beim Abbrechen nicht vor | Vom Verwalter freigegeben. Wer abbricht, will nichts lösen; die Rückfrage bot es bisher grün an. |
 | 2026-12-29 | Schalter bleiben 24 px hoch, treffen lässt sich eine unsichtbare Fläche von 44 px | Gilt so überall, auch wo keine Beschriftung daneben anklickbar ist. |
 | 2026-12-29 | „Andere Person wählen“ leert die Angaben zur Hochzeit | Sonst stünde das Datum der einen bei der nächsten Person. |
+| 2026-12-29 | Auf „Bearbeiten“ ist „Speichern“ grün, „Weiter“ nur umrandet | Vom Verwalter freigegeben. So ist „Speichern“ überall der Hauptknopf, auch am Handy in der Leiste unten. „Weiter“ speichert wie bisher. |
+| 2026-12-29 | Hinweise beim Bearbeiten stehen immer unter dem Feld (ersetzt: der Hinweis zum Vulgonamen schwebt); nur im niedrigen Fenster schweben sie | Schwebend verdeckten sie das nächste Feld. Fest verschieben sie auch nichts. |
+| 2026-12-29 | Verdächtige Datumsangaben nur mit Hinweis, sie werden nie geändert oder abgelehnt | Freitext und Ungenaues sind normal und dürfen nicht verloren gehen. |
+| 2026-12-29 | „Schon im Stammbaum?“ erst mit Vor- und Nachname, ohne das Hinzufügen aufzuhalten | Gleiche Namen sind in einer Familie häufig; nur ein Vorname träfe fast immer jemanden. |

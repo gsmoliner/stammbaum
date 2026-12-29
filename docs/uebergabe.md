@@ -8,8 +8,8 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.131.0** (2026-12-29), Datenformat `schemaVersion` 12.
-- Zuletzt online: 0.131.0, Fehler und Optik nach dem zweiten Audit (Pull Request 142).
+- Version **0.132.0** (2026-12-29), Datenformat `schemaVersion` 12.
+- Zuletzt online: 0.132.0, Eintragen und Bearbeiten nach dem zweiten Audit (Pull Request 143).
 
 ## Angefangen
 Nichts.
@@ -19,10 +19,7 @@ Nichts.
 
 ## Offen
 - **Zweites Audit**, vom Verwalter am 29.12. für drei Versionen freigegeben, je ein eigener Pull Request, vor jedem Onlinestellen fragen.
-  0.131.0 ist diese Fassung. Es folgen:
-  - **0.132.0** Eintragen: „Speichern“ grün und „Weiter“ umrandet, Punkt bei Abschnitten mit Ungespeichertem, Hinweis bei Tippfehlern im
-     Datum, Warnung vor doppelten Personen, kein Geschlecht bei Vater und Mutter, „Verstorben“ im geführten Anfang bei allen,
-     Taufe und Begräbnis entfernen, Hinweise verdecken keine Felder.
+  0.131.0 und 0.132.0 sind online. Es folgt:
   - **0.133.0** Ohne Internet gelb statt rot, Texte bei Konflikten, Weltgeschichte in dunklen Farben, Fotowand, Karte am
      Handy, Gästeseite.
   Bewusst nicht: „Rückgängig“ nach dem Schließen des Hinweises, eigene Schalter fürs Poster, Suche nach Ort und Beruf.

@@ -73,16 +73,17 @@ export function verwandteAls(baum: Stammbaum, person: Person, art: Art): Person[
 const HOECHSTENS_AEHNLICHE = 4;
 
 /** Wer im Stammbaum dieselbe Person sein könnte: Name fast gleich, Geburtsjahr passt oder fehlt. */
-export function aehnliche(baum: Stammbaum, person: Person, n: NochJemand): Person[] {
+export const aehnliche = (baum: Stammbaum, person: Person, n: NochJemand): Person[] => aehnlichWie(baum, { ...n, geschlecht: ROLLEN[n.rolle].geschlecht }, person.id);
+
+export function aehnlichWie(baum: Stammbaum, n: Pick<NochJemand, "vorname" | "nachname" | "geburt"> & { geschlecht: Geschlecht }, ausser?: string): Person[] {
   const [vorname] = vereinfache(n.vorname).split(" ");
   if (!vorname) return [];
   const nah = (a: string, b: string) => abstand(a, b) <= (Math.min(a.length, b.length) > 3 ? 1 : 0);
   const nachname = vereinfache(n.nachname);
   const geburt = leseDatum(n.geburt)?.von?.j;
-  const geschlecht = ROLLEN[n.rolle].geschlecht;
   return Object.values(baum.personen)
     .filter((p) => {
-      if (p.id === person.id || (p.geschlecht !== "u" && p.geschlecht !== geschlecht)) return false;
+      if (p.id === ausser || (p.geschlecht !== "u" && n.geschlecht !== "u" && p.geschlecht !== n.geschlecht)) return false;
       const vornamen = vereinfache(`${p.vorname} ${p.rufname ?? ""}`).split(" ").filter(Boolean);
       if (!vornamen.some((v) => nah(v, vorname))) return false;
       const nachnamen = alleNachnamen(p).flatMap((x) => vereinfache(x).split(" ")).filter(Boolean);

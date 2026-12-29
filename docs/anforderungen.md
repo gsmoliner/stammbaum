@@ -168,11 +168,17 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   bei denselben Eltern, steht im Fenster „Gilt auch für …“.
 - **Kind mit nur einem Elternteil:** Beim Hinzufügen eines Kindes stehen auch Kinder zur Wahl, die erst einen Elternteil haben. Das Fenster nennt ihn und die
   Geschwister, für die es auch gilt, und fragt nach der Hochzeit, wenn noch keine eingetragen ist.
-- Unter „Leben“ stehen die Geburt und was eingetragen ist; Taufe, Tod, Begräbnis und weitere Ereignisse kommen mit einem Knopf dazu.
+- Unter „Leben“ stehen die Geburt und was eingetragen ist; Taufe, Tod, Begräbnis und weitere Ereignisse kommen mit einem Knopf dazu und
+  lassen sich wieder entfernen.
+- **Ungespeichertes** ist in der Liste der Abschnitte mit einem Punkt und „Noch nicht gespeichert“ markiert. „Speichern“ ist der grüne Hauptknopf.
+- **Tippfehler im Datum:** Bei Tagen, die es nicht gibt, falschen Trennzeichen, zweistelligem Jahr und Daten in der Zukunft steht ein Hinweis
+  unter dem Feld, bei falschen Trennzeichen mit einem Knopf für die richtige Schreibweise. Gespeichert wird immer, was dasteht.
+- **Schon im Stammbaum?** Beim Hinzufügen nennt das Fenster bis zu drei Personen mit fast gleichem Namen und passendem Geburtsjahr. Wo es
+  geht, lässt sich gleich diese nehmen. Bei Vater und Mutter wird nicht nach dem Geschlecht gefragt.
 - Am PC drei Felder nebeneinander, bei den Größen bis „Mittel“ niedrigere Felder und Knöpfe; am Handy bleiben sie groß zum Tippen.
 - Aus der Personenseite direkt: „Vater/Mutter/Partner/Kind hinzufügen“ (neue oder vorhandene Person).
-- **„Verstorben“** ist beim Hinzufügen ein Häkchen, das Sterbedatum darunter freiwillig. Dasselbe Häkchen steht im geführten Anfang bei Eltern und
-  Großeltern und in den Formularen für Gäste.
+- **„Verstorben“** ist beim Hinzufügen ein Häkchen, das Sterbedatum darunter freiwillig. Dasselbe Häkchen steht im geführten Anfang bei allen außer einem selbst
+  und in den Formularen für Gäste.
 - **Hochzeit gleich mitfragen:** Beim Partner und beim zweiten Elternteil steht „Sind oder waren … verheiratet?“ mit Ja, Nein, Weiß ich nicht, ohne
   Vorauswahl. Bei „Ja“ kommen Datum, Ort und „Wie hieß … danach?“ für beide dazu, alles freiwillig. Gilt im geführten Anfang, beim „+“ im
   Baum, auf der Personenseite und beim Bearbeiten, auch wenn man eine schon eingetragene Person wählt. „Nein“ und „Weiß ich nicht“ werden nicht gespeichert, das Paar steht

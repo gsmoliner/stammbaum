@@ -16,7 +16,7 @@ export const BESCHRIFTUNGEN: ReadonlySet<string> = new Set([
   "Nach welchem Ort soll gesucht werden?", "Welcher Name ist falsch geschrieben?", "Richtig heißt es", "E-Mail-Adresse des Google-Kontos", "Wer ist das?", "Wer ist zu sehen?", "Zu wem gehört es?",
   // Bereiche und Fenster
   "Hauptmenü", "Weg", "Schritte", "Ansicht", "Darstellung", "Lebensweg", "Wen trägst du ein?", "Wer bist du?", "Dein Stammbaum wächst", "Hier beginnt dein Stammbaum", "Willkommen",
-  "Hinweis zur Nutzung", "Vorschläge", "Gefundene Personen", "Wer hatte den Hof", "Am Hof", "Weitere Eltern", "Heute in der Familie", "In den nächsten Tagen", "Lebt oder verstorben?", "Angaben zum Tod entfernen?", "Dokument löschen?", "Foto löschen?",
+  "Hinweis zur Nutzung", "Vorschläge", "Gefundene Personen", "Wer hatte den Hof", "Am Hof", "Weitere Eltern", "Heute in der Familie", "In den nächsten Tagen", "Lebt oder verstorben?", "Schon im Stammbaum?", "Angaben zum Tod entfernen?", "Dokument löschen?", "Foto löschen?",
   "Alles löschen?", "Briefkasten verbinden", "Was soll gelten?", "Bitte prüfen", "Da fehlt noch jemand?", "Orte zuordnen", "Prüfliste", "Auswertung", "Bedienung aufzeichnen", "Fortschritt",
  "Hast du Partner und Kinder?", "Wer sind deine Eltern?", "Hast du Geschwister?", "Wer sind deine Großeltern?", "Das bist du",
   "Stammbaum, mit der Maus oder dem Finger verschiebbar", "Ganzer Stammbaum, mit der Maus oder dem Finger verschiebbar",

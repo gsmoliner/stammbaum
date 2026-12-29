@@ -235,7 +235,9 @@ function PersonFormular({ person }: { person: Person }) {
   const [fehler, setzeFehler] = useState("");
   const [fehlerNamen, setzeFehlerNamen] = useState("");
   const [fehlerKirchenbuch, setzeFehlerKirchenbuch] = useState("");
-  const geaendert = !gleich(ohneNeueLeere(baum, form, anfang, paare), anfang);
+  const jetzig = ohneNeueLeere(baum, form, anfang, paare);
+  const geaendert = !gleich(jetzig, anfang);
+  const offeneTeile = geaendert ? ungespeichert(jetzig, anfang) : undefined;
 
   // Als Ref, weil direkt nach dem Speichern weggeführt wird, bevor der neue Zustand gezeichnet ist.
   const darfWeg = useRef(false);
@@ -421,7 +423,7 @@ function PersonFormular({ person }: { person: Person }) {
     setzeNeuesEreignis(neu);
   };
   const weiter = abschnitt && naechster && (
-    <Button type="button" size="lg" data-knopf="Weiter" onClick={geheWeiter}>
+    <Button type="button" size="lg" variant="outline" className="border-input bg-card" data-knopf="Weiter" onClick={geheWeiter}>
       Weiter: {naechster[1]}
       <ArrowRight aria-hidden="true" />
     </Button>
@@ -434,7 +436,7 @@ function PersonFormular({ person }: { person: Person }) {
       fokus={e.id === neuesEreignis}
       onAendern={(felder) => setzeEreignis(e.id, felder)}
       onEntfernen={
-        FESTE.includes(e.art) && e.art !== "tod"
+        e.art === "geburt"
           ? undefined
           : () => setzeForm((f) => ({ ...f, ereignisse: f.ereignisse.filter((x) => x.id !== e.id) }))
       }
@@ -449,7 +451,7 @@ function PersonFormular({ person }: { person: Person }) {
       <div className="mt-4 mb-6 grid items-start gap-4 lg:mt-3 lg:mb-4 lg:grid-cols-[15rem_minmax(0,1fr)] flach:mt-2 flach:mb-2">
         {!(schmal && abschnitt) && (
           <div className="lg:sticky lg:top-[calc(var(--wegleiste)+0.75rem)]">
-            <Abschnittsliste aktiv={abschnitt} kurz={kurzfassung(form, person, baum)} onWahl={zeige} />
+            <Abschnittsliste aktiv={abschnitt} kurz={kurzfassung(form, person, baum)} offen={offeneTeile} onWahl={zeige} />
             <Button type="button" variant="ghost" className="mt-2 text-destructive hover:text-destructive" onClick={() => setzeLoeschen(true)}>
               <Trash2 aria-hidden="true" />
               Person löschen
@@ -471,7 +473,8 @@ function PersonFormular({ person }: { person: Person }) {
               <GeschlechtWahl id={`${id}-geschlecht`} wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
             </Feld>
             {text("rufname", "Rufname")}
-            <Feld id={`${id}-vulgoname`} beschriftung="Vulgoname (Hofname)" hinweis="Ordnet die Person dem Hof zu. Ohne „vlg.“, zum Beispiel: Lindenhofer" schwebt={!neuerHof}>
+            {text("titel", "Titel")}
+            <Feld id={`${id}-vulgoname`} beschriftung="Vulgoname (Hofname)" hinweis="Ordnet die Person dem Hof zu. Ohne „vlg.“, zum Beispiel: Lindenhofer" schwebt={(flach && !neuerHof) || undefined}>
               <Input
                 id={`${id}-vulgoname`}
                 aria-describedby={`${id}-vulgoname-hinweis`}
@@ -492,7 +495,6 @@ function PersonFormular({ person }: { person: Person }) {
                 autoComplete="off"
               />
             </Feld>
-            {text("titel", "Titel")}
           </div>
           <section aria-labelledby={`${id}-spaeter`} className="mt-5 grid gap-4 border-t pt-4 lg:mt-4 lg:gap-3 lg:pt-3">
             <div>
@@ -663,8 +665,8 @@ function PersonFormular({ person }: { person: Person }) {
       </div>
 
       <div className="sticky bottom-(--reiter) z-10 -mx-4 mt-auto flex flex-wrap items-center gap-2 border-t bg-background px-4 py-3 max-sm:*:flex-1 sm:-mx-8 sm:px-8 lg:bottom-0 lg:py-2">
+        <Button type="submit" size="lg">Speichern</Button>
         {!schmal && weiter}
-        <Button type="submit" size="lg" variant={weiter ? "outline" : "default"} className={weiter ? "border-input bg-card" : undefined}>Speichern</Button>
         <Button type="button" size="lg" variant="ghost" onClick={() => (geaendert ? setzeAbbruch(true) : zurueck())}>Abbrechen</Button>
         <p className="text-muted-foreground max-lg:hidden">{weiter && "„Weiter“ speichert auch."}</p>
       </div>
@@ -727,6 +729,25 @@ type Abschnitt = (typeof TEILE)[number][0];
 
 const anzahl = (n: number, eines: string, mehrere: string) => (n ? `${n} ${n === 1 ? eines : mehrere}` : "");
 
+const ABSCHNITT_JE_FELD: Record<keyof Formular["person"], Abschnitt> = {
+  titel: "name", vorname: "name", nachname: "name", vulgoname: "name", rufname: "name", geschlecht: "name",
+  beruf: "beruf", berufVon: "beruf", berufBis: "beruf", hobby: "beruf", ausbildung: "beruf", religion: "beruf",
+  notiz: "geschichte", vertraulich: "vertraulich", vermoegen: "vertraulich",
+};
+
+/** Wo etwas eingetippt, aber noch nicht gespeichert ist. */
+function ungespeichert(f: Formular, anfang: Formular): ReadonlySet<Abschnitt> {
+  const anders = (k: keyof Formular) => !gleich(f[k], anfang[k]);
+  const felder = (Object.keys(ABSCHNITT_JE_FELD) as (keyof Formular["person"])[]).filter((k) => f.person[k] !== anfang.person[k]);
+  return new Set<Abschnitt>([
+    ...felder.map((k) => ABSCHNITT_JE_FELD[k]),
+    ...(anders("weitereNamen") || anders("namen") ? ["name" as const] : []),
+    ...(anders("ereignisse") || anders("paare") ? ["leben" as const] : []),
+    ...(anders("kirchenbuch") ? ["kirchenbuch" as const] : []),
+    ...(anders("sichtbar") ? ["vertraulich" as const] : []),
+  ]);
+}
+
 /** Was in jedem Abschnitt schon steht, damit man nicht hineinschauen muss. */
 function kurzfassung(f: Formular, person: Person, baum: Stammbaum): Record<Abschnitt, string> {
   const p = f.person;
@@ -752,7 +773,7 @@ function kurzfassung(f: Formular, person: Person, baum: Stammbaum): Record<Absch
   };
 }
 
-function Abschnittsliste({ aktiv, kurz, onWahl }: { aktiv?: Abschnitt; kurz: Record<Abschnitt, string>; onWahl: (wert: Abschnitt) => void }) {
+function Abschnittsliste({ aktiv, kurz, offen, onWahl }: { aktiv?: Abschnitt; kurz: Record<Abschnitt, string>; offen?: ReadonlySet<Abschnitt>; onWahl: (wert: Abschnitt) => void }) {
   const id = useId();
   return (
     <nav aria-label="Abschnitte" className="grid divide-y overflow-hidden rounded-xl border bg-card shadow-sm">
@@ -768,9 +789,9 @@ function Abschnittsliste({ aktiv, kurz, onWahl }: { aktiv?: Abschnitt; kurz: Rec
         >
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{name}</span>
-            <span id={`${id}-${wert}`} aria-hidden="true" className="block truncate text-muted-foreground group-aria-[current]:text-primary-foreground">{kurz[wert] || "Noch leer"}</span>
+            <span id={`${id}-${wert}`} aria-hidden="true" className="block truncate text-muted-foreground group-aria-[current]:text-primary-foreground">{offen?.has(wert) ? "Noch nicht gespeichert" : kurz[wert] || "Noch leer"}</span>
           </span>
-          {kurz[wert] && <Check aria-hidden="true" className="size-5 shrink-0 text-primary group-aria-[current]:text-primary-foreground" />}
+          {offen?.has(wert) ? <span aria-hidden="true" className="mx-1 size-3 shrink-0 rounded-full bg-warten-rand ring-2 ring-card" /> : kurz[wert] && <Check aria-hidden="true" className="size-5 shrink-0 text-primary group-aria-[current]:text-primary-foreground" />}
           <ChevronRight aria-hidden="true" className="size-5 shrink-0 lg:hidden" />
         </button>
       ))}
@@ -938,7 +959,7 @@ function EreignisFelder({ zeile, orteId, fokus, onAendern, onEntfernen }: Ereign
   return (
     <fieldset ref={rahmen} className="grid min-w-0 gap-4 border-t pt-4 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-2 lg:pt-3">
       <legend className="float-left mb-1 font-serif text-lg font-semibold sm:col-span-full">{name}</legend>
-      {onEntfernen && zeile.art !== "tod" && (
+      {onEntfernen && !FESTE.includes(zeile.art) && (
         <div className="flex items-end gap-2 sm:col-span-2 xl:self-start">
           <div className="grid flex-1 gap-1.5">
             <Label htmlFor={`${id}-art`}>Art</Label>
@@ -968,6 +989,9 @@ function EreignisFelder({ zeile, orteId, fokus, onAendern, onEntfernen }: Ereign
               Mehr Angaben<span className="sr-only"> zu {name}</span>
             </Button>
           )}
+      {onEntfernen && FESTE.includes(zeile.art) && zeile.art !== "tod" && (
+        <Button type="button" variant="ghost" className="justify-self-start px-2 xl:self-end" data-knopf="Entfernen" aria-label={`${name} entfernen`} onClick={onEntfernen}><X aria-hidden="true" />Entfernen</Button>
+      )}
       {zeile.art === "tod" && (
         <div className="flex flex-wrap items-center gap-x-2 sm:col-span-full">
           <p className="text-muted-foreground">Auch ohne Datum und Ort gilt die Person als verstorben.</p>
