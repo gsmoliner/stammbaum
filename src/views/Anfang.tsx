@@ -388,7 +388,7 @@ function Felder({ platz, entwurf, onEntwurf, fehler, sofort }: FelderProps) {
           </div>
         )}
         <DatumFeld beschriftung="Geburtsdatum" wert={entwurf.geburt ?? ""} onWert={(geburt) => setze({ geburt })} />
-        {platz.mitTod && <VerstorbenFelder verstorben={!!entwurf.verstorben} tod={entwurf.tod ?? ""} onWert={setze} className="sm:pt-7" />}
+        {platz.mitTod && <VerstorbenFelder verstorben={!!entwurf.verstorben} tod={entwurf.tod ?? ""} onWert={setze} className={platz.geschlecht && "sm:pt-7"} />}
       </div>
     </>
   );

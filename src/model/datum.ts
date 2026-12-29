@@ -84,6 +84,24 @@ export function leseDatum(eingabe: string): Datum | undefined {
   return von ? { text, art: "genau", von } : { text, art: "freitext" };
 }
 
+/** Was an einer Datumseingabe vermutlich ein Versehen ist. Sie gilt trotzdem; `statt` ist die vermutlich gemeinte Schreibweise. */
+export function pruefeEingabe(eingabe: string, jetzt = new Date()): { hinweis: string; statt?: string } | undefined {
+  const text = eingabe.trim();
+  const teile = /^(\d{1,2})\s*([.,;:/\- ])\s*(\d{1,2})\s*([.,;:/\- ])\s*(\d{4}|\d{2})$/.exec(text);
+  if (teile) {
+    const [t, m] = [Number(teile[1]), Number(teile[3])];
+    if (teile[5]!.length === 2) return { hinweis: "Bitte das Jahr mit vier Ziffern schreiben, zum Beispiel 1922." };
+    const j = Number(teile[5]);
+    if (m < 1 || m > 12) return { hinweis: `Einen ${m}. Monat gibt es nicht.` };
+    if (!gueltig({ t, m, j: 2000 }) || (j >= 1000 && j <= 2200 && !gueltig({ t, m, j }))) return { hinweis: `Den ${t}. ${MONATE[m - 1]} ${j} gibt es nicht.` };
+    if (!leseTag(text) && leseTag(`${t}.${m}.${j}`)) return { hinweis: `Meinst du ${t}.${m}.${j}?`, statt: `${t}.${m}.${j}` };
+  }
+  const datum = leseDatum(text);
+  const spaetestes = datum?.bis ?? datum?.von;
+  if (spaetestes && datum?.art !== "vor" && sortierwert(spaetestes) > sortierwert(heute(jetzt).von!)) return { hinweis: "Das liegt in der Zukunft. Stimmt das Jahr?" };
+  return undefined;
+}
+
 export function zeigeTag({ j, m, t }: Tag): string {
   if (!m) return String(j);
   return t ? `${t}. ${MONATE[m - 1]} ${j}` : `${MONATE[m - 1]} ${j}`;

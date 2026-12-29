@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { jahreZwischen, leseDatum, zeigeDatum, zeigeJahr, zeigeZeitpunkt } from "@/model/datum";
+import { jahreZwischen, leseDatum, pruefeEingabe, zeigeDatum, zeigeJahr, zeigeZeitpunkt } from "@/model/datum";
 
 describe("Datum lesen", () => {
   test.each([
@@ -66,4 +66,20 @@ test("Zeitpunkt: heute, gestern, sonst mit Datum", () => {
   expect(zeigeZeitpunkt(new Date(2026, 0, 1, 8, 5).toISOString(), jetzt)).toBe("heute, 08:05");
   expect(zeigeZeitpunkt(new Date(2025, 11, 31, 22, 40).toISOString(), jetzt)).toBe("gestern, 22:40");
   expect(zeigeZeitpunkt(new Date(2025, 11, 24, 22, 40).toISOString(), jetzt)).toBe("24. Dezember 2025, 22:40");
+});
+
+describe("Versehen beim Eintippen", () => {
+  const jetzt = new Date(2026, 11, 29);
+  test.each([
+    ["31.2.1950", "Den 31. Februar 1950 gibt es nicht."],
+    ["29.2.1923", "Den 29. Februar 1923 gibt es nicht."],
+    ["4.13.1922", "Einen 13. Monat gibt es nicht."],
+    ["4.5.22", "Bitte das Jahr mit vier Ziffern schreiben, zum Beispiel 1922."],
+    ["2154", "Das liegt in der Zukunft. Stimmt das Jahr?"],
+    ["30.12.2026", "Das liegt in der Zukunft. Stimmt das Jahr?"],
+  ])("%s", (eingabe, hinweis) => expect(pruefeEingabe(eingabe, jetzt)).toEqual({ hinweis }));
+  test.each(["4,5,1922", "4-5-1922", "4 5 1922"])("schlägt bei %s die richtige Schreibweise vor", (eingabe) =>
+    expect(pruefeEingabe(eingabe, jetzt)).toEqual({ hinweis: "Meinst du 4.5.1922?", statt: "4.5.1922" }));
+  test.each(["", "4.5.1922", "4/5/1922", "29.2.1924", "um 1900", "1852", "vor 1750", "1914-1918", "zwischen 1900 und 1910", "im Krieg", "Mai 1922", "2026", "29.12.2026"])("schweigt bei „%s“", (eingabe) =>
+    expect(pruefeEingabe(eingabe, jetzt)).toBeUndefined());
 });

@@ -8,18 +8,19 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.131.0** (2026-12-29), Datenformat `schemaVersion` 12.
+- Version **0.132.0** (2026-12-29), Datenformat `schemaVersion` 12.
 - Zuletzt online: 0.131.0, Fehler und Optik nach dem zweiten Audit (Pull Request 142).
 
 ## Angefangen
-Nichts.
+Branch `claude/project-thread-ydvdw0`, **0.132.0** Eintragen und Bearbeiten, zweiter Teil des Audits (siehe „Offen“). Umgesetzt, wartet auf die
+Freigabe zum Onlinestellen. 0.133.0 ist gebaut und kommt danach als eigener Pull Request.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
 
 ## Offen
 - **Zweites Audit**, vom Verwalter am 29.12. für drei Versionen freigegeben, je ein eigener Pull Request, vor jedem Onlinestellen fragen.
-  0.131.0 ist diese Fassung. Es folgen:
+  0.131.0 ist online. Es folgen:
   - **0.132.0** Eintragen: „Speichern“ grün und „Weiter“ umrandet, Punkt bei Abschnitten mit Ungespeichertem, Hinweis bei Tippfehlern im
      Datum, Warnung vor doppelten Personen, kein Geschlecht bei Vater und Mutter, „Verstorben“ im geführten Anfang bei allen,
      Taufe und Begräbnis entfernen, Hinweise verdecken keine Felder.

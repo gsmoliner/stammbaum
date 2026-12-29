@@ -140,14 +140,14 @@ export function plaetze(baum: Stammbaum, ich: Person, schritt: Schritt, entwuerf
       const kind = `kind ${ich.id}`;
       const partner = familieFuerKind(baum, ich, entwuerfe[kind] ?? {})?.partner;
       return [
-        { schluessel: `partner ${ich.id}`, wer: partnerschaften(baum, ich).length ? "Weitere/r Partner/in" : "Partner/in", personId: ich.id, art: "partner", nachname: "" },
-        { schluessel: kind, wer: "Kind", personId: ich.id, art: "kind", nachname: (ich.geschlecht !== "m" && partner?.geschlecht === "m" ? partner : ich).nachname },
+        { schluessel: `partner ${ich.id}`, wer: partnerschaften(baum, ich).length ? "Weitere/r Partner/in" : "Partner/in", personId: ich.id, art: "partner", nachname: "", mitTod: true },
+        { schluessel: kind, wer: "Kind", personId: ich.id, art: "kind", nachname: (ich.geschlecht !== "m" && partner?.geschlecht === "m" ? partner : ich).nachname, mitTod: true },
       ];
     }
     case "eltern":
       return fehlendeEltern(baum, ich).map((art) => elternteil(ich, art, art === "vater" ? "Vater" : "Mutter"));
     case "geschwister":
-      return [{ schluessel: `geschwister ${ich.id}`, wer: "Bruder oder Schwester", personId: ich.id, art: "geschwister", nachname: ich.nachname }];
+      return [{ schluessel: `geschwister ${ich.id}`, wer: "Bruder oder Schwester", personId: ich.id, art: "geschwister", nachname: ich.nachname, mitTod: true }];
     case "grosseltern":
       return elternVon(baum, ich).flatMap((e) =>
         fehlendeEltern(baum, e).map((art) => elternteil(e, art, art === "vater" ? "Großvater" : "Großmutter", `${art === "vater" ? "Vater" : "Mutter"} von ${e.vorname || kurzName(e)}`)),

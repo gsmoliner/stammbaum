@@ -67,3 +67,49 @@ test("Partner hinzufügen: Das Datum der Hochzeit bleibt nicht für eine andere 
   await waehle();
   await expect(fenster.getByLabel("Datum der Hochzeit")).toHaveValue("");
 });
+
+test("Hinzufügen: Tippfehler im Datum und wer schon im Stammbaum steht", async ({ page }) => {
+  await page.goto("./#/person/p_monika");
+  await page.getByRole("button", { name: "Partner/in", exact: true }).click();
+  const fenster = page.getByRole("dialog");
+  const geburt = fenster.getByLabel("Geburtsdatum");
+  await geburt.fill("31.2.1950");
+  await expect(fenster.getByText("Den 31. Februar 1950 gibt es nicht.")).toBeVisible();
+  await geburt.fill("4,5,1960");
+  await fenster.getByRole("button", { name: "Ja, 4.5.1960" }).click();
+  await expect(geburt).toHaveValue("4.5.1960");
+  await expect(fenster.getByText("Verstanden als 4. Mai 1960")).toBeVisible();
+  const da = fenster.getByRole("region", { name: "Schon im Stammbaum?" });
+  await fenster.getByLabel("Vorname").fill("Peter");
+  await expect(da).toBeHidden();
+  await fenster.getByLabel("Nachname").fill("Muster");
+  await expect(da.getByText("Peter Muster")).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await fenster.getByLabel("Nachname").fill("Neumann");
+  await expect(da).toBeHidden();
+  await fenster.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(page.getByRole("main").getByText("Peter Neumann").first()).toBeVisible();
+});
+
+test("Hinzufügen: Bei Vater und Mutter steht das Geschlecht fest", async ({ page }) => {
+  await page.goto("./#/person/p_theresia");
+  await page.getByRole("button", { name: "Vater", exact: true }).click();
+  const fenster = page.getByRole("dialog");
+  await expect(fenster.getByLabel("Geburtsdatum")).toBeVisible();
+  await expect(fenster.getByLabel("Geschlecht")).toHaveCount(0);
+  await pruefeLesbarkeit(page);
+});
+
+test("Bearbeiten: Ungespeichertes ist markiert, Taufe lässt sich entfernen", async ({ page, isMobile }) => {
+  await page.goto("./#/person/p_maria/bearbeiten?abschnitt=leben");
+  await page.getByRole("button", { name: "Taufe entfernen" }).click();
+  await expect(page.getByRole("button", { name: "Taufe", exact: true })).toBeVisible();
+  if (isMobile) await page.getByRole("button", { name: "Alle Abschnitte" }).click();
+  const liste = page.getByRole("navigation", { name: "Abschnitte" });
+  await expect(liste.getByRole("button", { name: "Leben" }).getByText("Noch nicht gespeichert")).toBeVisible();
+  await expect(liste.getByText("Noch nicht gespeichert")).toHaveCount(1);
+  await pruefeLesbarkeit(page);
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Maria/ })).toBeVisible();
+  await expect(page.getByRole("main").getByText("Taufe", { exact: true })).toHaveCount(0);
+});

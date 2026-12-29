@@ -28,6 +28,7 @@ import {
 import { leseDatum } from "@/model/datum";
 import { trageEin, trageSicherEin } from "@/model/ergaenzung";
 import { uebernimmAntwort, zweiterPartner, type Heiratsantwort } from "@/model/heirat";
+import { aehnlichWie } from "@/model/nochjemand";
 import { teileName } from "@/model/namensheirat";
 import type { Elternart, Geschlecht, Person, Stammbaum } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
@@ -94,6 +95,12 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
   const auswahl = useMemo(
     () => (bezug ? [...moeglicheVerwandte(baum, bezug.person, bezug.art), ...(bezug.art === "kind" && !bezug.geschwister ? kinderMitPlatz(baum, bezug.person) : [])] : []),
     [baum, bezug],
+  );
+
+  // Erst mit beiden Namen: Marias gibt es viele.
+  const schonDa = useMemo(
+    () => (vorname.trim() && nachname.trim() ? aehnlichWie(baum, { vorname, nachname, geburt, geschlecht }, bezug?.person.id).slice(0, 3) : []),
+    [baum, vorname, nachname, geburt, geschlecht, bezug],
   );
 
   const schonPaar = (a: Person, b: Person) => familienVon(baum, a).some((f) => partnerIds(f).includes(b.id) && (ereignis(f, "heirat") || ereignis(f, "scheidung")));
@@ -236,14 +243,31 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
               </div>
               {fehler && <p id={`${id}-fehler`} role="alert" className="text-destructive">{fehler}</p>}
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="grid content-start gap-1.5">
-                  <Label htmlFor={`${id}-geschlecht`}>Geschlecht</Label>
-                  <GeschlechtWahl id={`${id}-geschlecht`} wert={geschlecht} onWert={setzeGeschlecht} />
-                </div>
+                {/* Bei Vater und Mutter steht es schon fest. */}
+                {!rolle && (
+                  <div className="grid content-start gap-1.5">
+                    <Label htmlFor={`${id}-geschlecht`}>Geschlecht</Label>
+                    <GeschlechtWahl id={`${id}-geschlecht`} wert={geschlecht} onWert={setzeGeschlecht} />
+                  </div>
+                )}
                 <DatumFeld beschriftung="Geburtsdatum" wert={geburt} onWert={setzeGeburt} />
-                <VerstorbenFelder {...tod} onWert={setzeTod} className="sm:col-start-2" />
+                <VerstorbenFelder {...tod} onWert={setzeTod} className={rolle ? "sm:pt-7" : "sm:col-start-2"} />
               </div>
               {gegenueber && <HeiratFragen paar={[gegenueber, { vorname, nachname }]} wert={heirat} onWert={setzeHeirat} />}
+              {schonDa.length > 0 && (
+                <section aria-label="Schon im Stammbaum?" className="rounded-lg border-2 border-warten-rand bg-warten/50 px-3 py-2">
+                  <p className="font-semibold">Schon im Stammbaum?</p>
+                  <ul>
+                    {schonDa.map((p) => (
+                      <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1">
+                        <div className="min-w-40 flex-1"><PersonenAngaben person={p} /></div>
+                        {auswahl.some((a) => a.id === p.id) && <Button type="button" variant="outline" className="border-input bg-card" data-knopf="Diese Person nehmen" aria-label={`Diese nehmen: ${kurzName(p)}`} onClick={() => waehle(p)}>Diese nehmen</Button>}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="leading-snug">Ist es jemand anderer, geh einfach auf „Hinzufügen“.</p>
+                </section>
+              )}
               {bezug && auswahl.length > 0 && (
                 <Button type="button" variant="outline" onClick={() => setzeVorhandene(true)}>
                   Schon eingetragene Person wählen

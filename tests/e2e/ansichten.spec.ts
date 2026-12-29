@@ -220,19 +220,17 @@ test("Personenkarte am PC: ohne lange Geschichte steht der Lebenslauf links nebe
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("Bearbeiten: der Hinweis zum Vulgonamen erscheint nur im Feld und verschiebt nichts", async ({ page }) => {
+test("Bearbeiten: der Hinweis zum Vulgonamen steht unter dem Feld, verdeckt und verschiebt nichts", async ({ page }) => {
   await page.goto("./#/person/p_peter/bearbeiten?abschnitt=name");
   const hinweis = page.getByText(/^Ordnet die Person dem Hof zu/);
   const rufname = page.getByLabel("Rufname");
   await expect(rufname).toBeVisible();
-  await expect(hinweis).toBeHidden();
+  await expect(hinweis).toBeVisible();
   const vorher = (await rufname.boundingBox())!.y;
   await page.getByLabel("Vulgoname (Hofname)").focus();
   await expect(hinweis).toBeVisible();
   expect((await rufname.boundingBox())!.y).toBe(vorher);
   await pruefeLesbarkeit(page);
-  await rufname.focus();
-  await expect(hinweis).toBeHidden();
 });
 
 test("Alte Adresse „Daten“ führt zu den Einstellungen, Seltenes ist zugeklappt", async ({ page }) => {
