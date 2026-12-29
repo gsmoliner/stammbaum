@@ -60,8 +60,8 @@ interface ZeileProps {
 export function Schalterzeile({ name, hinweis, an, onAn, gesperrt }: ZeileProps) {
   const id = useId();
   return (
-    <div className="flex items-center gap-4 py-2.5">
-      <Label htmlFor={id} className={cn("min-h-6 flex-1 cursor-pointer flex-col items-start gap-0.5 text-base leading-snug", gesperrt && "cursor-default opacity-60")}>
+    <div className="flex items-center gap-4">
+      <Label htmlFor={id} className={cn("min-h-11 flex-1 cursor-pointer flex-col items-start justify-center gap-0.5 py-2.5 text-base leading-snug", gesperrt && "cursor-default opacity-60")}>
         {name}
         {hinweis && <span id={`${id}-h`} className="font-normal text-muted-foreground">{hinweis}</span>}
       </Label>

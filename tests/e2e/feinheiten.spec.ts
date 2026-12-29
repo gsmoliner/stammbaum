@@ -1,0 +1,69 @@
+import { expect, test } from "@playwright/test";
+import { pruefeLesbarkeit } from "./lesbarkeit";
+
+test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("beispiel", "1")));
+
+test("Verbindung lösen abbrechen: Das Lösen wird nicht als Hauptknopf angeboten", async ({ page }) => {
+  await page.goto("./#/person/p_friedrich/bearbeiten?abschnitt=familie");
+  await page.getByRole("button", { name: /^Falsch zugeordnet\? / }).last().click();
+  const fenster = page.getByRole("dialog");
+  await fenster.getByRole("button", { name: /^Verknüpfung mit/ }).last().click();
+  await fenster.getByRole("button", { name: "Abbrechen" }).click();
+  const frage = page.getByRole("alertdialog", { name: "Eingaben verwerfen?" });
+  await expect(frage.getByRole("button")).toHaveText(["Weiter bearbeiten", "Verwerfen"]);
+  await frage.getByRole("button", { name: "Verwerfen" }).click();
+  await expect(fenster).toBeHidden();
+});
+
+test("Kalender: andere Person aus dem Menü heraus wählen, danach geht es dort weiter", async ({ page }) => {
+  await page.goto("./#/geburtstage");
+  await page.getByRole("button", { name: "Wer kommt hinein" }).click();
+  await pruefeLesbarkeit(page);
+  const andere = page.getByRole("button", { name: "Andere Person" });
+  const fenster = page.getByRole("dialog", { name: "Person wählen" });
+  await andere.click();
+  await expect(fenster).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(fenster).toBeHidden();
+  await expect(andere).toBeFocused();
+  await andere.click();
+  await page.mouse.click(3, 3);
+  await expect(fenster).toBeHidden();
+  await andere.click();
+  await page.keyboard.type("Maria Muster");
+  await fenster.getByRole("option").first().click();
+  await expect(fenster).toBeHidden();
+  await expect(page.getByText("Nahe Verwandtschaft von Maria Muster")).toBeVisible();
+  await expect(andere).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(andere).toBeHidden();
+  await page.getByRole("button", { name: "Exportieren und drucken" }).click();
+  await expect(page.getByRole("button", { name: "Zum Kalender" })).toBeVisible();
+});
+
+test("Schalter lassen sich auch knapp daneben treffen", async ({ page }) => {
+  await page.goto("./#/geburtstage");
+  await page.getByRole("button", { name: "Wer kommt hinein" }).click();
+  const schalter = page.getByRole("switch", { name: "Auch Todestage" });
+  const { x, y, width, height } = (await schalter.boundingBox())!;
+  const an = await schalter.isChecked();
+  await page.mouse.click(x + width / 2, y + height + 7);
+  await expect(schalter).toBeChecked({ checked: !an });
+});
+
+test("Partner hinzufügen: Das Datum der Hochzeit bleibt nicht für eine andere Person stehen", async ({ page }) => {
+  await page.goto("./#/person/p_monika");
+  await page.getByRole("button", { name: "Partner/in", exact: true }).click();
+  const fenster = page.getByRole("dialog");
+  await fenster.getByRole("button", { name: "Schon eingetragene Person wählen" }).click();
+  const waehle = async () => {
+    await fenster.getByRole("combobox").fill("Peter");
+    await fenster.getByRole("option", { name: /Peter/ }).first().click();
+    await fenster.getByText("Ja", { exact: true }).click();
+  };
+  await waehle();
+  await fenster.getByLabel("Datum der Hochzeit").fill("4.5.1990");
+  await fenster.getByRole("button", { name: "Andere Person wählen" }).click();
+  await waehle();
+  await expect(fenster.getByLabel("Datum der Hochzeit")).toHaveValue("");
+});

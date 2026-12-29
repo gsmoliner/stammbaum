@@ -47,6 +47,12 @@ function DialogOverlay({
   )
 }
 
+/** Merkt sich, wo man vor dem Fenster war; steht darin an erster Stelle, also noch bevor ein Feld den Fokus bekommt. */
+function Herkunft({ merke }: { merke: (von: Element | null) => void }) {
+  React.useLayoutEffect(() => merke(document.activeElement), [merke])
+  return null
+}
+
 function DialogContent({
   className,
   children,
@@ -56,6 +62,8 @@ function DialogContent({
   showCloseButton?: boolean
 }) {
   const inhalt = React.useRef<HTMLDivElement>(null)
+  const davor = React.useRef<Element>(null)
+  const merkeHerkunft = React.useCallback((von: Element | null) => void (davor.current = von), [])
   const kreuz = React.useRef<HTMLButtonElement>(null)
   const getippt = React.useRef(false)
   /** Die Felder, bevor jemand sie berührt hat: Wer Getipptes wieder löscht, wird nicht gefragt. */
@@ -77,7 +85,8 @@ function DialogContent({
     const unveraendert = vorher.current?.formular === formular && vorher.current.felder === feldstand(formular)
     if (!(getippt.current && !unveraendert) && !formular.hasAttribute("data-geaendert")) return false
     danach.current = dann
-    const knopf = formular.querySelector<HTMLButtonElement>("button[type=submit]:not(:disabled)")
+    // Wer abbricht, soll nicht das Löschen oder Lösen als Hauptknopf angeboten bekommen.
+    const knopf = formular.querySelector<HTMLButtonElement>("button[type=submit]:not(:disabled, [data-variant=destructive])")
     setzeAbsenden(knopf ? { knopf, wort: knopf.textContent.trim() } : undefined)
     setzeFrage(true)
     return true
@@ -104,6 +113,12 @@ function DialogContent({
           const feld = e.target as HTMLElement
           if (inhalt.current?.contains(feld) && feld.closest("form") && !feld.closest("[cmdk-root]")) getippt.current = true
         }}
+        // Die meisten Fenster haben keinen `DialogTrigger`; ohne das stünde man mit der Tastatur danach wieder am Seitenanfang.
+        onCloseAutoFocus={(e) => {
+          if (!(davor.current instanceof HTMLElement) || !davor.current.isConnected || davor.current === document.body) return
+          e.preventDefault()
+          davor.current.focus({ preventScroll: true })
+        }}
         onFocusCapture={merkeVorher}
         onPointerDownCapture={merkeVorher}
         className={cn(
@@ -112,6 +127,7 @@ function DialogContent({
         )}
         {...props}
       >
+        <Herkunft merke={merkeHerkunft} />
         <FensterschutzKontext value={(dann) => void (mussFragen(dann) || dann())}>{children}</FensterschutzKontext>
         {showCloseButton && (
           <DialogPrimitive.Close

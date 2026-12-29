@@ -211,7 +211,7 @@ function Abgeben({ person, lesen, onFertig }: { person: Person; lesen: DriveZuga
         <>
           <h2 className="text-2xl font-semibold">Foto vom Eintrag einfügen</h2>
           <p className="mt-2">Am besten nur der eine Eintrag, groß und ganz im Bild.</p>
-          {hatMaus() && <p className="mt-2">Am Computer: <strong>Windows-Taste + Umschalt + S</strong> drücken, den Eintrag mit der Maus einrahmen, dann hier auf „Einfügen“ klicken.</p>}
+          {hatMaus() && <p className="mt-2">Am Computer: <strong>{/Mac/.test(navigator.userAgent) ? "Ctrl + Umschalt + Befehl + 4" : "Windows-Taste + Umschalt + S"}</strong> drücken, den Eintrag mit der Maus einrahmen, dann hier auf „Einfügen“ klicken.</p>}
           <div className="mt-5 flex flex-wrap gap-3">
             {!!navigator.clipboard?.read && <Button size="lg" onClick={() => void ausZwischenablage()}><ClipboardPaste aria-hidden="true" />Einfügen</Button>}
             <Button asChild size="lg" variant="outline" className="border-input bg-card has-focus-visible:ring-[3px] has-focus-visible:ring-ring">

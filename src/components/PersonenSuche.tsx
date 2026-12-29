@@ -103,7 +103,7 @@ export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "N
   return (
     // Gefiltert wird in suchePersonen, das auch Tippfehler und alte Schreibweisen versteht.
     <Command ref={huelle} shouldFilter={false} label="Person suchen"
-      className={cn("relative h-auto rounded-xl border border-input bg-card", schwebt && "overflow-visible *:data-[slot=command-input-wrapper]:border-transparent")}
+      className={cn("relative h-auto rounded-xl border border-input bg-card has-[[data-slot=command-input]:focus-visible]:border-ring has-[[data-slot=command-input]:focus-visible]:ring-[3px] has-[[data-slot=command-input]:focus-visible]:ring-ring", schwebt && "overflow-visible *:data-[slot=command-input-wrapper]:border-transparent")}
       onBlur={(e) => {
         if (e.currentTarget.contains(e.relatedTarget)) return;
         setzeOffen(false);

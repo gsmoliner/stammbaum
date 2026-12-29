@@ -215,7 +215,7 @@ function Abschnitt({ anker, titel, text, daneben, children }: { anker?: string; 
       tabIndex={anker ? -1 : undefined}
       aria-label={anker && titel}
       // Hinterlegt, damit man nach dem Sprung gleich sieht, was gemeint war.
-      className={cn("scroll-mt-[calc(var(--kopfzeile)+0.5rem)] py-5 outline-none lg:scroll-mt-18 kompakt:py-4", anker && "focus:-mx-5 focus:bg-accent focus:px-5 kompakt:focus:-mx-4 kompakt:focus:px-4", daneben && "sm:flex sm:items-center sm:justify-between sm:gap-6")}
+      className={cn("scroll-mt-[calc(var(--kopfzeile)+0.5rem)] py-5 outline-none lg:scroll-mt-[calc(var(--wegleiste)+1rem)] kompakt:py-4", anker && "focus:-mx-5 focus:bg-accent focus:px-5 kompakt:focus:-mx-4 kompakt:focus:px-4", daneben && "sm:flex sm:items-center sm:justify-between sm:gap-6")}
     >
       <div className={daneben ? "max-sm:mb-3" : "mb-3"}>
         <h3 className="text-xl font-semibold">{titel}</h3>

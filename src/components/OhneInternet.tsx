@@ -29,7 +29,7 @@ export function OhneInternet() {
     <>
       <div className="flex min-h-11 items-center gap-3">
         <Switch id="ohne-internet" checked={!!an} disabled={an === undefined || arbeitet} onCheckedChange={(ein) => void schalte(ein)} />
-        <Label htmlFor="ohne-internet" className="cursor-pointer text-base">Auf diesem Gerät ohne Internet öffnen</Label>
+        <Label htmlFor="ohne-internet" className="flex min-h-11 cursor-pointer items-center text-base">Auf diesem Gerät ohne Internet öffnen</Label>
       </div>
       <p role="status" className="mt-2 empty:hidden">
         {arbeitet ? "Bitte warten …" : an ? "Bereit. Karte, große Dokumente und das Sichern in Google Drive brauchen weiterhin Internet." : ""}
