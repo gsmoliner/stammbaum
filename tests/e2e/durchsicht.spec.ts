@@ -128,6 +128,7 @@ test("„Nur in diesem Browser“ steht am Handy auf „Mehr“ und „Einstellu
 test("Im Stammbaum steht „Zurück zu …“ nur einmal, und „Zuletzt besucht“ kommt nach dem Schließen des Hinweises wieder", async ({ page, isMobile }) => {
   test.skip(isMobile, "nur am PC");
   await page.goto("./#/baum/p_friedrich");
+  await expect(page.getByRole("heading", { name: "Stammbaum von Friedrich Muster" })).toBeAttached();
   await page.goto("./#/baum/p_peter");
   const weg = page.getByRole("navigation", { name: "Weg" });
   await expect(weg.getByRole("button", { name: "Zurück zum Stammbaum von Friedrich Muster" })).toBeVisible();

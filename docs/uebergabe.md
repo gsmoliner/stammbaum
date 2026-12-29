@@ -13,23 +13,14 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
   zu sehen; davor „Hochzeit mit wem?“ als Suchfeld (0.126.0).
 
 ## Angefangen
-Pull Request 138, Branch `claude/project-thread-8gjbr5`, Version 0.127.0 (noch Entwurf).
-- **Ziel:** Schritt 1 aus der Durchsicht vom 28.12.: Datenverlust, klare Fehler, Kontrast, Handy. Vom Verwalter am 29.12.
-  freigegeben, auch zum Onlinestellen nach ganz grüner Prüfung.
-- **Reihenfolge:** 138 geht zuerst online. Erst danach 139 (Suche und Menü), 140 (Leisten im Baum) und Schritt 4 (Texte,
-  Teilen): Sie ändern dieselben Dateien und führen vorher `main` bei sich ein. Dazwischen je warten, bis die Adresse neu ist.
-- **Erledigt:** alle Punkte im Code, Tests dazu in `tests/e2e/durchsicht.spec.ts`, `partnerschaft`, `lebensdaten` und `weg`.
-  `npm test`, `npm run lint`, `npm run build` grün. Ansichten am Handy grün.
-- **Noch rot (PC):** drei Tests in `ansichten.spec.ts` („Partner übereinander“, „Eltern überall ergänzen“, „Im Baum suchen“)
-  und einer in `durchsicht.spec.ts` („Zurück zu …“). Vermutlich gilt dort noch altes Verhalten: Im ganzen Stammbaum ist die Person jetzt von Anfang an
-  ausgewählt, mit offenen Details. Test nur anpassen, wenn das Verhalten so gewollt ist.
-- **Nächster Schritt:** diese vier klären, Bilder in Hell, Dunkel und Nacht ansehen, hier „Nichts“ eintragen, Prüfung bei
-  GitHub abwarten, mergen, nach 5 bis 10 Minuten die Hauptadresse ansehen.
+Nichts.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
 
 ## Offen
+- Freigegeben und in dieser Reihenfolge online zu stellen, jeweils nach dem vorigen und mit `main` eingeführt: Pull Request
+  139 (Suche und Menü), 140 (Leisten im Baum), 141 (Texte, Teilen). Den Stand beschreibt die Übergabeseite auf dem Branch.
 - Die Neuerungen seit 0.104.0 sind nur mit Familie Muster geprüft, nicht am echten Bestand und nicht auf echten Handys.
 - „Weniger Text in der App“ wartet auf mehr Aufzeichnungen der Bedienung. Nicht bauen, bevor der Verwalter es sagt.
 
