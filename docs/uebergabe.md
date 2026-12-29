@@ -8,34 +8,13 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.129.0** (2026-12-29), Datenformat `schemaVersion` 12.
-- Zuletzt: Menü „Ansicht“ über Stammbaum und Schaubildern (Pull Request 140, zum Onlinestellen freigegeben; ist er noch
-  offen, fehlt nur: Prüfung grün, Entwurf aufheben, Squash-Merge). Davor Suche und Menü (0.128.0).
+- Version **0.130.0** (2026-12-29), Datenformat `schemaVersion` 12.
+- Zuletzt: Seite „Teilen und mitarbeiten“, einheitliche Knöpfe zum Verschicken, klarere Wörter, Stifte immer sichtbar,
+  Fehlerseite (Pull Request 141, zum Onlinestellen freigegeben; ist er noch offen, fehlt nur: Prüfung grün, Entwurf
+  aufheben, Squash-Merge). Davor Menü „Ansicht“ (0.129.0).
 
 ## Angefangen
-Branch `claude/project-thread-hqrslr`, Entwurfs-Pull-Request offen: Schritt 4 der Durchsicht vom 28.12. (Texte, Teilen, ruhigeres
-Bild). Vom Verwalter am 29.12. in allen fünf Punkten freigegeben. **Vor dem Onlinestellen sieht er Bilder** (PC und Handy, Familie
-Muster) und sagt Ja.
-`main` mit 0.129.0 ist eingeführt. Alle fünf Punkte sind gebaut, Version 0.130.0 samt Doku ist eingetragen.
-
-1. **Briefkasten-Code** (`BriefkastenCode.tsx`), fertig. Unter dem Feld: „Den Code hat, wer die App für dich betreut. Es ist nicht das Passwort
-   vom Familien-Link.“ Falsch: „Dieser Code passt nicht. Schau bitte, ob er vollständig ist, oder frag, wer die App betreut.“ Nicht eingerichtet:
-   „Der Briefkasten ist noch nicht fertig eingerichtet. Bitte sag Bescheid, wer die App betreut.“ Technik zugeklappt unter „Für den Betreuer der App“.
-2. **Wörter.** „Handschrift entziffern lassen“ statt „Eintrag vorlesen lassen“, „Vorlesen“ heißt nur noch die Sprachausgabe. „Ganze Karte“
-   (`Baumteile`, `Familienansicht`), „Zur Karte“ (`Verwandtschaftsbild`), „Zur Person“ (`Hofseite`) heißen überall „Personenseite“. Fertig.
-3. **Anklickbares sehen**, fertig. `Personenkopf`: Stift bei Geboren, Gestorben, Heute am PC immer da, klein und gedämpft, mit der Maus kräftig; derselbe
-   Stift bei den Ringen. `Verlauf`: Links zu Personen grün und unterstrichen.
-4. **Teilen**, fertig (`Zusammen.tsx`, Adresse `/zusammen`). Seite „Teilen und mitarbeiten“ im Menü statt „Familien-Link“, drei Wege: „Nur ansehen“ (Familien-Link, auch nur ein Zweig),
-   „Etwas beitragen“ (um Ergänzung bitten oder Mitbau-Link), „Gemeinsam bearbeiten“ (mit eigenem Google-Konto; zieht aus den Einstellungen
-   hierher). Dort stehen auch die schon erstellten Links, verschickte gelten weiter; Knöpfe auf der Personenseite bleiben. Überall
-   `NachrichtTeilen`: WhatsApp, E-Mail, „Anders verschicken“, „Link kopieren“. Nachricht: „Hier ist unser Stammbaum zum Ansehen. Das Passwort sage
-   ich dir extra.“, beim Mitbau-Link „zum Mitbauen“. Zu kurzes Passwort: Grund neben dem grauen Knopf nennen.
-5. **Ruhigeres Bild.** Fertig: Fehlerseite (`Fehlerseite.tsx`); Frauen auch als Partnerin (`Familienansicht`) und im leeren Feld „Mutter hinzufügen“
-   rund, Zeichenerklärung nennt es; Zoom überall − , + , zurücksetzen; Titelgröße und Abstand oben auf Textseiten gleich; doppelte Kästen
-   in `Ergaenzungen`, `Auswertung` (`Teil`) und `Hofseite` durch `components/Kasten.tsx` ersetzen (eigens freigegeben).
-
-**Nächster Schritt:** Ja des Verwalters zu den Bildern, Prüfung grün, hier „Angefangen“ auf „Nichts“, Squash-Merge.
-**Ungeprüft:** mit echten Daten, auf echten Geräten.
+Nichts.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
