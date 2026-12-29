@@ -223,6 +223,7 @@ test("Fehlt zu einem Foto das Bild, lässt sich der Eintrag löschen, oder es ge
   await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
   await page.getByLabel("Datei").setInputFiles({ name: "muster.ged", mimeType: "text/plain", buffer: Buffer.from(ged) });
   await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Unser Ahnenbuch" })).toBeVisible();
   await page.goto("./#/personen");
   await page.getByRole("main").getByRole("link", { name: /Friedrich Muster/ }).click();
   const fehlt = page.getByRole("button", { name: "Fehlendes Bild Fritz am Hof.jpg" });

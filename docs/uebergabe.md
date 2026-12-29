@@ -12,13 +12,13 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
 - Zuletzt online: 0.133.0, Ohne Internet und Nebenansichten nach dem zweiten Audit (Pull Request 144).
 
 ## Angefangen
-**0.135.0, Paket A aus dem Praxistest** · Branch `claude/project-thread-5i76vx`, Entwurf offen. Freigabe vom 30.12. (Wien): zuerst A,
+**0.135.0, Paket A aus dem Praxistest** · Branch `claude/project-thread-5i76vx`, Entwurf offen. Freigabe vom 29.12., 23:11 (Wien): zuerst A,
 danach B als eigene Version; vor jedem Onlinestellen fragen. Kommt nach 0.134.0 (Pull Request 145), vorher dessen Stand holen.
 - A: fehlendes Foto löschen, Neuladen bei neuer Version, Fotos überall ablegen, geänderte Geschichten freigeben, „Andere Person
-  eintragen“ und Vergrößern im Kirchenbuchbild. Gebaut, Tests laufen.
+  eintragen“ und Vergrößern im Kirchenbuchbild. Gebaut, alle Tests laufen in der CI.
 - B, Tempo: Beim Öffnen eines Fensters rechnet der Browser alle Kästchen im ganzen Stammbaum neu (`pointer-events` am `body`), und die
   Gesichtssuche blockiert beim ersten Foto; sie soll in einen Web Worker, mit Rückweg für ältere Geräte.
-- Nächster Schritt: Tests grün, Version und README, Bilder zeigen, Freigabe holen.
+- Nächster Schritt: Stand von 145 holen, dann Bilder zeigen und Freigabe holen.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->

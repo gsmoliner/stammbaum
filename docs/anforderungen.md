@@ -443,7 +443,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Geschichte vielleicht geschützte Lebende, eine Krankheit, Adresse, Telefonnummer oder E-Mail, steht sie unter „Bitte erst
   lesen“ und lässt sich nur einzeln freigeben.
 - **Geänderte Geschichten:** Gäste sehen weiter die freigegebene Fassung, bis der Eigentümer die neue unter „Familien-Link“
-  einschaltet; die Startseite weist darauf hin. Eine gelöschte Geschichte verschwindet auch im Link, eine später neu
+  freigibt, einzeln beim Text oder mit „Alle neuen Fassungen freigeben“ (ohne die unter „Bitte erst lesen“); die Startseite weist
+  darauf hin, und nach dem Aktualisieren steht da, wie viele noch in der früheren Fassung sind. Eine gelöschte Geschichte verschwindet auch im Link, eine später neu
   geschriebene ist nicht freigegeben.
 - **„Teilen und mitarbeiten“** (im Menü): „Nur ansehen“ (Familien-Link, Zweig), „Etwas beitragen“ (Ergänzung, Mitbau-Link), „Gemeinsam
   bearbeiten“, samt schon erstellten Links. Jeder Link hat dieselben Knöpfe: WhatsApp, E-Mail, „Anders verschicken“, „Link kopieren“.
@@ -652,7 +653,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Von WikiTree nur Hinweise mit Link. Wer noch leben könnte, wird nicht angenommen.
 - **An der Lücke:** Fehlt ein Elternteil und gibt es einen Fund dazu, steht genau dort ein gestricheltes Feld („Mögliche Mutter“, Name,
   Jahre, wie sicher, „Prüfen“): im Baum, unter „Familie“, auf der Personenseite und in den Details neben dem ganzen Stammbaum. „Prüfen“
-  öffnet dieselbe Karte in einem Fenster, dazu „Selbst eintragen“. Nach dem Übernehmen kommen die Eltern des Neuen an die Reihe.
+  öffnet dieselbe Karte in einem Fenster, dazu „Andere Person eintragen“; „Übernehmen“, „Später“ und „Verwerfen“ bleiben beim Rollen unten stehen. Nach dem Übernehmen kommen die Eltern des Neuen an die Reihe.
 - „Später“ und „Verwerfen“ machen die Stelle wieder frei; Zurückgestelltes bleibt in der Liste. Im Baum enden Zweige mit Vorschlägen
   am Bildrand mit „mögliche Vorfahren“ zum Aufklappen. Gedruckt bleibt das Feld leer. Gäste und Bearbeiter sehen keine Vorschläge.
 

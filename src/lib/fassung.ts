@@ -124,6 +124,8 @@ export async function ladeNeueFassung(lade: () => void): Promise<boolean> {
     const dort = await andereImNetz(GEDULD);
     if (!dort || sessionStorage.getItem(GESTOLPERT) === dort) return false;
     sessionStorage.setItem(GESTOLPERT, dort);
+    // Gilt auch als Versuch von `wennUngestoert`; kommt wieder die alte Fassung, lüde sonst gleich der nächste.
+    sessionStorage.setItem(VERSUCH, String(Date.now()));
   } catch {
     return false;
   }

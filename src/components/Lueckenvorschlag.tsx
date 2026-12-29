@@ -46,7 +46,8 @@ export function VorschlagDialog({ person, rolle, onZu, onSelbst }: Props) {
   return (
     <Dialog open onOpenChange={(auf) => !auf && onZu()}>
       <DialogContent className="sm:max-w-2xl">
-        <div className="min-w-0">
+        {/* Mit der Tastatur Angesprungenes darf nicht unter den stehenden Knöpfen landen. */}
+        <div className="min-w-0 [&_a]:scroll-mb-36 [&_input]:scroll-mb-36 [&_select]:scroll-mb-36">
           <div className="flex flex-wrap gap-2 pr-10"><Artmarke art={artVon(baum, stand, fund)} /><Einstufung wert={fund.sicherheit} /></div>
           <DialogTitle className="mt-3 wrap-break-word">{fundname(fund)}</DialogTitle>
           <DialogDescription className="text-lg wrap-break-word">{[`${MOEGLICH[rolle]} von ${kurzName(person)}`, jahreVon(vorschlaege[0]!)].filter(Boolean).join(" · ")}</DialogDescription>
