@@ -5,16 +5,12 @@ test.beforeEach(({ page }) => page.addInitScript(() => sessionStorage.setItem("b
 
 const weg = (page: Page) => page.getByRole("list", { name: "Lebensweg" });
 
-test("„Geboren“ im Kopf öffnet Datum und Ort; Rückgängig geht", async ({ page, isMobile }) => {
+test("„Geboren“ im Kopf öffnet Datum und Ort; Rückgängig geht", async ({ page }) => {
   await page.goto("./#/person/p_andreas");
   const geboren = weg(page).getByRole("button", { name: /^Geboren/ });
   const stift = geboren.locator("svg").last();
-  // Mit der Maus erscheint der Stift erst beim Darüberfahren, am Handy steht er immer da.
-  await expect(stift).toHaveCSS("opacity", isMobile ? "1" : "0");
-  if (!isMobile) {
-    await geboren.hover();
-    await expect(stift).toHaveCSS("opacity", "1");
-  }
+  // Der Stift steht immer da, nicht erst beim Darüberfahren.
+  await expect(stift).toHaveCSS("opacity", "1");
   await geboren.click();
   const dialog = page.getByRole("dialog", { name: /^Geburt von Andreas/ });
   await expect(dialog.getByLabel("Geburtsort")).toHaveValue("Beispielbach");

@@ -35,7 +35,7 @@ Muster) und sagt Ja.
    in `Ergaenzungen`, `Auswertung` (`Teil`) und `Hofseite` durch `components/Kasten.tsx` ersetzen (eigens freigegeben).
 
 **Nächster Schritt:** Ja des Verwalters zu den Bildern, Prüfung grün, hier „Angefangen“ auf „Nichts“, Squash-Merge.
-**Ungeprüft:** mit echten Daten, auf echten Geräten; Bilder gibt es noch keine.
+**Ungeprüft:** mit echten Daten, auf echten Geräten.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->

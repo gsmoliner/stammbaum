@@ -231,7 +231,7 @@ function Lebensweg({ person, stationen }: { person: Person; stationen: Station[]
                 <div className="min-w-0 leading-snug wrap-break-word">
                   {s.zeichen === "paar" && !gast ? (
                     // Dasselbe wie die Ringe. Mit der Tastatur genügen die, sonst käme man zweimal an dieselbe Stelle.
-                    <button type="button" tabIndex={-1} data-knopf="Partnerschaft" title="Partnerschaft ändern" onClick={() => setzePaar(s.id)} className={cn("group/titel block cursor-pointer text-left", titelform)}>
+                    <button type="button" tabIndex={-1} data-knopf="Partnerschaft" title="Partnerschaft ändern" onClick={() => setzePaar(s.id)} className={cn("group/titel -my-2.5 block min-h-11 cursor-pointer py-2.5 text-left dicht:-my-1 dicht:min-h-8 dicht:py-1", titelform)}>
                       {s.titel}<Pencil aria-hidden="true" className={cn(STIFT, "group-hover/titel:text-primary")} />
                     </button>
                   ) : <p className={titelform}>{s.titel}</p>}
