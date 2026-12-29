@@ -1,6 +1,6 @@
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -16,8 +16,18 @@ interface Props {
 
 /** Was man selten umstellt, hinter einem beschrifteten Knopf. Überall dasselbe Fenster; ein Klick daneben schließt es. */
 export function Ansichtsmenue({ name = "Ansicht", symbol = <SlidersHorizontal aria-hidden="true" />, className, children }: Props) {
+  const [offen, setzeOffen] = useState(false);
+  // Die verschiebbaren Bilder (`touch-none`) fangen Klicks für das Verschieben ab, das Fenster bliebe dort sonst offen.
+  useEffect(() => {
+    if (!offen) return;
+    const schliesse = (e: PointerEvent) => {
+      if (e.target instanceof Element && e.target.closest(".touch-none")) setzeOffen(false);
+    };
+    document.addEventListener("pointerdown", schliesse, true);
+    return () => document.removeEventListener("pointerdown", schliesse, true);
+  }, [offen]);
   return (
-    <Popover.Root>
+    <Popover.Root open={offen} onOpenChange={setzeOffen}>
       <Popover.Trigger asChild>
         <Button type="button" variant="outline" className={cn("border-input bg-card px-3 has-[>svg]:px-3 schlank:h-9 print:hidden aria-expanded:border-primary aria-expanded:bg-accent", className)}>
           {symbol}{name}<ChevronDown aria-hidden="true" className="-ml-1" />
