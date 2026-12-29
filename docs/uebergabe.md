@@ -13,7 +13,13 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
   und uneinheitliche Bedienung durchgesehen (0.120.0 bis 0.125.0).
 
 ## Angefangen
-Nichts.
+**Leisten im Stammbaum und in den Schaubildern entrümpeln** (Branch `claude/project-thread-kyiuj1`, Entwurf).
+- Freigegeben sind nur Bilder des Vorschlags. Umsetzen und online stellen erst nach dem Ja des Verwalters.
+- Gebaut: Menü „Ansicht“ (`src/components/Ansichtsmenue.tsx`) am PC und Handy, Name im Kopf führt zur Personenseite, Suche
+  in „Familie“, Leiste am PC immer über Bild und Details, Auswahl des Geburtstagskalenders unter „Wer kommt hinein“.
+- Nächster Schritt nach dem Ja: Ansichtstests (`tests/e2e`) auf die neuen Knöpfe umstellen, sie sind noch rot; Version,
+  README, Anforderungen und Entscheidungen nachziehen. Fehler in denselben Dateien behebt eine eigene Arbeit, danach
+  zusammenführen.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->

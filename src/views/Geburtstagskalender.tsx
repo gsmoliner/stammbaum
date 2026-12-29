@@ -1,6 +1,7 @@
-import { CalendarDays, CalendarPlus, Printer } from "lucide-react";
+import { CalendarDays, CalendarPlus, Printer, Users } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link, Navigate } from "react-router";
+import { Ansichtsmenue, Schalterzeile, Wahlzeile } from "@/components/Ansichtsmenue";
 import { Jahresansicht, Monatsansicht, Naechste } from "@/components/Kalenderansicht";
 import { Kalenderdruck } from "@/components/Kalenderdruck";
 import { Kasten } from "@/components/Kasten";
@@ -79,6 +80,23 @@ export function Geburtstagskalender() {
                 <Wahl an={ansicht === "jahr"} onWahl={() => setzeAnsicht("jahr")}>Jahr</Wahl>
               </div>
             )}
+            <Ansichtsmenue name="Wer kommt hinein" symbol={<Users aria-hidden="true" />} className="schlank:h-11">
+              <Wahlzeile id="umfang" name="Auswahl">
+                <NativeSelect id="umfang" value={umfang} onChange={(e) => setzeUmfang(e.target.value as Umfang)}>
+                  {Object.entries(UMFANG).map(([wert, text]) => <NativeSelectOption key={wert} value={wert}>{text}</NativeSelectOption>)}
+                </NativeSelect>
+              </Wahlzeile>
+              {umfang === "nahe" && (
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5">
+                  <p className="font-semibold">von {kurzName(person)}</p>
+                  <Personenwahl ohne={[person.id]} onWahl={(p) => setzeGewaehlt(p.id)} />
+                  <p className="leading-snug text-muted-foreground">Bis zu Cousins und Cousinen, mit Partnern, dazu Eltern, Geschwister und Kinder des eigenen Partners.</p>
+                </div>
+              )}
+              <Schalterzeile name="Auch Hochzeitstage" an={hochzeiten} onAn={setzeHochzeiten} />
+              <Schalterzeile name="Auch Todestage" an={todestage} onAn={setzeTodestage} />
+              {baum !== ganzer && <p className="py-2.5 font-medium">Personen, die du für Gäste ausgeblendet hast, fehlen auch hier.</p>}
+            </Ansichtsmenue>
             <Button variant="outline" className="border-input bg-card" onClick={() => setzeExportOffen(!exportOffen)}>
               {exportOffen ? <><CalendarDays aria-hidden="true" />Zum Kalender</> : <><Printer aria-hidden="true" />Exportieren und drucken</>}
             </Button>
@@ -86,7 +104,7 @@ export function Geburtstagskalender() {
         </div>
 
         {!exportOffen && (
-          drin.length === 0 ? <p className="text-lg">Unter „Exportieren und drucken“ ist niemand mit vollständigem Geburtstag ausgewählt.</p>
+          drin.length === 0 ? <p className="text-lg">In dieser Auswahl ist niemand mit vollständigem Geburtstag.</p>
           : ansicht === "jahr" ? (
             <Jahresansicht
               tage={drin}
@@ -105,31 +123,6 @@ export function Geburtstagskalender() {
 
         {exportOffen && (
           <div className="max-w-4xl">
-            <p>Was du hier auswählst, zeigt auch der Kalender auf dieser Seite.</p>
-
-            <Kasten titel="Wer kommt hinein?">
-              <div className="flex flex-wrap items-end gap-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="umfang" className="text-base">Auswahl</Label>
-                  <NativeSelect id="umfang" value={umfang} onChange={(e) => setzeUmfang(e.target.value as Umfang)}>
-                    {Object.entries(UMFANG).map(([wert, text]) => <NativeSelectOption key={wert} value={wert}>{text}</NativeSelectOption>)}
-                  </NativeSelect>
-                </div>
-                {umfang === "nahe" && (
-                  <div>
-                    <p className="mb-2 font-semibold">von {kurzName(person)}</p>
-                    <Personenwahl ohne={[person?.id ?? ""]} onWahl={(p) => setzeGewaehlt(p.id)} />
-                  </div>
-                )}
-              </div>
-              {umfang === "nahe" && <p className="mt-3 text-muted-foreground">Bis zu Cousins und Cousinen, mit Partnern, dazu Eltern, Geschwister und Kinder des eigenen Partners.</p>}
-              <div className="mt-3 flex flex-wrap gap-x-8">
-                <Haken an={hochzeiten} onAn={setzeHochzeiten}>Auch Hochzeitstage</Haken>
-                <Haken an={todestage} onAn={setzeTodestage}>Auch Todestage</Haken>
-              </div>
-              {baum !== ganzer && <p className="mt-3 font-medium">Personen, die du für Gäste ausgeblendet hast, fehlen auch hier.</p>}
-            </Kasten>
-
             <p role="status" className="mt-6 text-lg font-semibold">{drin.length === 1 ? "1 Eintrag" : `${drin.length} Einträge`} ausgewählt</p>
             <div className="grid items-stretch gap-x-6 md:grid-cols-2 *:mt-3">
               <Kasten titel="Für Handy und Computer">

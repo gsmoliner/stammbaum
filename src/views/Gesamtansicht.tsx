@@ -2,8 +2,9 @@ import type { ZoomTransform } from "d3";
 import { Printer } from "lucide-react";
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
+import { Ansichtsmenue, Schalterzeile } from "@/components/Ansichtsmenue";
 import { Anfangshinweis, Details, Doppelt, Elternschilder, Ergaenzen, Kaestchen, KNOPFREIHE, Legende, Linien, Paare, Zoomknoepfe, Zoomleiste, Zweigknopf } from "@/components/Baumteile";
-import { Baumkopf, Baumleiste, Baumsuche, BESCHRIFTUNG, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
+import { Baumkopf, Baumleiste, Baumsuche, LEISTENKNOPF, VOLLBILD } from "@/components/Baumkopf";
 import { ImBaumHinzufuegen } from "@/components/ImBaumHinzufuegen";
 import type { Bezug } from "@/components/PersonHinzufuegen";
 import { Elternwahl } from "@/components/Elternwahl";
@@ -11,8 +12,6 @@ import { Getrenntwahl } from "@/components/Getrenntwahl";
 import { Partnerwahl } from "@/components/Partnerwahl";
 import { Richtungswahl } from "@/components/Richtungswahl";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { useAusschnitt, type Ausschnitt } from "@/lib/ausschnitt";
 import { PC } from "@/lib/baumrahmen";
 import { useBaumsicht } from "@/lib/baumsicht";
@@ -23,7 +22,7 @@ import { useFlach, useSchmal } from "@/lib/schmal";
 import type { Baumbild, Kasten } from "@/model/baumlayout";
 import { berechneGesamtbild, KLEINER_KASTEN } from "@/model/gesamtlayout";
 import { cn } from "@/lib/utils";
-import { istLiegend, RICHTUNGEN, type Richtung } from "@/model/richtung";
+import { istLiegend, type Richtung } from "@/model/richtung";
 import { elternseiten, type Elternseite } from "@/model/seiten";
 import type { Person, Stammbaum } from "@/model/typen";
 import { startpersonId } from "@/model/uebersicht";
@@ -101,22 +100,20 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
   const zahl = `${Object.keys((mitbauen?.echt ?? baum).personen).length} Personen`;
   return (
     <div className={schmal ? VOLLBILD : PC.aussen}>
-      <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", !schmal && "gap-3 p-5 flach:contents")}>
+      <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", !schmal && PC.spalte)}>
         {schmal ? (
           <Baumkopf aktiv="ganz" person={ausgewaehlt} titel="Ganzer Stammbaum" onSuche={suche}>
-            <p className="w-full">{zahl}, die ältesten {RICHTUNGEN.find((r) => r.wert === richtung)!.aelteste}</p>
-            <div className="flex min-h-11 items-center gap-2">
-              <Switch id="ueberblick" checked={ueberblick} onCheckedChange={schalteUeberblick} />
-              <Label htmlFor="ueberblick" className="flex min-h-11 items-center text-base">Überblick zeigen</Label>
+            <Richtungswahl zeile />
+            <Schalterzeile name="Überblick zeigen" hinweis={`Alle ${zahl} klein über dem Bild.`} an={ueberblick} onAn={schalteUeberblick} />
+            <Getrenntwahl zeile />
+            <Partnerwahl zeile />
+            <Elternwahl zeile />
+            <div className="grid gap-3 py-3">
+              <Button asChild variant="outline" className="border-input bg-card">
+                <Link to="/poster"><Printer aria-hidden="true" />Als Poster drucken</Link>
+              </Button>
+              <Legende {...legende} />
             </div>
-            <Getrenntwahl />
-            <Partnerwahl />
-            <Richtungswahl />
-            <Elternwahl />
-            <Button asChild variant="outline" className="border-input bg-card">
-              <Link to="/poster"><Printer aria-hidden="true" />Als Poster drucken</Link>
-            </Button>
-            <Legende {...legende} />
           </Baumkopf>
         ) : (
           <Baumleiste
@@ -127,12 +124,14 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
             erklaerung={<Legende {...legende} />}
           >
             <Baumsuche ohne={[ausgewaehlt.id]} onWahl={suche} />
-            <Getrenntwahl leiste />
-            <Partnerwahl leiste />
-            <Richtungswahl leiste />
-            <Elternwahl leiste />
+            <Ansichtsmenue>
+              <Richtungswahl zeile />
+              <Getrenntwahl zeile />
+              <Partnerwahl zeile />
+              <Elternwahl zeile />
+            </Ansichtsmenue>
             <Button asChild variant="outline" className={LEISTENKNOPF}>
-              <Link to="/poster" aria-label="Als Poster drucken" title="Als Poster drucken"><Printer aria-hidden="true" /><span className={BESCHRIFTUNG}>Poster</span></Link>
+              <Link to="/poster" aria-label="Als Poster drucken"><Printer aria-hidden="true" />Poster</Link>
             </Button>
           </Baumleiste>
         )}

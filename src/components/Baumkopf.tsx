@@ -1,5 +1,6 @@
-import { CircleQuestionMark, Search, Settings2 } from "lucide-react";
+import { CircleQuestionMark, Search } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Ansichtsmenue } from "@/components/Ansichtsmenue";
 import { Ausgangsperson } from "@/components/Baumteile";
 import { Baumumschalter } from "@/components/Baumumschalter";
 import { SuchDialog } from "@/components/PersonenSuche";
@@ -20,34 +21,23 @@ interface KopfProps {
   person: Person;
   titel: string;
   onSuche: (p: Person) => void;
-  /** Einstellungen, klappen über dem Bild auf. */
+  /** Was im Menü „Ansicht“ steht, samt Zeichenerklärung. */
   children: ReactNode;
 }
 
-/** Am Handy über beiden Bäumen dasselbe: Umschalter, Suche, Einstellungen, darunter, wer ausgewählt ist. */
+/** Am Handy über beiden Bäumen dasselbe: Umschalter und Suche, darunter, wer ausgewählt ist, und das Menü „Ansicht“. */
 export function Baumkopf({ aktiv, person, titel, onSuche, children }: KopfProps) {
-  const [offen, setzeOffen] = useState(false);
   return (
     <div className="relative z-10">
-      <div className="relative flex items-center border-b bg-leiste pb-1.5 pr-1 pl-2 pt-[calc(0.375rem+env(safe-area-inset-top))]">
+      <div className="flex items-center gap-1 bg-leiste pb-1 px-2 pt-[calc(0.375rem+env(safe-area-inset-top))]">
         <h1 className="sr-only">{titel}</h1>
-        <Baumumschalter aktiv={aktiv} personId={person.id} className="mr-auto min-w-0" />
-        <Baumsuche
-          nurSymbol
-          ohne={[person.id]}
-          onWahl={(p) => {
-            setzeOffen(false);
-            onSuche(p);
-          }}
-        />
-        <Button variant="ghost" size="icon" className="shrink-0 aria-expanded:text-primary" aria-label="Einstellungen und Zeichenerklärung" aria-expanded={offen} onClick={() => setzeOffen(!offen)}><Settings2 /></Button>
-        {offen && (
-          <div className="absolute inset-x-0 top-full z-10 flex max-h-[65dvh] flex-wrap items-center gap-x-4 gap-y-3 overflow-y-auto border-b bg-card p-3 shadow-md">{children}</div>
-        )}
+        <Baumumschalter aktiv={aktiv} personId={person.id} className="min-w-0 flex-1" />
+        <Baumsuche nurSymbol ohne={[person.id]} onWahl={onSuche} />
       </div>
-      <p data-auswahl="" className="flex items-center gap-1.5 border-b bg-leiste px-2 py-1 leading-tight whitespace-nowrap">
-        Ausgewählt <Ausgangsperson person={person} className="min-w-0 truncate" />
-      </p>
+      <div className="flex items-center justify-between gap-2 border-b bg-leiste px-2 pb-1.5 whitespace-nowrap">
+        <p data-auswahl="" className="flex min-w-0"><span className="sr-only">Ausgewählt </span><Ausgangsperson person={person} className="min-w-0" /></p>
+        <Ansichtsmenue>{children}</Ansichtsmenue>
+      </div>
     </div>
   );
 }
@@ -76,8 +66,8 @@ export function Baumleiste({ aktiv, person, mitte = person, zahl, children, erkl
         <Titel person={person} zahl={zahl} ganz={aktiv === "ganz"} wort="Ausgewählt" mitte={mitte} />
         {children}
         {erklaerung && (
-          <Button variant="outline" className={cn(LEISTENKNOPF, "px-3 aria-expanded:border-primary aria-expanded:bg-accent")} aria-label="Zeichenerklärung" title="Zeichenerklärung" aria-expanded={offen} aria-controls={id} onClick={schalteErklaerung}>
-            <CircleQuestionMark aria-hidden="true" />
+          <Button variant="outline" className={cn(LEISTENKNOPF, "aria-expanded:border-primary aria-expanded:bg-accent")} aria-expanded={offen} aria-controls={id} onClick={schalteErklaerung}>
+            <CircleQuestionMark aria-hidden="true" />Zeichenerklärung
           </Button>
         )}
       </div>
@@ -115,7 +105,7 @@ export function Titel({ person, zahl, ganz, vor = "Stammbaum", wort, mitte = per
   const sichtbar = (
     <>
       {/* Wird es eng, geht der Name vor; das Wort steht dann noch im Hinweis beim Darüberfahren. */}
-      <span className={wort && stufe === "kurz" ? "sr-only" : undefined}>{wort ?? "von"}</span> <Ausgangsperson person={person} text={stufe === "kurz" ? kurz : undefined} className="min-w-0 truncate print:bg-transparent print:p-0 print:text-foreground" />
+      <span className={wort && stufe === "kurz" ? "sr-only" : undefined}>{wort ?? "von"}</span> <Ausgangsperson person={person} text={stufe === "kurz" ? kurz : undefined} className="min-w-0" />
     </>
   );
   const zeile = "flex items-center gap-1.5 whitespace-nowrap";
@@ -148,9 +138,7 @@ export function Titel({ person, zahl, ganz, vor = "Stammbaum", wort, mitte = per
   );
 }
 
-export const LEISTENKNOPF = "border-input bg-card schlank:h-9 print:hidden eng:px-3";
-/** Ist wenig Platz, bleibt vom Knopf das Symbol, der Name erscheint beim Darüberfahren. */
-export const BESCHRIFTUNG = "eng:sr-only";
+export const LEISTENKNOPF = "border-input bg-card px-3 has-[>svg]:px-3 schlank:h-9 print:hidden";
 
 /** Bleibt im Stammbaum, anders als „Person suchen“, das zur Personenkarte führt. */
 export function Baumsuche({ onWahl, nurSymbol, ohne }: { onWahl: (p: Person) => void; nurSymbol?: boolean; ohne?: readonly string[] }) {
@@ -160,13 +148,12 @@ export function Baumsuche({ onWahl, nurSymbol, ohne }: { onWahl: (p: Person) => 
       <Button
         variant={nurSymbol ? "ghost" : "outline"}
         size={nurSymbol ? "icon" : "default"}
-        aria-label={nurSymbol ? "Im Baum suchen" : undefined}
-        title={nurSymbol ? undefined : "Im Baum suchen"}
-        className={nurSymbol ? "shrink-0" : "border-input bg-card schlank:h-9 print:hidden eng:px-3"}
+        aria-label="Im Baum suchen"
+        className={nurSymbol ? "shrink-0" : LEISTENKNOPF}
         onClick={() => setzeOffen(true)}
       >
         <Search aria-hidden="true" />
-        {!nurSymbol && <span className="eng:sr-only">Im Baum suchen</span>}
+        {!nurSymbol && "Suchen"}
       </Button>
       <SuchDialog titel="Im Baum suchen" hinweis="Vorname, Nachname, Rufname oder Geburtsname." offen={offen} onOffen={setzeOffen} ohne={ohne} onWahl={onWahl} />
     </>
