@@ -1389,7 +1389,7 @@ test("Familienbuch: Umfang wählen, Deckblatt für sich, Einzelperson ohne Deckb
   expect(seiten).toBeGreaterThan(1);
 });
 
-test("Handy: zum ganzen Stammbaum aus der Familie und über „Mehr“, von dort zum Poster", async ({ page, isMobile }) => {
+test("Handy: zum ganzen Stammbaum aus der Familie und am Reiter „Baum“, von dort zum Poster", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Am Computer steht der Knopf über dem Stammbaum");
   await page.goto("./#/baum/p_friedrich");
   await page.getByRole("navigation", { name: "Ansicht" }).getByRole("link", { name: "Alle", exact: true }).click();

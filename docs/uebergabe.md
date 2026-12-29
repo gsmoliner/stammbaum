@@ -13,12 +13,17 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
   und uneinheitliche Bedienung durchgesehen (0.120.0 bis 0.125.0).
 
 ## Angefangen
-**Suche und Menü** (Schritt 2 der Durchsicht vom 28.12.), Branch `claude/project-thread-lino4b`. Vom Verwalter am 29.12.
-freigegeben, nach grüner Prüfung online. Umfang: Suche („vlg.“, Jahreszahlen genau, Rufname im Treffer, Hinweis bei mehr
-als 12, Liste schwebt, Esc, Löschen-Knopf), „Alle Personen“ (Namen durch Heirat, Zusätze, beide Filter zugleich), Menü
-(Hervorhebung für Unterseiten, doppelte Links weg, „Verbesserung vorschlagen“ unten, Sprünge in die Einstellungen).
-Nächster Schritt: bauen. Schritt 1 (eigener Pull Request: Datenverlust, Kontrast, Knöpfe) geht zuerst online, dann diesen
-Branch auf `main` bringen. Schritt 3 (Leisten im Baum) und 4 nicht hier.
+**Suche und Menü** (Schritt 2 der Durchsicht vom 28.12.), Branch `claude/project-thread-lino4b`, Pull Request 139 (Entwurf).
+Vom Verwalter am 29.12. freigegeben, auch das Onlinestellen, sobald die Prüfung grün ist.
+- **Fertig, als 0.128.0:** Suche („vlg.“, Jahreszahlen genau, Rufname im Treffer, Hinweis bei mehr als 12, Liste schwebt, Esc,
+  Löschen-Knopf); „Alle Personen“ (Namen durch Hochzeit, Zusätze, beide Filter zugleich); Menü (Unterseiten markiert, doppelte
+  Links weg, „Verbesserung vorschlagen“ unten, Sprünge in die Einstellungen). Tests dazu: `tests/e2e/suche-und-menue.spec.ts`.
+- **Reihenfolge:** Zuerst geht Pull Request 138 online (Schritt 1, 0.127.0: Datenverlust, Kontrast, Knöpfe).
+- **Nächster Schritt danach:** `main` in diesen Branch holen. Konflikte sind in `README.md`, dieser Seite, `Mehr.tsx`,
+  `Einstellungen.tsx` und `Rahmen.tsx` zu erwarten; dort beide Änderungen behalten. Versionsnummer prüfen, hier unter „Stand“
+  0.128.0 und unter „Angefangen“ „Nichts“ eintragen, Prüfung bei GitHub abwarten, Entwurf aufheben, Squash-Merge.
+- **Offen:** Der Stand nach dem Zusammenführen ist noch zu prüfen. Schritt 3 (Leisten im Baum) ist Pull Request 140, Schritt 4
+  beginnt nach diesem hier.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
