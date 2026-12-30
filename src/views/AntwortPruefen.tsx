@@ -1,9 +1,9 @@
-import { Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import type { OffeneAntwort } from "@/drive/ergaenzungen";
+import { wartetEinzeln, type Anfrage, type OffeneAntwort } from "@/drive/ergaenzungen";
 import { zeichne, type Bild } from "@/lib/fremdbilder";
 import { useVerlassensfrage } from "@/lib/verlassen-frage";
 import { kurzName, lebensjahre, vollerName } from "@/model/abfragen";
@@ -19,6 +19,11 @@ import { useStand } from "@/stand/kontext";
 /** Antwort eines Verwandten: jede Angabe einzeln übernehmen oder weglassen. */
 export function AntwortPruefen() {
   const { geheim = "" } = useParams();
+  // Von der einen Antwort geht es gleich zur nächsten; die beginnt frisch.
+  return <Antwort key={geheim} geheim={geheim} />;
+}
+
+function Antwort({ geheim }: { geheim: string }) {
   const { drive } = useStand();
   const [offen, setzeOffen] = useState<{ antwort: OffeneAntwort; bilder: Bild[] }>();
   const [fehler, setzeFehler] = useState(false);
@@ -92,6 +97,10 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
   const [nennen, setzeNennen] = useState(true);
   const [fehler, setzeFehler] = useState("");
   const [wartet, setzeWartet] = useState(false);
+  const [danach, setzeDanach] = useState<{ uebernommen: boolean; warten: Anfrage[] }>();
+  const weiterKnopf = useRef<HTMLAnchorElement>(null);
+  // Der Knopf „Übernehmen“ ist weg; mit der Tastatur geht es sonst von vorne los. `autoFocus` gilt bei Links nicht.
+  useEffect(() => weiterKnopf.current?.focus(), [danach]);
   const umgestellt = an.size !== vorgewaehlt.size || [...an].some((a) => !vorgewaehlt.has(a)) || Object.keys(ziele).length > 0 || Object.keys(sichtbar).length > 0;
   /** Bei einem zweiten Versuch dieselben Kennungen, sonst lägen die Bilder doppelt im Speicher. */
   const medienIds = useRef(new Map<string, string>());
@@ -170,8 +179,26 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
   const fertig = async (uebernehmen: boolean) => {
     if (!(await schliesseAb(uebernehmen))) return;
     erlaube();
+    const warten = (await drive!.ergaenzungen.lade().catch(() => undefined))?.anfragen.filter((a) => wartetEinzeln(a) && a.geheim !== anfrage.geheim).reverse() ?? [];
+    if (warten.length) return setzeDanach({ uebernommen: uebernehmen, warten });
     void navigiere(uebernehmen && erste ? `/person/${erste.id}` : "/ergaenzungen");
   };
+
+  if (danach) {
+    const [naechste] = danach.warten;
+    const wer = baum.personen[naechste!.personIds[0]!];
+    return (
+      <section role="status" className="mt-6 rounded-xl border bg-card p-5 shadow-sm kompakt:p-4">
+        <p className="text-lg font-medium">{danach.uebernommen ? "Übernommen." : "Erledigt, es wurde nichts übernommen."}</p>
+        <p className="mt-1">{danach.warten.length === 1 ? "Eine Antwort wartet noch" : `${danach.warten.length} Antworten warten noch`}{wer && `, als Nächstes zu ${kurzName(wer)}`}.</p>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Button asChild size="lg"><Link to={`/ergaenzungen/${naechste!.geheim}`} ref={weiterKnopf}>Nächste Antwort<ArrowRight aria-hidden="true" /></Link></Button>
+          {danach.uebernommen && erste && <Button asChild size="lg" variant="outline"><Link to={`/person/${erste.id}`}>Zu {kurzName(erste)}</Link></Button>}
+          <Button asChild size="lg" variant="ghost"><Link to="/ergaenzungen">Zu den Ergänzungen</Link></Button>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <>

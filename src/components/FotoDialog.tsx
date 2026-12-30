@@ -122,7 +122,7 @@ export function FotoDialog({ medienId, onZu }: { medienId: string; onZu: () => v
               <AlertDialogAction
                 variant="destructive"
                 onClick={() => {
-                  aendere("Foto gelöscht", (stand, urheber) => loescheFoto(stand, medienId, urheber));
+                  aendere("Foto gelöscht", (stand, urheber) => loescheFoto(stand, medienId, urheber), {});
                   onZu();
                 }}
               >

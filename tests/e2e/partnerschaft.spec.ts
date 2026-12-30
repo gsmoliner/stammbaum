@@ -77,7 +77,7 @@ test("„Leben“ hat für jede Partnerschaft Felder, auch für den anderen gül
   await pruefeLesbarkeit(page);
   await ingrid!.getByRole("button", { name: "Geschieden" }).click();
   await ingrid!.getByLabel("Datum der Scheidung").fill("1999");
-  await page.getByRole("button", { name: "Weiter: Familie" }).click();
+  await page.getByRole("button", { name: "Speichern und weiter" }).click();
   // Gespeichert und im nächsten Abschnitt gleich zu sehen; dort geändert, stimmt auch „Leben“.
   const familie = page.getByRole("region", { name: "Familie", exact: true });
   await pruefeLesbarkeit(page);
@@ -86,7 +86,7 @@ test("„Leben“ hat für jede Partnerschaft Felder, auch für den anderen gül
   await page.getByRole("dialog").getByRole("button", { name: "Speichern" }).click();
   await oeffneAbschnitt(page, "Leben");
   await expect(ingrid!.getByLabel("Datum der Scheidung")).toHaveValue("2001");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await page.goto("./#/person/p_ingrid/bearbeiten?abschnitt=leben");
   await expect(page.getByRole("group", { name: "Partnerschaft mit Friedrich Muster", exact: true }).getByLabel("Datum der Scheidung")).toHaveValue("2001");
 });
@@ -106,11 +106,11 @@ test("„Tod“ ohne Angaben bleibt stehen und lässt sich entfernen", async ({ 
   await page.goto("./#/person/p_monika/bearbeiten?abschnitt=leben");
   await page.getByRole("button", { name: "Tod", exact: true }).click();
   await expect(page.getByText("gilt die Person als verstorben")).toBeVisible();
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(page.getByText("Gestorben", { exact: true })).toBeVisible();
   await page.goto("./#/person/p_monika/bearbeiten?abschnitt=leben");
   await page.getByRole("button", { name: "Tod entfernen" }).click();
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(page.getByText("Gestorben", { exact: true })).toHaveCount(0);
 });
 

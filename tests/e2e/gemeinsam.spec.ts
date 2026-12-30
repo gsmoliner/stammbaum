@@ -18,6 +18,7 @@ async function beginne(page: Page, google: FalschesGoogle) {
 async function neuePerson(page: Page, vorname: string) {
   await page.goto(`${BASIS}#/`);
   await page.getByRole("main").getByRole("button", { name: "Person hinzufügen" }).click();
+  await page.getByRole("button", { name: "Ohne Verbindung hinzufügen" }).click();
   await page.getByLabel("Vorname").fill(vorname);
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect(titel(page, vorname)).toBeVisible();

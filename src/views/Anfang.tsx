@@ -382,10 +382,7 @@ function Felder({ platz, entwurf, onEntwurf, fehler, sofort }: FelderProps) {
       {fehler && <p id={`${id}-fehler`} role="alert" className="text-destructive">{fehler}</p>}
       <div className="grid gap-4 sm:grid-cols-2 flach:gap-3">
         {!platz.geschlecht && (
-          <div className="grid content-start gap-1.5">
-            <Label htmlFor={`${id}-geschlecht`}>Geschlecht</Label>
-            <GeschlechtWahl id={`${id}-geschlecht`} wert={entwurf.geschlecht ?? "u"} onWert={(geschlecht) => setze({ geschlecht })} />
-          </div>
+          <GeschlechtWahl wert={entwurf.geschlecht ?? "u"} onWert={(geschlecht) => setze({ geschlecht })} className="sm:col-span-2" />
         )}
         <DatumFeld beschriftung="Geburtsdatum" wert={entwurf.geburt ?? ""} onWert={(geburt) => setze({ geburt })} />
         {platz.mitTod && <VerstorbenFelder verstorben={!!entwurf.verstorben} tod={entwurf.tod ?? ""} onWert={setze} className={platz.geschlecht && "sm:pt-7"} />}

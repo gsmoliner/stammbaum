@@ -83,7 +83,7 @@ export function Willkommen({ onBeginn, onBeispiel, onAnmelden, wartet, email, fe
       {!email && (
         <section aria-labelledby="ueber" className="mt-8 border-t pt-6">
           <h2 id="ueber" className="text-2xl font-semibold">Was ist das?</h2>
-          <p className="mt-2">Mit der App „Stammbaum“ hält eine Familie Personen, Geschichten und Fotos fest, sieht sie als Baum, Zeitleiste und Karte und teilt sie mit Verwandten.</p>
+          <p className="mt-2">Mit der App „Ahnenbuch“ hält eine Familie Personen, Geschichten und Fotos fest, sieht sie als Baum, Zeitleiste und Karte und teilt sie mit Verwandten.</p>
           <p className="mt-2">Mit Google meldest du dich an, damit alles in deinem eigenen Google Drive liegt. Die App sieht dort nur Dateien, die sie selbst angelegt hat oder die du ihr auswählst.</p>
           <DatenschutzLink className="mt-1" />
         </section>

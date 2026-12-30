@@ -110,11 +110,19 @@ export interface Luecke {
   familieId?: string;
 }
 
+/** Der Hinweis danach nennt den Papierkorb. */
+export interface Geloescht {
+  /** Seite, zu der „Rückgängig“ zurückführt, wenn man inzwischen woanders steht. */
+  seite?: string;
+}
+
 export interface Stand {
   baum: Stammbaum;
   /** Text der letzten Änderung, solange sie sich rückgängig machen lässt. */
   letzteAenderung?: string;
-  aendere: (text: string, wandle: (baum: Stammbaum, urheber: Urheber) => Stammbaum) => void;
+  aendere: (text: string, wandle: (baum: Stammbaum, urheber: Urheber) => Stammbaum, geloescht?: Geloescht) => void;
+  /** Gesetzt, wenn die letzte Änderung etwas gelöscht hat. */
+  geloescht?: Geloescht;
   /** Tauscht den ganzen Stammbaum samt Prüfliste, etwa nach dem Einlesen. Ohne `hinweise` ist es derselbe in anderem Stand: Prüfliste und Verlauf bleiben. */
   ersetze: (text: string, baum: Stammbaum, hinweise?: Hinweis[]) => void;
   rueckgaengig: () => void;

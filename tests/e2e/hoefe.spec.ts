@@ -48,7 +48,7 @@ test("Neuer Vulgoname ergibt einen Hof mit Vorschlägen; umbenennen, löschen, z
     await page.getByLabel("Vulgoname (Hofname)").fill("Oberhof");
     await expect(page.getByText("Legt einen neuen Hof „Oberhof“ an.")).toHaveCount(id === "p_walter" ? 1 : 0);
     if (id === "p_walter") await pruefeLesbarkeit(page);
-    await page.getByRole("button", { name: "Speichern", exact: true }).click();
+    await page.getByRole("button", { name: "Speichern und schließen" }).click();
     await expect(page.getByRole("link", { name: "Bearbeiten", exact: true }).first()).toBeVisible();
   }
   await page.goto("./#/hof/Oberhof");
@@ -101,7 +101,7 @@ test("Beruf mit Jahren und Vermögen bei der Person", async ({ page }) => {
   await page.getByLabel("Beruf bis").fill("1960");
   await oeffneAbschnitt(page, "Vertrauliches und Gäste");
   await page.getByLabel("Vermögen").fill("Hof und zwei Wiesen");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(page.getByText(/1928.*1960/).first()).toBeVisible();
   await expect(page.getByText("Hof und zwei Wiesen")).toBeVisible();
 });

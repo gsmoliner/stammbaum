@@ -191,7 +191,7 @@ function Seite({ name }: { name: string }) {
             <AlertDialogCancel>Abbrechen</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={() => {
               waehle(undefined);
-              aendere(`Eingetragenes zum Hof ${name} gelöscht`, (stand, urheber) => loescheHof(stand, name, urheber));
+              aendere(`Eingetragenes zum Hof ${name} gelöscht`, (stand, urheber) => loescheHof(stand, name, urheber), {});
             }}>
               Löschen
             </AlertDialogAction>

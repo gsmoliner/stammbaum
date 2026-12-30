@@ -126,6 +126,11 @@ test("Mitbauen: Gast füllt Lücken im Baum, sieht sie gestrichelt, Eigentümer 
   await pruefeLesbarkeit(page);
   await bild(page, "4-pruefen");
   await page.getByRole("button", { name: "1 Angabe übernehmen" }).click();
+  // Es warten noch andere Antworten: Weiter geht es mit einem Klick, und zur Person auch.
+  await expect(page.getByRole("link", { name: "Nächste Antwort" })).toBeFocused();
+  await pruefeLesbarkeit(page);
+  await bild(page, "4b-naechste");
+  await page.getByRole("link", { name: "Zu Johann Muster" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Johann Muster/ })).toBeVisible();
   await expect(page.getByText("Berta Testmann").first()).toBeVisible();
   await page.goto("./#/ergaenzungen");

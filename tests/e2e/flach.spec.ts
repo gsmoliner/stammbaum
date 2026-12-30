@@ -90,7 +90,7 @@ test("Niedriges Fenster: Beim Bearbeiten bleibt die ganze Liste der Abschnitte z
     await liste.getByRole("button", { name, exact: true }).click();
     await expect(page.locator("form").getByRole("heading", { level: 2, name, exact: true })).toBeInViewport({ ratio: 1 });
     await expect(liste).toBeInViewport({ ratio: 1 });
-    await expect(page.getByRole("button", { name: "Speichern", exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Speichern und schließen" })).toBeInViewport({ ratio: 1 });
   }
 });
 
@@ -164,7 +164,7 @@ test("Niedriges Fenster: Weg in der Seitenleiste, oben eine Zeile nur nach einer
 
   await page.goto("./#/person/p_peter/bearbeiten");
   await page.getByLabel("Vorname", { exact: true }).fill("Petrus");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   const zurueck = page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true });
   await expect(zurueck).toBeVisible();
   expect(await oben()).toBeGreaterThan(30);

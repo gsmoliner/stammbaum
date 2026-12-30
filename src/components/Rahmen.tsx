@@ -110,6 +110,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
         <WurdeAktualisiert />
         <SuchDialog
           titel="Person suchen"
+          neu
           hinweis="Vorname, Nachname, Rufname oder Geburtsname. Kleine Tippfehler machen nichts."
           offen={sucheOffen}
           onOffen={setzeSucheOffen}

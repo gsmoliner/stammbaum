@@ -26,7 +26,7 @@ test("geführter Anfang bis zu den Großeltern, „Erste Schritte“ und Hinweis
   await expect(page.getByRole("alert")).toContainText("Vornamen oder Nachnamen");
   await page.getByLabel("Vorname").fill("Hanna");
   await page.getByLabel("Nachname bei Geburt").fill("Muster");
-  await page.getByLabel("Geschlecht").selectOption("w");
+  await page.getByText("Weiblich", { exact: true }).click();
   await page.getByLabel("Geburtsdatum").fill("um 1960");
   await page.getByLabel("Wie soll der Stammbaum heißen?").fill("Familie Probe");
   await page.getByRole("button", { name: "Weiter", exact: true }).click();
@@ -34,7 +34,7 @@ test("geführter Anfang bis zu den Großeltern, „Erste Schritte“ und Hinweis
   await frage(page, "Hast du Partner und Kinder?");
   await page.getByLabel("Vorname").fill("Paul");
   await page.getByLabel("Nachname bei Geburt").fill("Beispiel");
-  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: /verheiratet\?$/ }).getByRole("radio", { checked: true })).toHaveCount(0);
   await page.getByLabel("Ja", { exact: true }).check();
   await page.getByLabel("Datum der Hochzeit").fill("1985");
   await page.getByLabel("Wie hieß Hanna danach?").selectOption({ label: "Beispiel" });

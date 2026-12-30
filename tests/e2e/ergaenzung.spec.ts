@@ -249,7 +249,7 @@ test("Ergänzung: fehlende Verwandte vorschlagen, prüfen, vor Gästen verbergen
   await expect(page.getByLabel("Vertrauliche Notiz")).toHaveValue(/Bitte nicht weitersagen/);
   await page.getByRole("switch", { name: "Gäste sehen diese Person" }).click();
   await pruefeLesbarkeit(page);
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   // Gespeichert führt dorthin zurück, wo man vorher war.
   await expect(page.getByRole("heading", { level: 1, name: "Familien-Link" })).toBeVisible();
   await expect(page.getByText(/ist 1 Person im ganzen Stammbaum/)).toHaveCount(0);

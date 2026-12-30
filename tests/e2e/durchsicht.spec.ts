@@ -10,7 +10,7 @@ const rueckgaengig = (page: Page) => page.getByRole("button", { name: "Rückgän
 const aendereNamen = async (page: Page) => {
   await page.goto("./#/person/p_peter/bearbeiten?abschnitt=name");
   await page.getByLabel("Vorname", { exact: true }).fill("Petrus");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(rueckgaengig(page)).toBeVisible();
 };
 
@@ -26,7 +26,7 @@ test("Partnerschaft: Ungespeichertes unter „Leben“ überschreibt nicht, was 
   await oeffneAbschnitt(page, "Leben");
   await expect(ingrid.getByLabel("Datum der Hochzeit")).toHaveValue("6.6.1966");
   await expect(ingrid.getByLabel("Ort der Hochzeit")).toHaveValue("Neudorf");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(page.getByRole("button", { name: /^geheiratet 6\. Juni 1966.*Neudorf/ })).toBeVisible();
 });
 
@@ -168,7 +168,7 @@ test("Zeichenerklärung nennt am PC die Pfeile an den Ecken", async ({ page, isM
 test("Nur das Begräbnis bekannt: Das Fenster hat auch dafür Felder", async ({ page }) => {
   await page.goto("./#/person/p_anna/bearbeiten?abschnitt=leben");
   await page.getByRole("button", { name: "Tod entfernen" }).click();
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await page.getByRole("button", { name: /^Begraben/ }).click();
   const fenster = page.getByRole("dialog");
   await expect(fenster.getByRole("heading", { name: "Tod und Begräbnis von Anna Beispiel" })).toBeVisible();

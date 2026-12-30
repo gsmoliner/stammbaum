@@ -16,7 +16,7 @@ test("von der Lebensgeschichte direkt ins Eingabefeld, vom Lebenslauf zum Abschn
   await page.keyboard.type(" Nachsatz.");
   await expect(feld).toHaveValue(/ Nachsatz\.$/);
   await pruefeLesbarkeit(page);
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(page.getByText(/ Nachsatz\.$/)).toBeVisible();
 
   await page.getByRole("link", { name: "Lebenslauf bearbeiten" }).click();
@@ -38,7 +38,7 @@ test("beim Weggehen speichern, auch wenn vorher nur im Fenster gespeichert wurde
 
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await oeffneAbschnitt(page, "Leben");
-  await page.getByRole("button", { name: "Weiteres Ereignis" }).click();
+  await page.getByRole("button", { name: "Wohnort", exact: true }).click();
   await page.getByRole("group", { name: "Wohnort" }).getByLabel("Ort", { exact: true }).fill("Probeort");
   await oeffneAbschnitt(page, "Familie");
   await page.locator("form").getByRole("link", { name: /Walter/ }).first().click();
@@ -75,6 +75,8 @@ test("beim Weggehen speichern, auch wenn vorher nur im Fenster gespeichert wurde
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await ohneNamen.getByRole("button", { name: "Person löschen" }).click();
   await page.getByRole("alertdialog", { name: /löschen\?$/ }).getByRole("button", { name: "Abbrechen" }).click();
+  // Beim Ausblenden heißt der Knopf der Rückfrage genauso.
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await ohneNamen.getByRole("button", { name: "Änderung verwerfen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Andreas/ })).toBeVisible();
@@ -107,7 +109,7 @@ test("ein Doppelklick zählt einmal, außer beim Blättern", async ({ page, isMo
 
   await oeffneAbschnitt(page, "Beruf, Hobby, Religion");
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(page).toHaveURL(/#\/person\/p_andreas$/);
   await page.getByRole("button", { name: "Zurück zu „Alle Personen“" }).dblclick();
   await expect(page).toHaveURL(/#\/personen$/);
@@ -145,14 +147,14 @@ test("die Liste zeigt, was eingetragen ist; Ereignisse kommen mit einem Knopf da
   await expect(page.getByText("Wird sofort gespeichert")).toBeVisible();
   await oeffneAbschnitt(page, "Leben");
   await expect(taufe.getByLabel("Datum")).toHaveValue("1962");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Andreas/ })).toBeVisible();
   await expect(page.getByText("Taufe", { exact: true })).toBeVisible();
 });
 
 test("mit „Weiter“ durch alle Abschnitte: jeder Schritt speichert, Rückgängig kommt auch im Formular an", async ({ page }) => {
   await page.goto("./#/person/p_andreas/bearbeiten?abschnitt=name");
-  const weiter = page.getByRole("button", { name: /^Weiter: / });
+  const weiter = page.getByRole("button", { name: /^(Speichern und weiter|Weiter: .*)$/ });
   await page.getByLabel("Rufname").fill("Anderl");
   await page.getByRole("button", { name: /^(Namensänderung hinzufügen|Weitere Namensänderung)$/ }).click();
   await page.getByLabel("Datum", { exact: true }).fill("1990");
@@ -173,8 +175,12 @@ test("mit „Weiter“ durch alle Abschnitte: jeder Schritt speichert, Rückgän
   await expect(page.getByLabel("Rufname")).toHaveValue("");
   await page.getByLabel("Rufname").fill("Anderl");
   for (const name of ["Leben", "Familie", "Beruf, Hobby, Religion", "Fotos", "Lebensgeschichte", "Kirchenbuch", "Vertrauliches und Gäste"]) {
-    await page.getByRole("button", { name: `Weiter: ${name}` }).click();
+    await weiter.click();
     await expect(kopf(page, name)).toBeInViewport({ ratio: 1 });
+    // Was dort schon sofort gespeichert ist, braucht kein „Speichern“ und kein „Abbrechen“.
+    const sofort = ["Familie", "Fotos"].includes(name);
+    await expect(page.getByRole("button", { name: sofort ? "Fertig" : "Speichern und schließen", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Abbrechen" })).toHaveCount(sofort ? 0 : 1);
   }
   await expect(weiter).toHaveCount(0);
   await page.getByRole("button", { name: "Abbrechen" }).click();
@@ -184,8 +190,8 @@ test("mit „Weiter“ durch alle Abschnitte: jeder Schritt speichert, Rückgän
 
 test("Familie: fehlendes „Vater oder Mutter“ beheben, Geschwister dazu und ordnen", async ({ page, isMobile }) => {
   await page.goto("./#/person/p_friedrich/bearbeiten?abschnitt=name");
-  await page.getByLabel("Geschlecht").selectOption({ label: "Nicht angegeben" });
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByText("Keine Angabe", { exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await page.goto("./#/person/p_peter/bearbeiten?abschnitt=familie");
   const teil = page.getByRole("region", { name: "Familie", exact: true });
   await expect(teil.getByRole("link", { name: /Friedrich.*Elternteil/ })).toBeVisible();
@@ -234,7 +240,7 @@ test("Personenseite: „Bearbeiten“ geht beim Rollen mit und steht bei jedem K
 test("Lebensweg: Ein langer Partnername überdeckt das Hochzeitsdatum nicht", async ({ page }) => {
   await page.goto("./#/person/p_friedrich/bearbeiten?abschnitt=name");
   await page.getByLabel("Nachname", { exact: true }).fill("Mustermann-Beispielhuber von Probendorf am Musterberg");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await page.goto("./#/person/p_gertrude");
   const station = page.getByRole("list", { name: "Lebensweg" }).getByRole("listitem").filter({ hasText: "Beispielhuber" });
   const name = station.getByRole("link");

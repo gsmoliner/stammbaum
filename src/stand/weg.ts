@@ -125,6 +125,12 @@ export function schritteHinaus({ halte, stelle }: Weg): number | undefined {
   return undefined;
 }
 
+/** Nach dem Löschen: zurück bis vor alles, was nur zu dieser Person gehört. */
+export function schritteVorbei({ halte, stelle }: Weg, personId: string): number | undefined {
+  for (let i = stelle - 1; i >= 0; i--) if (!halte[i]!.pfad.includes(personId)) return i - stelle;
+  return undefined;
+}
+
 export const WegKontext = createContext<Weg>({ halte: [], stelle: -1, spur: [] });
 export const useWeg = () => useContext(WegKontext);
 

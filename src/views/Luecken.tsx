@@ -3,8 +3,10 @@ import { OffeneFragen } from "@/components/OffeneFragen";
 import { HinweisListe } from "@/components/HinweisListe";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { legeZusammen } from "@/model/bearbeiten";
+import { elternVon, kurzName } from "@/model/abfragen";
+import { legeZusammen, verknuepfe } from "@/model/bearbeiten";
 import { dochZeigen, findeLuecken, passtSo } from "@/model/luecken";
+import { rolleNeben } from "@/model/zusammengehoerig";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt } from "@/stand/weg";
 
@@ -32,11 +34,15 @@ export function Luecken() {
             hinweise={offen}
             knopf="Passt so"
             onErledigt={(f) => aendere("Hinweis ausgeblendet", (b, u) => passtSo(b, f.schluessel, u.zeit))}
-            beheben={{
-              wort: "Zusammenlegen",
-              geht: (f) => !!f.zusammenlegen,
-              tu: (f) => aendere("Paar zusammengelegt", (b, u) => legeZusammen(b, ...f.zusammenlegen!, u)),
-            }}
+            beheben={(f) => [
+              ...(f.zusammenlegen ? [{ wort: "Zusammenlegen", tu: () => aendere("Paar zusammengelegt", (b, u) => legeZusammen(b, ...f.zusammenlegen!, u)) }] : []),
+              ...(f.elternteil?.moegliche ?? []).flatMap((id) => {
+                const [kind, neu] = [baum.personen[f.elternteil!.kindId], baum.personen[id]];
+                const eingetragen = kind && elternVon(baum, kind)[0];
+                if (!kind || !neu || !eingetragen) return [];
+                return [{ wort: `Ja, ${kurzName(neu)}`, protokoll: "Zweiten Elternteil eintragen", tu: () => aendere(`${kurzName(neu)} bei ${kurzName(kind)} eingetragen`, (b, u) => verknuepfe(b, kind.id, b.personen[id]!, rolleNeben(eingetragen, neu), u)) }];
+              }),
+            ]}
           />
         </>
       ) : (

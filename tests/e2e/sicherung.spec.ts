@@ -77,6 +77,7 @@ test("Komplette Sicherung: in ein leeres Konto und über den eigenen Stammbaum z
   // Im selben Konto: Späteres verschwindet, bleibt aber gesichert, und nichts liegt doppelt in Drive.
   await page.goto(`${BASIS}#/`);
   await page.getByRole("main").getByRole("button", { name: "Person hinzufügen" }).click();
+  await page.getByRole("button", { name: "Ohne Verbindung hinzufügen" }).click();
   await page.getByLabel("Vorname").fill("Lena");
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect.poll(() => inhalt(opa)).toContain("Lena");

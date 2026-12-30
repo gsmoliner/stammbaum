@@ -5,6 +5,7 @@ import { alleNachnamen } from "@/model/namen";
 import { mitNamensluecken, trageEin, trageSicherEin, type Ziel } from "@/model/ergaenzung";
 import { abstand, gleicherVorname, vereinfache } from "@/model/suche";
 import type { EreignisArt, Geschlecht, Person, Stammbaum } from "@/model/typen";
+import { alleinMitKindern, elternteilwort, verknuepfePartner, vornamen } from "@/model/zusammengehoerig";
 
 type Art = "elternteil" | "partner" | "geschwister" | "kind";
 
@@ -124,7 +125,10 @@ export function vorschlagNochJemand(baum: Stammbaum, person: Person, n: NochJema
 function neueZiele(baum: Stammbaum, person: Person, n: NochJemand): Ziel[] {
   const { art } = ROLLEN[n.rolle];
   const eltern = elternVon(baum, person);
-  if (art === "partner") return [{ wert: "neu", name: "Neue Partnerschaft" }];
+  if (art === "partner") {
+    const wort = elternteilwort(ROLLEN[n.rolle].geschlecht);
+    return [{ wert: "neu", name: "Neue Partnerschaft" }, ...alleinMitKindern(baum, person).map(({ familie, kinder }) => ({ wert: `neu:${familie.id}`, name: `Neue Partnerschaft, auch ${wort} von ${vornamen(kinder)}` }))];
+  }
   if (art === "elternteil") return eltern.length < 2 ? [{ wert: "neu", name: "Neu eintragen" }] : [];
   if (art === "geschwister") {
     const gleich = { wert: "neu", name: eltern.length ? "Neu, gleiche Eltern" : "Neu, Eltern noch unbekannt" };
@@ -170,7 +174,7 @@ export function uebernimmNochJemand(baum: Stammbaum, personId: string, n: NochJe
   }
 
   if (art === "elternteil") return verknuepfe(stand, personId, andere, n.rolle as "vater" | "mutter", wer);
-  if (art === "partner") return verknuepfe(stand, personId, andere, "partner", wer);
+  if (art === "partner") return verknuepfePartner(stand, personId, andere, weg === "neu" && id ? [id] : [], wer);
   if (weg === "neu-bei") return verknuepfe(stand, id, andere, "kind", wer, EIGENE_FAMILIE);
   if (art === "geschwister") return verknuepfeGeschwister(stand, personId, andere, wer);
   const einzige = person.familienIds.length === 1 && !n.andere ? person.familienIds[0] : undefined;

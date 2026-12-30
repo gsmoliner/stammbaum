@@ -1,10 +1,12 @@
 import { useId, useRef, useState, type FormEvent } from "react";
-import { AndererElternteil, MitWemWahl } from "@/components/AndererElternteil";
+import { AndererElternteil, AndererElternteilKlappe, MitWemWahl } from "@/components/AndererElternteil";
+import { AuchElternteil, type JaNein } from "@/components/AuchElternteil";
 import { DatumFeld } from "@/components/DatumFeld";
 import { Fotowahl, type Bilder } from "@/components/Fotowahl";
 import { HeiratFragen } from "@/components/HeiratAngaben";
 import { Textfeld } from "@/components/Textfeld";
 import { VerstorbenFelder } from "@/components/VerstorbenFelder";
+import { Wahlreihe } from "@/components/Wahlreihe";
 import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -17,12 +19,15 @@ import { leereAntwort, type Personenantwort } from "@/model/ergaenzung";
 import { heiratZumSchicken, zweiterPartner, type Heiratsantwort } from "@/model/heirat";
 import { LEERE_PERSON, ROLLEN, type Rolle } from "@/model/nochjemand";
 import type { Stammbaum } from "@/model/typen";
+import { alleinMitKindern } from "@/model/zusammengehoerig";
 import { useStand, type Luecke } from "@/stand/kontext";
 
 const TITEL: Record<Luecke["art"], string> = {
   vater: "Vater eintragen", mutter: "Mutter eintragen", partner: "Partner/in eintragen", kind: "Kind eintragen", geschwister: "Geschwister eintragen",
   geburt: "Geburt eintragen", tod: "Todestag eintragen",
 };
+
+const ELTERNROLLEN = [["vater", ROLLEN.vater.name], ["mutter", ROLLEN.mutter.name]] as const;
 
 function rollen({ art, person }: Luecke): Rolle[] {
   if (art === "vater" || art === "mutter") return [art];
@@ -52,7 +57,8 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
   const [tod, setzeTod] = useState({ verstorben: false, tod: "" });
   const [ort, setzeOrt] = useState("");
   const [quelle, setzeQuelle] = useState("");
-  const mitbau = useStand().gast?.mitbau;
+  const stand = useStand();
+  const mitbau = stand.gast?.mitbau;
   const [von, setzeVon] = useAbsender(baum, mitbau?.name);
   const [fotos, setzeFotos] = useState<string[]>([]);
   // Nur beim Mitbauen: Sonst kennt der Eigentümer die neue Person noch nicht, an der die Hochzeit hängt.
@@ -63,7 +69,12 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
   const familien = art === "kind" ? familienVon(baum, baum.personen[person.id] ?? person) : [];
   // Eine unbekannte Familie ist eine selbst vorgeschlagene: Dann ist es für den Eigentümer jemand anderer.
   const [mit, setzeMit] = useState(() => anfangswert(familien, luecke.familieId === undefined || baum.familien[luecke.familieId] ? luecke.familieId : ""));
-  const jemand = familien.length > 0 && mit.wahl === JEMAND_ANDERER;
+  /** Noch kein Partner da: Der andere Elternteil steht hinter einer Zeile zum Aufklappen. */
+  const kannAnderen = !!mitbau && art === "kind" && !familien.length;
+  const jemand = (familien.length > 0 || kannAnderen) && mit.wahl === JEMAND_ANDERER;
+  // Auch die selbst vorgeschlagenen Kinder zählen. Ein Brief trägt nur an einer Stelle ein, daher höchstens eine Frage.
+  const allein = mitbau && art === "partner" ? alleinMitKindern(stand.baum, stand.baum.personen[person.id] ?? person).slice(0, 1) : [];
+  const [auch, setzeAuch] = useState<Record<string, JaNein>>({});
   /** Den Namen kann nur schicken, wer an der eben vorgeschlagenen Person weiterbauen darf. */
   const mitName = !!mitbau && jemand;
   // Fehlt das Geschlecht, sagt die App nicht von selbst, ob Vater oder Mutter fehlt.
@@ -94,9 +105,12 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
     } else {
       angaben.nochJemand = [{ ...LEERE_PERSON, rolle: rolle as Rolle, vorname: vorname.trim(), nachname: nachname.trim(), geburt: datum.trim(), tod: tod.tod.trim(), ...(tod.verstorben && { verstorben: true as const }), ...(jemand ? { andere: true } : mit.wahl && { familieId: mit.wahl }) }];
     }
+    // Als Elternteil des Kindes eingetragen, steht die Person auch gleich beim Partner.
+    const kind = allein.find((a) => auch[a.familie.id] === "ja")?.kinder[0];
+    if (kind) angaben.nochJemand = angaben.nochJemand?.map((n) => ({ ...n, rolle: rolle === "partner" ? "vater" : "mutter" }));
     try {
       brief.current ||= neuesGeheimnis();
-      await schickeVorschlag(schlitz, brief.current, { personId: person.id, von: von.trim(), quelle: quelle.trim(), hinweis: "", angaben });
+      await schickeVorschlag(schlitz, brief.current, { personId: (kind ?? person).id, von: von.trim(), quelle: quelle.trim(), hinweis: "", angaben });
       const heiratDazu = gegenueber && heiratZumSchicken(gegenueber, { nachname: nachname.trim() }, heirat);
       const anderer = { vorname: mit.vorname.trim(), nachname: mit.nachname.trim() };
       const elternteil = elternrolle && (anderer.vorname || anderer.nachname) ? { ...LEERE_PERSON, ...anderer, rolle: elternrolle } : undefined;
@@ -122,6 +136,13 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
     }
   };
 
+  const andererElternteil = (
+    <>
+      {person.geschlecht === "u" && <Wahlreihe frage="Der andere Elternteil ist" wahl={ELTERNROLLEN} wert={gewaehlteRolle} onWert={setzeGewaehlteRolle} />}
+      <AndererElternteil person={elternrolle ? { ...person, geschlecht: elternrolle === "mutter" ? "m" : "w" } : person} wert={mit} onWert={setzeMit} nurNeu />
+    </>
+  );
+
   return (
     <Dialog open onOpenChange={(offen) => !offen && onZu()}>
       <DialogContent className="sm:max-w-xl">
@@ -144,22 +165,12 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
           {familien.length > 0 && (
             <div className="grid min-w-0 gap-2">
               <MitWemWahl person={person} baum={baum} familien={familien} wahl={mit.wahl} onWahl={(wahl) => setzeMit({ ...mit, wahl })} />
-              {mitName && person.geschlecht === "u" && (
-                <fieldset>
-                  <legend className="font-medium">Der andere Elternteil ist</legend>
-                  <div className="flex flex-wrap gap-x-6">
-                    {(["vater", "mutter"] as const).map((r) => (
-                      <Label key={r} className="min-h-11 text-base font-normal">
-                        <input type="radio" name={`${id}-elternrolle`} className="size-5 accent-primary" checked={gewaehlteRolle === r} onChange={() => setzeGewaehlteRolle(r)} />
-                        {ROLLEN[r].name}
-                      </Label>
-                    ))}
-                  </div>
-                </fieldset>
-              )}
-              {mitName && <AndererElternteil person={elternrolle ? { ...person, geschlecht: elternrolle === "mutter" ? "m" : "w" } : person} wert={mit} onWert={setzeMit} nurNeu />}
+              {mitName && andererElternteil}
               {jemand && !mitbau && <p role="status" className="leading-snug text-muted-foreground">Weißt du, wer das ist? Dann schreib den Namen unten bei „Woher weißt du das?“ dazu.</p>}
             </div>
+          )}
+          {kannAnderen && (
+            <AndererElternteilKlappe offen={jemand} onAuf={() => setzeMit({ ...mit, wahl: JEMAND_ANDERER })}>{andererElternteil}</AndererElternteilKlappe>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
             {nurDatum ? (
@@ -178,6 +189,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
             <Textfeld beschriftung="Woher weißt du das? (freiwillig)" wert={quelle} onWert={setzeQuelle} />
             {!mitbau && <Textfeld beschriftung="Dein Name" wert={von} onWert={setzeVon} />}
           </div>
+          <AuchElternteil allein={allein} partner={{ vorname, nachname, geschlecht: rolle === "partner" ? "m" : rolle === "partnerin" ? "w" : "u" }} wert={auch} onWert={setzeAuch} />
           {gegenueber && <HeiratFragen paar={[gegenueber, { vorname, nachname }]} wert={heirat} onWert={setzeHeirat} />}
           {mitbau && !nurDatum && <Fotowahl name={vorname.trim() || "dieser Person"} fotos={fotos} onFotos={setzeFotos} bilder={bilder} onBilder={setzeBilder} />}
           <div>

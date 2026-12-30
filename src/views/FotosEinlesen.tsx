@@ -170,6 +170,7 @@ export function FotosEinlesen() {
       {frage}
       <SuchDialog
         titel="Wer ist auf dem Foto?"
+        neu
         hinweis="Weitere Personen kannst du später beim Foto ergänzen."
         offen={!!sucheFuer}
         onOffen={(offen) => !offen && setzeSucheFuer(undefined)}

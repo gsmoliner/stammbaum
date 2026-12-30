@@ -1,4 +1,4 @@
-import { Network, Pencil, Sprout, TreeDeciduous, UsersRound, Waypoints } from "lucide-react";
+import { ImagePlus, Network, Pencil, Sprout, TreeDeciduous, UsersRound, Waypoints } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Link } from "react-router";
 import { Bildnis } from "@/components/Bildnis";
@@ -6,6 +6,7 @@ import { LebensdatenFenster } from "@/components/LebensdatenFenster";
 import { PartnerschaftFenster } from "@/components/PartnerschaftFenster";
 import { Ringschild } from "@/components/Ringschild";
 import { Button } from "@/components/ui/button";
+import { useFotosNehmen } from "@/lib/fotos-nehmen";
 import { cn } from "@/lib/utils";
 import { kurzName, vulgozusatz, type Paarart } from "@/model/abfragen";
 import { beinamen, nameMitGeburtsname } from "@/model/namen";
@@ -34,7 +35,7 @@ export function Personenkopf({ person }: { person: Person }) {
       <header ref={kopf} data-dicht className="@container rounded-2xl border bg-linear-to-b from-accent to-card to-60% p-4 shadow-sm flach:to-30% flach:px-4 flach:py-3">
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-5 @min-[38rem]:items-start @min-[38rem]:gap-x-5 @min-[38rem]:gap-y-3 flach:gap-y-1.5">
           <div className="@min-[38rem]:row-span-2">
-            <Bildnis person={person} groesse="kopf" />
+            {!gast && !person.medienIds.length ? <Bildnisknopf person={person} /> : <Bildnis person={person} groesse="kopf" />}
           </div>
           <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-4">
             <div className="min-w-0 @min-[38rem]:flex-1 @min-[38rem]:basis-64 flach:flex flach:flex-wrap flach:items-center flach:gap-x-4 flach:gap-y-1">
@@ -57,6 +58,21 @@ export function Personenkopf({ person }: { person: Person }) {
           <Knoepfe person={person} className="col-span-2 *:flex-1 @min-[38rem]:hidden" />
         </div>
       </header>
+    </>
+  );
+}
+
+/** Solange kein Foto da ist, lädt das leere Bildnis dazu ein. Ein Klick öffnet gleich die Auswahl, am Handy samt Kamera. */
+function Bildnisknopf({ person }: { person: Person }) {
+  const { nimm, meldung } = useFotosNehmen({ person });
+  return (
+    <>
+      <label data-knopf="Foto hinzufügen" title="Foto hinzufügen" className="relative block cursor-pointer rounded-[28%] hover:opacity-90 has-focus-visible:ring-[3px] has-focus-visible:ring-ring">
+        <Bildnis person={person} groesse="kopf" />
+        <span aria-hidden="true" className="absolute -right-1.5 -bottom-1.5 flex size-10 items-center justify-center rounded-full border-2 border-primary bg-card text-primary shadow-sm print:hidden"><ImagePlus className="size-5" /></span>
+        <input type="file" accept="image/*" multiple aria-label={`Foto von ${kurzName(person)} hinzufügen`} className="sr-only" onClick={(e) => (e.currentTarget.value = "")} onChange={(e) => void nimm([...(e.target.files ?? [])])} />
+      </label>
+      {meldung && <p role="status" className="mt-2 max-w-32 leading-snug">{meldung}</p>}
     </>
   );
 }

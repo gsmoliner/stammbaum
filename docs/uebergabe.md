@@ -8,8 +8,8 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.137.0** (2026-12-30), Datenformat `schemaVersion` 12.
-- Zuletzt online: 0.137.0, Befunde aus dem dritten Audit (Pull Request 148).
+- Version **0.138.0** (2026-12-30), Datenformat `schemaVersion` 12.
+- Zuletzt online: 0.138.0, Abläufe aus einem Guss (Pull Request 149). Das Menü blieb auf Wunsch des Verwalters unverändert.
 
 ## Angefangen
 Nichts.
@@ -32,6 +32,7 @@ Nichts.
   eine je Seite. Tests müssen dafür einen Link anklicken, eine geänderte Adresse löst sie nicht aus.
 - Fenster zum Eintragen verwenden `FensterKnoepfe` innerhalb des `<form>`; „Abbrechen“ fragt dann wie Kreuz und Esc nach
   (`src/lib/fensterschutz.ts`).
+- Neue Einstiege zum Eintragen immer über `PersonHinzufuegen`, die Fragen dazu stehen in `src/model/zusammengehoerig.ts`.
 - Das Wort „Stammperson“ kommt in der Oberfläche nicht mehr vor.
 - Nicht zwei Merges kurz hintereinander: Der ältere Stand geht dann nicht online.
 - Nach dem Merge dauert es rund 5 bis 10 Minuten bis zur Hauptadresse.

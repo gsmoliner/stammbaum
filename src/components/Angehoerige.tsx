@@ -17,6 +17,7 @@ import { zeigeDatum } from "@/model/datum";
 import { elternwort, geschwisterwort, kindwort, mitUnklarem, titelWeitereEltern } from "@/model/elternart";
 import type { Elternrolle } from "@/model/funde";
 import type { Familie, Geschlecht, Person } from "@/model/typen";
+import { geschwisterBezug } from "@/model/zusammengehoerig";
 import { cn } from "@/lib/utils";
 import { useStand } from "@/stand/kontext";
 
@@ -162,7 +163,7 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
         <Knoepfe trennlinie={formular}>
           {hinzu("partner", partnerwort(baum, person))}
           {!(formular && familien.length) && hinzu("kind", "Kind")}
-          {eltern[0] && hinzu("kind", "Geschwister", { person: eltern[0], familieId: person.elternFamilieId, geschwister: echt })}
+          {!person.elternNichtHier && hinzu("kind", "Geschwister", geschwisterBezug(stand.baum, echt))}
         </Knoepfe>
       )}
       {familieOffen && <FamilieBearbeiten {...familieOffen} onZu={() => setzeFamilieOffen(undefined)} onGeschieden={() => (setzeGeschieden(familieOffen.familieId), setzeFamilieOffen(undefined))} onKind={(kindId) => (setzeUmhaengen({ kindId, familieId: familieOffen.familieId }), setzeFamilieOffen(undefined))} />}
@@ -227,7 +228,7 @@ export function Paarangaben({ familie, ohneNotiz }: { familie: Familie; ohneNoti
     <>
       {gast ? teile.map((t) => <p key={t} className={zeile}>{t}</p>) : teile.length > 0 && (
         <Button type="button" variant="ghost" data-knopf="Partnerschaft" title="Hochzeit und Scheidung ändern" className="ml-14 h-auto min-h-11 dicht:h-auto dicht:min-h-9 flex-col items-start gap-0 px-2 py-1 text-left leading-snug font-normal whitespace-normal text-muted-foreground underline underline-offset-4" onClick={() => setzeOffen(true)}>
-          {teile.map((t) => <span key={t}>{t}</span>)}
+          {teile.map((t, i) => <span key={t}>{t}{i === teile.length - 1 && <Pencil aria-hidden="true" className="ml-1.5 inline size-3.5 align-[-0.1em] print:hidden" />}</span>)}
         </Button>
       )}
       {!ohneNotiz && familie.notiz && <p className={zeile}>{familie.notiz}</p>}

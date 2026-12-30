@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Plus, Trash2, X } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Plus, Trash2, Undo2, X } from "lucide-react";
 import { Fragment, useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
 import { useBlocker, useNavigate, useParams, useSearchParams } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
@@ -42,12 +42,12 @@ import { aendertEtwas, liesPartnerschaft, nurGeaenderteNamen, setzePartnerschaft
 import { ohneVlg } from "@/model/vulgo";
 import type { Ereignis, EreignisArt, Familie, Kirchenbucheintrag, Namensaenderung, NamensAnlass, Person, Stammbaum } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
-import { schritteHinaus, useWeg } from "@/stand/weg";
+import { schritteHinaus, schritteVorbei, useWeg } from "@/stand/weg";
 
 const FESTE: EreignisArt[] = ["geburt", "taufe", "tod", "begraebnis"];
 /** Was am häufigsten fehlt, zuerst. */
 const KNOPFFOLGE: EreignisArt[] = ["geburt", "tod", "taufe", "begraebnis"];
-const WEITERE: EreignisArt[] = ["firmung", "wohnort", "sonstiges"];
+const WEITERE: EreignisArt[] = ["sonstiges", "firmung", "wohnort"];
 /** Danach stehen unter „Leben“ die Partnerschaften. */
 const JUGEND: EreignisArt[] = ["geburt", "taufe", "firmung"];
 
@@ -63,6 +63,7 @@ type Formular = {
   paare: Record<string, Partnerschaft>;
   kirchenbuch: Required<Kirchenbucheintrag>[];
 };
+type Entfernt = { stelle: number } & ({ liste: "ereignisse"; zeile: Zeile } | { liste: "namen"; zeile: Namenszeile } | { liste: "kirchenbuch"; zeile: Required<Kirchenbucheintrag> });
 type Namenszeile = {
   id: string;
   name: string;
@@ -365,6 +366,7 @@ function PersonFormular({ person }: { person: Person }) {
     else dann();
   };
   const sichere = () => {
+    setzeEntfernt([]);
     if (geaendert) {
       aendere("Gespeichert", (stand, urheber) => {
         // Verwandte können inzwischen ergänzt worden sein, daher vom aktuellen Stand ausgehen.
@@ -412,7 +414,46 @@ function PersonFormular({ person }: { person: Person }) {
     setzeForm((f) => ({ ...f, person: { ...f.person, vorname: anfang.person.vorname, nachname: anfang.person.nachname } }));
   };
 
-  const reihenfolge = [...FESTE.slice(0, 2), ...WEITERE, ...FESTE.slice(2)];
+  /** Vertippt beim „Entfernen“: Bis zum Speichern steht an derselben Stelle „Rückgängig“. Leere Zeilen gehen ohne Weiteres. */
+  const [entfernt, setzeEntfernt] = useState<Entfernt[]>([]);
+  const entferne = (liste: Entfernt["liste"], zid: string) => {
+    const stelle = form[liste].findIndex((z) => z.id === zid);
+    const zeile = form[liste][stelle];
+    if (!zeile) return;
+    // „Tod“ und ein gewählter Anlass sagen auch ohne Weiteres schon etwas.
+    const ausgefuellt = Object.entries(zeile).some(([feld, wert]) => (feld === "art" ? wert === "tod" : feld !== "id" && !!String(wert ?? "").trim()));
+    if (ausgefuellt) setzeEntfernt((alt) => [...alt, { liste, stelle, zeile } as Entfernt]);
+    setzeForm((f) => ({ ...f, [liste]: f[liste].filter((z) => z.id !== zid) }));
+  };
+  /** Wurde inzwischen wieder ein Begräbnis hinzugefügt, gäbe es sonst zwei. */
+  const holbar = entfernt.filter((e) => !form[e.liste].some((z) => z.id === e.zeile.id || (e.liste === "ereignisse" && FESTE.includes(e.zeile.art) && (z as Zeile).art === e.zeile.art)));
+  const mitEntfernten = <L extends Entfernt["liste"]>(liste: L): Formular[L] => {
+    const alle = [...form[liste]] as { id: string }[];
+    for (const e of holbar.filter((x) => x.liste === liste).reverse()) alle.splice(e.stelle, 0, e.zeile);
+    return alle as Formular[L];
+  };
+  const zurueckholen = (liste: Entfernt["liste"], zid: string) => {
+    const e = holbar.find((x) => x.liste === liste && x.zeile.id === zid);
+    if (!e) return undefined;
+    const was = e.liste === "ereignisse" ? EREIGNIS_NAMEN[e.zeile.art] : e.liste === "namen" ? e.zeile.name.trim() || "Namensänderung" : e.zeile.titel.trim() || "Kirchenbuch-Link";
+    return (
+      <div key={zid} role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-2 border-dashed border-input px-3 py-1">
+        <span className="min-w-0 wrap-break-word">{was} ist entfernt.</span>
+        <Button
+          type="button" variant="link" className="px-1 underline" data-knopf="Rückgängig" autoFocus
+          onClick={() => {
+            setzeEntfernt((alt) => alt.filter((x) => x.zeile.id !== zid));
+            setzeForm((f) => ({ ...f, [liste]: [...f[liste].slice(0, e.stelle), e.zeile, ...f[liste].slice(e.stelle)] }));
+          }}
+        >
+          <Undo2 aria-hidden="true" />
+          Rückgängig<span className="sr-only">: {was}</span>
+        </Button>
+      </div>
+    );
+  };
+
+  const reihenfolge = [...FESTE.slice(0, 2), "firmung", "wohnort", "sonstiges", ...FESTE.slice(2)];
   const hoefe = hofnamen(baum);
   // Ein Tippfehler ergäbe sonst unbemerkt einen zweiten Hof.
   const vulgoname = ohneVlg(form.person.vulgoname);
@@ -422,13 +463,15 @@ function PersonFormular({ person }: { person: Person }) {
     setzeForm((f) => ({ ...f, ereignisse: [...f.ereignisse, { id: neu, art, datumText: "" }] }));
     setzeNeuesEreignis(neu);
   };
+  /** Hier ist jede Änderung schon gespeichert, „Speichern“ und „Abbrechen“ sagten dort nichts. */
+  const sofort = (abschnitt === "familie" || abschnitt === "fotos") && !geaendert;
   const weiter = abschnitt && naechster && (
-    <Button type="button" size="lg" variant="outline" className="border-input bg-card" data-knopf="Weiter" onClick={geheWeiter}>
-      Weiter: {naechster[1]}
+    <Button type="button" size="lg" variant="outline" className="border-input bg-card" data-knopf={sofort ? "Weiter" : "Speichern und weiter"} onClick={geheWeiter}>
+      {sofort ? `Weiter: ${naechster[1]}` : "Speichern und weiter"}
       <ArrowRight aria-hidden="true" />
     </Button>
   );
-  const ereignisfelder = (e: Zeile) => (
+  const ereignisfelder = (e: Zeile) => zurueckholen("ereignisse", e.id) ?? (
     <EreignisFelder
       key={e.id}
       zeile={e}
@@ -438,11 +481,11 @@ function PersonFormular({ person }: { person: Person }) {
       onEntfernen={
         e.art === "geburt"
           ? undefined
-          : () => setzeForm((f) => ({ ...f, ereignisse: f.ereignisse.filter((x) => x.id !== e.id) }))
+          : () => entferne("ereignisse", e.id)
       }
     />
   );
-  const zeilen = [...form.ereignisse].sort((a, b) => reihenfolge.indexOf(a.art) - reihenfolge.indexOf(b.art));
+  const zeilen = [...mitEntfernten("ereignisse")].sort((a, b) => reihenfolge.indexOf(a.art) - reihenfolge.indexOf(b.art));
 
   return (
     <form ref={rahmen} onSubmit={speichere} noValidate data-dicht className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-6 sm:px-8 lg:max-w-6xl lg:pt-5 flach:pt-3">
@@ -478,9 +521,7 @@ function PersonFormular({ person }: { person: Person }) {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3">
             {text("vorname", "Vorname")}
             {text("nachname", "Nachname")}
-            <Feld id={`${id}-geschlecht`} beschriftung="Geschlecht">
-              <GeschlechtWahl id={`${id}-geschlecht`} wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
-            </Feld>
+            <GeschlechtWahl wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
             {text("rufname", "Rufname")}
             {text("titel", "Titel")}
             <Feld id={`${id}-vulgoname`} beschriftung="Vulgoname (Hofname)" hinweis="Ordnet die Person dem Hof zu. Ohne „vlg.“, zum Beispiel: Lindenhofer" schwebt={(flach && !neuerHof) || undefined}>
@@ -512,7 +553,7 @@ function PersonFormular({ person }: { person: Person }) {
               {paare.length > 0 && <p className="mt-1 leading-snug text-muted-foreground">Den Namen nach einer Hochzeit trägst du am einfachsten unter „Leben“ bei der Hochzeit ein.</p>}
             </div>
             {fehler?.art === "namen" && <p role="alert" className="text-destructive">{fehler.text}</p>}
-            {form.namen.map((n, i) => (
+            {mitEntfernten("namen").map((n, i) => zurueckholen("namen", n.id) ?? (
               <Namensfelder
                 key={n.id}
                 nummer={i + 1}
@@ -522,7 +563,7 @@ function PersonFormular({ person }: { person: Person }) {
                 mitWem={gezeigteWahl(n)}
                 neu={istNeueHeirat(n)}
                 onAendern={(felder) => aendereName(n, felder)}
-                onEntfernen={() => setzeForm((f) => ({ ...f, namen: f.namen.filter((x) => x.id !== n.id) }))}
+                onEntfernen={() => entferne("namen", n.id)}
               />
             ))}
             <Button
@@ -560,10 +601,12 @@ function PersonFormular({ person }: { person: Person }) {
                   {EREIGNIS_NAMEN[art]}
                 </Button>
               ))}
-              <Button type="button" variant="outline" className="border-dashed border-input bg-card" data-einmal onClick={() => fuegeHinzu("wohnort")}>
-                <Plus aria-hidden="true" />
-                Weiteres Ereignis
-              </Button>
+              {([["wohnort", "Wohnort"], ["sonstiges", "Weiteres Ereignis"]] as const).map(([art, wort]) => (
+                <Button key={art} type="button" variant="outline" className="border-dashed border-input bg-card" data-einmal onClick={() => fuegeHinzu(art)}>
+                  <Plus aria-hidden="true" />
+                  {wort}
+                </Button>
+              ))}
             </div>
           </div>
         </Teil>
@@ -597,7 +640,7 @@ function PersonFormular({ person }: { person: Person }) {
             <p className="leading-snug text-muted-foreground">
               Links zu Seiten im Kirchenbuch, etwa bei Matricula: für Taufe, Hochzeit oder Tod. Bei Verstorbenen sehen auch Gäste den Link und die Bezeichnung.
             </p>
-            {form.kirchenbuch.map((k, i) => (
+            {mitEntfernten("kirchenbuch").map((k, i) => zurueckholen("kirchenbuch", k.id) ?? (
               <fieldset key={k.id} className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3 lg:pt-3">
                 <legend className="sr-only">Kirchenbuch {i + 1}</legend>
                 <Feld id={`${id}-${k.id}-link`} beschriftung="Link" className="sm:col-span-2">
@@ -611,7 +654,7 @@ function PersonFormular({ person }: { person: Person }) {
                   variant="ghost"
                   className="self-end justify-self-start"
                   aria-label={`${k.titel || "Kirchenbuch-Link"} entfernen`}
-                  onClick={() => setzeForm((f) => ({ ...f, kirchenbuch: f.kirchenbuch.filter((x) => x.id !== k.id) }))}
+                  onClick={() => entferne("kirchenbuch", k.id)}
                 >
                   <X aria-hidden="true" />Entfernen
                 </Button>
@@ -631,7 +674,7 @@ function PersonFormular({ person }: { person: Person }) {
         </Teil>
 
         <Teil wert="geschichte" aktiv={abschnitt} kopf={kopf}>
-          <Feld id={`${id}-notiz`} beschriftung="Lebensgeschichte" hinweis="Eine Leerzeile beginnt einen neuen Absatz. Gäste sehen Änderungen erst, wenn du sie unter „Familien-Link“ freigibst.">
+          <Feld id={`${id}-notiz`} beschriftung="Lebensgeschichte" hinweis="Eine Leerzeile beginnt einen neuen Absatz. Gäste sehen Änderungen erst, wenn du sie freigibst: unter „Teilen und mitarbeiten“ beim Familien-Link.">
             <Textarea
               ref={geschichte}
               id={`${id}-notiz`}
@@ -674,10 +717,10 @@ function PersonFormular({ person }: { person: Person }) {
       </div>
 
       <div className="sticky bottom-(--reiter) z-10 -mx-4 mt-auto flex flex-wrap items-center gap-2 border-t bg-background px-4 py-3 max-sm:*:flex-1 sm:-mx-8 sm:px-8 lg:bottom-0 lg:py-2">
-        <Button type="submit" size="lg">Speichern</Button>
+        <Button type="submit" size="lg">{sofort ? "Fertig" : "Speichern und schließen"}</Button>
         {!schmal && weiter}
-        <Button type="button" size="lg" variant="ghost" onClick={() => (geaendert ? setzeAbbruch(true) : zurueck())}>Abbrechen</Button>
-        <p className="text-muted-foreground max-lg:hidden">{weiter && "„Weiter“ speichert auch."}</p>
+        {!sofort && <Button type="button" size="lg" variant="ghost" onClick={() => (geaendert ? setzeAbbruch(true) : zurueck())}>Abbrechen</Button>}
+        {!sofort && weiter && <p className="text-muted-foreground max-lg:hidden">Weiter geht es mit „{naechster[1]}“.</p>}
       </div>
 
       <Verwerfen
@@ -728,13 +771,14 @@ function PersonFormular({ person }: { person: Person }) {
       <Rueckfrage
         offen={loeschen}
         titel={`${vollerName(person)} löschen?`}
-        text="Die Person kommt in den Papierkorb und bleibt dort 30 Tage. Eltern, Partner und Kinder bleiben im Stammbaum."
+        text="Die Person kommt in den Papierkorb und bleibt dort 30 Tage. Du findest ihn in den Einstellungen. Eltern, Partner und Kinder bleiben im Stammbaum."
         ja="Löschen"
         nein="Abbrechen"
         onJa={() => {
           darfWeg.current = true;
-          void navigiere("/");
-          aendere(`${vollerName(person)} gelöscht`, (stand, urheber) => loeschePerson(stand, person.id, urheber));
+          const schritte = schritteVorbei(weg, person.id);
+          void (schritte ? navigiere(schritte) : navigiere("/", { replace: true }));
+          aendere(`${vollerName(person)} gelöscht`, (stand, urheber) => loeschePerson(stand, person.id, urheber), { seite: `/person/${person.id}` });
         }}
         onNein={() => setzeLoeschen(false)}
       />

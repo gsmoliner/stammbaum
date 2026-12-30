@@ -242,7 +242,7 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   if (!(await vorname.isVisible())) await abschnitt.click();
   await vorname.fill("Geheimerich");
   await vorname.press("Tab");
-  const fertig = page.getByRole("button", { name: "Speichern", exact: true }).filter({ visible: true }).first();
+  const fertig = page.getByRole("button", { name: "Speichern und schließen" }).filter({ visible: true }).first();
   if (!isMobile) await fertig.hover();
   await page.waitForTimeout(6000);
   // Erst die nächste Regung beendet die Pause.
@@ -252,13 +252,13 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   expect(von("start")[0]!.x).toBeGreaterThan(0);
   expect(von("feld").find((e) => e.w === "Vorname")).toMatchObject({ s: "geändert", n: 1 });
   expect(von("taste").map((e) => e.w)).toContain("Tab");
-  expect(von("pause").some((e) => e.d! >= 5000 && (isMobile || e.w === "Maus auf Speichern"))).toBe(true);
+  expect(von("pause").some((e) => e.d! >= 5000 && (isMobile || e.w === "Maus auf Speichern und schließen"))).toBe(true);
   expect(von("knopf").some((e) => e.n === 2)).toBe(true);
   if (!isMobile) expect(von("knopf").find((e) => e.w === "Mehr")).toMatchObject({ s: "auf" });
   expect(von("sicht").some((e) => e.l!.includes("Vorname"))).toBe(true);
   // Am großen Bildschirm passt alles ins Bild.
   if (isMobile) expect(von("sicht").some((e) => e.u?.length)).toBe(true);
-  if (!isMobile) expect(von("maus").some((e) => e.w === "Speichern" && e.x! > 0)).toBe(true);
+  if (!isMobile) expect(von("maus").some((e) => e.w === "Speichern und schließen" && e.x! > 0)).toBe(true);
   expect(JSON.stringify(alle)).not.toMatch(/Geheimerich|Peter|Muster/);
 
   await fertig.click();
