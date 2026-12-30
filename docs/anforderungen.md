@@ -216,13 +216,16 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Datum und Ort. Bevor eine Heirat oder Scheidung wegfällt, fragt die App nach. Nach dem Namen fragt sie bei jeder Heirat, nach der Scheidung nur bei
   Personen, die mit der Heirat einen anderen Namen bekommen haben. Gäste können nichts ändern.
 - Familie: Jeder Knopf öffnet nur sein Thema: „Notiz“, „Kinder ordnen“ bzw. „Geschwister ordnen“, „Art der Elternschaft“. „Falsch zugeordnet?“ steht klein
-  unter der Gruppe, dort wählt man, wer nicht dazugehört (die Person bleibt). Bei einem Paar fragt die App zuerst, ob es geschieden ist.
-- **Kind umhängen:** „Falsch zugeordnet?“ unter den Eltern des Kindes und „Eltern ändern“ neben einem Kind in der Liste bei den Eltern öffnen „Wer sind die Eltern von …?“:
+  unter der Partnerschaft, dort wählt man, wer nicht dazugehört (die Person bleibt). Bei einem Paar fragt die App zuerst, ob es geschieden ist.
+- **Kind umhängen:** „Eltern ändern“ unter den Eltern des Kindes, im Fenster „Art der Elternschaft“ und neben einem Kind in der Liste bei den Eltern öffnet „Wer sind die Eltern von …?“:
   ein anderes Paar, nur einer der beiden, ganz andere Eltern (zuerst Mutter oder Vater suchen, dann mit wem) oder keiner. Es betrifft nur dieses Kind, Geschwister bleiben. „Rückgängig“ stellt es wieder her.
 - Fehlt bei einem Elternteil das Geschlecht, steht darunter „Vater oder Mutter?“, ein Klick trägt es ein.
 - „Geschwister“ steht auf der Personenseite und am PC in den Details neben dem Baum, auch ohne eingetragene Eltern. Im Bild gibt es dafür bewusst kein „+“.
 - **Stief-, Adoptiv- und Pflegeeltern:** auf der Personenseite und beim Bearbeiten unter den Eltern, für Vater und Mutter einzeln (leiblich, adoptiv, Stief-,
   Pflege-, nicht bekannt). Ein zweites Elternpaar lässt sich dazu eintragen oder aus vorhandenen Paaren wählen; man legt fest, welches im Baum steht.
+  - „Weitere Mutter“ und „Weiterer Vater“ fragen nach dem Verhältnis zum Kind und nach dem anderen Elternteil dazu („Wer ist der Vater dazu?“). Fehlt der im
+    zweiten Paar, bietet das Fenster beim Nachtragen den schon Eingetragenen an.
+  - Leibliche Eltern lösen im Baum Stief- und Pflegeeltern von selbst ab, außer ein leiblicher Elternteil fiele dadurch heraus. Adoptiveltern bleiben.
   - Im Baum, im ganzen Stammbaum, am Poster und in den Schaubildern gestrichelt mit Bezeichnung, das zweite Paar steht im Baum daneben.
   - Schalter „Stief-, Adoptiv- und Pflegeeltern zeigen“, zu Beginn ein, je Gerät gemerkt, unter „Anzeige“ und direkt am Baum. Aus: nur das Paar für den
     Baum, ohne Hinweis. Die Personenseite zeigt immer alles.

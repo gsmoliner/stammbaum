@@ -318,3 +318,69 @@ test("Im Beispiel wird nichts aufgezeichnet", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Verbesserung vorschlagen" })).toHaveCount(0);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("nutzung")))).toEqual([]);
 });
+
+test("„Person bearbeiten“: Anschauen, Mutter hinzufügen und Löschen sind kein Abbruch, Verwerfen schon", async ({ page, context }) => {
+  const google = new FalschesGoogle();
+  const kasten = new Briefkasten();
+  await google.richteEin(context);
+  await kasten.richteEin(context);
+  await richteNutzungEin(context, kasten);
+  await beginne(page, google);
+  await page.goto("./#/personen");
+  await page.getByRole("main").getByRole("link", { name: /Thomas Muster/ }).first().click();
+  await page.waitForURL(/person\//);
+  const person = page.url().replace(/\?.*/, "");
+  const ablauf = async () => (await ereignisse(page)).filter((e) => e.w === "Person bearbeiten" && ["anfang", "fertig", "abbruch"].includes(e.a)).map((e) => e.a);
+  const vorname = page.getByLabel("Vorname", { exact: true });
+  const oeffne = async (abschnitt: string) => {
+    await page.goto(`${person}/bearbeiten?abschnitt=${abschnitt}`);
+    await expect(page.getByRole("button", { name: /^(Fertig|Speichern und schließen)$/ })).toBeVisible();
+  };
+
+  await oeffne("familie");
+  await page.getByRole("button", { name: "Art der Elternschaft" }).click();
+  const fenster = page.getByRole("dialog");
+  await fenster.getByLabel("Ingrid Muster ist").selectOption("stief");
+  await fenster.getByRole("button", { name: "Weitere Mutter" }).click();
+  await fenster.getByLabel("Verhältnis zum Kind").selectOption({ label: "Leibliche Mutter" });
+  await fenster.getByRole("radio", { name: "Friedrich Muster" }).check();
+  await fenster.getByLabel("Vorname").fill("Berta");
+  await fenster.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(fenster).toHaveCount(0);
+  await page.goto(person);
+  // Zurückgetippt ist nichts mehr offen.
+  await oeffne("name");
+  await vorname.fill("Tom");
+  await vorname.fill("Thomas");
+  await page.goto(person);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Thomas/);
+  expect(await ablauf()).toEqual(["anfang"]);
+  const namen = (await ereignisse(page)).filter((e) => e.a === "fenster" || e.a === "feld").map((e) => e.w);
+  expect(namen).toContain("Verhältnis zum Kind");
+  expect(namen).toContain("Weitere Eltern: Mutter hinzufügen");
+  expect(namen.filter((n) => /ohne Namen/.test(n))).toEqual([]);
+  expect(await mitschrift(page)).not.toContain("Friedrich");
+
+  // Nach dem Speichern beginnt mit der nächsten Änderung ein neuer Ablauf.
+  await oeffne("name");
+  await vorname.fill("Tom");
+  await page.getByRole("button", { name: "Speichern und weiter" }).click();
+  await expect.poll(ablauf).toEqual(["anfang", "anfang", "fertig"]);
+  await page.goto(person);
+  await page.getByRole("link", { name: /^Lebensgeschichte bearbeiten|^Bearbeiten/ }).first().click();
+  const abschnitt = page.getByRole("button", { name: /^Name/ }).or(page.getByRole("link", { name: /^Name/ }));
+  if (!(await vorname.isVisible())) await abschnitt.first().click();
+  await vorname.fill("Theo");
+  await page.getByRole("button", { name: "Abbrechen", exact: true }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: /Verwerfen|verwerfen/ }).click();
+  await expect.poll(ablauf).toEqual(["anfang", "anfang", "fertig", "anfang", "abbruch"]);
+
+  await oeffne("vertraulich");
+  const loesche = page.getByRole("button", { name: "Person löschen" });
+  if (!(await loesche.first().isVisible())) await page.goto(`${person}/bearbeiten`);
+  await loesche.first().click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Löschen", exact: true }).click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(page).not.toHaveURL(/bearbeiten/);
+  expect((await ablauf()).filter((a) => a === "abbruch")).toHaveLength(1);
+});

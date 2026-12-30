@@ -70,9 +70,9 @@ test("Ohne Namen bekommt jedes Kind seine eigene Familie, eine schon eingetragen
   await expect(eltern(page).getByRole("link")).toHaveCount(1);
 });
 
-test("Falsch zugeordnet: vom Kind und von den Eltern aus umhängen, „Rückgängig“ stellt es wieder her", async ({ page }) => {
+test("Eltern ändern: vom Kind und von den Eltern aus umhängen, „Rückgängig“ stellt es wieder her", async ({ page }) => {
   await page.goto("./#/person/p_monika");
-  await eltern(page).getByRole("button", { name: /^Falsch zugeordnet\? / }).click();
+  await eltern(page).getByRole("button", { name: /^Eltern ändern: / }).click();
   const fenster = page.getByRole("dialog", { name: "Wer sind die Eltern von Monika Muster?" });
   await expect(fenster.getByRole("radio")).toHaveCount(6);
   await expect(fenster.getByRole("button", { name: "Speichern" })).toBeDisabled();
@@ -100,7 +100,7 @@ test("Falsch zugeordnet: vom Kind und von den Eltern aus umhängen, „Rückgän
 test("Kind beim falschen Bruder: zu ganz anderen Eltern umhängen", async ({ page }) => {
   await page.goto("./#/person/p_andreas");
   const fenster = page.getByRole("dialog", { name: /^Wer sind die Eltern von Andreas/ });
-  const oeffne = () => eltern(page).getByRole("button", { name: /^Falsch zugeordnet\? / }).click();
+  const oeffne = () => eltern(page).getByRole("button", { name: /^Eltern ändern: / }).click();
   await oeffne();
   await fenster.getByRole("radio", { name: "Andere Eltern wählen …" }).check();
   await expect(fenster.getByRole("button", { name: "Speichern" })).toBeDisabled();

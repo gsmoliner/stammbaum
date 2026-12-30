@@ -26,7 +26,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { gleich } from "@/lib/gleich";
-import { useAblauf } from "@/lib/nutzung";
+import { useAenderung } from "@/lib/nutzung";
 import { useFlach, useSchmal } from "@/lib/schmal";
 import { cn } from "@/lib/utils";
 import { alleKinderVon, alleOrte, elternVon, EREIGNIS_NAMEN, familienVon, kurzName, partnerIn, partnerschaftenVon, vollerName } from "@/model/abfragen";
@@ -208,7 +208,6 @@ function PersonFormular({ person }: { person: Person }) {
   const navigiere = useNavigate();
   const [suche, setzeSuche] = useSearchParams();
   const id = useId();
-  const fertig = useAblauf("Person bearbeiten");
   const paare = paareVon(baum, person);
   const [anfang, setzeAnfang] = useState(() => ausPerson(baum, person, paare));
   const [form, setzeForm] = useState(anfang);
@@ -235,6 +234,7 @@ function PersonFormular({ person }: { person: Person }) {
   const [fehler, setzeFehler] = useState<Fehler>();
   const jetzig = ohneNeueLeere(baum, form, anfang, paare);
   const geaendert = !gleich(jetzig, anfang);
+  const beende = useAenderung("Person bearbeiten", geaendert);
   const offeneTeile = geaendert ? ungespeichert(jetzig, anfang) : undefined;
 
   // Als Ref, weil direkt nach dem Speichern weggeführt wird, bevor der neue Zustand gezeichnet ist.
@@ -380,7 +380,7 @@ function PersonFormular({ person }: { person: Person }) {
         }, mitPaaren);
       });
     }
-    fertig();
+    beende("fertig");
   };
   const naechster = TEILE[TEILE.findIndex(([wert]) => wert === abschnitt) + 1];
   const geheWeiter = () => {
@@ -776,6 +776,7 @@ function PersonFormular({ person }: { person: Person }) {
         nein="Abbrechen"
         onJa={() => {
           darfWeg.current = true;
+          beende("zaehltNicht");
           const schritte = schritteVorbei(weg, person.id);
           void (schritte ? navigiere(schritte) : navigiere("/", { replace: true }));
           aendere(`${vollerName(person)} gelöscht`, (stand, urheber) => loeschePerson(stand, person.id, urheber), { seite: `/person/${person.id}` });

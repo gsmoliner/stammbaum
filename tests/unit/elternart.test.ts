@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { exportiereGedcom } from "@/gedcom/export";
 import { importiereGedcom } from "@/gedcom/import";
-import { alleElternVon, geschwisterVon } from "@/model/abfragen";
+import { alleElternVon, geschwisterVon, partnerIds } from "@/model/abfragen";
 import { auszug } from "@/model/auszug";
 import { elternwort, linientext, mitUnklarem, ohneElternangaben, titelWeitereEltern } from "@/model/elternart";
 import { aendereFamilie, ergaenzeWeitereEltern, loeschePerson, setzeElternart, setzeWeitereEltern, tauscheEltern } from "@/model/bearbeiten";
@@ -126,6 +126,38 @@ describe("Bearbeiten", () => {
     b = ergaenzeWeitereEltern(b, "Kai", { ...p(b, "Leo"), id: "Sepp", vorname: "Sepp", familienIds: [] }, "vater", "stief", wer);
     expect(alleElternVon(b, p(b, "Kai")).map((e) => e.id)).toEqual(["Leo", "Lea", "Sepp"]);
     expect(p(b, "Kai").elternArt).toEqual({ Sepp: "stief" });
+  });
+
+  test("Leibliche Mutter neben der Stiefmutter: mit dem Vater in den Baum, allein nicht, Adoptiveltern bleiben", () => {
+    const mutter = (b: Stammbaum) => ({ ...p(b, "Leo"), id: "Ria", vorname: "Ria", geschlecht: "w" as const, familienIds: [] });
+    const paare = (b: Stammbaum) => [p(b, "Kai").elternFamilieId, p(b, "Kai").weitereElternFamilieId].map((f) => (f ? partnerIds(b.familien[f]!) : []));
+    const anfang = familie({ Kai: "Leo + Sabine", Eva: "Leo + Sabine" });
+    const stief = setzeElternart(anfang, "Kai", { Sabine: "stief" }, wer);
+    const dazu = ergaenzeWeitereEltern(stief, "Kai", mutter(stief), "mutter", undefined, wer, "Leo");
+    expect(paare(dazu)).toEqual([["Leo", "Ria"], ["Leo", "Sabine"]]);
+    expect(p(dazu, "Eva").elternFamilieId).toBe("Leo + Sabine");
+    expect(verknuepfungsfehler(dazu)).toEqual([]);
+
+    // Ohne Vater rutschte Leo sonst aus dem Baum; nachgetragen passt es.
+    const allein = ergaenzeWeitereEltern(stief, "Kai", mutter(stief), "mutter", undefined, wer);
+    expect(paare(allein)).toEqual([["Leo", "Sabine"], ["Ria"]]);
+    const nach = ergaenzeWeitereEltern(allein, "Kai", p(allein, "Leo"), "vater", undefined, wer);
+    expect(paare(nach)).toEqual([["Leo", "Ria"], ["Leo", "Sabine"]]);
+    expect(p(nach, "Kai").elternArt).toEqual({ Sabine: "stief" });
+    expect(verknuepfungsfehler(nach)).toEqual([]);
+
+    const adoptiv = setzeElternart(anfang, "Kai", { Leo: "adoptiv", Sabine: "adoptiv" }, wer);
+    expect(paare(ergaenzeWeitereEltern(adoptiv, "Kai", mutter(adoptiv), "mutter", undefined, wer))).toEqual([["Leo", "Sabine"], ["Ria"]]);
+    const pflege = setzeElternart(anfang, "Kai", { Leo: "pflege", Sabine: "pflege" }, wer);
+    expect(paare(ergaenzeWeitereEltern(pflege, "Kai", mutter(pflege), "mutter", undefined, wer))).toEqual([["Ria"], ["Leo", "Sabine"]]);
+  });
+
+  test("Sind die beiden schon ein Paar, entsteht kein doppeltes", () => {
+    const b = setzeElternart(familie({ Kai: "Leo + Sabine", Tom: "Leo + Lea" }), "Kai", { Sabine: "stief" }, wer);
+    const neu = ergaenzeWeitereEltern(b, "Kai", p(b, "Lea"), "mutter", undefined, wer, "Leo");
+    expect(p(neu, "Kai").elternFamilieId).toBe("Leo + Lea");
+    expect(Object.keys(neu.familien)).toHaveLength(2);
+    expect(verknuepfungsfehler(neu)).toEqual([]);
   });
 
   test("Aus dem Papierkorb kommt die Angabe zurück", () => {

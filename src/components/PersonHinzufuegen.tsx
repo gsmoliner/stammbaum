@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFensterschutz } from "@/lib/fensterschutz";
 import { useAblauf } from "@/lib/nutzung";
-import { alleOrte, elternVon, familienVon, ereignis, kurzName, nichtLeiblich, partnerIds, partnerIn, vollerName } from "@/model/abfragen";
+import { alleOrte, elternVon, familienVon, ereignis, kurzName, paarname, partnerIds, partnerIn, vollerName } from "@/model/abfragen";
 import { anderesGeschlecht, anfangswert, JEMAND_ANDERER } from "@/model/andererelternteil";
 import {
   alsZweiterElternteil,
@@ -31,6 +31,7 @@ import {
   verknuepfe,
   verknuepfeGeschwister,
   verknuepfeKindMit,
+  type Urheber,
   type Verwandtschaft,
 } from "@/model/bearbeiten";
 import { leseDatum } from "@/model/datum";
@@ -98,15 +99,25 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
   useEffect(() => {
     if (runde) vornamefeld.current?.focus();
   }, [runde]);
-  // Zu Adoptiveltern kommen die leiblichen dazu, sonst umgekehrt.
-  const [elternart, setzeElternwahl] = useState<Elternart | undefined>(
-    bezug?.weitere && !elternVon(baum, bezug.person).some((e) => nichtLeiblich(bezug.person, e.id)) ? "adoptiv" : undefined,
-  );
+  // Bei einem zweiten Elternpaar ist nichts naheliegend; dort steht zuerst „Bitte wählen“.
+  const [elternwahl, setzeElternwahl] = useState<{ art: Elternart | undefined } | undefined>(bezug?.weitere ? undefined : { art: undefined });
+  const elternart = elternwahl?.art;
   const rolle = bezug?.art === "vater" || bezug?.art === "mutter" ? bezug.art : undefined;
   const [fehler, setzeFehler] = useState("");
 
   // Bei einem Paar kommt vor dem Eintragen noch die Frage nach der Hochzeit.
   const [gewaehlt, setzeGewaehlt] = useState<Person>();
+  /** Beim zweiten Elternpaar: Meist ist der andere Elternteil einer, der schon dasteht, etwa der Vater neben der Stiefmutter. */
+  const erste = bezug?.weitere ? elternVon(baum, bezug.person) : [];
+  const zweitfamilie = bezug?.weitere ? baum.familien[bezug.person.weitereElternFamilieId ?? ""] : undefined;
+  const gegenrolle = erste.filter((e) => e.geschlecht !== (rolle === "vater" ? "m" : "w"));
+  const fragtDazu = !!rolle && !zweitfamilie && gegenrolle.length > 0;
+  const [neben, setzeNeben] = useState<string>();
+  const mitErstem = fragtDazu ? gegenrolle.find((e) => e.id === neben) : undefined;
+  /** Der schon Eingetragene, der im zweiten Paar noch fehlt. Als was er gilt, steht schon fest. */
+  const nachzutragen = zweitfamilie && !erste.some((e) => partnerIds(zweitfamilie).includes(e.id)) ? erste.filter((e) => e.geschlecht !== (rolle === "vater" ? "w" : "m")) : [];
+  const schonElternteil = !!gewaehlt && erste.some((e) => e.id === gewaehlt.id);
+  const [fehlerEltern, setzeFehlerEltern] = useState({ text: "", mal: 0 });
   /** Das gewählte Kind hat schon einen Elternteil: Dann kommt die Person hier dort als zweiter dazu. */
   const zweiter = bezug?.art === "kind" && !bezug.geschwister && gewaehlt ? alsZweiterElternteil(baum, gewaehlt, bezug.person) : undefined;
   // Der zweite Elternteil kommt zur ganzen Familie; bei Halbgeschwistern wäre das falsch.
@@ -155,15 +166,23 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
   );
 
   const schonPaar = (a: Person, b: Person) => familienVon(baum, a).some((f) => partnerIds(f).includes(b.id) && (ereignis(f, "heirat") || ereignis(f, "scheidung")));
-  const gegenueber = bezug && zweiterPartner(baum, bezug.person, bezug.art, bezug.weitere);
+  const gegenueber = mitErstem ?? (bezug && zweiterPartner(baum, bezug.person, bezug.art, bezug.weitere));
   const [heirat, setzeHeirat] = useState<Heiratsantwort>(vorab ?? {});
   const weissMitWem = () => {
     if (!fragtMitWem || mit.wahl) return true;
     setzeFehlerMit("Bitte wähle noch, wer der andere Elternteil ist.");
     return false;
   };
+  const weissEltern = () => {
+    if (!bezug?.weitere) return true;
+    const fehlt = !elternwahl && !schonElternteil ? "Bitte wähle noch das Verhältnis zum Kind." : fragtDazu && !neben ? (rolle === "vater" ? "Bitte wähle noch, wer die Mutter dazu ist." : "Bitte wähle noch, wer der Vater dazu ist.") : "";
+    setzeFehlerEltern(({ mal }) => ({ text: fehlt, mal: mal + 1 }));
+    return !fehlt;
+  };
   const waehle = (person: Person) => {
-    const mehrZuFragen = rolle && !bezug?.weitere && andereElternDazu(baum, bezug!.person, person, rolle).length > 0;
+    // Hier gehören Verhältnis und anderer Elternteil dazu; übernommen wird erst mit „Hinzufügen“.
+    if (bezug?.weitere) return setzeGewaehlt(person);
+    const mehrZuFragen = rolle && andereElternDazu(baum, bezug!.person, person, rolle).length > 0;
     if (mehrZuFragen || (gegenueber && !schonPaar(person, gegenueber)) || (bezug?.art === "kind" && person.elternFamilieId)) setzeGewaehlt(person);
     else if (weissMitWem()) uebernimm(person);
   };
@@ -172,11 +191,15 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
     const jemand = mitJemandAnderem;
     const benannt = { vorname: mit.vorname.trim(), nachname: mit.nachname.trim() };
     const mitJemand = !jemand ? undefined : (mit.person ?? (benannt.vorname || benannt.nachname ? neuePerson({ ...benannt, geschlecht: anderesGeschlecht(elternteil!.geschlecht) }, urheber()) : undefined));
-    if (!entwurf) aendere(`${vollerName(person)} hinzugefügt`, (stand, urheber) => {
+    const ergaenze = (stand: Stammbaum, wer: Urheber) => {
+      const art = schonElternteil ? bezug!.person.elternArt?.[person.id] : elternart;
+      return ergaenzeWeitereEltern(stand, bezug!.person.id, person, rolle!, art, wer, mitErstem?.id);
+    };
+    if (!entwurf) aendere(`${vollerName(person)} hinzugefügt${bezug?.weitere ? werImBaum(baum, ergaenze(baum, urheber()), bezug.person.id) : ""}`, (stand, urheber) => {
       if (!bezug) return speicherePerson(stand, person, urheber);
       if (zweiter) return uebernimmAntwort(verknuepfe(stand, person.id, bezug.person, zweiter.rolle, urheber), zweiter.neben.id, bezug.person.id, heirat, urheber);
       const mitHeirat = (neu: Stammbaum) => (gegenueber ? uebernimmAntwort(neu, gegenueber.id, person.id, heirat, urheber) : neu);
-      if (rolle && bezug.weitere) return mitHeirat(ergaenzeWeitereEltern(stand, bezug.person.id, person, rolle, elternart, urheber));
+      if (rolle && bezug.weitere) return mitHeirat(ergaenze(stand, urheber));
       if (bruder && !elternteil) return verknuepfeGeschwister(stand, bruder.id, person, urheber);
       if (bezug.art === "partner") return mitHeirat(verknuepfePartner(stand, bezug.person.id, person, allein.flatMap((a) => (auch[a.familie.id] === "ja" ? [a.familie.id] : [])), urheber));
       if (elternteil) {
@@ -212,6 +235,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
     trage();
   };
   const trage = (noch = false) => {
+    if (!vorhandene || gewaehlt) if (!weissEltern()) return;
     if (gewaehlt) return uebernimm(gewaehlt);
     if (vorhandene) return;
     if (!weissMitWem()) return;
@@ -305,12 +329,22 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
             </div>
           )}
 
-          {rolle && (
+          {rolle && !schonElternteil && (
             <div className="grid gap-1.5">
               <Label htmlFor={`${id}-art`}>Verhältnis zum Kind</Label>
-              <Artwahl id={`${id}-art`} wort={ROLLEN[rolle]} wert={elternart} onWert={setzeElternwahl} />
+              <Artwahl id={`${id}-art`} wort={ROLLEN[rolle]} wert={elternart} offen={!elternwahl} onWert={(art) => { setzeElternwahl({ art }); setzeFehlerEltern({ text: "", mal: 0 }); }} />
             </div>
           )}
+          {fragtDazu && (
+            <Wahlreihe
+              frage={rolle === "vater" ? "Wer ist die Mutter dazu?" : "Wer ist der Vater dazu?"}
+              wahl={[...gegenrolle.map((e) => [e.id, kurzName(e)] as const), ["jemand", "Jemand anderer"], ["unbekannt", "Weiß ich nicht"]]}
+              wert={neben} onWert={(wer) => { setzeNeben(wer); setzeHeirat(vorab ?? {}); setzeFehlerEltern({ text: "", mal: 0 }); }}
+              fehlerId={fehlerEltern.text ? `${id}-eltern-fehler` : undefined}
+            />
+          )}
+          {neben === "jemand" && fragtDazu && <p className="leading-snug text-muted-foreground">{rolle === "vater" ? "Die Mutter" : "Den Vater"} kannst du danach unter „Art der Elternschaft“ eintragen.</p>}
+          {fehlerEltern.text && <p key={fehlerEltern.mal} ref={holeHeran} id={`${id}-eltern-fehler`} role="alert" className="scroll-my-24 text-destructive">{fehlerEltern.text}</p>}
 
           {mitGeschwistern.length > 0 && <p className="leading-snug">Gilt auch für {mitGeschwistern.map(kurzName).join(", ")}: {mitGeschwistern.length === 1 ? "Beide stehen" : "Alle stehen"} bei denselben Eltern.</p>}
 
@@ -357,6 +391,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
             </>
           ) : (
             <>
+              <SchonDa titel={nachzutragen.length ? "Schon als Elternteil eingetragen" : undefined} personen={nachzutragen} waehlbar={nachzutragen} onWahl={waehle} sonst="Ist es jemand anderer, trag die Person unten ein." />
               <SchonDa
                 titel={ersterElternteil && `${rolle === "mutter" ? "Partnerin" : "Partner"} von ${kurzName(ersterElternteil)}`}
                 personen={naheliegend} waehlbar={naheliegend} onWahl={waehle} sonst="Ist es jemand anderer, trag die Person unten ein."
@@ -419,6 +454,15 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
       </DialogContent>
     </Dialog>
   );
+}
+
+/** „Hinzufügen“ steht am Handy weit unter den Fragen; die Meldung bliebe sonst ungesehen. */
+const holeHeran = (meldung: HTMLElement | null) => meldung?.scrollIntoView({ block: "nearest" });
+
+/** Rückt ein anderes Paar in den Baum, soll man es lesen und zurücknehmen können. */
+function werImBaum(vorher: Stammbaum, nachher: Stammbaum, kindId: string): string {
+  const jetzt = nachher.personen[kindId]?.elternFamilieId;
+  return jetzt && jetzt !== vorher.personen[kindId]?.elternFamilieId ? `. Im Baum stehen jetzt ${paarname(nachher, jetzt)}` : "";
 }
 
 /** Auch neben der Suche: Es kann vorher schon ein Name getippt worden sein. */

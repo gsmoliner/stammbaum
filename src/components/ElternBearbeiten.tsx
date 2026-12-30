@@ -1,4 +1,4 @@
-import { Plus, Unlink } from "lucide-react";
+import { Pencil, Plus, Unlink } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import { FensterKnoepfe } from "@/components/FensterKnoepfe";
@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { elternVon, familienVon, kurzName, nachkommenIds, paarname, partnerIds } from "@/model/abfragen";
-import { aendereFamilie, setzeElternart, setzeWeitereEltern, tauscheEltern } from "@/model/bearbeiten";
+import { aendereFamilie, setzeElternart, setzeWeitereEltern, tauscheEltern, zweitePasstBesser } from "@/model/bearbeiten";
 import { ELTERNARTEN, mitVorsilbe } from "@/model/elternart";
 import type { Elternart, Person } from "@/model/typen";
 import { useStand } from "@/stand/kontext";
@@ -18,13 +18,16 @@ interface ArtwahlProps {
   wort: string;
   wert: Elternart | undefined;
   onWert: (art: Elternart | undefined) => void;
+  /** Noch nichts gewählt: Dann steht „Bitte wählen“ da. */
+  offen?: boolean;
 }
 
 /** „leiblicher Vater“, „Adoptivvater“, „Stiefvater“ … */
-export function Artwahl({ id, wort, wert, onWert }: ArtwahlProps) {
+export function Artwahl({ id, wort, wert, onWert, offen }: ArtwahlProps) {
   const leiblich = wort === "Mutter" ? "Leibliche Mutter" : `Leiblicher ${wort}`;
   return (
-    <NativeSelect id={id} value={wert ?? ""} onChange={(e) => onWert((e.target.value || undefined) as Elternart | undefined)}>
+    <NativeSelect id={id} data-knopf="Verhältnis zum Kind" value={offen ? "offen" : (wert ?? "")} onChange={(e) => onWert((e.target.value || undefined) as Elternart | undefined)}>
+      {offen && <NativeSelectOption value="offen" disabled>Bitte wählen</NativeSelectOption>}
       {ELTERNARTEN.map(({ wert: w }) => (
         <NativeSelectOption key={w} value={w}>{!w ? leiblich : w === "unbekannt" ? "Nicht bekannt, ob leiblich" : mitVorsilbe(wort, w)}</NativeSelectOption>
       ))}
@@ -39,15 +42,17 @@ interface Props {
   onZu: () => void;
   /** Jemand, der noch nicht als Elternteil in Frage kommt, für das zweite Elternpaar. */
   onNeu: (rolle: "vater" | "mutter") => void;
+  /** Der falsche Elternteil ist eingetragen: weiter zum Umhängen. */
+  onUmhaengen: (familieId: string) => void;
 }
 
 /** Leiblich, adoptiv, Stief- oder Pflegeeltern, und ein zweites Elternpaar. Nur einbinden, solange der Dialog offen sein soll. */
-export function ElternBearbeiten({ personId, onZu, onNeu }: Props) {
+export function ElternBearbeiten({ personId, onZu, onNeu, onUmhaengen }: Props) {
   const person = useStand().baum.personen[personId];
-  return person?.elternFamilieId ? <Formular person={person} onZu={onZu} onNeu={onNeu} /> : null;
+  return person?.elternFamilieId ? <Formular person={person} onZu={onZu} onNeu={onNeu} onUmhaengen={onUmhaengen} /> : null;
 }
 
-function Formular({ person, onZu, onNeu }: { person: Person } & Omit<Props, "personId">) {
+function Formular({ person, onZu, onNeu, onUmhaengen }: { person: Person } & Omit<Props, "personId">) {
   const { baum, aendere } = useStand();
   const id = useId();
   const erste = person.elternFamilieId!;
@@ -70,6 +75,9 @@ function Formular({ person, onZu, onNeu }: { person: Person } & Omit<Props, "per
       return;
     }
     // Wer mit einem Elternteil ein Paar ist, ist meist Stiefvater oder Stiefmutter; ändern lässt es sich gleich darunter.
+    // Steht schon jemand als Stief- oder Pflegeelternteil da, kommen umgekehrt die leiblichen Eltern dazu.
+    const ids = (familie: string) => von(familie).map((p) => p.id);
+    if (zweitePasstBesser(arten, ids(erste), ids(familieId))) return setzeImBaum(familieId);
     const neue = von(familieId).filter((p) => !eltern.includes(p) && !(p.id in arten));
     setzeArten({ ...arten, ...Object.fromEntries(neue.map((p) => [p.id, "stief" as const])) });
   };
@@ -118,7 +126,13 @@ function Formular({ person, onZu, onNeu }: { person: Person } & Omit<Props, "per
         <DialogTitle>Eltern von {kurzName(person)}</DialogTitle>
         <DialogDescription>Leiblich, adoptiv, Stief- oder Pflegeeltern, für jeden Elternteil einzeln.</DialogDescription>
         <form onSubmit={speichere} noValidate data-geaendert={geaendert ? "" : undefined} className="grid gap-5">
-          <ul className="divide-y">{eltern.map(auswahl)}</ul>
+          <div>
+            <ul className="divide-y">{eltern.map(auswahl)}</ul>
+            <p className="flex flex-wrap items-center gap-x-1 border-t pt-1">
+              Falscher Elternteil eingetragen?
+              <Button type="button" variant="ghost" className="px-2 text-primary" onClick={() => { sichere(); onUmhaengen(erste); }}><Pencil aria-hidden="true" />Eltern ändern</Button>
+            </p>
+          </div>
 
           <section aria-labelledby={`${id}-weitere`}>
             <h3 id={`${id}-weitere`} className="font-serif text-lg font-semibold">Weitere Eltern</h3>

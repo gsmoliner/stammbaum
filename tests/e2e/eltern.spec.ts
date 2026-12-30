@@ -52,11 +52,19 @@ test("Adoptiveltern im Baum, leibliche Mutter dazu, danach getauscht und wieder 
 
   await oeffne(page);
   await dialog(page).getByRole("button", { name: "Weitere Mutter" }).click();
-  await expect(dialog(page).getByLabel("Verhältnis zum Kind")).toHaveValue("");
+  await expect(dialog(page).getByLabel("Verhältnis zum Kind")).toHaveValue("offen");
   await pruefeLesbarkeit(page);
   await dialog(page).getByLabel("Vorname").fill("Berta");
   await dialog(page).getByLabel("Nachname").fill("Vorbild");
-  await dialog(page).getByRole("button", { name: /hinzufügen|Speichern/i }).last().click();
+  const hinzu = dialog(page).getByRole("button", { name: "Hinzufügen", exact: true });
+  await hinzu.click();
+  await expect(dialog(page).getByRole("alert")).toHaveText("Bitte wähle noch das Verhältnis zum Kind.");
+  await expect(dialog(page).getByRole("alert")).toBeInViewport();
+  await dialog(page).getByLabel("Verhältnis zum Kind").selectOption({ label: "Leibliche Mutter" });
+  await hinzu.click();
+  await expect(dialog(page).getByRole("alert")).toHaveText("Bitte wähle noch, wer der Vater dazu ist.");
+  await dialog(page).getByRole("radio", { name: "Weiß ich nicht" }).first().check();
+  await hinzu.click();
   await expect(page.getByRole("link", { name: /Berta Vorbild.*Mutter/ })).toBeVisible();
 
   await oeffne(page);
@@ -70,4 +78,75 @@ test("Adoptiveltern im Baum, leibliche Mutter dazu, danach getauscht und wieder 
   await dialog(page).getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { name: "Adoptiveltern" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Berta Vorbild/ }).first()).toBeVisible();
+});
+
+const eltern = (page: Page) => familie(page).locator("section").filter({ has: page.getByRole("heading", { name: "Eltern", exact: true }) }).last();
+const weitere = (page: Page) => familie(page).locator("section").filter({ has: page.getByRole("heading", { name: "Weitere Eltern", exact: true }) }).last();
+const bild = (page: Page, name: string) => (process.env.BILDER ? page.screenshot({ path: `${process.env.BILDER}/${name}-${test.info().project.name}.png` }) : undefined);
+
+/** Bei Thomas ist Ingrid die Stiefmutter, die leibliche Mutter kommt über „Weitere Mutter“ dazu. */
+async function leiblicheMutter(page: Page, vater: string) {
+  await page.goto("./#/person/p_thomas");
+  await oeffne(page);
+  await dialog(page).getByLabel("Ingrid Muster ist").selectOption("stief");
+  await pruefeLesbarkeit(page);
+  await bild(page, "1-art-der-elternschaft");
+  await dialog(page).getByRole("button", { name: "Weitere Mutter" }).click();
+  await dialog(page).getByLabel("Verhältnis zum Kind").selectOption({ label: "Leibliche Mutter" });
+  await dialog(page).getByRole("group", { name: "Wer ist der Vater dazu?" }).getByRole("radio", { name: vater }).check();
+  await dialog(page).getByLabel("Vorname").fill("Berta");
+  await dialog(page).getByLabel("Nachname").fill("Vorbild");
+  await pruefeLesbarkeit(page);
+  await bild(page, "2-weitere-mutter");
+  await dialog(page).getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(dialog(page)).toHaveCount(0);
+}
+
+test("Leibliche Mutter neben der Stiefmutter: steht mit dem Vater im Baum, „Rückgängig“ nimmt es zurück", async ({ page }) => {
+  await leiblicheMutter(page, "Friedrich Muster");
+  await expect(eltern(page).getByRole("link")).toHaveText([/Friedrich Muster/, /Berta Vorbild/]);
+  await expect(weitere(page).getByRole("link")).toHaveText([/Ingrid Muster.*Stiefmutter/]);
+  await expect(page.getByText("Im Baum stehen jetzt Friedrich Muster und Berta Vorbild").filter({ visible: true }).first()).toBeVisible();
+  await pruefeLesbarkeit(page);
+  await bild(page, "3-personenseite");
+  await page.goto("./#/baum/p_thomas");
+  await expect(page.getByText("Berta Vorbild").filter({ visible: true }).first()).toBeVisible();
+  await bild(page, "4-baum");
+  await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).first().click();
+  await page.goto("./#/person/p_thomas");
+  await expect(eltern(page).getByRole("link")).toHaveText([/Friedrich Muster/, /Ingrid Muster.*Stiefmutter/]);
+});
+
+test("Mutter ohne Vater eingetragen: „Weiterer Vater“ bietet den schon eingetragenen an", async ({ page }) => {
+  await leiblicheMutter(page, "Weiß ich nicht");
+  // Der Vater soll nicht aus dem Baum rutschen, solange nur die Mutter dasteht.
+  await expect(eltern(page).getByRole("link")).toHaveText([/Friedrich Muster/, /Ingrid Muster/]);
+  await oeffne(page);
+  await dialog(page).getByRole("button", { name: "Weiterer Vater" }).click();
+  await pruefeLesbarkeit(page);
+  await bild(page, "5-vater-nachtragen");
+  await dialog(page).getByRole("button", { name: "Diese nehmen: Friedrich Muster" }).click();
+  await expect(dialog(page).getByLabel("Verhältnis zum Kind")).toHaveCount(0);
+  await dialog(page).getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(eltern(page).getByRole("link")).toHaveText([/Friedrich Muster/, /Berta Vorbild/]);
+  await expect(weitere(page).getByRole("link")).toHaveText([/Ingrid Muster.*Stiefmutter/]);
+});
+
+test("Schon eingetragenes Paar der leiblichen Eltern ist gleich für den Baum gewählt", async ({ page }) => {
+  await page.goto("./#/person/p_thomas");
+  await oeffne(page);
+  await dialog(page).getByLabel("Ingrid Muster ist").selectOption("stief");
+  await dialog(page).getByLabel("Schon eingetragenes Paar").selectOption("f_friedrich1");
+  await expect(dialog(page).getByLabel("Gertrude Muster ist")).toHaveValue("");
+  await expect(dialog(page).getByRole("radio", { name: /Gertrude/ })).toBeChecked();
+});
+
+test("Wegweiser: von „Art der Elternschaft“ zum Umhängen, die gewählte Art bleibt", async ({ page }) => {
+  await page.goto("./#/person/p_thomas");
+  await oeffne(page);
+  await dialog(page).getByLabel("Ingrid Muster ist").selectOption("stief");
+  await dialog(page).getByRole("button", { name: "Eltern ändern" }).click();
+  await expect(page.getByRole("dialog", { name: "Wer sind die Eltern von Thomas Muster?" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(eltern(page).getByRole("link", { name: /Ingrid Muster.*Stiefmutter/ })).toBeVisible();
 });

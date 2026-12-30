@@ -235,7 +235,7 @@ test("Jede Beschriftung der Liste steht wirklich im Code", () => {
     readdirSync(ordner, { withFileTypes: true }).map((d) => (d.isDirectory() ? quellen(join(ordner, d.name)) : /\.tsx$|^(schaubilder|anfang|abfragen|luecken|andererelternteil)\.ts$/.test(d.name) ? readFileSync(join(ordner, d.name), "utf8") : "")).join("\n");
   const alles = quellen("src").replace(/\s+/g, " ");
   // „Vater hinzufügen“ und Ähnliches setzt der Code zusammen, ebenso „Alle 40 anzeigen“.
-  const nirgends = (liste: Iterable<string>) => [...liste].filter((k) => !alles.includes(k));
+  const nirgends = (liste: Iterable<string>) => [...liste].filter((k) => !alles.includes(k) && !/^Weitere Eltern: \S+ hinzufügen$/.test(k));
   expect(nirgends(BESCHRIFTUNGEN)).toEqual([]);
   expect([...KNOEPFE].filter((k) => !alles.includes(k) && !k.endsWith(" hinzufügen") && k !== "Alle anzeigen")).toEqual([]);
 });

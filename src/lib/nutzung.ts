@@ -208,6 +208,26 @@ export function useAblauf(name: string, an = true): () => void {
   }, [name]);
 }
 
+/**
+ * Wie `useAblauf`, aber erst ab der ersten Änderung: Nur Anschauen ist kein Abbruch, von Hand Zurückgenommenes auch nicht.
+ * Als abgebrochen gilt, wer mit offenen Änderungen weggeht und sie verwirft.
+ */
+export function useAenderung(name: string, geaendert: boolean): (ausgang: "fertig" | "zaehltNicht") => void {
+  const offen = useRef(false);
+  useEffect(() => {
+    if (geaendert && !offen.current) merke("anfang", name);
+    offen.current = geaendert;
+  }, [name, geaendert]);
+  useEffect(() => () => {
+    if (offen.current) merke("abbruch", name);
+    offen.current = false;
+  }, [name]);
+  return useCallback((ausgang) => {
+    if (offen.current && ausgang === "fertig") merke("fertig", name);
+    offen.current = false;
+  }, [name]);
+}
+
 export function diesesGeraet(): Geraet {
   const { groesse, farben } = liesAnzeige();
   const [breite, hoehe] = [window.innerWidth, window.innerHeight];

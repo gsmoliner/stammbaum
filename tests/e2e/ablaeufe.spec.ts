@@ -145,7 +145,7 @@ test("Suche: wer nicht passt, steht mit Grund da, und wer fehlt, lässt sich gle
 
 test("Kind umhängen zu jemandem, der noch nicht eingetragen ist, in einem Schritt", async ({ page }) => {
   await page.goto("./#/person/p_monika");
-  await familie(page).getByRole("button", { name: /^Falsch zugeordnet\?/ }).first().click();
+  await familie(page).getByRole("button", { name: /^Eltern ändern: / }).first().click();
   await fenster(page).getByText("Andere Eltern wählen …").click();
   await fenster(page).getByRole("combobox").fill("Hedwig Probe");
   await fenster(page).getByRole("option", { name: "„Hedwig Probe“ neu eintragen" }).click();

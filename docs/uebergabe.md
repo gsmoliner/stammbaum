@@ -19,7 +19,7 @@ seiner eigenen Freigabe.
 - Leibliche Eltern lösen Stief- und Pflegeeltern im Baum ab, Adoptiveltern bleiben.
 - „Falsch zugeordnet?“ bei den Eltern heißt „Eltern ändern“, dazu ein Wegweiser im Fenster „Art der Elternschaft“.
 - Protokoll: „Person bearbeiten“ beginnt mit der ersten Änderung, nur Verwerfen ist ein Abbruch; zwei fehlende Bezeichnungen.
-- Nächster Schritt: umsetzen, Tests, Versionshistorie.
+- Erledigt: alles umgesetzt, Tests ergänzt, Doku und Versionshistorie. Nächster Schritt: Freigabe des Verwalters abwarten.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
