@@ -12,7 +12,15 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
 - Zuletzt online: 0.137.0, Befunde aus dem dritten Audit (Pull Request 148).
 
 ## Angefangen
-Nichts.
+**0.138.0 „Abläufe aus einem Guss“**, Branch `claude/project-thread-hrjb51`. Vom Verwalter am 30.12. freigegeben, samt gemeinsamem
+Onlinestellen nach ganz grüner Prüfung. **Das Menü bleibt, wie es ist.**
+- Regeln: einmal eintragen genügt · überall dieselben Knöpfe und Fragen · keine Suche endet im Nichts · man bleibt, wo man war ·
+  „Lücken und Fehler“ findet, was schon fehlt. Der gewöhnliche Familien-Link bleibt bewusst einfacher.
+- [ ] Paket 1: Fragen beim Hinzufügen (`PersonHinzufuegen`), „Zu wem gehört die neue Person?“, „Noch ein Kind“, Geschlecht als Knöpfe,
+  „+ Ort“, „+ Geschwister“ in der Detail-Leiste, Kinder mit nur einem Elternteil unter „Lücken und Fehler“
+- [ ] Paket 2: Suche mit Grund und „neu eintragen“, Rückweg nach dem Löschen, „Nächste Antwort“, „Speichern und schließen“,
+  „Rückgängig“ beim Entfernen, „+ Wohnort“
+- [ ] Paket 3: Foto am leeren Bildnis, Stifte im Lebenslauf, Detail-Leiste leuchtet kurz auf, „Ahnenbuch“ überall
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
