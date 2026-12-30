@@ -8,18 +8,11 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.138.0** (2026-12-30), Datenformat `schemaVersion` 12.
-- Zuletzt online: 0.138.0, Abläufe aus einem Guss (Pull Request 149). Das Menü blieb auf Wunsch des Verwalters unverändert.
+- Version **0.139.0** (2026-12-30), Datenformat `schemaVersion` 12.
+- Zuletzt online: 0.139.0, Eltern ändern (Pull Request 150). Tage im Bedienprotokoll vor 0.139.0 zählen Abbrüche beim Bearbeiten zu hoch.
 
 ## Angefangen
-**0.139.0 „Eltern ändern“**, Branch `claude/project-thread-lcxokx`. Vom Verwalter am 30.12. freigegeben, online erst nach
-seiner eigenen Freigabe.
-- „Weitere Mutter/Weiterer Vater“ fragt „Wer ist der Vater dazu?“; bisher stand der neue Elternteil allein da, und der schon
-  eingetragene ließ sich nicht dazusetzen. „Verhältnis zum Kind“ dort ohne Vorauswahl.
-- Leibliche Eltern lösen Stief- und Pflegeeltern im Baum ab, Adoptiveltern bleiben.
-- „Falsch zugeordnet?“ bei den Eltern heißt „Eltern ändern“, dazu ein Wegweiser im Fenster „Art der Elternschaft“.
-- Protokoll: „Person bearbeiten“ beginnt mit der ersten Änderung, nur Verwerfen ist ein Abbruch; zwei fehlende Bezeichnungen.
-- Erledigt: alles umgesetzt, Tests ergänzt, Doku und Versionshistorie. Nächster Schritt: Freigabe des Verwalters abwarten.
+Nichts.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
