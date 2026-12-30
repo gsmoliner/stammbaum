@@ -1,6 +1,7 @@
-import { X } from "lucide-react";
+import { UserPlus, X } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
+import { PersonAnlegen } from "@/components/PersonAnlegen";
 import { PersonenZeile } from "@/components/PersonenZeile";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -15,7 +16,8 @@ import { useMerkzettel } from "@/stand/weg";
 /** Alle Personen von A bis Z, auf Wunsch nur ein Nachname, ein Hof oder beides. */
 export function AllePersonen() {
   const id = useId();
-  const { baum, zuletzt } = useStand();
+  const { baum, zuletzt, gast } = useStand();
+  const [neu, setzeNeu] = useState(false);
   // Beim Zurückgehen dieselben wie vorher, sonst verschöbe sich die Liste und man stünde an einer anderen Stelle.
   const { lies, schreibe } = useMerkzettel<string[]>("zuletzt");
   const [gemerkt] = useState(() => lies() ?? zuletzt);
@@ -41,7 +43,16 @@ export function AllePersonen() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
-      <h1 className="text-3xl font-semibold sm:text-4xl">Alle Personen</h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h1 className="text-3xl font-semibold sm:text-4xl">Alle Personen</h1>
+        {!gast && (
+          <Button variant="outline" className="border-input bg-card" onClick={() => setzeNeu(true)}>
+            <UserPlus aria-hidden="true" />
+            Person hinzufügen
+          </Button>
+        )}
+      </div>
+      {neu && <PersonAnlegen onZu={() => setzeNeu(false)} />}
       {!name && !hof && angesehen.length > 0 && (
         <section aria-labelledby={`${id}-zuletzt`} className="mt-5 rounded-xl border bg-card p-4 shadow-sm kompakt:mt-4 kompakt:p-3">
           <h2 id={`${id}-zuletzt`} className="text-xl font-semibold">Zuletzt angesehen</h2>

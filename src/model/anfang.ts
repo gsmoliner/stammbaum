@@ -4,7 +4,8 @@ import { leseDatum } from "@/model/datum";
 import { elternwort, geschwisterwort, kindwort } from "@/model/elternart";
 import { uebernimmAntwort, type Heiratsantwort } from "@/model/heirat";
 import type { NameBisher } from "@/model/namen";
-import type { Ereignis, Familie, Geschlecht, Person, Stammbaum } from "@/model/typen";
+import type { Ereignis, Geschlecht, Person, Stammbaum } from "@/model/typen";
+import { alleinMitKindern, verknuepfePartner } from "@/model/zusammengehoerig";
 
 /** Geführter Anfang eines neuen Stammbaums: von sich selbst über Partner und Kinder zu den Großeltern. */
 export const SCHRITTE = [
@@ -110,13 +111,7 @@ export const partnerschaften = (baum: Stammbaum, person: Person) =>
   });
 
 /** Kinder, bei denen der andere Elternteil noch fehlt. */
-export function kinderOhnePartner(baum: Stammbaum, person: Person): { familie: Familie; kinder: Person[] } | undefined {
-  for (const familie of familienVon(baum, person)) {
-    const kinder = kinderVon(baum, familie);
-    if (kinder.length && !partnerIn(baum, familie, person)) return { familie, kinder };
-  }
-  return undefined;
-}
+export const kinderOhnePartner = (baum: Stammbaum, person: Person) => alleinMitKindern(baum, person)[0];
 
 const familieFuerKind = (baum: Stammbaum, person: Person, { familieId }: Entwurf) =>
   familieId === undefined ? partnerschaften(baum, person).at(-1) : partnerschaften(baum, person).find((p) => p.familie.id === familieId);
@@ -200,8 +195,7 @@ export function trageEin(baum: Stammbaum, platz: Platz, entwurf: Entwurf, neu: P
   const offen = art === "partner" && !entwurf.nichtElternteil ? kinderOhnePartner(baum, person) : undefined;
   if (!offen) return verknuepfe(baum, personId, neu, art, urheber);
   // Kinder waren zuerst da: Der Partner kommt in ihre Familie, sonst stünden sie bei nur einem Elternteil.
-  const rolle = neu.geschlecht === "m" || (neu.geschlecht === "u" && person.geschlecht === "w") ? "vater" : "mutter";
-  return verknuepfe(baum, offen.kinder[0]!.id, neu, rolle, urheber);
+  return verknuepfePartner(baum, personId, neu, [offen.familie.id], urheber);
 }
 
 /** „Erste Schritte“, soweit sich am Stammbaum ablesen lässt, dass sie getan sind. */

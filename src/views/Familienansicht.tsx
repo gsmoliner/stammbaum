@@ -45,6 +45,7 @@ import { fehlendeEltern } from "@/model/bearbeiten";
 import { besonderesElternwort, besonderesKindwort, elternwort, geschwisterwort, gibtElternangaben, hatElternangaben, titelWeitereEltern } from "@/model/elternart";
 import type { Elternrolle } from "@/model/funde";
 import type { Familie, Person } from "@/model/typen";
+import { geschwisterBezug } from "@/model/zusammengehoerig";
 import { nachkommen, zweigenden } from "@/model/wandern";
 import { useStand } from "@/stand/kontext";
 import { useGemerkt, useWeg, wanderweg } from "@/stand/weg";
@@ -82,8 +83,8 @@ export function Familienansicht({ person, vorigeId }: Props) {
   const weitere = familien.filter((f) => f !== offen);
 
   // Gäste kommen sonst nur über die Eltern dorthin; die sind oft gerade die Lücke.
-  const mitGeschwistern = !!mitbauen?.fuelle && !person.elternNichtHier;
-  const geschwisterfeld = mitGeschwistern && <Ergaenzen art="geschwister" onKlick={() => mitbauen!.fuelle!({ person, art: "geschwister" })} />;
+  const mitGeschwistern = (!gast || !!mitbauen?.fuelle) && !person.elternNichtHier;
+  const geschwisterfeld = mitGeschwistern && <Ergaenzen art="geschwister" onKlick={() => (mitbauen?.fuelle ? mitbauen.fuelle({ person, art: "geschwister" }) : setzeNeu(geschwisterBezug(baum, person)))} />;
   const geschwistertitel = geschwister.length === 1 ? "1 Geschwister" : `${geschwister.length} Geschwister`;
   const geschwisterliste = <Personenliste personen={geschwister.map((g) => ({ person: g.person, zusatz: g.art && geschwisterwort(g) }))} vorigeId={vorigeId} />;
 

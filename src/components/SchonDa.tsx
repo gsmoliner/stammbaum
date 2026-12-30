@@ -1,5 +1,6 @@
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { kurzName } from "@/model/abfragen";
 import type { Person } from "@/model/typen";
 
@@ -9,14 +10,16 @@ interface Props {
   waehlbar: readonly Person[];
   onWahl: (person: Person) => void;
   sonst: string;
+  /** Etwa „Partnerin von Peter“: naheliegend statt vielleicht doppelt. */
+  titel?: string;
 }
 
 /** Hinweis beim Eintippen, wenn jemand vielleicht schon eingetragen ist. Hält das Hinzufügen nicht auf. */
-export function SchonDa({ personen, waehlbar, onWahl, sonst }: Props) {
+export function SchonDa({ personen, waehlbar, onWahl, sonst, titel }: Props) {
   if (!personen.length) return null;
   return (
-    <section aria-label="Schon im Stammbaum?" className="rounded-lg border-2 border-warten-rand bg-warten/50 px-3 py-2">
-      <p className="font-semibold">Schon im Stammbaum?</p>
+    <section aria-label={titel ?? "Schon im Stammbaum?"} className={cn("rounded-lg border-2 px-3 py-2", titel ? "border-primary/50 bg-accent/50" : "border-warten-rand bg-warten/50")}>
+      <p className="font-semibold">{titel ?? "Schon im Stammbaum?"}</p>
       <ul>
         {personen.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1">

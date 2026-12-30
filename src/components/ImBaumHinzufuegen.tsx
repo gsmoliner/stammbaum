@@ -6,7 +6,7 @@ import { useStand } from "@/stand/kontext";
 export function ImBaumHinzufuegen({ bezug, onZu }: { bezug: Bezug; onZu: () => void }) {
   const { baum: gezeigt, mitbauen } = useStand();
   const baum = mitbauen?.echt ?? gezeigt;
-  const { familieId, ...rest } = bezug;
+  const { familieId, geschwister, ...rest } = bezug;
   const person = baum.personen[bezug.person.id] ?? bezug.person;
-  return <Echt><PersonHinzufuegen bezug={{ ...rest, person, ...((familieId === "" || (familieId && familieId in baum.familien)) && { familieId }) }} onZu={onZu} /></Echt>;
+  return <Echt><PersonHinzufuegen bezug={{ ...rest, person, ...(geschwister && { geschwister: baum.personen[geschwister.id] ?? geschwister }), ...((familieId === "" || (familieId && familieId in baum.familien)) && { familieId }) }} onZu={onZu} /></Echt>;
 }

@@ -1,10 +1,10 @@
 import { ALargeSmall, Settings, UserPlus } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { Aktualisieren } from "@/components/Aktualisieren";
 import { DatenschutzLink } from "@/components/DatenschutzLink";
 import { useMenuegruppen } from "@/components/menue";
-import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
+import { PersonAnlegen } from "@/components/PersonAnlegen";
 import { Speicherampel } from "@/components/Speicherampel";
 import { Zugang } from "@/components/Rahmen";
 import { VerbesserungVorschlagen } from "@/components/Verbesserung";
@@ -15,7 +15,6 @@ import { useStand } from "@/stand/kontext";
 /** Am Handy der Platz für alles, was nicht in die untere Leiste passt. */
 export function Mehr() {
   const [neu, setzeNeu] = useState(false);
-  const navigiere = useNavigate();
   const id = useId();
   const { gast, drive } = useStand();
   const gruppen = useMenuegruppen();
@@ -49,7 +48,7 @@ export function Mehr() {
       </div>
       <Zugang />
       <DatenschutzLink />
-      {neu && <PersonHinzufuegen onZu={() => setzeNeu(false)} onFertig={(p) => void navigiere(`/person/${p.id}`)} />}
+      {neu && <PersonAnlegen onZu={() => setzeNeu(false)} />}
     </div>
   );
 }

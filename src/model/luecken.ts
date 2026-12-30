@@ -4,6 +4,7 @@ import { heute, jahreZwischen, sortierwert, zeigeDatum } from "@/model/datum";
 import { kreisschluesse } from "@/model/kreise";
 import { vereinfache } from "@/model/suche";
 import type { Datum, Person, Stammbaum } from "@/model/typen";
+import { fehlendeElternteile, vornamen } from "@/model/zusammengehoerig";
 
 export interface Fund {
   /** Enthält die beanstandeten Angaben: Ändern sie sich, gilt ein „Passt so“ nicht mehr. */
@@ -14,6 +15,8 @@ export interface Fund {
   andereId?: string;
   /** Dieses Paar steht zweimal da und lässt sich ohne Verlust zusammenlegen. */
   zusammenlegen?: [vonId: string, nachId: string];
+  /** Ein Partner des eingetragenen Elternteils, der bei diesem Kind und seinen Geschwistern dazukommen kann. */
+  elternteil?: { kindId: string; moegliche: string[] };
   text: string;
 }
 
@@ -48,7 +51,7 @@ export function findeLuecken(baum: Stammbaum, stichtag = heute()): Fund[] {
   const personen = Object.values(baum.personen).sort((a, b) => a.nachname.localeCompare(b.nachname, "de") || a.vorname.localeCompare(b.vorname, "de"));
   const reihenfolge = new Map<string, Fund[]>(
     [
-      "Eltern und Kinder vertauscht", "Reihenfolge der Daten", "Alter der Eltern", "Widersprüchliches Alter", "Unklare Daten", "Vielleicht doppelt", "Paar doppelt eingetragen",
+      "Eltern und Kinder vertauscht", "Reihenfolge der Daten", "Alter der Eltern", "Widersprüchliches Alter", "Unklare Daten", "Vielleicht doppelt", "Paar doppelt eingetragen", "Zweiter Elternteil fehlt",
       "Neuer Name ohne Partner", "Ohne Verbindung zur Familie", "Ohne Geburtsdatum",
     ].map((g) => [g, []]),
   );
@@ -124,6 +127,16 @@ export function findeLuecken(baum: Stammbaum, stichtag = heute()): Fund[] {
       }
     }
     if (!geburt) melde("Ohne Geburtsdatum", "geburt", p, "Kein Geburtsdatum eingetragen", []);
+  }
+  for (const { familie, kinder, eingetragen, moegliche } of fehlendeElternteile(baum)) {
+    const [einer, ...weitere] = moegliche;
+    const wer = `Eingetragen ist bei ${vornamen(kinder)} nur ${kurzName(eingetragen)}.`;
+    melde(
+      "Zweiter Elternteil fehlt", "elternteil", kinder[0]!,
+      weitere.length ? `${wer} Ist jemand davon der andere Elternteil?` : `${wer} Ist ${kurzName(einer!)} ${{ m: "der Vater", w: "die Mutter", u: "der andere Elternteil" }[einer!.geschlecht]}?`,
+      [familie.id, ...kinder.map((k) => k.id), ...moegliche.map((m) => m.id)],
+    );
+    reihenfolge.get("Zweiter Elternteil fehlt")!.at(-1)!.elternteil = { kindId: kinder[0]!.id, moegliche: moegliche.map((m) => m.id) };
   }
   for (const [a, b] of doppelte(baum, personen)) {
     melde("Vielleicht doppelt", "doppelt", a, `Gleicher Name: ${kurzName(a)} (${lebensjahre(a)}) und ${kurzName(b)} (${lebensjahre(b)})`, [], b);

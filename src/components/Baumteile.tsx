@@ -32,6 +32,7 @@ import type { Person, Stammbaum } from "@/model/typen";
 import { letzterWohnort } from "@/model/wohnort";
 import { Echt } from "@/stand/Echt";
 import { useFoto, useStand } from "@/stand/kontext";
+import { geschwisterBezug } from "@/model/zusammengehoerig";
 
 interface LinienProps {
   bild: Pick<Baumbild, "rahmen" | "linien">;
@@ -829,6 +830,10 @@ export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", fr
         )}
         {/* Im Bild steht dafür nichts, dort wäre neben dem Paar kein Platz. */}
         {(!gast || mitbauen) && hatPartner && partnerknopf}
+        {/* Nur hier und nicht als weiteres „+“ im Bild, das bleibt ruhig. */}
+        {(!gast || mitbauen?.fuelle) && !person.elternNichtHier && (
+          <Button variant="outline" className="border-input bg-card" onClick={() => (mitbauen?.fuelle ? mitbauen.fuelle({ person, art: "geschwister" }) : onNeu(geschwisterBezug(baum, person)))}><Plus aria-hidden="true" />Geschwister</Button>
+        )}
         {!istMitte && (
           <Button variant="outline" className="border-input bg-card" onClick={() => void navigiere(`/baum/${person.id}${frage}`)}>
             <LocateFixed aria-hidden="true" />

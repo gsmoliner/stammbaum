@@ -8,7 +8,7 @@ import { Gedenktage } from "@/components/Gedenktage";
 import { Logo } from "@/components/Logo";
 import { PersonenSuche } from "@/components/PersonenSuche";
 import { PersonenZeile } from "@/components/PersonenZeile";
-import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
+import { PersonAnlegen } from "@/components/PersonAnlegen";
 import { Sicherungserinnerung } from "@/components/Sicherungserinnerung";
 import { HobbyHinweis } from "@/components/HobbyHinweis";
 import { StammpersonDialog } from "@/components/StammpersonDialog";
@@ -86,9 +86,14 @@ export function Startseite() {
       {!beispiel && <Sicherungserinnerung />}
 
       {/* Darunter steht dieselbe Suche schon oben auf jeder Seite. */}
-      <section aria-labelledby="suche" className="mt-5 max-lg:hidden">
+      <section aria-labelledby="suche" className="mt-5 flex items-start gap-3 kompakt:max-lg:mt-4">
         <h2 id="suche" className="sr-only">Wen suchst du?</h2>
-        <PersonenSuche merken onWahl={(p) => void navigiere(`/person/${p.id}`)} />
+        {/* Am Handy steht das Suchfeld schon ganz oben. */}
+        <div className="min-w-0 flex-1 max-lg:hidden"><PersonenSuche merken onWahl={(p) => void navigiere(`/person/${p.id}`)} /></div>
+        <Button variant="outline" size="lg" className="border-input bg-card max-lg:flex-1 lg:h-14.5" onClick={() => setzeNeu(true)}>
+          <UserPlus aria-hidden="true" />
+          Person hinzufügen
+        </Button>
       </section>
 
       <div className={cn("mt-6 grid gap-6 lg:mt-5 lg:gap-4 kompakt:gap-4 kompakt:max-lg:mt-4", angesehen.length > 0 && "md:grid-cols-2 flach:grid-rows-[auto_1fr]")}>
@@ -149,12 +154,7 @@ export function Startseite() {
 
       {stammperson && <AeltesteKarte person={stammperson} />}
 
-      <Button variant="outline" size="lg" className="mt-6 kompakt:mt-4 w-full border-input bg-card sm:w-auto" onClick={() => setzeNeu(true)}>
-        <UserPlus aria-hidden="true" />
-        Person hinzufügen
-      </Button>
-
-      {neu && <PersonHinzufuegen onZu={() => setzeNeu(false)} onFertig={(p) => void navigiere(`/person/${p.id}`)} />}
+      {neu && <PersonAnlegen onZu={() => setzeNeu(false)} />}
       <StammpersonDialog offen={wahl} onOffen={setzeWahl} />
     </div>
   );

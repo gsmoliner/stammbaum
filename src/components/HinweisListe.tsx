@@ -13,7 +13,7 @@ interface Props<H> {
   onErledigt?: (hinweis: H) => void;
   knopf?: string;
   /** Was sich gleich hier beheben lässt, etwa ein doppeltes Paar. */
-  beheben?: { wort: string; geht: (hinweis: H) => boolean; tu: (hinweis: H) => void };
+  beheben?: (hinweis: H) => { wort: string; protokoll?: string; tu: () => void }[];
 }
 
 /** Unklare Stellen aus dem Einlesen, nach Art gruppiert. */
@@ -43,7 +43,7 @@ export function HinweisListe<H extends Hinweis & { andereId?: string }>({ baum, 
                       )))}
                       <p className="break-words whitespace-pre-line">{h.text}</p>
                     </div>
-                    {beheben?.geht(h) && <Button onClick={() => beheben.tu(h)}>{beheben.wort}</Button>}
+                    {beheben?.(h).map(({ wort, protokoll, tu }) => <Button key={wort} data-knopf={protokoll} className="h-auto min-h-11 whitespace-normal" onClick={tu}>{wort}</Button>)}
                     {onErledigt && (
                       <Button variant="outline" onClick={() => onErledigt(h)}>
                         <Check aria-hidden="true" />

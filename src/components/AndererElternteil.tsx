@@ -1,8 +1,10 @@
-import { useId, useMemo, useState } from "react";
+import { Plus } from "lucide-react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { HeiratFragen } from "@/components/HeiratAngaben";
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import { PersonenSuche } from "@/components/PersonenSuche";
 import { SchonDa } from "@/components/SchonDa";
+import { Wahlreihe } from "@/components/Wahlreihe";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,19 +17,22 @@ import { useStand } from "@/stand/kontext";
 
 /** Offen statt in einer Auswahlliste: Dass es auch jemand anderer sein kann, soll man sehen, ohne danach zu suchen. */
 export function MitWemWahl({ person, baum, familien, wahl, onWahl, fehlerId }: { person: Person; baum: Stammbaum; familien: Familie[]; wahl?: string; onWahl: (wahl: string) => void; fehlerId?: string }) {
-  const id = useId();
   return (
-    <fieldset aria-describedby={fehlerId} className="min-w-0">
-      <legend className="font-medium">Mit wem hat {kurzName(person)} dieses Kind?</legend>
-      <div className="flex flex-wrap gap-x-6">
-        {[...familien.map((f) => [f.id, familienname(baum, f, person)] as const), [JEMAND_ANDERER, "Jemand anderer"] as const].map(([wert, text]) => (
-          <Label key={wert} className="min-h-11 text-base font-normal">
-            <input type="radio" name={`${id}-mit`} className="size-5 shrink-0 accent-primary" checked={wahl === wert} onChange={() => onWahl(wert)} />
-            {text}
-          </Label>
-        ))}
-      </div>
-    </fieldset>
+    <Wahlreihe
+      frage={`Mit wem hat ${kurzName(person)} dieses Kind?`} fehlerId={fehlerId} wert={wahl} onWert={onWahl}
+      wahl={[...familien.map((f) => [f.id, familienname(baum, f, person)] as const), [JEMAND_ANDERER, "Jemand anderer"] as const]}
+    />
+  );
+}
+
+/** Steht noch kein Partner da, bleibt die Frage zu: Ein Kind soll in Sekunden eingetragen sein. */
+export function AndererElternteilKlappe({ offen, onAuf, children }: { offen: boolean; onAuf: () => void; children: ReactNode }) {
+  if (offen) return children;
+  return (
+    <Button type="button" variant="ghost" className="justify-self-start px-2 text-primary" onClick={onAuf}>
+      <Plus aria-hidden="true" />
+      Anderen Elternteil angeben
+    </Button>
   );
 }
 

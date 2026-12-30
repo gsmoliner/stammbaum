@@ -73,7 +73,11 @@ function DialogContent({
   const darfZu = React.useRef(false)
   const merkeVorher = (e: React.SyntheticEvent) => {
     const formular = (e.target as HTMLElement).closest("form")
-    if (!vorher.current && formular && inhalt.current?.contains(formular)) vorher.current = { formular, felder: feldstand(formular) }
+    if (!formular || !inhalt.current?.contains(formular)) return
+    // „Noch ein Kind“: Das vorige ist gespeichert, das Formular beginnt neu.
+    const neueRunde = formular.hasAttribute("data-runde") && vorher.current && vorher.current.formular !== formular
+    if (neueRunde) getippt.current = false
+    if (!vorher.current || neueRunde) vorher.current = { formular, felder: feldstand(formular) }
   }
   const [frage, setzeFrage] = React.useState(false)
   /** Der Knopf, der das Formular absendet. Fehlt, solange er gesperrt ist, etwa weil eine Angabe fehlt. */

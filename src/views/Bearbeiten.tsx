@@ -478,9 +478,7 @@ function PersonFormular({ person }: { person: Person }) {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3">
             {text("vorname", "Vorname")}
             {text("nachname", "Nachname")}
-            <Feld id={`${id}-geschlecht`} beschriftung="Geschlecht">
-              <GeschlechtWahl id={`${id}-geschlecht`} wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
-            </Feld>
+            <GeschlechtWahl wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
             {text("rufname", "Rufname")}
             {text("titel", "Titel")}
             <Feld id={`${id}-vulgoname`} beschriftung="Vulgoname (Hofname)" hinweis="Ordnet die Person dem Hof zu. Ohne „vlg.“, zum Beispiel: Lindenhofer" schwebt={(flach && !neuerHof) || undefined}>

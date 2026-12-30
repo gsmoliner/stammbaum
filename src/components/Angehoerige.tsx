@@ -17,6 +17,7 @@ import { zeigeDatum } from "@/model/datum";
 import { elternwort, geschwisterwort, kindwort, mitUnklarem, titelWeitereEltern } from "@/model/elternart";
 import type { Elternrolle } from "@/model/funde";
 import type { Familie, Geschlecht, Person } from "@/model/typen";
+import { geschwisterBezug } from "@/model/zusammengehoerig";
 import { cn } from "@/lib/utils";
 import { useStand } from "@/stand/kontext";
 
@@ -162,7 +163,7 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
         <Knoepfe trennlinie={formular}>
           {hinzu("partner", partnerwort(baum, person))}
           {!(formular && familien.length) && hinzu("kind", "Kind")}
-          {eltern[0] && hinzu("kind", "Geschwister", { person: eltern[0], familieId: person.elternFamilieId, geschwister: echt })}
+          {!person.elternNichtHier && hinzu("kind", "Geschwister", geschwisterBezug(stand.baum, echt))}
         </Knoepfe>
       )}
       {familieOffen && <FamilieBearbeiten {...familieOffen} onZu={() => setzeFamilieOffen(undefined)} onGeschieden={() => (setzeGeschieden(familieOffen.familieId), setzeFamilieOffen(undefined))} onKind={(kindId) => (setzeUmhaengen({ kindId, familieId: familieOffen.familieId }), setzeFamilieOffen(undefined))} />}
