@@ -66,7 +66,7 @@ test("beim Weggehen speichern, auch wenn vorher nur im Fenster gespeichert wurde
   await expect(page.getByRole("alert").filter({ hasText: "Ohne Namen" })).toBeInViewport();
   await expect(page.getByLabel("Vorname")).toBeFocused();
   await pruefeLesbarkeit(page);
-  await page.getByRole("button", { name: "Änderung verwerfen" }).click();
+  await page.getByRole("button", { name: "Namen wiederherstellen" }).click();
   await expect(page.getByLabel("Vorname")).toHaveValue("Andreas");
   await expect(page.getByRole("alert").filter({ hasText: "Ohne Namen" })).toHaveCount(0);
 

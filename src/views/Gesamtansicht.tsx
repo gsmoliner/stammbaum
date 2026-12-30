@@ -1,6 +1,6 @@
 import type { ZoomTransform } from "d3";
 import { Printer } from "lucide-react";
-import { memo, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type PointerEvent, type RefObject } from "react";
+import { memo, useDeferredValue, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type PointerEvent, type RefObject } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { Ansichtsmenue, Schalterzeile } from "@/components/Ansichtsmenue";
 import { Anfangshinweis, Details, Doppelt, Elternschilder, Ergaenzen, Kaestchen, KNOPFREIHE, Legende, Linien, Paare, Zoomknoepfe, Zoomleiste, Zweigknopf } from "@/components/Baumteile";
@@ -97,7 +97,9 @@ function Gesamt({ baum, stammId, anfangsId, richtung }: GesamtProps) {
   };
   const ausgewaehlt = baum.personen[gewaehlterKasten?.personId ?? anfangsId]!;
   // Nur die Farben folgen der Auswahl; angeordnet wird immer von der Stammperson aus, sonst spränge das Bild.
-  const seiten = useMemo(() => elternseiten(sicht, ausgewaehlt.id), [sicht, ausgewaehlt.id]);
+  // Sie kommen einen Augenblick nach der Auswahl selbst, denn bei großen Stammbäumen wechseln Hunderte Kästchen die Farbe.
+  const farbenVon = useDeferredValue(ausgewaehlt.id);
+  const seiten = useMemo(() => elternseiten(sicht, farbenVon), [sicht, farbenVon]);
   const gewaehlt = gewaehlterKasten && mitDetails ? ausgewaehlt : undefined;
   const verfolgt = useMemo(() => (gewaehlt ? linienVon(bild, gewaehlt) : undefined), [bild, gewaehlt]);
 

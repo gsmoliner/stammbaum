@@ -206,7 +206,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Familie: Jeder Knopf öffnet nur sein Thema: „Notiz“, „Kinder ordnen“ bzw. „Geschwister ordnen“, „Art der Elternschaft“. „Falsch zugeordnet?“ steht klein
   unter der Gruppe, dort wählt man, wer nicht dazugehört (die Person bleibt). Bei einem Paar fragt die App zuerst, ob es geschieden ist.
 - **Kind umhängen:** „Falsch zugeordnet?“ unter den Eltern des Kindes und „Eltern ändern“ neben einem Kind in der Liste bei den Eltern öffnen „Wer sind die Eltern von …?“:
-  ein anderes Paar, nur einer der beiden oder keiner. Es betrifft nur dieses Kind, Geschwister bleiben. „Rückgängig“ stellt es wieder her.
+  ein anderes Paar, nur einer der beiden, ganz andere Eltern (zuerst Mutter oder Vater suchen, dann mit wem) oder keiner. Es betrifft nur dieses Kind, Geschwister bleiben. „Rückgängig“ stellt es wieder her.
 - Fehlt bei einem Elternteil das Geschlecht, steht darunter „Vater oder Mutter?“, ein Klick trägt es ein.
 - „Geschwister“ fügt den eigenen Eltern ein Kind hinzu; der Knopf steht da, sobald ein Elternteil eingetragen ist.
 - **Stief-, Adoptiv- und Pflegeeltern:** auf der Personenseite und beim Bearbeiten unter den Eltern, für Vater und Mutter einzeln (leiblich, adoptiv, Stief-,
@@ -288,7 +288,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   - Bei zwei Partnern steht die Person dazwischen. Ab drei steht sie vor allen, danach der aktuelle, dann die früheren der
     Zeit nach. Eine einfache Linie an der Seite verbindet sie, nur das Zeichen sagt, was für ein Paar es ist; die Linien
     zu den Kindern laufen auf der anderen Seite.
-  - Bei mehreren Partnern gibt es ein einziges „+ Kind“, es fragt, mit wem.
+  - Bei mehreren Partnern gibt es ein einziges „+ Kind“; mit wem, fragt gleich das Formular.
 - **Als Poster drucken** (Knopf bei „Alle“): alles, nur Vorfahren, nur Nachkommen oder beides; A4 oder A3, vier
   Schriftgrößen, Richtung wie am Bildschirm. Vorher stehen Blattzahl und Größe da. Vorne liegt ein Plan mit Anleitung und
   einer Linie zum Nachmessen; jedes Blatt trägt „Reihe 2, Blatt 5“, 1 cm Kleberand und Schnittlinien, leere Blätter
@@ -343,7 +343,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
     ist nur ein Land bekannt, ist die Linie gestrichelt. Wer fehlt, wird gezählt, mit Verweis auf „Karte der Orte“.
   - **Gesichter:** Fotos der Person, der Eltern und Großeltern übereinander, daneben Geschwister mit Foto; auf Wunsch nur
     die Linie der Väter oder der Mütter, dann so weit zurück, wie es Fotos gibt. Das Gerät findet Augen und Kinn selbst und
-    stellt sie auf gleiche Höhe, kein Foto verlässt es dafür. Bevorzugt wird ein Foto, auf dem die Person allein ist; bei
+    stellt sie auf gleiche Höhe, kein Foto verlässt es dafür. Ohne Internet geht das, sobald man „Gesichter“ einmal mit Internet offen hatte. Bevorzugt wird ein Foto, auf dem die Person allein ist; bei
     mehreren gleich großen Gesichtern bleibt das Foto ganz, geraten wird nicht. Zwei angetippte Gesichter stehen groß
     nebeneinander, dort lassen sich alle Fotos durchgehen. Wer kein Foto hat, steht mit Namen da.
   - **Namen („Namenserbe“):** der ganze Stammbaum als blasse Punkte, die Ältesten oben. Wer den gewählten Vornamen trägt,
@@ -373,6 +373,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Prüfliste mit Sprung zur Person: Begräbnis vor Tod, Tod vor Geburt, Eltern jünger als 12 bzw. älter als 60
   bei Geburt eines Kindes, ungültige Daten, Personen ohne Verknüpfung, mögliche Dubletten, fehlende
   Geburtsdaten, widersprüchliche Altersangaben.
+- **Eltern und Kinder vertauscht:** Jemand steht als sein eigener Vorfahr da, etwa aus einer fehlerhaften Datei. Alle Ansichten gehen trotzdem auf;
+  beim Eintragen stehen solche Personen gar nicht erst zur Auswahl.
 - Einzelne Hinweise als „passt so“ markierbar (bleiben dann ausgeblendet).
 - **Offene Fragen:** eigener Merkzettel oben auf der Seite, je Frage auf Wunsch eine Person, zum Abhaken. Gäste sehen ihn
   nie; auf der Personenseite steht nichts davon. Er liegt im Stammbaum und in der ganzen Sicherung, nicht im Export für

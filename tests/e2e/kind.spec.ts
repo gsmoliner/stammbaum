@@ -74,7 +74,7 @@ test("Falsch zugeordnet: vom Kind und von den Eltern aus umhängen, „Rückgän
   await page.goto("./#/person/p_monika");
   await eltern(page).getByRole("button", { name: /^Falsch zugeordnet\? / }).click();
   const fenster = page.getByRole("dialog", { name: "Wer sind die Eltern von Monika Muster?" });
-  await expect(fenster.getByRole("radio")).toHaveCount(5);
+  await expect(fenster.getByRole("radio")).toHaveCount(6);
   await expect(fenster.getByRole("button", { name: "Speichern" })).toBeDisabled();
   await fenster.getByRole("radio", { name: /^Nur Friedrich Muster/ }).check();
   await pruefeLesbarkeit(page);
@@ -95,4 +95,39 @@ test("Falsch zugeordnet: vom Kind und von den Eltern aus umhängen, „Rückgän
   await expect(fenster).toBeHidden();
   await page.goto("./#/person/p_monika");
   await expect(eltern(page).getByRole("link").filter({ hasText: "Gertrude" })).toBeVisible();
+});
+
+test("Kind beim falschen Bruder: zu ganz anderen Eltern umhängen", async ({ page }) => {
+  await page.goto("./#/person/p_andreas");
+  const fenster = page.getByRole("dialog", { name: /^Wer sind die Eltern von Andreas/ });
+  const oeffne = () => eltern(page).getByRole("button", { name: /^Falsch zugeordnet\? / }).click();
+  await oeffne();
+  await fenster.getByRole("radio", { name: "Andere Eltern wählen …" }).check();
+  await expect(fenster.getByRole("button", { name: "Speichern" })).toBeDisabled();
+  // Mit einem Partner ist der gleich dabei.
+  await fenster.getByRole("combobox").fill("Rudolf");
+  await page.getByRole("option", { name: /^Rudolf/ }).first().click();
+  await expect(fenster.getByRole("radio", { name: /^Edith/ })).toBeChecked();
+  await pruefeLesbarkeit(page);
+  await bild(page, "5-andere-eltern");
+  await fenster.getByRole("button", { name: "Speichern" }).click();
+  await expect(fenster).toBeHidden();
+  await expect(eltern(page).getByRole("link")).toHaveText([/Rudolf/, /Edith/]);
+  await page.getByRole("button", { name: "Rückgängig" }).click();
+  await expect(eltern(page).getByRole("link")).toHaveText([/Walter/, /Helga/]);
+
+  // Bei mehreren Partnern muss man wählen, ganz ohne Partner bleibt es bei einem Elternteil.
+  await oeffne();
+  await fenster.getByRole("radio", { name: "Andere Eltern wählen …" }).check();
+  await fenster.getByRole("combobox").fill("Friedrich");
+  await page.getByRole("option", { name: /^Friedrich/ }).first().click();
+  await expect(fenster.getByRole("button", { name: "Speichern" })).toBeDisabled();
+  await fenster.getByRole("radio", { name: /^Ingrid/ }).check();
+  await expect(fenster.getByRole("button", { name: "Speichern" })).toBeEnabled();
+  await fenster.getByRole("button", { name: "Andere Person wählen" }).click();
+  await fenster.getByRole("combobox").fill("Josef");
+  await page.getByRole("option", { name: /^Josef/ }).first().click();
+  await expect(fenster).toContainText("Die Mutter kannst du danach bei Andreas eintragen.");
+  await fenster.getByRole("button", { name: "Speichern" }).click();
+  await expect(eltern(page).getByRole("link")).toHaveText([/Josef/]);
 });

@@ -319,15 +319,12 @@ test("Partner übereinander: Bei mehreren Partnern fragt ein einziges „+ Kind�
   const dialog = page.getByRole("dialog");
   await expect(kind).toHaveCount(1);
   await druecke();
-  await expect(dialog).toContainText("Mit wem hat Friedrich Muster dieses Kind?");
+  // Die Frage steht gleich im Formular, vorgewählt ist niemand.
+  const mitWem = dialog.getByRole("group", { name: "Mit wem hat Friedrich Muster dieses Kind?" });
+  await expect(mitWem.getByRole("radio")).toHaveCount(3);
+  await expect(mitWem.getByRole("radio", { checked: true })).toHaveCount(0);
   await pruefeLesbarkeit(page);
-  await dialog.getByRole("button", { name: "Jemand anderer oder unbekannt" }).click();
-  await expect(page.getByRole("radio", { name: "Jemand anderer" })).toBeChecked();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await druecke();
-  await dialog.getByRole("button", { name: "Gertrude Muster" }).click();
-  await expect(page.getByRole("radio", { name: "Gertrude Muster" })).toBeChecked();
+  await mitWem.getByRole("radio", { name: "Gertrude Muster" }).check();
   await page.getByLabel("Vorname").fill("Kurt");
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect(dialog).toBeHidden();

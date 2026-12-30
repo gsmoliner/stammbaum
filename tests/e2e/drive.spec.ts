@@ -274,12 +274,28 @@ test("ohne Internet öffnen, weiterarbeiten, von selbst nachreichen; wieder auss
   await schalter.click();
   await status(page, "Bereit. Karte, große Dokumente");
   await pruefeLesbarkeit(page);
+  // Die große Gesichtssuche kommt erst beim ersten Gebrauch dazu und bleibt dann.
+  const gesichtssuche = () => page.evaluate(async () => {
+    const adressen = (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).map((a) => a.url)))).flat();
+    return adressen.filter((a) => /gesichtswerker|face/.test(a)).length;
+  });
+  expect(await gesichtssuche()).toBe(0);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  const teil = await page.evaluate(async () => {
+    const quelle = await (await fetch("sw.js")).text();
+    const spaeter = JSON.parse(/SPAETER = (\[.*?\]);/.exec(quelle)![1]!) as string[];
+    const weg = spaeter.find((d) => d.endsWith(".bin"))!;
+    await (await fetch(weg)).arrayBuffer();
+    return weg;
+  });
+  await expect.poll(gesichtssuche).toBe(1);
 
   google.netz = false;
   await context.setOffline(true);
   await page.goto("./#/");
   await page.reload();
   await status(page, "31 Personen · 10 Familien");
+  expect(await page.evaluate(async (weg) => (await fetch(weg)).ok, teil)).toBe(true);
   await neuePerson(page, "Lena");
   await status(page, "1 Änderung noch nicht in Google Drive. Du bist ohne Internet");
   // Auch Ansichten, die hier noch nie offen waren.
