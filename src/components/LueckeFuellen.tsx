@@ -15,7 +15,7 @@ import { neuesGeheimnis } from "@/lib/umschlag";
 import { schickeVorschlag, useAbsender, vorschlagsfehler } from "@/lib/vorschlag";
 import { familienVon, kurzName } from "@/model/abfragen";
 import { anfangswert, JEMAND_ANDERER } from "@/model/andererelternteil";
-import { leereAntwort, type Personenantwort } from "@/model/ergaenzung";
+import { bisher, leereAntwort, type Personenantwort } from "@/model/ergaenzung";
 import { heiratZumSchicken, zweiterPartner, type Heiratsantwort } from "@/model/heirat";
 import { LEERE_PERSON, ROLLEN, type Rolle } from "@/model/nochjemand";
 import type { Stammbaum } from "@/model/typen";
@@ -175,7 +175,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
           <div className="grid gap-4 sm:grid-cols-2">
             {nurDatum ? (
               <>
-                <DatumFeld beschriftung={art === "tod" ? "Sterbedatum" : "Geburtsdatum"} wert={datum} onWert={setzeDatum} />
+                <DatumFeld beschriftung={art === "tod" ? "Sterbedatum" : "Geburtsdatum"} {...(art === "tod" ? { geburt: bisher(person, "geburtsdatum") } : { tod: bisher(person, "sterbedatum") })} wert={datum} onWert={setzeDatum} />
                 <Textfeld beschriftung={art === "tod" ? "Sterbeort" : "Geburtsort"} wert={ort} onWert={setzeOrt} />
               </>
             ) : (
@@ -183,7 +183,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
                 <Textfeld beschriftung="Vorname" wert={vorname} onWert={setzeVorname} />
                 <Textfeld beschriftung={art === "mutter" ? "Nachname bei der Geburt" : "Nachname"} wert={nachname} onWert={setzeNachname} />
                 <DatumFeld beschriftung="Geburtsdatum" wert={datum} onWert={setzeDatum} />
-                <VerstorbenFelder {...tod} onWert={setzeTod} className="sm:pt-7" />
+                <VerstorbenFelder {...tod} geburt={datum} onWert={setzeTod} className="sm:pt-7" />
               </>
             )}
             <Textfeld beschriftung="Woher weißt du das? (freiwillig)" wert={quelle} onWert={setzeQuelle} />

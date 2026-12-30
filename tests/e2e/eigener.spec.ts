@@ -135,23 +135,69 @@ test("heruntergeladene Datei entspricht der eingelesenen", async ({ page }) => {
   expect(ohneVersion(await readFile(await datei.path(), "utf8"))).toBe(ohneVersion(await readFile(DATEI, "utf8")));
 });
 
-test("zwei Fenster überschreiben einander nicht", async ({ page, context }) => {
+/** Legt in einem Fenster jemanden an, ohne dass das andere davon weiß. */
+async function legeAn(fenster: Page, name: string) {
+  await fenster.goto("./#/");
+  await fenster.getByRole("main").getByRole("button", { name: "Person hinzufügen" }).click();
+  const ohne = fenster.getByRole("button", { name: "Ohne Verbindung hinzufügen" });
+  await expect(ohne.or(fenster.getByLabel("Vorname"))).toBeVisible();
+  if (await ohne.isVisible()) await ohne.click();
+  await fenster.getByLabel("Vorname").fill(name);
+  await fenster.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(titel(fenster, name)).toBeVisible();
+}
+/** Playwright hält alle Fenster für aktiv; das Ereignis kommt sonst beim Wechseln vom Browser. */
+const wechsleZu = (fenster: Page) => fenster.evaluate(() => void window.dispatchEvent(new Event("focus")));
+
+test("zwei Fenster: nach dem Wechsel steht der neue Stand da, gleichzeitig Eingetragenes bleibt beides", async ({ page, context }) => {
   await page.goto("./");
   await beginneLeer(page);
   const zweites = await context.newPage();
   await zweites.goto("./");
-  for (const [fenster, name] of [[zweites, "Anna"], [page, "Berta"]] as const) {
-    await fenster.getByRole("main").getByRole("button", { name: "Person hinzufügen" }).click();
-    await fenster.getByLabel("Vorname").fill(name);
-    await fenster.getByRole("button", { name: "Hinzufügen", exact: true }).click();
-    await expect(fenster.getByRole("heading", { level: 1, name, includeHidden: true })).toBeVisible();
-  }
-  const frage = page.getByRole("alertdialog", { name: "Der Stammbaum wurde inzwischen geändert" });
-  await expect(frage).toBeVisible();
-  await frage.getByRole("button", { name: "Meine Fassung behalten" }).click();
-  await expect(frage).toBeHidden();
+  await expect(titel(zweites, "Unser Ahnenbuch")).toBeVisible();
+  // Keines der beiden weiß vom anderen.
+  await legeAn(zweites, "Anna");
+  await legeAn(page, "Berta");
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await page.goto("./#/personen");
+  for (const name of ["Anna", "Berta"]) await expect(page.getByRole("main").getByRole("link", { name: new RegExp(name) }).first()).toBeVisible();
+  await zweites.goto("./#/mehr");
+  await wechsleZu(zweites);
+  await zweites.goto("./#/personen");
+  await expect(zweites.getByRole("main").getByRole("link", { name: /Berta/ }).first()).toBeVisible();
   await page.reload();
-  await expect(titel(page, "Berta")).toBeVisible();
+  for (const name of ["Anna", "Berta"]) await expect(page.getByRole("main").getByRole("link", { name: new RegExp(name) }).first()).toBeVisible();
+});
+
+test("zwei Fenster, dieselbe Angabe: Die App fragt, was gilt, und behält alles andere", async ({ page, context }) => {
+  await page.goto("./");
+  await beginneLeer(page);
+  await legeAn(page, "Anna");
+  await gespeichert(page);
+  const adresse = `${new URL(page.url()).hash}/bearbeiten?abschnitt=beruf`;
+  const zweites = await context.newPage();
+  for (const fenster of [page, zweites]) {
+    await fenster.goto(`./${adresse}`);
+    await expect(fenster.getByLabel("Beruf", { exact: true })).toBeVisible();
+  }
+  await zweites.getByLabel("Beruf", { exact: true }).fill("Müllerin");
+  await zweites.getByRole("textbox", { name: "Religion" }).fill("evangelisch");
+  await zweites.getByRole("button", { name: "Speichern und schließen" }).click();
+  await expect(titel(zweites, "Anna")).toBeVisible();
+  // Das offene Formular tauscht nichts aus, sonst überschriebe es die andere Angabe still.
+  await page.getByLabel("Beruf", { exact: true }).fill("Bäckerin");
+  await wechsleZu(page);
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
+  const frage = page.getByRole("alertdialog", { name: "Was soll gelten?" });
+  await expect(frage).toContainText("in zwei Fenstern");
+  await pruefeLesbarkeit(page);
+  await frage.getByRole("radio", { name: /Aus diesem Fenster/ }).check();
+  await frage.getByRole("button", { name: "Übernehmen" }).click();
+  await expect(frage).toBeHidden();
+  await expect(page.getByText("Bäckerin").first()).toBeVisible();
+  await expect(page.getByText("evangelisch").first()).toBeVisible();
+  await wechsleZu(zweites);
+  await expect(zweites.getByText("Bäckerin").first()).toBeVisible();
 });
 
 test("Beispiel ansehen und beenden lässt den eigenen Stammbaum unberührt", async ({ page }) => {

@@ -57,7 +57,7 @@ export function OffeneFragen() {
         }}
       >
         <Label htmlFor="neue-frage" className="sr-only">Neue Frage</Label>
-        <Input id="neue-frage" className="min-w-60 flex-1" placeholder="Was möchtest du noch herausfinden?" value={text} onChange={(e) => setzeText(e.target.value)} autoComplete="off" />
+        <Input id="neue-frage" className="min-w-[min(15rem,100%)] flex-1" placeholder="Was möchtest du noch herausfinden?" value={text} onChange={(e) => setzeText(e.target.value)} autoComplete="off" />
         {person ? (
           <Button type="button" variant="outline" className="border-input bg-card" onClick={() => setzePersonId(undefined)}>
             {kurzName(person)}

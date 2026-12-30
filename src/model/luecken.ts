@@ -1,9 +1,9 @@
 import { alleElternVon, alleKinderVon, ereignis, familienVon, kurzName, lebensjahre, nichtLeiblich, partnerIn } from "@/model/abfragen";
 import { doppeltePaare } from "@/model/doppeltepaare";
-import { heute, jahreZwischen, sortierwert, zeigeDatum } from "@/model/datum";
+import { heute, jahreZwischen, sicherVor, zeigeDatum } from "@/model/datum";
 import { kreisschluesse } from "@/model/kreise";
 import { vereinfache } from "@/model/suche";
-import type { Datum, Person, Stammbaum } from "@/model/typen";
+import type { Person, Stammbaum } from "@/model/typen";
 import { fehlendeElternteile, vornamen } from "@/model/zusammengehoerig";
 
 export interface Fund {
@@ -22,29 +22,6 @@ export interface Fund {
 
 const JUENGSTE_ELTERN = 12;
 const AELTESTE_ELTERN = 60;
-
-/** Frühester und spätester denkbarer Tag; „um“ mit fünf Jahren Spielraum. */
-function grenzen(datum: Datum | undefined): [number, number] | undefined {
-  if (!datum?.von) return undefined;
-  const { von, bis = von } = datum;
-  const [frueh, spaet] = [sortierwert(von), sortierwert({ j: bis.j, m: bis.m ?? 12, t: bis.t ?? 31 })];
-  switch (datum.art) {
-    case "um":
-      return [frueh - 50000, spaet + 50000];
-    case "vor":
-      return [-Infinity, spaet];
-    case "nach":
-      return [frueh, Infinity];
-    default:
-      return [frueh, spaet];
-  }
-}
-
-/** Nur wenn es auch bei unscharfen Daten sicher ist. */
-function sicherVor(a: Datum | undefined, b: Datum | undefined): boolean {
-  const [x, y] = [grenzen(a), grenzen(b)];
-  return !!x && !!y && x[1] < y[0];
-}
 
 /** Unstimmige und fehlende Angaben, die schwerwiegenden Gruppen zuerst. */
 export function findeLuecken(baum: Stammbaum, stichtag = heute()): Fund[] {

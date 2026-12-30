@@ -46,11 +46,11 @@ export function Schaubildkopf({ person, art, titel, zahl }: Props) {
   if (schmal) {
     return (
       <div data-baumleiste="" className="grid gap-2">
-        <div className="flex items-center gap-2 print:hidden">
+        <div className="flex items-center gap-2 gross:flex-wrap print:hidden">
           <Schaubildwahl art={art} onWahl={(a) => void navigiere(schaubildadresse(person.id, a), { replace: true })} />
           <Ansichtsmenue>{menue}</Ansichtsmenue>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 gross:flex-wrap">
           <Titel person={person} vor={titel} className="basis-[8.5rem]" />
           <Button variant="outline" className="border-input bg-card px-3 has-[>svg]:px-3" onClick={() => setzeSucht(true)}><UserRound aria-hidden="true" />Andere Person</Button>
         </div>
@@ -97,8 +97,8 @@ function Schaubildwahl({ art, onWahl, className }: { art: Art; onWahl: (art: Art
   const { name, Symbol } = SCHAUBILDER.find((a) => a.art === art)!;
   return (
     <>
-      <Button variant="outline" className={cn("min-w-0 flex-1 justify-start border-input bg-card px-3 font-semibold", className)} aria-label={`Schaubild wählen: ${name}`} aria-haspopup="dialog" onClick={() => setzeOffen(true)}>
-        <Symbol aria-hidden="true" className="text-primary" />
+      <Button variant="outline" className={cn("min-w-0 flex-1 gross:max-sm:min-w-max justify-start border-input bg-card px-3 gross:max-sm:has-[>svg]:px-2 font-semibold", className)} aria-label={`Schaubild wählen: ${name}`} aria-haspopup="dialog" onClick={() => setzeOffen(true)}>
+        <Symbol aria-hidden="true" className="text-primary gross:max-sm:hidden" />
         <span className="truncate">{name}</span>
         <ChevronDown aria-hidden="true" className="ml-auto" />
       </Button>

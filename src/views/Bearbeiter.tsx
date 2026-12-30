@@ -89,7 +89,7 @@ function Verwaltung({ zugang }: { zugang: DriveZugang["bearbeiter"] }) {
         <form onSubmit={ladeEin} noValidate>
           <Label htmlFor={`${id}-email`} className="text-base">E-Mail-Adresse des Google-Kontos</Label>
           <div className="mt-1.5 flex flex-wrap gap-2">
-            <Input id={`${id}-email`} type="email" autoComplete="off" className="min-w-56 flex-1" value={email} onChange={(e) => setzeEmail(e.target.value)} />
+            <Input id={`${id}-email`} type="email" autoComplete="off" className="min-w-[min(14rem,100%)] flex-1" value={email} onChange={(e) => setzeEmail(e.target.value)} />
             <Button type="submit" disabled={wartet}><Send aria-hidden="true" />{wartet ? "Bitte warten …" : "Einladen"}</Button>
           </div>
         </form>

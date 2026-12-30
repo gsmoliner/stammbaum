@@ -30,7 +30,7 @@ export function Zeitleiste() {
     <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-8 lg:py-10 flach:py-4 kompakt:py-5">
       <div className="flex flex-wrap items-center gap-4">
         <Bildnis person={person} groesse="mittel" />
-        <h1 className="min-w-48 flex-1 text-3xl font-semibold sm:text-4xl">Zeitleiste von {kurzName(person)}</h1>
+        <h1 className="min-w-[min(12rem,100%)] flex-1 text-3xl font-semibold sm:text-4xl">Zeitleiste von {kurzName(person)}</h1>
         <Personenwahl ohne={[id]} onWahl={(p) => void navigiere(`/zeitleiste/${p.id}`)} />
       </div>
       <div className="mt-4 flex flex-wrap gap-x-8 print:hidden">

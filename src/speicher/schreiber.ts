@@ -39,6 +39,29 @@ export class Schreiber {
     void this.arbeite();
   }
 
+  /** Alles Eigene liegt in der Ablage, und es wartet keine Entscheidung. */
+  get ruhig(): boolean {
+    return !this.konflikt && !this.laeuft && !this.wartend;
+  }
+
+  get imKonflikt(): boolean {
+    return this.konflikt;
+  }
+
+  /** Fassung der Ablage, soweit hier bekannt. */
+  get fassung(): string | undefined {
+    return this.version;
+  }
+
+  /** Was inzwischen in der Ablage steht, ist hier übernommen; von dort geht es weiter. */
+  setzeFort(version: string) {
+    clearTimeout(this.uhr);
+    this.wartend = undefined;
+    this.konflikt = false;
+    this.version = version;
+    this.melde("gespeichert");
+  }
+
   /** Wird nicht mehr gebraucht; ein laufendes Speichern geht noch zu Ende. */
   beende() {
     clearTimeout(this.uhr);

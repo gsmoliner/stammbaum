@@ -26,7 +26,7 @@ export function PersonenZuordnung({ personIds, onPersonIds, entfernen, auswahl, 
       <ul className="mt-1 divide-y">
         {personIds.flatMap((id) => baum.personen[id] ?? []).map((p) => (
           <li key={p.id} className="flex flex-wrap items-center gap-1 py-1.5">
-            <span className="min-w-40 flex-1">{kurzName(p)}</span>
+            <span className="min-w-[min(10rem,100%)] flex-1">{kurzName(p)}</span>
             {zusatz?.(p)}
             <Button type="button" variant="ghost" size="icon" aria-label={`${kurzName(p)} ${entfernen}`} onClick={() => onPersonIds(personIds.filter((x) => x !== p.id))}><X /></Button>
           </li>

@@ -103,7 +103,7 @@ function Formular({ familie, thema, onZu, onGeschieden, onKind }: { familie: Fam
     const name = kurzName(person);
     return (
       <li key={person.id} className="flex flex-wrap items-center gap-1 py-1.5">
-        <div className={cn("min-w-40 flex-1", weg && "line-through")}>
+        <div className={cn("min-w-[min(10rem,100%)] flex-1", weg && "line-through")}>
           <PersonenAngaben person={person} zusatz={weg ? "wird gelöst" : undefined} />
         </div>
         {stelle !== undefined ? (
@@ -137,7 +137,7 @@ function Formular({ familie, thema, onZu, onGeschieden, onKind }: { familie: Fam
               <h3 id={`${id}-kinder`} className="font-serif text-lg font-semibold">Kinder</h3>
               <ul className="divide-y">{[...kinder, ...zweitkinder].map((k) => (
                 <li key={k.id} className="flex flex-wrap items-center gap-1 py-1.5">
-                  <div className="min-w-40 flex-1"><PersonenAngaben person={k} /></div>
+                  <div className="min-w-[min(10rem,100%)] flex-1"><PersonenAngaben person={k} /></div>
                   <ElternAendern name={kurzName(k)} onKlick={() => onKind(k.id)} />
                 </li>
               ))}</ul>

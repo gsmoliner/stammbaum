@@ -1690,3 +1690,34 @@ test("Familie in Zahlen: „Anpassen“ blendet Abschnitte aus, das Gerät merkt
   await dialog.getByRole("button", { name: "Fertig" }).click();
   await expect(ueberschrift("Häufigste Nachnamen")).toBeVisible();
 });
+
+test("Schrift „Sehr groß“: keine Seite ist breiter als der Schirm, Felder bleiben breit genug", async ({ page, isMobile }) => {
+  await page.setViewportSize(isMobile ? { width: 360, height: 740 } : { width: 1366, height: 768 });
+  await page.addInitScript(() => localStorage.setItem("anzeige", JSON.stringify({ groesse: "sehrgross", fassung: 2 })));
+  await page.goto("./");
+  await expect(page.locator("html")).toHaveAttribute("data-groesse", "sehrgross");
+  for (const seite of ["", "mehr", "person/p_friedrich", "geburtstage", "luecken", "verlauf", "anzeige", "faecher", "einstellungen", "poster", "person/p_friedrich/bearbeiten?abschnitt=leben"]) {
+    await page.goto(`./#/${seite}`);
+    await expect(page.getByRole("main").getByRole("heading").first()).toBeAttached();
+    const zuBreit = () => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.querySelector("main")!.scrollWidth) - document.documentElement.clientWidth);
+    await expect.poll(zuBreit, seite).toBeLessThanOrEqual(1);
+  }
+  const datum = page.getByRole("group", { name: "Geburt" }).getByLabel("Datum");
+  const [breite, rem] = [(await datum.boundingBox())!.width, await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize))];
+  expect(breite / rem).toBeGreaterThan(9);
+});
+
+test("Tod vor der Geburt: ein Hinweis am Feld, gespeichert wird trotzdem", async ({ page }) => {
+  await page.goto("./#/person/p_friedrich/bearbeiten?abschnitt=leben");
+  const feld = page.getByRole("group", { name: "Tod", exact: true }).getByLabel("Datum");
+  if (!(await feld.count())) await page.getByRole("button", { name: "Tod", exact: true }).click();
+  await feld.fill("1930");
+  const hinweis = page.getByText("Das liegt vor der Geburt (12. Mai 1938). Stimmt das?");
+  await expect(hinweis).toBeVisible();
+  await feld.fill("1990");
+  await expect(hinweis).toHaveCount(0);
+  await feld.fill("1930");
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Friedrich Muster/ })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("1930");
+});

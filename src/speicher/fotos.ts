@@ -38,6 +38,16 @@ export class Fotos {
     return this.geoeffnet;
   }
 
+  /** Holt, was ein anderes Fenster inzwischen abgelegt oder schon nach Google Drive gebracht hat. */
+  async schauNach(): Promise<void> {
+    const neu = (await this.lager.alle()).flatMap((e) => {
+      const da = this.eintraege.get(e.id);
+      if (!da) return [e];
+      return (da.offen || da.original) && !e.offen && !e.original ? [{ ...e, klein: da.klein }] : [];
+    });
+    if (neu.length) this.setze(neu);
+  }
+
   readonly beobachte = (ruf: () => void) => {
     this.zuhoerer.add(ruf);
     return () => void this.zuhoerer.delete(ruf);

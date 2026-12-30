@@ -454,7 +454,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
                   )}
                 </div>
                 <div className="grid content-start gap-3">
-                  <VerstorbenFelder {...tod} onWert={setzeTod} className="sm:pt-7" />
+                  <VerstorbenFelder {...tod} geburt={geburt} onWert={setzeTod} className="sm:pt-7" />
                   {mitOrt && tod.verstorben && ortsfeld("tod", "Sterbeort")}
                 </div>
               </div>

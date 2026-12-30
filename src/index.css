@@ -21,6 +21,18 @@
   }
 }
 
+/*
+ * „Groß“ und „Sehr groß“: Die Grenzen für Handy und PC zählen Bildpunkte, die Schrift wächst aber. Darum bricht dort um,
+ * was sonst in einer Zeile stünde, statt über den Rand zu ragen.
+ */
+@custom-variant gross {
+  @media screen {
+    &:where([data-groesse="gross"] *, [data-groesse="sehrgross"] *) {
+      @slot;
+    }
+  }
+}
+
 /* Mit Maus bedient, auch am Laptop mit Touchscreen (src/lib/anzeige.ts). Dort genügen kleinere Klickflächen. */
 @custom-variant maus (&:where([data-maus] *));
 
@@ -639,6 +651,52 @@
   ::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Felder beim Bearbeiten: Bei großer Schrift zählt, wie viel Platz wirklich da ist. Wird es zu schmal, stehen sie untereinander.
+ * Außerhalb der Ebenen von Tailwind, damit es vor den Spalten je Schirmbreite gilt.
+ */
+.feldrahmen {
+  container: feldrahmen / inline-size;
+}
+@media screen {
+  @container feldrahmen (width < 32rem) {
+    :is([data-groesse="gross"], [data-groesse="sehrgross"]) .felder {
+      grid-template-columns: minmax(0, 1fr);
+      & > * {
+        grid-column: auto;
+      }
+    }
+  }
+  @container feldrahmen (32rem <= width < 46rem) {
+    :is([data-groesse="gross"], [data-groesse="sehrgross"]) .felder {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+
+/*
+ * Am Handy: Lange Wörter wie „Geburtstagskalender“ brechen notfalls um, und Überschriften wachsen nur so weit, wie der
+ * Schirm es zulässt. Sonst schöbe ein einziges Wort die ganze Seite über den Rand.
+ */
+@media screen and (width < 40rem) {
+  :is([data-groesse="gross"], [data-groesse="sehrgross"]) main {
+    overflow-wrap: anywhere;
+    & h1 {
+      font-size: min(1.875rem, 8.5vw);
+    }
+    & h2 {
+      font-size: min(1.5rem, 7.5vw);
+    }
+    & .grid > * {
+      min-width: 0;
+    }
+    /* Knöpfe brechen zwischen Wörtern um, nicht mitten in „Abbrechen“. */
+    & button {
+      overflow-wrap: break-word;
+    }
   }
 }
 

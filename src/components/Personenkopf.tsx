@@ -37,7 +37,7 @@ export function Personenkopf({ person }: { person: Person }) {
           <div className="@min-[38rem]:row-span-2">
             {!gast && !person.medienIds.length ? <Bildnisknopf person={person} /> : <Bildnis person={person} groesse="kopf" />}
           </div>
-          <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-4">
+          <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-4 gross:max-sm:col-span-2">
             <div className="min-w-0 @min-[38rem]:flex-1 @min-[38rem]:basis-64 flach:flex flach:flex-wrap flach:items-center flach:gap-x-4 flach:gap-y-1">
               <Name person={person} />
               <div className="mt-1 flach:mt-0 flex flex-wrap items-center gap-x-4 gap-y-2 empty:hidden">
@@ -143,7 +143,7 @@ function Schild({ text, ziel, className }: { text: string; ziel?: string; classN
 function Knoepfe({ person, className }: { person: Person; className?: string }) {
   const { gast } = useStand();
   return (
-    <div data-kopfknoepfe className={cn("flex gap-2 print:hidden", className)}>
+    <div data-kopfknoepfe className={cn("flex gap-2 gross:flex-wrap print:hidden", className)}>
       {!gast && (
         <Button asChild>
           <Link to={`/person/${person.id}/bearbeiten`}><Pencil aria-hidden="true" />Bearbeiten</Link>

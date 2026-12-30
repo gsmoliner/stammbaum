@@ -202,7 +202,7 @@ function Abschnitt({ person, erste, einzige, wert, onWert, bilder, onBilder }: A
       <div className="grid gap-4 sm:grid-cols-2">
         {person.felder.filter((f) => f !== "geschichte").map((feld) =>
           feld.endsWith("datum") ? (
-            <DatumFeld key={feld} beschriftung={FELDER[feld]} wert={wert.felder[feld] ?? ""} onWert={(w) => setze(feld, w)} />
+            <DatumFeld key={feld} beschriftung={FELDER[feld]} {...(feld === "sterbedatum" ? { geburt: wert.felder.geburtsdatum } : { tod: wert.felder.sterbedatum })} wert={wert.felder[feld] ?? ""} onWert={(w) => setze(feld, w)} />
           ) : (
             <Textfeld key={feld} beschriftung={FELDER[feld]} hinweis={HINWEISE[feld]} wert={wert.felder[feld] ?? ""} onWert={(w) => setze(feld, w)} />
           ),

@@ -471,10 +471,13 @@ function PersonFormular({ person }: { person: Person }) {
       <ArrowRight aria-hidden="true" />
     </Button>
   );
+  const datumsText = (art: EreignisArt) => form.ereignisse.find((e) => e.art === art)?.datumText;
   const ereignisfelder = (e: Zeile) => zurueckholen("ereignisse", e.id) ?? (
     <EreignisFelder
       key={e.id}
       zeile={e}
+      geburt={e.art === "tod" || e.art === "begraebnis" ? datumsText("geburt") : undefined}
+      tod={e.art === "geburt" ? datumsText("tod") : undefined}
       orteId={`${id}-orte`}
       fokus={e.id === neuesEreignis}
       onAendern={(felder) => setzeEreignis(e.id, felder)}
@@ -518,7 +521,7 @@ function PersonFormular({ person }: { person: Person }) {
               {(anfang.person.vorname || anfang.person.nachname) && <Button type="button" variant="outline" className="border-input bg-card" onClick={holeNamenZurueck}>Namen wiederherstellen</Button>}
             </div>
           )}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3">
+          <div className="felder grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3">
             {text("vorname", "Vorname")}
             {text("nachname", "Nachname")}
             <GeschlechtWahl wert={form.person.geschlecht} onWert={(g) => setze("geschlecht", g)} />
@@ -613,9 +616,9 @@ function PersonFormular({ person }: { person: Person }) {
 
         <Teil wert="beruf" aktiv={abschnitt} kopf={kopf}>
           <div>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3">
+            <div className="felder grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3">
               {text("beruf", "Beruf")}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="felder grid grid-cols-2 gap-4">
                 {text("berufVon", "Beruf von")}
                 {text("berufBis", "Beruf bis")}
               </div>
@@ -641,7 +644,7 @@ function PersonFormular({ person }: { person: Person }) {
               Links zu Seiten im Kirchenbuch, etwa bei Matricula: für Taufe, Hochzeit oder Tod. Bei Verstorbenen sehen auch Gäste den Link und die Bezeichnung.
             </p>
             {mitEntfernten("kirchenbuch").map((k, i) => zurueckholen("kirchenbuch", k.id) ?? (
-              <fieldset key={k.id} className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3 lg:pt-3">
+              <fieldset key={k.id} className="felder grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3 lg:pt-3">
                 <legend className="sr-only">Kirchenbuch {i + 1}</legend>
                 <Feld id={`${id}-${k.id}-link`} beschriftung="Link" className="sm:col-span-2">
                   <Input id={`${id}-${k.id}-link`} type="url" inputMode="url" value={k.link} onChange={(e) => setzeKirchenbuch(k.id, { link: e.target.value })} autoComplete="off" />
@@ -887,7 +890,7 @@ function Teil({ wert, aktiv, kopf, sofort, children }: TeilProps) {
   if (wert !== aktiv) return null;
   const titel = TEILE.find(([w]) => w === wert)![1];
   return (
-    <section aria-label={titel} className="min-w-0 rounded-xl border bg-card p-5 shadow-sm flach:px-4 flach:py-3">
+    <section aria-label={titel} className="feldrahmen min-w-0 rounded-xl border bg-card p-5 shadow-sm flach:px-4 flach:py-3 gross:max-sm:p-4">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 flach:mb-2">
         <h2 ref={kopf} tabIndex={-1} className="text-xl font-semibold outline-none lg:text-lg">{titel}</h2>
         {sofort && <p className="text-muted-foreground">Wird sofort gespeichert</p>}
@@ -950,7 +953,7 @@ function Namensfelder({ nummer, zeile, person, partner, mitWem, neu, onAendern, 
     : gewaehlt && !gewaehlt.heirat?.datum && zeile.datumText.trim() ? "Das Datum kommt auch zur Hochzeit."
     : undefined;
   return (
-    <fieldset className="grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3 lg:pt-3">
+    <fieldset className="felder grid min-w-0 gap-4 border-t pt-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3 lg:pt-3">
       <legend className="sr-only">Namensänderung {nummer}</legend>
       <Feld id={`${id}-name`} beschriftung="Neuer Nachname">
         <Input id={`${id}-name`} value={zeile.name} onChange={(e) => onAendern({ name: e.target.value })} autoComplete="off" />
@@ -1003,6 +1006,9 @@ const SELTENE_NAMEN: Record<Selten, string> = {
 
 interface EreignisProps {
   zeile: Zeile;
+  /** Zum Vergleich beim Datum, siehe `DatumFeld`. */
+  geburt?: string;
+  tod?: string;
   orteId: string;
   /** Eben hinzugefügt: gleich hineinschreiben. */
   fokus: boolean;
@@ -1010,7 +1016,7 @@ interface EreignisProps {
   onEntfernen?: () => void;
 }
 
-function EreignisFelder({ zeile, orteId, fokus, onAendern, onEntfernen }: EreignisProps) {
+function EreignisFelder({ zeile, geburt, tod, orteId, fokus, onAendern, onEntfernen }: EreignisProps) {
   const id = useId();
   const selten = SELTENE[zeile.art] ?? [];
   const [mehr, setzeMehr] = useState(() => selten.some((s) => zeile[s]));
@@ -1032,11 +1038,11 @@ function EreignisFelder({ zeile, orteId, fokus, onAendern, onEntfernen }: Ereign
     </Feld>
   );
   return (
-    <fieldset ref={rahmen} className="grid min-w-0 gap-4 border-t pt-4 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-2 lg:pt-3">
+    <fieldset ref={rahmen} className="felder grid min-w-0 gap-4 border-t pt-4 first-of-type:border-t-0 first-of-type:pt-0 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-2 lg:pt-3">
       <legend className="float-left mb-1 font-serif text-lg font-semibold sm:col-span-full">{name}</legend>
       {onEntfernen && !FESTE.includes(zeile.art) && (
-        <div className="flex items-end gap-2 sm:col-span-2 xl:self-start">
-          <div className="grid flex-1 gap-1.5">
+        <div className="flex items-end gap-2 sm:col-span-2 xl:self-start gross:flex-wrap">
+          <div className="grid flex-1 gap-1.5 gross:min-w-40">
             <Label htmlFor={`${id}-art`}>Art</Label>
             <NativeSelect id={`${id}-art`} value={zeile.art} onChange={(e) => onAendern({ art: e.target.value as EreignisArt })}>
               {WEITERE.map((art) => <NativeSelectOption key={art} value={art}>{EREIGNIS_NAMEN[art]}</NativeSelectOption>)}
@@ -1045,7 +1051,7 @@ function EreignisFelder({ zeile, orteId, fokus, onAendern, onEntfernen }: Ereign
           <Button type="button" variant="ghost" onClick={onEntfernen}><X aria-hidden="true" />Entfernen</Button>
         </div>
       )}
-      <DatumFeld beschriftung="Datum" wert={zeile.datumText} onWert={(datumText) => onAendern({ datumText })} />
+      <DatumFeld beschriftung="Datum" geburt={geburt} tod={tod} wert={zeile.datumText} onWert={(datumText) => onAendern({ datumText })} />
       {feld("ort", "Ort", orteId)}
       {zeile.art === "taufe" && feld("paten", "Paten")}
       {zeile.art === "tod" && feld("ursache", "Todesursache")}

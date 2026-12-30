@@ -191,6 +191,8 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
     );
   }
 
+  /** Eben Geschriebenes geht vor dem, was schon im Stammbaum steht. */
+  const daneben = (f: Feld) => angaben.felder[f]?.trim() || bisher(person, f);
   const feld = (f: Feld) => {
     if (f === "geburtsname" && person.geschlecht === "m") return null;
     const jetzt = bisher(person, f);
@@ -215,7 +217,7 @@ function Bogen({ person, schlitz }: { person: Person; schlitz: Schlitz }) {
     if (f.endsWith("datum")) {
       return (
         <div key={f}>
-          <DatumFeld beschriftung={FELDER[f]} wert={wert} onWert={setze} />
+          <DatumFeld beschriftung={FELDER[f]} {...(f === "sterbedatum" ? { geburt: daneben("geburtsdatum") } : { tod: daneben("sterbedatum") })} wert={wert} onWert={setze} />
           {jetzt && <p className="text-muted-foreground">Jetzt steht da: {jetzt}</p>}
         </div>
       );

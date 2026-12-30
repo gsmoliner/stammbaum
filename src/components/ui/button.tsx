@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-base font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-base font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 gross:max-w-full aria-invalid:border-destructive aria-invalid:ring-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
@@ -21,8 +21,9 @@ const buttonVariants = cva(
       },
       size: {
         // Mindestens 44 px hoch (1rem = 18 px), damit jeder Knopf gut zu treffen ist; `dicht` nur mit der Maus, siehe index.css.
-        default: "h-11 px-5 has-[>svg]:px-4 dicht:h-9",
-        lg: "h-13 px-7 text-lg has-[>svg]:px-5 dicht:h-10 dicht:px-5 dicht:text-base",
+        // Bei großer Schrift dürfen sie zweizeilig werden.
+        default: "h-11 px-5 has-[>svg]:px-4 dicht:h-9 gross:h-auto gross:min-h-11 gross:shrink gross:py-1 gross:leading-tight gross:whitespace-normal",
+        lg: "h-13 px-7 text-lg has-[>svg]:px-5 dicht:h-10 dicht:px-5 dicht:text-base gross:h-auto gross:min-h-13 gross:shrink gross:py-1.5 gross:leading-tight gross:whitespace-normal gross:max-sm:px-4",
         icon: "size-11 dicht:size-9",
       },
     },

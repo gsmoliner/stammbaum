@@ -25,7 +25,7 @@ const NEUER_VERSUCH = 30_000;
 const NACHSEHEN = 10 * 60_000;
 
 /** Ein geöffnetes Formular hält eine Kopie der Person; ein Austausch darunter ginge beim Speichern verloren. */
-const keinFormularOffen = () => !window.location.hash.endsWith("/bearbeiten");
+export const keinFormularOffen = () => !/\/bearbeiten(\?|$)/.test(window.location.hash);
 
 /** Verbindet nur, wenn das ohne Zutun des Nutzers geht. */
 async function verbindeStill(abgleich: Abgleich) {

@@ -7,7 +7,10 @@ import { namenstext } from "@/model/namen";
 import type { Basis, Besitzer, Datum, Frage, Dokument, Elternart, Ereignis, EreignisArt, Familie, Hof, Kirchenbucheintrag, Medium, Namensaenderung, PapierkorbEintrag, Person, Stammbaum, VerlaufEintrag } from "@/model/typen";
 import { besitzertext, FELDER, gleich, NUR_NAME, protokolliere, VERWALTUNG } from "@/model/verlauf";
 
-/** Hier und in Google Drive verschieden geändert. */
+const ZWEI_GERAETE = "Änderungen von zwei Geräten zusammengeführt";
+export const ZWEI_FENSTER = "Änderungen aus zwei Fenstern zusammengeführt";
+
+/** Hier und in Google Drive oder in einem anderen Fenster verschieden geändert. */
 export interface Streitfall {
   schluessel: string;
   /** Um wen es geht. */
@@ -44,11 +47,12 @@ const NAMEN: Record<string, string> = {
 const DETAILS = 12;
 
 /**
- * Führt zusammen, was seit dem gemeinsamen Stand `basis` hier und in Google Drive („dort“) geändert wurde. Verschiedene
+ * Führt zusammen, was seit dem gemeinsamen Stand `basis` hier und „dort“ (in Google Drive oder in einem anderen Fenster;
+ * `text` nennt es im Verlauf) geändert wurde. Verschiedene
  * Angaben kommen beide hinein, auch bei derselben Person. Haben beide dieselbe Angabe geändert, wird nichts still
  * verworfen: Der Fall steht in `streit`, bis `wahl` ihn beantwortet.
  */
-export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbaum, wer: Urheber, wahl: Wahl = {}): { baum: Stammbaum; streit: Streitfall[] } {
+export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbaum, wer: Urheber, wahl: Wahl = {}, text = ZWEI_GERAETE): { baum: Stammbaum; streit: Streitfall[] } {
   const streit: Streitfall[] = [];
 
   /** Eine Angabe: Nur einer hat sie geändert, oder der Nutzer entscheidet. */
@@ -209,15 +213,15 @@ export function fuehreZusammen(basis: Stammbaum, hier: Stammbaum, dort: Stammbau
   const fragen = mischeFragen(basis.fragen, hier.fragen, dort.fragen);
   if (fragen.length) baum.fragen = fragen;
   else delete baum.fragen;
-  return { baum: vermerke(baum, hier, dort, wer), streit };
+  return { baum: vermerke(baum, hier, dort, wer, text), streit };
 }
 
 /** Ein Eintrag für alles von hier: Die einzelnen Rückwege gälten nur für den Stand ohne die Änderungen von dort. */
-function vermerke(baum: Stammbaum, hier: Stammbaum, dort: Stammbaum, wer: Urheber): Stammbaum {
+function vermerke(baum: Stammbaum, hier: Stammbaum, dort: Stammbaum, wer: Urheber, text: string): Stammbaum {
   const schluessel = (v: VerlaufEintrag) => `${v.zeit}/${v.von}/${v.text}`;
   const bekannt = new Set(dort.verlauf.map(schluessel));
   const texte = [...new Set(hier.verlauf.filter((v) => !bekannt.has(schluessel(v))).map((v) => v.text))].slice(0, DETAILS);
-  const mit = protokolliere(dort, baum, wer, "Änderungen von zwei Geräten zusammengeführt");
+  const mit = protokolliere(dort, baum, wer, text);
   if (mit.verlauf === dort.verlauf || !texte.length) return mit;
   return { ...mit, verlauf: [...mit.verlauf.slice(0, -1), { ...mit.verlauf.at(-1)!, details: texte }] };
 }

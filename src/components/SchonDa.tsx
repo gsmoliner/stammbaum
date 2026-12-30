@@ -23,7 +23,7 @@ export function SchonDa({ personen, waehlbar, onWahl, sonst, titel }: Props) {
       <ul>
         {personen.map((p) => (
           <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1">
-            <div className="min-w-40 flex-1"><PersonenAngaben person={p} /></div>
+            <div className="min-w-[min(10rem,100%)] flex-1"><PersonenAngaben person={p} /></div>
             {waehlbar.some((a) => a.id === p.id) && <Button type="button" variant="outline" className="border-input bg-card" data-knopf="Diese Person nehmen" aria-label={`Diese nehmen: ${kurzName(p)}`} onClick={() => onWahl(p)}>Diese nehmen</Button>}
           </li>
         ))}

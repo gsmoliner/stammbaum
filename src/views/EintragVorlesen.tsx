@@ -447,7 +447,7 @@ function Antwort({ person, auftrag, lesen }: { person: Person; auftrag: Leseauft
               );
               return (
                 <li key={p.id} aria-label={p.titel} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
-                  <div className="min-w-60 flex-1 leading-snug">
+                  <div className="min-w-[min(15rem,100%)] flex-1 leading-snug">
                     {stelle === undefined ? angabe : (
                       <button type="button" aria-pressed={auswahl === stelle} onClick={() => waehle(stelle)} className={cn(FELDZEILE, "-mx-2 w-[calc(100%+1rem)]", auswahl === stelle && "bg-accent")}>
                         <Feldnummer stelle={stelle} art={felder[stelle]!.art} />

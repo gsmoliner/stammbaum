@@ -59,7 +59,7 @@ export function BriefkastenCode({ onCode, text }: { onCode: (code: string) => Pr
         Den Code hat, wer die App für dich betreut. Es ist nicht das Passwort vom Familien-Link.
       </p>
       <div className="mt-1.5 flex flex-wrap gap-2">
-        <Input id={id} type={zeigen ? "text" : "password"} aria-describedby={`${id}-hinweis`} className="min-w-56 flex-1" value={code} onChange={(e) => setzeCode(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} />
+        <Input id={id} type={zeigen ? "text" : "password"} aria-describedby={`${id}-hinweis`} className="min-w-[min(14rem,100%)] flex-1" value={code} onChange={(e) => setzeCode(e.target.value)} autoComplete="off" autoCapitalize="off" spellCheck={false} />
         <Button type="button" variant="outline" size="icon" aria-label="Code anzeigen" aria-pressed={zeigen} onClick={() => setzeZeigen(!zeigen)}>
           {zeigen ? <EyeOff /> : <Eye />}
         </Button>

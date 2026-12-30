@@ -393,3 +393,27 @@ test("„Anmeldung abgebrochen“ verschwindet von selbst, anderes bleibt stehen
     expect(abgleich.jetzt.fehler).toBe(fluechtig ? undefined : "Hinweis");
   }
 });
+
+test("ein anderes Fenster hat schon hochgeladen: dieses übernimmt den Stand, ohne noch einmal zu schreiben", async () => {
+  const b = browser(fassung("a"));
+  await b.abgleich.verbinde();
+  await warte();
+  const fern = ferne.schreibe(fassung("anderes Fenster"));
+  b.abgleich.nimmLokal({ baum: fassung("anderes Fenster"), version: "l9" }, { ...ferne.gemerkt!, fern, lokal: "l9" });
+  await warte();
+  expect(ferne.nummer).toBe(2);
+  expect(b.abgleich.jetzt).toMatchObject({ stand: "gespeichert", offen: false });
+  b.nummer = 9;
+  b.aendere(fassung("weiter"));
+  await warte();
+  expect(titel(ferne.inhalt)).toBe("weiter");
+});
+
+test("ein anderes Fenster hat nur im Browser gespeichert: dieses lädt den Stand hoch", async () => {
+  const b = browser(fassung("a"));
+  await b.abgleich.verbinde();
+  await warte();
+  b.abgleich.nimmLokal({ baum: fassung("anderes Fenster"), version: "l9" }, ferne.gemerkt);
+  await warte();
+  expect(titel(ferne.inhalt)).toBe("anderes Fenster");
+});

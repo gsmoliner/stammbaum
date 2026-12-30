@@ -43,7 +43,7 @@ export function NochJemandFelder({ name, du, siehtStammbaum, zeilen, onZeilen }:
             <Textfeld beschriftung="Vorname" wert={z.vorname} onWert={(vorname) => setze(nr, { vorname })} />
             <Textfeld beschriftung="Nachname" wert={z.nachname} onWert={(nachname) => setze(nr, { nachname })} />
             <DatumFeld beschriftung="Geburtsdatum" wert={z.geburt} onWert={(geburt) => setze(nr, { geburt })} />
-            <VerstorbenFelder verstorben={!!z.verstorben} tod={z.tod} onWert={({ verstorben, tod }) => setze(nr, { tod, verstorben: verstorben || undefined })} className="sm:pt-7" />
+            <VerstorbenFelder verstorben={!!z.verstorben} tod={z.tod} geburt={z.geburt} onWert={({ verstorben, tod }) => setze(nr, { tod, verstorben: verstorben || undefined })} className="sm:pt-7" />
             <Textfeld beschriftung="Woher weißt du das?" hinweis="Zum Beispiel: von Oma erzählt, Taufbuch, Sterbebild" wert={z.quelle} onWert={(quelle) => setze(nr, { quelle })} className="sm:col-span-2" />
             {art === "kind" && (
               <Label htmlFor={`${id}-${nr}-andere`} className="min-h-11 items-center gap-3 text-base leading-snug font-normal sm:col-span-2">

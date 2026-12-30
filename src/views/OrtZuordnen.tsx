@@ -114,7 +114,7 @@ function Zuordnen({ ort, bekannte, onUmbenannt }: Props) {
           <form onSubmit={(e) => void suche(e)} className="grid gap-2">
             <Label htmlFor={feld} className="text-base font-semibold">Nach welchem Ort soll gesucht werden?</Label>
             <div className="flex flex-wrap gap-2">
-              <Input id={feld} value={text} onChange={(e) => setzeText(e.target.value)} className="min-w-48 flex-1" />
+              <Input id={feld} value={text} onChange={(e) => setzeText(e.target.value)} className="min-w-[min(12rem,100%)] flex-1" />
               <Button type="submit" disabled={sucht || !suchtext(text)}><Search aria-hidden="true" />{sucht ? "Sucht …" : "Suchen"}</Button>
             </div>
             <p className="leading-snug text-muted-foreground">Oft hilft der heutige Name oder die Gemeinde. Gesucht wird bei OpenStreetMap, übertragen wird nur dieser Text.</p>
