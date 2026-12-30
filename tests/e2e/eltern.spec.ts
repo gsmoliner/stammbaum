@@ -97,7 +97,7 @@ async function leiblicheMutter(page: Page, vater: string) {
   await dialog(page).getByLabel("Vorname").fill("Berta");
   await dialog(page).getByLabel("Nachname").fill("Vorbild");
   await pruefeLesbarkeit(page);
-  await bild(page, "2-weitere-mutter");
+  await bild(page, vater === "Weiß ich nicht" ? "2b-ohne-vater" : "2-weitere-mutter");
   await dialog(page).getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect(dialog(page)).toHaveCount(0);
 }
@@ -110,7 +110,10 @@ test("Leibliche Mutter neben der Stiefmutter: steht mit dem Vater im Baum, „R�
   await pruefeLesbarkeit(page);
   await bild(page, "3-personenseite");
   await page.goto("./#/baum/p_thomas");
-  await expect(page.getByText("Berta Vorbild").filter({ visible: true }).first()).toBeVisible();
+  // Am Handy ist es die Familie mit Links, am Computer der gezeichnete Baum. Der Hinweis oben nennt dieselben Namen.
+  const imBaum = page.locator("[data-person]").or(familie(page).getByRole("link"));
+  await expect(imBaum.filter({ hasText: "Berta Vorbild", visible: true }).first()).toBeVisible();
+  await expect(imBaum.filter({ hasText: "Friedrich Muster", visible: true }).first()).toBeVisible();
   await bild(page, "4-baum");
   await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).first().click();
   await page.goto("./#/person/p_thomas");
