@@ -13,7 +13,13 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
   laut Verwalter nur diese Version zurückgenommen.
 
 ## Angefangen
-Nichts.
+**Branch `claude/project-thread-7032q1`, Version 0.137.0** · Drittes Audit, vom Verwalter am 30.12. freigegeben: drei Pakete einzeln bauen, dann
+gemeinsam online stellen (der Merge nach grüner Prüfung ist damit erlaubt).
+- **A Fehler:** niemand kann sein eigener Vorfahr werden (`src/model/kreise.ts`), Zeitgrenze für die Gesichtssuche, Zoomknopf im Kirchenbuchbild,
+  „Jemand anderer“ in den Links, „Namen wiederherstellen“.
+- **B Bedienung:** „Andere Eltern wählen …“ beim Umhängen, nur eine Frage beim „+ Kind“, Auswahl im ganzen Stammbaum schneller.
+- **C Technik:** Gesichtssuche nicht mehr fest in „Ohne Internet“, `public/_headers` (Inhaltsregeln nur mitmeldend, nie `no-referrer`).
+- Nächster Schritt: siehe Commits auf dem Branch, danach alle Prüfungen.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->

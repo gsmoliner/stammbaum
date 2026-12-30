@@ -36,6 +36,8 @@ export function Lesefoto({ adresse, felder, auswahl, onAuswahl, className }: Pro
   const unten = flaechen && Math.max(...flaechen.map((f) => f[3]));
   // So nah, dass die Stelle den Rahmen gut füllt, aber mit etwas Umgebung.
   const lupe = links !== undefined && rechts !== undefined ? Math.min(2.5, Math.max(1, 750 / (rechts - links))) : gross ? 2.2 : 1;
+  // Auch ein gewähltes Feld holt das Bild heran; der Knopf führt dann ebenso zurück.
+  const vergroessert = lupe > 1;
 
   useEffect(() => {
     const r = rahmen.current;
@@ -87,7 +89,7 @@ export function Lesefoto({ adresse, felder, auswahl, onAuswahl, className }: Pro
           })}
         </div>
       </div>
-      <Button variant="outline" className="mt-2" aria-pressed={gross} onClick={() => schalte(!gross)}>{gross ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}{gross ? "Verkleinern" : "Vergrößern"}</Button>
+      <Button variant="outline" className="mt-2" aria-pressed={vergroessert} onClick={() => schalte(!vergroessert)}>{vergroessert ? <ZoomOut aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}{vergroessert ? "Verkleinern" : "Vergrößern"}</Button>
     </div>
   );
 }

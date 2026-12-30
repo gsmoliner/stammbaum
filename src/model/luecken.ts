@@ -1,6 +1,7 @@
 import { alleElternVon, alleKinderVon, ereignis, familienVon, kurzName, lebensjahre, nichtLeiblich, partnerIn } from "@/model/abfragen";
 import { doppeltePaare } from "@/model/doppeltepaare";
 import { heute, jahreZwischen, sortierwert, zeigeDatum } from "@/model/datum";
+import { kreisschluesse } from "@/model/kreise";
 import { vereinfache } from "@/model/suche";
 import type { Datum, Person, Stammbaum } from "@/model/typen";
 
@@ -47,7 +48,7 @@ export function findeLuecken(baum: Stammbaum, stichtag = heute()): Fund[] {
   const personen = Object.values(baum.personen).sort((a, b) => a.nachname.localeCompare(b.nachname, "de") || a.vorname.localeCompare(b.vorname, "de"));
   const reihenfolge = new Map<string, Fund[]>(
     [
-      "Reihenfolge der Daten", "Alter der Eltern", "Widersprüchliches Alter", "Unklare Daten", "Vielleicht doppelt", "Paar doppelt eingetragen",
+      "Eltern und Kinder vertauscht", "Reihenfolge der Daten", "Alter der Eltern", "Widersprüchliches Alter", "Unklare Daten", "Vielleicht doppelt", "Paar doppelt eingetragen",
       "Neuer Name ohne Partner", "Ohne Verbindung zur Familie", "Ohne Geburtsdatum",
     ].map((g) => [g, []]),
   );
@@ -59,6 +60,16 @@ export function findeLuecken(baum: Stammbaum, stichtag = heute()): Fund[] {
       andereId: andere?.id,
       text,
     });
+
+  for (const { kindId, elternteilId } of kreisschluesse(baum)) {
+    const [kind, elternteil] = [baum.personen[kindId]!, baum.personen[elternteilId]!];
+    melde(
+      "Eltern und Kinder vertauscht", "kreis", kind,
+      kind === elternteil ? "Steht bei sich selbst als Elternteil. Ändern lässt sich das auf der Personenseite mit „Falsch zugeordnet?“."
+        : `Hat ${kurzName(elternteil)} als Elternteil und ist zugleich selbst Vorfahr von ${kurzName(elternteil)}. Ändern lässt sich das auf der Personenseite unter den falschen Eltern mit „Falsch zugeordnet?“.`,
+      [], kind === elternteil ? undefined : elternteil,
+    );
+  }
 
   for (const p of personen) {
     const geburt = ereignis(p, "geburt")?.datum;

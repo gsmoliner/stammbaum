@@ -3,7 +3,7 @@
  * den Namen einer Person enthalten und heißt dort „anderer Knopf“. Neue Knöpfe hier ergänzen.
  */
 export const KNOEPFE: ReadonlySet<string> = new Set([
-  "Eltern ändern", "Änderung verwerfen", "Ist schon eingetragen", "Stattdessen Namen eingeben", "Jemand anderer", "Diese Person nehmen", "Datum so übernehmen", "Abschnitte", "Name", "Leben", "In Google Drive sichern", "Sichern", "Verbinden", "Versuchen",
+  "Eltern ändern", "Änderung verwerfen", "Namen wiederherstellen", "Andere Eltern wählen …", "Ist schon eingetragen", "Stattdessen Namen eingeben", "Jemand anderer", "Diese Person nehmen", "Datum so übernehmen", "Abschnitte", "Name", "Leben", "In Google Drive sichern", "Sichern", "Verbinden", "Versuchen",
   "Teilen und mitarbeiten", "Zum Familien-Link", "Anders verschicken", "Nur ansehen", "Etwas beitragen", "Neuer Mitbau-Link", "Geburtsdaten von Lebenden zeigen", "Beim Mitbauen abgelehnt", "Noch einmal vorlegen", "Vielleicht schon im Stammbaum", "Ohne Platz im Stammbaum", "Rest ablehnen", "Ablehnen", "Gelesen", "Weglegen", "Zurücknehmen",
   "Art der Elternschaft", "Scheidung", "Notiz", "Kinder ordnen", "Kinder auf- und zuklappen", "Geschwister ordnen", "Verbindung lösen", "Falsch zugeordnet?", "Als geschieden eintragen", "Steht irrtümlich hier", "Geschieden", "Nicht verheiratet", "Geschwister hinzufügen", "Stief-, Adoptiv- und Pflegeeltern zeigen", "Weiterer Vater", "Weiterer Partner", "Weiteren Partner hinzufügen", "Weitere Mutter", "Weitere Eltern lösen",
   "Abbrechen", "Abschalten", "Abschicken", "Abspielen", "abwählen", "Aktualisieren", "Alle", "Alle Änderungen zeigen",
@@ -28,7 +28,7 @@ export const KNOEPFE: ReadonlySet<string> = new Set([
   "Gemeinsam am Stammbaum", "Gemeinsam bearbeiten", "Geschichte", "Geschwister", "Google Drive",
   "Google Drive ist gerade nicht erreichbar", "Größe", "Hauptfoto", "Herunterladen",
   "Hier liegt der Ort", "Hier liegt schon ein geteilter Stammbaum", "Hier nicht mehr erinnern", "Hinzufügen",
-  "Hochzeit", "Ich stehe nicht drin oder schaue nur", "Jemand anderer oder unbekannt", "In einer Woche", "In Google Drive speichern", 
+  "Hochzeit", "Ich stehe nicht drin oder schaue nur", "In einer Woche", "In Google Drive speichern", 
   "Jemanden einladen", "Jetzt nachsehen", "Jetzt sichern", "Kamera startet …", "Karte der Orte",
   "Karte zum Setzen der Nadel", "Karte; alle Orte stehen auch in der Liste", "Kind", "Kind hinzufügen", "Kinder",
   "Lebensgeschichte", "Lebensgeschichten", "Lebenslauf", "Leer beginnen", "Leiter", "Liegt woanders", "Link abschalten",

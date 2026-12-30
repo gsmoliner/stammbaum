@@ -1,8 +1,9 @@
-import { elternVon, ereignis, familienVon, kurzName, lebensjahre, lebtVielleicht, partnerIn } from "@/model/abfragen";
+import { elternVon, ereignis, familienVon, kurzName, lebensjahre, lebtVielleicht, partnerIds, partnerIn } from "@/model/abfragen";
 import { aendereFamilie, fehlendeEltern, neueId, neuePerson, speicherePerson, verknuepfe, verknuepfeGeschwister, type Urheber } from "@/model/bearbeiten";
 import { leseDatum, sortierwert, zeigeDatum } from "@/model/datum";
 import { trageEin, type Ziel } from "@/model/ergaenzung";
 import { istKirchenbuch, mitKirchenbuch } from "@/model/kirchenbuch";
+import { ergaebeKreis } from "@/model/kreise";
 import { alleNachnamen, mitHeiratsnamen, ohneZusatz } from "@/model/namen";
 import { aehnliche, LEERE_PERSON, ROLLEN, vorschlagNochJemand, type NochJemand, type Rolle } from "@/model/nochjemand";
 import { liesLesung, UngueltigeLesung, type Lesung } from "@/model/lesung";
@@ -752,7 +753,7 @@ export function zieleVon(baum: Stammbaum, stand: Fundstand, f: Fund): Fundziele 
   const inFamilie = (z: Ziel): Ziel[] => {
     const p = baum.personen[zielperson(z.wert) ?? ""];
     if (!p || bezug.elternFamilieId) return [z];
-    return [...familienVon(baum, p).map((x) => {
+    return [...familienVon(baum, p).filter((x) => !ergaebeKreis(baum, partnerIds(x), [bezug.id])).map((x) => {
       const partner = partnerIn(baum, x, p);
       return { wert: `${z.wert}:${x.id}`, name: `${z.name}, ${partner ? `Kind mit ${kurzName(partner)}` : "bei den Kindern dort"}` };
     }), z];
