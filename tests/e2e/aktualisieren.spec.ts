@@ -94,7 +94,7 @@ test("Mit ungesicherten Änderungen wartet die App, bis Google Drive sie hat", a
   google.netz = false;
   await page.goto("./#/einstellungen");
   await page.getByLabel("Titel", { exact: true }).fill("Musters Ahnen");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await page.goto("./#/personen");
   await neueFassung(page);
   await markiere(page);
@@ -143,7 +143,7 @@ test("Aktualisieren holt den neuesten Stand und fragt, wenn etwas nicht gesicher
   google.netz = false;
   await page.goto("./#/einstellungen");
   await page.getByLabel("Titel", { exact: true }).fill("Musters Ahnen");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await page.goto("./#/einstellungen");
   await knopf.click();
   const frage = page.getByRole("alertdialog");

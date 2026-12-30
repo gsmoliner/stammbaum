@@ -50,7 +50,7 @@ test("Alle Personen: Nachname und Hof gelten zugleich, „Alle anzeigen“ hebt 
   await page.goto("./#/person/p_peter/bearbeiten");
   await oeffneAbschnitt(page, "Name");
   await page.getByLabel("Vulgoname (Hofname)").fill("Hofbauer");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Peter Muster/ })).toBeVisible();
   await page.goto("./#/personen");
   const [name, hof] = [page.getByLabel("Nachname", { exact: true }), page.getByLabel("Vulgoname (Hof)")];
@@ -86,7 +86,7 @@ test("Einstellungen: ein Link springt gleich zum richtigen Abschnitt", async ({ 
   await page.goto("./#/person/p_peter/bearbeiten");
   await oeffneAbschnitt(page, "Beruf, Hobby, Religion");
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Peter Muster/ })).toBeVisible();
   await page.goto("./#/verlauf");
   await page.getByRole("main").getByRole("link", { name: "Einstellungen", exact: true }).click();

@@ -90,7 +90,7 @@ export function Startseite() {
         <h2 id="suche" className="sr-only">Wen suchst du?</h2>
         {/* Am Handy steht das Suchfeld schon ganz oben. */}
         <div className="min-w-0 flex-1 max-lg:hidden"><PersonenSuche merken neu onWahl={(p) => void navigiere(`/person/${p.id}`)} /></div>
-        <Button variant="outline" size="lg" className="border-input bg-card max-lg:flex-1 lg:h-14.5" onClick={() => setzeNeu(true)}>
+        <Button variant="outline" size="lg" className="border-input bg-card max-lg:flex-1 lg:h-auto lg:self-stretch" onClick={() => setzeNeu(true)}>
           <UserPlus aria-hidden="true" />
           Person hinzufügen
         </Button>

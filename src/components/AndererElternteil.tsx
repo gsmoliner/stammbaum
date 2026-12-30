@@ -31,7 +31,7 @@ export function MitWemWahl({ person, baum, familien, wahl, onWahl, fehlerId }: {
 export function AndererElternteilKlappe({ offen, onAuf, children }: { offen: boolean; onAuf: () => void; children: ReactNode }) {
   if (offen) return children;
   return (
-    <Button type="button" variant="ghost" className="justify-self-start px-2 text-primary" onClick={onAuf}>
+    <Button type="button" variant="ghost" className="-ml-2 justify-self-start px-2 text-primary has-[>svg]:px-2" onClick={onAuf}>
       <Plus aria-hidden="true" />
       Anderen Elternteil angeben
     </Button>

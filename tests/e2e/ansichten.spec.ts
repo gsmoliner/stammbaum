@@ -85,7 +85,7 @@ test("Bearbeiten: Datum wird gedeutet, gespeichert und lässt sich rückgängig 
   const datum = page.getByRole("group", { name: "Geburt" }).getByLabel("Datum");
   await datum.fill("um 1961");
   await expect(page.getByText("Verstanden als „um 1961“")).toBeVisible();
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   const weg = page.getByRole("list", { name: "Lebensweg" });
   await expect(weg.getByText("um 1961", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).click();
@@ -765,12 +765,12 @@ test("Bearbeiten: Uhrzeit, Alter und Telefon", async ({ page }) => {
   await tod.getByRole("button", { name: /^Mehr Angaben/ }).click();
   await tod.getByLabel("Uhrzeit").fill("07:30");
   await tod.getByLabel("Alter, falls ein Datum fehlt").fill("83");
-  await page.getByRole("button", { name: "Weiteres Ereignis" }).click();
+  await page.getByRole("button", { name: "Wohnort", exact: true }).click();
   const wohnort = page.getByRole("group", { name: "Wohnort" });
   await wohnort.getByRole("button", { name: /^Mehr Angaben/ }).click();
   await wohnort.getByLabel("Telefon").fill("01 000 00");
   await pruefeLesbarkeit(page);
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(page.getByText("wurde 83 Jahre alt")).toBeVisible();
   await expect(page.getByText("07:30 Uhr")).toBeVisible();
   await expect(page.getByText("Telefon 01 000 00")).toBeVisible();
@@ -840,7 +840,7 @@ test("nach dem Speichern führt Zurück nicht wieder ins Formular", async ({ pag
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await oeffneAbschnitt(page, "Beruf, Hobby, Religion");
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(page.getByText("Tischler")).toBeVisible();
   await page.getByRole("button", { name: "Zurück zum Stammbaum von Friedrich Muster" }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Stammbaum von Friedrich Muster" })).toBeVisible();
@@ -1317,7 +1317,7 @@ test("Änderungen je Person mit altem und neuem Wert", async ({ page, isMobile }
   await page.goto("./#/person/p_andreas/bearbeiten");
   await oeffneAbschnitt(page, "Beruf, Hobby, Religion");
   await page.getByLabel("Beruf", { exact: true }).fill("Tischler");
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   if (!isMobile) await page.getByRole("main").getByRole("button", { name: "Mehr", exact: true }).click();
   await page.getByRole("link", { name: "Änderungen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /^Änderungen bei Andreas/ })).toBeVisible();

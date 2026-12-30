@@ -12,8 +12,9 @@ export function LetzteAenderung({ className, inLeiste }: { className?: string; i
   const { letzteAenderung, geloescht, rueckgaengig, schliesseAenderung } = useStand();
   const navigiere = useNavigate();
   return (
+    // Nach dem Löschen landet man oft mitten in einer Liste; der Weg zurück muss trotzdem zu sehen sein.
     // Leer bleibt der Bereich zum Vorlesen da, nimmt aber keinen Platz ein.
-    <div role="status" className={letzteAenderung ? className : "absolute"}>
+    <div role="status" className={letzteAenderung ? cn(className, geloescht && !inLeiste && "sticky top-(--kopfzeile) z-20") : "absolute"}>
       {letzteAenderung && (
         <div className={cn("flex items-center gap-x-1", !inLeiste && "flex-wrap")}>
           <span className={cn(inLeiste && "min-w-0 truncate")} title={inLeiste ? letzteAenderung : undefined}>{letzteAenderung}{!inLeiste && " ·"}</span>

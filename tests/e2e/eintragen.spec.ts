@@ -27,7 +27,8 @@ test("Jedes Feld beim Bearbeiten steht danach auf der Personenseite und wieder i
     if (abschnitt === "Kirchenbuch") await druecke("Link hinzufügen");
     if (abschnitt === "Leben") {
       for (const art of ["Tod", "Taufe", "Begräbnis"]) await druecke(art);
-      for (const art of ["wohnort", "firmung", "sonstiges"]) {
+      await druecke("Wohnort");
+      for (const art of ["firmung", "sonstiges"]) {
         await druecke("Weiteres Ereignis");
         // Die Neue ist die einzige mit dem Fokus.
         await page.locator("select:focus").selectOption(art);
@@ -45,7 +46,7 @@ test("Jedes Feld beim Bearbeiten steht danach auf der Personenseite und wieder i
     }
   }
   expect(eingegeben.length).toBeGreaterThan(40);
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
 
   const karte = page.getByRole("article");
   await expect(karte.getByRole("heading", { level: 1 })).toContainText("Probe");

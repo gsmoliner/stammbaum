@@ -242,7 +242,7 @@ test("Genauer aufzeichnen: Maus, Felder, Pausen, Doppelklick, Datei für die Ana
   if (!(await vorname.isVisible())) await abschnitt.click();
   await vorname.fill("Geheimerich");
   await vorname.press("Tab");
-  const fertig = page.getByRole("button", { name: "Speichern", exact: true }).filter({ visible: true }).first();
+  const fertig = page.getByRole("button", { name: "Speichern und schließen" }).filter({ visible: true }).first();
   if (!isMobile) await fertig.hover();
   await page.waitForTimeout(6000);
   // Erst die nächste Regung beendet die Pause.

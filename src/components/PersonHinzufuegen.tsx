@@ -119,7 +119,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
   const [nurBei, setzeNurBei] = useState<string>();
   const halb = nurBei ? baum.personen[nurBei] : undefined;
   /** Bei wem das Kind eingetragen wird. */
-  const elternteil = bezug?.art === "kind" ? (halb ?? (bruder ? undefined : bezug.person)) : undefined;
+  const elternteil = bezug?.art === "kind" ? (halb ?? (bruder ? undefined : (baum.personen[bezug.person.id] ?? bezug.person))) : undefined;
   const familien = elternteil ? familienVon(baum, elternteil).filter((f) => !halb || f.id !== bruder?.elternFamilieId) : [];
   const [mitWahl, setzeMit] = useState(() => anfangswert(familien, bezug?.geschwister ? undefined : bezug?.familieId));
   // Weitere Kinder kommen zu denselben Eltern wie das eben eingetragene.
@@ -292,7 +292,8 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
               <AndererElternteil person={elternteil} wert={mit} onWert={setzeMit} />
             </AndererElternteilKlappe>
           )}
-          {fragtMitWem && (
+          {/* Nach „Noch ein Kind“ gibt es ohne eingetragenen Partner nichts zu fragen. */}
+          {fragtMitWem && !(zuletzt && familien.length === 1 && !partnerIn(baum, familien[0]!, elternteil)) && (
             <div className="grid min-w-0 gap-2">
               <MitWemWahl
                 person={elternteil} baum={baum} familien={familien} wahl={mit.wahl}
@@ -390,7 +391,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
                 <div className="grid content-start gap-3">
                   <DatumFeld beschriftung="Geburtsdatum" wert={geburt} onWert={setzeGeburt} />
                   {mitOrt ? ortsfeld("geburt", "Geburtsort") : (
-                    <Button type="button" variant="ghost" className="-mt-2 justify-self-start px-2 text-primary" data-knopf="Ort" onClick={() => { setzeMitOrt(true); ortsfokus.current = true; }}>
+                    <Button type="button" variant="ghost" className="-mt-2 -ml-2 justify-self-start px-2 text-primary has-[>svg]:px-2" data-knopf="Ort" onClick={() => { setzeMitOrt(true); ortsfokus.current = true; }}>
                       <Plus aria-hidden="true" />
                       Ort
                     </Button>

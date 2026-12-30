@@ -29,7 +29,8 @@ export function HeiratFragen({ paar, wert, onWert }: Props) {
     if (eben.current) kasten.current?.scrollIntoView({ block: "nearest" });
     eben.current = false;
   }, [wert.verheiratet]);
-  const mit = paar.map((p) => p.vorname.trim() || p.nachname.trim());
+  // Der Nachname steht oft schon als Vorschlag da und klänge allein nach jemand Drittem.
+  const mit = paar.map((p) => p.vorname.trim());
   return (
     <fieldset ref={kasten} className="grid min-w-0 scroll-mb-24 gap-1 border-t pt-3">
       <legend className="float-left font-medium">{mit[0] && mit[1] ? `Sind oder waren ${mit[0]} und ${mit[1]} verheiratet?` : "Sind oder waren die beiden verheiratet?"}</legend>

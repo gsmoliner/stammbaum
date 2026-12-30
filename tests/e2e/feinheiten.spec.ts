@@ -100,7 +100,7 @@ test("Hinzufügen: Bei Vater und Mutter steht das Geschlecht fest", async ({ pag
   await page.getByRole("button", { name: "Vater", exact: true }).click();
   const fenster = page.getByRole("dialog");
   await expect(fenster.getByLabel("Geburtsdatum")).toBeVisible();
-  await expect(fenster.getByLabel("Geschlecht")).toHaveCount(0);
+  await expect(fenster.getByRole("group", { name: "Geschlecht" })).toHaveCount(0);
   await pruefeLesbarkeit(page);
 });
 
@@ -113,7 +113,7 @@ test("Bearbeiten: Ungespeichertes ist markiert, Taufe lässt sich entfernen", as
   await expect(liste.getByRole("button", { name: "Leben" }).getByText("Noch nicht gespeichert")).toBeVisible();
   await expect(liste.getByText("Noch nicht gespeichert")).toHaveCount(1);
   await pruefeLesbarkeit(page);
-  await page.getByRole("button", { name: "Speichern", exact: true }).click();
+  await page.getByRole("button", { name: "Speichern und schließen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Maria/ })).toBeVisible();
   await expect(page.getByRole("main").getByText("Taufe", { exact: true })).toHaveCount(0);
 });
