@@ -68,3 +68,17 @@ test("unbekannter Aufbau wird abgelehnt", () => {
   expect(pruefeStammbaum(baum)).toBe(baum);
   for (const daten of [null, {}, { ...baum, schemaVersion: 13 }]) expect(() => pruefeStammbaum(daten)).toThrow(Unlesbar);
 });
+
+test("ein anderes Fenster hat gespeichert: nach dem Übernehmen geht es ohne Konflikt weiter", async () => {
+  const { ablage, schreiber, geschrieben, staende } = aufbau();
+  const version = await ablage.speichere(fassung("anderes Fenster"), "1");
+  schreiber.speichere(fassung("a"));
+  await warte();
+  expect([schreiber.imKonflikt, schreiber.ruhig]).toEqual([true, false]);
+  schreiber.setzeFort(version);
+  expect([schreiber.imKonflikt, schreiber.ruhig, schreiber.fassung]).toEqual([false, true, version]);
+  schreiber.speichere(fassung("beides"));
+  await warte();
+  expect(geschrieben).toEqual(["anderes Fenster", "beides"]);
+  expect(staende.at(-1)).toBe("gespeichert");
+});

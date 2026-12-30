@@ -38,7 +38,7 @@ export function PartnerschaftFelder({ familie, wert, onWert, breit }: Props) {
     setzeFrage(stand);
   };
   const verheiratet = wert.stand === "verheiratet" || wert.stand === "geschieden";
-  const spalten = cn("grid min-w-0 gap-4 sm:grid-cols-2", breit && "xl:grid-cols-3 lg:gap-y-2");
+  const spalten = cn("felder grid min-w-0 gap-4 sm:grid-cols-2", breit && "xl:grid-cols-3 lg:gap-y-2");
 
   const angaben = (art: "heirat" | "scheidung", datumswort: string, ortswort: string) => (
     <>
@@ -65,7 +65,7 @@ export function PartnerschaftFelder({ familie, wert, onWert, breit }: Props) {
   return (
     <div className="grid gap-4 lg:gap-3">
       <datalist id={`${id}-orte`}>{alleOrte(baum).map((o) => <option key={o} value={o} />)}</datalist>
-      <div role="group" aria-label={`${paar.map(kurzName).join(" und ")}: verheiratet?`} className="grid max-w-xl grid-cols-3 gap-2">
+      <div role="group" aria-label={`${paar.map(kurzName).join(" und ")}: verheiratet?`} className="grid max-w-xl grid-cols-3 gap-2 gross:flex gross:flex-wrap gross:*:flex-auto">
         {STAENDE.map(([stand, text]) => (
           <Button
             key={stand}

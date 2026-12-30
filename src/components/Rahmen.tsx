@@ -42,7 +42,7 @@ export function Rahmen({ children }: { children: ReactNode }) {
   return (
     <WegKontext value={weg}>
       <Mitschrift />
-      <div className="min-h-dvh lg:grid print:block lg:grid-cols-[min(17rem,22vw)_minmax(0,1fr)]">
+      <div className="min-h-dvh lg:grid print:block lg:grid-cols-[min(17rem,22vw)_minmax(0,1fr)] gross:lg:grid-cols-[min(17rem,27vw)_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-dvh flex-col gap-2 border-r bg-leiste p-3 lg:flex flach:gap-1.5 flach:py-2 print:hidden">
           <div className="flex items-center gap-2.5 px-2 pt-1">
             <Logo />
@@ -311,6 +311,7 @@ function Menuepunkt({ ziel, aktivBei, symbol, wichtig, dicht, children }: PunktP
       className={cn(
         ZEILE,
         // Größere Schrift, aber gleich hohe Zeilen: `useEng` rechnet mit einer Höhe für alle.
+        "gross:wrap-anywhere",
         wichtig ? "rounded-md text-lg leading-tight font-semibold hover:bg-primary/20" : "font-medium",
         dicht && "maus:h-[1.7rem] maus:min-h-0",
         aktiv && "bg-primary text-primary-foreground hover:bg-primary",
@@ -329,7 +330,7 @@ function Reiter({ ziel, aktivBei, symbol, children }: PunktProps) {
       to={ziel}
       aria-current={aktiv ? "page" : undefined}
       className={cn(
-        "flex min-h-16 kompakt:min-h-14 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-6",
+        "flex min-h-16 kompakt:min-h-14 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent text-base gross:text-[length:min(1rem,5vw)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-6",
         aktiv ? "border-primary font-semibold text-primary" : "text-muted-foreground",
       )}
     >

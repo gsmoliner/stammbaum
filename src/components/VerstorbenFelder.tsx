@@ -7,12 +7,14 @@ interface Props {
   /** „Ja“ gilt auch ohne Datum. */
   verstorben: boolean;
   tod: string;
+  /** Was als Geburtsdatum daneben steht. */
+  geburt?: string;
   onWert: (neu: { verstorben: boolean; tod: string }) => void;
   className?: string;
 }
 
 /** Häkchen „Verstorben“ und darunter das Datum. So muss niemand ein Datum erfinden, um jemanden als verstorben einzutragen. */
-export function VerstorbenFelder({ verstorben, tod, onWert, className }: Props) {
+export function VerstorbenFelder({ verstorben, tod, geburt, onWert, className }: Props) {
   // Ein Datum aus einem älteren Entwurf sagt dasselbe.
   const an = verstorben || !!tod.trim();
   return (
@@ -20,7 +22,7 @@ export function VerstorbenFelder({ verstorben, tod, onWert, className }: Props) 
       <Haken beschriftung="Verstorben" an={an} onAn={(ja) => onWert({ verstorben: ja, tod: "" })} />
       {an && (
         <>
-          <DatumFeld beschriftung="Sterbedatum" wert={tod} onWert={(neu) => onWert({ verstorben: true, tod: neu })} />
+          <DatumFeld beschriftung="Sterbedatum" geburt={geburt} wert={tod} onWert={(neu) => onWert({ verstorben: true, tod: neu })} />
           <p className="leading-snug text-muted-foreground">Unbekannt? Dann lass das Datum leer.</p>
         </>
       )}

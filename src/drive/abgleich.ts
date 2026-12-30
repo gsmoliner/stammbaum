@@ -128,6 +128,34 @@ export class Abgleich {
   }
 
   /**
+   * Ein anderes Fenster hat in diesem Browser gespeichert, und dieses hier zeigt nun dessen Stand. `gemerkt` ist die
+   * Verbindung dazu: Liegt genau dieser Stand schon in der Ferne, gilt das auch hier. Sonst lädt ihn hoch, wer zuerst
+   * dazukommt; der andere merkt es an der Fassung und führt zusammen.
+   */
+  nimmLokal(lokal: Geladen, gemerkt: Verbindung | undefined) {
+    this.lokal = lokal;
+    this.aktuell = lokal.baum;
+    // Läuft gerade ein Abgleich, rechnet er schon mit diesem Stand.
+    if (this.zustand.stand === "verbindet" || this.klaert) return;
+    const { ablage } = this;
+    if (!ablage) {
+      this.verbindung = gemerkt;
+      this.gesichert = gemerkt?.gesichert;
+      this.zustand = { ...this.zustand, email: gemerkt?.email };
+    } else if (gemerkt && gemerkt.dateiId === ablage.dateiId && gemerkt.email === this.zustand.email && gemerkt.lokal === lokal.version) {
+      this.schreiber?.beende();
+      this.verbindung = gemerkt;
+      this.gesichert = gemerkt.gesichert;
+      this.fern = this.basis = { baum: lokal.baum, version: gemerkt.fern };
+      this.neuerSchreiber(ablage, gemerkt.fern);
+      return this.setze({ stand: "gespeichert" });
+    } else {
+      this.schreiber?.speichere(lokal.baum);
+    }
+    this.melde(this.jetzt);
+  }
+
+  /**
    * Meldet bei Bedarf an und gleicht ab. `darfTauschen` wird nach der Anmeldung gefragt: Währenddessen kann ein
    * Formular geöffnet worden sein, dem man den Stammbaum nicht unter den Händen austauschen darf.
    */

@@ -37,8 +37,8 @@ export function KonfliktDialog({ offen, drive, dort, fehler, baum, onAndere, onE
           <AlertDialogDescription>
             {drive
               ? "Dort wurde gespeichert, ohne dass deine Änderungen von hier schon dabei waren."
-              : "In einem anderen Fenster wurde gespeichert, während du hier gearbeitet hast."}{" "}
-            Überschrieben wurde nichts.
+              : "Ein anderes Fenster hat den Stammbaum von diesem Gerät entfernt oder in einer Form gespeichert, die dieses hier nicht lesen kann."}{" "}
+            Deine Fassung ist noch da.
             Welche Fassung soll gelten?{" "}
             {drive
               ? "Die andere hebt die App vorher auf. Du findest sie in den „Einstellungen“ bei den Sicherungen."

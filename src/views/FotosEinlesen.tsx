@@ -194,19 +194,23 @@ function Fotozeile({ zeile, personen, vorschlag, onPersonen, onSuche }: Fotozeil
     ? personen.map((p) => `${kurzName(p)} (${lebensjahre(p)})`).join(", ")
     : zeile.zuordnung.art === "vorhanden"
       ? "Dieses Foto gibt es schon. Wird übersprungen."
-      : "Niemand zugeordnet. Wird übersprungen.";
+      : vorschlag
+        ? `Ist das ${kurzName(vorschlag)}${lebensjahre(vorschlag) && ` (${lebensjahre(vorschlag)})`}? Noch nicht zugeordnet, wird sonst übersprungen.`
+        : "Niemand zugeordnet. Wird übersprungen.";
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
       <img src={zeile.adresse} alt="" className="h-20 w-16 shrink-0 rounded-md object-cover" />
-      <div className="min-w-48 flex-1">
+      <div className="min-w-[min(12rem,100%)] flex-1">
         <p className="leading-snug text-muted-foreground wrap-anywhere">{name}</p>
-        <p className={cn("leading-snug", personen.length > 0 && "font-serif text-lg font-semibold")}>{text}</p>
+        <p className={cn("leading-snug", personen.length > 0 && "font-serif text-lg font-semibold")}>
+          {personen.length > 0 && <Check aria-hidden="true" className="mr-1.5 inline size-5 text-primary" />}
+          {text}
+        </p>
       </div>
       <div className="flex flex-wrap gap-2">
         {!personen.length && vorschlag && (
-          <Button variant="secondary" aria-label={`${kurzName(vorschlag)} für ${name}`} onClick={() => onPersonen([vorschlag.id])}>
-            <Check aria-hidden="true" />
-            {kurzName(vorschlag)}?
+          <Button variant="outline" data-knopf="Ja, zuordnen" aria-label={`Ja, zuordnen: ${kurzName(vorschlag)} für ${name}`} onClick={() => onPersonen([vorschlag.id])}>
+            Ja, zuordnen
           </Button>
         )}
         <Button variant="outline" aria-label={`${personen.length ? "Andere Person" : "Person wählen"} für ${name}`} onClick={onSuche}>

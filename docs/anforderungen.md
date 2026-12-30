@@ -87,6 +87,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   nichts oder seit 8 Minuten nichts getan wurde, alles gespeichert ist (auch in Google Drive, soweit verbunden) und nur eine
   Seite zum Ansehen offen ist: kein Formular, kein Fenster, kein angefangener Text, keine Tonwiedergabe. Sonst wartet der
   Hinweis auf den Knopf. Danach steht kurz „Die App wurde aktualisiert“, nicht bei Gästen.
+- **Zwei Fenster im selben Browser:** Beim Wechseln übernimmt ein Fenster den neueren Stand, außer ein Formular oder Fenster zum Eintragen ist offen.
+  Haben beide etwas eingetragen, bleibt beides; gefragt wird nur, wenn dieselbe Angabe verschieden geändert wurde.
 - Die Karte dieser Person auf der Startseite trägt die Zeile „Der Stammbaum beginnt bei“.
 - Am Handy führt der Reiter „Start“ (Haus) hierher.
 
@@ -190,6 +192,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   lassen sich wieder entfernen, ebenso Namensänderungen und Kirchenbuch-Links. An der Stelle steht dann bis zum Speichern „… ist entfernt. Rückgängig“.
   „Wohnort“ hat einen eigenen Knopf vor „Weiteres Ereignis“.
 - **Ungespeichertes** ist in der Liste der Abschnitte mit einem Punkt und „Noch nicht gespeichert“ markiert. „Speichern“ ist der grüne Hauptknopf.
+- **Tod vor der Geburt:** Hinweis am Datumsfeld, sobald es sicher ist, auch bei „um“, „vor“ und „nach“. Gespeichert werden kann trotzdem.
 - **Tippfehler im Datum:** Bei Tagen, die es nicht gibt, falschen Trennzeichen, zweistelligem Jahr und Daten in der Zukunft steht ein Hinweis
   unter dem Feld, bei falschen Trennzeichen mit einem Knopf für die richtige Schreibweise. Gespeichert wird immer, was dasteht.
 - **Pflichtfragen beim Hinzufügen:** Das Fenster beginnt bei der ersten unbeantworteten, sonst beim Vornamen. „Hinzufügen“ meldet alles Fehlende auf einmal,
@@ -556,10 +559,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **GEDCOM-Export** jederzeit (Ausstiegsweg, Weitergabe an andere Programme).
 - **Foto-Import:** Ordner auswählen oder ins Fenster ziehen → Zuordnung über Dateinamen aus den
   WinAhnen-Fotoverknüpfungen → Kontrollliste „Foto → Person“ (ändern, überspringen) → Upload nach Drive.
-  Ohne passenden Fotonamen schlägt die App anhand des Personennamens vor. Einzelne Fotos auch auf der Personenseite.
+  Ohne passenden Fotonamen fragt die App anhand des Personennamens „Ist das …?“, zugeordnet ist erst nach „Ja, zuordnen“. Einzelne Fotos auch auf der Personenseite.
   Original bleibt, zusätzlich verkleinerte Fassung (max. 1600 px) für die Anzeige. EXIF-Drehung beachten.
 
 ### Anzeige
+- Bei „Groß“ und „Sehr groß“ bricht um, was nicht nebeneinander passt; keine Seite ist breiter als der Schirm (ab 360 px).
 - Seite „Anzeige“, auch für Gäste, gilt je Gerät: Größe Kompakt, Klein, Mittel, Normal, Groß, Sehr groß (Schrift, Knöpfe und Kästchen im Baum).
   Voreingestellt ist am Handy Kompakt (Schrift 16 px, weniger Abstand, Tippflächen mindestens 44 px), am Computer
   Mittel (17 px), am Tablet Normal (18 px). Ein Laptop mit Touchscreen und Maus gilt als Computer, spätestens

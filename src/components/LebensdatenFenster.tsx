@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { alleOrte, kurzName } from "@/model/abfragen";
+import { alleOrte, kurzName, ereignis } from "@/model/abfragen";
 import { kannLeben, liesLebensdatum, mitLebensdatum, nurBegraebnis, verliertAngaben, type Lebensart } from "@/model/lebensdaten";
 import { speicherePerson } from "@/model/bearbeiten";
 import type { Person } from "@/model/typen";
@@ -51,6 +51,8 @@ export function LebensdatenFenster({ person, art, onZu }: Props) {
   };
   const waehle = (verstorben: boolean) => (!verstorben && wert.verstorben && verliertAngaben(person) ? setzeFrage(true) : setzeWert({ ...wert, verstorben }));
   const [datumswort, ortswort] = art === "geburt" ? ["Geburtsdatum", "Geburtsort"] : ["Sterbedatum", "Sterbeort"];
+  // Nur zum Vergleich: Ein Tod vor der Geburt soll gleich auffallen.
+  const gegenueber = art === "geburt" ? { tod: ereignis(person, "tod")?.datum?.text } : { geburt: ereignis(person, "geburt")?.datum?.text };
   return (
     <Dialog open onOpenChange={(offen) => !offen && onZu()}>
       <DialogContent
@@ -85,14 +87,14 @@ export function LebensdatenFenster({ person, art, onZu }: Props) {
           )}
           {mitFeldern && (
             <div ref={felder} className="grid min-w-0 gap-4 sm:grid-cols-2">
-              <DatumFeld beschriftung={datumswort} wert={wert.datum} onWert={(datum) => setzeWert({ ...wert, datum })} />
+              <DatumFeld beschriftung={datumswort} {...gegenueber} wert={wert.datum} onWert={(datum) => setzeWert({ ...wert, datum })} />
               <div className="grid content-start gap-1.5">
                 <Label htmlFor={`${id}-ort`}>{ortswort}</Label>
                 <Input id={`${id}-ort`} list={`${id}-orte`} value={wert.ort} onChange={(e) => setzeWert({ ...wert, ort: e.target.value })} autoComplete="off" />
               </div>
               {grab && (
                 <>
-                  <DatumFeld beschriftung="Datum des Begräbnisses" wert={grab.datum} onWert={(datum) => setzeGrab({ ...grab, datum })} />
+                  <DatumFeld beschriftung="Datum des Begräbnisses" {...gegenueber} wert={grab.datum} onWert={(datum) => setzeGrab({ ...grab, datum })} />
                   <div className="grid content-start gap-1.5">
                     <Label htmlFor={`${id}-grabort`}>Ort des Begräbnisses</Label>
                     <Input id={`${id}-grabort`} list={`${id}-orte`} value={grab.ort} onChange={(e) => setzeGrab({ ...grab, ort: e.target.value })} autoComplete="off" />

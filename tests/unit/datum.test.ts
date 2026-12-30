@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { jahreZwischen, leseDatum, pruefeEingabe, zeigeDatum, zeigeJahr, zeigeZeitpunkt } from "@/model/datum";
+import { jahreZwischen, leseDatum, pruefeEingabe, pruefeReihenfolge, zeigeDatum, zeigeJahr, zeigeZeitpunkt } from "@/model/datum";
 
 describe("Datum lesen", () => {
   test.each([
@@ -82,4 +82,22 @@ describe("Versehen beim Eintippen", () => {
     expect(pruefeEingabe(eingabe, jetzt)).toEqual({ hinweis: "Meinst du 4.5.1922?", statt: "4.5.1922" }));
   test.each(["", "4.5.1922", "4/5/1922", "29.2.1924", "um 1900", "1852", "vor 1750", "1914-1918", "zwischen 1900 und 1910", "im Krieg", "Mai 1922", "2026", "29.12.2026"])("schweigt bei „%s“", (eingabe) =>
     expect(pruefeEingabe(eingabe, jetzt)).toBeUndefined());
+});
+
+describe("Tod vor der Geburt", () => {
+  test.each([
+    ["1910", { geburt: "1920" }, "Das liegt vor der Geburt (1920). Stimmt das?"],
+    ["3.5.1922", { geburt: "4.5.1922" }, "Das liegt vor der Geburt (4. Mai 1922). Stimmt das?"],
+    ["1920", { tod: "vor 1910" }, "Das liegt nach dem Tod (vor 1910). Stimmt das?"],
+  ])("%s", (wert, andere, satz) => expect(pruefeReihenfolge(wert, andere)).toBe(satz));
+  test.each([
+    ["1922", { geburt: "4.5.1922" }],
+    ["um 1918", { geburt: "1920" }],
+    ["nach 1910", { geburt: "1920" }],
+    ["192", { geburt: "1920" }],
+    ["1920", { tod: "19" }],
+    ["im Krieg", { geburt: "1920" }],
+    ["1990", { geburt: "" }],
+    ["1990", {}],
+  ])("schweigt bei „%s“, solange es nicht sicher ist", (wert, andere) => expect(pruefeReihenfolge(wert, andere)).toBeUndefined());
 });

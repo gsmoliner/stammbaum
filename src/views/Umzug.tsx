@@ -41,7 +41,7 @@ export function Umzugsleiste() {
   const verbunden = drive?.stand === "gespeichert" || drive?.stand === "speichert";
   return (
     <aside aria-label="Umzug" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-2 border-primary bg-accent px-4 py-3 text-lg print:hidden">
-      <p className="min-w-60 flex-1">
+      <p className="min-w-[min(15rem,100%)] flex-1">
         <strong>Der Stammbaum zieht um.</strong>{" "}
         {fertig ? "Alles ist in Google Drive gespeichert." : "In diesem Browser liegt noch etwas, das nicht in Google Drive ist. Bitte speichere es zuerst, dann geht es weiter."}
       </p>

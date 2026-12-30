@@ -132,6 +132,26 @@ export const pruefliste = {
   speichere: (offen: Hinweis[]) => schreibe("pruefliste", offen),
 };
 
+/** Alles, was ein anderes Fenster zuletzt in diesem Browser gespeichert hat. */
+export interface Fensterstand extends Geladen {
+  verbindung?: Verbindung;
+  hinweise: Hinweis[];
+}
+
+/**
+ * In einer Transaktion gelesen: Sonst könnte die Verbindung schon zu einer neueren Fassung gehören als der Stammbaum,
+ * und der ältere ginge danach nach Google Drive.
+ */
+export async function liesFensterstand(): Promise<Fensterstand | undefined> {
+  const alles = await transaktion<[Geladen | undefined, Verbindung | undefined, Hinweis[] | undefined]>("readonly", (lager, ergebnis) => {
+    const [baum, verbunden, offen] = ["baum", "verbindung", "pruefliste"].map((s) => lager.get(s)) as [IDBRequest<Geladen | undefined>, IDBRequest<Verbindung | undefined>, IDBRequest<Hinweis[] | undefined>];
+    // Die letzte der drei Anfragen, die anderen sind dann schon beantwortet.
+    offen.onsuccess = () => ergebnis([baum.result, verbunden.result, offen.result]);
+  });
+  const [geladen, verbunden, hinweise = []] = alles ?? [];
+  return geladen && { ...geladen, baum: pruefeStammbaum(geladen.baum), verbindung: verbunden, hinweise };
+}
+
 /** Bilder im Speicher dieses Browsers. */
 export const browserFotolager: Fotolager = {
   alle: async () =>

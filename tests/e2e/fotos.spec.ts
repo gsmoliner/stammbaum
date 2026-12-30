@@ -52,7 +52,12 @@ test("viele Fotos: Vorschlag, bestätigen, in Drive samt Original, auf dem zweit
   ]);
   await expect(page.getByRole("alert")).toHaveText("Keine lesbaren Bilder: Liste.txt");
   await expect(page.getByText("1 von 3 Fotos sind zugeordnet.")).toBeVisible();
-  await page.getByRole("button", { name: "Thomas Muster für Thomas Muster 1.jpg" }).click();
+  // Der Vorschlag ist eine Frage, ein Häkchen steht nur bei zugeordneten Fotos.
+  const vorgeschlagen = page.getByRole("listitem").filter({ hasText: "Thomas Muster 1.jpg" });
+  await expect(vorgeschlagen).toContainText("Ist das Thomas Muster");
+  await expect(vorgeschlagen.locator("svg")).toHaveCount(0);
+  await page.getByRole("button", { name: "Ja, zuordnen: Thomas Muster für Thomas Muster 1.jpg" }).click();
+  await expect(vorgeschlagen.locator("svg")).toHaveCount(1);
   await expect(page.getByText("2 von 3 Fotos sind zugeordnet.")).toBeVisible();
   await pruefeLesbarkeit(page);
   await page.getByRole("button", { name: "2 Fotos übernehmen" }).click();

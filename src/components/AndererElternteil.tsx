@@ -84,7 +84,7 @@ export function AndererElternteil({ person, wert, onWert, nurNeu }: { person: Pe
           </div>
           <SchonDa personen={schonDa} waehlbar={auswahl} onWahl={nimm} sonst="Ist es jemand anderer, mach einfach weiter." />
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <p id={`${id}-hinweis`} className="min-w-52 flex-1 leading-snug text-muted-foreground">Nicht bekannt? Lass die Felder leer. {worte.wer} kannst du später beim Kind eintragen.</p>
+            <p id={`${id}-hinweis`} className="min-w-[min(13rem,100%)] flex-1 leading-snug text-muted-foreground">Nicht bekannt? Lass die Felder leer. {worte.wer} kannst du später beim Kind eintragen.</p>
             {auswahl.length > 0 && <Button type="button" variant="ghost" className="px-2 text-primary" onClick={() => setzeSucht(true)}>Ist schon eingetragen</Button>}
           </div>
         </>

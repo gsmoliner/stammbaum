@@ -71,7 +71,7 @@ export function BesitzerDialog({ hof, abschnitt, vorlage, onZu, onFertig }: { ho
               <>
                 <p className="font-medium">Person</p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="min-w-40 flex-1 font-serif text-lg font-semibold">{nameAmHof(person)}</span>
+                  <span className="min-w-[min(10rem,100%)] flex-1 font-serif text-lg font-semibold">{nameAmHof(person)}</span>
                   <Personenwahl onWahl={(p) => setzePersonId(p.id)} />
                   <Button type="button" variant="ghost" onClick={() => setzePersonId(undefined)}><X aria-hidden="true" />Nicht im Stammbaum</Button>
                 </div>
@@ -79,7 +79,7 @@ export function BesitzerDialog({ hof, abschnitt, vorlage, onZu, onFertig }: { ho
             ) : (
               <Feld id={`${id}-name`} beschriftung="Name" hinweis="Für Leute, die nicht im Stammbaum stehen. Sonst wähle die Person aus.">
                 <div className="flex flex-wrap gap-2">
-                  <Input id={`${id}-name`} aria-describedby={`${id}-name-hinweis`} className="min-w-40 flex-1" value={name} onChange={(e) => setzeName(e.target.value)} autoComplete="off" />
+                  <Input id={`${id}-name`} aria-describedby={`${id}-name-hinweis`} className="min-w-[min(10rem,100%)] flex-1" value={name} onChange={(e) => setzeName(e.target.value)} autoComplete="off" />
                   <Personenwahl text="Person wählen" onWahl={(p) => setzePersonId(p.id)} />
                 </div>
               </Feld>

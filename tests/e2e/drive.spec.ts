@@ -215,6 +215,30 @@ test("Verbindung trennen und neu verbinden: beide Änderungen kommen zusammen", 
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
 });
 
+test("zwei Fenster mit Google: beide Einträge kommen ohne Frage nach Drive", async ({ page, google, context }) => {
+  await beginneMitMuster(page, google);
+  await pruefeAmpel(page, "In Google Drive gesichert");
+  const zweites = await context.newPage();
+  await zweites.goto("./");
+  await expect(titel(zweites, "Unser Ahnenbuch")).toBeVisible();
+  await pruefeAmpel(zweites, "In Google Drive gesichert");
+  await neuePerson(zweites, "Annabell");
+  await expect.poll(() => vornamen(google)).toContain("Annabell");
+  await neuePerson(page, "Bertram");
+  await expect.poll(() => vornamen(google)).toContain("Bertram");
+  // Und gleich danach, bevor das erste Fenster hochgeladen hat.
+  await neuePerson(page, "Clarissa");
+  await neuePerson(zweites, "Dorothee");
+  await expect.poll(() => vornamen(google).filter((n) => ["Annabell", "Bertram", "Clarissa", "Dorothee"].includes(n)).sort(), { timeout: 15_000 }).toEqual(["Annabell", "Bertram", "Clarissa", "Dorothee"]);
+  for (const fenster of [page, zweites]) {
+    await expect(fenster.getByRole("alertdialog")).toHaveCount(0);
+    await pruefeAmpel(fenster, "In Google Drive gesichert");
+  }
+  await zweites.reload();
+  await zweites.goto("./#/personen");
+  for (const name of [/Clarissa/, /Dorothee/]) await expect(zweites.getByRole("main").getByRole("link", { name }).first()).toBeVisible();
+});
+
 test("fremder Stammbaum schon in Drive: die nicht gewählte Fassung liegt danach bei den Sicherungen", async ({ page, google }) => {
   await beginneMitMuster(page, google);
   await pruefeAmpel(page, "In Google Drive gesichert");

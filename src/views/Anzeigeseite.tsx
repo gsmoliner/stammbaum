@@ -38,7 +38,7 @@ export function Anzeigeseite() {
       <h1 className="text-3xl font-semibold sm:text-4xl">Anzeige</h1>
       <p className="mt-2 text-lg">Gilt sofort und nur auf diesem Gerät. Andere sehen den Stammbaum weiter so, wie sie es eingestellt haben.</p>
       <Kasten titel="Größe">
-        <fieldset className="grid gap-2 grid-cols-2 lg:grid-cols-3">
+        <fieldset className="grid gap-2 grid-cols-2 gross:max-sm:grid-cols-1 lg:grid-cols-3">
           <legend className="sr-only">Größe</legend>
           {GROESSEN.map(({ wert, name, schrift }) => (
             <label key={wert} className={karte}>

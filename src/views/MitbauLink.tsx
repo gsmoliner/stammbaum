@@ -163,7 +163,7 @@ function Verwaltung({ id, link: zugang, ergaenzungen }: Props) {
         <Kasten titel="Passwort">
           <Label htmlFor="link-passwort" className="text-base">Mindestens {KUERZESTES} Zeichen</Label>
           <div className="mt-1.5 flex flex-wrap gap-2">
-            <Input id="link-passwort" className="min-w-56 flex-1" value={passwort} onChange={(e) => setzePasswort(e.target.value)} autoComplete="off" spellCheck={false} />
+            <Input id="link-passwort" className="min-w-[min(14rem,100%)] flex-1" value={passwort} onChange={(e) => setzePasswort(e.target.value)} autoComplete="off" spellCheck={false} />
             <Button variant="outline" onClick={() => setzePasswort(passwortVorschlag())}><KeyRound aria-hidden="true" />Anderer Vorschlag</Button>
           </div>
           <p className="mt-2 text-muted-foreground">Sag das Passwort am besten persönlich oder am Telefon weiter, getrennt vom Link.</p>

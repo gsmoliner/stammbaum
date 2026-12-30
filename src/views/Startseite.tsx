@@ -57,7 +57,7 @@ export function Startseite() {
       {vertraute.map(({ id, name, kurz }) => (
         <p key={id} className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border-2 border-primary bg-card p-4 text-lg">
           <UsersRound aria-hidden="true" className="size-6 shrink-0 text-primary" />
-          <span className="min-w-60 flex-1"><strong>Neu von {name}:</strong> {kurz}</span>
+          <span className="min-w-[min(15rem,100%)] flex-1"><strong>Neu von {name}:</strong> {kurz}</span>
           <Button asChild><Link to={`/mitbau/${id}`} aria-label={`Neues von ${name} ansehen`}>Ansehen</Link></Button>
         </p>
       ))}
@@ -65,7 +65,7 @@ export function Startseite() {
       {drive?.lesen.auftraege.filter((a) => a.lesung && baum.personen[a.auftrag.personId]).map(({ id, auftrag }) => (
         <p key={id} className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border-2 border-primary bg-card p-4 text-lg">
           <ScanText aria-hidden="true" className="size-6 shrink-0 text-primary" />
-          <span className="min-w-60 flex-1">Dein Eintrag zu {kurzName(baum.personen[auftrag.personId]!)} ist gelesen.</span>
+          <span className="min-w-[min(15rem,100%)] flex-1">Dein Eintrag zu {kurzName(baum.personen[auftrag.personId]!)} ist gelesen.</span>
           <Button asChild><Link to={`/vorlesen/${auftrag.personId}`}>Ansehen</Link></Button>
         </p>
       ))}
@@ -73,7 +73,7 @@ export function Startseite() {
       {drive?.familienlink.geaenderte.map(({ zweig, personen }) => (
         <p key={zweig ?? ""} className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4 text-lg">
           <BookOpenText aria-hidden="true" className="size-6 text-primary" />
-          <span className="min-w-60 flex-1">
+          <span className="min-w-[min(15rem,100%)] flex-1">
             {personen.length === 1 ? "Eine Lebensgeschichte wurde" : `${personen.length} Lebensgeschichten wurden`} geändert. Der Familien-Link{zweig && baum.personen[zweig] && ` für den Zweig ${kurzName(baum.personen[zweig])}`} zeigt noch die frühere Fassung.
           </span>
           <Button asChild variant="outline"><Link to={zweig ? `/teilen/${zweig}` : "/teilen"}>Durchsehen</Link></Button>
@@ -114,7 +114,7 @@ export function Startseite() {
               </div>
               {/* Allein in einer Zeile; neben „Zuletzt angesehen“ rutscht der Knopf darunter. */}
               <div className="flex flex-wrap items-center gap-4 max-md:hidden">
-                <Link to={`/person/${stammperson.id}`} className="-mx-2 -my-1 flex min-w-72 flex-1 items-center gap-4 rounded-lg px-2 py-1 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring">
+                <Link to={`/person/${stammperson.id}`} className="-mx-2 -my-1 flex min-w-[min(18rem,100%)] flex-1 items-center gap-4 rounded-lg px-2 py-1 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring">
                   <Bildnis person={stammperson} groesse="mittel" />
                   <span className="min-w-0">
                     <Kennzeichen />

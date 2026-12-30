@@ -97,7 +97,7 @@ export function Posterdruck() {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border bg-card p-4">
-          <div role="status" className="min-w-56 flex-1 text-lg">
+          <div role="status" className="min-w-[min(14rem,100%)] flex-1 text-lg">
             <p className="font-semibold">
               {format === "rolle" ? "1 großes Blatt" : `${anzahl === 1 ? "1 Blatt" : `${anzahl} Blätter`} ${format.toUpperCase()}${anzahl > 1 ? " und ein Plan" : ""}`}
               {" · "}{meter(poster.breite)} × {meter(poster.hoehe)} m

@@ -126,6 +126,42 @@ export function sortierwert({ j, m = 0, t = 0 }: Tag): number {
   return j * 10000 + m * 100 + t;
 }
 
+/** Frühester und spätester denkbarer Tag; „um“ mit fünf Jahren Spielraum. */
+function grenzen(datum: Datum | undefined): [number, number] | undefined {
+  if (!datum?.von) return undefined;
+  const { von, bis = von } = datum;
+  const [frueh, spaet] = [sortierwert(von), sortierwert({ j: bis.j, m: bis.m ?? 12, t: bis.t ?? 31 })];
+  switch (datum.art) {
+    case "um":
+      return [frueh - 50000, spaet + 50000];
+    case "vor":
+      return [-Infinity, spaet];
+    case "nach":
+      return [frueh, Infinity];
+    default:
+      return [frueh, spaet];
+  }
+}
+
+/** Nur wenn es auch bei unscharfen Daten sicher ist. */
+export function sicherVor(a: Datum | undefined, b: Datum | undefined): boolean {
+  const [x, y] = [grenzen(a), grenzen(b)];
+  return !!x && !!y && x[1] < y[0];
+}
+
+/**
+ * Geburt und Tod in der falschen Reihenfolge, als Satz unter dem Feld `wert`. `geburt` oder `tod` ist die andere Angabe.
+ * Jahre mit weniger als vier Ziffern zählen nicht, sonst stünde der Satz schon da, während jemand noch tippt.
+ */
+export function pruefeReihenfolge(wert: string, { geburt, tod }: { geburt?: string; tod?: string }): string | undefined {
+  const datum = leseDatum(wert);
+  if (!datum?.von || datum.von.j < 1000) return undefined;
+  const [g, t] = [leseDatum(geburt ?? ""), leseDatum(tod ?? "")];
+  if (sicherVor(datum, g)) return `Das liegt vor der Geburt (${zeigeDatum(g!)}). Stimmt das?`;
+  if (sicherVor(t, datum) && t!.von!.j >= 1000) return `Das liegt nach dem Tod (${zeigeDatum(t!)}). Stimmt das?`;
+  return undefined;
+}
+
 /**
  * Volle Jahre zwischen zwei Daten. `ungefaehr`, wenn Tag oder Monat fehlen oder ein „um“ dabei ist.
  * Bei „vor“, „nach“, „zwischen“ und Freitext lässt sich kein Alter angeben.
