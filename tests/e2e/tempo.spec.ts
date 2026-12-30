@@ -56,3 +56,31 @@ for (const ohne of [false, true]) {
     expect(werker).toBe(ohne ? 0 : 1);
   });
 }
+
+test("Gesichter: Bleibt der Hintergrund stumm, sucht nach einer Weile die Seite selbst", async ({ page }) => {
+  // Meldet sich bereit und antwortet dann nie, wie nach dem Verlust des Grafikteils.
+  await page.addInitScript(() => {
+    class Stumm extends EventTarget {
+      onmessage?: (e: { data: { art: string } }) => void;
+      constructor() {
+        super();
+        setTimeout(() => this.onmessage?.({ data: { art: "bereit" } }), 50);
+      }
+      postMessage() { (window as unknown as { auftraege: number }).auftraege = ((window as unknown as { auftraege?: number }).auftraege ?? 0) + 1; }
+      terminate() { (window as unknown as { beendet: boolean }).beendet = true; }
+    }
+    window.Worker = Stumm as unknown as typeof Worker;
+  });
+  await page.clock.install();
+  const bild = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  await page.goto("./#/person/p_friedrich");
+  await page.getByLabel("Foto hinzufügen").setInputFiles({ name: "a.png", mimeType: "image/png", buffer: bild });
+  await expect(page.getByRole("status").filter({ hasText: "Foto hinzugefügt" }).first()).toBeAttached();
+  await page.evaluate(() => (location.hash = "#/faecher/p_friedrich?art=gesichter"));
+  await expect.poll(() => page.evaluate(() => (window as unknown as { auftraege?: number }).auftraege)).toBe(1);
+  const gefunden = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("gesichter-")).length);
+  expect(await gefunden()).toBe(0);
+  await page.clock.fastForward(21_000);
+  await expect.poll(gefunden, { timeout: 25_000 }).toBe(1);
+  expect(await page.evaluate(() => (window as unknown as { beendet?: boolean }).beendet)).toBe(true);
+});

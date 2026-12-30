@@ -26,7 +26,7 @@ export const BESCHRIFTUNGEN: ReadonlySet<string> = new Set([
   "Das hat nicht geklappt. Bitte versuche es noch einmal.", "Das hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.", "Das ist kein Bild, das die App lesen kann.",
   "Der Link sieht nicht wie eine Internetadresse aus. Du kannst das Feld auch leer lassen.", "Google Drive ist gerade nicht erreichbar. Bitte versuche es noch einmal.", "In dieser Datei stehen keine Personen.",
   // Knöpfe, die bisher fehlten
-  "Großeltern", "Partner und Kinder", "Eltern und Geschwister", "Seite des Vaters", "Seite der Mutter", "Person ausnehmen", "Nur eine Familie", "Unklare Daten", "Ohne Verbindung zur Familie", "Seite neu laden", "Neu laden", "Kopiert", "Datenschutz", "Bei mir ausblenden", "Stiefeltern usw.", "Zu den Ergänzungen", "Im Bild zeigen", "Stimmt", "Stimmt nicht", "Noch einmal fragen",
+  "Großeltern", "Partner und Kinder", "Eltern und Geschwister", "Seite des Vaters", "Seite der Mutter", "Person ausnehmen", "Nur eine Familie", "Eltern und Kinder vertauscht", "Unklare Daten", "Ohne Verbindung zur Familie", "Seite neu laden", "Neu laden", "Kopiert", "Datenschutz", "Bei mir ausblenden", "Stiefeltern usw.", "Zu den Ergänzungen", "Im Bild zeigen", "Stimmt", "Stimmt nicht", "Noch einmal fragen",
   "Änderungen übernehmen", "Jetzt aktualisieren", "Bitte zuerst zuordnen", "Poster", "Zum Familien-Link", "Geschichte erzählen", "Etwas ergänzen oder berichtigen", "Trotzdem übernehmen",
   "Jetzt öffnen", "Noch etwas vorschlagen", "Für die Analyse herunterladen",
 ]);

@@ -319,15 +319,12 @@ test("Partner übereinander: Bei mehreren Partnern fragt ein einziges „+ Kind�
   const dialog = page.getByRole("dialog");
   await expect(kind).toHaveCount(1);
   await druecke();
-  await expect(dialog).toContainText("Mit wem hat Friedrich Muster dieses Kind?");
+  // Die Frage steht gleich im Formular, vorgewählt ist niemand.
+  const mitWem = dialog.getByRole("group", { name: "Mit wem hat Friedrich Muster dieses Kind?" });
+  await expect(mitWem.getByRole("radio")).toHaveCount(3);
+  await expect(mitWem.getByRole("radio", { checked: true })).toHaveCount(0);
   await pruefeLesbarkeit(page);
-  await dialog.getByRole("button", { name: "Jemand anderer oder unbekannt" }).click();
-  await expect(page.getByRole("radio", { name: "Jemand anderer" })).toBeChecked();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await druecke();
-  await dialog.getByRole("button", { name: "Gertrude Muster" }).click();
-  await expect(page.getByRole("radio", { name: "Gertrude Muster" })).toBeChecked();
+  await mitWem.getByRole("radio", { name: "Gertrude Muster" }).check();
   await page.getByLabel("Vorname").fill("Kurt");
   await page.getByRole("button", { name: "Hinzufügen", exact: true }).click();
   await expect(dialog).toBeHidden();
@@ -724,10 +721,11 @@ test("Die Farben gelten für die ausgewählte Person, kein Kästchen ordnet sich
     await page.goto(`./#/baum/${ziel}`);
     const kasten = (id: string) => page.locator(`[data-person^="${id}"]`).first();
     // Der Ausschnitt darf rücken, damit die Details nichts verdecken; zueinander bleiben die Kästchen, wo sie sind.
-    const abstand = async () => {
-      const [a, b] = [(await kasten("p_karl").boundingBox())!, (await kasten("p_friedrich").boundingBox())!];
-      return [b.x - a.x, b.y - a.y, b.width].map(Math.round);
-    };
+    // Beide im selben Augenblick gemessen: Rückt der Ausschnitt zwischen zwei Messungen, sähe es sonst wie ein Sprung aus.
+    const abstand = () => page.evaluate(() => {
+      const [a, b] = ["p_karl", "p_friedrich"].map((id) => document.querySelector(`[data-person^="${id}"]`)!.getBoundingClientRect());
+      return [b!.x - a!.x, b!.y - a!.y, b!.width].map(Math.round);
+    });
     // Karl ist Friedrichs Vater, Johann ist Karls Vater.
     await expect(kasten("p_karl")).toContainText("Seite des Vaters");
     const vorher = await abstand();

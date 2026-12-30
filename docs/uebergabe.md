@@ -8,9 +8,8 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.136.0** (2026-12-30), Datenformat `schemaVersion` 12.
-- Zuletzt online: 0.136.0, Fenster im ganzen Stammbaum und Gesichtssuche ohne Hänger (Pull Request 147). Verschlechtert sich etwas, wird
-  laut Verwalter nur diese Version zurückgenommen.
+- Version **0.137.0** (2026-12-30), Datenformat `schemaVersion` 12.
+- Zuletzt online: 0.137.0, Befunde aus dem dritten Audit (Pull Request 148).
 
 ## Angefangen
 Nichts.
@@ -19,11 +18,13 @@ Nichts.
      was noch rot oder ungeprüft ist -->
 
 ## Offen
-- **Zweites Audit** vom 29.12. ist mit 0.131.0 bis 0.133.0 erledigt.
+- **Audits** vom 29.12. und 30.12. sind mit 0.131.0 bis 0.133.0 und 0.137.0 erledigt.
   Bewusst nicht: „Rückgängig“ nach dem Schließen des Hinweises, eigene Schalter fürs Poster, Suche nach Ort und Beruf.
 - Die Neuerungen seit 0.104.0 sind nur mit Familie Muster geprüft, nicht am echten Bestand und nicht auf echten Handys.
 - „Weniger Text in der App“ wartet auf mehr Aufzeichnungen der Bedienung. Nicht bauen, bevor der Verwalter es sagt.
-- Eine andere Person im ganzen Stammbaum auswählen dauert vierfach gebremst noch rund 340 ms, vor allem Stilberechnung.
+- Eine andere Person im ganzen Stammbaum auswählen dauert vierfach gebremst noch rund 360 ms, die Farben folgen danach.
+- **Regeln für Inhalte** (`public/_headers`) melden nur in der Konsole des Browsers. Vor dem Scharfstellen Anmeldung, Dateiauswahl, Karte
+  und Familien-Link mit echtem Google-Konto öffnen und dort nachsehen.
 - Die Seite „Bearbeiten“ in Reiter teilen: vom Verwalter zurückgestellt.
 
 ## Fallen

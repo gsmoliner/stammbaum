@@ -34,7 +34,6 @@ self.onmessage = async ({ data: { nummer, bild } }: MessageEvent<Auftrag>) => {
     const { width: breite, height: hoehe } = bild;
     const stift = new OffscreenCanvas(breite, hoehe).getContext("2d")!;
     stift.drawImage(bild, 0, 0);
-    bild.close();
     const zahlen = f.tf.browser.fromPixels(stift.getImageData(0, 0, breite, hoehe));
     try {
       melde({ art: "fertig", nummer, daten: { breite, hoehe, gesichter: await findeGesichter(f, zahlen as unknown as Parameters<typeof findeGesichter>[1]) } });
@@ -43,5 +42,7 @@ self.onmessage = async ({ data: { nummer, bild } }: MessageEvent<Auftrag>) => {
     }
   } catch {
     melde({ art: "fehler", nummer });
+  } finally {
+    bild.close();
   }
 };

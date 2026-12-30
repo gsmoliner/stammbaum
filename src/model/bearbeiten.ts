@@ -1,6 +1,7 @@
 import { alleElternVon, elternVon, familienVon, nachkommenIds, partnerIds, partnerIn, vorfahrenIds, weitereKinderVon } from "@/model/abfragen";
 import { vereinteEreignisse } from "@/model/doppeltepaare";
 import { raeumeElternart } from "@/model/elternart";
+import { ergaebeKreis, KREIS } from "@/model/kreise";
 import type { Basis, Elternart, Ereignis, Familie, Geschlecht, PapierkorbEintrag, Person, Stammbaum } from "@/model/typen";
 
 /** Alle Funktionen lassen den übergebenen Stand unverändert, damit „Rückgängig“ ihn wiederherstellen kann. */
@@ -49,15 +50,29 @@ export function speicherePerson(baum: Stammbaum, person: Person, urheber: Urhebe
   };
 }
 
-/** Wer darf als Vater, Mutter, Partner oder Kind gewählt werden? Verhindert Kreise und doppelte Eltern. */
-export function moeglicheVerwandte(baum: Stammbaum, person: Person, art: Verwandtschaft): Person[] {
+/** Alle Kinder einer Familie, auch die, bei denen sie das zweite Elternpaar ist. */
+const kinderIdsVon = (baum: Stammbaum, familie: Familie) => [...familie.kinderIds, ...weitereKinderVon(baum, familie).map((k) => k.id)];
+
+/**
+ * Wer darf als Vater, Mutter, Partner oder Kind gewählt werden? Verhindert Kreise und doppelte Eltern. `anderer`: der
+ * zweite Elternteil eines Kindes, denn auch dessen Vorfahren kommen als Kind nicht in Frage.
+ */
+export function moeglicheVerwandte(baum: Stammbaum, person: Person, art: Verwandtschaft, anderer?: Person): Person[] {
   const gesperrt = new Set([person.id]);
   const partner = familienVon(baum, person).map((f) => partnerIn(baum, f, person)?.id);
   if (art === "vater" || art === "mutter") {
-    nachkommenIds(baum, person.id).forEach((id) => gesperrt.add(id));
+    // Ein neuer Elternteil gilt auch für die Geschwister, also scheiden sie und ihre Nachkommen ebenso aus.
+    const familie = baum.familien[person.elternFamilieId ?? ""];
+    for (const k of [person.id, ...(familie ? kinderIdsVon(baum, familie) : [])]) {
+      gesperrt.add(k);
+      nachkommenIds(baum, k).forEach((id) => gesperrt.add(id));
+    }
     alleElternVon(baum, person).forEach((p) => gesperrt.add(p.id));
   } else if (art === "kind") {
-    vorfahrenIds(baum, person.id).forEach((id) => gesperrt.add(id));
+    for (const elternteil of [person, ...(anderer ? [anderer] : [])]) {
+      gesperrt.add(elternteil.id);
+      vorfahrenIds(baum, elternteil.id).forEach((id) => gesperrt.add(id));
+    }
     partner.forEach((id) => id && gesperrt.add(id));
   } else {
     partner.forEach((id) => id && gesperrt.add(id));
@@ -73,7 +88,9 @@ export function moeglicheVerwandte(baum: Stammbaum, person: Person, art: Verwand
 /** Kinder mit genau einem eingetragenen Elternteil, bei denen `person` der zweite sein kann. */
 export function kinderMitPlatz(baum: Stammbaum, person: Person): Person[] {
   const gesperrt = new Set([person.id, ...vorfahrenIds(baum, person.id), ...familienVon(baum, person).flatMap((f) => partnerIn(baum, f, person)?.id ?? [])]);
-  return Object.values(baum.personen).filter((k) => !gesperrt.has(k.id) && !!k.elternFamilieId && !alleElternVon(baum, k).includes(person) && !!alsZweiterElternteil(baum, k, person));
+  // `person` käme zur ganzen Familie dazu, auch zu den Geschwistern.
+  const geht = (f: Familie | undefined) => !!f && !kinderIdsVon(baum, f).some((id) => gesperrt.has(id));
+  return Object.values(baum.personen).filter((k) => geht(baum.familien[k.elternFamilieId ?? ""]) && !alleElternVon(baum, k).includes(person) && !!alsZweiterElternteil(baum, k, person));
 }
 
 /** Als was `person` beim Kind noch dazukäme, und neben wem. */
@@ -131,6 +148,7 @@ export function verknuepfe(
     const alt = person.elternFamilieId ? familien[person.elternFamilieId] : undefined;
     const bisher = alt ? partnerIds(alt) : [];
     if (bisher.length >= 2) throw new Error("Es sind schon zwei Elternteile eingetragen.");
+    if (ergaebeKreis(stand, [andere.id], alt ? kinderIdsVon(stand, alt) : [person.id])) throw new Error(KREIS);
     // Sind die beiden schon ein Paar, kommen die Kinder dorthin. Sonst stünde dasselbe Paar zweimal da, einmal ohne Heirat.
     const paarfamilie = alt && bisher[0] && familienVon(stand, personen[andere.id]!).find((f) => f.id !== alt.id && partnerIds(f).includes(bisher[0]!));
     if (paarfamilie) return legeZusammen(stand, alt.id, paarfamilie.id, urheber);
@@ -152,6 +170,7 @@ export function verknuepfe(
     // Eine Familie mit unbekanntem zweitem Elternteil wiederverwenden, statt je Kind eine neue anzulegen.
     const alleinige = familienVon(stand, person).find((f) => partnerIds(f).length === 1);
     const alt = familieId === EIGENE_FAMILIE ? undefined : familieId ? familien[familieId] : alleinige;
+    if (ergaebeKreis(stand, alt ? partnerIds(alt) : [person.id], [andere.id])) throw new Error(KREIS);
     const id = setzeFamilie(alt?.id, {
       ...(alt ? {} : person.geschlecht === "w" ? { partner2Id: person.id } : { partner1Id: person.id }),
       kinderIds: nachGeburt(personen, [...(alt?.kinderIds ?? []), andere.id]),
@@ -183,6 +202,7 @@ export function haengeUm(baum: Stammbaum, kindId: string, vonId: string, ziel: E
   if (!kind || !von || !platz) return baum;
   if (ziel === "keine") return aendereFamilie(baum, vonId, { ereignisse: von.ereignisse, notiz: von.notiz, kinderIds: von.kinderIds, entfernt: [kindId] }, urheber);
   if ("familieId" in ziel && (ziel.familieId === vonId || !baum.familien[ziel.familieId])) return baum;
+  if (ergaebeKreis(baum, "familieId" in ziel ? partnerIds(baum.familien[ziel.familieId]!) : [ziel.nurBei], [kindId])) return baum;
 
   const personen = { ...baum.personen };
   const familien = { ...baum.familien };
@@ -264,6 +284,7 @@ export function verknuepfeGeschwister(baum: Stammbaum, personId: string, andere:
   if (!person) throw new Error("Person fehlt");
   if (neu.elternFamilieId) throw new Error("Diese Person hat schon Eltern.");
   const alt = person.elternFamilieId ? stand.familien[person.elternFamilieId] : undefined;
+  if (alt && ergaebeKreis(stand, partnerIds(alt), [neu.id])) throw new Error(KREIS);
   const familie: Familie = alt
     ? { ...angefasst(alt, urheber), kinderIds: nachGeburt(stand.personen, [...alt.kinderIds, neu.id]) }
     : { ...neueBasis(neueId("f"), urheber), kinderIds: nachGeburt(stand.personen, [person.id, neu.id]), ereignisse: [] };
@@ -352,6 +373,7 @@ export function setzeWeitereEltern(baum: Stammbaum, kindId: string, familieId: s
   if (!kind || !baum.familien[familieId]) return baum;
   if (!kind.elternFamilieId || kind.elternFamilieId === familieId) throw new Error("Zuerst braucht es andere Eltern.");
   if (kind.weitereElternFamilieId) throw new Error("Es sind schon weitere Eltern eingetragen.");
+  if (ergaebeKreis(baum, partnerIds(baum.familien[familieId]), [kindId])) throw new Error(KREIS);
   const mit = { ...baum, meta: mitZeit(baum, urheber), personen: { ...baum.personen, [kindId]: { ...angefasst(kind, urheber), weitereElternFamilieId: familieId } } };
   return setzeElternart(mit, kindId, arten, urheber);
 }
@@ -364,6 +386,7 @@ export function ergaenzeWeitereEltern(baum: Stammbaum, kindId: string, andere: P
   const alt = kind.weitereElternFamilieId ? stand.familien[kind.weitereElternFamilieId] : undefined;
   const bisher = alt ? partnerIds(alt) : [];
   if (bisher.length >= 2) throw new Error("Es sind schon zwei weitere Elternteile eingetragen.");
+  if (ergaebeKreis(stand, [andere.id], [kindId])) throw new Error(KREIS);
   const personen = { ...stand.personen };
   const familien = { ...stand.familien };
   const paar = bisher[0] && familienVon(stand, personen[andere.id]!).find((f) => partnerIds(f).includes(bisher[0]!));

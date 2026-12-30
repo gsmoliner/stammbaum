@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { Briefkasten, CODE } from "./briefkasten";
 import { FalschesGoogle } from "./google";
@@ -239,3 +240,68 @@ test("Mitbau-Link: ganzer Zweig mit Foto, nichts kommt ohne Abnicken hinein, Ge�
   await expect(gast.getByRole("alert")).toContainText("gilt nicht mehr", { timeout: 15_000 });
   await fremdes.close();
 });
+
+for (const mitbau of [true, false]) {
+  test(`Kind mit jemand anderem bei unbekanntem Geschlecht, ${mitbau ? "Mitbau-Link: zuerst Vater oder Mutter wählen" : "Familien-Link: Hinweis, wohin der Name gehört"}`, async ({ page, context, browser }) => {
+    test.setTimeout(60_000);
+    page.setDefaultTimeout(15_000);
+    const google = new FalschesGoogle();
+    const kasten = new Briefkasten();
+    await google.richteEin(context);
+    await kasten.richteEin(context);
+    const ged = readFileSync("tests/fixtures/familie-muster.ged", "utf8").replace(/(0 @I20@ INDI[\s\S]*?)1 SEX M\r?\n/, "$1");
+    await page.goto("./");
+    await page.getByRole("button", { name: "Mit Google anmelden" }).click();
+    await page.getByRole("button", { name: "Aus WinAhnen einlesen" }).click();
+    await page.getByLabel("Datei").setInputFiles({ name: "muster.ged", mimeType: "text/plain", buffer: Buffer.from(ged) });
+    await page.getByRole("button", { name: "31 Personen übernehmen" }).click();
+    await expect.poll(() => google.finde("stammbaum.json").length).toBe(1);
+    if (mitbau) {
+      await page.goto("./#/zusammen");
+      await page.getByRole("link", { name: "Neuer Mitbau-Link" }).click();
+      await page.getByLabel("Name", { exact: true }).fill("Martin");
+    } else await page.goto("./#/teilen");
+    await page.getByLabel("Code des Briefkastens").fill(CODE);
+    await page.getByRole("button", { name: "Verbinden" }).click();
+    await expect(page.getByLabel("Code des Briefkastens")).toHaveCount(0);
+    await page.getByLabel(/^Mindestens/).fill("Haus-Baum-Wiese-12");
+    await page.getByRole("button", { name: "Link erstellen" }).click();
+    await expect(page.getByText("Der Link ist fertig.", { exact: false }).first()).toBeVisible();
+    const adresse = await page.getByText(/#\/f\/d\d+$/).innerText();
+
+    const fremdes = await browser.newContext(test.info().project.use);
+    await google.richteEin(fremdes);
+    await kasten.richteEin(fremdes);
+    const gast = await fremdes.newPage();
+    gast.setDefaultTimeout(15_000);
+    await gast.goto(adresse);
+    await gast.getByLabel("Passwort").fill("haus baum wiese 12");
+    await gast.getByRole("button", { name: "Stammbaum öffnen" }).click();
+    await expect(gast.getByRole("heading", { name: "Wer bist du?" })).toBeVisible();
+    await (await suchfeld(gast)).fill("Walter Bei");
+    await gast.getByRole("option", { name: /Walter Beispiel/ }).click();
+    await gast.getByRole("button", { name: /^Kind hinzufügen/ }).first().press("Enter");
+    const kind = gast.getByRole("dialog", { name: "Kind eintragen" });
+    await kind.getByRole("radio", { name: "Sohn" }).check();
+    await kind.getByLabel("Vorname", { exact: true }).fill("Jakobus");
+    await kind.getByRole("radio", { name: "Jemand anderer" }).check();
+    const wer = kind.getByRole("group", { name: "Der andere Elternteil ist" });
+    if (!mitbau) {
+      await expect(wer).toHaveCount(0);
+      await expect(kind.getByText("Dann schreib den Namen unten bei „Woher weißt du das?“ dazu.")).toBeVisible();
+      await pruefeLesbarkeit(gast);
+      return fremdes.close();
+    }
+    await kind.getByLabel("Vorname des anderen Elternteils").fill("Ottilie");
+    await kind.getByRole("button", { name: "Abschicken" }).click();
+    await expect(kind.getByRole("alert")).toHaveText("Bitte wähle noch, ob der andere Elternteil Vater oder Mutter ist.");
+    await wer.getByRole("radio", { name: "Mutter" }).check();
+    // Der schon getippte Name bleibt.
+    await expect(kind.getByLabel("Vorname der Mutter")).toHaveValue("Ottilie");
+    await pruefeLesbarkeit(gast);
+    await bild(gast, "11-anderer-elternteil");
+    await kind.getByRole("button", { name: "Abschicken" }).click();
+    await expect(kind).toHaveCount(0);
+    await fremdes.close();
+  });
+}

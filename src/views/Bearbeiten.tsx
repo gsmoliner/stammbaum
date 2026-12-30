@@ -472,7 +472,7 @@ function PersonFormular({ person }: { person: Person }) {
                 <Trash2 aria-hidden="true" />
                 Person löschen
               </Button>
-              {(anfang.person.vorname || anfang.person.nachname) && <Button type="button" variant="outline" className="border-input bg-card" onClick={holeNamenZurueck}>Änderung verwerfen</Button>}
+              {(anfang.person.vorname || anfang.person.nachname) && <Button type="button" variant="outline" className="border-input bg-card" onClick={holeNamenZurueck}>Namen wiederherstellen</Button>}
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-y-3">

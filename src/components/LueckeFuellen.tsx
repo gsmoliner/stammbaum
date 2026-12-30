@@ -65,7 +65,10 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
   const [mit, setzeMit] = useState(() => anfangswert(familien, luecke.familieId === undefined || baum.familien[luecke.familieId] ? luecke.familieId : ""));
   const jemand = familien.length > 0 && mit.wahl === JEMAND_ANDERER;
   /** Den Namen kann nur schicken, wer an der eben vorgeschlagenen Person weiterbauen darf. */
-  const elternrolle: Rolle | undefined = !mitbau || !jemand ? undefined : person.geschlecht === "m" ? "mutter" : person.geschlecht === "w" ? "vater" : undefined;
+  const mitName = !!mitbau && jemand;
+  // Fehlt das Geschlecht, sagt die App nicht von selbst, ob Vater oder Mutter fehlt.
+  const [gewaehlteRolle, setzeGewaehlteRolle] = useState<"vater" | "mutter">();
+  const elternrolle = !mitName ? undefined : person.geschlecht === "m" ? "mutter" : person.geschlecht === "w" ? "vater" : gewaehlteRolle;
   const [sendet, setzeSendet] = useState(false);
   const [fehler, setzeFehler] = useState("");
   const brief = useRef("");
@@ -80,6 +83,7 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
     }
     if (!nurDatum && !rolle) return setzeFehler("Bitte wähle noch, wer das ist.");
     if (familien.length && !mit.wahl) return setzeFehler("Bitte wähle noch, wer der andere Elternteil ist.");
+    if (mitName && !elternrolle && (mit.vorname.trim() || mit.nachname.trim())) return setzeFehler("Bitte wähle noch, ob der andere Elternteil Vater oder Mutter ist.");
     if (!von.trim()) return setzeFehler("Bitte schreib noch deinen Namen dazu.");
     setzeSendet(true);
     setzeFehler("");
@@ -140,7 +144,21 @@ export function LueckeFuellen({ luecke, baum, schlitz, onZu, onFertig }: Props) 
           {familien.length > 0 && (
             <div className="grid min-w-0 gap-2">
               <MitWemWahl person={person} baum={baum} familien={familien} wahl={mit.wahl} onWahl={(wahl) => setzeMit({ ...mit, wahl })} />
-              {elternrolle && <AndererElternteil person={person} wert={mit} onWert={setzeMit} nurNeu />}
+              {mitName && person.geschlecht === "u" && (
+                <fieldset>
+                  <legend className="font-medium">Der andere Elternteil ist</legend>
+                  <div className="flex flex-wrap gap-x-6">
+                    {(["vater", "mutter"] as const).map((r) => (
+                      <Label key={r} className="min-h-11 text-base font-normal">
+                        <input type="radio" name={`${id}-elternrolle`} className="size-5 accent-primary" checked={gewaehlteRolle === r} onChange={() => setzeGewaehlteRolle(r)} />
+                        {ROLLEN[r].name}
+                      </Label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              {mitName && <AndererElternteil person={elternrolle ? { ...person, geschlecht: elternrolle === "mutter" ? "m" : "w" } : person} wert={mit} onWert={setzeMit} nurNeu />}
+              {jemand && !mitbau && <p role="status" className="leading-snug text-muted-foreground">Weißt du, wer das ist? Dann schreib den Namen unten bei „Woher weißt du das?“ dazu.</p>}
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2">

@@ -95,11 +95,13 @@ export function aehnlichWie(baum: Stammbaum, n: Pick<NochJemand, "vorname" | "na
 }
 
 /** Dürfte `p` in dieser Rolle eingetragen werden? Verhindert Kreise und doppelte Eltern. */
-function verknuepfbar(baum: Stammbaum, person: Person, { rolle }: NochJemand, p: Person): boolean {
+function verknuepfbar(baum: Stammbaum, person: Person, { rolle, andere }: NochJemand, p: Person): boolean {
   const { art } = ROLLEN[rolle];
   if (art === "geschwister") return !p.elternFamilieId && !vorfahrenIds(baum, person.id).has(p.id) && !nachkommenIds(baum, person.id).has(p.id);
   if (art === "elternteil" && elternVon(baum, person).length >= 2) return false;
-  return moeglicheVerwandte(baum, person, art === "elternteil" ? (rolle as "vater" | "mutter") : art).some((m) => m.id === p.id);
+  // Bei nur einer Partnerschaft kommt ein Kind in diese (`uebernimmNochJemand`).
+  const familie = art === "kind" && person.familienIds.length === 1 && !andere ? baum.familien[person.familienIds[0]!] : undefined;
+  return moeglicheVerwandte(baum, person, art === "elternteil" ? (rolle as "vater" | "mutter") : art, familie && partnerIn(baum, familie, person)).some((m) => m.id === p.id);
 }
 
 /** Wo der Vorschlag hinkönnte, das Wahrscheinlichste zuerst. Ohne Ziel lässt er sich nicht übernehmen. */

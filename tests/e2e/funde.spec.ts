@@ -186,6 +186,8 @@ test("Funde: Bild aus dem Kirchenbuch mit Abschrift", async ({ page, context }, 
   const mutter = fenster.getByRole("button", { name: /Mutter/ });
   await mutter.click();
   await expect(mutter).toHaveAttribute("aria-pressed", "true");
+  // Die gewählte Stelle ist schon groß; der Knopf bietet dann nicht noch einmal „Vergrößern“ an.
+  await expect(fenster.getByRole("button", { name: "Verkleinern" })).toHaveAttribute("aria-pressed", "true");
   await pruefeLesbarkeit(page);
   await page.screenshot({ path: info.outputPath("gewaehlt.png") });
   // Ein Tipp ins Bild neben die Felder: zuerst wieder das ganze Bild, dann die Stelle groß, dann zurück.
@@ -208,6 +210,7 @@ test("Funde: Bild aus dem Kirchenbuch mit Abschrift", async ({ page, context }, 
   await tippe();
   await expect(mutter).toHaveAttribute("aria-pressed", "false");
   await expect.poll(breite).toBeCloseTo(1, 1);
+  await expect(fenster.getByRole("button", { name: "Vergrößern" })).toHaveAttribute("aria-pressed", "false");
   await tippe();
   await expect(fenster.getByRole("button", { name: "Verkleinern" })).toBeVisible();
   await expect.poll(breite).toBeCloseTo(2.2, 1);

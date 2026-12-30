@@ -33,6 +33,8 @@ type Hintergrund = (bild: ImageBitmap) => Promise<Fotogesichter>;
 let hintergrund: Promise<Hintergrund | undefined> | undefined;
 /** Länger als Laden und Anlaufen bei schlechtem Netz; danach gilt der Hintergrund als hängengeblieben. */
 const GEDULD = 60_000;
+/** Je Foto; üblich ist unter einer Sekunde. Verliert der Browser den Grafikteil, käme sonst nie eine Antwort. */
+const GEDULD_JE_FOTO = 20_000;
 
 function starteHintergrund(): Promise<Hintergrund | undefined> {
   return new Promise((ja) => {
@@ -55,12 +57,17 @@ function starteHintergrund(): Promise<Hintergrund | undefined> {
     };
     const uhr = setTimeout(gibAuf, GEDULD);
     werker.onerror = gibAuf;
+    werker.onmessageerror = gibAuf;
     werker.onmessage = ({ data }: MessageEvent<Antwort>) => {
       if (data.art === "fehlt") return gibAuf();
       if (data.art === "bereit") {
         clearTimeout(uhr);
         return ja((bild) => new Promise((fertig, fehler) => {
-          wartend.set(++nummer, { fertig, fehler });
+          const frist = setTimeout(gibAuf, GEDULD_JE_FOTO);
+          wartend.set(++nummer, {
+            fertig: (daten) => (clearTimeout(frist), fertig(daten)),
+            fehler: (grund) => (clearTimeout(frist), fehler(grund)),
+          });
           werker.postMessage({ nummer, bild } satisfies Auftrag, [bild]);
         }));
       }
@@ -81,7 +88,10 @@ async function suche(adresse: string): Promise<Fotogesichter> {
       // Dann noch einmal wie auf älteren Geräten.
     }
   }
-  return sucheInDerSeite(adresse);
+  // Auch hier nicht ewig warten: Alle weiteren Fotos stehen dahinter an.
+  let frist: ReturnType<typeof setTimeout> | undefined;
+  const zuLang = new Promise<never>((_, nein) => (frist = setTimeout(() => nein(new Error("Gesichtssuche hängt")), GEDULD)));
+  return Promise.race([sucheInDerSeite(adresse), zuLang]).finally(() => clearTimeout(frist));
 }
 
 /** Je Gerät gemerkt, denn die Suche dauert je Foto bis zu einer halben Sekunde. Die Kennung wechselt mit dem Foto. */

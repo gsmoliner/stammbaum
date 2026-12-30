@@ -3,6 +3,7 @@ import { alleElternVon, alleKinderVon, elternVon, familienVon, paarart, partnerI
 import { fehlendeEltern } from "@/model/bearbeiten";
 import { elternpaare, endeVersatz, kennzeichne, reiheEltern, type Ende, type Schild } from "@/model/elternlinien";
 import { planeGeschwister, stelleGeschwister, type Geschwisterplan, type Klappe } from "@/model/geschwister";
+import { ohneKreise } from "@/model/kreise";
 import { aufsBild, istLiegend, linienzug, rahmenUm, type Richtung } from "@/model/richtung";
 import { ordneInSpalten } from "@/model/spaltenbaum";
 import type { Familie, Geschlecht, Stammbaum } from "@/model/typen";
@@ -85,10 +86,11 @@ export type Knoten = ReturnType<typeof calculateTree>["data"][number];
  * So bleiben Schriftgröße, Tastaturbedienung und Farben in unserer Hand.
  */
 export function berechneBaum(
-  baum: Stammbaum,
+  eingetragen: Stammbaum,
   mitteId: string,
   { mitPartnern, nurLesen, gast = nurLesen, offene, richtung = "runter", uebereinander, vorfahren = 3, aufgeklappt = [], nachkommen = 3, geschwister, mitVorschlag }: Optionen,
 ): Baumbild {
+  const baum = ohneKreise(eingetragen);
   const { quer, tief } = abstaende(richtung);
   const offen = reichweite(baum, mitteId, vorfahren, aufgeklappt);
   const vorgeschlagen = (id: string) => !nurLesen && !!mitVorschlag?.has(id);

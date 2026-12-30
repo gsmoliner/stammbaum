@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { useFensterschutz } from "@/lib/fensterschutz";
 import { useAblauf } from "@/lib/nutzung";
-import { elternVon, familienVon, ereignis, kurzName, nichtLeiblich, partnerIds, vollerName } from "@/model/abfragen";
+import { elternVon, familienVon, ereignis, kurzName, nichtLeiblich, partnerIds, partnerIn, vollerName } from "@/model/abfragen";
 import { anderesGeschlecht, anfangswert, JEMAND_ANDERER } from "@/model/andererelternteil";
 import {
   alsZweiterElternteil,
@@ -100,9 +100,11 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
   const [mit, setzeMit] = useState(() => anfangswert(familien, bezug?.geschwister ? undefined : bezug?.familieId));
   const [fehlerMit, setzeFehlerMit] = useState("");
   const fragtMitWem = !!bezug && familien.length > 0 && !zweiter;
+  const kindfamilie = bezug?.art === "kind" ? baum.familien[(familien.length ? mit.wahl : bezug.familieId) ?? ""] : undefined;
+  const anderer = kindfamilie ? partnerIn(baum, kindfamilie, bezug!.person) : mit.wahl === JEMAND_ANDERER ? mit.person : undefined;
   const auswahl = useMemo(
-    () => (bezug ? [...moeglicheVerwandte(baum, bezug.person, bezug.art), ...(bezug.art === "kind" && !bezug.geschwister ? kinderMitPlatz(baum, bezug.person) : [])] : []),
-    [baum, bezug],
+    () => (bezug ? [...moeglicheVerwandte(baum, bezug.person, bezug.art, anderer), ...(bezug.art === "kind" && !bezug.geschwister ? kinderMitPlatz(baum, bezug.person) : [])] : []),
+    [baum, bezug, anderer],
   );
 
   // Erst mit beiden Namen: Marias gibt es viele.
@@ -127,13 +129,13 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
   const uebernimm = (person: Person) => {
     const jemand = fragtMitWem && mit.wahl === JEMAND_ANDERER;
     const benannt = { vorname: mit.vorname.trim(), nachname: mit.nachname.trim() };
-    const anderer = !jemand ? undefined : (mit.person ?? (benannt.vorname || benannt.nachname ? neuePerson({ ...benannt, geschlecht: anderesGeschlecht(bezug.person.geschlecht) }, urheber()) : undefined));
+    const mitJemand = !jemand ? undefined : (mit.person ?? (benannt.vorname || benannt.nachname ? neuePerson({ ...benannt, geschlecht: anderesGeschlecht(bezug.person.geschlecht) }, urheber()) : undefined));
     aendere(`${vollerName(person)} hinzugefügt`, (stand, urheber) => {
       if (!bezug) return speicherePerson(stand, person, urheber);
       if (zweiter) return uebernimmAntwort(verknuepfe(stand, person.id, bezug.person, zweiter.rolle, urheber), zweiter.neben.id, bezug.person.id, heirat, urheber);
       const mitHeirat = (neu: Stammbaum) => (gegenueber ? uebernimmAntwort(neu, gegenueber.id, person.id, heirat, urheber) : neu);
       if (rolle && bezug.weitere) return mitHeirat(ergaenzeWeitereEltern(stand, bezug.person.id, person, rolle, elternart, urheber));
-      if (anderer) return uebernimmAntwort(verknuepfeKindMit(stand, bezug.person.id, person, anderer, urheber), bezug.person.id, anderer.id, mit.heirat, urheber);
+      if (mitJemand) return uebernimmAntwort(verknuepfeKindMit(stand, bezug.person.id, person, mitJemand, urheber), bezug.person.id, mitJemand.id, mit.heirat, urheber);
       const familieId = jemand ? EIGENE_FAMILIE : fragtMitWem ? mit.wahl : bezug.familieId || undefined;
       const neu = verknuepfe(stand, bezug.person.id, person, bezug.art, urheber, familieId);
       return mitHeirat(rolle && elternart ? setzeElternart(neu, bezug.person.id, { [person.id]: elternart }, urheber) : neu);
@@ -227,7 +229,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
             </>
           ) : vorhandene ? (
             <>
-              <PersonenSuche auswahl={auswahl.filter((p) => p.id !== mit.person?.id)} onWahl={waehle} autoFocus platzhalter="Schon eingetragene Person suchen …" />
+              <PersonenSuche auswahl={auswahl} onWahl={waehle} autoFocus platzhalter="Schon eingetragene Person suchen …" />
               {bezug?.art === "kind" && (
                 <p className="leading-snug text-muted-foreground">{bezug.geschwister ? "Wer hier fehlt, hat meist schon Eltern." : "Wer hier fehlt, hat meist schon beide Eltern."} Ändern lässt sich das auf der Seite des Kindes unter „Familie“.</p>
               )}

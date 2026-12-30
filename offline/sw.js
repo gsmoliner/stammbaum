@@ -4,6 +4,8 @@
  * (src/lib/offline.ts). Dateiliste und Fassung setzt vite.config.ts beim Bauen ein.
  */
 const DATEIEN = __DATEIEN__;
+/** Erst aufs Gerät, wenn jemand sie braucht (Gesichtssuche). */
+const SPAETER = __SPAETER__;
 const VORSILBE = "stammbaum-app-";
 const LAGER = VORSILBE + __FASSUNG__;
 /** So lange auf das Netz warten; bei sehr schlechtem Empfang lieber gleich die Fassung vom Gerät. */
@@ -11,13 +13,18 @@ const GEDULD = 4000;
 
 const basis = new URL("./", self.location.href).href;
 const eigene = new Set(DATEIEN.map((d) => new URL(d, basis).href));
+const spaeter = new Set(SPAETER.map((d) => new URL(d, basis).href));
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches
-      .open(LAGER)
-      .then((lager) => lager.addAll(DATEIEN.map((d) => new Request(d, { cache: "reload" }))))
-      .then(() => self.skipWaiting()),
+    (async () => {
+      // Vor dem Öffnen des neuen Lagers: Was schon da ist und noch gilt, zieht um, sonst fehlte es nach der übernächsten Fassung.
+      const schonDa = await Promise.all([...spaeter].map(async (d) => [d, await caches.match(d)]));
+      const lager = await caches.open(LAGER);
+      await lager.addAll(DATEIEN.map((d) => new Request(d, { cache: "reload" })));
+      await Promise.all(schonDa.map(([d, antwort]) => antwort && lager.put(d, antwort)));
+      await self.skipWaiting();
+    })(),
   );
 });
 
@@ -38,10 +45,26 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(request.url);
   if (request.mode === "navigate") {
     if (url.origin + url.pathname === basis) e.respondWith(seite(request));
+  } else if (spaeter.has(url.href)) {
+    e.respondWith(beiGebrauch(url.href));
   } else if (eigene.has(url.href) || url.href.startsWith(`${basis}assets/`)) {
     e.respondWith(caches.match(url.href).then((da) => da ?? fetch(request)));
   }
 });
+
+/** Einmal geholt, bleibt es für das nächste Mal ohne Internet da. */
+async function beiGebrauch(adresse) {
+  const da = await caches.match(adresse);
+  if (da) return da;
+  const antwort = await fetch(adresse);
+  // Für Dateien, die es nicht mehr gibt, schickt Cloudflare die Startseite statt eines Fehlers.
+  if (antwort.ok && !antwort.headers.get("Content-Type")?.includes("text/html")) {
+    const kopie = antwort.clone();
+    // Kein Platz mehr auf dem Gerät: Dann eben jedes Mal aus dem Netz.
+    await caches.open(LAGER).then((lager) => lager.put(adresse, kopie)).catch(() => {});
+  }
+  return antwort;
+}
 
 /** Zuerst aus dem Netz, damit eine neue Fassung sofort ankommt. */
 async function seite(request) {
