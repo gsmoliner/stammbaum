@@ -15,7 +15,8 @@ interface Props<W extends string> {
 export function Wahlreihe<W extends string>({ frage, wahl, wert, onWert, fehlerId, className }: Props<W>) {
   const id = useId();
   return (
-    <fieldset aria-describedby={fehlerId} className={cn("min-w-0", className)}>
+    // „radiogroup“, weil sich eine gewöhnliche Gruppe für Vorleseprogramme nicht als fehlerhaft kennzeichnen lässt.
+    <fieldset role="radiogroup" aria-invalid={!!fehlerId} aria-describedby={fehlerId} className={cn("min-w-0", fehlerId && "rounded-sm outline-2 outline-offset-4 outline-destructive", className)}>
       <legend className="font-medium">{frage}</legend>
       <div className="flex flex-wrap gap-x-6">
         {wahl.map(([w, text]) => (

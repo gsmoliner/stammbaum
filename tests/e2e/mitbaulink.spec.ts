@@ -285,7 +285,7 @@ for (const mitbau of [true, false]) {
     await kind.getByRole("radio", { name: "Sohn" }).check();
     await kind.getByLabel("Vorname", { exact: true }).fill("Jakobus");
     await kind.getByRole("radio", { name: "Jemand anderer" }).check();
-    const wer = kind.getByRole("group", { name: "Der andere Elternteil ist" });
+    const wer = kind.getByRole("radiogroup", { name: "Der andere Elternteil ist" });
     if (!mitbau) {
       await expect(wer).toHaveCount(0);
       await expect(kind.getByText("Dann schreib den Namen unten bei „Woher weißt du das?“ dazu.")).toBeVisible();

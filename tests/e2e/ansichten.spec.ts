@@ -323,7 +323,7 @@ test("Partner übereinander: Bei mehreren Partnern fragt ein einziges „+ Kind�
   await expect(kind).toHaveCount(1);
   await druecke();
   // Die Frage steht gleich im Formular, vorgewählt ist niemand.
-  const mitWem = dialog.getByRole("group", { name: "Mit wem hat Friedrich Muster dieses Kind?" });
+  const mitWem = dialog.getByRole("radiogroup", { name: "Mit wem hat Friedrich Muster dieses Kind?" });
   await expect(mitWem.getByRole("radio")).toHaveCount(3);
   await expect(mitWem.getByRole("radio", { checked: true })).toHaveCount(0);
   await pruefeLesbarkeit(page);

@@ -13,7 +13,7 @@ test("Kind mit jemand anderem: Mutter gleich mit eintragen, danach „nicht verh
   await page.goto("./#/person/p_walter");
   await kindknopf(page).click();
   const fenster = page.getByRole("dialog");
-  await expect(fenster.getByRole("group", { name: "Mit wem hat Walter Beispiel dieses Kind?" })).toBeVisible();
+  await expect(fenster.getByRole("radiogroup", { name: "Mit wem hat Walter Beispiel dieses Kind?" })).toBeVisible();
   await expect(fenster.getByRole("radio", { name: "Helga Beispiel" })).toBeChecked();
   await fenster.getByLabel("Vorname", { exact: true }).fill("Nora");
   await bild(page, "1-mit-wem");
@@ -45,8 +45,11 @@ test("Ohne Namen bekommt jedes Kind seine eigene Familie, eine schon eingetragen
   // Mehrere Möglichkeiten: Zuerst wählen, nichts gilt stillschweigend.
   await kindknopf(page).click();
   await expect(fenster.getByRole("radio", { name: "Noch nicht eingetragen, wie bei Anton" })).toBeVisible();
-  await fenster.getByLabel("Vorname", { exact: true }).fill("Cäsar");
+  await expect(fenster.getByRole("radio").first()).toBeFocused();
+  await fenster.getByLabel("Nachname", { exact: true }).fill("");
   await fenster.getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(fenster.getByRole("alert")).toHaveText(["Bitte wähle noch, wer der andere Elternteil ist.", "Bitte zumindest einen Vornamen oder Nachnamen eingeben."]);
+  await fenster.getByLabel("Vorname", { exact: true }).fill("Cäsar");
   await expect(fenster.getByRole("alert")).toHaveText("Bitte wähle noch, wer der andere Elternteil ist.");
   await pruefeLesbarkeit(page);
   await fenster.getByRole("radio", { name: "Jemand anderer" }).check();

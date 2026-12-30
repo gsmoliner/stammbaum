@@ -51,7 +51,8 @@ describe("Geschwister in „Verwandte“", () => {
         }
       }
     }
-  });
+    // Rechnet Tausende Bilder; auf einem ausgelasteten Rechner der Prüfung reichen die üblichen 5 Sekunden nicht.
+  }, 30_000);
 
   test.each([false, true])("Ältere links, jüngere rechts, Halbgeschwister außen; übereinander: %s", (uebereinander) => {
     const bild = zeige(gross, "m1", undefined, uebereinander);

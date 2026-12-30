@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useFensterschutz } from "@/lib/fensterschutz";
 import { useAblauf } from "@/lib/nutzung";
-import { alleOrte, elternVon, familienVon, ereignis, kurzName, paarname, partnerIds, partnerIn, vollerName } from "@/model/abfragen";
+import { alleOrte, elternVon, familienVon, ereignis, istUnverheiratet, kurzName, paarname, partnerIds, partnerIn, vollerName } from "@/model/abfragen";
 import { anderesGeschlecht, anfangswert, JEMAND_ANDERER } from "@/model/andererelternteil";
 import {
   alsZweiterElternteil,
@@ -50,6 +50,9 @@ const ROLLEN: Record<Verwandtschaft, string> = {
   kind: "Kind",
 };
 
+/** Was vor dem Eintragen beantwortet sein muss, in der Reihenfolge im Fenster. */
+type Pflichtfrage = "mit" | "art" | "neben" | "name";
+
 export interface Bezug {
   person: Person;
   art: Verwandtschaft;
@@ -79,6 +82,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
   const { baum, aendere, urheber } = useStand();
   const id = useId();
   const vornamefeld = useRef<HTMLInputElement>(null);
+  const formular = useRef<HTMLFormElement>(null);
   const rollenname = bezug && (bezug.geschwister ? "Geschwister" : ROLLEN[bezug.art]);
   const fertig = useAblauf(rollenname ? `${rollenname} hinzufügen` : "Person hinzufügen");
   const [vorhandene, setzeVorhandene] = useState(false);
@@ -103,7 +107,8 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
   const [elternwahl, setzeElternwahl] = useState<{ art: Elternart | undefined } | undefined>(bezug?.weitere ? undefined : { art: undefined });
   const elternart = elternwahl?.art;
   const rolle = bezug?.art === "vater" || bezug?.art === "mutter" ? bezug.art : undefined;
-  const [fehler, setzeFehler] = useState("");
+  /** Was beim letzten „Hinzufügen“ noch fehlte. `mal` zählt mit, damit auch ein zweiter Klick wieder hinführt. */
+  const [gemeldet, setzeGemeldet] = useState<{ fragen: Pflichtfrage[]; mal: number }>({ fragen: [], mal: 0 });
 
   // Bei einem Paar kommt vor dem Eintragen noch die Frage nach der Hochzeit.
   const [gewaehlt, setzeGewaehlt] = useState<Person>();
@@ -115,9 +120,12 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
   const [neben, setzeNeben] = useState<string>();
   const mitErstem = fragtDazu ? gegenrolle.find((e) => e.id === neben) : undefined;
   /** Der schon Eingetragene, der im zweiten Paar noch fehlt. Als was er gilt, steht schon fest. */
-  const nachzutragen = zweitfamilie && !erste.some((e) => partnerIds(zweitfamilie).includes(e.id)) ? erste.filter((e) => e.geschlecht !== (rolle === "vater" ? "w" : "m")) : [];
+  const nachzutragen = useMemo(() => {
+    const zweite = bezug?.weitere && baum.familien[bezug.person.weitereElternFamilieId ?? ""];
+    const eltern = zweite ? elternVon(baum, bezug.person) : [];
+    return zweite && !eltern.some((e) => partnerIds(zweite).includes(e.id)) ? eltern.filter((e) => e.geschlecht !== (bezug.art === "vater" ? "w" : "m")) : [];
+  }, [baum, bezug]);
   const schonElternteil = !!gewaehlt && erste.some((e) => e.id === gewaehlt.id);
-  const [fehlerEltern, setzeFehlerEltern] = useState({ text: "", mal: 0 });
   /** Das gewählte Kind hat schon einen Elternteil: Dann kommt die Person hier dort als zweiter dazu. */
   const zweiter = bezug?.art === "kind" && !bezug.geschwister && gewaehlt ? alsZweiterElternteil(baum, gewaehlt, bezug.person) : undefined;
   // Der zweite Elternteil kommt zur ganzen Familie; bei Halbgeschwistern wäre das falsch.
@@ -136,7 +144,6 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
   // Weitere Kinder kommen zu denselben Eltern wie das eben eingetragene.
   const vorige = baum.personen[zuletzt?.id ?? ""]?.elternFamilieId;
   const mit = mitWahl.wahl || !familien.some((f) => f.id === vorige) ? mitWahl : { ...mitWahl, wahl: vorige };
-  const [fehlerMit, setzeFehlerMit] = useState("");
   const fragtMitWem = !!elternteil && familien.length > 0 && !zweiter;
   /** Noch kein Partner da: Der andere Elternteil steht hinter einer Zeile zum Aufklappen. */
   const kannAnderen = !!elternteil && !familien.length && !zweiter;
@@ -146,8 +153,9 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
   const auswahl = useMemo(() => {
     if (!bezug) return [];
     if (bruder && !elternteil && !gemeinsame?.length) return moeglicheGeschwister(baum, bruder);
-    return [...moeglicheVerwandte(baum, elternteil ?? bezug.person, bezug.art, anderer), ...(bezug.art === "kind" && !bruder ? kinderMitPlatz(baum, bezug.person) : [])];
-  }, [baum, bezug, anderer, bruder, elternteil, gemeinsame?.length]);
+    // Wer oben als schon eingetragen angeboten wird, muss auch unten und in der Suche wählbar sein; sonst entsteht er doppelt.
+    return [...nachzutragen, ...moeglicheVerwandte(baum, elternteil ?? bezug.person, bezug.art, anderer), ...(bezug.art === "kind" && !bruder ? kinderMitPlatz(baum, bezug.person) : [])];
+  }, [baum, bezug, anderer, bruder, elternteil, gemeinsame?.length, nachzutragen]);
   const naheliegend = useMemo(() => (rolle && !bezug?.weitere ? naheliegendeEltern(baum, bezug!.person, rolle) : []), [baum, bezug, rolle]);
 
   const ersterElternteil = rolle && elternVon(baum, bezug!.person)[0];
@@ -165,29 +173,42 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
     [baum, vorname, nachname, geburt, geschlecht, bezug],
   );
 
-  const schonPaar = (a: Person, b: Person) => familienVon(baum, a).some((f) => partnerIds(f).includes(b.id) && (ereignis(f, "heirat") || ereignis(f, "scheidung")));
+  /** Die beiden sind schon ein Paar, und auch „nicht verheiratet“ ist beantwortet. */
+  const schonPaar = (a: Person, b: Person) => familienVon(baum, a).some((f) => partnerIds(f).includes(b.id) && (ereignis(f, "heirat") || ereignis(f, "scheidung") || istUnverheiratet(f)));
   const gegenueber = mitErstem ?? (bezug && zweiterPartner(baum, bezug.person, bezug.art, bezug.weitere));
   const [heirat, setzeHeirat] = useState<Heiratsantwort>(vorab ?? {});
-  const weissMitWem = () => {
-    if (!fragtMitWem || mit.wahl) return true;
-    setzeFehlerMit("Bitte wähle noch, wer der andere Elternteil ist.");
-    return false;
+  const offen: Pflichtfrage[] = [
+    ...(fragtMitWem && !mit.wahl ? (["mit"] as const) : []),
+    ...(bezug?.weitere && !elternwahl && !schonElternteil ? (["art"] as const) : []),
+    ...(fragtDazu && !neben ? (["neben"] as const) : []),
+    ...(!gewaehlt && !vorname.trim() && !nachname.trim() ? (["name"] as const) : []),
+  ];
+  const fehlt = (frage: Pflichtfrage) => gemeldet.fragen.includes(frage) && offen.includes(frage);
+  /** Alles Fehlende auf einmal, sonst braucht jede Frage einen eigenen Anlauf. */
+  const melde = (fragen: Pflichtfrage[]) => {
+    setzeGemeldet(({ mal }) => ({ fragen, mal: mal + 1 }));
+    return !fragen.length;
   };
-  const weissEltern = () => {
-    if (!bezug?.weitere) return true;
-    const fehlt = !elternwahl && !schonElternteil ? "Bitte wähle noch das Verhältnis zum Kind." : fragtDazu && !neben ? (rolle === "vater" ? "Bitte wähle noch, wer die Mutter dazu ist." : "Bitte wähle noch, wer der Vater dazu ist.") : "";
-    setzeFehlerEltern(({ mal }) => ({ text: fehlt, mal: mal + 1 }));
-    return !fehlt;
+  const zuFrage = (frage: Pflichtfrage) => {
+    const bereich = formular.current?.querySelector(`[data-frage="${frage}"]`);
+    bereich?.querySelector<HTMLElement>("select, input")?.focus({ preventScroll: true });
+    // Am Handy steht „Hinzufügen“ weit unter den Fragen; Frage und Meldung sollen beide zu sehen sein.
+    bereich?.scrollIntoView({ block: "nearest" });
   };
+  useEffect(() => {
+    if (gemeldet.fragen[0]) zuFrage(gemeldet.fragen[0]);
+  }, [gemeldet]);
   const waehle = (person: Person) => {
     // Hier gehören Verhältnis und anderer Elternteil dazu; übernommen wird erst mit „Hinzufügen“.
     if (bezug?.weitere) return setzeGewaehlt(person);
     const mehrZuFragen = rolle && andereElternDazu(baum, bezug!.person, person, rolle).length > 0;
     if (mehrZuFragen || (gegenueber && !schonPaar(person, gegenueber)) || (bezug?.art === "kind" && person.elternFamilieId)) setzeGewaehlt(person);
-    else if (weissMitWem()) uebernimm(person);
+    else if (melde(offen.filter((f) => f === "mit"))) uebernimm(person);
   };
 
   const uebernimm = (person: Person, noch = false) => {
+    /** Wird nach der Hochzeit nicht gefragt, gilt auch keine Antwort, die vorher zu einem getippten Namen gegeben wurde. */
+    const antwort = (a: Person, b: Person) => (schonPaar(a, b) ? {} : heirat);
     const jemand = mitJemandAnderem;
     const benannt = { vorname: mit.vorname.trim(), nachname: mit.nachname.trim() };
     const mitJemand = !jemand ? undefined : (mit.person ?? (benannt.vorname || benannt.nachname ? neuePerson({ ...benannt, geschlecht: anderesGeschlecht(elternteil!.geschlecht) }, urheber()) : undefined));
@@ -197,8 +218,8 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
     };
     if (!entwurf) aendere(`${vollerName(person)} hinzugefügt${bezug?.weitere ? werImBaum(baum, ergaenze(baum, urheber()), bezug.person.id) : ""}`, (stand, urheber) => {
       if (!bezug) return speicherePerson(stand, person, urheber);
-      if (zweiter) return uebernimmAntwort(verknuepfe(stand, person.id, bezug.person, zweiter.rolle, urheber), zweiter.neben.id, bezug.person.id, heirat, urheber);
-      const mitHeirat = (neu: Stammbaum) => (gegenueber ? uebernimmAntwort(neu, gegenueber.id, person.id, heirat, urheber) : neu);
+      if (zweiter) return uebernimmAntwort(verknuepfe(stand, person.id, bezug.person, zweiter.rolle, urheber), zweiter.neben.id, bezug.person.id, antwort(zweiter.neben, bezug.person), urheber);
+      const mitHeirat = (neu: Stammbaum) => (gegenueber ? uebernimmAntwort(neu, gegenueber.id, person.id, antwort(gegenueber, person), urheber) : neu);
       if (rolle && bezug.weitere) return mitHeirat(ergaenze(stand, urheber));
       if (bruder && !elternteil) return verknuepfeGeschwister(stand, bruder.id, person, urheber);
       if (bezug.art === "partner") return mitHeirat(verknuepfePartner(stand, bezug.person.id, person, allein.flatMap((a) => (auch[a.familie.id] === "ja" ? [a.familie.id] : [])), urheber));
@@ -219,7 +240,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
       setzeGeburt("");
       setzeTod({ verstorben: false, tod: "" });
       setzeOrte({ geburt: "", tod: "" });
-      setzeFehler("");
+      setzeGemeldet({ fragen: [], mal: 0 });
       setzeMit({ ...anfangswert([]) });
       setzeRunde((n) => n + 1);
       return;
@@ -235,14 +256,9 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
     trage();
   };
   const trage = (noch = false) => {
-    if (!vorhandene || gewaehlt) if (!weissEltern()) return;
+    if (vorhandene && !gewaehlt) return;
+    if (!melde(offen)) return;
     if (gewaehlt) return uebernimm(gewaehlt);
-    if (vorhandene) return;
-    if (!weissMitWem()) return;
-    if (!vorname.trim() && !nachname.trim()) {
-      setzeFehler("Bitte zumindest einen Vornamen oder Nachnamen eingeben.");
-      return;
-    }
     const geboren = trageEin([], "geburt", { datum: leseDatum(geburt), ort: orte.geburt.trim() });
     uebernimm(
       neuePerson(
@@ -285,10 +301,10 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
     <Dialog open onOpenChange={(offen) => !offen && zu()}>
       <DialogContent
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-xl"
-        // Eingetippt wird zuerst der Name, auch wenn darüber noch eine Auswahl steht.
+        // Eine Pflichtfrage über dem Namen darf man nicht überspringen; ist dort alles klar, beginnt es beim Namen.
         onOpenAutoFocus={(e) => {
           e.preventDefault();
-          vornamefeld.current?.focus();
+          zuFrage(offen[0] ?? "name");
         }}
       >
         <DialogTitle>{bezug ? `${bezug.weitere ? "Weitere Eltern: " : ""}${rollenname} hinzufügen` : "Person hinzufügen"}</DialogTitle>
@@ -297,7 +313,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
         </DialogDescription>
 
         {/* Ein Formular um alles, auch um die Fragen zu einer schon eingetragenen Person: Nur so fragt das Fenster vor dem Schließen nach. */}
-        <form key={runde} onSubmit={sende} noValidate data-runde={runde || undefined} className="grid min-w-0 gap-4">
+        <form key={runde} ref={formular} onSubmit={sende} noValidate data-runde={runde || undefined} className="grid min-w-0 gap-4">
           {mitOrt && <datalist id={`${id}-orte`}>{alleOrte(baum).map((o) => <option key={o} value={o} />)}</datalist>}
           {zuletzt && <p role="status" className="rounded-lg border-2 border-primary/50 bg-accent/50 px-3 py-2 leading-snug font-medium">{kurzName(zuletzt)} ist eingetragen.</p>}
 
@@ -307,7 +323,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
               frage="Wer sind die Eltern?"
               wahl={[["", `${vornamen(gemeinsame)}, wie bei ${bruder.vorname || kurzName(bruder)}`], ...gemeinsame.map((e) => [e.id, `Nur ${e.vorname || kurzName(e)}`] as const)]}
               wert={nurBei ?? ""}
-              onWert={(wer) => { setzeNurBei(wer || undefined); setzeMit(anfangswert([])); setzeFehlerMit(""); }}
+              onWert={(wer) => { setzeNurBei(wer || undefined); setzeMit(anfangswert([])); setzeGemeldet({ fragen: [], mal: 0 }); }}
             />
           )}
 
@@ -318,33 +334,36 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
           )}
           {/* Nach „Noch ein Kind“ gibt es ohne eingetragenen Partner nichts zu fragen. */}
           {fragtMitWem && !(zuletzt && familien.length === 1 && !partnerIn(baum, familien[0]!, elternteil)) && (
-            <div className="grid min-w-0 gap-2">
+            <div data-frage="mit" className="grid min-w-0 scroll-my-6 gap-2">
               <MitWemWahl
                 person={elternteil} baum={baum} familien={familien} wahl={mit.wahl}
-                fehlerId={fehlerMit ? `${id}-mit-fehler` : undefined}
-                onWahl={(wahl) => { setzeFehlerMit(""); setzeMit({ ...mit, wahl }); }}
+                fehlerId={fehlt("mit") ? `${id}-mit-fehler` : undefined}
+                onWahl={(wahl) => setzeMit({ ...mit, wahl })}
               />
-              {fehlerMit && <p id={`${id}-mit-fehler`} role="alert" className="text-destructive">{fehlerMit}</p>}
+              {fehlt("mit") && <p id={`${id}-mit-fehler`} role="alert" className="text-destructive">Bitte wähle noch, wer der andere Elternteil ist.</p>}
               {mitJemandAnderem && <AndererElternteil person={elternteil} wert={mit} onWert={setzeMit} />}
             </div>
           )}
 
           {rolle && !schonElternteil && (
-            <div className="grid gap-1.5">
+            <div data-frage="art" className="grid scroll-my-6 gap-1.5">
               <Label htmlFor={`${id}-art`}>Verhältnis zum Kind</Label>
-              <Artwahl id={`${id}-art`} wort={ROLLEN[rolle]} wert={elternart} offen={!elternwahl} onWert={(art) => { setzeElternwahl({ art }); setzeFehlerEltern({ text: "", mal: 0 }); }} />
+              <Artwahl id={`${id}-art`} wort={ROLLEN[rolle]} wert={elternart} offen={!elternwahl} onWert={(art) => setzeElternwahl({ art })} fehlerId={fehlt("art") ? `${id}-art-fehler` : undefined} />
+              {fehlt("art") && <p id={`${id}-art-fehler`} role="alert" className="text-destructive">Bitte wähle noch das Verhältnis zum Kind.</p>}
             </div>
           )}
           {fragtDazu && (
-            <Wahlreihe
-              frage={rolle === "vater" ? "Wer ist die Mutter dazu?" : "Wer ist der Vater dazu?"}
-              wahl={[...gegenrolle.map((e) => [e.id, kurzName(e)] as const), ["jemand", "Jemand anderer"], ["unbekannt", "Weiß ich nicht"]]}
-              wert={neben} onWert={(wer) => { setzeNeben(wer); setzeHeirat(vorab ?? {}); setzeFehlerEltern({ text: "", mal: 0 }); }}
-              fehlerId={fehlerEltern.text ? `${id}-eltern-fehler` : undefined}
-            />
+            <div data-frage="neben" className="grid min-w-0 scroll-my-6 gap-2">
+              <Wahlreihe
+                frage={rolle === "vater" ? "Wer ist die Mutter dazu?" : "Wer ist der Vater dazu?"}
+                wahl={[...gegenrolle.map((e) => [e.id, kurzName(e)] as const), ["jemand", "Jemand anderer"], ["unbekannt", "Weiß ich nicht"]]}
+                wert={neben} onWert={(wer) => { setzeNeben(wer); setzeHeirat(vorab ?? {}); }}
+                fehlerId={fehlt("neben") ? `${id}-neben-fehler` : undefined}
+              />
+              {fehlt("neben") && <p id={`${id}-neben-fehler`} role="alert" className="text-destructive">{rolle === "vater" ? "Bitte wähle noch, wer die Mutter dazu ist." : "Bitte wähle noch, wer der Vater dazu ist."}</p>}
+            </div>
           )}
           {neben === "jemand" && fragtDazu && <p className="leading-snug text-muted-foreground">{rolle === "vater" ? "Die Mutter" : "Den Vater"} kannst du danach unter „Art der Elternschaft“ eintragen.</p>}
-          {fehlerEltern.text && <p key={fehlerEltern.mal} ref={holeHeran} id={`${id}-eltern-fehler`} role="alert" className="scroll-my-24 text-destructive">{fehlerEltern.text}</p>}
 
           {mitGeschwistern.length > 0 && <p className="leading-snug">Gilt auch für {mitGeschwistern.map(kurzName).join(", ")}: {mitGeschwistern.length === 1 ? "Beide stehen" : "Alle stehen"} bei denselben Eltern.</p>}
 
@@ -396,30 +415,32 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
                 titel={ersterElternteil && `${rolle === "mutter" ? "Partnerin" : "Partner"} von ${kurzName(ersterElternteil)}`}
                 personen={naheliegend} waehlbar={naheliegend} onWahl={waehle} sonst="Ist es jemand anderer, trag die Person unten ein."
               />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="grid gap-1.5">
-                  <Label htmlFor={`${id}-vorname`}>Vorname</Label>
-                  <Input
-                    id={`${id}-vorname`}
-                    ref={vornamefeld}
-                    value={vorname}
-                    onChange={(e) => setzeVorname(e.target.value)}
-                    aria-invalid={!!fehler}
-                    aria-describedby={fehler ? `${id}-fehler` : undefined}
-                    autoComplete="off"
-                  />
+              <div data-frage="name" className="grid scroll-my-6 gap-2">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-1.5">
+                    <Label htmlFor={`${id}-vorname`}>Vorname</Label>
+                    <Input
+                      id={`${id}-vorname`}
+                      ref={vornamefeld}
+                      value={vorname}
+                      onChange={(e) => setzeVorname(e.target.value)}
+                      aria-invalid={fehlt("name")}
+                      aria-describedby={fehlt("name") ? `${id}-fehler` : undefined}
+                      autoComplete="off"
+                    />
+                  </div>
+                  <div className="grid gap-1.5">
+                    <Label htmlFor={`${id}-nachname`}>Nachname</Label>
+                    <Input
+                      id={`${id}-nachname`}
+                      value={nachname}
+                      onChange={(e) => setzeNachname(e.target.value)}
+                      autoComplete="off"
+                    />
+                  </div>
                 </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor={`${id}-nachname`}>Nachname</Label>
-                  <Input
-                    id={`${id}-nachname`}
-                    value={nachname}
-                    onChange={(e) => setzeNachname(e.target.value)}
-                    autoComplete="off"
-                  />
-                </div>
+                {fehlt("name") && <p id={`${id}-fehler`} role="alert" className="text-destructive">Bitte zumindest einen Vornamen oder Nachnamen eingeben.</p>}
               </div>
-              {fehler && <p id={`${id}-fehler`} role="alert" className="text-destructive">{fehler}</p>}
               <div className="grid gap-4 sm:grid-cols-2">
                 {/* Bei Vater und Mutter steht es schon fest. */}
                 {!rolle && <GeschlechtWahl wert={geschlecht} onWert={setzeGeschlecht} className="sm:col-span-2" />}
@@ -455,9 +476,6 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, o
     </Dialog>
   );
 }
-
-/** „Hinzufügen“ steht am Handy weit unter den Fragen; die Meldung bliebe sonst ungesehen. */
-const holeHeran = (meldung: HTMLElement | null) => meldung?.scrollIntoView({ block: "nearest" });
 
 /** Rückt ein anderes Paar in den Baum, soll man es lesen und zurücknehmen können. */
 function werImBaum(vorher: Stammbaum, nachher: Stammbaum, kindId: string): string {

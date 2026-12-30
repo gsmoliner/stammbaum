@@ -192,6 +192,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Ungespeichertes** ist in der Liste der Abschnitte mit einem Punkt und „Noch nicht gespeichert“ markiert. „Speichern“ ist der grüne Hauptknopf.
 - **Tippfehler im Datum:** Bei Tagen, die es nicht gibt, falschen Trennzeichen, zweistelligem Jahr und Daten in der Zukunft steht ein Hinweis
   unter dem Feld, bei falschen Trennzeichen mit einem Knopf für die richtige Schreibweise. Gespeichert wird immer, was dasteht.
+- **Pflichtfragen beim Hinzufügen:** Das Fenster beginnt bei der ersten unbeantworteten, sonst beim Vornamen. „Hinzufügen“ meldet alles Fehlende auf einmal,
+  jede Meldung steht rot bei ihrer Frage und verschwindet mit der Antwort.
 - **Schon im Stammbaum?** Beim Hinzufügen nennt das Fenster bis zu drei Personen mit fast gleichem Namen und passendem Geburtsjahr. Wo es
   geht, lässt sich gleich diese nehmen. Bei Vater und Mutter wird nicht nach dem Geschlecht gefragt.
 - Am PC drei Felder nebeneinander, bei den Größen bis „Mittel“ niedrigere Felder und Knöpfe; am Handy bleiben sie groß zum Tippen.
@@ -224,7 +226,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Stief-, Adoptiv- und Pflegeeltern:** auf der Personenseite und beim Bearbeiten unter den Eltern, für Vater und Mutter einzeln (leiblich, adoptiv, Stief-,
   Pflege-, nicht bekannt). Ein zweites Elternpaar lässt sich dazu eintragen oder aus vorhandenen Paaren wählen; man legt fest, welches im Baum steht.
   - „Weitere Mutter“ und „Weiterer Vater“ fragen nach dem Verhältnis zum Kind und nach dem anderen Elternteil dazu („Wer ist der Vater dazu?“). Fehlt der im
-    zweiten Paar, bietet das Fenster beim Nachtragen den schon Eingetragenen an.
+    zweiten Paar, bietet das Fenster beim Nachtragen den schon Eingetragenen an, auch beim Tippen des Namens und in der Suche.
   - Leibliche Eltern lösen im Baum Stief- und Pflegeeltern von selbst ab, außer ein leiblicher Elternteil fiele dadurch heraus. Adoptiveltern bleiben.
   - Im Baum, im ganzen Stammbaum, am Poster und in den Schaubildern gestrichelt mit Bezeichnung, das zweite Paar steht im Baum daneben.
   - Schalter „Stief-, Adoptiv- und Pflegeeltern zeigen“, zu Beginn ein, je Gerät gemerkt, unter „Anzeige“ und direkt am Baum. Aus: nur das Paar für den
