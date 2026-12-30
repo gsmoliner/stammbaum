@@ -57,12 +57,10 @@ test("Adoptiveltern im Baum, leibliche Mutter dazu, danach getauscht und wieder 
   await dialog(page).getByLabel("Vorname").fill("Berta");
   await dialog(page).getByLabel("Nachname").fill("Vorbild");
   const hinzu = dialog(page).getByRole("button", { name: "Hinzufügen", exact: true });
-  await hinzu.click();
-  await expect(dialog(page).getByRole("alert")).toHaveText("Bitte wähle noch das Verhältnis zum Kind.");
-  await expect(dialog(page).getByRole("alert")).toBeInViewport();
   await dialog(page).getByLabel("Verhältnis zum Kind").selectOption({ label: "Leibliche Mutter" });
   await hinzu.click();
   await expect(dialog(page).getByRole("alert")).toHaveText("Bitte wähle noch, wer der Vater dazu ist.");
+  await expect(dialog(page).getByRole("alert")).toBeInViewport();
   await dialog(page).getByRole("radio", { name: "Weiß ich nicht" }).first().check();
   await hinzu.click();
   await expect(page.getByRole("link", { name: /Berta Vorbild.*Mutter/ })).toBeVisible();
@@ -93,7 +91,7 @@ async function leiblicheMutter(page: Page, vater: string) {
   await bild(page, "1-art-der-elternschaft");
   await dialog(page).getByRole("button", { name: "Weitere Mutter" }).click();
   await dialog(page).getByLabel("Verhältnis zum Kind").selectOption({ label: "Leibliche Mutter" });
-  await dialog(page).getByRole("group", { name: "Wer ist der Vater dazu?" }).getByRole("radio", { name: vater }).check();
+  await dialog(page).getByRole("radiogroup", { name: "Wer ist der Vater dazu?" }).getByRole("radio", { name: vater }).check();
   await dialog(page).getByLabel("Vorname").fill("Berta");
   await dialog(page).getByLabel("Nachname").fill("Vorbild");
   await pruefeLesbarkeit(page);
@@ -152,4 +150,83 @@ test("Wegweiser: von „Art der Elternschaft“ zum Umhängen, die gewählte Art
   await expect(page.getByRole("dialog", { name: "Wer sind die Eltern von Thomas Muster?" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(eltern(page).getByRole("link", { name: /Ingrid Muster.*Stiefmutter/ })).toBeVisible();
+});
+
+test("Weitere Mutter: beginnt bei der ersten Pflichtfrage und meldet alles Fehlende auf einmal", async ({ page }) => {
+  await page.goto("./#/person/p_thomas");
+  await oeffne(page);
+  await dialog(page).getByRole("button", { name: "Weitere Mutter" }).click();
+  const art = dialog(page).getByLabel("Verhältnis zum Kind");
+  const vater = dialog(page).getByRole("radiogroup", { name: "Wer ist der Vater dazu?" });
+  await expect(art).toBeFocused();
+  await dialog(page).getByLabel("Nachname").fill("");
+  await dialog(page).getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  const meldungen = dialog(page).getByRole("alert");
+  await expect(meldungen).toHaveText(["Bitte wähle noch das Verhältnis zum Kind.", "Bitte wähle noch, wer der Vater dazu ist.", "Bitte zumindest einen Vornamen oder Nachnamen eingeben."]);
+  await expect(art).toHaveAttribute("aria-invalid", "true");
+  await expect(vater).toHaveAttribute("aria-invalid", "true");
+  await expect(art).toBeFocused();
+  await expect(meldungen.first()).toBeInViewport();
+  await pruefeLesbarkeit(page);
+  await bild(page, "6-alles-auf-einmal");
+  // Jede Meldung geht, sobald ihre Frage beantwortet ist.
+  await art.selectOption({ label: "Leibliche Mutter" });
+  await expect(meldungen).toHaveCount(2);
+  await vater.getByRole("radio", { name: "Weiß ich nicht" }).check();
+  await dialog(page).getByLabel("Vorname").fill("Berta");
+  await expect(meldungen).toHaveCount(0);
+  await dialog(page).getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(dialog(page)).toHaveCount(0);
+});
+
+test("Vater nachtragen: auch beim Tippen und in der Suche ist der schon eingetragene wählbar", async ({ page }) => {
+  await leiblicheMutter(page, "Weiß ich nicht");
+  await oeffne(page);
+  await dialog(page).getByRole("button", { name: "Weiterer Vater" }).click();
+  await dialog(page).getByLabel("Vorname").fill("Friedrich");
+  await dialog(page).getByLabel("Nachname").fill("Muster");
+  const hinweis = dialog(page).getByRole("region", { name: "Schon im Stammbaum?" });
+  await expect(hinweis.getByRole("button", { name: "Diese nehmen: Friedrich Muster" })).toBeVisible();
+  await bild(page, "7-diese-nehmen");
+  await dialog(page).getByRole("button", { name: "Schon eingetragene Person wählen" }).click();
+  await dialog(page).getByLabel("Person suchen").fill("Friedrich");
+  await dialog(page).getByRole("option", { name: /Friedrich Muster/ }).first().click();
+  await expect(dialog(page).getByLabel("Verhältnis zum Kind")).toHaveCount(0);
+  await dialog(page).getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(eltern(page).getByRole("link")).toHaveText([/Friedrich Muster/, /Berta Vorbild/]);
+  await page.goto("./#/personen");
+  await expect(familie(page).getByRole("link", { name: /Friedrich Muster/ })).toHaveCount(1);
+});
+
+test("„Nicht verheiratet“ ist eine Antwort: beim zweiten Kind desselben Paares keine Hochzeitsfrage mehr", async ({ page }) => {
+  await page.goto("./#/person/p_thomas");
+  await oeffne(page);
+  await dialog(page).getByLabel("Ingrid Muster ist").selectOption("stief");
+  await dialog(page).getByRole("button", { name: "Weitere Mutter" }).click();
+  await dialog(page).getByLabel("Verhältnis zum Kind").selectOption({ label: "Leibliche Mutter" });
+  await dialog(page).getByRole("radio", { name: "Friedrich Muster" }).check();
+  await dialog(page).getByLabel("Vorname").fill("Berta");
+  await dialog(page).getByLabel("Nachname").fill("Vorbild");
+  await dialog(page).getByRole("group", { name: /verheiratet\?$/ }).getByRole("radio", { name: "Nein" }).check();
+  await dialog(page).getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(dialog(page)).toHaveCount(0);
+
+  await page.goto("./#/person/p_monika");
+  await oeffne(page);
+  await dialog(page).getByLabel("Ingrid Muster ist").selectOption("stief");
+  await dialog(page).getByRole("button", { name: "Weitere Mutter" }).click();
+  await dialog(page).getByLabel("Verhältnis zum Kind").selectOption({ label: "Leibliche Mutter" });
+  await dialog(page).getByRole("radio", { name: "Friedrich Muster" }).check();
+  // Diese Antwort gilt dem getippten Namen und darf nicht am schon eingetragenen Paar landen.
+  await dialog(page).getByLabel("Vorname").fill("Berta");
+  await dialog(page).getByLabel("Nachname").fill("Vorbild");
+  const frage = dialog(page).getByRole("group", { name: /verheiratet\?$/ });
+  await frage.getByRole("radio", { name: "Ja", exact: true }).check();
+  await dialog(page).getByRole("button", { name: "Diese nehmen: Berta Vorbild" }).click();
+  await expect(frage).toHaveCount(0);
+  await dialog(page).getByRole("button", { name: "Hinzufügen", exact: true }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(eltern(page).getByRole("link")).toHaveText([/Friedrich Muster/, /Berta Vorbild/]);
+  await page.goto("./#/person/p_thomas");
+  await expect(familie(page).getByRole("button", { name: "nicht verheiratet" }).first()).toBeVisible();
 });

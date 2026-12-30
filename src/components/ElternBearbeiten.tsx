@@ -20,13 +20,14 @@ interface ArtwahlProps {
   onWert: (art: Elternart | undefined) => void;
   /** Noch nichts gewählt: Dann steht „Bitte wählen“ da. */
   offen?: boolean;
+  fehlerId?: string;
 }
 
 /** „leiblicher Vater“, „Adoptivvater“, „Stiefvater“ … */
-export function Artwahl({ id, wort, wert, onWert, offen }: ArtwahlProps) {
+export function Artwahl({ id, wort, wert, onWert, offen, fehlerId }: ArtwahlProps) {
   const leiblich = wort === "Mutter" ? "Leibliche Mutter" : `Leiblicher ${wort}`;
   return (
-    <NativeSelect id={id} data-knopf="Verhältnis zum Kind" value={offen ? "offen" : (wert ?? "")} onChange={(e) => onWert((e.target.value || undefined) as Elternart | undefined)}>
+    <NativeSelect id={id} data-knopf="Verhältnis zum Kind" aria-invalid={!!fehlerId} aria-describedby={fehlerId} value={offen ? "offen" : (wert ?? "")} onChange={(e) => onWert((e.target.value || undefined) as Elternart | undefined)}>
       {offen && <NativeSelectOption value="offen" disabled>Bitte wählen</NativeSelectOption>}
       {ELTERNARTEN.map(({ wert: w }) => (
         <NativeSelectOption key={w} value={w}>{!w ? leiblich : w === "unbekannt" ? "Nicht bekannt, ob leiblich" : mitVorsilbe(wort, w)}</NativeSelectOption>

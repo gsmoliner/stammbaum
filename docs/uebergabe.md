@@ -8,8 +8,8 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.139.0** (2026-12-30), Datenformat `schemaVersion` 12.
-- Zuletzt online: 0.139.0, Eltern ändern (Pull Request 150). Tage im Bedienprotokoll vor 0.139.0 zählen Abbrüche beim Bearbeiten zu hoch.
+- Version **0.139.1** (2026-12-30), Datenformat `schemaVersion` 12.
+- Zuletzt online: 0.139.1, Pflichtfragen beim Hinzufügen und kein doppelter Elternteil (davor 0.139.0, Eltern ändern). Tage im Bedienprotokoll vor 0.139.0 zählen Abbrüche beim Bearbeiten zu hoch.
 
 ## Angefangen
 Nichts.

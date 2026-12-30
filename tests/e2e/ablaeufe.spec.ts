@@ -59,7 +59,7 @@ test("Person hinzufügen fragt zuerst, zu wem; mehrere Kinder hintereinander; de
   await page.goto("./#/person/p_monika");
   await familie(page).getByRole("button", { name: "Partner/in", exact: true }).click();
   await vorname(page).fill("Karl");
-  const frage = fenster(page).getByRole("group", { name: "Ist Karl auch Vater von Anna und Bert?" });
+  const frage = fenster(page).getByRole("radiogroup", { name: "Ist Karl auch Vater von Anna und Bert?" });
   await expect(frage.getByRole("radio", { checked: true })).toHaveCount(0);
   await frage.getByText("Ja", { exact: true }).click();
   await pruefeLesbarkeit(page);
@@ -117,7 +117,7 @@ test("Geschwister: im Baum und auf der Personenseite, auch halb und ohne eingetr
 
   await page.goto("./#/person/p_ingrid");
   await familie(page).getByRole("button", { name: "Geschwister", exact: true }).click();
-  await expect(fenster(page).getByRole("group", { name: "Wer sind die Eltern?" })).toHaveCount(0);
+  await expect(fenster(page).getByRole("radiogroup", { name: "Wer sind die Eltern?" })).toHaveCount(0);
   await vorname(page).fill("Rosa");
   await hinzufuegen(page);
   await expect(familie(page).getByRole("link", { name: /Rosa/ })).toBeVisible();
