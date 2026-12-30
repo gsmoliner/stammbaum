@@ -75,6 +75,8 @@ test("beim Weggehen speichern, auch wenn vorher nur im Fenster gespeichert wurde
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await ohneNamen.getByRole("button", { name: "Person löschen" }).click();
   await page.getByRole("alertdialog", { name: /löschen\?$/ }).getByRole("button", { name: "Abbrechen" }).click();
+  // Beim Ausblenden heißt der Knopf der Rückfrage genauso.
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Abbrechen" }).click();
   await ohneNamen.getByRole("button", { name: "Änderung verwerfen" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Andreas/ })).toBeVisible();
