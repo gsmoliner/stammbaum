@@ -12,7 +12,14 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
 - Zuletzt online: 0.138.0, Abläufe aus einem Guss (Pull Request 149). Das Menü blieb auf Wunsch des Verwalters unverändert.
 
 ## Angefangen
-Nichts.
+**0.139.0 „Eltern ändern“**, Branch `claude/project-thread-lcxokx`. Vom Verwalter am 30.12. freigegeben, online erst nach
+seiner eigenen Freigabe.
+- „Weitere Mutter/Weiterer Vater“ fragt „Wer ist der Vater dazu?“; bisher stand der neue Elternteil allein da, und der schon
+  eingetragene ließ sich nicht dazusetzen. „Verhältnis zum Kind“ dort ohne Vorauswahl.
+- Leibliche Eltern lösen Stief- und Pflegeeltern im Baum ab, Adoptiveltern bleiben.
+- „Falsch zugeordnet?“ bei den Eltern heißt „Eltern ändern“, dazu ein Wegweiser im Fenster „Art der Elternschaft“.
+- Protokoll: „Person bearbeiten“ beginnt mit der ersten Änderung, nur Verwerfen ist ein Abbruch; zwei fehlende Bezeichnungen.
+- Nächster Schritt: umsetzen, Tests, Versionshistorie.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
