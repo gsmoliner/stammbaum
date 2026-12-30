@@ -63,7 +63,7 @@ describe("Niemand wird sein eigener Vorfahr", () => {
     }
     const funde = findeLuecken(imKreis).filter((f) => f.gruppe === "Eltern und Kinder vertauscht");
     expect(funde).toHaveLength(1);
-    expect(funde[0]!.text).toContain("„Falsch zugeordnet?“");
+    expect(funde[0]!.text).toContain("„Eltern ändern“");
     expect(findeLuecken(baum).some((f) => f.gruppe === "Eltern und Kinder vertauscht")).toBe(false);
   });
 

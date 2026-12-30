@@ -68,8 +68,8 @@ export function findeLuecken(baum: Stammbaum, stichtag = heute()): Fund[] {
     const [kind, elternteil] = [baum.personen[kindId]!, baum.personen[elternteilId]!];
     melde(
       "Eltern und Kinder vertauscht", "kreis", kind,
-      kind === elternteil ? "Steht bei sich selbst als Elternteil. Ändern lässt sich das auf der Personenseite mit „Falsch zugeordnet?“."
-        : `Hat ${kurzName(elternteil)} als Elternteil und ist zugleich selbst Vorfahr von ${kurzName(elternteil)}. Ändern lässt sich das auf der Personenseite unter den falschen Eltern mit „Falsch zugeordnet?“.`,
+      kind === elternteil ? "Steht bei sich selbst als Elternteil. Ändern lässt sich das auf der Personenseite mit „Eltern ändern“."
+        : `Hat ${kurzName(elternteil)} als Elternteil und ist zugleich selbst Vorfahr von ${kurzName(elternteil)}. Ändern lässt sich das auf der Personenseite unter den falschen Eltern mit „Eltern ändern“.`,
       [], kind === elternteil ? undefined : elternteil,
     );
   }

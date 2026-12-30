@@ -378,21 +378,37 @@ export function setzeWeitereEltern(baum: Stammbaum, kindId: string, familieId: s
   return setzeElternart(mit, kindId, arten, urheber);
 }
 
-/** Trägt `andere` ins zweite Elternpaar ein. Sind die beiden dort schon ein Paar, gilt dessen Familie, statt eine doppelte anzulegen. */
-export function ergaenzeWeitereEltern(baum: Stammbaum, kindId: string, andere: Person, rolle: "vater" | "mutter", art: Elternart | undefined, urheber: Urheber): Stammbaum {
+/**
+ * Ob das zweite Elternpaar besser in den Baum passt: Leibliche gehen Stief- und Pflegeeltern vor, Adoptiveltern bleiben.
+ * Nur wenn dabei niemand Leiblicher aus dem Baum rutscht, sonst stünde dort die Mutter ohne den schon eingetragenen Vater.
+ */
+export function zweitePasstBesser(arten: Record<string, Elternart | undefined>, erste: string[], zweite: string[]): boolean {
+  const leiblich = (ids: string[]) => ids.filter((id) => !arten[id]).length;
+  return (
+    erste.some((id) => arten[id] === "stief" || arten[id] === "pflege") && !erste.some((id) => arten[id] === "adoptiv") &&
+    leiblich(zweite) === zweite.length && leiblich(zweite) > leiblich(erste)
+  );
+}
+
+/**
+ * Trägt `andere` ins zweite Elternpaar ein, auf Wunsch gleich mit `mitId`, der schon beim ersten Paar steht: Vater mit
+ * Stiefmutter und derselbe Vater mit der leiblichen Mutter. Sind die beiden schon ein Paar, gilt dessen Familie, statt eine
+ * doppelte anzulegen.
+ */
+export function ergaenzeWeitereEltern(baum: Stammbaum, kindId: string, andere: Person, rolle: "vater" | "mutter", art: Elternart | undefined, urheber: Urheber, mitId?: string): Stammbaum {
   const stand = andere.id in baum.personen ? baum : speicherePerson(baum, andere, urheber);
   const kind = stand.personen[kindId];
   if (!kind) throw new Error("Person fehlt");
   const alt = kind.weitereElternFamilieId ? stand.familien[kind.weitereElternFamilieId] : undefined;
-  const bisher = alt ? partnerIds(alt) : [];
+  const bisher = alt ? partnerIds(alt) : mitId && stand.personen[mitId] ? [mitId] : [];
   if (bisher.length >= 2) throw new Error("Es sind schon zwei weitere Elternteile eingetragen.");
   if (ergaebeKreis(stand, [andere.id], [kindId])) throw new Error(KREIS);
   const personen = { ...stand.personen };
   const familien = { ...stand.familien };
   const paar = bisher[0] && familienVon(stand, personen[andere.id]!).find((f) => partnerIds(f).includes(bisher[0]!));
-  if (alt && paar) {
-    loeseAus(personen, familien, alt.id, [kindId], urheber);
-    personen[kindId] = { ...personen[kindId]!, weitereElternFamilieId: paar.id, ...(kind.elternArt && { elternArt: kind.elternArt }) };
+  if (paar) {
+    if (alt) loeseAus(personen, familien, alt.id, [kindId], urheber);
+    personen[kindId] = { ...angefasst(personen[kindId]!, urheber), weitereElternFamilieId: paar.id, ...(kind.elternArt && { elternArt: kind.elternArt }) };
   } else {
     // Gehört die Familie auch anderen Kindern, bekämen die sonst stillschweigend einen zweiten Elternteil dazu.
     const allein = alt && !alt.kinderIds.length && weitereKinderVon(stand, alt).length === 1 ? alt : undefined;
@@ -411,7 +427,10 @@ export function ergaenzeWeitereEltern(baum: Stammbaum, kindId: string, andere: P
     }
     personen[kindId] = { ...angefasst(kind, urheber), weitereElternFamilieId: familie.id };
   }
-  return setzeElternart({ ...stand, meta: mitZeit(stand, urheber), personen, familien }, kindId, { [andere.id]: art }, urheber);
+  const neu = setzeElternart({ ...stand, meta: mitZeit(stand, urheber), personen, familien }, kindId, { [andere.id]: art }, urheber);
+  const fertig = neu.personen[kindId]!;
+  const ids = (familieId?: string) => (familieId && neu.familien[familieId] ? partnerIds(neu.familien[familieId]) : []);
+  return zweitePasstBesser(fertig.elternArt ?? {}, ids(fertig.elternFamilieId), ids(fertig.weitereElternFamilieId)) ? tauscheEltern(neu, kindId, urheber) : neu;
 }
 
 /** Welches der beiden Paare im Baum steht. */

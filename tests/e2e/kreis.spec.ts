@@ -56,7 +56,7 @@ test("Ein Kreis aus einer fehlerhaften Datei: Jede Ansicht geht auf, „Lücken 
   await bild(page, "1-kreis-gemeldet");
 
   await page.goto(`./#/person/${franz}`);
-  await page.getByRole("button", { name: /^Falsch zugeordnet\? .*Karl/ }).first().click();
+  await page.getByRole("button", { name: /^Eltern ändern: .*Karl/ }).first().click();
   const fenster = page.getByRole("dialog");
   await fenster.getByRole("radio", { name: /^Keiner von beiden/ }).check();
   await fenster.getByRole("button", { name: "Speichern" }).click();

@@ -70,14 +70,19 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
   const elternheirat = (familieId: string) => !nurLesen && partnerIds(baum.familien[familieId]!).length > 1 && <Paarangaben familie={baum.familien[familieId]!} ohneNotiz />;
   const ordnen = (familieId: string, text: string) => !nurLesen && kinderVon(baum, baum.familien[familieId]!).length > 1 && aendern(familieId, "kinder", text);
   /** Klein ganz unten: Es ist nur für Irrtümer da und keine Scheidung. */
-  const loesen = (familieId: string, klick = () => setzeFamilieOffen({ familieId, thema: "loesen" })) =>
+  const loesen = (familieId: string) =>
     !nurLesen && (
-      <Button type="button" variant="ghost" className="px-2 font-normal text-muted-foreground underline underline-offset-4" data-knopf="Falsch zugeordnet?" aria-label={`Falsch zugeordnet? ${paarname(baum, familieId) || "Familie"}`} onClick={klick}>
+      <Button type="button" variant="ghost" className="px-2 font-normal text-muted-foreground underline underline-offset-4" data-knopf="Falsch zugeordnet?" aria-label={`Falsch zugeordnet? ${paarname(baum, familieId) || "Familie"}`} onClick={() => setzeFamilieOffen({ familieId, thema: "loesen" })}>
         Falsch zugeordnet?
       </Button>
     );
   /** Vom Kind aus geht es gleich um dessen Eltern, nicht um die ganze Familie. */
-  const haengeUm = (familieId: string) => () => setzeUmhaengen({ kindId: person.id, familieId });
+  const elternAendern = (familieId: string) => (
+    <Button type="button" variant="ghost" className="px-2 text-primary" data-knopf="Eltern ändern" aria-label={`Eltern ändern: ${paarname(baum, familieId) || "Familie"}`} onClick={() => setzeUmhaengen({ kindId: person.id, familieId })}>
+      <Pencil aria-hidden="true" />
+      Eltern ändern
+    </Button>
+  );
   const elternzeile = (p: Person) => (
     <div key={p.id}>
       <PersonenZeile person={p} zusatz={mitUnklarem(elternwort(person, p), person, p)} />
@@ -112,7 +117,7 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
                 <Pencil aria-hidden="true" />
                 Art der Elternschaft
               </Button>
-              {loesen(person.elternFamilieId!, haengeUm(person.elternFamilieId!))}
+              {elternAendern(person.elternFamilieId!)}
             </Leiste>
           )}
         </Gruppe>
@@ -122,7 +127,7 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
         <Gruppe titel={titelWeitereEltern(baum, person)} formular={formular}>
           {weitereEltern.map(elternzeile)}
           {elternheirat(person.weitereElternFamilieId!)}
-          {!nurLesen && <Leiste>{notizknopf(person.weitereElternFamilieId!)}{loesen(person.weitereElternFamilieId!, haengeUm(person.weitereElternFamilieId!))}</Leiste>}
+          {!nurLesen && <Leiste>{notizknopf(person.weitereElternFamilieId!)}{elternAendern(person.weitereElternFamilieId!)}</Leiste>}
         </Gruppe>
       )}
 
@@ -170,7 +175,7 @@ export function Angehoerige({ person: echt, kompakt, formular }: Props) {
       {umhaengen && <KindUmhaengen {...umhaengen} onZu={() => setzeUmhaengen(undefined)} />}
       {geschieden && <PartnerschaftFenster familieId={geschieden} stand="geschieden" onZu={() => setzeGeschieden(undefined)} />}
       {pruefe && <VorschlagDialog person={echt} rolle={pruefe} onZu={() => setzePruefe(undefined)} onSelbst={() => setzeNeu({ art: pruefe })} />}
-      {elternOffen && <ElternBearbeiten personId={person.id} onZu={() => setzeElternOffen(false)} onNeu={(art) => (setzeElternOffen(false), setzeNeu({ art, weitere: true }))} />}
+      {elternOffen && <ElternBearbeiten personId={person.id} onZu={() => setzeElternOffen(false)} onNeu={(art) => (setzeElternOffen(false), setzeNeu({ art, weitere: true }))} onUmhaengen={(familieId) => (setzeElternOffen(false), setzeUmhaengen({ kindId: person.id, familieId }))} />}
       {neu && <PersonHinzufuegen bezug={{ person: echt, ...neu }} onZu={() => setzeNeu(undefined)} />}
     </div>
   );
