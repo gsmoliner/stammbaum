@@ -314,7 +314,7 @@ test("Startseite am Laptop: ohne Rollen bis zu den Gedenktagen, nur ein Suchfeld
   await page.goto("./#/einstellungen");
   await expect(page.getByRole("button", { name: "Person suchen", exact: true })).toBeVisible();
   await page.getByLabel("Titel", { exact: true }).fill("Musters Ahnen");
-  await page.getByRole("button", { name: "Speichern und schließen" }).click();
+  await page.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(page.getByRole("complementary").getByText("Musters Ahnen", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).click();
   await expect(page.getByLabel("Titel", { exact: true })).toHaveValue("Familie Muster");
@@ -338,7 +338,7 @@ test("Der Hinweis „Rückgängig“ kommt und geht, ohne dass sich das Menü be
     let vorher = await lage();
     await expect.poll(async () => { const alt = vorher; vorher = await lage(); return vorher.join() === alt.join(); }, { intervals: [200] }).toBe(true);
     await page.getByLabel("Titel", { exact: true }).fill("Ahnen");
-    await page.getByRole("button", { name: "Speichern und schließen" }).click();
+    await page.getByRole("button", { name: "Speichern", exact: true }).click();
     await expect(rueckgaengig).toBeInViewport({ ratio: 1 });
     expect(await lage(), `${hoehe} mit Hinweis`).toEqual(vorher);
     if (hoehe === 1000) await pruefeLesbarkeit(page);

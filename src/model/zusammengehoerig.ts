@@ -75,7 +75,7 @@ export function grundWarumNicht(baum: Stammbaum, person: Person, rolle: Verwandt
     if (person.elternFamilieId && p.elternFamilieId === person.elternFamilieId) return `Gehört zu den Geschwistern von ${wer}`;
     if (rolle === "vater" && p.geschlecht === "w") return "Ist als Frau eingetragen";
     if (rolle === "mutter" && p.geschlecht === "m") return "Ist als Mann eingetragen";
-    return "Würde im Kreis verwandt";
+    return "Zählt schon zu den Nachkommen";
   }
   if (vorfahrenIds(baum, person.id).has(p.id)) return `Gehört zu den Vorfahren von ${wer}`;
   if (rolle === "geschwister") {
@@ -84,7 +84,9 @@ export function grundWarumNicht(baum: Stammbaum, person: Person, rolle: Verwandt
   }
   if (partnerVon(baum, person).some((x) => x.id === p.id)) return `Ist mit ${wer} ein Paar`;
   if (eltern.some((e) => e.id === person.id)) return `Steht schon bei den Kindern von ${wer}`;
-  return eltern.length ? schonEltern : "Würde im Kreis verwandt";
+  const nachfahre = partnerVon(baum, person).find((x) => vorfahrenIds(baum, x.id).has(p.id));
+  if (nachfahre) return `Gehört zu den Vorfahren von ${nachfahre.vorname || kurzName(nachfahre)}`;
+  return eltern.length ? schonEltern : "Zählt schon zu den Vorfahren";
 }
 
 /** Wie „+ Geschwister“ gemeint ist: als Kind derselben Eltern; ohne eingetragene Eltern hängt es an der Person selbst. */

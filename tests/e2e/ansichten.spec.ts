@@ -134,8 +134,11 @@ test("Kind hinzufügen, danach löschen und wiederherstellen", async ({ page }) 
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await page.getByRole("button", { name: "Person löschen" }).click();
   await page.getByRole("button", { name: "Löschen", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Familie Muster" })).toBeVisible();
+  // Zurück zur Mutter, von der man kam.
+  await expect(page).toHaveURL(/#\/person\/p_monika$/);
+  await expect(page.getByRole("link", { name: /Lena Muster/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Rückgängig" }).filter({ visible: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Lena Muster" })).toBeVisible();
   await suche(page, "Lena");
   await expect(page.getByRole("option", { name: /Lena Muster/ })).toBeVisible();
 });

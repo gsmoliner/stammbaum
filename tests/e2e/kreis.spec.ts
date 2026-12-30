@@ -14,7 +14,9 @@ test("„+ Kind“ bietet die Eltern der Partnerin nicht an", async ({ page }) =
   await expect(fenster.getByRole("radio", { name: "Maria Muster" })).toBeChecked();
   await fenster.getByRole("button", { name: "Schon eingetragene Person wählen" }).click();
   await fenster.getByRole("combobox").fill("Franz");
-  await expect(page.getByRole("option", { name: /Franz Beispiel/ })).toHaveCount(0);
+  // Ihn gibt es, hier passt er aber nicht: zu sehen mit Grund, nicht zu wählen.
+  await expect(page.getByRole("option", { name: /Franz Beispiel/ })).toBeDisabled();
+  await expect(page.getByRole("option", { name: /Franz Beispiel/ })).toContainText("Vorfahren");
   await fenster.getByRole("combobox").fill("Ignaz");
   await expect(page.getByRole("option", { name: /Ignaz/ }).first()).toBeVisible();
 });

@@ -9,10 +9,11 @@ test("Suche: Rufname steht beim Treffer, bei vielen steht, wie viele es sind, da
   await page.goto("./");
   const feld = await suchfeld(page);
   await feld.fill("Mizzi");
-  await expect(page.getByRole("option")).toHaveCount(1);
-  await expect(page.getByRole("option")).toContainText("genannt Mizzi");
+  await expect(page.getByRole("option", { name: "„Mizzi“ neu eintragen" })).toBeVisible();
+  await expect(page.getByRole("option")).toHaveCount(2);
+  await expect(page.getByRole("option").first()).toContainText("genannt Mizzi");
   await feld.fill("Muster");
-  await expect(page.getByRole("option")).toHaveCount(12);
+  await expect(page.getByRole("option")).toHaveCount(13);
   await expect(page.getByText(/^Die ersten 12 von \d+\./)).toBeInViewport({ ratio: 1 });
   await pruefeLesbarkeit(page);
   await page.getByRole("button", { name: "Suche leeren" }).click();
@@ -28,7 +29,7 @@ test("Startseite: Treffer schweben über dem Inhalt, Esc und ein Klick daneben s
   const vorher = (await karte.boundingBox())!.y;
   const feld = await suchfeld(page);
   await feld.fill("Muster");
-  await expect(page.getByRole("option")).toHaveCount(12);
+  await expect(page.getByRole("option")).toHaveCount(13);
   expect((await karte.boundingBox())!.y).toBe(vorher);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("option")).toHaveCount(0);
@@ -41,7 +42,7 @@ test("Startseite: Treffer schweben über dem Inhalt, Esc und ein Klick daneben s
   await expect(page.getByRole("button", { name: "Suche leeren" })).toHaveCount(0);
   // Beim Zurückgehen ist die Suche noch offen, ein Klick daneben schließt sie.
   await page.goBack();
-  await expect(page.getByRole("option")).toHaveCount(12);
+  await expect(page.getByRole("option")).toHaveCount(13);
   await page.getByRole("heading", { level: 1 }).click();
   await expect(page.getByRole("option")).toHaveCount(0);
 });

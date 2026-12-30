@@ -136,6 +136,8 @@ test("Familien-Link: Gast schlägt etwas vor, Eigentümer übernimmt einzeln, ab
   await ausbildung.uncheck();
   await ort.check();
   await page.getByRole("button", { name: "1 Angabe übernehmen" }).click();
+  // Es wartet noch eine Antwort, zur Person führt der Knopf daneben.
+  await page.getByRole("link", { name: "Zu Johann Muster" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Johann Muster/ })).toBeVisible();
   await expect(page.getByText("Neudorf").first()).toBeVisible();
   await expect(page.getByText("Musterschule")).toHaveCount(0);

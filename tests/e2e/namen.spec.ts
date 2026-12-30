@@ -29,8 +29,9 @@ test("Namensänderung eintragen: Personenkarte, Suche, Buch und Rückgängig", a
   await expect(page.getByRole("heading", { level: 3, name: /^Dr\. Monika Zwetschkenbaum, geb\. / })).toBeVisible();
   await page.getByRole("button", { name: "Person suchen", exact: true }).filter({ visible: true }).click();
   await page.getByRole("dialog").getByRole("combobox").fill("Zwetschkenbaum");
-  await expect(page.getByRole("option")).toHaveCount(1);
-  await expect(page.getByRole("option")).toContainText("später Zwetschkenbaum");
+  // Außer ihr nur noch die Zeile zum neu Eintragen.
+  await expect(page.getByRole("option")).toHaveCount(2);
+  await expect(page.getByRole("option").first()).toContainText("später Zwetschkenbaum");
   await page.keyboard.press("Enter");
   await page.getByRole("link", { name: "Bearbeiten", exact: true }).click();
   await oeffneAbschnitt(page, "Name");
@@ -100,7 +101,7 @@ test("„Verheiratet?“ gleich beim Partner und beim zweiten Elternteil", async
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Vorname").fill("Emil");
   await dialog.getByLabel("Nachname").fill("Beispiel");
-  await expect(dialog.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(dialog.getByRole("group", { name: /verheiratet\?$/ }).getByRole("radio", { checked: true })).toHaveCount(0);
   await expect(dialog.getByLabel("Datum der Hochzeit")).toHaveCount(0);
   await dialog.getByRole("group", { name: "Sind oder waren Monika und Emil verheiratet?" }).getByLabel("Ja").check();
   await dialog.getByLabel("Datum der Hochzeit").fill("Mai 1990");

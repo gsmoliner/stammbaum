@@ -98,6 +98,9 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
   const [fehler, setzeFehler] = useState("");
   const [wartet, setzeWartet] = useState(false);
   const [danach, setzeDanach] = useState<{ uebernommen: boolean; warten: Anfrage[] }>();
+  const weiterKnopf = useRef<HTMLAnchorElement>(null);
+  // Der Knopf „Übernehmen“ ist weg; mit der Tastatur geht es sonst von vorne los. `autoFocus` gilt bei Links nicht.
+  useEffect(() => weiterKnopf.current?.focus(), [danach]);
   const umgestellt = an.size !== vorgewaehlt.size || [...an].some((a) => !vorgewaehlt.has(a)) || Object.keys(ziele).length > 0 || Object.keys(sichtbar).length > 0;
   /** Bei einem zweiten Versuch dieselben Kennungen, sonst lägen die Bilder doppelt im Speicher. */
   const medienIds = useRef(new Map<string, string>());
@@ -189,7 +192,7 @@ function Pruefung({ antwort: { anfrage, antwort }, bilder }: { antwort: OffeneAn
         <p className="text-lg font-medium">{danach.uebernommen ? "Übernommen." : "Erledigt, es wurde nichts übernommen."}</p>
         <p className="mt-1">{danach.warten.length === 1 ? "Eine Antwort wartet noch" : `${danach.warten.length} Antworten warten noch`}{wer && `, als Nächstes zu ${kurzName(wer)}`}.</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Button asChild size="lg"><Link to={`/ergaenzungen/${naechste!.geheim}`} autoFocus>Nächste Antwort<ArrowRight aria-hidden="true" /></Link></Button>
+          <Button asChild size="lg"><Link to={`/ergaenzungen/${naechste!.geheim}`} ref={weiterKnopf}>Nächste Antwort<ArrowRight aria-hidden="true" /></Link></Button>
           {danach.uebernommen && erste && <Button asChild size="lg" variant="outline"><Link to={`/person/${erste.id}`}>Zu {kurzName(erste)}</Link></Button>}
           <Button asChild size="lg" variant="ghost"><Link to="/ergaenzungen">Zu den Ergänzungen</Link></Button>
         </div>

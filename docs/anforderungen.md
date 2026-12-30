@@ -71,7 +71,9 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 ### Startseite
 - Titel (Vorgabe für neue Stammbäume „Unser Ahnenbuch“, änderbar in den „Einstellungen“; bei Stammbäumen, die vor dem 28.12.2026 entstanden sind, gilt „Unser Stammbaum“ als nicht gewählt und zeigt sich als „Alois’ Ahnenbuch“), flach gehalten,
   damit am Laptop die Gedenktage ohne Rollen zu sehen sind.
-- Suchfeld (am Handy nur das oben; am Computer fehlt dafür „Person suchen“ links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“, Kennzahlen dezent (Anzahl Personen, Familien).
+- Suchfeld (am Handy nur das oben; am Computer fehlt dafür „Person suchen“ links), zuletzt angesehene Personen, sobald es welche gibt, „Person hinzufügen“ gleich oben (auch in „Alle Personen“ und unter „Mehr“), Kennzahlen dezent (Anzahl Personen, Familien).
+- **„Person hinzufügen“** fragt zuerst „Zu wem gehört die neue Person?“, dann „Wer kommt bei … dazu?“ (Vater, Mutter, Partner/in, Kind, Geschwister, je nachdem,
+  was fehlt). „Ohne Verbindung hinzufügen“ geht auch.
 - **Vorschläge in jedem Suchfeld für Personen,** schon beim Hineinklicken: zuletzt angesehene, dann die Person, bei der der Stammbaum beginnt, und ihre
   nahe Familie, höchstens acht, mit Foto, Name und Lebensjahren; ganz unten „Alle Personen anzeigen“ zum Blättern. Bei „Wie
   verwandt?“ steht für die erste Person die oben, bei der der Stammbaum beginnt. Wer gerade gezeigt wird oder schon gewählt ist, wird nicht
@@ -145,7 +147,8 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - Ein Formular je Person, gezeigt wird immer nur ein Abschnitt, vom Wichtigsten zum Seltensten (Name samt Namensänderungen · Leben ·
   Familie · Beruf, Hobby, Religion · Fotos · Lebensgeschichte · Kirchenbuch · Vertrauliches und Gäste). Die Liste der Abschnitte steht am
   PC links und nennt je Abschnitt, was schon eingetragen ist (mit Häkchen), sonst „Noch leer“; am Handy kommt zuerst die Liste, „Alle Abschnitte“ führt dorthin zurück.
-- **Durchleitung:** „Weiter: …“ speichert und öffnet den nächsten Abschnitt, „Speichern“ speichert alles und schließt. Fehlt eine Pflichtangabe, bleibt
+- **Durchleitung:** „Speichern und weiter“ speichert und öffnet den nächsten Abschnitt, „Speichern und schließen“ speichert alles und schließt. Bei Familie und
+  Fotos ist schon alles gespeichert, dort stehen nur „Fertig“ und „Weiter: …“, solange in anderen Abschnitten nichts offen ist. Fehlt eine Pflichtangabe, bleibt
   man dort und sieht, was. „Verwerfen“ gilt nur für das seit dem letzten Speichern Geänderte.
 - Wer in der Liste einen anderen Abschnitt anklickt, speichert noch nicht; die Eingaben bleiben stehen. Bei Familie und Fotos steht „Wird sofort gespeichert“.
 - Unter „Leben“ steht nach der Firmung je Partner ein Block „Partnerschaft mit …“ mit denselben Feldern wie im Fenster „Partnerschaft“. Gespeichert ist es
@@ -173,10 +176,19 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   „Verheiratet?“ des anderen Elternteils gibt es nur im Mitbau-Link.
 - **Person ohne Namen:** Sind beim Bearbeiten beide Namen leer, stehen neben der Meldung „Person löschen“ und „Änderung verwerfen“. Beim Weggehen bietet die
   Rückfrage „Speichern“ nur an, wenn es gehen würde.
+- **Einmal eintragen genügt:** Was dieselben Leute betrifft, fragt das Fenster gleich mit. Freiwillig, nichts ist vorausgewählt (Ausnahme: Geschwister bei zwei Eltern).
+  - Partner/in: „Ist … auch Vater/Mutter von …?“, wenn es Kinder ohne zweiten Elternteil gibt.
+  - Vater oder Mutter: Der Partner des schon eingetragenen Elternteils steht als Vorschlag da; hat eine gewählte Person selbst Partner, fragt es, ob einer davon der andere Elternteil ist.
+  - Kind ohne eingetragenen Partner: zugeklappt „Anderen Elternteil angeben“.
+  - Geschwister: „Wer sind die Eltern?“ (dieselben, nur einer von beiden), dann „Mit wem hat … dieses Kind?“.
+- **„Noch ein Kind“ und „Noch ein Geschwister“** speichern und lassen das Fenster offen; Eltern und Nachname bleiben, „Fertig“ schließt.
+- **Suche endet nie im Nichts:** Wer gefunden wird, hier aber nicht passt, steht mit dem Grund da. Wer fehlt, lässt sich mit dem getippten Namen gleich neu eintragen,
+  auch bei Fotos, Dokumenten und beim Umhängen eines Kindes.
 - **Kind mit nur einem Elternteil:** Beim Hinzufügen eines Kindes stehen auch Kinder zur Wahl, die erst einen Elternteil haben. Das Fenster nennt ihn und die
   Geschwister, für die es auch gilt, und fragt nach der Hochzeit, wenn noch keine eingetragen ist.
 - Unter „Leben“ stehen die Geburt und was eingetragen ist; Taufe, Tod, Begräbnis und weitere Ereignisse kommen mit einem Knopf dazu und
-  lassen sich wieder entfernen.
+  lassen sich wieder entfernen, ebenso Namensänderungen und Kirchenbuch-Links. An der Stelle steht dann bis zum Speichern „… ist entfernt. Rückgängig“.
+  „Wohnort“ hat einen eigenen Knopf vor „Weiteres Ereignis“.
 - **Ungespeichertes** ist in der Liste der Abschnitte mit einem Punkt und „Noch nicht gespeichert“ markiert. „Speichern“ ist der grüne Hauptknopf.
 - **Tippfehler im Datum:** Bei Tagen, die es nicht gibt, falschen Trennzeichen, zweistelligem Jahr und Daten in der Zukunft steht ein Hinweis
   unter dem Feld, bei falschen Trennzeichen mit einem Knopf für die richtige Schreibweise. Gespeichert wird immer, was dasteht.
@@ -208,7 +220,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Kind umhängen:** „Falsch zugeordnet?“ unter den Eltern des Kindes und „Eltern ändern“ neben einem Kind in der Liste bei den Eltern öffnen „Wer sind die Eltern von …?“:
   ein anderes Paar, nur einer der beiden, ganz andere Eltern (zuerst Mutter oder Vater suchen, dann mit wem) oder keiner. Es betrifft nur dieses Kind, Geschwister bleiben. „Rückgängig“ stellt es wieder her.
 - Fehlt bei einem Elternteil das Geschlecht, steht darunter „Vater oder Mutter?“, ein Klick trägt es ein.
-- „Geschwister“ fügt den eigenen Eltern ein Kind hinzu; der Knopf steht da, sobald ein Elternteil eingetragen ist.
+- „Geschwister“ steht auf der Personenseite und am PC in den Details neben dem Baum, auch ohne eingetragene Eltern. Im Bild gibt es dafür bewusst kein „+“.
 - **Stief-, Adoptiv- und Pflegeeltern:** auf der Personenseite und beim Bearbeiten unter den Eltern, für Vater und Mutter einzeln (leiblich, adoptiv, Stief-,
   Pflege-, nicht bekannt). Ein zweites Elternpaar lässt sich dazu eintragen oder aus vorhandenen Paaren wählen; man legt fest, welches im Baum steht.
   - Im Baum, im ganzen Stammbaum, am Poster und in den Schaubildern gestrichelt mit Bezeichnung, das zweite Paar steht im Baum daneben.
@@ -218,7 +230,11 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Hobby** hat ein eigenes Feld. Stand es als eigene Zeile „Hobby …“ beim Beruf, übernimmt es die App einmal von selbst; die Startseite sagt es und
   bietet „Zurücknehmen“ an. Gäste sehen es nur bei Verstorbenen.
 - Selten gebrauchte Angaben (Uhrzeit, Alter, Telefon, Anmerkung) erst nach „Mehr Angaben“.
-- Löschen nur mit Bestätigung, landet im Papierkorb („Einstellungen“), 30 Tage zurückholbar samt Verknüpfungen.
+- Löschen nur mit Bestätigung, landet im Papierkorb („Einstellungen“), 30 Tage zurückholbar samt Verknüpfungen. Danach steht man wieder dort, wo man vorher war; der Hinweis nennt den Papierkorb,
+  „Rückgängig“ führt zurück zum Gelöschten.
+- **Mehrere Antworten durchsehen:** Nach dem Übernehmen führt „Nächste Antwort“ gleich weiter.
+- **Foto am leeren Bildnis:** Ein Klick auf das Bildnis ohne Foto wählt eines aus. Stifte im Lebenslauf (Vulgoname, Namen, Kirchenbuch) führen an die richtige Stelle.
+- Wechselt am PC die Person in den Details neben dem Baum, leuchten sie kurz auf (nicht bei „Bewegung verringern“).
 
 ### Baumansichten
 - **Kästchen** (Vorfahren und Nachkommen der gewählten Person, Partner am Computer ausblendbar), zoomen, ziehen,
@@ -375,6 +391,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
   Geburtsdaten, widersprüchliche Altersangaben.
 - **Eltern und Kinder vertauscht:** Jemand steht als sein eigener Vorfahr da, etwa aus einer fehlerhaften Datei. Alle Ansichten gehen trotzdem auf;
   beim Eintragen stehen solche Personen gar nicht erst zur Auswahl.
+- **Zweiter Elternteil fehlt:** Kinder mit nur einem Elternteil, der aber einen Partner hat. „Ja, …“ trägt ihn mit einem Klick ein, „Passt so“ blendet es aus.
 - Einzelne Hinweise als „passt so“ markierbar (bleiben dann ausgeblendet).
 - **Offene Fragen:** eigener Merkzettel oben auf der Seite, je Frage auf Wunsch eine Person, zum Abhaken. Gäste sehen ihn
   nie; auf der Personenseite steht nichts davon. Er liegt im Stammbaum und in der ganzen Sicherung, nicht im Export für
@@ -452,7 +469,7 @@ Anleitung verständlich sein. Im Zweifel weglassen.
 - **Geschichten auswählen:** einzeln, oder „Alle auswählen“ (bei einer Suche nur die Treffer) nach Rückfrage. Nennt eine
   Geschichte vielleicht geschützte Lebende, eine Krankheit, Adresse, Telefonnummer oder E-Mail, steht sie unter „Bitte erst
   lesen“ und lässt sich nur einzeln freigeben.
-- **Geänderte Geschichten:** Gäste sehen weiter die freigegebene Fassung, bis der Eigentümer die neue unter „Familien-Link“
+- **Geänderte Geschichten:** Gäste sehen weiter die freigegebene Fassung, bis der Eigentümer die neue unter „Teilen und mitarbeiten“ beim Familien-Link
   freigibt, einzeln beim Text oder mit „Alle neuen Fassungen freigeben“ (ohne die unter „Bitte erst lesen“); die Startseite weist
   darauf hin, und nach dem Aktualisieren steht da, wie viele noch in der früheren Fassung sind. Eine gelöschte Geschichte verschwindet auch im Link, eine später neu
   geschriebene ist nicht freigegeben.
