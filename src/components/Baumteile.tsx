@@ -5,7 +5,6 @@ import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
 import { Datenluecken } from "@/components/Datenluecken";
 import { EigeneBeitraege } from "@/components/EigeneBeitraege";
-import { KindMitWem } from "@/components/KindMitWem";
 import { PartnerschaftFenster } from "@/components/PartnerschaftFenster";
 import { Kurzhinweise } from "@/components/Kurzhinweise";
 import type { Bezug } from "@/components/PersonHinzufuegen";
@@ -193,12 +192,11 @@ function Bildknopf({ className, ...props }: React.ComponentProps<"button">) {
 
 /**
  * „+“ bei der gewählten Person, für alle nach derselben Regel: fehlende Eltern auf der Seite der Vorfahren, auf der
- * anderen je Partnerschaft ein Kind, ohne Partner auch diesen. Stehen mehrere Partner übereinander, fragt ein einziger
- * Knopf, mit wem; für jeden einer läge auf den Linien.
+ * anderen je Partnerschaft ein Kind, ohne Partner auch diesen. Stehen mehrere Partner übereinander, gibt es nur einen
+ * Knopf, und das Fenster fragt, mit wem; für jeden einer läge auf den Linien.
  */
 export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProps) {
   const { baum, gast, mitbauen } = useStand();
-  const [fragt, setzeFragt] = useState<string>();
   const kasten = bild.kaesten.find((k) => k.personId === person.id && !k.fehlt);
   if ((gast && !mitbauen) || !kasten) return null;
   const liegend = istLiegend(richtung);
@@ -252,14 +250,13 @@ export function Ergaenzen({ bild, person, richtung, mass, onNeu }: ErgaenzenProp
             type="button"
             aria-label={`Kind hinzufügen für ${kurzName(person)}`}
             className="group flex h-11 cursor-pointer items-center outline-none"
-            onClick={() => setzeFragt(person.id)}
+            onClick={() => onNeu({ person, art: "kind" })}
           >
             <span className="flex h-[34px] items-center gap-1 rounded-full border-2 border-dashed border-primary bg-card px-2 text-[18px] whitespace-nowrap shadow-sm group-hover:bg-accent group-focus-visible:ring-4 group-focus-visible:ring-ring">
               <Plus aria-hidden="true" className="size-[18px]" />
               Kind
             </span>
           </button>
-          {fragt === person.id && <KindMitWem person={person} onZu={() => setzeFragt(undefined)} onWahl={(familieId) => onNeu({ person, art: "kind", familieId })} />}
         </div>
       )}
       {!mitWem && [...eigene].map(([familieId, z]) => (
