@@ -62,6 +62,31 @@ export function moeglicheGeschwister(baum: Stammbaum, person: Person): Person[] 
   return Object.values(baum.personen).filter((p) => !gesperrt.has(p.id) && !p.elternFamilieId);
 }
 
+/** Warum jemand in dieser Rolle nicht wählbar ist, in wenigen Worten. `elternteil`: gleich, ob Vater oder Mutter. */
+export function grundWarumNicht(baum: Stammbaum, person: Person, rolle: Verwandtschaft | "elternteil" | "geschwister", p: Person): string {
+  const wer = person.vorname || kurzName(person);
+  if (p.id === person.id) return "Das ist die Person selbst";
+  const eltern = elternVon(baum, p);
+  const schonEltern = `Hat schon Eltern: ${vornamen(eltern)}`;
+  if (rolle === "partner") return `Steht schon bei ${wer}`;
+  if (rolle === "vater" || rolle === "mutter" || rolle === "elternteil") {
+    if (alleElternVon(baum, person).some((e) => e.id === p.id)) return `Steht schon bei den Eltern von ${wer}`;
+    if (nachkommenIds(baum, person.id).has(p.id)) return `Stammt selbst von ${wer} ab`;
+    if (person.elternFamilieId && p.elternFamilieId === person.elternFamilieId) return `Gehört zu den Geschwistern von ${wer}`;
+    if (rolle === "vater" && p.geschlecht === "w") return "Ist als Frau eingetragen";
+    if (rolle === "mutter" && p.geschlecht === "m") return "Ist als Mann eingetragen";
+    return "Würde im Kreis verwandt";
+  }
+  if (vorfahrenIds(baum, person.id).has(p.id)) return `Gehört zu den Vorfahren von ${wer}`;
+  if (rolle === "geschwister") {
+    if (nachkommenIds(baum, person.id).has(p.id)) return `Stammt selbst von ${wer} ab`;
+    return eltern.length ? schonEltern : "Lässt sich hier nicht wählen";
+  }
+  if (partnerVon(baum, person).some((x) => x.id === p.id)) return `Ist mit ${wer} ein Paar`;
+  if (eltern.some((e) => e.id === person.id)) return `Steht schon bei den Kindern von ${wer}`;
+  return eltern.length ? schonEltern : "Würde im Kreis verwandt";
+}
+
 /** Wie „+ Geschwister“ gemeint ist: als Kind derselben Eltern; ohne eingetragene Eltern hängt es an der Person selbst. */
 export function geschwisterBezug(baum: Stammbaum, person: Person): { person: Person; art: Verwandtschaft; familieId?: string; geschwister: Person } {
   const [elternteil] = elternVon(baum, person);

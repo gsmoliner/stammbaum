@@ -75,7 +75,7 @@ export function DokumentDialog({ medienId, neu = false, onZu }: Props) {
               <AlertDialogAction
                 variant="destructive"
                 onClick={() => {
-                  aendere("Dokument gelöscht", (stand, urheber) => loescheFoto(stand, medienId, urheber));
+                  aendere("Dokument gelöscht", (stand, urheber) => loescheFoto(stand, medienId, urheber), {});
                   onZu();
                 }}
               >
@@ -183,7 +183,7 @@ function Angaben({ medium, abbrechen, onZu, onLoeschen }: { medium: Medium; abbr
         </div>
         <p className="leading-snug text-muted-foreground">
           {frei && hindernis ? `Der Link zeigt es trotzdem nicht: ${hindernis}`
-            : "Urkunden nennen oft auch Lebende. Der Link wird etwa 5 Minuten nach der letzten Änderung von selbst erneuert, sofort geht es unter „Familien-Link“."}
+            : "Urkunden nennen oft auch Lebende. Der Link wird etwa 5 Minuten nach der letzten Änderung von selbst erneuert, sofort geht es unter „Teilen und mitarbeiten“ beim Familien-Link."}
         </p>
       </div>
       {!personIds.length && <p role="status" className="font-medium">Bitte wähle noch, zu wem es gehört. Soll es ganz weg, nimm „Dokument löschen“.</p>}

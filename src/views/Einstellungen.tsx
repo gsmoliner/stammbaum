@@ -92,7 +92,7 @@ export function Einstellungen() {
             <Link to="/verlauf"><History aria-hidden="true" />Verlauf ansehen</Link>
           </Button>
         </Abschnitt>
-        <Abschnitt titel="Papierkorb" text="Gelöschtes bleibt 30 Tage hier und lässt sich zurückholen.">
+        <Abschnitt anker="papierkorb" titel="Papierkorb" text="Gelöschtes bleibt 30 Tage hier und lässt sich zurückholen.">
           <Papierkorb />
         </Abschnitt>
         {drive && verbunden && eigener && (

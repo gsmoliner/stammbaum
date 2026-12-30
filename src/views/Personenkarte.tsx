@@ -78,7 +78,7 @@ export function Personenkarte() {
         <dl className={cn("mb-5 grid gap-3", voll.kurz && "sm:grid-cols-2")}>
           {person.vulgoname && (
             <div>
-              <dt className="text-muted-foreground">Vulgoname (Hofname)</dt>
+              <dt className="text-muted-foreground">Vulgoname (Hofname){!gast && <Stift id={id} abschnitt="name" name="Vulgoname bearbeiten" />}</dt>
               <dd className="leading-snug">
                 {gast ? person.vulgoname : <Link to={hofadresse(person.vulgoname)} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{person.vulgoname}</Link>}
                 {amHof > 1 && (
@@ -107,7 +107,7 @@ export function Personenkarte() {
           )}
           {folge.length > 0 && (
             <div>
-              <dt className="text-muted-foreground">Namen</dt>
+              <dt className="text-muted-foreground">Namen{!gast && <Stift id={id} abschnitt="name" name="Namen bearbeiten" />}</dt>
               {folge.map((n) => (
                 <dd key={n.id} className="leading-snug">{n.name}{n.dazu && <span className="text-muted-foreground"> · {n.dazu}</span>}</dd>
               ))}
@@ -224,6 +224,15 @@ function Aendern({ id, abschnitt, name, text = "Bearbeiten", className }: { id: 
   );
 }
 
+/** Neben einer einzelnen Angabe, wo ein Wort zu viel wäre. Die Fläche zum Treffen ist größer als der Stift. */
+function Stift({ id, abschnitt, name }: { id: string; abschnitt: string; name: string }) {
+  return (
+    <Link to={`/person/${id}/bearbeiten?abschnitt=${abschnitt}`} aria-label={name} title={name} className="-my-3 inline-flex size-11 items-center justify-center rounded-md align-middle text-primary outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring print:hidden">
+      <Pencil aria-hidden="true" className="size-4" />
+    </Link>
+  );
+}
+
 /** Fotos und Dokumente: am PC niedriger, ihre Überschrift steht mit den Knöpfen in einer Zeile. */
 function Leiste({ id, children }: { id: string; children: ReactNode }) {
   const abschnitt = useRef<HTMLElement>(null);
@@ -237,6 +246,7 @@ function Leiste({ id, children }: { id: string; children: ReactNode }) {
 
 function Kirchenbuch({ person }: { person: Person }) {
   const id = useId();
+  const { gast } = useStand();
   const eintraege = (person.kirchenbuch ?? []).flatMap((k) => {
     const link = pruefeLink(k.link);
     return link ? [{ ...k, link }] : [];
@@ -244,11 +254,12 @@ function Kirchenbuch({ person }: { person: Person }) {
   if (!eintraege.length) return null;
   return (
     <ul aria-label="Kirchenbuch" className="mt-5 grid gap-4 border-t pt-5 print:hidden">
-      {eintraege.map((k) => (
+      {eintraege.map((k, i) => (
         <li key={k.id}>
           <Button asChild variant="outline" className="border-input bg-card">
             <a href={k.link} target="_blank" rel="noreferrer" aria-describedby={`${id}-${k.id}`}><BookOpen aria-hidden="true" />Im Kirchenbuch ansehen</a>
           </Button>
+          {!gast && i === 0 && <span className="ml-1 inline-flex h-11 items-center"><Stift id={person.id} abschnitt="kirchenbuch" name="Kirchenbuch-Links bearbeiten" /></span>}
           <p id={`${id}-${k.id}`} className="mt-1 leading-snug wrap-break-word text-muted-foreground">{k.titel}<span className="sr-only"> Öffnet ein neues Fenster.</span></p>
         </li>
       ))}

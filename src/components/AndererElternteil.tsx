@@ -11,8 +11,10 @@ import { Label } from "@/components/ui/label";
 import { kurzName } from "@/model/abfragen";
 import { andererWort, anderesGeschlecht, familienname, JEMAND_ANDERER, type AndererWert } from "@/model/andererelternteil";
 import { moeglicheVerwandte } from "@/model/bearbeiten";
+import { teileName } from "@/model/namensheirat";
 import { aehnlichWie } from "@/model/nochjemand";
 import type { Familie, Person, Stammbaum } from "@/model/typen";
+import { grundWarumNicht } from "@/model/zusammengehoerig";
 import { useStand } from "@/stand/kontext";
 
 /** Offen statt in einer Auswahlliste: Dass es auch jemand anderer sein kann, soll man sehen, ohne danach zu suchen. */
@@ -63,7 +65,11 @@ export function AndererElternteil({ person, wert, onWert, nurNeu }: { person: Pe
         </div>
       ) : sucht ? (
         <>
-          <PersonenSuche auswahl={auswahl} onWahl={nimm} autoFocus platzhalter="Schon eingetragene Person suchen …" />
+          <PersonenSuche
+            auswahl={auswahl} onWahl={nimm} autoFocus platzhalter="Schon eingetragene Person suchen …"
+            grund={(p) => grundWarumNicht(baum, person, "partner", p)}
+            onNeu={(name) => { setzeSucht(false); onWert({ ...wert, person: undefined, ...teileName(name) }); }}
+          />
           <Button type="button" variant="ghost" className="justify-self-start" onClick={() => setzeSucht(false)}>Stattdessen Namen eingeben</Button>
         </>
       ) : (

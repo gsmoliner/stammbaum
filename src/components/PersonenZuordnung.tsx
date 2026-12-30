@@ -35,6 +35,8 @@ export function PersonenZuordnung({ personIds, onPersonIds, entfernen, auswahl, 
       {suche ? (
         <PersonenSuche
           autoFocus
+          neu={!auswahl}
+          grund={(p) => (personIds.includes(p.id) ? "Ist schon dabei" : "Lässt sich hier nicht wählen")}
           auswahl={(auswahl ?? Object.values(baum.personen)).filter((p) => !personIds.includes(p.id))}
           onWahl={(p) => {
             onPersonIds([...personIds, p.id]);

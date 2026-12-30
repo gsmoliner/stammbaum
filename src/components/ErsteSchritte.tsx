@@ -81,6 +81,7 @@ export function ErsteSchritte() {
       </ul>
       <SuchDialog
         titel="Zu wem gehört es?"
+        neu
         hinweis="Danach wählst du die Datei oder fotografierst das Blatt."
         offen={wahl}
         onOffen={setzeWahl}

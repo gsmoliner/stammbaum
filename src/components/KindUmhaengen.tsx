@@ -2,15 +2,17 @@ import { Fragment, useId, useMemo, useState, type FormEvent } from "react";
 import { MitWemWahl } from "@/components/AndererElternteil";
 import { FensterKnoepfe } from "@/components/FensterKnoepfe";
 import { PersonenAngaben } from "@/components/PersonenZeile";
+import { PersonHinzufuegen } from "@/components/PersonHinzufuegen";
 import { PersonenSuche } from "@/components/PersonenSuche";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { familienVon, kurzName, nachkommenIds, paarname, partnerIds, partnerIn } from "@/model/abfragen";
 import { andererWort, JEMAND_ANDERER } from "@/model/andererelternteil";
-import { haengeUm, type Elternziel } from "@/model/bearbeiten";
+import { haengeUm, speicherePerson, type Elternziel } from "@/model/bearbeiten";
 import { ergaebeKreis } from "@/model/kreise";
 import type { Familie, Person } from "@/model/typen";
+import { grundWarumNicht } from "@/model/zusammengehoerig";
 import { useStand } from "@/stand/kontext";
 
 interface Props {
@@ -40,6 +42,8 @@ function Fenster({ kind, familie, onZu }: { kind: Person; familie: Familie; onZu
   const andere = eltern.flatMap((p) => familienVon(baum, p).filter((f) => partnerIn(baum, f, p) && geht(f)));
   // Ganz andere Eltern, etwa wenn das Kind beim falschen Bruder steht: zuerst einer, dann mit wem.
   const [neuer, setzeNeuer] = useState<Person>();
+  /** Noch nicht im Stammbaum: der getippte Name, solange das Fenster dafür offen ist. */
+  const [neuerName, setzeNeuerName] = useState<string>();
   const [mitWem, setzeMitWem] = useState<string>();
   const waehlbar = useMemo(() => {
     const gesperrt = new Set([kind.id, ...nachkommenIds(baum, kind.id), ...partnerIds(familie)]);
@@ -67,7 +71,11 @@ function Fenster({ kind, familie, onZu }: { kind: Person; familie: Familie; onZu
     e.stopPropagation();
     const ziel = gewaehlt?.ziel;
     if (!ziel) return;
-    aendere(gewaehlt.danach, (stand, urheber) => haengeUm(stand, kind.id, familie.id, ziel, urheber));
+    aendere(gewaehlt.danach, (stand, urheber) => {
+      // Wer hier erst eingetragen wurde, kommt mit demselben Klick in den Stammbaum.
+      const mitNeuem = wahl === "andere" && neuer && !stand.personen[neuer.id] ? speicherePerson(stand, neuer, urheber) : stand;
+      return haengeUm(mitNeuem, kind.id, familie.id, ziel, urheber);
+    });
     onZu();
   };
   return (
@@ -99,8 +107,8 @@ function Fenster({ kind, familie, onZu }: { kind: Person; familie: Familie; onZu
                       </>
                     ) : (
                       <>
-                        <p className="leading-snug">Such zuerst die Mutter oder den Vater.</p>
-                        <PersonenSuche auswahl={waehlbar} onWahl={nimm} autoFocus platzhalter="Mutter oder Vater suchen …" />
+                        <p className="leading-snug">Such zuerst die Mutter oder den Vater. Wer noch fehlt, lässt sich gleich neu eintragen.</p>
+                        <PersonenSuche auswahl={waehlbar} onWahl={nimm} autoFocus platzhalter="Mutter oder Vater suchen …" grund={(p) => grundWarumNicht(baum, kind, "elternteil", p)} onNeu={setzeNeuerName} />
                       </>
                     )}
                   </div>
@@ -110,6 +118,7 @@ function Fenster({ kind, familie, onZu }: { kind: Person; familie: Familie; onZu
           </div>
           <FensterKnoepfe wort="Speichern" gesperrt={!gewaehlt?.ziel} onAbbrechen={onZu} />
         </form>
+        {neuerName !== undefined && <PersonHinzufuegen entwurf name={neuerName} onZu={() => setzeNeuerName(undefined)} onFertig={nimm} />}
       </DialogContent>
     </Dialog>
   );

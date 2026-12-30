@@ -13,7 +13,7 @@ import { protokolliere } from "@/model/verlauf";
 import { pruefliste } from "@/speicher/browser";
 import type { Fotos } from "@/speicher/fotos";
 import type { Schreiber, Speicherstand } from "@/speicher/schreiber";
-import { StandKontext, type Stand } from "@/stand/kontext";
+import { StandKontext, type Geloescht, type Stand } from "@/stand/kontext";
 
 interface Props {
   anfang: Stammbaum;
@@ -34,6 +34,7 @@ interface Zustand {
   hinweise: Hinweis[];
   vorher?: { baum: Stammbaum; hinweise?: Hinweis[] };
   text?: string;
+  geloescht?: Geloescht;
 }
 
 const KEINE: Hinweis[] = [];
@@ -104,9 +105,9 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
     return () => window.removeEventListener("beforeunload", warne);
   }, [warnen]);
 
-  const aendere = useCallback<Stand["aendere"]>((text, wandle) => {
+  const aendere = useCallback<Stand["aendere"]>((text, wandle, geloescht) => {
     const wer = urheber();
-    setzeStand(({ baum, hinweise }) => ({ baum: raeumeAuf(protokolliere(baum, wandle(baum, wer), wer, text), wer.zeit), hinweise, vorher: { baum }, text }));
+    setzeStand(({ baum, hinweise }) => ({ baum: raeumeAuf(protokolliere(baum, wandle(baum, wer), wer, text), wer.zeit), hinweise, vorher: { baum }, text, geloescht }));
   }, [urheber]);
 
   const rueckgaengig = useCallback(() => {
@@ -127,6 +128,7 @@ export function StandAnbieter({ anfang, offen = KEINE, schreiber, abgleich, foto
     () => ({
       baum: stand.baum,
       letzteAenderung: stand.vorher && stand.text,
+      geloescht: stand.vorher && stand.geloescht,
       aendere,
       ersetze,
       rueckgaengig,

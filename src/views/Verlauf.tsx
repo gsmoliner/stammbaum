@@ -50,6 +50,7 @@ export function Verlauf() {
           : person ? "Alles, was hier geändert wurde, das Neueste zuerst."
           : "Alles, was geändert wurde, das Neueste zuerst. Du kannst zu einem früheren Stand zurück."}
       </p>
+      {person && passend.length > 0 && <p className="mt-2 text-muted-foreground">Etwas zurücknehmen geht über „Alle Änderungen zeigen“: Dort steht bei jedem Eintrag „Zurück zu diesem Stand“. Das nimmt auch alles zurück, was danach geändert wurde.</p>}
       {person && <Button asChild variant="outline" className="mt-4 border-input bg-card"><Link to="/verlauf">Alle Änderungen zeigen</Link></Button>}
       {[...tage].map(([name, eintraege]) => (
         <section key={name} aria-label={name}>

@@ -39,7 +39,7 @@ import { uebernimmAntwort, zweiterPartner, type Heiratsantwort } from "@/model/h
 import { aehnlichWie } from "@/model/nochjemand";
 import { teileName } from "@/model/namensheirat";
 import type { Elternart, Geschlecht, Person, Stammbaum } from "@/model/typen";
-import { andereElternDazu, kannDazu, moeglicheGeschwister, naheliegendeEltern, verknuepfePartner, vornamen } from "@/model/zusammengehoerig";
+import { andereElternDazu, grundWarumNicht, kannDazu, moeglicheGeschwister, naheliegendeEltern, verknuepfePartner, vornamen } from "@/model/zusammengehoerig";
 import { useStand } from "@/stand/kontext";
 
 const ROLLEN: Record<Verwandtschaft, string> = {
@@ -67,12 +67,14 @@ interface Props {
   heirat?: Heiratsantwort;
   /** Schon eingetippter Name. */
   name?: string;
+  /** Trägt noch nichts ein, sondern gibt die Person nur weiter: Das Fenster darunter speichert alles zusammen. */
+  entwurf?: boolean;
   onZu: () => void;
   onFertig?: (person: Person) => void;
 }
 
 /** Nur einbinden, solange der Dialog offen sein soll; so beginnt er jedes Mal leer. */
-export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }: Props) {
+export function PersonHinzufuegen({ bezug, heirat: vorab, name, entwurf, onZu, onFertig }: Props) {
   const { baum, aendere, urheber } = useStand();
   const id = useId();
   const vornamefeld = useRef<HTMLInputElement>(null);
@@ -170,7 +172,7 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
     const jemand = mitJemandAnderem;
     const benannt = { vorname: mit.vorname.trim(), nachname: mit.nachname.trim() };
     const mitJemand = !jemand ? undefined : (mit.person ?? (benannt.vorname || benannt.nachname ? neuePerson({ ...benannt, geschlecht: anderesGeschlecht(elternteil!.geschlecht) }, urheber()) : undefined));
-    aendere(`${vollerName(person)} hinzugefügt`, (stand, urheber) => {
+    if (!entwurf) aendere(`${vollerName(person)} hinzugefügt`, (stand, urheber) => {
       if (!bezug) return speicherePerson(stand, person, urheber);
       if (zweiter) return uebernimmAntwort(verknuepfe(stand, person.id, bezug.person, zweiter.rolle, urheber), zweiter.neben.id, bezug.person.id, heirat, urheber);
       const mitHeirat = (neu: Stammbaum) => (gegenueber ? uebernimmAntwort(neu, gegenueber.id, person.id, heirat, urheber) : neu);
@@ -334,7 +336,16 @@ export function PersonHinzufuegen({ bezug, heirat: vorab, name, onZu, onFertig }
             </>
           ) : vorhandene ? (
             <>
-              <PersonenSuche auswahl={auswahl} onWahl={waehle} autoFocus platzhalter="Schon eingetragene Person suchen …" />
+              <PersonenSuche
+                auswahl={auswahl} onWahl={waehle} autoFocus platzhalter="Schon eingetragene Person suchen …"
+                grund={(p) => (bezug ? grundWarumNicht(baum, elternteil ?? bruder ?? bezug.person, bruder && !elternteil ? "geschwister" : bezug.art, p) : "")}
+                onNeu={(getippt) => {
+                  const teile = teileName(getippt);
+                  setzeVorname(teile.vorname);
+                  if (teile.nachname) setzeNachname(teile.nachname);
+                  setzeVorhandene(false);
+                }}
+              />
               {bezug?.art === "kind" && (
                 <p className="leading-snug text-muted-foreground">{bezug.geschwister ? "Wer hier fehlt, hat meist schon Eltern." : "Wer hier fehlt, hat meist schon beide Eltern."} Ändern lässt sich das auf der Seite des Kindes unter „Familie“.</p>
               )}

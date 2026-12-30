@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronRight, ChevronsDown, ChevronsLeft, ChevronsRight, ChevronsUp, House, LocateFixed, Minus, Network, Pencil, Plus, RotateCcw, UserRound, X } from "lucide-react";
-import { Fragment, useState, memo } from "react";
+import { Fragment, memo, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Angehoerige } from "@/components/Angehoerige";
 import { Bildnis } from "@/components/Bildnis";
@@ -790,8 +790,15 @@ export function Details({ person, istMitte, oeffnen = "In die Mitte stellen", fr
   const andere = andereNamen(person);
   const hatPartner = partnerwort(baum, person) !== PARTNERWORT;
   const partnerknopf = <Button variant="outline" className="border-input bg-card" onClick={() => onNeu({ person, art: "partner" })}><Plus aria-hidden="true" />{partnerwort(baum, person)}</Button>;
+  const leiste = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // Der Blick ist beim Kästchen im Bild. Ein kurzes, sanftes Aufleuchten zeigt, dass hier jetzt jemand anderer steht.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    leiste.current?.animate?.([{ backgroundColor: "var(--accent)", boxShadow: "inset 0 0 0 3px var(--primary)" }, { backgroundColor: "var(--card)", boxShadow: "inset 0 0 0 3px transparent" }], { duration: 900, easing: "ease-out" });
+  }, [person.id]);
   return (
     <aside
+      ref={leiste}
       aria-label={`Details zu ${vollerName(person)}`}
       className="overflow-y-auto border-t bg-card p-5 flach:mt-2 flach:border-t flach:rounded-tl-xl flach:p-4 print:hidden max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[var(--details-unten,calc(4rem+env(safe-area-inset-bottom)))] max-lg:z-10 max-lg:max-h-[48dvh] max-lg:rounded-t-2xl max-lg:shadow-[0_-6px_24px_rgb(0_0_0/0.15)] lg:w-[min(22rem,28vw)] lg:shrink-0 lg:border-t-0 lg:border-l"
     >

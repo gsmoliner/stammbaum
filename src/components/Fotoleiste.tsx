@@ -4,50 +4,20 @@ import { FotoAufnehmen } from "@/components/FotoAufnehmen";
 import { FotoDialog } from "@/components/FotoDialog";
 import { Leistenkopf } from "@/components/Leistenkopf";
 import { Button } from "@/components/ui/button";
-import { verkleinere } from "@/lib/bild";
+import { useFotosNehmen } from "@/lib/fotos-nehmen";
 import { cn } from "@/lib/utils";
 import { vollerName } from "@/model/abfragen";
-import { neueId } from "@/model/bearbeiten";
-import { fuegeFotosHinzu } from "@/model/fotos";
-import { fuegeHoffotosHinzu, hofVon } from "@/model/hoefe";
+import { hofVon } from "@/model/hoefe";
 import type { Medium, Person } from "@/model/typen";
-import type { Fotoeintrag } from "@/speicher/fotos";
 import { useFoto, useStand } from "@/stand/kontext";
 
 /** Fotos einer Person oder eines Hofs, antippbar, und das Hinzufügen neuer. Mit `titel` stehen die Knöpfe neben der Überschrift, `aktion` dahinter, sobald es Fotos gibt. */
 export function Fotoleiste({ person, hof = "", titel, aktion }: { titel?: string; aktion?: ReactNode } & ({ person: Person; hof?: never } | { person?: never; hof: string })) {
-  const { baum, fotos, aendere, gast } = useStand();
+  const { baum, gast } = useStand();
   const id = useId();
   const [offenId, setzeOffenId] = useState<string>();
-  const [meldung, setzeMeldung] = useState("");
+  const { nimm, meldung } = useFotosNehmen({ person, hof });
   const medien = ((person ?? hofVon(baum, hof))?.medienIds ?? []).flatMap((m) => baum.medien[m] ?? []);
-
-  const nimm = async (dateien: File[]) => {
-    if (!dateien.length) return;
-    setzeMeldung(dateien.length === 1 ? "Foto wird vorbereitet …" : `${dateien.length} Fotos werden vorbereitet …`);
-    const neue: Fotoeintrag[] = [];
-    const nicht: string[] = [];
-    for (const datei of dateien) {
-      try {
-        neue.push({ id: neueId("m"), klein: await verkleinere(datei), offen: true, original: { daten: datei, name: datei.name } });
-      } catch {
-        nicht.push(datei.name);
-      }
-    }
-    try {
-      await fotos.lege(neue);
-    } catch {
-      return setzeMeldung("Die Fotos ließen sich nicht speichern. Vielleicht ist der Speicher dieses Browsers voll.");
-    }
-    if (neue.length) {
-      aendere(neue.length === 1 ? "Foto hinzugefügt" : `${neue.length} Fotos hinzugefügt`, (stand, wer) =>
-        person
-          ? fuegeFotosHinzu(stand, neue.map((n) => ({ id: n.id, dateiname: n.original!.name, personId: person.id })), wer)
-          : fuegeHoffotosHinzu(stand, hof, neue.map((n) => ({ id: n.id, dateiname: n.original!.name })), wer),
-      );
-    }
-    setzeMeldung(nicht.length ? `Dieses Bildformat kennt der Browser nicht: ${nicht.join(", ")}` : "");
-  };
 
   const knoepfe = !gast && (
     <div className="flex flex-wrap gap-3">

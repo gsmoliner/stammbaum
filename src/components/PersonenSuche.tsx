@@ -1,6 +1,7 @@
-import { UsersRound, X } from "lucide-react";
+import { UserPlus, UsersRound, X } from "lucide-react";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Bildnis } from "@/components/Bildnis";
+import { PersonAnlegen } from "@/components/PersonAnlegen";
 import { PersonenAngaben } from "@/components/PersonenZeile";
 import { Button } from "@/components/ui/button";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -17,6 +18,7 @@ import { StandKontext } from "@/stand/kontext";
 
 /** Mehr Zeilen liest niemand durch; darunter steht, wie viele es insgesamt sind. */
 const HOECHSTENS = 12;
+const HOECHSTENS_UNPASSEND = 4;
 
 interface Props {
   onWahl: (person: Person) => void;
@@ -32,11 +34,17 @@ interface Props {
   stammpersonZuerst?: boolean;
   /** Wer als Vorschlag in Frage kommt. */
   passt?: (person: Person) => boolean;
+  /** Warum jemand nicht in der `auswahl` ist. Ohne den Grund hieße es „Niemand gefunden“, und man trüge die Person doppelt ein. */
+  grund?: (person: Person) => string;
+  /** Wer fehlt, lässt sich mit dem getippten Namen gleich eintragen und ist danach gewählt. */
+  neu?: boolean;
+  /** Dasselbe, aber das Eintragen übernimmt das Fenster rundherum. */
+  onNeu?: (name: string) => void;
   /** Beim Zurückgehen steht der Suchtext wieder da. */
   merken?: boolean;
 }
 
-export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "Name eingeben …", autoFocus, merken, ohne, stammpersonZuerst, passt }: Props) {
+export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "Name eingeben …", autoFocus, merken, ohne, stammpersonZuerst, passt, grund, neu, onNeu }: Props) {
   const stand = useContext(StandKontext);
   // Wen ein Gast erst vorgeschlagen hat, der hat noch keine eigene Seite.
   const baum = vorgabe ?? stand?.mitbauen?.echt ?? stand?.baum;
@@ -93,6 +101,19 @@ export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "N
     if (merken) merke(neu);
   };
 
+  const unpassende = useMemo(() => {
+    if (!baum || !auswahl || !sucht) return [];
+    const drin = new Set(auswahl.map((p) => p.id));
+    return suchePersonen(baum, text, Infinity).filter((p) => !drin.has(p.id)).slice(0, HOECHSTENS_UNPASSEND);
+  }, [baum, auswahl, sucht, text]);
+  const [legtAn, setzeLegtAn] = useState<string>();
+  const kannNeu = !!onNeu || (!!neu && !stand?.gast);
+  const beginneNeu = () => {
+    setzeOffen(false);
+    if (onNeu) onNeu(text.trim());
+    else setzeLegtAn(text.trim());
+  };
+
   const zeile = (person: Person, zusatz = namenszusatz(person)) => (
     <CommandItem key={person.id} value={person.id} onSelect={() => { gefunden(); setzeOffen(false); onWahl(person); }}>
       <Bildnis person={person} />
@@ -101,84 +122,103 @@ export function PersonenSuche({ onWahl, auswahl, baum: vorgabe, platzhalter = "N
   );
 
   return (
-    // Gefiltert wird in suchePersonen, das auch Tippfehler und alte Schreibweisen versteht.
-    <Command ref={huelle} shouldFilter={false} label="Person suchen"
-      className={cn("relative h-auto rounded-xl border border-input bg-card has-[[data-slot=command-input]:focus-visible]:border-ring has-[[data-slot=command-input]:focus-visible]:ring-[3px] has-[[data-slot=command-input]:focus-visible]:ring-ring", schwebt && "overflow-visible *:data-[slot=command-input-wrapper]:border-transparent")}
-      onBlur={(e) => {
-        if (e.currentTarget.contains(e.relatedTarget)) return;
-        setzeOffen(false);
-        setzeAlle(false);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") setzeOffen(false);
-        else if (e.key === "ArrowDown") setzeOffen(true);
-      }}
-    >
-      <CommandInput
-        ref={feld}
-        value={text}
-        onValueChange={suche}
-        placeholder={platzhalter}
-        autoFocus={autoFocus}
-        onFocus={() => setzeOffen(true)}
-        // Nach der Auswahl oder Esc ist man noch im Feld; ein Klick öffnet die Liste wieder.
-        onClick={() => setzeOffen(true)}
-        className="text-lg"
-        ende={text && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Suche leeren"
-            title="Suche leeren"
-            className="-mr-2 shrink-0 text-muted-foreground"
-            // Das Feld behält den Fokus, sonst klappte am Handy die Tastatur kurz zu.
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => {
-              suche("");
-              feld.current?.focus();
-            }}
+    <>
+      {/* Gefiltert wird in suchePersonen, das auch Tippfehler und alte Schreibweisen versteht. */}
+      <Command ref={huelle} shouldFilter={false} label="Person suchen"
+        className={cn("relative h-auto rounded-xl border border-input bg-card has-[[data-slot=command-input]:focus-visible]:border-ring has-[[data-slot=command-input]:focus-visible]:ring-[3px] has-[[data-slot=command-input]:focus-visible]:ring-ring", schwebt && "overflow-visible *:data-[slot=command-input-wrapper]:border-transparent")}
+        onBlur={(e) => {
+          if (e.currentTarget.contains(e.relatedTarget)) return;
+          setzeOffen(false);
+          setzeAlle(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setzeOffen(false);
+          else if (e.key === "ArrowDown") setzeOffen(true);
+        }}
+      >
+        <CommandInput
+          ref={feld}
+          value={text}
+          onValueChange={suche}
+          placeholder={platzhalter}
+          autoFocus={autoFocus}
+          onFocus={() => setzeOffen(true)}
+          // Nach der Auswahl oder Esc ist man noch im Feld; ein Klick öffnet die Liste wieder.
+          onClick={() => setzeOffen(true)}
+          className="text-lg"
+          ende={text && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Suche leeren"
+              title="Suche leeren"
+              className="-mr-2 shrink-0 text-muted-foreground"
+              // Das Feld behält den Fokus, sonst klappte am Handy die Tastatur kurz zu.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
+                suche("");
+                feld.current?.focus();
+              }}
+            >
+              <X aria-hidden="true" />
+            </Button>
+          )}
+        />
+        <div className={cn(schwebt && zeigt && "absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-input bg-card shadow-lg")}>
+          {/* Die Liste bleibt auch leer im Dokument, weil das Suchfeld für Vorleseprogramme auf sie verweist. */}
+          <CommandList
+            label={sucht ? "Gefundene Personen" : "Vorschläge"}
+            className={cn(treffer.length > 0 && "p-1")}
           >
-            <X aria-hidden="true" />
-          </Button>
-        )}
-      />
-      <div className={cn(schwebt && zeigt && "absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-input bg-card shadow-lg")}>
-        {/* Die Liste bleibt auch leer im Dokument, weil das Suchfeld für Vorleseprogramme auf sie verweist. */}
-        <CommandList
-          label={sucht ? "Gefundene Personen" : "Vorschläge"}
-          className={cn(treffer.length > 0 && "p-1")}
-        >
-          {treffer.map((person) => zeile(person))}
-          {vorschlaege.length > 0 && (
-            <CommandGroup>
-              {vorschlaege.map((p) => zeile(p, p.id === baum?.meta.stammpersonId ? "Hier beginnt der Stammbaum" : undefined))}
-            </CommandGroup>
+            {treffer.map((person) => zeile(person))}
+            {zeigt && unpassende.length > 0 && (
+              <CommandGroup heading="Gibt es schon, passt hier aber nicht">
+                {unpassende.map((p) => (
+                  <CommandItem key={p.id} value={p.id} disabled className="data-[disabled=true]:opacity-100">
+                    <Bildnis person={p} />
+                    <PersonenAngaben person={p} zusatz={grund?.(p) ?? "Lässt sich hier nicht wählen"} />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
+            {sucht && zeigt && kannNeu && (
+              <CommandItem value="neu" onSelect={beginneNeu} className="border-t font-medium">
+                <UserPlus aria-hidden="true" className="mx-3 size-5" />
+                <span className="min-w-0 wrap-break-word">„{text.trim()}“ neu eintragen</span>
+              </CommandItem>
+            )}
+            {vorschlaege.length > 0 && (
+              <CommandGroup>
+                {vorschlaege.map((p) => zeile(p, p.id === baum?.meta.stammpersonId ? "Hier beginnt der Stammbaum" : undefined))}
+              </CommandGroup>
+            )}
+            {abschnitte.map(({ buchstabe, personen }) => (
+              <CommandGroup key={buchstabe} heading={buchstabe === "?" ? "Ohne Nachnamen" : buchstabe}>
+                {personen.map((person) => zeile(person))}
+              </CommandGroup>
+            ))}
+            {schlaegtVor && !alle && (
+              // Bleibt beim Rollen unten stehen.
+              <CommandItem value="alle" onSelect={() => setzeAlle(true)} className="sticky bottom-0 rounded-none border-t bg-card font-medium">
+                <UsersRound aria-hidden="true" className="mx-3 size-5" />
+                Alle Personen anzeigen
+              </CommandItem>
+            )}
+          </CommandList>
+          {sucht && zeigt && (
+            <p role="status" className={treffer.length < alleTreffer.length ? "border-t px-4 py-2.5 leading-snug text-muted-foreground" : treffer.length || unpassende.length ? "sr-only" : "px-4 py-5 text-muted-foreground"}>
+              {treffer.length < alleTreffer.length
+                ? `Die ersten ${treffer.length} von ${alleTreffer.length}. Mit Vor- und Nachname oder Geburtsjahr wird es genauer.`
+                : treffer.length
+                  ? `${treffer.length} gefunden`
+                  : unpassende.length ? "Niemand, der hier passt." : "Niemand gefunden. Vielleicht hilft nur der Vorname oder ein Teil des Namens."}
+            </p>
           )}
-          {abschnitte.map(({ buchstabe, personen }) => (
-            <CommandGroup key={buchstabe} heading={buchstabe === "?" ? "Ohne Nachnamen" : buchstabe}>
-              {personen.map((person) => zeile(person))}
-            </CommandGroup>
-          ))}
-          {schlaegtVor && !alle && (
-            // Bleibt beim Rollen unten stehen.
-            <CommandItem value="alle" onSelect={() => setzeAlle(true)} className="sticky bottom-0 rounded-none border-t bg-card font-medium">
-              <UsersRound aria-hidden="true" className="mx-3 size-5" />
-              Alle Personen anzeigen
-            </CommandItem>
-          )}
-        </CommandList>
-        {sucht && zeigt && (
-          <p role="status" className={treffer.length < alleTreffer.length ? "border-t px-4 py-2.5 leading-snug text-muted-foreground" : treffer.length ? "sr-only" : "px-4 py-5 text-muted-foreground"}>
-            {treffer.length < alleTreffer.length
-              ? `Die ersten ${treffer.length} von ${alleTreffer.length}. Mit Vor- und Nachname oder Geburtsjahr wird es genauer.`
-              : treffer.length
-                ? `${treffer.length} gefunden`
-                : "Niemand gefunden. Vielleicht hilft nur der Vorname oder ein Teil des Namens."}
-          </p>
-        )}
-      </div>
-    </Command>
+        </div>
+      </Command>
+      {legtAn !== undefined && <PersonAnlegen name={legtAn} onZu={() => setzeLegtAn(undefined)} onFertig={onWahl} />}
+    </>
   );
 }
 

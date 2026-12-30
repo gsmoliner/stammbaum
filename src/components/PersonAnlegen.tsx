@@ -12,13 +12,13 @@ import { geschwisterBezug } from "@/model/zusammengehoerig";
 import { useStand } from "@/stand/kontext";
 
 /** „Person hinzufügen“ ohne Ausgangsperson: Zuerst fragen, zu wem sie gehört, sonst stünde sie im Stammbaum nirgends. */
-export function PersonAnlegen({ onZu }: { onZu: () => void }) {
+export function PersonAnlegen({ onZu, name, onFertig }: { onZu: () => void; /** Schon eingetippt, etwa in der Suche. */ name?: string; /** Sonst geht es zur neuen Person. */ onFertig?: (person: Person) => void }) {
   const { baum } = useStand();
   const navigiere = useNavigate();
   const [bei, setzeBei] = useState<Person>();
   const [bezug, setzeBezug] = useState<Bezug | "ohne">();
   if (bezug || !Object.keys(baum.personen).length) {
-    return <PersonHinzufuegen bezug={bezug === "ohne" ? undefined : bezug} onZu={onZu} onFertig={(p) => void navigiere(`/person/${p.id}`)} />;
+    return <PersonHinzufuegen bezug={bezug === "ohne" ? undefined : bezug} name={name} onZu={onZu} onFertig={onFertig ?? ((p) => void navigiere(`/person/${p.id}`))} />;
   }
   const rollen: [string, Bezug][] = bei
     ? [
@@ -31,8 +31,8 @@ export function PersonAnlegen({ onZu }: { onZu: () => void }) {
   return (
     <Dialog open onOpenChange={(offen) => !offen && onZu()}>
       <DialogContent className="top-4 translate-y-0 sm:top-[12dvh] sm:max-w-xl">
-        <DialogTitle>{bei ? `Wer kommt bei ${kurzName(bei)} dazu?` : "Zu wem gehört die neue Person?"}</DialogTitle>
-        <DialogDescription>{bei ? "Den Namen trägst du gleich danach ein." : "Such jemanden, der mit ihr verwandt oder ein Paar ist."}</DialogDescription>
+        <DialogTitle>{bei ? `Wer kommt bei ${kurzName(bei)} dazu?` : name ? `Zu wem gehört „${name}“?` : "Zu wem gehört die neue Person?"}</DialogTitle>
+        <DialogDescription>{bei ? name ? "Die Angaben ergänzt du gleich danach." : "Den Namen trägst du gleich danach ein." : "Such jemanden, der mit ihr verwandt oder ein Paar ist."}</DialogDescription>
         {bei ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
