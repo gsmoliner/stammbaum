@@ -4,12 +4,15 @@ Schritte für den Betreuer. Bildschirmtexte bei Google ändern sich gelegentlich
 vorgehen und diese Datei nachziehen.
 
 ## 1. GitHub
-1. Repository `stammbaum` (öffentlich) anlegen, diese Dateien als ersten Commit.
-2. *Settings → Pages → Source:* „GitHub Actions“.
-3. Nach dem ersten erfolgreichen Workflow ist die App unter `https://<github-name>.github.io/stammbaum/` erreichbar.
-4. Hauptadresse: `https://alois-ahnenbuch.pages.dev`. Das gleichnamige Projekt bei Cloudflare Pages baut jeden Stand
-   von `main` mit, sobald ihn GitHub mit der Marke `geprueft` versehen hat (`scripts/warte-auf-pruefung.mjs`, höchstens
-   17 Minuten). Kam sie zu spät: bei Cloudflare in der obersten Production-Zeile *Retry deployment*. Die Adresse bei GitHub leitet dorthin weiter (`src/lib/umzug.ts`), mit `?hier` bleibt sie benutzbar.
+1. Repository `stammbaum` (privat) anlegen, diese Dateien als ersten Commit.
+2. *GitHub → Settings → Billing and licensing:* Zahlungsmittel hinterlegen und unter *Budgets and alerts* für Actions ein
+   Monatslimit setzen, derzeit 10 $, mit „Stop usage when budget limit is reached“. Gratis sind 12 $ im Monat, etwa 2.000
+   Minuten für alle privaten Repositories zusammen ([Preise](https://docs.github.com/en/billing/reference/actions-runner-pricing)).
+   Ist beides verbraucht, läuft keine Prüfung mehr und nichts Neues geht online; die App selbst läuft weiter.
+3. Cloudflare → *Workers & Pages → alois-ahnenbuch → Settings → Build → Branch control:* Production branch `live`,
+   Preview branch „None“. `live` schiebt GitHub nach bestandener Prüfung weiter (`.github/workflows/pages.yml`, `freigeben`).
+4. Adresse der App: `https://alois-ahnenbuch.pages.dev`. Hängt dort ein Bau: in der obersten Production-Zeile
+   *Retry deployment*. Zurück zu einer früheren Version: bei dieser *Rollback to this deployment*.
 
 ## 2. Google Cloud (mit dem Konto des Betreuers)
 1. [console.cloud.google.com](https://console.cloud.google.com) → neues Projekt „Stammbaum“.

@@ -8,11 +8,16 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.140.0** (2026-12-30), Datenformat `schemaVersion` 12.
+- Version **0.140.1** (2027-01-02, nur Technik), Datenformat `schemaVersion` 12.
 - Zuletzt online: 0.140.0, zwei Fenster, große Schrift, Fotovorschlag, Tod vor der Geburt (davor 0.139.1, Pflichtfragen). Tage im Bedienprotokoll vor 0.139.0 zählen Abbrüche beim Bearbeiten zu hoch.
 
 ## Angefangen
-Nichts.
+**Repository auf privat umstellen**, vom Verwalter am 2.1. freigegeben (Branch `claude/project-thread-j9hyux`).
+1. Veröffentlichen über den Zweig `live` statt über Marke und GitHub Pages: in 0.140.1 gebaut.
+2. Der Verwalter stellt nach dem Merge um: Cloudflare auf `live`, Budget bei GitHub, Repository auf privat
+   (`docs/einrichtung.md`, 1).
+3. Danach Kontrollversion 0.140.2: Marke `geprueft`, `scripts/warte-auf-pruefung.mjs` samt `prebuild` und den Umzug von der
+   alten Adresse (`src/lib/umzug.ts`) entfernen. Geht sie online, ist alles umgestellt.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
@@ -37,8 +42,8 @@ Nichts.
   (`src/lib/fensterschutz.ts`).
 - Neue Einstiege zum Eintragen immer über `PersonHinzufuegen`, die Fragen dazu stehen in `src/model/zusammengehoerig.ts`.
 - Das Wort „Stammperson“ kommt in der Oberfläche nicht mehr vor.
-- Nicht zwei Merges kurz hintereinander: Der ältere Stand geht dann nicht online.
-- Nach dem Merge dauert es rund 5 bis 10 Minuten bis zur Hauptadresse.
+- Solange Cloudflare noch `main` veröffentlicht: nicht zwei Merges kurz hintereinander, der ältere Stand geht sonst nicht online.
+- Nach dem Merge dauert es wenige Minuten bis zur Hauptadresse, rund 10 bis 20, wenn noch einmal voll geprüft wird.
 
 ## Zuletzt von einem anderen Werkzeug geändert
 Noch nichts. Hier kurz eintragen: Datum, Pull Request, was geändert wurde, was ungeprüft oder unsicher ist. Wer danach
