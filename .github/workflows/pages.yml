@@ -57,20 +57,22 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm test
+      - run: taskset -c 0,1 npm run lint
+      - run: taskset -c 0,1 npm test
       - run: npm run build
 
   # Der teure Teil. Bei Entwürfen läuft er erst, wenn der Pull Request auf „bereit“ gestellt wird.
   ansichten:
     needs: vorab
-    if: ${{ !cancelled() && needs.vorab.outputs.geprueft != 'ja' && !github.event.pull_request.draft }}
+    if: ${{ !cancelled() && needs.vorab.outputs.geprueft != 'ja' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
+      fail-fast: false
       matrix:
         geraet: [pc, handy]
         teil: [1, 2]
+        arbeiter: [1, 2]
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -82,7 +84,7 @@ jobs:
       # Schriftsysteme. Das dauerte mehrmals so lange, dass die Prüfung abbrach.
       - run: npx playwright install chromium
       # Bei privaten Repositories haben die Rechner nur zwei Kerne, von selbst nähme Playwright dann nur einen.
-      - run: npm run e2e -- --workers=2 --project=${{ matrix.geraet }} --shard=${{ matrix.teil }}/2
+      - run: taskset -c 0,1 npm run e2e -- --workers=${{ matrix.arbeiter }} --project=${{ matrix.geraet }} --shard=${{ matrix.teil }}/2
 
   # Erst grün, wenn alles davor grün ist. Vermerkt am Pull Request, welcher Inhalt geprüft wurde.
   pruefen:
