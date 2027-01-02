@@ -8,7 +8,7 @@ und mit jeder Version. Auf `main` steht unter „Angefangen“ immer „nichts�
 Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Abschnitt kommt neu dazu.
 
 ## Stand
-- Version **0.140.1** (2027-01-02, nur Technik), Datenformat `schemaVersion` 12.
+- Version **0.140.2** (2027-01-02, nur Technik: Repository privat, Veröffentlichen über den Zweig `live`), Datenformat `schemaVersion` 12.
 - Zuletzt online: 0.140.0, zwei Fenster, große Schrift, Fotovorschlag, Tod vor der Geburt (davor 0.139.1, Pflichtfragen). Tage im Bedienprotokoll vor 0.139.0 zählen Abbrüche beim Bearbeiten zu hoch.
 
 ## Angefangen
@@ -18,12 +18,6 @@ Nichts.
      was noch rot oder ungeprüft ist -->
 
 ## Offen
-- **Repository auf privat umstellen**, vom Verwalter am 2.1. freigegeben.
-  1. Veröffentlichen über den Zweig `live` statt über Marke und GitHub Pages: in 0.140.1 gebaut.
-  2. Der Verwalter stellt nach dem Merge um: Cloudflare auf `live`, Budget bei GitHub, Repository auf privat
-     (`docs/einrichtung.md`, 1).
-  3. Danach Kontrollversion 0.140.2: Marke `geprueft`, `scripts/warte-auf-pruefung.mjs` samt `prebuild` und den Umzug von der
-     alten Adresse (`src/lib/umzug.ts`) entfernen. Geht sie online, ist alles umgestellt.
 - **Audits** vom 29.12. und 30.12. sind mit 0.131.0 bis 0.133.0 und 0.137.0 erledigt.
   Bewusst nicht: „Rückgängig“ nach dem Schließen des Hinweises, eigene Schalter fürs Poster, Suche nach Ort und Beruf.
 - Die Neuerungen seit 0.104.0 sind nur mit Familie Muster geprüft, nicht am echten Bestand und nicht auf echten Handys.
@@ -43,7 +37,9 @@ Nichts.
   (`src/lib/fensterschutz.ts`).
 - Neue Einstiege zum Eintragen immer über `PersonHinzufuegen`, die Fragen dazu stehen in `src/model/zusammengehoerig.ts`.
 - Das Wort „Stammperson“ kommt in der Oberfläche nicht mehr vor.
-- Solange Cloudflare noch `main` veröffentlicht: nicht zwei Merges kurz hintereinander, der ältere Stand geht sonst nicht online.
+- „Ready for review“ erst einige Sekunden nach dem letzten Push drücken, sonst startet die volle Prüfung nicht (am 2.1. so
+  erlebt). Dann den Pull Request auf Entwurf und wieder zurück stellen.
+- Geht nach dem Merge nichts online: zuerst das Budget ansehen (`docs/einrichtung.md`, 1), dann die Prüfung, dann Cloudflare.
 - Nach dem Merge dauert es wenige Minuten bis zur Hauptadresse, rund 10 bis 20, wenn noch einmal voll geprüft wird.
 
 ## Zuletzt von einem anderen Werkzeug geändert

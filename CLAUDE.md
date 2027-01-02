@@ -41,7 +41,7 @@ Hauptnutzer zu umständlich und überladen.
 - **Proxy-, Netz- oder Klassifikator-Sperren nicht umgehen** (kein Mirror, kein anderer Weg). Dann prüft die CI.
 
 ## Datenschutz (harte Regeln)
-Das Repository war bis Jänner 2027 **öffentlich** und gilt weiter so, auch wenn es privat ist. Deshalb:
+Das Repository ist seit Jänner 2027 privat, war aber **öffentlich** und könnte kopiert sein. Es gilt weiter:
 - **Keine echten Familiendaten** ins Repo: keine Namen, Daten, Orte, Adressen, Telefonnummern, Notiztexte, Fotos
   oder Screenshots mit echten Daten. Auch nicht in Tests, Kommentaren, Commits, Issues oder Pull Requests.
 - **Testdaten:** nur die erfundene „Familie Muster“ (`tests/fixtures/`). Neue Testfälle ebenfalls erfunden.

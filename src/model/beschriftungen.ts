@@ -28,7 +28,7 @@ export const BESCHRIFTUNGEN: ReadonlySet<string> = new Set([
   // Knöpfe, die bisher fehlten
   "Großeltern", "Partner und Kinder", "Eltern und Geschwister", "Seite des Vaters", "Seite der Mutter", "Person ausnehmen", "Nur eine Familie", "Eltern und Kinder vertauscht", "Unklare Daten", "Ohne Verbindung zur Familie", "Seite neu laden", "Neu laden", "Kopiert", "Datenschutz", "Bei mir ausblenden", "Stiefeltern usw.", "Zu den Ergänzungen", "Im Bild zeigen", "Stimmt", "Stimmt nicht", "Noch einmal fragen",
   "Änderungen übernehmen", "Jetzt aktualisieren", "Bitte zuerst zuordnen", "Poster", "Zum Familien-Link", "Geschichte erzählen", "Etwas ergänzen oder berichtigen", "Trotzdem übernehmen",
-  "Jetzt öffnen", "Noch etwas vorschlagen", "Für die Analyse herunterladen",
+  "Noch etwas vorschlagen", "Für die Analyse herunterladen",
 ]);
 
 /** Davor oder danach steht ein Name; ins Protokoll kommt nur der feste Teil. */

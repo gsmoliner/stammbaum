@@ -29,10 +29,10 @@ vorgehen und diese Datei nachziehen.
      ([Google-Doku](https://support.google.com/cloud/answer/15549945)). `drive.file` gilt als nicht sensibel und braucht
      nur die einfache Prüfung ([Google-Doku](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)).
 4. *Anmeldedaten → OAuth-Client-ID:* Typ „Webanwendung“,
-   autorisierte JavaScript-Quellen: `https://alois-ahnenbuch.pages.dev`, `https://<github-name>.github.io` und `http://localhost:5173`.
+   autorisierte JavaScript-Quellen: `https://alois-ahnenbuch.pages.dev` und `http://localhost:5173`.
    Autorisierte Weiterleitungs-URI: `https://alois-ahnenbuch.pages.dev/api/anmeldung/zurueck` (für 2b).
 5. *Anmeldedaten → API-Schlüssel* (für den Picker und den Familien-Link): einschränken auf HTTP-Referrer
-   `https://alois-ahnenbuch.pages.dev/*`, `https://<github-name>.github.io/*`, `http://localhost:5173/*` und `https://docs.google.com/*`, API-Einschränkung
+   `https://alois-ahnenbuch.pages.dev/*`, `http://localhost:5173/*` und `https://docs.google.com/*`, API-Einschränkung
    „Google Picker API“ und „Google Drive API“ (Letztere, damit Gäste den Familien-Link ohne Anmeldung lesen). Ohne den dritten Eintrag meldet die Dateiauswahl „Der API-Entwicklerschlüssel ist ungültig“
    ([Google-Doku](https://developers.google.com/workspace/drive/picker/guides/web-picker)).
 6. Projektnummer (*Projekteinstellungen*) notieren – der Picker braucht sie als `appId`.

@@ -10,6 +10,7 @@ Servern liegt nur Verschlüsseltes auf Zeit (Ergänzungen, Bedienprotokoll, Lese
 ## Versionshistorie
 | Version | Datum | Inhalt |
 |---|---|---|
+| 0.140.2 | 2027-01-02 | Nur Technik, an der App ändert sich nichts: Der Umzug von der alten Adresse bei GitHub ist abgeschlossen und entfällt |
 | 0.140.1 | 2027-01-02 | Nur Technik, an der App ändert sich nichts: Neue Versionen gehen auch dann online, wenn das Repository privat ist |
 | 0.140.0 | 2026-12-30 | Zwei Fenster im selben Browser: Beim Wechseln zeigt jedes den neuesten Stand, und was in beiden eingetragen wurde, bleibt erhalten; gefragt wird nur, wenn dieselbe Angabe verschieden geändert wurde. Bei den Schriften „Groß“ und „Sehr groß“ ragt am Handy nichts mehr über den Rand, und am PC sind die Felder beim Bearbeiten breit genug. „Fotos hinzufügen“ fragt „Ist das …?“, das Häkchen kommt erst nach dem Zuordnen. Liegt ein Sterbedatum vor der Geburt, steht gleich ein Hinweis am Feld |
 | 0.139.1 | 2026-12-30 | Beim Hinzufügen steht alles, was noch fehlt, auf einmal da, rot umrandet und direkt bei der Frage; das Fenster beginnt bei der ersten Pflichtfrage. Beim Nachtragen eines Elternteils lässt sich der schon eingetragene auch beim Tippen und in der Suche nehmen, so entsteht er nicht doppelt. Bei „nicht verheiratet“ kommt die Hochzeitsfrage nicht noch einmal |

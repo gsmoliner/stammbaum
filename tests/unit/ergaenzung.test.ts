@@ -3,7 +3,6 @@ import { BRIEFE_AM_TAG, GROESSTER_BRIEF, MENGE_AM_TAG, onRequest } from "../../f
 import { CODE, FalscherSpeicher } from "../kasten";
 import { entpackeAntwort, packeAntwort } from "@/lib/ergaenzungspaket";
 import { entsiegle, istGeheimnis, kennungAus, neuesGeheimnis, neuesPaar, oeffneBitte, UmschlagDefekt, verschliesseBitte, versiegle } from "@/lib/umschlag";
-import { hashMitPruefliste, liesPruefliste } from "@/lib/umzug";
 import { ereignis, kinderVon, partnerIn } from "@/model/abfragen";
 import { leseDatum } from "@/model/datum";
 import { AndereFassung, fragenAn, jetzigerWert, liesAntwort, mitAusfuellbare, NAME_BLIEB, uebernimm, vorschlaege, type Antwort, type Auswahl, type Personenantwort } from "@/model/ergaenzung";
@@ -307,14 +306,6 @@ test("Antwort von außen: Unbekanntes fällt weg, Längen sind begrenzt", async 
   const paket = entpackeAntwort(await packeAntwort(antwort, new Map([["b1", new Blob(["eins"])], ["b2", new Blob(["zwei!"])]])));
   expect(paket.antwort).toEqual(antwort);
   expect([...paket.fotos].map(([id, b]) => [id, b.size])).toEqual([["b1", 4], ["b2", 5]]);
-});
-
-test("Umzug: Prüfliste übersteht den Weg über die Adresse, Fremdes nicht", () => {
-  const liste = [{ gruppe: "Gruppe", text: "Übergröße „x“", personId: "p" }, { gruppe: "G", text: "t" }];
-  const hash = hashMitPruefliste(liste, "#/");
-  expect(liesPruefliste(hash.replace("#/umzug/", ""))).toEqual(liste);
-  expect(hashMitPruefliste(liste, "#/baum")).toBe("#/baum");
-  expect([liesPruefliste("%%"), liesPruefliste(btoa('{"a":1}')), liesPruefliste(btoa('[null,{"gruppe":1}]'))]).toEqual([[], [], []]);
 });
 
 test("Name aus der Antwort füllt nur, was beim Vorhandenen fehlt", () => {

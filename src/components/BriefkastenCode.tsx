@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BriefkastenFehler } from "@/lib/briefkasten";
-import { neueAdresse } from "@/lib/umzug";
+
+/** Nur hier läuft der Briefkasten. */
+const ADRESSE = "https://alois-ahnenbuch.pages.dev/";
 
 const OFFEN: Record<string, string> = {
   speicher: "Der Speicher BRIEFKASTEN fehlt.",
@@ -46,7 +48,7 @@ export function BriefkastenCode({ onCode, text }: { onCode: (code: string) => Pr
         : "Das hat nicht geklappt. Bitte prüfe die Internetverbindung und versuche es noch einmal.",
       );
       setzeTechnik(offen.map((o) => OFFEN[o] ?? o).join(" "));
-      setzeFalscheAdresse(grund === "fehlt" && !window.location.href.startsWith(neueAdresse("")));
+      setzeFalscheAdresse(grund === "fehlt" && !window.location.href.startsWith(ADRESSE));
       setzeWartet(false);
     }
   };
@@ -66,7 +68,7 @@ export function BriefkastenCode({ onCode, text }: { onCode: (code: string) => Pr
         <Button type="submit" disabled={wartet}>{wartet ? "Wird geprüft …" : "Verbinden"}</Button>
       </div>
       {fehler && <p role="alert" className="mt-3 font-medium text-destructive">{fehler}</p>}
-      {falscheAdresse && <a href={neueAdresse(window.location.hash)} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Die App an der richtigen Adresse öffnen</a>}
+      {falscheAdresse && <a href={ADRESSE + window.location.hash} className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4">Die App an der richtigen Adresse öffnen</a>}
       <details className="mt-3">
         <summary className="min-h-11 cursor-pointer py-2.5 font-medium text-primary outline-none focus-visible:ring-[3px] focus-visible:ring-ring">Für den Betreuer der App</summary>
         {technik && <p className="mb-2 font-medium">{technik}</p>}
