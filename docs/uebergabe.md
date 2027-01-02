@@ -12,17 +12,18 @@ Pull Requests. Bei einem Konflikt hier gilt der Text von `main`, der eigene Absc
 - Zuletzt online: 0.140.0, zwei Fenster, große Schrift, Fotovorschlag, Tod vor der Geburt (davor 0.139.1, Pflichtfragen). Tage im Bedienprotokoll vor 0.139.0 zählen Abbrüche beim Bearbeiten zu hoch.
 
 ## Angefangen
-**Repository auf privat umstellen**, vom Verwalter am 2.1. freigegeben (Branch `claude/project-thread-j9hyux`).
-1. Veröffentlichen über den Zweig `live` statt über Marke und GitHub Pages: in 0.140.1 gebaut.
-2. Der Verwalter stellt nach dem Merge um: Cloudflare auf `live`, Budget bei GitHub, Repository auf privat
-   (`docs/einrichtung.md`, 1).
-3. Danach Kontrollversion 0.140.2: Marke `geprueft`, `scripts/warte-auf-pruefung.mjs` samt `prebuild` und den Umzug von der
-   alten Adresse (`src/lib/umzug.ts`) entfernen. Geht sie online, ist alles umgestellt.
+Nichts.
 
 <!-- Vorlage: Branch und Pull Request · Ziel und was der Verwalter freigegeben hat · erledigt · nächster Schritt ·
      was noch rot oder ungeprüft ist -->
 
 ## Offen
+- **Repository auf privat umstellen**, vom Verwalter am 2.1. freigegeben.
+  1. Veröffentlichen über den Zweig `live` statt über Marke und GitHub Pages: in 0.140.1 gebaut.
+  2. Der Verwalter stellt nach dem Merge um: Cloudflare auf `live`, Budget bei GitHub, Repository auf privat
+     (`docs/einrichtung.md`, 1).
+  3. Danach Kontrollversion 0.140.2: Marke `geprueft`, `scripts/warte-auf-pruefung.mjs` samt `prebuild` und den Umzug von der
+     alten Adresse (`src/lib/umzug.ts`) entfernen. Geht sie online, ist alles umgestellt.
 - **Audits** vom 29.12. und 30.12. sind mit 0.131.0 bis 0.133.0 und 0.137.0 erledigt.
   Bewusst nicht: „Rückgängig“ nach dem Schließen des Hinweises, eigene Schalter fürs Poster, Suche nach Ort und Beruf.
 - Die Neuerungen seit 0.104.0 sind nur mit Familie Muster geprüft, nicht am echten Bestand und nicht auf echten Handys.
