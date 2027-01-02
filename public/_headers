@@ -1,4 +1,4 @@
-# Kopfzeilen für Cloudflare Pages. GitHub Pages kennt diese Datei nicht.
+# Kopfzeilen für Cloudflare Pages.
 # Referrer-Policy nie auf no-referrer: Familien-Link, Dateiauswahl und Kartenkacheln brauchen die Adresse der App.
 # Die Regeln für Inhalte melden nur in der Konsole des Browsers; die Ansichtentests setzen sie durch (vite.config.ts).
 /*

@@ -10,7 +10,6 @@ import type { Hinweis } from "@/gedcom/import";
 import { oeffneBestand } from "@/lib/bestand";
 import { beginneAnfangshilfe } from "@/lib/ersteschritte";
 import { gastAmGeraet, gastImFenster } from "@/lib/gast";
-import { hashMitPruefliste, zieheUm } from "@/lib/umzug";
 import { behalteFotos } from "@/model/fotos";
 import type { Stammbaum } from "@/model/typen";
 import { Unlesbar } from "@/speicher/ablage";
@@ -47,7 +46,6 @@ import { Verwandt } from "@/views/Verwandt";
 import { Startseite } from "@/views/Startseite";
 import { Bearbeiter } from "@/views/Bearbeiter";
 import { Mitarbeit } from "@/views/Mitarbeit";
-import { Einzug, Umzugsleiste, Weiterleitung } from "@/views/Umzug";
 import { Zeitleiste } from "@/views/Zeitleiste";
 import { Zusammen } from "@/views/Zusammen";
 import { SicherungZurueckspielen } from "@/views/SicherungZurueckspielen";
@@ -104,15 +102,10 @@ export function App() {
   const bitte = matchPath("/e/:geheim", pathname)?.params.geheim;
   const einladung = matchPath("/gemeinsam/:ids", pathname)?.params.ids;
   const eingeladen = useMemo(() => einladung?.split("."), [einladung]);
-  const umzug = zieheUm();
-  // Wer nur über einen Link liest, hat hier nichts gespeichert, was verloren gehen könnte.
-  if (umzug && (bitte || gast)) return <Weiterleitung hash={bitte ? `#/e/${bitte}` : `#/f/${gast}`} />;
-  const mitgebracht = matchPath("/umzug/:liste", pathname)?.params.liste;
-  if (mitgebracht) return <Einzug liste={mitgebracht} />;
   if (eingeladen) return <Mitarbeit ids={eingeladen} />;
   if (bitte) return <Ergaenzen key={bitte} geheim={bitte} />;
   if (gast) return <Gast key={gast} dateiId={gast} onVerlassen={verlasse}><Ansichten /></Gast>;
-  return beispiel && !umzug ? (
+  return beispiel ? (
     <StandAnbieter key="beispiel" anfang={muster as unknown as Stammbaum} fotos={beispielFotos} onWechsel={wechsle}>
       <Ansichten />
     </StandAnbieter>
@@ -123,7 +116,6 @@ export function App() {
 
 type Sitzung =
   | { art: "laedt" }
-  | { art: "weiter"; hash: string }
   | { art: "leer"; fehler?: string; email?: string; wartet?: boolean }
   | { art: "fehler"; unlesbar: boolean }
   | { art: "offen"; nummer: number; baum: Stammbaum; hinweise: Hinweis[]; schreiber: Schreiber; abgleich: Abgleich };
@@ -150,12 +142,8 @@ async function ladeSitzung(): Promise<Sitzung> {
       oeffneBestand("eigen");
       return { art: "laedt" };
     }
-    if (!geladen) return zieheUm() && !gastAmGeraet() ? { art: "weiter", hash: window.location.hash } : { art: "leer" };
+    if (!geladen) return { art: "leer" };
     const [hinweise, verbunden] = [await pruefliste.lade(), await verbindung.lade()];
-    if (zieheUm() && verbunden?.lokal === geladen.version) {
-      await eigeneFotos.oeffne();
-      if (!eigeneFotos.anzahlOffen()) return { art: "weiter", hash: hashMitPruefliste(hinweise, window.location.hash) };
-    }
     return oeffne(geladen.baum, geladen.version, hinweise, verbunden);
   } catch (e) {
     // Nie wie „leer“ behandeln: Sonst würde ein Neubeginn vorhandene Daten überschreiben.
@@ -229,8 +217,6 @@ function Eigener({ onBeispiel, onGast }: { onBeispiel: () => void; onGast: (date
   switch (sitzung.art) {
     case "laedt":
       return <Laedt />;
-    case "weiter":
-      return <Weiterleitung hash={sitzung.hash} />;
     case "leer":
       return (
         <Willkommen
@@ -269,7 +255,6 @@ function Eigener({ onBeispiel, onGast }: { onBeispiel: () => void; onGast: (date
           onWechsel={onBeispiel}
           onNeuLaden={lade}
         >
-          {zieheUm() && <Umzugsleiste />}
           <Ansichten />
         </StandAnbieter>
       );

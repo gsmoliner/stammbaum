@@ -1,14 +1,13 @@
 {
   "name": "stammbaum",
   "private": true,
-  "version": "0.140.1",
+  "version": "0.140.2",
   "type": "module",
   "engines": {
     "node": ">=22.22.0 <23"
   },
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/warte-auf-pruefung.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",

@@ -117,8 +117,6 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
-      # Nur bis Cloudflare auf `live` umgestellt ist: Auf diese Marke wartet der Bau von `main`.
-      - run: git push --force origin "HEAD:refs/tags/geprueft"
       - run: |
           if git merge-base --is-ancestor HEAD refs/remotes/origin/live 2>/dev/null; then
             echo "Dieser oder ein neuerer Stand ist schon freigegeben."

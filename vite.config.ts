@@ -50,7 +50,8 @@ const kopfzeilen = Object.fromEntries(
 );
 
 export default defineConfig({
-  // GitHub Pages liefert die App unter dem Repo-Namen aus, Cloudflare Pages (setzt CF_PAGES) direkt unter der Adresse.
+  // Cloudflare Pages (setzt CF_PAGES) liefert die App direkt unter der Adresse aus. Die Tests prüfen sie in einem
+  // Unterordner, damit kein Pfad fest auf „/“ steht.
   base: process.env.CF_PAGES ? "/" : "/stammbaum/",
   plugins: [react(), tailwindcss(), offline()],
   // Der Hintergrund der Gesichtssuche ist ein Modul wie der Rest der App.
