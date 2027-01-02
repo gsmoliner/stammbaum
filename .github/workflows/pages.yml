@@ -4,14 +4,52 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
 
+# Ein neuer Push am Pull Request macht die laufende Prüfung überflüssig. Auf `main` läuft jede zu Ende.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.sha }}
+  cancel-in-progress: true
+
 jobs:
-  logik:
+  # Ein Squash-Merge ergibt meist genau den Stand, den der Pull Request schon geprüft hat. Die Prüfung dort vermerkt
+  # dessen Inhalt (Git-Baum); ist er gleich, wird nicht ein zweites Mal geprüft. Im Zweifel wird voll geprüft.
+  vorab:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+      contents: read
+      statuses: read
+    outputs:
+      geprueft: ${{ steps.suche.outputs.geprueft }}
+    steps:
+      - id: suche
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ABLAGE: repos/${{ github.repository }}
+        run: |
+          baum=$(gh api "$ABLAGE/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          for kopf in $(gh api "$ABLAGE/commits/$GITHUB_SHA/pulls" --jq '.[] | select(.merge_commit_sha == env.GITHUB_SHA) | .head.sha'); do
+            vermerkt=$(gh api "$ABLAGE/commits/$kopf/statuses?per_page=100" \
+              --jq '.[] | select(.context == "geprueft" and .state == "success" and .creator.login == "github-actions[bot]") | .description')
+            if grep -qxF "$baum" <<< "$vermerkt"; then
+              echo "Derselbe Inhalt ist am Pull Request schon ganz geprüft."
+              echo "geprueft=ja" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "Dieser Inhalt ist noch nicht geprüft, die volle Prüfung läuft."
+
+  logik:
+    needs: vorab
+    if: ${{ !cancelled() && needs.vorab.outputs.geprueft != 'ja' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
@@ -22,15 +60,13 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v5.0.1
-        with:
-          path: dist
 
-  # Aufgeteilt, damit die Prüfung fertig ist, lange bevor Cloudflare das Warten abbricht (`scripts/warte-auf-pruefung.mjs`).
+  # Der teure Teil. Bei Entwürfen läuft er erst, wenn der Pull Request auf „bereit“ gestellt wird.
   ansichten:
+    needs: vorab
+    if: ${{ !cancelled() && needs.vorab.outputs.geprueft != 'ja' && !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 30
     strategy:
       matrix:
         geraet: [pc, handy]
@@ -45,43 +81,47 @@ jobs:
       # Ohne `--with-deps`: Die Bibliotheken sind auf dem Rechner schon da, nachgeladen würden nur Schriften für fremde
       # Schriftsysteme. Das dauerte mehrmals so lange, dass die Prüfung abbrach.
       - run: npx playwright install chromium
-      - run: npm run e2e -- --project=${{ matrix.geraet }} --shard=${{ matrix.teil }}/2
+      # Bei privaten Repositories haben die Rechner nur zwei Kerne, von selbst nähme Playwright dann nur einen.
+      - run: npm run e2e -- --workers=2 --project=${{ matrix.geraet }} --shard=${{ matrix.teil }}/2
 
-  # Erst grün, wenn alles davor grün ist.
+  # Erst grün, wenn alles davor grün ist. Vermerkt am Pull Request, welcher Inhalt geprüft wurde.
   pruefen:
     needs: [logik, ansichten]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.logik.result == 'success' && needs.ansichten.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: write
     steps:
-      - run: echo "Alle Prüfungen bestanden."
+      - if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ABLAGE: repos/${{ github.repository }}
+          KOPF: ${{ github.event.pull_request.head.sha }}
+        run: |
+          baum=$(gh api "$ABLAGE/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          gh api "$ABLAGE/statuses/$KOPF" -f state=success -f context=geprueft -f description="$baum" --silent
 
-  # Auf diese Marke wartet der Bau bei Cloudflare.
-  marke:
-    if: github.ref == 'refs/heads/main'
-    needs: pruefen
+  # Cloudflare veröffentlicht, was auf dem Zweig `live` liegt. Dorthin kommt nur Geprüftes.
+  freigeben:
+    needs: [vorab, logik, ansichten]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.vorab.outputs.geprueft == 'ja' || (needs.logik.result == 'success' && needs.ansichten.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
+    concurrency:
+      group: freigeben
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      # Nur bis Cloudflare auf `live` umgestellt ist: Auf diese Marke wartet der Bau von `main`.
       - run: git push --force origin "HEAD:refs/tags/geprueft"
-
-  veroeffentlichen:
-    if: github.ref == 'refs/heads/main'
-    needs: pruefen
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    # Nie zwei Veröffentlichungen gleichzeitig; eine laufende nicht abbrechen.
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v5.0.1
+      - run: |
+          if git merge-base --is-ancestor HEAD refs/remotes/origin/live 2>/dev/null; then
+            echo "Dieser oder ein neuerer Stand ist schon freigegeben."
+          else
+            git push origin "HEAD:refs/heads/live"
+          fi

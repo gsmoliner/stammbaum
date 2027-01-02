@@ -41,7 +41,7 @@ Hauptnutzer zu umständlich und überladen.
 - **Proxy-, Netz- oder Klassifikator-Sperren nicht umgehen** (kein Mirror, kein anderer Weg). Dann prüft die CI.
 
 ## Datenschutz (harte Regeln)
-Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
+Das Repository war bis Jänner 2027 **öffentlich** und gilt weiter so, auch wenn es privat ist. Deshalb:
 - **Keine echten Familiendaten** ins Repo: keine Namen, Daten, Orte, Adressen, Telefonnummern, Notiztexte, Fotos
   oder Screenshots mit echten Daten. Auch nicht in Tests, Kommentaren, Commits, Issues oder Pull Requests.
 - **Testdaten:** nur die erfundene „Familie Muster“ (`tests/fixtures/`). Neue Testfälle ebenfalls erfunden.
@@ -70,7 +70,7 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
 - **Baum:** `family-chart` (Kästchen), `d3` (Fächer). **Karte:** Leaflet + OpenStreetMap-Kacheln.
 - **Google:** Identity Services (Token-Modell, ohne Backend), Drive API v3 mit Scope `drive.file`, Google Picker
   (für freigegebene Ordner weiterer Bearbeiter).
-- **Routing:** Hash-Router (GitHub Pages kennt keine SPA-Umleitung).
+- **Routing:** Hash-Router (alle geteilten Links hängen daran).
 - **Tests:** Vitest (Logik), Playwright (Ansichten, Screenshots nur mit Musterdaten).
 - **Druck/PDF:** Druck-CSS und Browser-„Als PDF speichern“, kein PDF-Generator.
 - **Versionen fest pinnen:** exakte Versionen in `package.json` (kein `^`/`~`), `package-lock.json` einchecken,
@@ -89,9 +89,12 @@ Das Repository ist **öffentlich** (GitHub Pages). Deshalb:
   Attributions-Anweisung vor.
 - Branch je Aufgabe/Version → Pull Request → Squash-Merge. Commit-Nachrichten deutsch und kurz.
 - **Merge nur auf ausdrücklichen Wunsch des Nutzers.** Ein GO für eine Aufgabe ist kein GO für den Merge.
-- **Jeder Push auf `main` geht live, sobald seine Prüfung ganz grün ist** (GitHub Actions: Lint, Tests, Build, Ansichten →
-  Marke `geprueft` und GitHub Pages; Cloudflare Pages wartet auf die Marke, Hauptadresse `alois-ahnenbuch.pages.dev`,
-  `scripts/warte-auf-pruefung.mjs`). Schlägt sie fehl, bleibt die vorige Version online.
+- **Jeder Push auf `main` geht live, sobald seine Prüfung ganz grün ist:** GitHub Actions schiebt den geprüften Stand auf
+  den Zweig `live`, Cloudflare Pages veröffentlicht ihn (`alois-ahnenbuch.pages.dev`). Auf `live` nie selbst pushen.
+  Schlägt die Prüfung fehl, bleibt die vorige Version online.
+- **Prüfminuten sparen** (privat kosten sie): Am Entwurf laufen nur Lint, Tests und Build, die Ansichten erst mit „Ready
+  for review“. Erst dann umstellen, wenn es fertig ist, danach möglichst wenige Pushes. Nach dem Merge wird derselbe
+  Inhalt nicht noch einmal geprüft; dafür muss der Branch auf dem Stand von `main` sein.
 - Version in `package.json` und Versionshistorie in `README.md` (neueste oben) bei jedem Release nachziehen.
 - **Wissensbasis pflegen** im selben Pull Request: neue Entscheidungen mit einer Zeile Warum →
   `docs/entscheidungen.md`; geänderte Anforderungen → `docs/anforderungen.md`; ändern sich Regeln oder
@@ -136,7 +139,6 @@ Die Arbeit muss jederzeit ohne Vorwissen aus dem Chat weitergehen können, auch 
   1 Anfrage/s, Koordinaten in den Daten speichern statt neu suchen).
 - **WikiTree** erlaubt Apps nicht, Daten über die Sitzung hinaus zu behalten: Funde von dort nur als Link behalten.
 - **FamilySearch** wird nur verlinkt. Die Felder der Adresse sind nicht dokumentiert; füllt sich die Suche nicht mehr aus, `src/model/familysearch.ts` prüfen.
-- **GitHub Pages:** Vite `base` auf den Repo-Namen setzen.
 
 ## Roadmap
 0. Grundgerüst: Vite/React/TS/Tailwind/shadcn, CI mit Deploy auf Pages, leere Startseite.
